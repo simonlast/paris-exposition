@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { Planting } from './foliage.ts'
-import { closeCity, reflectedCity } from '../kit/kit.ts'
+import { closeCity, leavesInGlass, roughPlants } from '../kit/kit.ts'
+import type { PlantsFor } from '../renderer/around.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
 import { softUnit } from '../light/air.ts'
 import { crownLightGLSL, crownUniforms, litBlock, whenCrownsLit } from '../light/crowns.ts'
@@ -28,6 +29,7 @@ import {
 import { crownsBeside } from './crownsBeside.ts'
 import { ballPages } from '../marquetry/balls.ts'
 import type { Everywhere } from '../marquetry/store.ts'
+import { opening, opensGLSL } from './opening.ts'
 import { crownGrowth, growthGLSL, type Growth } from './neighbours.ts'
 import { limbs as limbsFrom } from './limbs.ts'
 import type { Limb } from './limbs.worker.ts'
@@ -85,18 +87,8 @@ function leafTexture(data: Float32Array<ArrayBuffer>) {
   return onlyOnCard(map)
 }
 
-// Windows large enough to show single leaves of the trees that stand opposite, and how far
-// from them that matters.
-const greatWindows = [
-  { x: -162.3, z: -199.7, reach: 40 },
-  // The great window of the Maison d'Alsace, with a chestnut 4 m before it.
-  { x: -298.1, z: -53.2, reach: 14 },
-]
-const beforeGlass = ({ x, z }: T.Vector3) =>
-  greatWindows.some((w) => Math.hypot(x - w.x, z - w.z) < w.reach)
-
 const head = `
-uniform float summerTime;
+${opensGLSL}uniform float summerTime;
 uniform vec3 solarDirection;
 uniform vec4 crown;
 uniform float droop;
@@ -106,7 +98,7 @@ varying float vBeam;
 varying vec2 vFar;
 varying float vExit;
 #ifdef CROWN_SUN
-// The sun that gets past everything but this crown, known beforehand, or -1.
+// The sun that gets past everything but this crown, known beforehand, or below nought (crowns.ts).
 varying float vOuter;
 #endif
 #ifdef CROWN_LIT
@@ -243,9 +235,9 @@ const begin = `
   // How far the tree is, for a finish that changes without steps. The lens
   // counts as it does when a level is chosen.
   vFar.y=habit>0.?fract(habit*41.7):.5;
-  vFar.x=distance(cameraPosition,(instanceMatrix*vec4(0.,crown.x,0.,1.)).xyz)*clamp(1.921/projectionMatrix[1][1],.12,1.4)-crown.y*length(place[0]);
+  vFar.x=distance(cameraPosition,(instanceMatrix*vec4(0.,crown.x,0.,1.)).xyz)*clamp(OPENS,.12,1.4)-crown.y*length(place[0]);
   // Farther off that is less than half a dot.
-  float still=smoothstep(50.,80.,distance(cameraPosition,instanceMatrix[3].xyz)*1.921/projectionMatrix[1][1]);
+  float still=smoothstep(50.,80.,distance(cameraPosition,instanceMatrix[3].xyz)*OPENS);
   if(summerTime>0. && still<1.){
     // Boughs swing slowly, further towards their ends.
     vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
@@ -413,12 +405,12 @@ const light = `
       // A tree that has moved since the trace, or whose light is still on its way, has what a
       // crown in the same kind of place has, less towards its inside. With the look of leaves
       // without traced light it shone pale beside its neighbours (A46192S).
-      vec3 around=vOuter<0.?vec3(.92,1.,1.04)*mix(.1,.62,smoothstep(0.,.8,vLeaf.x))*mix(.35,1.,clearing):exp2(vAround);
+      vec3 around=vOuter<-1.5?vec3(.92,1.,1.04)*mix(.1,.62,smoothstep(0.,.8,vLeaf.x))*mix(.35,1.,clearing):exp2(vAround);
       // Held against light traced for every dot, the darker the place the more its cells fell short: they
       // take the mean of all leaves, and one sees the outer ones. In a grove it was half. What comes
       // through many leaves is greener too, but needles let nothing through.
       around*=min(2.2,pow(.5/max(.01,around.g),.45))*mix(vec3(.92,1.1,.62),vec3(1.12,1.02,.85),evergreen);
-      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),vOuter<0.?2.2:11.,evergreen);
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*softTone*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),vOuter<-1.5?2.2:11.,evergreen);
       open=min(open,2.*around.g);
     }
   #endif
@@ -466,6 +458,7 @@ function crownMaterial(
   }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
+    shader.uniforms.opening = opening
     shader.uniforms.crown = { value: crown }
     shader.uniforms.fixedRoundness = { value: round }
     shader.uniforms.evergreen = { value: Math.max(0, crown.w) }
@@ -757,7 +750,9 @@ const bendsBy = 1.7,
   // After a leap a grove of them wants its clusters' balls in one picture. So many trees get them in each.
   ballsAtOnce = 6,
   // Balls that nobody asked for while the lists were made so often give back their room.
-  keptFor = 90
+  keptFor = 90,
+  // Mirrors that keep the order of their leaves from one picture to the next.
+  keptOrders = 4
 // The clusters of a tree close by, for the place the eye was at.
 // Its bunches lie one level after the other, ready to be copied.
 type Near = Sorted & {
@@ -956,6 +951,7 @@ export function plantCrowns(
       for (const mesh of [stems, leaves]) {
         mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
         mesh.layers.set(closeCity)
+        mesh.layers.enable(leavesInGlass)
         mesh.userData.customFinish = true
         mesh.receiveShadow = true
         mesh.frustumCulled = false
@@ -1007,6 +1003,7 @@ export function plantCrowns(
     )
     fine.instanceMatrix.meshPerAttribute = armLeaves
     fine.layers.set(closeCity)
+    fine.layers.enable(leavesInGlass)
     fine.userData.customFinish = true
     fine.receiveShadow = true
     fine.frustumCulled = false
@@ -1026,16 +1023,11 @@ export function plantCrowns(
     const plain = crownMaterial(clock, crown, 0.5, undefined, true)
     for (const group of blocks.values())
       for (const [g, m, layers] of [
-        [limbs.get(airy ? 0.25 * 0.055 : 0.055)!, bark, [reflectedCity, lampShadow]],
-        [mirrored, plain, [reflectedCity]],
+        [limbs.get(airy ? 0.25 * 0.055 : 0.055)!, bark, [roughPlants, lampShadow]],
+        [mirrored, plain, [roughPlants]],
         [flecks, plain, [lampShadow]],
-        [flecks, plain, [reflectedCity]],
       ] as const) {
-        // Trees that stand before a great window are mirrored leaf by leaf, all others as masses.
-        const close = m === plain && layers[0] === reflectedCity
-        const shown = close
-          ? group.filter((site) => site.hidden < 5 && beforeGlass(site.centre) === (g === flecks))
-          : group
+        const shown = g === mirrored ? group.filter((site) => site.hidden < 5) : group
         if (!shown.length) continue
         const mesh = new T.InstancedMesh(shell(g, shadowsStay), m, shown.length)
         mesh.geometry.setAttribute(
@@ -1079,8 +1071,8 @@ export function plantCrowns(
         pages,
         thick,
         near: new Map<Site, Near>(),
-        /** The same for a pool that takes its picture. */
-        nearPool: new Map<Site, Near>(),
+        /** The same for pools and windows that take their pictures, each from a place of its own. */
+        mirrors: new Map<object | string, Map<Site, Near>>(),
         rough: false,
         /** How often its lists were made. */
         turn: 0,
@@ -1117,7 +1109,11 @@ export function plantCrowns(
   }
 
   const visitor = new T.Vector3(Infinity, 0, 0)
-  const seen = { mirrored: false, eye: new T.Vector3(Infinity, 0, 0), planes: new Float64Array(24) }
+  const seen = {
+    by: undefined as PlantsFor | undefined,
+    eye: new T.Vector3(Infinity, 0, 0),
+    planes: new Float64Array(24),
+  }
   const from = new T.Vector3()
   const facts = forms.map(({ sites, tree, order, far, balls, many, thick, layers, fine }): FormFacts => {
     const { leaves, count, radius, top, base } = tree
@@ -1167,8 +1163,9 @@ export function plantCrowns(
     () => {
       // What was asked for is worked out here instead.
       there = waiting = come = undefined
-      for (const { arm, near, nearPool } of forms)
-        for (const one of [arm, ...near.values(), ...nearPool.values()]) one.waits = undefined
+      for (const { arm, near, mirrors } of forms)
+        for (const one of [arm, ...[near, ...mirrors.values()].flatMap((m) => [...m.values()])])
+          one.waits = undefined
     },
   )
   /** What this picture asks for, if the worker is free. All its parts go in one message. */
@@ -1228,8 +1225,7 @@ export function plantCrowns(
   /** Until then the ball of all of it stands for each, so less of what is out of sight is left out. */
   function roomNear(site: Site, row: number, { many, pages }: (typeof forms)[number]) {
     const start = pages.take(2 * row + 1, many)
-    for (let b = start; b < start + many; b++) pages.own.at.set(site.ball, 4 * b)
-    pages.touch(start, start + many)
+    pages.fill(site.ball, start, start + many)
     site.clusters.ready = 0
     site.clusters.held++
     site.clusters.rough = true
@@ -1244,8 +1240,7 @@ export function plantCrowns(
     if (had >= some) return
     const start = pages.take(2 * row, some),
       room = pages.room(2 * row)
-    for (let b = had; b < room; b++) pages.own.at.set(site.ball, 4 * (start + b))
-    pages.touch(start + had, start + room)
+    pages.fill(site.ball, start + had, start + room)
   }
   const pageOf = ({ form, row, far }: Fit) => forms[form].sites[row][far ? 'far' : 'clusters']
   /** Takes over balls that fit, if their page still has the room they were made for. */
@@ -1324,6 +1319,15 @@ export function plantCrowns(
     return !!near.hasty
   }
 
+  /** The order of clusters as a mirror last had it. Those of the mirrors longest unseen go. */
+  function orderOf(mirrors: (typeof forms)[number]['mirrors'], mirror: object | string) {
+    const had = mirrors.get(mirror) ?? new Map<Site, Near>()
+    mirrors.delete(mirror)
+    mirrors.set(mirror, had)
+    if (mirrors.size > keptOrders) mirrors.delete(mirrors.keys().next().value!)
+    return had
+  }
+
   const show = (
     distanceTo: (box: T.Box3, centre: T.Vector3, reach: number, low: number) => number,
     /** The same for trees close by that are out of the picture, or less than nothing for others. */
@@ -1331,22 +1335,22 @@ export function plantCrowns(
     eye: T.Vector3,
     frustum: T.Frustum,
     zoom: number,
-    /** Whether windows show what stands behind the visitor. */
-    mirrored = false,
     /**
-     * Whether this is for the picture that a pool takes from its own place. The visitor's order
+     * The mirror that takes its picture from here, or nothing for the visitor. The visitor's order
      * stays as it is meanwhile, and so do the leaves picked one by one, which are right from anywhere.
      */
-    forPool = false,
+    mirror?: PlantsFor,
   ) => {
-    if (!forPool) visitor.copy(eye)
-    const alone = !forPool && !mirrored
-    if (alone) pictures++
+    const alone = !mirror
+    if (alone) {
+      visitor.copy(eye)
+      pictures++
+    }
     late = false
     takeIn()
     let still = seen.eye.equals(eye)
-    const glazed = seen.mirrored !== mirrored
-    seen.mirrored = mirrored
+    const other = seen.by !== mirror
+    seen.by = mirror
     seen.eye.copy(eye)
     frustum.planes.forEach(({ normal, constant }, k) => {
       const at = 4 * k,
@@ -1368,13 +1372,14 @@ export function plantCrowns(
     let measuring = true
     for (const [f, form] of forms.entries()) {
       const { sites, batches, arm, trees, many, tree, pages } = form
-      const near = forPool ? form.nearPool : form.near
+      const near = mirror
+        ? orderOf(form.mirrors, typeof mirror === 'object' ? mirror.of : mirror)
+        : form.near
       const row = trees.image.data as Float32Array
       // High above all of them no leaf comes within reach, and those of the last place stay right.
       if (!alone || eye.y < served.up || form.last.nearest < served.from) armReach(f, visitor)
-      if (!still || glazed || form.picked)
-        showArm(arm, mirrored ? [] : frustum.planes, form.fine, form.list)
-      if (alone && !still && !glazed && serves(form, eye, frustum)) {
+      if (!still || other || form.picked) showArm(arm, frustum.planes, form.fine, form.list)
+      if (alone && !still && !other && serves(form, eye, frustum)) {
         late = form.behind = true
         continue
       }
@@ -1434,8 +1439,8 @@ export function plantCrowns(
           const { elements: m } = matrix
           away =
             Math.max(1, Math.hypot(eye.x - m[12], eye.z - m[14], Math.max(0, eye.y - box.max.y))) / m[5]
-          const i = formFor(level, forPool ? -1 : site.wood, batches.length, off)
-          if (!forPool) site.wood = i
+          const i = formFor(level, mirror ? -1 : site.wood, batches.length, off)
+          if (alone) site.wood = i
           // The wood of another level stays until that of this one is there.
           if (i !== level) {
             due[level] = Math.min(due[level], away)

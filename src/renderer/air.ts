@@ -94,7 +94,10 @@ vec3 blueing(float metres){
 // Walkers keep the tuned air of the street. The layer takes over in the climb.
 // The veil over ground seen from above is mostly skylight: bluer and dimmer
 // than the bank of haze along the horizon.
-uniform float skyHeld;
+// How bright the air is before far things, against the sky, and its tint.
+uniform vec3 skyHeld;
+// Metres for which the air stays clear.
+uniform float clearFor;
 // How many times thicker the air of a photograph is than that of the walk.
 uniform float smoke;
 vec3 veilLight(vec3 d){
@@ -132,7 +135,7 @@ vec3 throughAir(vec3 radiance,vec3 offset){
   float mu=max(cosine,0.);
   // The plates of A45492 and A46147S are clear for the first hundred metres
   // and keep dark roofs and trunks at 300 m, and near black slate at 800 m.
-  float hazy=metres-90.*(1.-exp(-metres/90.));
+  float hazy=metres-clearFor*(1.-exp(-metres/clearFor));
   float depth=hazy*(.00008+.00017*low*(1.+.72*mu*mu*mu+.6*cloudCover));
   float risen=aloft();
   depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen)*smoke;
@@ -164,10 +167,11 @@ export function airLight() {
     cloudCover = { value: 0 },
     // How far the sun breaks through the haze of a photograph, from 0 to 1.
     fairness = { value: 0 },
-    skyHeld = { value: 1 },
+    skyHeld = { value: new T.Vector3(1, 1, 1) },
+    clearFor = { value: 90 },
     mist = { value: 0 },
     smoke = { value: 1 }
-  const uniforms = { solarDirection, cloudCover, fairness, skyHeld, mist, smoke }
+  const uniforms = { solarDirection, cloudCover, fairness, skyHeld, clearFor, mist, smoke }
   // Open sky and bounce strength relative to the baked walk, a spare
   // channel, then the share of the traced field.
   const indirectScale = { value: new T.Vector4(1, 1, 0, 1) }

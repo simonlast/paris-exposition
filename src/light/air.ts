@@ -33,6 +33,8 @@ let first = new Uint8Array(0)
 const luma = [0.2126, 0.7152, 0.0722]
 export const softUnit = 1.23 * bounceGrid.sky.reduce((sum, v, i) => sum + v * luma[i], 0)
 
+/** What the traced light is multiplied with, for another strength or tint than it was traced with. */
+export const softTone = { value: new T.Vector3(1, 1, 1) }
 /** 1 on the walk. A photograph has a sun and a sky of its own. */
 export const walking = { value: 1 }
 /** How much of the light around the visitor comes from the cells, from 0 to 1. They know what stands within a
@@ -44,6 +46,7 @@ export const airUniforms: Record<string, T.IUniform> = {
   // For each level how far its light reaches around the visitor, and how much of it is mixed in.
   airReach: { value: [] as T.Vector2[] },
   walking,
+  softTone,
 }
 
 /** The first file, and then the light of the place where the visit begins. */
@@ -346,6 +349,7 @@ export function airLightGLSL() {
   uniform highp sampler3D airCells;
   uniform vec2 airEye,airReach[${cells.length}];
   uniform float walking;
+  uniform vec3 softTone;
   // Where most of the light comes from, and how much stronger it is than from the other side.
   vec3 softWay=vec3(0.);
   float airSide(vec3 n){ return max(.08,1.+2.*dot(softWay,n)); }
@@ -387,7 +391,7 @@ export function airLightGLSL() {
     light.gb-=.5*vec2(max(light.g-.4,0.),min(light.b-.4,0.));
     // Against light traced for every dot, shade was too dark and too blue in 20 of 22 places, by this much:
     // a cell takes the mean of what stands in it, and warm light from a wall close by is thinned out.
-    got.rgb=litFrom(light.r,light.gb)*airSide(n)*${f(softUnit)}*vec3(1.08,1.06,1.005);
+    got.rgb=litFrom(light.r,light.gb)*airSide(n)*${f(softUnit)}*vec3(1.08,1.06,1.005)*softTone;
     return min(1.,(1.-left)*1.02);
   }
 `

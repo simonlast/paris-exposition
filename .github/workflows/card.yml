@@ -39,6 +39,9 @@ jobs:
       - run: npx playwright install chromium
       - name: Small scenes
         run: npm run test:renderer -- webgpu --gpu
+      - name: Sun through a roof
+        if: success() || failure()
+        run: npm run test:renderer -- roofGlass --gpu
       - name: Hard cases
         if: success() || failure()
         env:

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { arrivalsOf } from './arrivals.ts'
 import { roundTheEye } from './roundTheEye.ts'
+import { allowanceOf } from './allowance.ts'
 import { budgetOf } from './budget.ts'
 import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
@@ -18,7 +19,7 @@ import {
   type Stood,
   type View,
 } from './aim.ts'
-import { chooserOf, type Chooser, type Still } from './chooser.ts'
+import { chooserOf, type Chooser, type Learnt, type Still } from './chooser.ts'
 import type { Balls, Card } from './gl.ts'
 import { layerOf, packUp } from './packed.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
@@ -1312,6 +1313,8 @@ export function* joining(
         course?: Seen
         parts: Map<T.Camera, Seen>
         others: Map<T.Camera, { seen: Seen; used: number }>
+        /** What those knew whose camera draws nothing any more, one list for each kind of picture. */
+        known: Learnt[]
       }
     | undefined
   // Which of them a camera has. What a mirror shows is kept while it stands still.
@@ -1323,14 +1326,23 @@ export function* joining(
       return parts.get(camera)!
     }
     if (isEye(eye)) return views!.eye
-    const { others } = views!
+    const { others, known } = views!
     let one = others.get(camera)
     if (!one) {
       if (others.size >= 12) {
         const [[oldest]] = [...others].sort(([, a], [, b]) => a.used - b.used)
         letGo(oldest)
       }
-      others.set(camera, (one = { seen: chooser!.view(0.1, true, false, 'mirror'), used: 0 }))
+      const seen = chooser!.view(0.1, true, false, 'mirror')
+      // The one drawn last most likely stands close by, and needs about as much.
+      const from = [...others.values()]
+        .sort((a, b) => b.used - a.used)
+        .map(({ seen }) => seen.knows(withCamera))
+        .concat(known)
+        .find(({ again }) => card!.fits(again))
+      // With one finish for all nothing is written down.
+      if (from && !scene.overrideMaterial) seen.learn(from)
+      others.set(camera, (one = { seen, used: 0 }))
     }
     one.used = frames
     return one.seen
@@ -1345,6 +1357,8 @@ export function* joining(
       const { at, tries } = maps.get(camera) ?? { at: -Infinity, tries: 0 }
       maps.set(camera, { at, tries, rough: behindOf(seen.told) || seen.told.rough > 0 })
     }
+    const one = seen.knows(withCamera)
+    views!.known = [one, ...views!.known.filter(({ again }) => again.into !== one.again.into)]
     seen.end()
     views!.others.delete(camera)
   }
@@ -2292,6 +2306,8 @@ export function* joining(
   // Before so many milliseconds of a picture's work are over, shapes have to be on their way to the card.
   // Mirrors and all that is drawn by itself come after, and sixty pictures a second have 16.7.
   const inTime = 10
+  // So many go to all that could come a picture later, and more as long as pictures come in time.
+  const canWait = 3
   // As many bytes of shapes as a picture takes in at the most, and as many as may lie before the card
   // at a time. A card that has to take in more holds up the picture just as a busy page does.
   const aPicture = 4e6
@@ -2878,6 +2894,8 @@ export function* joining(
   // How many mirrors were drawn since shapes were last sent.
   let others = 0
   const budget = budgetOf()
+  const allowance = allowanceOf()
+  const shapesNow = allowance.of('shapes')
   // How the eye stood in the picture before.
   const restedAt = new T.Matrix4()
   let atOnce = false,
@@ -2993,7 +3011,8 @@ export function* joining(
             const usual = 1.75 * part * pace
             const long = even ? Math.min(usual, budget.left(inTime, least) / 2) : usual
             const bytes = even ? Math.min(3.5e6 * part, (aPicture / 2) * eager) : 3.5e6 * part
-            store?.load(bytes * pace, long)
+            const now = probe?.untimed ? long : Math.min(long, allowance.left(least / 2))
+            shapesNow.run(() => store?.load(bytes * pace, now))
             if (rough > leapt * seen || comes) feedOn()
           }
         // What has to go for the next shapes goes with a choice, so that the next picture can do with it.
@@ -3036,6 +3055,7 @@ export function* joining(
           sun: chooser.view(1, true, false, 'sun', true),
           parts: new Map(),
           others: new Map(),
+          known: [],
         }
       }
       const shapes = new Map<Place, Promise<Packed | undefined>>()
@@ -3138,7 +3158,12 @@ export function* joining(
     /** Look where all that moves stands now. `prepare` does it for each picture. */
     travel,
     /** To be told when the work on a picture begins, so that slow ones take less in. */
-    begin: budget.begin,
+    begin() {
+      budget.begin()
+      allowance.begin(canWait * budget.gives() * budget.pace())
+    },
+    /** What the scene does beside its picture and could do with a later one asks here (allowance.ts). */
+    allowance,
     /** What the shapes in pieces take on the card. */
     store: () => store,
     fillIn,
@@ -3397,6 +3422,14 @@ export function* joining(
       for (const [camera, { seen }] of views!.others)
         if (!isMap(camera)) Object.assign(seen.told, { short: false, came: 0 })
       return true
+    },
+    /**
+     * This camera draws nothing any more. What its draws were stays known, and the next camera of its
+     * kind begins with that. So whoever draws one small picture while nobody looks and says this spares
+     * the visitor the longest one, in which all draws are made for the first time.
+     */
+    ended(camera: T.Camera) {
+      if (views?.others.has(camera)) letGo(camera)
     },
     // Draw the scene with one finish for everything.
     override(camera: T.Camera, material: T.Material) {

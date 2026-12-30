@@ -5,7 +5,7 @@ import { hangSigns } from '../kit/signs/relief.ts'
 import { placeSigns } from '../kit/signs/places.ts'
 import type { Gilding } from '../kit/gilding.ts'
 import type { FoliageTextures } from '../plants/foliage.ts'
-import type { ForPool } from '../renderer/around.ts'
+import type { PlantsFor } from '../renderer/around.ts'
 import { britishLamp } from './britain/lamp.ts'
 import { delicesFinish } from './quays/delices.ts'
 import { carnationFinish } from '../plants/carnations.ts'
@@ -135,13 +135,12 @@ export function* pavilions(
     eye: T.Vector3,
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
-    mirrored?: (bounds: T.Box3) => boolean,
     rests?: boolean,
-    forPool?: ForPool,
+    mirror?: PlantsFor,
     inner?: number,
   ) {
     wave(seconds, eye)
-    advanceGrove(seconds, eye, frustum, hidden, mirrored, rests, forPool, inner)
+    advanceGrove(seconds, eye, frustum, hidden, rests, mirror, inner)
   }
   probe?.mark?.('landscape')
   yield

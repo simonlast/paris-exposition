@@ -478,6 +478,11 @@ const tiered = ({ finish, shape: g }: Bin) =>
 // targets only need the low-frequency silhouette. Share the instance buffers.
 export const closeCity = 8,
   reflectedCity = 9,
+  // Leaves and boughs as they are, for the mirrors in glass. The visitor sees them on `closeCity`.
+  leavesInGlass = 12,
+  // Trees and beds as rough masses, for the river, whose waves break up what they mirror, and for
+  // pictures that are blurred anyway.
+  roughPlants = 14,
   // Houses and trees of the city as the sun sees them: always whole, whatever
   // the eye has put away.
   cityShade = 23

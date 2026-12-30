@@ -9,7 +9,6 @@ import {
   spotGrid,
   filmGLSL,
   globalLook,
-  walkAir,
   walkSky,
   walkWhites,
 } from '../light/look.ts'
@@ -225,138 +224,11 @@ function showOf(flat: T.BufferGeometry, [left, low, right, high]: number[]) {
   uv.copyArray(corners).needsUpdate = true
 }
 
-export function contactPass() {
-  const target = new T.WebGLRenderTarget(1, 1, {
-    ...viewTarget,
-    depthTexture: new T.DepthTexture(1, 1),
-    // The small levels carry light scattered inside the lens.
-    generateMipmaps: true,
-    minFilter: T.LinearMipmapLinearFilter,
-  })
-  // Every fourth depth in metres. Wide samples land far apart, and reading
-  // them from the full buffer misses the cache of a tile-based card.
-  // Those of the last picture tell what stood where (steady.ts).
-  const coarse = [0, 1].map(
-    () =>
-      new T.WebGLRenderTarget(1, 1, {
-        format: T.RedFormat,
-        type: T.FloatType,
-        minFilter: T.NearestFilter,
-        magFilter: T.NearestFilter,
-        depthBuffer: false,
-      }),
-  )
-  // Contact, and one over the depth to tell faces apart when it is smoothed.
-  const shade = new T.WebGLRenderTarget(1, 1, {
-    format: T.RGFormat,
-    type: T.HalfFloatType,
-    minFilter: T.NearestFilter,
-    magFilter: T.NearestFilter,
-    depthBuffer: false,
-  })
-  const calm = new T.WebGLRenderTarget(1, 1, {
-    type: T.HalfFloatType,
-    minFilter: T.NearestFilter,
-    magFilter: T.NearestFilter,
-    depthBuffer: false,
-  })
-  // Light spread so widely needs only one dot in eight, each way.
-  const veil = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false })
-  // One texel remembers how far the eye has opened. Two take turns.
-  const eyes = [0, 1].map(
-    () =>
-      new T.WebGLRenderTarget(1, 1, {
-        format: T.RGBAFormat,
-        type: T.HalfFloatType,
-        minFilter: T.NearestFilter,
-        magFilter: T.NearestFilter,
-        depthBuffer: false,
-      }),
-  )
-  // The share of the sun in sight, and where the middle of that share lies.
-  const disc = new T.WebGLRenderTarget(1, 1, {
-    type: T.HalfFloatType,
-    minFilter: T.NearestFilter,
-    magFilter: T.NearestFilter,
-    depthBuffer: false,
-  })
-  // Small spots of the frame, from which the eye judges how far to open.
-  const spots = new T.WebGLRenderTarget(...spotGrid, {
-    type: T.HalfFloatType,
-    minFilter: T.NearestFilter,
-    magFilter: T.NearestFilter,
-    depthBuffer: false,
-  })
-  const uniforms = {
-    meter: { value: disc.texture },
-    opened: { value: eyes[0].texture },
-    // Seconds since the last frame. Below zero the eye settles at once.
-    lapse: { value: -1 },
-    shade: { value: shade.texture },
-    calm: { value: calm.texture },
-    veil: { value: veil.texture },
-    coarse: { value: coarse[0].texture },
-    stood: { value: coarse[1].texture },
-    frame: { value: target.texture },
-    // The same picture and its contact shade, steadied over the last frames.
-    steady: { value: target.texture },
-    // The scene laid out over all dots of the picture, and the size of one of those.
-    drawn: { value: target.texture },
-    dots: { value: new T.Vector2() },
-    // Which way up the last picture is drawn.
-    over: { value: 1 },
-    crisp: { value: 0 },
-    zBuffer: { value: target.depthTexture },
-    ray: { value: new T.Vector4() },
-    depth: { value: new T.Vector2() },
-    pixels: { value: new T.Vector2() },
-    focal: { value: 1 },
-    strength: { value: 1 },
-    gain: { value: 1 },
-    tone: { value: new T.Vector4() },
-    walk: { value: 1 },
-    // Toward the sun in eye space, and the share of its light that clouds pass.
-    sun: { value: new T.Vector4() },
-    // The city beyond the fair recedes as the eye climbs.
-    outside: { value: surroundings() },
-    recession: { value: 0 },
-    skyHeld: { value: 1 },
-    // How far the eye has risen above the ground, from 0 to 1, for its exposure.
-    aloft: { value: 0 },
-    solarDirection: { value: new T.Vector3(0, 1, 0) },
-    cloudCover: { value: 0 },
-    turned: { value: new T.Matrix3() },
-    eye: { value: new T.Vector3() },
-    // How far the visitor stands inside any place with a roof of its own (light/roomEyes.ts), from 0 to 1.
-    indoors: { value: 0 },
-    // Takes the walk to the one look of look.ts. The brightness of ground of paint 1 under the
-    // open sky alone, in the light of the scene, or 0 for the older film. Then how far inside
-    // a room the eye stands: rooms keep their own eye and film.
-    looked: { value: new T.Vector2(lightKept ? softUnit / Math.PI : 0, 0) },
-    softHere,
-    // Where this picture lies in the whole of a photograph: left, bottom, width, height.
-    part: { value: new T.Vector4(0, 0, 1, 1) },
-  }
-  // The bare paint of a photograph's view, drawn only when its own light lies ready.
-  const bare = new T.WebGLRenderTarget(1, 1, viewTarget)
-  const plated = plateQuad({
-    frame: uniforms.frame,
-    zBuffer: uniforms.zBuffer,
-    depth: uniforms.depth,
-    ray: uniforms.ray,
-  })
-  const quad = new T.Mesh(
-    new T.PlaneGeometry(2, 2),
-    new T.ShaderMaterial({
-      uniforms,
-      depthTest: false,
-      depthWrite: false,
-      // It is turned over where it goes right onto the page.
-      side: T.DoubleSide,
-      vertexShader: `varying vec2 st;uniform float walk,over;uniform highp sampler2D meter,opened;
-  flat out float iris;flat out vec3 glare;
-  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.x,position.y*over,0.,1.);}`,
-      fragmentShader: `varying vec2 st;uniform sampler2D steady,zBuffer,veil;
+/** What a finish of its own adds to the last step: names and functions, then what it does to the light `c` before
+ * the film and to the print `plate` after it. */
+export type MoreSteps = { head?: string; light?: string; print?: string }
+/** The last step, from the steadied light of the scene to the screen. */
+const lastStep = (more: MoreSteps = {}) => `varying vec2 st;uniform sampler2D steady,zBuffer,veil;
    uniform highp sampler2D calm;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels,dots;uniform float strength,gain,walk;uniform vec4 sun;
    uniform float recession,crisp,softHere,indoors,scarce,lacked;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
@@ -417,7 +289,7 @@ export function contactPass() {
     return .25*(textureLod(steady,st+a,0.).a+textureLod(steady,st-a,0.).a
      +textureLod(steady,st+b,0.).a+textureLod(steady,st-b,0.).a);
    }
-   void main(){
+${more.head ?? ''}   void main(){
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
     vec4 held=textureLod(steady,st,0.);
     vec3 source=held.rgb;
@@ -474,7 +346,7 @@ export function contactPass() {
      vec2 q=part.xy+st*part.zw-.5;
      c*=1.-.32*older*dot(q,q);
     }
-    vec3 plate;
+${more.light ?? ''}    vec3 plate;
     if(looked.x>0.&&walk>0.){
      // Corners finer than the cells of the soft light stay a little too light in it. Beside light
      // that was traced for every dot, only the darkest tones of the walk were off.
@@ -482,14 +354,168 @@ export function contactPass() {
      plate=lookFilm(c*vec3(${walkWhites.join()})*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)),1.-indoors);
      if(looked.y>0.)plate=mix(plate,develop(c),looked.y);
     }else plate=develop(c);
-    // Under one display level. Prevents bands across the sky.
+${more.print ?? ''}    // Under one display level. Prevents bands across the sky.
     if(walk>0.)plate+=(seed-.5)*.0028*sqrt(plate);
     gl_FragColor=vec4(plate,1.);
     #include <colorspace_fragment>
-   }`,
-    }),
+   }`
+/** What draws the last step in place of the plain one, and what it needs drawn before (finish/index.ts). */
+export type Finish = {
+  material: T.ShaderMaterial
+  /** How far the eye follows the light of the view out of doors, from 0 to 1. */
+  adapts: number
+  before(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, seconds: number): void
+}
+/** Makes the last step with something added, from the numbers that the plain one reads. */
+export type Finisher = (
+  make: (more: MoreSteps, own: Record<string, T.IUniform>) => T.ShaderMaterial,
+  shared: Record<string, T.IUniform>,
+) => Finish
+
+export function contactPass() {
+  const target = new T.WebGLRenderTarget(1, 1, {
+    ...viewTarget,
+    depthTexture: new T.DepthTexture(1, 1),
+    // The small levels carry light scattered inside the lens.
+    generateMipmaps: true,
+    minFilter: T.LinearMipmapLinearFilter,
+  })
+  // Every fourth depth in metres. Wide samples land far apart, and reading
+  // them from the full buffer misses the cache of a tile-based card.
+  const coarse = new T.WebGLRenderTarget(1, 1, {
+    format: T.RedFormat,
+    type: T.FloatType,
+    minFilter: T.NearestFilter,
+    magFilter: T.NearestFilter,
+    depthBuffer: false,
+  })
+  // Contact, and one over the depth to tell faces apart when it is smoothed.
+  const shade = new T.WebGLRenderTarget(1, 1, {
+    format: T.RGFormat,
+    type: T.HalfFloatType,
+    minFilter: T.NearestFilter,
+    magFilter: T.NearestFilter,
+    depthBuffer: false,
+  })
+  // That of the last picture tells what stood where (steady.ts).
+  const calm = [0, 1].map(
+    () =>
+      new T.WebGLRenderTarget(1, 1, {
+        type: T.HalfFloatType,
+        minFilter: T.NearestFilter,
+        magFilter: T.NearestFilter,
+        depthBuffer: false,
+      }),
   )
+  // Light spread so widely needs only one dot in eight, each way.
+  const veil = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false })
+  // One texel remembers how far the eye has opened. Two take turns.
+  const eyes = [0, 1].map(
+    () =>
+      new T.WebGLRenderTarget(1, 1, {
+        format: T.RGBAFormat,
+        type: T.HalfFloatType,
+        minFilter: T.NearestFilter,
+        magFilter: T.NearestFilter,
+        depthBuffer: false,
+      }),
+  )
+  // The share of the sun in sight, and where the middle of that share lies.
+  const disc = new T.WebGLRenderTarget(1, 1, {
+    type: T.HalfFloatType,
+    minFilter: T.NearestFilter,
+    magFilter: T.NearestFilter,
+    depthBuffer: false,
+  })
+  // Small spots of the frame, from which the eye judges how far to open.
+  const spots = new T.WebGLRenderTarget(...spotGrid, {
+    type: T.HalfFloatType,
+    minFilter: T.NearestFilter,
+    magFilter: T.NearestFilter,
+    depthBuffer: false,
+  })
+  const uniforms = {
+    meter: { value: disc.texture },
+    opened: { value: eyes[0].texture },
+    // Seconds since the last frame. Below zero the eye settles at once.
+    lapse: { value: -1 },
+    shade: { value: shade.texture },
+    calm: { value: calm[0].texture },
+    veil: { value: veil.texture },
+    coarse: { value: coarse.texture },
+    stood: { value: calm[1].texture },
+    frame: { value: target.texture },
+    // The same picture and its contact shade, steadied over the last frames.
+    steady: { value: target.texture },
+    // The scene laid out over all dots of the picture, and the size of one of those.
+    drawn: { value: target.texture },
+    dots: { value: new T.Vector2() },
+    // Which way up the last picture is drawn.
+    over: { value: 1 },
+    crisp: { value: 0 },
+    zBuffer: { value: target.depthTexture },
+    ray: { value: new T.Vector4() },
+    depth: { value: new T.Vector2() },
+    pixels: { value: new T.Vector2() },
+    focal: { value: 1 },
+    strength: { value: 1 },
+    gain: { value: 1 },
+    tone: { value: new T.Vector4() },
+    walk: { value: 1 },
+    // Toward the sun in eye space, and the share of its light that clouds pass.
+    sun: { value: new T.Vector4() },
+    // The city beyond the fair recedes as the eye climbs.
+    outside: { value: surroundings() },
+    recession: { value: 0 },
+    skyHeld: { value: new T.Vector3(1, 1, 1) },
+    // How far the eye has risen above the ground, from 0 to 1, for its exposure.
+    aloft: { value: 0 },
+    solarDirection: { value: new T.Vector3(0, 1, 0) },
+    cloudCover: { value: 0 },
+    turned: { value: new T.Matrix3() },
+    eye: { value: new T.Vector3() },
+    // How far the visitor stands inside any place with a roof of its own (light/roomEyes.ts), from 0 to 1.
+    indoors: { value: 0 },
+    // Takes the walk to the one look of look.ts. The brightness of ground of paint 1 under the
+    // open sky alone, in the light of the scene, or 0 for the older film. Then how far inside
+    // a room the eye stands: rooms keep their own eye and film.
+    looked: { value: new T.Vector2(lightKept ? softUnit / Math.PI : 0, 0) },
+    softHere,
+    // Where this picture lies in the whole of a photograph: left, bottom, width, height.
+    part: { value: new T.Vector4(0, 0, 1, 1) },
+  }
+  // The bare paint of a photograph's view, drawn only when its own light lies ready.
+  const bare = new T.WebGLRenderTarget(1, 1, viewTarget)
+  const plated = plateQuad({
+    frame: uniforms.frame,
+    zBuffer: uniforms.zBuffer,
+    depth: uniforms.depth,
+    ray: uniforms.ray,
+  })
+  const lastMaterial = (more?: MoreSteps, own?: Record<string, T.IUniform>) =>
+    new T.ShaderMaterial({
+      uniforms: own ? { ...uniforms, ...own } : uniforms,
+      depthTest: false,
+      depthWrite: false,
+      // It is turned over where it goes right onto the page.
+      side: T.DoubleSide,
+      vertexShader: `varying vec2 st;uniform float walk,over;uniform highp sampler2D meter,opened;
+  flat out float iris;flat out vec3 glare;
+  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.x,position.y*over,0.,1.);}`,
+      fragmentShader: lastStep(more),
+    })
+  const plain = lastMaterial()
+  const quad = new T.Mesh(new T.PlaneGeometry(2, 2), plain)
   quad.frustumCulled = false
+  let finish: Finish | undefined
+  /** Has the last step done another way, or as ever without one. Until it is asked for nothing of it is made. */
+  // Whoever flips between with and without it gets the same one again.
+  const made = new WeakMap<Finisher, Finish>()
+  const finishWith = (finisher?: Finisher) => {
+    finish = finisher && (made.get(finisher) ?? finisher(lastMaterial, uniforms))
+    if (finish) made.set(finisher!, finish)
+    quad.material = finish?.material ?? plain
+  }
   const occlude = new T.Mesh(
     quad.geometry,
     new T.ShaderMaterial({
@@ -768,7 +794,7 @@ export function contactPass() {
   let telling: ReturnType<typeof teller> | undefined, holding: ReturnType<typeof holder> | undefined
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
-  return (
+  const draw = (
     renderer: T.WebGLRenderer,
     scene: T.Scene,
     camera: T.PerspectiveCamera,
@@ -785,6 +811,8 @@ export function contactPass() {
     // Whether this picture goes to the card in parts, as many as it takes turns of the screen, and is kept
     // with its depth to be moved (marquetry/beats.ts).
     parted?: { parts: number; keep(depth: T.Texture): void },
+    // How bright the air is before far things, and its tint.
+    air?: T.Vector3,
   ) => {
     if (sun) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
@@ -793,7 +821,7 @@ export function contactPass() {
       uniforms.cloudCover.value = 1 - clear
     } else uniforms.sun.value.set(0, 0, 1, 0)
     uniforms.recession.value = risen(camera.position.y)
-    uniforms.skyHeld.value = heldSky(walkAir)
+    if (air) uniforms.skyHeld.value.copy(air)
     uniforms.turned.value.setFromMatrix4(camera.matrixWorld)
     uniforms.eye.value.copy(camera.position)
     // From the air crowns and shaded roofs fill most of the view, and a photographer
@@ -863,18 +891,18 @@ export function contactPass() {
     }
     probe?.begin('contact', gl)
     if (strength > 0) {
-      coarse.reverse()
-      coarse[0].setSize(Math.ceil(width / 4), Math.ceil(height / 4))
-      uniforms.coarse.value = coarse[0].texture
-      uniforms.stood.value = coarse[1].texture
-      renderer.setRenderTarget(coarse[0])
+      coarse.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
+      renderer.setRenderTarget(coarse)
       renderer.render(reduce, screen)
       shade.setSize(width, height)
       renderer.setRenderTarget(shade)
       renderer.render(occlude, screen)
     }
-    calm.setSize(width, height)
-    renderer.setRenderTarget(calm)
+    calm.reverse()
+    calm[0].setSize(width, height)
+    uniforms.calm.value = calm[0].texture
+    uniforms.stood.value = calm[1].texture
+    renderer.setRenderTarget(calm[0])
     renderer.render(settle, screen)
     veil.setSize(Math.ceil(width / 8), Math.ceil(height / 8))
     renderer.setRenderTarget(veil)
@@ -893,7 +921,14 @@ export function contactPass() {
     iris.material.uniforms.opened.value = last.texture
     const { share, opened } = roomEye(camera.position)
     uniforms.indoors.value = share
-    iris.material.uniforms.settled.value.set(opened, share)
+    // An eye that follows less stays nearer to what suits a street half in the sun.
+    const holds = finish && uniforms.looked.value.x > 0 ? (1 - finish.adapts) * (1 - share) : 0
+    const fixed = share + holds
+    const street = sunnyEye / uniforms.looked.value.x
+    iris.material.uniforms.settled.value.set(
+      holds ? 2 ** ((share * Math.log2(opened) + holds * Math.log2(street)) / fixed) : opened,
+      fixed,
+    )
     if (opens !== 'stays') {
       if (uniforms.looked.value.x > 0 && uniforms.walk.value > 0) {
         showOf(spotted.geometry, seenOf(part))
@@ -922,6 +957,7 @@ export function contactPass() {
       width === wide && height === high ? target.texture : larger.lay(renderer, target, wide, high)
     uniforms.steady.value = steady.render(renderer, camera, wide, high, time, fewer)
     uniforms.crisp.value = steady.crisp()
+    finish?.before(renderer, camera, time / 1000)
     renderer.setRenderTarget(null)
     if (probe?.tells) {
       telling ??= teller(uniforms)
@@ -938,6 +974,7 @@ export function contactPass() {
     parted?.keep(target.depthTexture!)
     probe?.end()
   }
+  return Object.assign(draw, { finishWith })
 }
 // Metres along the line of sight, in 4094 steps of a logarithm from half a metre to 4 km, and 0 for
 // the sky. src/loading/outlook.worker.ts reads it. Or the light: the iris in steps of a logarithm from 1/16

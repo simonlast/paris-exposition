@@ -16,7 +16,10 @@ const server = remote
   ? null
   : await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 4205 } })
 const url = remote || server.resolvedUrls.local[0]
-const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+const browser = await chromium.launch({
+  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
+  args: ['--enable-unsafe-swiftshader'],
+})
 if (process.env.CI) {
   const page = await browser.newPage()
   console.log(
@@ -62,7 +65,7 @@ const world = async () => Object.assign(draw, { expect() {}, push() {}, still() 
     setTimeout(() => handed(drew))
     return drew
   },
-  part: () => 1, idle: () => new Promise((done) => setTimeout(done, window.busy ?? 0)), pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => window.sharp !== false, finished: () => window.whole !== false, resting: () => true, calm: () => true }); Object.assign(world, { world })
+  part: () => 1, idle: () => new Promise((done) => setTimeout(done, window.busy ?? 0)), pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => window.sharp !== false, finished: () => window.whole !== false, resting: () => true, calm: () => true, tune: async (look) => { window.tuned = look }, rests: () => undefined }); Object.assign(world, { world })
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await r.fulfill({ contentType: 'text/javascript', body })
   })
@@ -146,6 +149,7 @@ async function exercise(mobile, part = 'all') {
   )
   await shot('initial')
   if (!['archive', 'notes'].includes(part)) await move()
+  if (part === 'all' && !mobile) await tunes()
   if (part !== 'tour') {
     if (part !== 'notes') await browse()
     await readNotes()
@@ -501,6 +505,60 @@ async function exercise(mobile, part = 'all') {
     }
     assert.equal(await title(), 'Rue des Boutiques')
     console.log(name, 'movement passed')
+  }
+
+  // The panel that turns the look: L opens it, and nothing is changed before somebody turns something.
+  async function tunes() {
+    assert.equal(await page.locator('#tuning').count(), 0, 'nothing of it is there before')
+    await page.keyboard.press('l')
+    await page.waitForSelector('#tuning', { state: 'visible' })
+    await shot('look')
+    if (!quick) return void (await page.keyboard.press('Escape'))
+    const shows = (check, what) =>
+      page.waitForFunction(check).catch(() => assert.fail(`the scene gets ${what}`))
+    const field = (key) => page.locator(`#tuning [data-key=${key}] input[type=text]`)
+    await shows(() => window.tuned === undefined, 'nothing at first')
+    await field('hour').fill('18:15')
+    await field('bloom').fill('0.4')
+    await page.keyboard.press('Enter')
+    await shows(() => tuned?.dials.hour === 18.25 && tuned.finish?.bloom === 0.4, 'both')
+    assert.ok(await page.isVisible('#tuning p'), 'it says what does not follow the hour')
+    // The keys walk on.
+    const from = await pose()
+    await page.keyboard.down('w')
+    await page.waitForTimeout(400)
+    await page.keyboard.up('w')
+    assert.notDeepEqual(await pose(), from)
+    await click('#tuning [data-do=before]')
+    await shows(() => window.tuned === undefined, 'the fair as it is made')
+    await click('#tuning [data-do=before]')
+    await shows(() => tuned?.finish?.bloom === 0.4, 'the look again')
+    await page.fill('#tuning form input', 'Mine')
+    await page.keyboard.press('Enter')
+    await click('#tuning [data-do=reset]')
+    await shows(() => window.tuned === undefined, 'nothing after a reset')
+    await page.getByRole('button', { name: 'Mine', exact: true }).click()
+    await shows(() => tuned?.dials.hour === 18.25, 'the kept look')
+    await page.getByRole('button', { name: 'Delete Mine' }).click()
+    await page.locator('#tuning [data-key=bloom] button').dblclick()
+    await shows(() => tuned && !tuned.finish, 'no bloom after a double click')
+    await page.keyboard.press('Escape')
+    assert.ok(await page.isHidden('#tuning'))
+    // A link shows a look without the panel, and a plain visit shows none.
+    const link = new URL(await address(page))
+    const plain = link.href
+    link.searchParams.set('look', 'hour:8,haze:3')
+    for (const [to, check] of [
+      [link.href, () => window.tuned?.dials.haze === 3 && tuned.dials.hour === 8],
+      [plain, () => window.tuned === undefined],
+    ]) {
+      await page.goto('about:blank')
+      await page.goto(to)
+      await ready()
+      await shows(check, to)
+      assert.equal(await page.locator('#tuning:visible').count(), 0)
+    }
+    console.log(name, 'tuning passed')
   }
 
   async function browse() {

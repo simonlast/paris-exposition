@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { closeCity, leavesInGlass, roughPlants } from '../src/kit/kit.ts'
 import { lampShadow } from '../src/places/bridge/bridgeLights.ts'
 import { treeLight } from '../src/plants/treeLight.ts'
 import { woodGeometry } from '../src/plants/treeMesh.ts'
@@ -18,6 +18,7 @@ import {
   treesPerForm,
 } from '../src/plants/treeCrown.ts'
 import { clusters, layered, leafArea } from '../src/plants/crownNumbers.ts'
+import { seenInGlass } from '../src/renderer/glass.ts'
 import { atOnce } from '../src/marquetry/turns.ts'
 import { coverOf, growth, leafGrowth } from '../src/plants/neighbours.ts'
 import { widen } from '../src/app/moved.ts'
@@ -275,9 +276,6 @@ test('Of the leaves within reach only those in the picture are listed', () => {
   })
   assert.ok(Math.max(...sides) < all, sides + ' of ' + all)
   assert.ok(sides[0] + sides[1] >= all, 'none is lost')
-  // A window may show what stands behind the visitor.
-  advance(0, at, half(1), undefined, () => false)
-  assert.equal(fine().count, all)
 })
 
 test('Each bunch of leaves tells a ball that it stays in, however its tree bends', () => {
@@ -396,7 +394,7 @@ test('Eye, mirrors and sun each see one version of the trees, and idle frames up
     casters.length &&
       casters.every((m) => m.layers.isEnabled(lampShadow) && !m.layers.isEnabled(closeCity)),
   )
-  assert.ok(scene.children.some((m) => m.layers.isEnabled(reflectedCity)))
+  assert.ok(scene.children.some((m) => m.layers.isEnabled(roughPlants)))
   assert.ok(casters.every((m) => !m.layers.isEnabled(0)))
   const leaves = near(scene).find((m) => m.count && m.userData.trees)
   const version = () => leaves.userData.trees.version + leaves.geometry.attributes.bunchAt.version
@@ -408,6 +406,55 @@ test('Eye, mirrors and sun each see one version of the trees, and idle frames up
   assert.equal(new Set(drawn(leaves).map((v) => Math.floor(v / 4096))).size, 2)
   advance(4, eye, everything, () => true)
   assert.ok(near(scene).every((m) => !m.visible))
+})
+
+test('Glass mirrors the leaves that the visitor would see from there, and no rough stand-in', () => {
+  const lens = new T.Layers()
+  for (const layer of seenInGlass()) lens.enable(layer)
+  const { scene, advance } = plot([sample(0, 0), sample(60, 0)])
+  const trees = scene.children.filter((m) => m.name.startsWith('Trees'))
+  const lists = (seen) =>
+    trees
+      .filter((m) => m.layers.test(seen) && m.visible && m.count && m.geometry.attributes.bunchAt)
+      .map((m) => [m.name, [...m.geometry.attributes.bunchAt.array.slice(0, m.count)].sort()])
+  const near = new T.Layers()
+  near.set(closeCity)
+  // Eight metres before the glass stands a tree, and the visitor's image is six behind it.
+  const image = new T.Vector3(0, 1.62, 14),
+    glass = { of: {}, coarser: 1 }
+  advance(0, image, everything)
+  const wanted = lists(near)
+  assert.ok(wanted.length)
+  advance(0, new T.Vector3(0, 1.62, 90), everything)
+  assert.notDeepEqual(lists(near), wanted)
+  advance(0, image, everything, undefined, false, glass)
+  assert.deepEqual(lists(lens), wanted)
+  // Each leaf of the stand-in is as long as an arm and more.
+  assert.ok(trees.every((m) => !m.layers.isEnabled(roughPlants) || !m.layers.test(lens)))
+  // The visitor's own come back.
+  advance(0, image, everything)
+  assert.deepEqual(lists(near), wanted)
+})
+
+test('A narrow mirror draws no more leaves than the eye it is for, even before that one has seen any', () => {
+  const eye = new T.PerspectiveCamera(55, 1.5, 0.1, 500)
+  const view = (fov) => {
+    eye.fov = fov
+    eye.updateProjectionMatrix()
+    return new T.Frustum().setFromProjectionMatrix(eye.projectionMatrix)
+  }
+  const drawn = (fov) => {
+    const { scene, advance } = plot([sample(0, -40)])
+    const viewer = { place: new T.Vector3(), view: view(55) }
+    const mirror = fov && { of: {}, coarser: 1, viewer }
+    advance(0, new T.Vector3(0, 1.62, 0), view(fov ?? 55), undefined, false, mirror)
+    return scene.children
+      .filter((m) => m.name.startsWith('Trees') && m.visible && m.layers.isEnabled(leavesInGlass))
+      .reduce((sum, { geometry: g, count }) => sum + g.index.count * count, 0)
+  }
+  const all = drawn()
+  assert.ok(all > 0)
+  assert.ok(drawn(12) <= all)
 })
 
 test('Trees that leave the view hand their place on, and the others stay where they are', () => {
@@ -566,7 +613,7 @@ test('A view that takes in more than the window shows has every leaf as fine as 
     const view = new T.Frustum().setFromProjectionMatrix(
       new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     )
-    advance(0, camera.position, view, undefined, undefined, undefined, undefined, inner)
+    advance(0, camera.position, view, undefined, undefined, undefined, inner)
     return near(scene)
       .filter((m) => m.count && m.userData.trees)
       .map((m) => [m.name, m.count, m.userData.trees.image.data[16].toFixed(4)])

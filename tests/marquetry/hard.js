@@ -424,6 +424,90 @@ export const cases = {
     }
     return { 'at rest': await it.picture() }
   },
+  // Twenty windows, each with a camera of its own. Only so many cameras are known at a time, and each
+  // but the first begins with the draws that another one knows. To draw all of them the usual way for
+  // each would make one late picture after another.
+  async 'mirrors one after another'(plain, told) {
+    const rooms = []
+    let room = 0
+    if (!plain) {
+      const make = GPUDevice.prototype.createTexture
+      GPUDevice.prototype.createTexture = function (what) {
+        if (what.format === 'rgba32float' && what.usage & GPUTextureUsage.STORAGE_BINDING) room++
+        return make.call(this, what)
+      }
+    }
+    const it = await open(plain, { trees: 12, grass: 2000, houses: 8 })
+    await it.ready
+    const { camera, scene } = it.world
+    const { renderer, joined } = it
+    look(camera, 0, 9, 0)
+    await it.rest()
+    const target = new T.WebGLRenderTarget(wide, high, { samples: 4 })
+    const usual = [],
+      anew = []
+    // The first one begins with far too little room for what it sees. Whoever comes later should know.
+    window.renderProbe.pieces = 1000
+    // Views that nobody chooses for soon give their room back, and a new one must not count as such.
+    window.renderProbe.rest = 40
+    const pictures = {}
+    // One of a few dots goes before, as behind a door. After that none is the first of its kind.
+    if (joined) {
+      const eye = new T.PerspectiveCamera(50, 1, 0.1, 400),
+        small = new T.WebGLRenderTarget(2, 2, { samples: 4 })
+      eye.position.set(0, 2 + ground(0, 9), 9)
+      renderer.setRenderTarget(small)
+      renderer.clear()
+      // More than once, as a mirror of several parts, or there are no numbers of its own yet. The last
+      // picture is not handed over when the camera ends.
+      for (let n = 0; n < 3; n++) {
+        joined.prepare(eye, () => false, false)
+        renderer.render(scene, eye)
+        joined.done()
+      }
+      renderer.setRenderTarget(null)
+      joined.ended(eye)
+      await it.turn()
+    }
+    for (let k = 0; k < 20; k++) {
+      const eye = new T.PerspectiveCamera(50, wide / high, 0.1, 400)
+      eye.position.set(12 * Math.cos(k), 1.7 + ground(0, 9), 9 + 12 * Math.sin(k))
+      eye.rotation.y = 0.4 * k
+      let most = 0,
+        first = 0,
+        made = 0
+      room = 0
+      for (let n = 0; n < (plain ? 1 : 8); n++) {
+        renderer.setRenderTarget(target)
+        renderer.clear()
+        joined?.prepare(eye, () => false, false)
+        renderer.render(scene, eye)
+        joined?.done()
+        renderer.setRenderTarget(null)
+        const { usual = 0, repeated = 0, ...now } = joined?.repeats(eye) ?? {}
+        made = now.made
+        if (!n) first = made
+        most = Math.max(most, usual / (usual + repeated))
+        await it.turn()
+      }
+      usual.push(+most.toFixed(2))
+      anew.push(made - first)
+      rooms.push(room)
+      if (k !== 3 && k !== 19) continue
+      const picture = new Uint8Array(4 * wide * high)
+      await renderer.readRenderTargetPixelsAsync(target, 0, 0, wide, high, picture)
+      pictures['mirror ' + k] = Array.from(picture)
+    }
+    if (joined) {
+      Object.assign(told, { usual, anew, rooms })
+      if (rooms.slice(1).some((n) => n > 1)) throw Error('Room is made twice for one mirror: ' + rooms)
+      if (usual.some((share) => share > 0.6)) throw Error('All drawn the usual way: ' + usual)
+      // The first one finds out how much room it takes, and all others together write less anew.
+      if (anew.slice(1).reduce((sum, n) => sum + n, 0) > anew[0])
+        throw Error('Each writes all down again as its room grows: ' + anew)
+    }
+    return pictures
+  },
   // A small map of one house from the sun, drawn once with one finish for all. It is drawn again
   // only while something that it lacked comes, and mirrors don't wait for it.
   async 'a small map that stays'(plain, told) {

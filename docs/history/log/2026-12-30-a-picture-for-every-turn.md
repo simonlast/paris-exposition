@@ -45,9 +45,9 @@ moved.ts now tells by how much the picture is larger, and a shape is as fine as 
 
 Plants choose their versions by a rule of their own: the distance times how wide the view opens. That took the wider
 picture for a wider lens, and a cypress at Moser stayed a version plainer than without. `widen` now gives back how
-much of the height the window shows, and plants and the choice of window mirrors go by that. Left: two shaders in
-bedding.ts and treeCrown.ts reckon open leaves in beds and the finish of far crowns from the projection as well, 6 % off and without
-a step. To be mended with the next change that needs new shader files anyway.
+much of the height the window shows, and plants and the choice of window mirrors go by that. Two shaders in
+bedding.ts and treeCrown.ts reckoned open leaves in beds and the finish of far crowns from the projection as well.
+They ask `opening.ts` now, as the choice of versions does.
 
 The court was 11 % darker than without moved pictures, and other places up to 7 %. The eye opens by 24 x 16 spots
 of the picture, and those took in what lies beyond the window's edges. Now they lie in the window only (`seenOf`).

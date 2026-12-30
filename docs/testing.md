@@ -59,6 +59,7 @@ Set `CHROME=/opt/pw-browsers/chromium`. The first run takes some six minutes, th
 | `node tests/orbs.mjs`                               | Every photograph's sphere can be seen, in the real scene (8 min)                                      |
 | `node tests/walk.mjs [part]`                        | Walks a route and compares pictures                                                                   |
 | `node tools/blind.mjs`                              | Lays out pictures for a blind judge                                                                   |
+| `node tests/finish.mjs`                             | Draws every effect of the finish on a small scene, in WebGL and WebGPU                                |
 | `node tools/besideWalk.mjs`                         | Draws the walk with a photograph's frame, for [the judge of old against new](critique/walk-beside.md) |
 | `node tools/shapesTouched.mjs <branch>`             | Files with which a branch may change the sky light                                                    |
 | `node tools/loadTime.mjs`, `node tools/opening.mjs` | Stages of the opening                                                                                 |

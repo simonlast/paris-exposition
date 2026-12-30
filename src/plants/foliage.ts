@@ -5,12 +5,13 @@ import { again } from '../loading/arrive.ts'
 import { file } from '../loading/files.ts'
 import { closeCity, reflectedCity } from '../kit/kit.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
-import type { ForPool } from '../renderer/around.ts'
+import type { PlantsFor } from '../renderer/around.ts'
 import { staticBatches } from '../renderer/staticBatches.ts'
 import { plantTextures } from './plantAtlas.ts'
 import { loadTrees } from './trees.ts'
 import { barkMaterial } from './treeMaterial.ts'
 import { dug, plantGardens, topiary } from './gardens.ts'
+import { opens } from './opening.ts'
 import { treeFeet } from './treeFeet.ts'
 import { growLimbs } from './limbs.ts'
 import { leafArea, speciesOf } from './crownNumbers.ts'
@@ -496,45 +497,43 @@ export function* grove(
     eye: T.Vector3,
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
-    mirrored?: (bounds: T.Box3) => boolean,
     /** Whether the view is that of the last frame. */
     rests = false,
-    /** Set when this is for a pool's picture, so that all goes back to the visitor soon. */
-    forPool?: ForPool,
+    /** The mirror this is for, so that all goes back to the visitor soon. */
+    mirror?: PlantsFor,
     /** How much of the view's height the window shows. The rest makes nothing look smaller. */
     inner = 1,
   ) => {
     clock.value = seconds
     // Judge distance by apparent size, so a long lens or an enlarged
     // plate gets the detail its magnification shows.
-    const field = Math.PI - frustum.planes[2].normal.angleTo(frustum.planes[3].normal)
-    const now = T.MathUtils.clamp(
-      (inner * Math.tan(field / 2)) / Math.tan((27.5 * Math.PI) / 180),
-      0.12,
-      1.4,
-    )
+    const glass = typeof mirror === 'object' ? mirror : undefined
+    // A mirror in glass is cut to its panes, so its own width says nothing.
+    const [, , under, over] = (glass?.viewer?.view ?? frustum).planes
+    const now = opens(under, over, inner)
     // It comes from two slanted planes, so it differs by a hair whenever the eye turns, and
     // then every bed was looked at again.
     if (Math.abs(now - zoom) > 1e-6) zoom = now
-    showGardens(eye, zoom, forPool)
+    const by = zoom * (glass?.coarser ?? 1)
+    // Beds in glass are those that the viewer has, so they are laid out once for both.
+    if (typeof mirror !== 'object') showGardens(eye, zoom, mirror)
+    else if (mirror.viewer) showGardens(mirror.viewer.place, zoom)
+    else showGardens(eye, zoom, 'side')
     view.copy(frustum)
     if (eye.y >= served.up) for (const side of view.planes) side.constant += served.wider * eye.y
     // Measure to the edge of the crown, where its closest leaves are.
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
-      // A window shows a tree behind the visitor small and dim. Nearer than this it would
-      // also lose the leaves outside the picture.
-      if (!view.intersectsBox(box) || hidden?.(box))
-        return away < 150 && mirrored?.(box) ? Math.max(50, away) * zoom : -1
-      return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * zoom
+      if (!view.intersectsBox(box) || hidden?.(box)) return -1
+      return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * by
     }
     // Trees around the visitor that only a turn of the head keeps out of the picture.
     const besideAt = (box: T.Box3, centre: T.Vector3, reach: number) => {
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
-      return away < around && !view.intersectsBox(box) ? Math.max(0, away) * zoom : -1
+      return !glass && away < around && !view.intersectsBox(box) ? Math.max(0, away) * zoom : -1
     }
     if (rests && !showTrees.late()) return
-    showTrees(distanceTo, besideAt, eye, frustum, zoom, !!mirrored, !!forPool)
+    showTrees(distanceTo, besideAt, eye, frustum, by, mirror)
   }
   return Object.assign(advance, { material })
 }

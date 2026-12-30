@@ -52,7 +52,7 @@ export async function drawWindows(canvas, context, read) {
     )
     for (let i = 0, more = true; more; i++) {
       if (i > 600) throw Error('The windows never come to rest')
-      const update = { renderer, scene, eye, frustum, light: 'walk', still }
+      const update = { renderer, scene, eye, frustum, light: 'walk', still, plant() {} }
       mirrors.plan(update)
       more = mirrors(update)
       // Files come from beside the page.

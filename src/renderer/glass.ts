@@ -1,7 +1,9 @@
 import * as T from 'three'
-import { reflectedCity } from '../kit/kit.ts'
+import { leavesInGlass, reflectedCity } from '../kit/kit.ts'
 import { reflectedGround } from '../ground/ground.ts'
+import { freely, type Allowance } from '../marquetry/allowance.ts'
 import { softer } from './joined.ts'
+import type { PlantsFor } from './around.ts'
 import { reflectedRow } from './detail.ts'
 import { oppositeGLSL, oppositePictures, type TakenStreet } from './opposite.ts'
 import { paneMasks } from './paneMask.ts'
@@ -798,16 +800,31 @@ export type WindowUpdate = {
   /** The eye has leapt and its picture is still rough. Only windows without a mirror get one. */
   landing?: boolean
   hidden?: (box: T.Box3) => boolean
+  /** Puts out the leaves that a mirror shows from its place, before each of its pictures. */
+  plant: (eye: T.Vector3, frustum: T.Frustum, mirror: PlantsFor) => void
+  /** Asked before a picture is drawn that would only be a better one. Without it, all may come. */
+  allowance?: Allowance
 }
+const clipped = new T.Matrix4(),
+  sight = new T.Frustum()
+/** What a mirror's camera takes in. The next call changes it. */
+const seenBy = ({ projectionMatrix, matrixWorldInverse }: T.Camera) =>
+  sight.setFromProjectionMatrix(clipped.multiplyMatrices(projectionMatrix, matrixWorldInverse))
+// Beside what is on every layer. Plants are the same as the visitor sees, not a rough stand-in.
+export const seenInGlass = () => [
+  reflectedGround,
+  reflectedCity,
+  leavesInGlass,
+  reflectedRow(1),
+  reflectedRow(2),
+]
 export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   const { street } = sheets
   const farOnes = glints(scene, sheets),
     middling = streetOnly(scene, sheets)
   const mirror = new T.PerspectiveCamera()
   mirror.matrixAutoUpdate = mirror.matrixWorldAutoUpdate = false
-  mirror.layers.set(0)
-  for (const layer of [reflectedGround, reflectedCity, reflectedRow(1), reflectedRow(2)])
-    mirror.layers.enable(layer)
+  for (const layer of seenInGlass()) mirror.layers.enable(layer)
   const spare: T.WebGLRenderTarget[] = []
   const box = new T.Box2(),
     clip = new T.Matrix4(),
@@ -930,11 +947,11 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     // Frames since the last small mirror, and since the last picture of the street.
     since = { mirror: 0, street: 0, landing: 0, silver: 0 },
     left = false
-  const sights: T.Frustum[] = []
   // Chooses the windows that are drawn anew in this frame. If there are any, it returns a test
   // of what shows in them, for whatever puts out the trees behind the visitor's back.
   function plan(update: WindowUpdate) {
     const { renderer, eye, frustum, light, still, anew, opening, landing, hidden } = update
+    const { allowance = freely } = update
     frame++
     const rests = last.equals(eye.matrixWorld)
     last.copy(eye.matrixWorld)
@@ -1094,9 +1111,16 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     if (rests || since.mirror >= (crowded ? pace.crowded : pace.mirror))
       due = [...must, ...waiting.slice(0, room)]
     else due = must
+    // What would only be better waits for a picture that has less to do.
+    const waits = (due.length > must.length || half !== undefined) && !still && !allowance.may()
+    if (waits) {
+      due = must
+      if (half !== undefined) since.street = pace.crowded
+      half = undefined
+    }
     if (due.length > must.length) since.mirror = 0
     const fading = street.settle(light)
-    left = dull || fading || next !== undefined || street.coming() || due.length < jobs.length
+    left = waits || dull || fading || next !== undefined || street.coming() || due.length < jobs.length
     // One picture now and then, and none that would only be a better one.
     if (landing && !still) {
       const first = due.find(({ s }) => s.light !== light)
@@ -1106,26 +1130,10 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       if (!now || first) half = undefined
       left = true
     }
-    due.forEach(({ s, box }, i) => {
-      behind(eye, s.normal, s.offset, mirror)
-      narrow(mirror, box, s.normal, s.offset)
-      clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
-      ;(sights[i] ??= new T.Frustum()).setFromProjectionMatrix(clip)
-    })
-    let many = due.length
-    if (half !== undefined) {
-      street.aim(half, mirror)
-      clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
-      ;(sights[many++] ??= new T.Frustum()).setFromProjectionMatrix(clip)
-    }
-    if (!many) return
-    return (box: T.Box3) => {
-      for (let i = 0; i < many; i++) if (sights[i].intersectsBox(box)) return true
-      return false
-    }
+    return due.length > 0 || half !== undefined
   }
   // Draws them, and tells whether another frame would still sharpen something.
-  function reflect({ renderer, scene, eye, light, still }: WindowUpdate) {
+  function reflect({ renderer, scene, eye, frustum, light, still, plant }: WindowUpdate) {
     const { width, height } = renderer.domElement
     for (const { s, small, box, pixels, parts, panes } of due) {
       behind(eye, s.normal, s.offset, mirror)
@@ -1150,7 +1158,13 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       t.scissor.set(0, 0, w, h)
       renderer.setRenderTarget(t)
       const from = image.setFromMatrixPosition(eye.matrixWorld)
-      softer.set(mirror, still ? 1 : coarserIn(panes, s.normal, s.offset, from))
+      const coarser = still ? 1 : coarserIn(panes, s.normal, s.offset, from)
+      softer.set(mirror, coarser)
+      plant(mirror.position, seenBy(mirror), {
+        of: s,
+        coarser,
+        viewer: { place: eye.position, view: frustum },
+      })
       renderStatic(renderer, scene, mirror)
       s.held.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
       const u = s.material.uniforms
@@ -1172,6 +1186,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     if (half !== undefined) {
       paneMasks.delete(mirror)
       softer.delete(mirror)
+      street.aim(half, mirror)
+      plant(mirror.position, seenBy(mirror), { of: street, coarser: 1 })
       street.draw(renderer, scene, mirror, half, light)
     }
     street.takeIn(renderer, mirror)
@@ -1185,14 +1201,9 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     street.renew()
   }
   /** The street of one half as its file has it, for tools/makeMirrors.mjs. */
-  const take = (
-    renderer: T.WebGLRenderer,
-    plant: (eye: T.Vector3, frustum: T.Frustum) => void,
-    id: number,
-  ) => {
+  const take = (renderer: T.WebGLRenderer, plant: WindowUpdate['plant'], id: number) => {
     street.aim(id, mirror)
-    clip.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
-    plant(mirror.position, new T.Frustum().setFromProjectionMatrix(clip))
+    plant(mirror.position, seenBy(mirror), { of: street, coarser: 1 })
     paneMasks.delete(mirror)
     street.draw(renderer, scene, mirror, id, 'walk')
     return street.place(id)
@@ -1244,9 +1255,7 @@ export function bentGlass(
   })
   const camera = new T.CubeCamera(0.1, 2500, target)
   camera.position.set(x, ground + 1.62, z)
-  camera.layers.set(0)
-  for (const layer of [reflectedGround, reflectedCity, reflectedRow(1), reflectedRow(2)])
-    camera.layers.enable(layer)
+  for (const layer of seenInGlass()) camera.layers.enable(layer)
   const material = new T.ShaderMaterial({
     name: 'bent shop window',
     transparent: true,
@@ -1276,7 +1285,7 @@ void main(){${bend}
     near = false,
     stale = false,
     whole = false
-  function prepare({ renderer, scene, eye, frustum, light: now, still, hidden }: WindowUpdate) {
+  function prepare({ renderer, scene, eye, frustum, light: now, still, hidden, plant }: WindowUpdate) {
     near = eye.position.distanceTo(camera.position) < 40
     const seen = (material.visible = frustum.intersectsSphere(bounds) && !hidden?.(extent))
     // Each side is a drawing of the whole fair. A still view, or the first one,
@@ -1305,7 +1314,9 @@ void main(){${bend}
       const flat = new T.WebGLRenderTarget(size, size, samples)
       for (const last = still || first ? 6 : face + 1; face < last; face++) {
         renderer.setRenderTarget(flat)
-        renderStatic(renderer, scene, camera.children[face] as T.PerspectiveCamera)
+        const side = camera.children[face] as T.PerspectiveCamera
+        plant(camera.position, seenBy(side), { of: camera, coarser: 1 })
+        renderStatic(renderer, scene, side)
         target.texture.generateMipmaps = face === 5
         copy.material.uniforms.picture.value = flat.texture
         renderer.setRenderTarget(target, face)
