@@ -21,7 +21,7 @@ import { noWebGPU } from './support.ts'
 import { KeepsDots, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { partIn, sharedCorners } from './shared.ts'
-import { isTold, once as answered } from './told.ts'
+import { asked as answersAsked, isTold, once as answered } from './told.ts'
 import { shelfOfTexts, type Text } from './texts.ts'
 
 /** Turns one stage, as `toVulkan` writes it, into WGSL. */
@@ -247,6 +247,8 @@ type Program = {
   holes?: boolean
   /** Whether its small triangles may be finished at their corners. */
   parts?: boolean
+  /** Whether its first stage sees all that the second does, for that. */
+  wide?: boolean
   /** Where a dot lies in the picture, if its dots ask, and for which part it was said. */
   dots?: Location
   view?: unknown
@@ -1438,9 +1440,12 @@ export async function glOver(
         }
     return seen
   }
-  // At its corners it reads all of its pictures from the first stage, which has four more of ours.
+  // At its corners the first stage reads all of its pictures. A card takes 48 of them there or fewer, and
+  // samplers for 16. What is only fetched dot by dot, as our own lists are, needs none.
   const canBeSmall = ({ small, pictures }: Reflection) =>
-    small && pictures.length + 4 <= limits.maxSampledTexturesPerShaderStage
+    small &&
+    pictures.length <= limits.maxSampledTexturesPerShaderStage &&
+    pictures.filter((x) => x.samples).length <= limits.maxSamplersPerShaderStage
   type Translated = { wgsl: string[]; reflection: Reflection; holes: boolean }
   function translate(vertex: string, fragment: string): Translated & { names: string[] } {
     const { stages, reflection } = toVulkan(vertex, fragment)
@@ -1448,14 +1453,15 @@ export async function glOver(
     const wgsl = stages.map((text, i) => compile(text, stageNames[i]))
     const seen = wgsl.map(reached)
     for (const x of reflection.pictures) {
-      x.stages = 0
-      wgsl.forEach((text, i) => {
-        const v = text.match(RegExp(`@group\\(1\\)\\s*@binding\\(${x.binding}\\)\\s*var\\s+(\\w+)`))?.[1]
-        if (v && seen[i].has(v)) x.stages |= 1 << i
-      })
+      const usedBy = (binding: number) =>
+        wgsl.reduce((stages, text, i) => {
+          const v = text.match(RegExp(`@group\\(1\\)\\s*@binding\\(${binding}\\)\\s*var\\s+(\\w+)`))?.[1]
+          return v && seen[i].has(v) ? stages | (1 << i) : stages
+        }, 0)
+      x.stages = usedBy(x.binding)
+      x.samples = wholeNumbers(x.type) ? 0 : usedBy(x.binding + 1)
     }
     reflection.pictures = reflection.pictures.filter((x) => x.stages)
-    if (canBeSmall(reflection)) for (const x of reflection.pictures) x.stages |= 1
     const holes = /\b(discard|gl_FragDepth)\b/.test(stages[1])
     return { wgsl, reflection, holes, names: stages.map((text, i) => nameOf(text, stageNames[i])) }
   }
@@ -1486,7 +1492,7 @@ export async function glOver(
     const { wgsl, reflection, holes } = translated(vertex, fragment)
     p.about = reflection
     p.holes = holes
-    p.parts = !probe?.atDots && !reflection.blocks.length && canBeSmall(reflection)
+    p.wide = p.parts = !probe?.atDots && !reflection.blocks.length && canBeSmall(reflection)
     p.stages.set('fragment', shader(wgsl[1]))
     p.stages.set('', shader(wgsl[0]))
     p.data = reflection.loose.map(({ size }) => {
@@ -1528,7 +1534,7 @@ export async function glOver(
       entries: [
         ...reflection.loose.map((_, i) => ({
           binding: i,
-          visibility: p.parts ? 3 : 1 << i,
+          visibility: p.wide ? 3 : 1 << i,
           buffer: { hasDynamicOffset: true },
         })),
         ...reflection.blocks.map((b) => ({ binding: b.binding, visibility: b.stages, buffer: {} })),
@@ -1616,16 +1622,15 @@ export async function glOver(
     made?: GPURenderPipeline
     /** How many triangles each group had when it was last drawn, until there are enough. */
     many: Map<number, number>
-    texts?: () => Code[] | undefined
+    texts: () => Code[] | undefined
+    /** How many files of answers there were when it was asked for. The next may have what it lacked. */
+    asked: number
   }
   const smalls = new Map<string, Small>()
   let smallsMade = 0
-  /** Both stages, or nothing where they would hold up a picture or can't be had. */
+  /** Both stages, or nothing for a finish that needs its dots. */
   function smallTexts(p: Program, cast: string[]) {
     if (!p.parts) return
-    // To work it out takes a tenth of a second. The site's file has it for all that was seen to need it.
-    if (known && !p.stages.has('small dots') && !smallNames(cast).every((n) => isTold(wordsOf(p, n))))
-      return
     try {
       return ([0, 1] as const).map((stage) => smallStage(p, cast, stage))
     } catch (e) {
@@ -1638,19 +1643,24 @@ export async function glOver(
   function smallOf(as: number, triangles: number): Small | undefined {
     const p = s.program!
     if (!p.parts) return
-    const key = pipelineOfWhat.join(' ')
+    const { cast } = feed,
+      key = pipelineOfWhat.join(' ')
     let one = smalls.get(key)
-    if (!one) smalls.set(key, (one = { many: new Map() }))
-    if (one.texts) return one
+    if (!one) smalls.set(key, (one = { many: new Map(), texts: () => smallTexts(p, cast), asked: -1 }))
+    if (one.asked >= answersAsked.files) return one
     one.many.set(as, triangles)
     if ([...one.many.values()].reduce((sum, n) => sum + n, 0) < worthCorners) return one
+    // To work the words out takes a tenth of a second. The site has a file with those of all finishes.
+    one.asked = answersAsked.files
+    if (known && !p.stages.has('small dots') && !smallNames(cast).every((n) => isTold(wordsOf(p, n))))
+      return one
     // All as the usual one has it, so that both take the same numbers and pictures.
     const f = s.draw,
-      { cast } = feed,
       way = pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f))
     if (!way?.fragment) return one
-    const { vertex, fragment } = way
-    const texts = (one.texts = () => smallTexts(p, cast))
+    const { vertex, fragment } = way,
+      { texts } = one
+    one.asked = Infinity
     makes.extra(
       () => {
         const both = texts()
@@ -2626,7 +2636,7 @@ export async function glOver(
         entries: about.pictures.flatMap((x, i): GPUBindGroupLayoutEntry[] => [
           {
             binding: x.binding,
-            visibility: x.stages,
+            visibility: p.wide ? x.stages | 1 : x.stages,
             texture: {
               sampleType: types[i] as GPUTextureSampleType,
               viewDimension: kindOfSampler(x.type),
@@ -2637,7 +2647,7 @@ export async function glOver(
             : [
                 {
                   binding: x.binding + 1,
-                  visibility: x.stages,
+                  visibility: p.wide ? x.samples && x.samples | 1 : x.stages,
                   sampler: {
                     type:
                       types[i] === 'depth'
@@ -4116,8 +4126,8 @@ export async function glOver(
     device,
     count,
     makes,
-    /** Puts the finishes for small triangles into words that were found to be worth it, for a file. */
-    writeSmall: () => smalls.forEach((one) => one.texts?.()),
+    /** Puts all finishes for small triangles into words, for a file. Tells how many could be. */
+    writeSmall: () => [...smalls.values()].filter(({ texts }) => texts()).length,
     stock,
     /** Ends when the card has made what it was asked for in advance. */
     prepared,

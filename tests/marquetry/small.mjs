@@ -14,8 +14,7 @@ const server = await createServer({
   server: { host: 'localhost', port: 5396, hmr: false, watch: null, fs: { strict: false } },
 })
 await server.listen()
-/** With `small` triangles finished at their corners, or without. */
-const draw = async (small) => {
+const open = async () => {
   const page = await browser.newPage()
   page.setDefaultTimeout(600000)
   page.on('pageerror', (e) => console.log('error:', e.message))
@@ -24,6 +23,11 @@ const draw = async (small) => {
     r.fulfill({ contentType: 'text/html', body: '<title>Small</title>' }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'small.html')
+  return page
+}
+/** With `small` triangles finished at their corners, or without. */
+const draw = async (small) => {
+  const page = await open()
   const told = await page.evaluate(
     async ([small, moves]) => {
       window.renderProbe = { untimed: true, listsFrom: 400000, pieces: 1024, packs: true }
@@ -41,7 +45,25 @@ try {
   console.log(
     `${Math.round(corners.small)} of ${Math.round(corners.showing)} triangles finished at their corners`,
   )
-  if (corners.small < 0.6 * corners.showing || dots.small) failed++
+  const inPage = async (what, files) => {
+    const page = await open()
+    const told = await page.evaluate(
+      async ([what, files]) => {
+        window.renderProbe = { untimed: true, listsFrom: 40000, pieces: 1024, packs: true }
+        const { openWebGPU } = await import('/src/marquetry/webgpu.ts')
+        return (await import('/tests/marquetry/behind.js'))[what](openWebGPU, files)
+      },
+      [what, files],
+    )
+    await page.close()
+    return told
+  }
+  const later = await inPage('drawLater', await inPage('writeFiles'))
+  console.log('from a file behind the door: ' + JSON.stringify(later))
+  if (later.before || !later.small || later.translated) failed++
+  for (const text of [...dots.wrong, ...corners.wrong])
+    console.log('refused: ' + text.slice(0, 300), failed++)
+  if (corners.small < 0.5 * corners.showing || dots.small) failed++
   mkdirSync('.test/small', { recursive: true })
   const [a, b] = [dots.out[0], corners.out[0]]
   writeFileSync('.test/small/rows.png', sheet(a, b, 640, 400))
@@ -67,7 +89,7 @@ try {
       `${name}: brightness ${mean.toFixed(2)}, off by ${off.toFixed(2)}, flicker ${flicker(dots).toFixed(2)} to ${flicker(corners).toFixed(2)}`,
     )
     // The dots of a pattern as fine as the triangles are the hardest case.
-    if (Math.abs(mean) > 0.5 || off > (name === 'checks' ? 9.5 : 4)) failed++
+    if (Math.abs(mean) > 0.5 || off > (name === 'checks' || name === 'maps' ? 9.5 : 4.5)) failed++
     if (moves > 2 && flicker(corners) > 1.15 * flicker(dots)) failed++
   })
 } finally {

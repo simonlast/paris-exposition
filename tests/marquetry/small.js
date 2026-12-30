@@ -30,6 +30,24 @@ export const finishes = {
   checks: () => ({ map: checks('#c03020', '#e0d0b0') }),
   rough: () => ({ color: 0x909090, normalMap: checks('#a080f0', '#6080f0') }),
   gloss: () => ({ color: 0x806020, roughness: 0.25, metalness: 0.7 }),
+  // As many samplers as a card takes for one stage, with that of the shadow. Those of the first stage must
+  // not come on top.
+  maps: () => {
+    const names = Array.from({ length: 13 }, (_, i) => 'grey' + i)
+    return {
+      map: checks('#907060', '#a08070'),
+      onBeforeCompile(shader) {
+        for (const name of names) shader.uniforms[name] = { value: checks('#f0f0f0', '#ffffff') }
+        shader.fragmentShader =
+          names.map((name) => `uniform sampler2D ${name};\n`).join('') +
+          shader.fragmentShader.replace(
+            '#include <map_fragment>',
+            `$&\n${names.map((name) => `diffuseColor.rgb*=texture2D(${name},vMapUv).rgb;`).join('\n')}`,
+          )
+      },
+    }
+  },
+  lacquer: () => ({ kind: T.MeshPhysicalMaterial, color: 0x703030, clearcoat: 1 }),
   leaf: () => ({ color: 0x60a040, side: T.DoubleSide }),
 }
 /**
@@ -55,10 +73,11 @@ export async function draw(moves, small) {
   Object.assign(renderer.shadowMap, { enabled: true, autoUpdate: false, needsUpdate: true })
   const knot = new T.TorusKnotGeometry(1, 0.35, 400, 40)
   Object.values(finishes).forEach((finish, row) => {
-    const material = new T.MeshStandardMaterial(finish())
+    const { kind = T.MeshStandardMaterial, ...how } = finish()
+    const material = new kind(how)
     for (let i = 0; i < 9; i++) {
       const mesh = new T.Mesh(knot, material)
-      mesh.position.set(3 * (i - 4), 7.5 - 3 * row, 0)
+      mesh.position.set(3 * (i - 4), 8.2 - 2.35 * row, 0)
       mesh.rotation.set(i, 2 * i, 0)
       if (i % 4 > 1) mesh.scale.x = -1
       mesh.castShadow = mesh.receiveShadow = true
@@ -98,5 +117,5 @@ export async function draw(moves, small) {
     out.push(btoa(text))
   }
   const { showing, small: some } = joined.told()
-  return { out, showing, small: some }
+  return { out, showing, small: some, wrong: [...over.wrong] }
 }

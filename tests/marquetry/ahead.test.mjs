@@ -83,6 +83,34 @@ test('They wait for the door and for all that comes right behind it', async () =
   await next(['small'])
   assert.equal(came, true)
 })
+test('They wait again while a later file is made, and go on after it', async () => {
+  const { makes, open, way } = card()
+  const file = (n) => ({
+    layouts: [{ entries: [] }],
+    ways: [{ ...way(n), layout: [0], vertex: { module: n }, fragment: { module: n, targets: [] } }],
+  })
+  const first = makes.ahead(file('first'), (n) => n)
+  await turn()
+  open.shift().done()
+  await first
+  const second = makes.ahead(file('second'), (n) => n)
+  let came = false
+  makes.extra(
+    () => way('small'),
+    () => (came = true),
+  )
+  await turn()
+  assert.deepEqual(
+    open.map(({ label }) => label),
+    ['second'],
+  )
+  open.shift().done()
+  await second
+  await turn()
+  open.shift().done()
+  await turn()
+  assert.equal(came, true)
+})
 test('One that the card refuses is done without, and the next has its turn', async () => {
   const { makes, open, way } = card(),
     came = []

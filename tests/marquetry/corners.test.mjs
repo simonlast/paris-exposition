@@ -118,6 +118,8 @@ test('Finishes that need the dots beside them, leave dots out or cost little kee
   const small = (f, v = joined) => toVulkan(v, f).reflection.small
   assert.equal(small(lit.replace('Light mine', 'if(turns>1.)discard;Light mine')), false)
   assert.equal(small('layout(location = 0) out vec4 colour;void main(){colour=vec4(1.);}'), false)
+  // Lacquer flashes up at a rim within less than a triangle.
+  assert.equal(small(lit.replace('normalize(vNormal)', 'normalize(vNormal)*mine2.clearcoat')), false)
   // Shapes that three.js draws by itself are not told apart by the triangle.
   assert.equal(small(lit, joined.replace('#define JOINED_SHEET', '')), false)
   // Facets take the way they face from the dots beside, and are handed none.

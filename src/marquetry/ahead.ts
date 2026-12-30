@@ -70,12 +70,12 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
   const coming = new Map<string, Coming>()
   // What only saves time, one after another. Nothing is made of it while anybody waits for the rest.
   const extras: { way: () => WayToDraw | undefined; then: (made: GPURenderPipeline) => void }[] = []
-  let free = true,
+  let awaited = 0,
     busy = false
   async function makeExtras() {
     if (busy) return
     busy = true
-    while (free && extras.length) {
+    while (!awaited && extras.length) {
       const { way, then } = extras.shift()!
       const whole = way()
       // This card may not take it. Then all goes on without.
@@ -185,7 +185,7 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       text: (name: string) => string | undefined,
       most = 16,
     ) {
-      free = false
+      awaited++
       const known = layouts.map(group)
       /** One of the file as this page would ask for it, unless it did. */
       function wanted(way: Told<string>) {
@@ -232,7 +232,11 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
         since = performance.now()
       }
       await first
-      if (!rest.length) return
+      const done = () => {
+        awaited--
+        void makeExtras()
+      }
+      if (!rest.length) return done()
       const next = rest.values()
       const several = async (_: unknown, i: number) => {
         // One at first, then one more at a time, or the page would stand still for all their texts
@@ -247,6 +251,7 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       }
       makeRest = async () => {
         await Promise.all(Array.from({ length: Math.min(4, most) }, several))
+        done()
       }
     },
     /**
@@ -254,11 +259,7 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
      * call it once `ahead` has ended and the first view stands. Earlier they would only hold
      * that up.
      */
-    behind: () =>
-      (behind ??= makeRest().then(() => {
-        free = true
-        void makeExtras()
-      })),
+    behind: () => (behind ??= makeRest()),
     /**
      * Has one made that only saves time, once all others are. Whoever asks goes on without it until
      * `then` brings it. It is in no file, as no first picture needs it.

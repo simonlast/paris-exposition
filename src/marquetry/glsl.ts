@@ -140,7 +140,15 @@ export type Reflection = {
   /** The loose numbers of the vertex and of the fragment stage. */
   loose: { size: number; list: Loose[] }[]
   /** Pictures. The sampler comes right after the picture. */
-  pictures: { name: string; type: string; binding: number; stages: number; list: boolean }[]
+  pictures: {
+    name: string
+    type: string
+    binding: number
+    /** The stages that read it, and those that need its sampler for that, 1 for the first and 2 for the second. */
+    stages: number
+    samples: number
+    list: boolean
+  }[]
   blocks: { name: string; binding: number; stages: number }[]
   outputs: number
   /** Whether it asks which draw of a list it is. */
@@ -479,6 +487,8 @@ const finelySmall = /^[ \t]*#define SMALL_AT_CORNERS\b.*$/m
 function mayBeSmall(vertex: string, fragment: string, [, second]: [string, string]) {
   if (/\bdiscard\b|\bgl_FragDepth\b/.test(second)) return false
   if (finelySmall.test(fragment)) return true
+  // Lacquer, velvet and the like flash up at a rim within less than a triangle.
+  if (/\.(?:clearcoat|sheenColor|iridescence|anisotropy|transmission)\b/.test(second)) return false
   // Only shapes in pieces are drawn by the triangle, and only a lit finish costs much.
   const joined = /^[ \t]*#define JOINED_SHEET\b/m.test(vertex)
   return joined && /\bvNormal\b/.test(second) && /\bvViewPosition\b/.test(second)
@@ -518,7 +528,8 @@ export function toVulkan(
   const pictureOf = (name: string, type: string, stage: number, list: boolean) => {
     const { pictures } = reflection
     let found = pictures.find((p) => p.name === name)
-    if (!found) pictures.push((found = { name, type, binding: 2 * pictures.length, stages: 0, list }))
+    if (!found)
+      pictures.push((found = { name, type, binding: 2 * pictures.length, stages: 0, samples: 0, list }))
     found.stages |= 1 << stage
     return found.binding
   }
