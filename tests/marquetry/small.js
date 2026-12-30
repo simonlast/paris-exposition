@@ -26,6 +26,8 @@ const checks = (a, b) =>
   })
 export const finishes = {
   stone: () => ({ color: 0xc08040 }),
+  // Colours of its own, corner by corner.
+  painted: () => ({ vertexColors: true }),
   flat: () => ({ color: 0x4080c0, flatShading: true }),
   checks: () => ({ map: checks('#c03020', '#e0d0b0') }),
   rough: () => ({ color: 0x909090, normalMap: checks('#a080f0', '#6080f0') }),
@@ -72,12 +74,20 @@ export async function draw(moves, small) {
   scene.add(camera, sun, new T.HemisphereLight(0xffffff, 0x445533, 1))
   Object.assign(renderer.shadowMap, { enabled: true, autoUpdate: false, needsUpdate: true })
   const knot = new T.TorusKnotGeometry(1, 0.35, 400, 40)
+  const { position } = knot.attributes
+  knot.setAttribute(
+    'color',
+    new T.Float32BufferAttribute(
+      Array.from(position.array, (v, i) => 0.5 + 0.4 * Math.sin(2 * v + (i % 3))),
+      3,
+    ),
+  )
   Object.values(finishes).forEach((finish, row) => {
     const { kind = T.MeshStandardMaterial, ...how } = finish()
     const material = new kind(how)
     for (let i = 0; i < 9; i++) {
       const mesh = new T.Mesh(knot, material)
-      mesh.position.set(3 * (i - 4), 8.2 - 2.35 * row, 0)
+      mesh.position.set(3 * (i - 4), 8.2 - 2.1 * row, 0)
       mesh.rotation.set(i, 2 * i, 0)
       if (i % 4 > 1) mesh.scale.x = -1
       mesh.castShadow = mesh.receiveShadow = true
