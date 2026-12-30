@@ -26,3 +26,7 @@ early leap. The ways behind the door were made in the order of the file, whereve
 out says how many of its triangles would show, and the card makes next what a picture lacks most (`leave` and `next` in
 `src/marquetry/ahead.ts`). What three.js draws by itself, such as water, is in sight and goes first. A test holds the
 order. To be measured on the mini.
+
+Measured on the mini: the water of that basin comes 0.66 to 0.81 s after the leap instead of up to 2.9 s, and live has it
+at once. So of the ways behind the door those that draw one thing alone are made first now, the short ones before the
+long (`tools/door.mjs`): of a joined group others stand there, but a missing pool is a hole.

@@ -32,7 +32,7 @@ test('what shows nothing at the gate comes last, in its own order', () => {
 
 test('what a Mac counted decides on what comes behind the door', () => {
   const inEye = (name) => ({ ...wayOf(name), multisample: { count: 4 } })
-  const names = ['wall', 'floor', 'hidden', 'street']
+  const names = ['wall', 'floor', 'joined hidden', 'joined street']
   const ways = [...names.map(inEye), ...['light', 'joined', 'joined shade'].map(wayOf)]
   const read = (name) => (name.startsWith('joined') ? `${name} joinedShift` : name)
   const keys = (...some) => some.map((i) => keyOf(ways[i], read))
@@ -44,6 +44,15 @@ test('what a Mac counted decides on what comes behind the door', () => {
     standing: keys(0, 1),
   }
   assert.deepEqual(behindOf({ ways }, read, count), [ways[3], ways[2], ways[5]].map(markOf))
+  // What draws one thing alone comes before them, the short ones first: nothing stands in for it.
+  const alone = ['a long text for a statue', 'pool'].map((module) => ({
+    ...inEye(module),
+    fragment: { module, entryPoint: 'main', targets: [] },
+  }))
+  assert.deepEqual(
+    behindOf({ ways: [...ways.slice(0, 5), ...alone] }, read, count),
+    [alone[1], alone[0], ways[3], ways[2]].map(markOf),
+  )
   // A count that knows them by other names is of no use.
   assert.deepEqual(behindOf({ ways }, read, { ...count, standing: ['other'] }), [])
 })
