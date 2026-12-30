@@ -183,6 +183,11 @@ header::before {
   }
 }
 
+#soundBtn {
+  position: absolute;
+  right: 14px;
+  opacity: 0.7;
+}
 .quiet {
   width: 40px;
   height: 40px;
@@ -545,6 +550,9 @@ body.immersive :is(header, #explore) {
   }
   nav {
     gap: 0;
+  }
+  #soundBtn {
+    position: static;
   }
   #brand {
     font-size: 18px;

@@ -43,7 +43,7 @@ import { glimpse } from '../renderer/glimpse'
 import { poolPictures } from '../renderer/around.ts'
 import { poolsFrom } from '../renderer/poolFiles.ts'
 import { waterUniforms } from '../renderer/water.ts'
-import { fairJets } from '../renderer/jets.ts'
+import { fairJets, runningWater } from '../renderer/jets.ts'
 import { allPainted } from '../renderer/painted.ts'
 import { riverSurface } from '../renderer/river'
 import {
@@ -1779,5 +1779,6 @@ export async function world(
     traced: soft,
     /** Once the card has done all it was asked for so far. */
     idle: () => over?.idle(),
+    water: runningWater(),
   })
 }

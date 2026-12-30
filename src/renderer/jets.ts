@@ -30,6 +30,19 @@ export type Jet = {
 const all: Jet[] = []
 export const addJet = (jet: Jet) => void all.push(jet)
 
+/** Where water runs in the open, and how much of it against Lalique's fountain, for what one hears. */
+export function runningWater() {
+  const places: { x: number; y: number; z: number; flow: number }[] = []
+  for (const { from, bore, room } of all) {
+    if (room) continue
+    let place = places.find((p) => Math.hypot(p.x - from.x, p.z - from.z) < 10)
+    if (!place) places.push((place = { x: from.x, y: from.y, z: from.z, flow: 0 }))
+    place.flow += bore * bore
+  }
+  const most = Math.max(...places.map((p) => p.flow))
+  return places.map((p) => ({ ...p, flow: p.flow / most }))
+}
+
 const pull = 9.81
 const flight = (rise: number, fall: number) => (rise + Math.sqrt(rise * rise + 2 * pull * fall)) / pull
 // Splashes of one jet at a time. From farther than `near` metres fewer are drawn, and each

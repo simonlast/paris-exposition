@@ -33,7 +33,7 @@ import {
   summit,
   type Flight,
 } from './flight'
-import { el } from '../archive/icons'
+import { el, icon } from '../archive/icons'
 import { departure, findMatch, photoPath, type Match } from '../archive/matches'
 import {
   approach,
@@ -103,6 +103,45 @@ function uncover() {
   document.body.style.background = ''
   if (document.activeElement === poster) poster.blur()
 }
+
+// What one hears. It is fetched after the first press, as no browser plays anything before, and steps
+// back for a story and for the archive.
+let heard: ReturnType<(typeof import('./sounds'))['sounds']> | undefined,
+  hearing: Promise<unknown> | undefined,
+  silent = false
+try {
+  silent = localStorage.getItem('silent') === '1'
+} catch {}
+function listen() {
+  if (silent || !poster.classList.contains('gone')) return
+  heard?.play()
+  hearing ??= again(() => import('./sounds')).then(
+    ({ sounds }) => {
+      heard = sounds(() => ({
+        view,
+        water: draw?.water,
+        share: guide?.telling() ? 0.45 : screen === 'archive' ? 0.4 : 1,
+      }))
+      if (!silent) heard.play()
+    },
+    (error) => console.warn('The sounds could not load', error),
+  )
+}
+for (const press of ['click', 'keydown'] as const) window.addEventListener(press, listen)
+function showSound() {
+  const button = el('soundBtn')
+  button.innerHTML = icon(silent ? 'VolumeX' : 'Volume2', 18)
+  button.setAttribute('aria-label', silent ? 'Turn the sound on' : 'Turn the sound off')
+}
+el('soundBtn').onclick = () => {
+  silent = !silent
+  if (silent) heard?.hush()
+  showSound()
+  try {
+    localStorage.setItem('silent', silent ? '1' : '0')
+  } catch {}
+}
+showSound()
 
 function halt() {
   flying = height = undefined

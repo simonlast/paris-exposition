@@ -173,6 +173,7 @@ export function tour(host: {
     },
     end,
     pause: () => teller.on() && teller.pause(),
+    telling: () => teller.on(),
     /** The stop that is open, as it stands in the address. */
     stop: () => stops[at]?.id,
   }
