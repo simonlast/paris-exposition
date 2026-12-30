@@ -73,6 +73,7 @@ function stage(count, rare = () => false, mirrored = () => false) {
     ]),
   }))
   let list = againOn(device)(['view'])
+  let own = {}
   const pictures = Array.from({ length: count }, () => ({}))
   const pipelines = kinds.map((_, i) => ({ label: `${i}` }))
   const viewOf = ({ view: [x, y, z] }, n) => (mirrored(n) ? [-x, y, 0] : [x, y, z])
@@ -83,8 +84,8 @@ function stage(count, rare = () => false, mirrored = () => false) {
     /** From now on another camera is drawn, which knows what this one did. */
     copy() {
       const before = list
-      list = list.copy('its own')
-      return () => (list = before)
+      list = list.copy((own = { index: 'its own corners', args: 'its own counts' }))
+      return () => ((list = before), (own = {}))
     },
     frame(world) {
       const due = pictures.map((_, n) => list.due(n))
@@ -107,12 +108,13 @@ function stage(count, rare = () => false, mirrored = () => false) {
         program.data[0].i[4] = truth[3]
         program.data[1].i[0] = kind > 2 ? world.rare : kind ? world.time : 0
         const drawn = {
-          with: (args) => ({ ...drawn, args }),
+          with: ({ index, args }) => ({ ...drawn, index, args }),
           program,
           pipeline: pipelines[kind],
           pictures: pictures[n],
           vertices: [],
-          index: world.list,
+          index: own.index ?? world.list,
+          args: own.args,
           uses: [],
           offset: n,
           holds: () => ((drawn.pictures = pictures[n]), true),
@@ -123,8 +125,9 @@ function stage(count, rare = () => false, mirrored = () => false) {
       const usual = shown.size
       let wrong = 0
       for (const { full: draws } of list.play())
-        for (const { n, buffer, at, index } of draws) {
-          assert.equal(index, world.list, `${n} draws from a list that is gone`)
+        for (const { n, args, buffer, at, index } of draws) {
+          assert.equal(index, own.index ?? world.list, `${n} draws from a list that is gone`)
+          assert.equal(args, own.args, `${n} goes by the counts of another camera`)
           assert.ok(!shown.has(n), `${n} is drawn twice`)
           shown.set(n, 'again')
           const [a, b] = at.map((x) => x / 4)

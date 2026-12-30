@@ -1527,9 +1527,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
        * Begins with the draws that another camera knows. To find them all out takes every draw of the
        * scene the usual way in two pictures, and each of those comes late.
        */
-      learn(from: Repeats) {
-        lists.again = from.copy(draws)
-        gone = lists.again.index
+      learn(from: { again: Repeats; slots: WebGLTexture }) {
+        lists.ready()
+        const pictures = new Map<object, object>([[from.slots, picture]])
+        lists.again = from.again.copy({ index: out!, args: draws, pictures })
       },
       shows,
       /** `triangles` says how many the group had when that was last told. */
@@ -2285,7 +2286,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       again: (likely?: string[]) => (lists.again ??= card.repeats(likely, lists.shows)),
       /** What finds out which of its triangles show, if it was asked to. */
       shows: lists.shows,
-      learn: (from: Repeats) => lists.learn(from),
+      learn: lists.learn,
       /** How many steps that the last picture lacked have still not come. */
       lacks: () => missing.size,
       /** Give back what it takes on the card. */

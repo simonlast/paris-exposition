@@ -44,8 +44,8 @@ export interface Drawn {
   into: GPURenderBundleEncoderDescriptor
   /** The pictures it takes. */
   uses: object[]
-  /** The same draw for another list, which goes its own way from now on. */
-  with(args: GPUBuffer): Drawn
+  /** The same draw for another list, which goes its own way from now on. None if something it takes is gone. */
+  with(own: Own): Drawn | undefined
   /** Whether all it takes is still there. A picture that was only made anew is taken up. */
   holds: () => boolean
 }
@@ -96,6 +96,8 @@ type Held = { value: Int32Array; many: number; at: number }
 /** One name in a program: its number, and where its value is, in each stage that has it. */
 type Field = { id: number; stage: number; words: Uint32Array; places: Place[] }
 type Place = { stage: number; words: Uint32Array }
+/** What a camera has for itself: the corners it draws, how many, and a picture in place of another. */
+export type Own = { index: GPUBuffer; args: GPUBuffer; pictures: Map<object, object> }
 /** What one list knows, for another to begin with. */
 type Known = {
   kept: [number, Kept][]
@@ -920,23 +922,22 @@ export function againOn(device: GPUDevice) {
       },
       /**
        * A list for another camera that knows all that this one does. What belongs to a camera is
-       * found out as if this one had leapt. `args` is where the card says how much the other draws.
+       * found out as if this one had leapt. `own` is what the other draws from.
        */
-      copy(args: GPUBuffer) {
-        const own = numbers.slice()
-        const all = Array.from(kept, ([n, k]): [number, Kept] => {
-          k.holds?.forEach((one, f) => one && lie(k, f, one.value, own))
-          return [n, { ...k, drawn: k.drawn.with(args), holds: undefined, changed: [], watched: false }]
-        })
+      copy(own: Own) {
+        const theirs = numbers.slice()
+        const all: [number, Kept][] = []
+        for (const [n, k] of kept) {
+          const drawn = k.drawn.with(own)
+          if (!drawn) continue
+          k.holds?.forEach((one, f) => one && lie(k, f, one.value, theirs))
+          all.push([n, { ...k, drawn, holds: undefined, changed: [], watched: false }])
+        }
         const places = Array.from(empty, ([program, some]): [Drawn['program'], number[][]] => [
           program,
           [...some],
         ])
-        return repeats([], shows, { kept: all, ways, numbers: own, used, frame, empty: places })
-      },
-      /** The list of corners that it draws from. */
-      get index() {
-        for (const { drawn } of kept.values()) return drawn.index
+        return repeats([], shows, { kept: all, ways, numbers: theirs, used, frame, empty: places })
       },
       /** Drop one, as it will be drawn in another way. The others go on. */
       leave,

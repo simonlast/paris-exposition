@@ -1314,9 +1314,10 @@ export function* joining(
         parts: Map<T.Camera, Seen>
         others: Map<T.Camera, { seen: Seen; used: number }>
         /** What those knew whose camera draws nothing any more, one list for each kind of picture. */
-        known: Repeats[]
+        known: { again: Repeats; slots: WebGLTexture }[]
       }
     | undefined
+  const knownBy = (seen: Seen) => ({ again: seen.again(withCamera), slots: seen.slots() })
   // Which of them a camera has. What a mirror shows is kept while it stands still.
   function seenBy(camera: T.Camera, eye = camera, pass = 'colour') {
     if (pass === 'shadow') {
@@ -1334,8 +1335,8 @@ export function* joining(
         letGo(oldest)
       }
       const seen = chooser!.view(0.1, true, false, 'mirror')
-      const from = [...[...others.values()].map((one) => one.seen.again(withCamera)), ...known].find(
-        (list) => card!.fits(list),
+      const from = [...[...others.values()].map(({ seen }) => knownBy(seen)), ...known].find(
+        ({ again }) => card!.fits(again),
       )
       // With one finish for all nothing is written down.
       if (from && !scene.overrideMaterial) seen.learn(from)
@@ -1354,8 +1355,8 @@ export function* joining(
       const { at, tries } = maps.get(camera) ?? { at: -Infinity, tries: 0 }
       maps.set(camera, { at, tries, rough: behindOf(seen.told) || seen.told.rough > 0 })
     }
-    const list = seen.again(withCamera)
-    views!.known = [list, ...views!.known.filter(({ into }) => into !== list.into)]
+    const one = knownBy(seen)
+    views!.known = [one, ...views!.known.filter(({ again }) => again.into !== one.again.into)]
     seen.end()
     views!.others.delete(camera)
   }

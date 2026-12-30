@@ -2620,14 +2620,24 @@ export async function glOver(
   ): Drawn {
     const again: Drawn = {
       ...what,
-      with: (args) =>
-        drawnOf(
-          { ...what, index: again.index, pictures: again.pictures, args },
+      with({ index, args, pictures: others }) {
+        const own = pictures.map(({ picture, shadow }) => ({
+          picture: (others.get(picture) as Picture | undefined) ?? picture,
+          shadow,
+        }))
+        if (p.failed || own.some(({ picture }) => !picture.gpu)) return
+        const reads = own.map(({ picture, shadow }) => readOf(picture, shadow))
+        if (reads.map((r) => r.type + ',').join('') !== how) return
+        const uses = own.map(({ picture }) => picture)
+        for (const picture of uses) picture.listed = true
+        return drawnOf(
+          { ...what, index, args, pictures: boundBy(p, reads).group, uses },
           p,
           from,
           how,
-          pictures.map((x) => ({ ...x })),
-        ),
+          own.map((one, i) => ({ ...one, id: reads[i].id })),
+        )
+      },
       holds() {
         if (p.failed) return false
         for (const { gpu, room } of from) if (room && room.gpu !== gpu) return false
