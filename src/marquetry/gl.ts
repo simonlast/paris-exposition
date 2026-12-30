@@ -572,7 +572,7 @@ export async function glOver(
     for (const f of later.splice(0)) f()
   }
   const drop = (thing?: { destroy(): void }) =>
-    void (thing && (encoder ? doomed.push(thing) : thing.destroy()))
+    void (thing && (encoder || ahead.length ? doomed.push(thing) : thing.destroy()))
   const stock = stockOf(device, drop)
 
   // ---------------------------------------------------------------- pictures
@@ -3358,7 +3358,7 @@ export async function glOver(
         return !!bare
       },
       /** A list of draws that are written down and repeated, for one camera. */
-      repeats: againOn(device),
+      repeats: againOn(device, drop),
       shows: () => showsOf(device, names(), (then) => void later.push(then)),
       fresh,
       fits: (list) => list.into === intoOf(s.draw),

@@ -425,9 +425,13 @@ export const cases = {
       eye.position.set(0, 2 + ground(0, 9), 9)
       renderer.setRenderTarget(small)
       renderer.clear()
-      joined.prepare(eye, () => false, false)
-      renderer.render(scene, eye)
-      joined.done()
+      // More than once, as a mirror of several parts, or there are no numbers of its own yet. The last
+      // picture is not handed over when the camera ends.
+      for (let n = 0; n < 3; n++) {
+        joined.prepare(eye, () => false, false)
+        renderer.render(scene, eye)
+        joined.done()
+      }
       renderer.setRenderTarget(null)
       joined.ended(eye)
       await it.turn()

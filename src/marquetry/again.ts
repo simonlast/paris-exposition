@@ -166,7 +166,11 @@ type Side = {
   turned: boolean
 }
 
-export function againOn(device: GPUDevice) {
+export function againOn(
+  device: GPUDevice,
+  /** Destroys something once all is handed over that may still be drawn from it. */
+  drop: (thing?: { destroy(): void }) => void,
+) {
   let pipeline: GPUComputePipeline | undefined
   // Names get numbers, as there are a hundred in each program and a few draws are compared
   // whole in every frame.
@@ -350,7 +354,7 @@ export function againOn(device: GPUDevice) {
       targets = n / 2
       const room = (old: GPUBuffer | undefined, bytes: number) => {
         if (old && old.size >= bytes && old.size < 4 * bytes) return old
-        old?.destroy()
+        drop(old)
         return device.createBuffer({
           size: Math.max(256, 8 * Math.ceil((1.5 * bytes) / 8)),
           usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -394,7 +398,7 @@ export function againOn(device: GPUDevice) {
       if (side.buffer && !probe?.waits) side = sides[1 - sides.indexOf(side)]
       const { touched } = side
       if (!side.buffer || side.buffer.size < numbers.byteLength) {
-        side.buffer?.destroy()
+        drop(side.buffer)
         side.buffer = device.createBuffer({
           size: numbers.byteLength,
           usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -993,7 +997,7 @@ export function againOn(device: GPUDevice) {
         watching = false
       },
       end() {
-        for (const one of [...sides.map(({ buffer }) => buffer), places, values]) one?.destroy()
+        for (const one of [...sides.map(({ buffer }) => buffer), places, values]) drop(one)
       },
     }
     function bundleOf(some: Kept[], bare = false, second = false) {

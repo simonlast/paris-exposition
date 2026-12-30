@@ -10,3 +10,11 @@ Taken apart in a container, the first picture after a leap into the metalworkers
 - The very first mirror of a visit had no other to copy and made all its draws the slow way, 707 in the court of the metalworkers, wherever it came. Now one of two by two dots is drawn while the poster still hides everything (`readyMirrors` in `around.ts`), and then its camera is said to be done with (`ended` in `src/marquetry/joined.ts`). What its draws were stays known to all later ones.
 
 Counted in `again.test.mjs` (a copy searches 0 times, before once) and in `pools.test.mjs` (0 drawings of the scene in the picture of a leap, before 1). In 'mirrors one after another' of `hard` the first mirror of full size makes 38 % of its draws the slow way, before all.
+
+## The first mirror got lost
+
+The Mac mini said "Buffer used in submit while destroyed" twice in each visit, always before the door. The camera
+of the first mirror ended right after its picture, and `end` in `src/marquetry/again.ts` destroyed the numbers of that
+picture before it was handed to the card. The card refused all of it, so the preparation was partly for nothing. Every
+buffer of a list waits for the picture now, also when a list grows. `tests/marquetry/again.test.mjs` holds that, and
+the hard cases fail when the card refuses anything ("mirrors one after another" did before the mend).

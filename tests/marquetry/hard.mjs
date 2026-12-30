@@ -32,6 +32,8 @@ try {
     page.on('pageerror', (e) => console.log('  error:', e.message))
     page.on('console', (m) => {
       if (m.type() === 'error' || m.type() === 'warning') console.log('  ' + m.text().slice(0, 400))
+      // What the card refuses is not drawn. No picture has to show it.
+      if (/while destroyed|used in submit/i.test(m.text())) failed++
     })
     await page.route('**/hard.html', (r) =>
       r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Hard cases</title>' }),

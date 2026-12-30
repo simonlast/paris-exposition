@@ -10,7 +10,11 @@ function stage(count, rare = () => false, mirrored = () => false) {
   /** All that the card was told to write into. */
   const filled = new Set()
   const device = {
-    createBuffer: ({ size }) => ({ size, words: new Int32Array(size / 4), destroy() {} }),
+    createBuffer: ({ size }) => ({
+      size,
+      words: new Int32Array(size / 4),
+      destroy: () => assert.fail('destroyed while a picture may still draw from it'),
+    }),
     queue: {
       writeBuffer(to, at, from, start, many) {
         filled.add(to)
@@ -72,7 +76,9 @@ function stage(count, rare = () => false, mirrored = () => false) {
         : []),
     ]),
   }))
-  let list = againOn(device)(['view'])
+  /** What nobody needs once the picture is handed over. */
+  const dropped = []
+  let list = againOn(device, (thing) => thing && dropped.push(thing))(['view'])
   let own = {}
   const pictures = Array.from({ length: count }, () => ({}))
   const pipelines = kinds.map((_, i) => ({ label: `${i}` }))
@@ -81,6 +87,7 @@ function stage(count, rare = () => false, mirrored = () => false) {
   return {
     list,
     filled,
+    dropped,
     now: () => list,
     /** From now on another camera is drawn, which knows what this one did. */
     copy() {
@@ -408,4 +415,13 @@ test('Another camera begins with what one knows, and leaves that one as it is', 
   const { usual, wrong } = frame({ ...world, view: [6, 2, 3], time: 6 })
   assert.equal(wrong, 0)
   assert.ok(usual < 0.2 * count)
+})
+
+// `destroy` of any buffer fails above, so growing is held by every test in here.
+test('A camera that ends in the middle of a picture leaves its numbers until that is handed over', () => {
+  const { frame, list, filled, dropped } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
+  for (let i = 0; i < 5; i++) frame({ ...world, time: i })
+  list.end()
+  for (const buffer of filled) assert.ok(dropped.includes(buffer))
 })
