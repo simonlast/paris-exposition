@@ -66,10 +66,11 @@ In a photograph, and for whoever has a pool before them, every pool gets a true 
 **What the last pictures showed.** While one walks, three quarters of each dot come from the pictures before (`src/renderer/steady.ts`), looked up where the dot was then. Every water says for itself how (`src/renderer/images.ts`), in the pass that keeps the distances of the picture:
 
 - Still water: where its image was. That stands as far behind the surface as the thing itself in front, so it moves otherwise than the surface. Looked up like something painted on the water, a mirrored hedge kept 29 % of its detail, now 80 % or more, like the hedge itself. The sheet holds how far off everything is for this.
-- Rough water, the river and Lalique's basin: one sees the waves, not the image. They run by themselves, so the more dots they move from one picture to the next, the more of the new picture is taken. To look the river up by its image was worse than before (14 % for 20 %).
+- The river: one sees the waves, not the image. They run by themselves, so the more dots they move from one picture to the next, the more of the new picture is taken. To look the river up by its image was worse than before (14 % for 20 %).
+- Lalique's basin says nothing and is steadied like a wall. When most of each dot came from the new picture, its glints, finer than a dot, broke into hard black and white dots.
 - A floor that shows through, as in the tiled basins: where the floor was, unless one looks at a flat angle.
 
-A new water needs `addWater` or `tellImages`, and `grainGLSL` (`grain.ts`) if its shader is its own, or its finest waves are left out in motion. `npm run test:mirrors -- --webgpu --only=moving` holds this, three minutes.
+A new water needs `addWater` or `tellImages`, and `grainGLSL` (`grain.ts`) if its shader is its own, or its finest detail is left out in motion. The river goes without: its closer look at the waves kept 60 % of their detail for 52 %, but water-4m, which had it, took about 1 ms more on the Mac mini from the quay, where the river fills much of the picture. `npm run test:mirrors -- --webgpu --only=moving` holds this, three minutes.
 
 **Turning away and back.** Of two rows that were drawn near by, the one that shows more water beyond what the new one shows stays, and a mirror of where somebody stood and looked counts nine times one of the way (`rowFor`). Where a tenth of the water in view lacks a mirror, a strip comes with every frame (`bare`). Out of sight nothing fades.
 
