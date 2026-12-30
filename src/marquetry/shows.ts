@@ -85,6 +85,15 @@ fn nameAt(at:vec2u,s:u32)->u32{
   let two=textureLoad(names,at,${samples > 1 ? 's' : '0'}).xy;
   return two.x|(two.y<<16u);
 }
+// Whether it goes on for three dots in any direction. Light and shade change along an edge as long as
+// that, which its few corners know nothing of.
+fn reaches(at:vec2u,name:u32)->bool{
+  for(var i=0u;i<3u;i++){
+    if(nameAt(at+vec2u(2u,i),0u)==name||nameAt(at+vec2u(2u,0u)-vec2u(0u,i),0u)==name){return true;}
+    if(i<2u&&(nameAt(at+vec2u(i,2u),0u)==name||nameAt(at+vec2u(0u,2u)-vec2u(i,0u),0u)==name)){return true;}
+  }
+  return false;
+}
 @compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) at:vec3u){
   if(any(at.xy>=textureDimensions(names))){return;}
   var last=0u;var other=false;
@@ -98,7 +107,8 @@ fn nameAt(at:vec2u,s:u32)->u32{
   }
   if(last==0u||other){return;}
   let word=((last-1u)>>5u)+arrayLength(&bits)/2u;let bit=1u<<((last-1u)&31u);
-  if((atomicLoad(&bits[word])&bit)==0u&&nameAt(at.xy+vec2u(1u,0u),0u)==last&&nameAt(at.xy+vec2u(0u,1u),0u)==last&&nameAt(at.xy+1u,0u)==last){
+  if((atomicLoad(&bits[word])&bit)!=0u){return;}
+  if((nameAt(at.xy+vec2u(1u,0u),0u)==last&&nameAt(at.xy+vec2u(0u,1u),0u)==last&&nameAt(at.xy+1u,0u)==last)||reaches(at.xy,last)){
     atomicOr(&bits[word],bit);
   }
 }`
@@ -625,7 +635,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     group: GPUBindGroup | undefined
   // The points of the largest picture so far. No more triangles than that can show in it.
   let points = 1
-  // Far fewer do, 254,000 of 10.7 million at the esplanade. So there is room for one or two a dot, and
+  // Far fewer do, 254,000 of 10.7 million in one large scene. So there is room for one or two a dot, and
   // for more only once so many showed.
   const crowd = 3
   let shown = 0

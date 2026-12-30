@@ -140,13 +140,23 @@ export type Reflection = {
   /** The loose numbers of the vertex and of the fragment stage. */
   loose: { size: number; list: Loose[] }[]
   /** Pictures. The sampler comes right after the picture. */
-  pictures: { name: string; type: string; binding: number; stages: number; list: boolean }[]
+  pictures: {
+    name: string
+    type: string
+    binding: number
+    /** The stages that read it, and those that need its sampler for that, 1 for the first and 2 for the second. */
+    stages: number
+    samples: number
+    list: boolean
+  }[]
   blocks: { name: string; binding: number; stages: number }[]
   outputs: number
   /** Whether it asks which draw of a list it is. */
   lists: boolean
   /** Whether the second stage has to know that depth is turned. */
   turns: boolean
+  /** Whether its small triangles may be finished at their corners. */
+  small: boolean
 }
 const plain = (type: string) => type.replace(/^([iu]?)sampler/, '$1texture').replace(/Shadow$/, '')
 const samplerOf = (type: string) => (type.endsWith('Shadow') ? 'samplerShadow' : 'sampler')
@@ -249,7 +259,7 @@ function special(text: string, pictures: Map<string, string>) {
   }
   return text
 }
-/** The names that a stage comes to from its `main`. */
+/** The names that a stage comes to from its `main`, but not those of the parts of something. */
 export function reached(text: string, main = 'main') {
   const parts = new Map<string, string>()
   const head = /\b([A-Za-z_]\w*)\s*\([^;{}()]*\)\s*\{/g
@@ -264,7 +274,7 @@ export function reached(text: string, main = 'main') {
   const seen = new Set<string>(),
     next = [main]
   while (next.length)
-    for (const [word] of (parts.get(next.pop()!) ?? '').matchAll(/[A-Za-z_]\w*/g))
+    for (const [word] of (parts.get(next.pop()!) ?? '').matchAll(/(?<!\.\s*)[A-Za-z_]\w*/g))
       if (!seen.has(word)) {
         seen.add(word)
         if (parts.has(word)) next.push(word)
@@ -468,8 +478,23 @@ function lookUp(
   return `${type}(${Array.from({ length: size }, (_, k) => `${part}(${one(k)})`).join(',')})`
 }
 
-/** Said by a finish whose small triangles may be finished at their corners. */
-export const mayBeSmall = /^[ \t]*#define SMALL_AT_CORNERS\b.*$/m
+/**
+ * Said by a finish in whose small triangles all that is drawn counts as finer than a dot, as in blades of
+ * grass. Any other finish of joined shapes reads its patterns and pictures there by how wide a dot is.
+ */
+const finelySmall = /^[ \t]*#define SMALL_AT_CORNERS\b.*$/m
+/** Whether small triangles may be finished at their corners, after `preprocess`. */
+function mayBeSmall(vertex: string, fragment: string, [, second]: [string, string]) {
+  if (/\bdiscard\b|\bgl_FragDepth\b/.test(second)) return false
+  if (finelySmall.test(fragment)) return true
+  // Lacquer, velvet and the like flash up at a rim within less than a triangle.
+  if (/\.(?:clearcoat|sheenColor|iridescence|anisotropy|transmission)\b/.test(second)) return false
+  // Only shapes in pieces are drawn by the triangle, and only a lit finish costs much.
+  const joined = /^[ \t]*#define JOINED_SHEET\b/m.test(vertex)
+  return joined && /\bvNormal\b/.test(second) && /\bvViewPosition\b/.test(second)
+}
+/** A finish that keeps its dots in small triangles too, as they need to know more than a corner does. */
+export class KeepsDots extends Error {}
 export function toVulkan(
   vertex: string,
   fragment: string,
@@ -488,6 +513,7 @@ export function toVulkan(
     outputs: 1,
     lists: false,
     turns: false,
+    small: false,
   }
   // Places of what goes from one stage to the next.
   const between = new Map<string, number>()
@@ -502,7 +528,8 @@ export function toVulkan(
   const pictureOf = (name: string, type: string, stage: number, list: boolean) => {
     const { pictures } = reflection
     let found = pictures.find((p) => p.name === name)
-    if (!found) pictures.push((found = { name, type, binding: 2 * pictures.length, stages: 0, list }))
+    if (!found)
+      pictures.push((found = { name, type, binding: 2 * pictures.length, stages: 0, samples: 0, list }))
     found.stages |= 1 << stage
     return found.binding
   }
@@ -852,7 +879,7 @@ ${s.replace(read, `depth_${name}(`)}`
       ])
       for (const [, n] of rest) has.add(bare(n))
       for (const [, n] of loose)
-        if (!has.has(bare(n))) throw Error('A corner needs a number that no stage has: ' + n)
+        if (!has.has(bare(n))) throw new KeepsDots('A corner needs a number that no stage has: ' + n)
       block = stage ? '' : numbersOf(both[0], 0) + numbersOf(rest, 1)
     } else {
       declared.push(loose)
@@ -879,8 +906,9 @@ ${s.replace(read, `depth_${name}(`)}`
   const isBare = alone || (taken && !taken.picked)
   const [first, second] =
     atItsCorners && !isBare ? atItsCorners : lean && !atItsCorners ? leaner(...texts, !!usual) : texts
+  reflection.small = !atItsCorners && mayBeSmall(vertex, fragment, texts)
   // A corner may ask where its dot lies when no dot does.
-  const lies = mayBeSmall.test(fragment) && !/\buniform\s+vec4\s+dotView\b/.test(first + second)
+  const lies = reflection.small && !/\buniform\s+vec4\s+dotView\b/.test(first + second)
   // Its numbers and attributes keep the places that the whole program gives them.
   const only = isBare ? placed(first) : undefined
   if (only) whichRead = reached(first)
@@ -890,8 +918,15 @@ ${s.replace(read, `depth_${name}(`)}`
   ]
   if (way !== 'small') return { stages, reflection }
   // The same finish at the corners, with all its numbers and pictures where the usual one has them.
-  const small = atCorners(texts[0], plainly(fragment.replace(mayBeSmall, '#define FINISH_AT_CORNERS')))
-  if (!small) throw Error('A finish that asks for it cannot be laid on at the corners')
+  const finely = finelySmall.test(fragment)
+  const small = atCorners(
+    texts[0],
+    plainly(
+      fragment.replace(finely ? finelySmall : /^(?=#(?!version))/m, '#define FINISH_AT_CORNERS\n'),
+    ),
+    !finely,
+  )
+  if (!small) throw new KeepsDots('A finish that asks for it cannot be laid on at the corners')
   both = declared
   between.clear()
   next = 0
@@ -903,6 +938,6 @@ ${s.replace(read, `depth_${name}(`)}`
     reflection.pictures.length > pictures ||
     String(attributes.map((a) => a.name)) !== String(reflection.attributes.map((a) => a.name))
   )
-    throw Error('A finish at the corners reads what the usual one does not')
+    throw new KeepsDots('A finish at the corners reads what the usual one does not')
   return { stages: corners, reflection }
 }

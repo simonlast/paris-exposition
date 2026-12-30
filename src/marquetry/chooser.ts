@@ -51,9 +51,9 @@ const small = [1024, 512]
 const coarser = 8
 // Pictures between two looks at whether the eye's lists are far too long.
 const trimEvery = 900
-// Corners for the eye's list that are enough at any place. With less, whoever turns to a fuller view
-// would lack shapes for the two or three pictures until it has grown.
-const everywhere = 50e6
+// The eye's list is never made shorter than this many corners, 200 MB. Little room is won below that, and
+// whoever turns to a fuller view would lack shapes for the two or three pictures until it has grown.
+const shortest = 50e6
 // The radius below which nothing is asked to hide others, as a share of its distance.
 const smallest = 0.04
 
@@ -78,6 +78,12 @@ export const coarse = 4
 
 // A copy that goes further than this between two pictures, in metres, is chosen for anew at once.
 const leap = 0.1
+
+// A step that was missed more than so many times over changes what one sees as it comes (`arrived`).
+const plainly = 2
+// After a leap thousands come at once. So many are told, and so many copies are looked at.
+const mostLanded = 4096
+const mostLooks = 20000
 
 // A shader may carry a vertex so many parts of a unit, up to 4,095 of them.
 const carries = 1000
@@ -931,6 +937,11 @@ type Known = {
   /** The logarithm of each chunk's error, and which tiles of pairs have copies of it (ranges.ts). */
   fine: Float32Array
   tiles: Set<number>
+  /**
+   * Where its copies stand: how many from which number on in the table they were given in, so many numbers
+   * apart. Or for those that travel, from which place on in the list of copies.
+   */
+  stands: { from: number; step: number; many: number; travels?: boolean }[]
 }
 
 /** Its programs, by what they do, for `programsOn`. */
@@ -993,7 +1004,8 @@ export function programs() {
 /**
  * `first` is how many corners a view may have at first. It grows when it needs more.
  */
-export function chooserOf(card: Card, store: Store, first = 24e6) {
+/** `first` is how many corners there is room for at the start, `metre` how long one is in the scene. */
+export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   const { device } = card
   const { limits } = device
   // The most pieces and corners that one choice can hold on this card.
@@ -1143,6 +1155,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let stale = 0
   // Views that want to know when something they missed has come.
   const waiting = new Set<(step: number) => void>()
+  // Steps that have come since `arrived` was last asked.
+  let landed: { one: Known; s: number; at: number }[] = []
   store.reader = {
     moved(shape, i) {
       const one = known.get(shape)
@@ -1164,6 +1178,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       steps.change(one.step + s)
       // What has just come is not the first to go.
       if (state < 2 || was >= 2) return
+      if (landed.length < mostLanded) landed.push({ one, s, at: frame })
       since[one.step + s] = frame
       cameAt[one.step + s] = heard
     },
@@ -1294,8 +1309,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     return [a, b, c, r]
   }
   // The coarsest pieces of a shape come first, and nothing takes their place, so their chunk is never
-  // passed over. Others in it would all be looked at too: at the Greek house 45 for each one that
-  // was needed, as there are 100,000 small plants in view. So the others begin a chunk of their own.
+  // passed over. Others in it would all be looked at too: 45 for each one that was needed
+  // where 100,000 small copies are in view. So the others begin a chunk of their own.
   const chunksIn = ({ begin, count }: Shape) =>
     Math.ceil(begin[0] / chunk) + Math.ceil((count.length - begin[0]) / chunk)
   /** In which chunk of its shape a piece is. */
@@ -1347,6 +1362,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       how: 0,
       fine: new Float32Array(chunksIn(shape)),
       tiles: new Set(),
+      stands: [],
     }
     places.add(many)
     one.chunks = shapes.add(one.many)
@@ -1505,10 +1521,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       /** Draws of one camera that are kept and repeated. */
       again: undefined as Repeats | undefined,
       shows,
-      draw(group: number, keep = false) {
+      /** `triangles` says how many the group had when that was last told. */
+      draw(group: number, keep = false, triangles = 0) {
         const kept = keep && lists.again && { by: lists.again, as: group, shows }
         const inBlocks = (blocks[group >> 5] & (1 << (group & 31))) !== 0
-        const drawn = card.drawIndirect(out!, draws, 20 * group, kept || undefined, inBlocks)
+        const drawn = card.drawIndirect(out!, draws, 20 * group, kept || undefined, inBlocks, triangles)
         // It may wait for its program.
         if (!kept || drawn === undefined || bares[group] < 0) return
         bares[group] = drawn ? Math.min(2, bares[group] + 1) : -1
@@ -1923,7 +1940,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       // How often it still looks again, as what is hidden follows from the picture before.
       settles = 0
     // While the eye moves one choice may serve for the next picture too (serves.ts).
-    const serves = servesOf()
+    const serves = servesOf(metre)
     let served = 0
     // What `stale` was and where the pieces lay when it chose last.
     let staleThen = -1,
@@ -2055,7 +2072,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const trim = () => {
       if (++since < trimEvery || resting < 120) return
       since = 0
-      const needs = Math.max(everywhere, 1.5 * peak[1])
+      const needs = Math.max(shortest, 1.5 * peak[1])
       if (lists.seen && peak[1] && needs < 0.7 * lists.corners) {
         lists.rest()
         lists.need = [Math.max(32768, 2 * peak[0]), needs]
@@ -2250,7 +2267,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       serves: (sight: Sight) => !!last && !!lists.shows?.last && holds(sight),
       /** The slots, for whatever draws. */
       slots: () => lists.picture(),
-      draw: (group: number, keep = false) => lists.draw(group, keep),
+      draw: (group: number, keep = false) => lists.draw(group, keep, told.counts[group] / 3),
       /** Its draws, written down and repeated. `likely` names numbers that change with the camera. */
       again: (likely?: string[]) => (lists.again ??= card.repeats(likely, lists.shows)),
       /** What finds out which of its triangles show, if it was asked to. */
@@ -2370,7 +2387,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
    * Goes through a part of all copies at a time, then rests until the eye has moved by `far`. With
    * `later` what is in view goes first: this counts only so much.
    */
-  function about(to: Look, { far = 1, later }: { far?: number; later?: number } = {}) {
+  function about(to: Look, { far = metre, later }: { far?: number; later?: number } = {}) {
     const rank = aside * (later ?? 1 / 2)
     if (!pairs.count) return
     const { now, then } = round
@@ -2467,7 +2484,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
    * Fetch what the eye would need if it turned, or stepped out from behind something. Goes
    * through a part of all copies at a time, then rests until the eye has moved by `far`.
    */
-  function ahead(to: Look, far = 1) {
+  function ahead(to: Look, far = metre) {
     const eye = Array.from(to.eye).slice(0, 3)
     if (next === 0) {
       if (
@@ -2632,8 +2649,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       const of = new Uint32Array(many),
         sizes = new Float32Array(many)
       let i = 0
-      some.forEach(({ moves, data, from, step, many, base, massed, item }, k) => {
+      some.forEach(({ moves, data, from, step, many, base, massed, item, travels }, k) => {
         const one = about[k]
+        one.stands.push(travels ? { from: at + i, step: 1, many, travels } : { from, step, many })
         const far = still?.moves ? Math.ceil((moves ?? 0) * carries) : 0
         const how = !still?.moves ? all : far > 0 && far < 4096 ? (all & 3) | (far << 4) : 0
         if (!one.how && how) {
@@ -2704,13 +2722,49 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         if (moved) {
           copies.change(block, first + i, 1)
           ranges.moved(first + i)
-          if (!was !== !most || far > leap) stale++
+          if (!was !== !most || far > leap * metre) stale++
         }
         moved = false
         far = 0
       }
     },
     view,
+    /**
+     * Tells the ball of each step that has come since this was last asked, for all copies that were more
+     * than `plainly` times too rough without it for an eye there. `table` is the one they were given in,
+     * as it is by now. What came after the choice `chosen` shows only with the next one, and is told then.
+     */
+    arrived(
+      chosen: number,
+      table: ArrayLike<number>,
+      eye: ArrayLike<number>,
+      slope: number,
+      tell: (x: number, y: number, z: number, reach: number) => void,
+    ) {
+      let looks = mostLooks
+      const now = landed.filter(({ at }) => at < chosen)
+      landed = landed.filter(({ at }) => at >= chosen)
+      for (const { one, s } of now) {
+        const { step, stands } = one
+        const at = 8 * (step + s)
+        const [bx, by, bz, wide, error] = steps.real().subarray(at, at + 5)
+        for (const { from, step: apart, many, travels } of stands) {
+          const block = travels ? copies.holds(from) : undefined
+          if (travels && !block) continue
+          const m = block?.real ?? table
+          let k = block ? 16 * (from - block.at) : from
+          for (let i = 0; i < many && looks > 0; i++, looks--, k += block ? 16 : apart) {
+            const most = block ? m[k + 12] : stretchOf(m, k)
+            if (!most) continue
+            const x = m[k] * bx + m[k + 1] * by + m[k + 2] * bz + m[k + 3],
+              y = m[k + 4] * bx + m[k + 5] * by + m[k + 6] * bz + m[k + 7],
+              z = m[k + 8] * bx + m[k + 9] * by + m[k + 10] * bz + m[k + 11]
+            const away = Math.hypot(x - eye[0], y - eye[1], z - eye[2]) - wide * most
+            if (error * most > plainly * slope * Math.max(0, away)) tell(x, y, z, wide * most)
+          }
+        }
+      }
+    },
     /** Something was taken out, so nothing that was chosen before may be drawn. */
     lost: () => void stale++,
     /**
@@ -2722,6 +2776,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     },
     about,
     surrounded,
+    /** Whether nothing around the eye was too rough when it was last looked through. */
+    roundWhole: () => round.whole,
     without,
     /**
      * Whether nobody sees the pictures yet. Until then only what the scene can't be shown
