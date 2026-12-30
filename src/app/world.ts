@@ -1644,6 +1644,10 @@ export async function world(
     const all = () =>
       !meanwhile?.goes() && !goesIn() && (doorWaits() || !(touched() || joined?.surrounded()))
     await wait('surroundings', all, meanwhile?.view)
+    // While nobody looks.
+    water.material.uniforms.indirect.value = true
+    aroundPools.ready(renderer)
+    water.material.uniforms.indirect.value = false
     // One sees at once if a tree throws the shadow of a block, or if all crowns turn from pale to
     // green. A few pictures more, so that nothing of the change is left to see.
     const since = performance.now()
@@ -1667,7 +1671,6 @@ export async function world(
     }
     if (meanwhile?.goes()) shows()
     else setTimeout(() => shows?.(), 400)
-    aroundPools.ready(renderer)
     // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
     // on the disk of this machine, nobody who flies there waits for the line.
     // The outlines come before that.

@@ -3423,6 +3423,14 @@ export function* joining(
         if (!isMap(camera)) Object.assign(seen.told, { short: false, came: 0 })
       return true
     },
+    /**
+     * This camera draws nothing any more. What its draws were stays known, and the next camera of its
+     * kind begins with that. So whoever draws one small picture while nobody looks and says this spares
+     * the visitor the longest one, in which all draws are made for the first time.
+     */
+    ended(camera: T.Camera) {
+      if (views?.others.has(camera)) letGo(camera)
+    },
     // Draw the scene with one finish for everything.
     override(camera: T.Camera, material: T.Material) {
       const { overrideMaterial, background } = scene

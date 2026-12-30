@@ -418,6 +418,20 @@ export const cases = {
     // Views that nobody chooses for soon give their room back, and a new one must not count as such.
     window.renderProbe.rest = 40
     const pictures = {}
+    // One of a few dots goes before, as behind a door. After that none is the first of its kind.
+    if (joined) {
+      const eye = new T.PerspectiveCamera(50, 1, 0.1, 400),
+        small = new T.WebGLRenderTarget(2, 2, { samples: 4 })
+      eye.position.set(0, 2 + ground(0, 9), 9)
+      renderer.setRenderTarget(small)
+      renderer.clear()
+      joined.prepare(eye, () => false, false)
+      renderer.render(scene, eye)
+      joined.done()
+      renderer.setRenderTarget(null)
+      joined.ended(eye)
+      await it.turn()
+    }
     for (let k = 0; k < 20; k++) {
       const eye = new T.PerspectiveCamera(50, wide / high, 0.1, 400)
       eye.position.set(12 * Math.cos(k), 1.7 + ground(0, 9), 9 + 12 * Math.sin(k))
@@ -450,8 +464,7 @@ export const cases = {
     if (joined) {
       Object.assign(told, { usual, anew, rooms })
       if (rooms.slice(1).some((n) => n > 1)) throw Error('Room is made twice for one mirror: ' + rooms)
-      const late = usual.slice(1)
-      if (late.some((share) => share > 0.6)) throw Error('All drawn the usual way: ' + usual)
+      if (usual.some((share) => share > 0.6)) throw Error('All drawn the usual way: ' + usual)
       // The first one finds out how much room it takes, and all others together write less anew.
       if (anew.slice(1).reduce((sum, n) => sum + n, 0) > anew[0])
         throw Error('Each writes all down again as its room grows: ' + anew)

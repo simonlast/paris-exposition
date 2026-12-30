@@ -81,6 +81,7 @@ function stage(count, rare = () => false, mirrored = () => false) {
   return {
     list,
     filled,
+    now: () => list,
     /** From now on another camera is drawn, which knows what this one did. */
     copy() {
       const before = list
@@ -388,7 +389,7 @@ test('What was drawn once is repeated, also if the eye and the clock moved meanw
 
 test('Another camera begins with what one knows, and leaves that one as it is', () => {
   const count = 300
-  const { frame, copy } = stage(count, (n) => n % 50 === 7)
+  const { frame, copy, now } = stage(count, (n) => n % 50 === 7)
   const world = {
     view: [1, 2, 3],
     time: 0,
@@ -400,6 +401,7 @@ test('Another camera begins with what one knows, and leaves that one as it is', 
   for (let i = 0; i < 8; i++) {
     const { usual, wrong } = frame({ ...world, view: [90 + i, 7, i], time: 40 + i })
     assert.equal(wrong, 0, `picture ${i}`)
+    assert.equal(now().told.searched, 0, 'it looks anew for whom to watch')
     assert.ok(usual < 0.2 * count, `${usual} of ${count} drawn the usual way in picture ${i}`)
   }
   back()

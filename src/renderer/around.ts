@@ -2,6 +2,7 @@ import * as T from 'three'
 import { closeGround } from '../ground/ground.ts'
 import { closeCity } from '../kit/kit.ts'
 import { freely, type Allowance } from '../marquetry/allowance.ts'
+import { joinedIn } from './joined.ts'
 import { behind, covers, narrow as cutTo, spread } from './glass.ts'
 import { poolFiles, strip, stripCopier, type Strips, type TakenPool } from './poolFiles.ts'
 import { renderStatic } from './staticBatches.ts'
@@ -930,7 +931,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   }
   // Draws the mirror of one pool, or a strip of it.
   function drawMirror(
-    { renderer, scene, eye, plant }: AroundUpdate,
+    { renderer, scene, eye, plant }: Pick<AroundUpdate, 'renderer' | 'scene' | 'eye' | 'plant'>,
     target: T.WebGLRenderTarget,
     { pool, part, w, h, y }: Mirror,
   ) {
@@ -1258,15 +1259,23 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     renderer.setRenderTarget(null)
     renderer.autoClear = clears
   }
-  // Copies one of nothing, so that the card has what that needs before anybody rests.
+  // Draws and copies one of a few dots, so that all is there that it needs before anybody comes to a pool.
+  // The first mirror of all takes several times as long as any later one.
   let copies = false
   function readyMirrors(renderer: T.WebGLRenderer) {
     if (copies || rows.some(Boolean)) return
     copies = true
     const none = [{ w: 2, h: 2, y: 0 }],
-      target = mirrorTarget(none, true)
-    renderer.setRenderTarget(target)
-    renderer.clear()
+      target = mirrorTarget(none, true),
+      [pool] = all,
+      eye = new T.PerspectiveCamera(60, 1, 0.1, 1000)
+    eye.position.copy(pool.spot).y += 5
+    eye.lookAt(pool.spot.x, pool.level, pool.spot.z - 5)
+    eye.updateMatrixWorld()
+    const part = new T.Box2(new T.Vector2(-1, -1), new T.Vector2(1, 1))
+    // The leaves are put out for the visitor, and few dots show none.
+    drawMirror({ renderer, scene, eye, plant() {} }, target, { ...none[0], pool, part })
+    joinedIn(scene)?.ended(glass)
     copyMirrors(renderer, 0, none, [{ ...none[0], job: 0, x: 0, target }])
     drop(target)
   }
@@ -1281,13 +1290,16 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     turned = new T.Quaternion(),
     axis = new T.Vector3()
   // Frames that the first mirror after a leap may still take, not counting those of the landing.
-  let leapt = 0
+  let leapt = 0,
+    /** Whether it leapt with this very picture. */
+    leaps = false
   function follow(eye: T.PerspectiveCamera) {
     const { position, quaternion } = eye
     step.place.subVectors(position, before.place)
     step.way.copy(quaternion).multiply(before.way.invert())
     // A leap tells nothing about the way, and no mirror from before it is of any use.
-    if (step.place.length() > leap) {
+    leaps = step.place.length() > leap
+    if (leaps) {
       step.way.identity()
       dropComing()
       if (!there(eye)) dropMirrors()
@@ -1377,7 +1389,9 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       })
       coming = { jobs, strips, eye, ahead: rested < 1, pace, since: pace }
     }
-    if (coming) drawStrip(update, poor)
+    // The picture of a leap draws all of the scene for the first time from there. A strip shows only with
+    // the others, so it would make that picture twice as long for nothing.
+    if (coming && !leaps) drawStrip(update, poor)
   }
   let rested = 0,
     lit = ''
@@ -1482,7 +1496,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       joining() ||
       (aroundUniforms.mirrorShown.value > 0 && aroundUniforms.mirrorShown.value < 1),
     /**
-     * Draws a picture with nothing in it. The card makes what every pool needs, while nobody
+     * Draws pictures of next to nothing. The card and the page make what every pool needs, while nobody
      * looks, or the first pool on the way would stop the visitor for it.
      */
     ready(renderer: T.WebGLRenderer) {
@@ -1605,7 +1619,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
           // the first step.
           const stands = rested >= patience
           half = stands
-          if (stands || (frame % (away < 12 ? 2 : 3) === 0 && allowance.may())) {
+          if (stands || (!leaps && frame % (away < 12 ? 2 : 3) === 0 && allowance.may())) {
             const turn = Math.floor(own.parts / parts)
             // Another pool's side was drawn in between.
             if (begun?.own !== own || begun.turn !== turn) own.parts = turn * parts

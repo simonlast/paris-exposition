@@ -360,13 +360,15 @@ test('After a leap the water shows the plain sky, and its own mirror a few frame
       }
     return all ? got / all : 1
   }
+  let drawn = 0
+  const card = { ...renderer, render: (what) => void (drawn += +(what === scene)) }
   const look = (turn, on = 0, landing = false, far = 0) => {
     eye.position.set(on, 1.62, -1072 + far)
     eye.rotation.set(-0.15, turn, 0, 'YXZ')
     eye.updateMatrixWorld()
     const clip = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
     pools.step({
-      renderer,
+      renderer: card,
       scene,
       eye,
       frustum: new T.Frustum().setFromProjectionMatrix(clip),
@@ -398,7 +400,10 @@ test('After a leap the water shows the plain sky, and its own mirror a few frame
       for (let i = 0; i < 100; i++) look(turn, side, false, far)
       let first = Infinity
       for (let i = 0; i < landing + 60; i++) {
+        drawn = 0
         const share = look(turn, on, i < landing)
+        // That picture draws all the scene for the first time from there, which takes long enough.
+        if (!i && far) assert.equal(drawn, 0, 'a mirror is drawn in the picture of a leap')
         const own = share * mirrorShown.value
         if (own < 0.9) assert(i < 11 && round() * (1 - mirrorShown.value) < 0.05, `${own} after ${i}`)
         else first = Math.min(first, i)
@@ -462,4 +467,20 @@ test('What the water shows is laid out once a picture, on a sheet no larger than
   // Whoever stands still needs no new one.
   for (let i = 0; i < 60; i++) look(18, 2.01)
   assert.equal(look(18, 2.01).length, 0)
+})
+
+test('The first mirror of all is a tiny one that is drawn before anybody comes', () => {
+  addWater(new T.PlaneGeometry(9, 5).rotateX(-Math.PI / 2), new T.Matrix4().setPosition(0, 0, -3080))
+  const scene = new T.Scene(),
+    pools = poolPictures(scene)
+  let onto
+  const drawn = []
+  const card = {
+    ...renderer,
+    setRenderTarget: (target) => (onto = target),
+    render: (what) => what === scene && drawn.push([onto.width, onto.height]),
+  }
+  pools.ready(card)
+  pools.ready(card)
+  assert.deepEqual(drawn, [[2, 2]])
 })
