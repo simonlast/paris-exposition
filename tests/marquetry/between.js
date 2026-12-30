@@ -61,8 +61,11 @@ function garden() {
   const stones = new Uint8Array(4 * 64 * 64).fill(255)
   for (let i = 0; i < stones.length; i += 4)
     stones.set([60 + 180 * chance(), 60 + 160 * chance(), 40 + 120 * chance()], i)
-  const wall = new T.DataTexture(stones, 64, 64)
-  Object.assign(wall, { colorSpace: T.SRGBColorSpace, needsUpdate: true })
+  // Its picture comes from outside, and anew with each one that is drawn, while the way to the card is held.
+  const painted = Object.assign(document.createElement('canvas'), { width: 64, height: 64 })
+  painted.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(stones), 64, 64), 0, 0)
+  const wall = new T.CanvasTexture(painted)
+  wall.colorSpace = T.SRGBColorSpace
   put(new T.PlaneGeometry(5, 2.2), plain(0xffffff, { map: wall }), 2.6, 1.1, -8.4)
   for (const y of [0.1, 1]) box(18, 0.03, 0.03, 0, y, -4.2, 0x202522)
   const crowns = [
@@ -88,6 +91,7 @@ function garden() {
   return {
     scene,
     pours(seconds) {
+      wall.needsUpdate = true
       drops.forEach(([from, way, wide], i) => {
         const u = ((seconds / 1.3 + from) % 1) * 1.3,
           r = (0.35 + 0.25 * wide) * u
