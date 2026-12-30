@@ -567,6 +567,66 @@
    "src/places/bridge/shops/rosewood.webp"
   ]
  },
+ "sound-birds": {
+  "type": "material",
+  "title": "Birds in the city #2",
+  "maker": "Joseph Sardin",
+  "archive": "BigSoundBank",
+  "link": "https://bigsoundbank.com/birds-in-the-city-2-s3576.html",
+  "licence": "CC0 1.0",
+  "shows": "Blackbirds, blackcaps, a wren and a robin from the garden side of a French town. 44 s of it, as a loop.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "sounds/birds.mp3"
+  ]
+ },
+ "sound-fountain": {
+  "type": "material",
+  "title": "Small waterfall #2",
+  "maker": "Joseph Sardin",
+  "archive": "BigSoundBank",
+  "link": "https://bigsoundbank.com/small-waterfall-2-s0219.html",
+  "licence": "CC0 1.0",
+  "shows": "A small fall of water from close by. 24 s of it, as a loop, for the fountains. Not a recording of a fountain.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "sounds/fountain.mp3"
+  ]
+ },
+ "sound-river": {
+  "type": "material",
+  "title": "Pontoon, marina",
+  "maker": "Joseph Sardin",
+  "archive": "BigSoundBank",
+  "link": "https://bigsoundbank.com/pontoon-marina-s1444.html",
+  "licence": "CC0 1.0",
+  "shows": "Water lapping at a pontoon in Deauville. 36 s of it, as a loop, for the Seine.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "sounds/river.mp3"
+  ]
+ },
+ "sound-wind": {
+  "type": "material",
+  "title": "Forest, wind in the trees",
+  "maker": "Joseph Sardin",
+  "archive": "BigSoundBank",
+  "link": "https://bigsoundbank.com/forest-wind-in-the-trees-s0904.html",
+  "licence": "CC0 1.0",
+  "shows": "Wind in the crowns of the forest of Rambouillet. 40 s of it, as a loop.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "sounds/wind.mp3"
+  ]
+ },
  "sunflowers_puresky": {
   "type": "material",
   "title": "Sunflowers Pure Sky",

@@ -82,6 +82,7 @@ try {
       window.clicked = performance.now()
     })
     await tile.click()
+    await page.click('#comparePhoto')
     await page.waitForTimeout(seconds * 1000)
     await cast.send('Page.stopScreencast')
     const at = await page.locator('#view').boundingBox()
