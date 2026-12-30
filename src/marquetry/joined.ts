@@ -3160,12 +3160,12 @@ export function* joining(
     },
     /**
      * How many times rougher than one can see a set that is filled again would be if it were drawn now,
-     * from so many metres away. Infinity as long as nothing of it is there.
+     * from a metre away. From ten it is a tenth of that. Infinity as long as nothing of it is there.
      */
-    offBy(set: T.Object3D, away: number) {
+    offBy(set: T.Object3D) {
       const items = visitor && refilling.get(set)
       if (!items) return 0
-      const slope = slopeFor(visitor!) * away
+      const slope = slopeFor(visitor!)
       return items.reduce((most, { held }) => Math.max(most, held ? offOf(held) / slope : Infinity), 0)
     },
     /** Asks for the steps it lacks for that, before it is drawn. `share` tells how much it is missed. */
