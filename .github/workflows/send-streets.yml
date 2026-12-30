@@ -1,0 +1,40 @@
+name: Send the street pictures
+# Once: puts the pictures of streets.tgz (tools/makeMirrors.mjs, drawn on the Mac mini) into the bucket's
+# folder pools/, as the job "send" of mirrors.yml does. Only adds: a name that is there already is left alone.
+on:
+  push:
+    branches: ['claude/project-thread-1e51c0']
+    paths: ['streets.tgz', '.github/workflows/send-streets.yml']
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Unpack and check
+        run: |
+          echo "ccaa51b2328ed1a9688e2d810f821dd69116d50c9d05529b222bfc6af269c388  streets.tgz" | sha256sum -c
+          mkdir -p /tmp/s && tar xzf streets.tgz -C /tmp/s
+          cd /tmp/s/pools-home
+          ls | wc -l
+          for f in *.webp; do [ "$(sha256sum "$f" | cut -c1-20)" = "${f%.webp}" ] || { echo "wrong name $f"; exit 1; }; done
+      - name: Send what is not there
+        run: |
+          set -euo pipefail
+          export AWS_ACCESS_KEY_ID=$R2_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$R2_SECRET_ACCESS_KEY AWS_DEFAULT_REGION=auto
+          home=(--endpoint-url https://26daeec67304e0d8bc3376f3e3072233.r2.cloudflarestorage.com)
+          there() { aws s3api list-objects-v2 --bucket paris-exhibition --prefix pools/ "${home[@]}" --query 'Contents[].Key' --output text | tr '\t' '\n' | sed 's|^pools/||' | LC_ALL=C sort; }
+          there > /tmp/there
+          ls /tmp/s/pools-home | LC_ALL=C sort > /tmp/here
+          echo "$(wc -l < /tmp/there) in pools/ before, $(LC_ALL=C comm -12 /tmp/here /tmp/there | wc -l) of ours among them"
+          LC_ALL=C comm -12 /tmp/here /tmp/there | while read -r f; do rm "/tmp/s/pools-home/$f"; done
+          aws s3 cp --recursive /tmp/s/pools-home s3://paris-exhibition/pools --exclude '*' --include '*.webp' "${home[@]}" \
+            --no-progress --only-show-errors --content-type image/webp --cache-control 'public, max-age=31536000, immutable'
+          there > /tmp/after
+          echo "$(wc -l < /tmp/after) in pools/ after, $(LC_ALL=C comm -23 /tmp/here /tmp/after | wc -l) of ours missing, $(LC_ALL=C comm -23 /tmp/there /tmp/after | wc -l) of the old ones gone"
+          [ -z "$(LC_ALL=C comm -23 /tmp/here /tmp/after)" ]
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
