@@ -68,6 +68,29 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
   const told = { asked: 0, taken: 0, late: 0, unknown: 0, left: 0, extra: 0 }
   const asked = new Set<string>()
   const coming = new Map<string, Coming>()
+  // What the card has under way, and what it did not take side by side with other work.
+  const under = new Map<string, Promise<void>>(),
+    refused = new Set<string>()
+  // Whether the door is open, how many are lacking since, and who hears once they are there.
+  let open = false,
+    lacking = 0,
+    came = () => {}
+  /** Has the card make one without holding anything up. Asked twice it is made once. */
+  function make({ key, whole }: { key: string; whole: WayToDraw }) {
+    let going = under.get(key)
+    if (going) return going
+    if (used.has(key) || early.has(key)) return Promise.resolve()
+    // This card may lack what the other one had. Then nothing asks for it either.
+    going = device
+      .createRenderPipelineAsync(real(whole))
+      .then(
+        (made) => void (used.has(key) || early.set(key, made)),
+        () => void refused.add(key),
+      )
+      .finally(() => under.delete(key))
+    under.set(key, going)
+    return going
+  }
   // What only saves time, one after another. Nothing is made of it while anybody waits for the rest.
   const extras: { way: () => WayToDraw | undefined; then: (made: GPURenderPipeline) => void }[] = []
   let awaited = 0,
@@ -156,7 +179,11 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
     layout,
     shader,
     told,
-    /** `waits` says that the draw may be left out while the card is still making it. */
+    /**
+     * `waits` says that the draw may be left out while the card is still making it. Behind the door that goes
+     * for one that nobody asked for as well: made in the middle of a picture it holds that up for as long as
+     * it takes, which is half a second on a machine that never saw it.
+     */
     pipeline(way: WayToDraw, waits: boolean): GPURenderPipeline | Coming {
       const plain = tell(way),
         key = JSON.stringify(plain)
@@ -169,6 +196,17 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       if (found) told.taken++
       else if (asked.has(key)) told.late++
       else told.unknown++
+      if (!found && waits && open && !refused.has(key)) {
+        const one = { over: false }
+        coming.set(key, one)
+        lacking++
+        void make({ key, whole: way }).then(() => {
+          coming.delete(key)
+          one.over = true
+          if (!--lacking) came()
+        })
+        return one
+      }
       made = found ?? device.createRenderPipeline(real(way))
       used.set(key, { plain, made })
       return made
@@ -202,11 +240,6 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
         asked.add(key)
         told.asked++
         return { key, whole }
-      }
-      async function make({ key, whole }: { key: string; whole: WayToDraw }) {
-        // This card may lack what the other one had. Then nothing asks for it either.
-        const made = await device.createRenderPipelineAsync(real(whole)).catch(() => {})
-        if (made && !used.has(key)) early.set(key, made)
       }
       const now = ways.slice(0, door).values()
       const first = Promise.all(
@@ -257,9 +290,15 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
     /**
      * Has those made that the door didn't wait for, and ends when they are. Nobody else does, so
      * call it once `ahead` has ended and the first view stands. Earlier they would only hold
-     * that up.
+     * that up. `then` hears when all have come that pictures go without from now on.
      */
-    behind: () => (behind ??= makeRest()),
+    behind(then = () => {}) {
+      came = then
+      open = asked.size > 0
+      return (behind ??= makeRest())
+    },
+    /** Whether a picture goes without something that nobody had asked for. */
+    lacks: () => lacking > 0,
     /**
      * Has one made that only saves time, once all others are. Whoever asks goes on without it until
      * `then` brings it. It is in no file, as no first picture needs it.

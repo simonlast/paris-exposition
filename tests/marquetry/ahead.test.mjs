@@ -131,3 +131,74 @@ test('One that the card refuses is done without, and the next has its turn', asy
   assert.deepEqual(came, ['b'])
   assert.equal(makes.owes(), false)
 })
+
+test('Behind the door a picture never waits for a way that nobody asked for', async () => {
+  const { makes, open, way } = card()
+  const file = (n) => ({
+    layouts: [{ entries: [] }],
+    ways: [{ ...way(n), layout: [0], vertex: { module: n }, fragment: { module: n, targets: [] } }],
+  })
+  const first = makes.ahead(file('first'), (n) => n)
+  await turn()
+  open.shift().done()
+  await first
+  // Before the door is open nothing may be left out of the first view.
+  assert.equal(makes.pipeline(way('gate'), true).label, 'gate')
+  let whole = 0
+  await makes.behind(() => whole++)
+  // What is drawn only once is still made at once.
+  assert.equal(makes.pipeline(way('sky'), false).label, 'sky')
+  const rare = way('rare'),
+    odd = way('odd')
+  const left = makes.pipeline(rare, true)
+  assert.equal(left.over, false)
+  assert.equal(makes.pipeline(rare, true), left)
+  assert.equal(makes.pipeline(odd, true).over, false)
+  assert.deepEqual(
+    open.map(({ label }) => label),
+    ['rare', 'odd'],
+    'each is made once, beside the pictures',
+  )
+  open.shift().done()
+  await turn()
+  assert.equal(left.over, true)
+  assert.equal(makes.pipeline(rare, true).label, 'rare')
+  assert.ok(makes.lacks() && !whole)
+  // One that the card refuses there is tried once more in the old way, and not for ever.
+  open.shift().refuse(Error('too much'))
+  await turn()
+  assert.ok(!makes.lacks() && whole === 1)
+  assert.equal(makes.pipeline(odd, true).label, 'odd')
+  assert.equal(open.length, 0)
+})
+test('What a later file has asked for is not made twice when a picture needs it first', async () => {
+  const { makes, open, way } = card()
+  const file = (n) => {
+    const { layout, ...told } = way(n)
+    return {
+      layouts: [{ entries: [] }],
+      ways: [
+        {
+          ...told,
+          layout: [0],
+          vertex: { module: 'first ' + n },
+          fragment: { module: 'second ' + n, targets: [] },
+        },
+      ],
+    }
+  }
+  const first = makes.ahead(file('first'), (n) => n)
+  await turn()
+  open.shift().done()
+  await first
+  await makes.behind()
+  const later = makes.ahead(file('later'), (n) => n)
+  await turn()
+  assert.equal(makes.pipeline(way('later'), true).over, false)
+  assert.equal(open.length, 1)
+  open.shift().done()
+  await later
+  await turn()
+  assert.equal(makes.pipeline(way('later'), true).label, 'later')
+  assert.equal(makes.told.late, 1)
+})
