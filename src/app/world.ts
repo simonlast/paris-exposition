@@ -41,7 +41,7 @@ import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
 import { joinSeeThrough } from '../renderer/seeThrough.ts'
 import { glimpse } from '../renderer/glimpse'
-import { poolPictures } from '../renderer/around.ts'
+import { poolPictures, type PlantsFor } from '../renderer/around.ts'
 import { poolsFrom } from '../renderer/poolFiles.ts'
 import { waterUniforms } from '../renderer/water.ts'
 import { fairJets, runningWater } from '../renderer/jets.ts'
@@ -115,7 +115,7 @@ import { comers } from '../renderer/steady'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
-import { cityShade, closeCity, reflectedCity } from '../kit/kit'
+import { cityShade, closeCity, reflectedCity, roughPlants } from '../kit/kit'
 import { skyline } from '../places/city/index'
 import { byWebGPU, core, cutting } from '../renderer/cutting'
 import { cardThere } from '../marquetry/support.ts'
@@ -819,8 +819,14 @@ export async function world(
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
   let poolsLeft = true
-  // Whether the plants are set out for a pool just now, and not for the visitor.
+  // Whether the plants are set out for a mirror just now, and not for the visitor.
   let elsewhere = false
+  const plantFor =
+    (seconds: number) =>
+    (eye: T.Vector3, all: T.Frustum, mirror: PlantsFor = 'side') => {
+      elsewhere = true
+      advanceTrees(seconds, eye, all, undefined, undefined, mirror)
+    }
   let sent = 0
   const stepPools = (
     light: string,
@@ -841,17 +847,11 @@ export async function world(
       landing: joined?.landing(),
       full: sent - before > 2e6,
       hidden,
-      plant(eye, all, forPool) {
-        elsewhere = true
-        advanceTrees(seconds, eye, all, undefined, undefined, undefined, forPool)
-      },
+      plant: plantFor(seconds),
     })
   }
   if (probe) {
-    const plant = (eye: T.Vector3, all: T.Frustum) => {
-      elsewhere = true
-      advanceTrees(0, eye, all, undefined, undefined, undefined, 'side')
-    }
+    const plant = plantFor(0)
     probe.mirrors = {
       pools: aroundPools.pools,
       windows: reflectWindows.spots,
@@ -925,6 +925,7 @@ export async function world(
         reflection.layers.enable(5)
         reflection.layers.enable(reflectedGround)
         reflection.layers.enable(reflectedCity)
+        reflection.layers.enable(roughPlants)
       }
     }
     const clears = renderer.autoClear
@@ -1262,14 +1263,17 @@ export async function world(
       opening: arriving,
       landing: joined?.landing(),
       hidden,
+      plant: plantFor(seconds),
     }
-    // What the windows drawn in this frame show from behind the visitor's back. The trees that
-    // stand there are put out for them alone, and never for the main picture.
+    // Windows have the leaves put out for each of their pictures, so the visitor's come after them.
     const mirroring = !probe?.withoutMirrors && (moved || relit || unsharp || again)
-    const mirrored = mirroring ? reflectWindows.plan(mirrors) : undefined
-    const rests = !moved && !relit && !again && !elsewhere && !mirrored
-    elsewhere = false
-    advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests)
+    const mirrored = mirroring && reflectWindows.plan(mirrors)
+    const plantForVisitor = () => {
+      const rests = !moved && !relit && !again && !elsewhere
+      elsewhere = false
+      advanceTrees(seconds, camera.position, frustum, hidden, rests)
+    }
+    if (!mirrored) plantForVisitor()
     if (moved || relit || again) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -1293,7 +1297,7 @@ export async function world(
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false
-      if (mirrored) advanceTrees(seconds, camera.position, frustum, hidden)
+      if (mirrored || elsewhere) plantForVisitor()
       probe?.end()
     }
     // The sky moves about a pixel per second in the reflection. Refresh it

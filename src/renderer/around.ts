@@ -563,6 +563,12 @@ function sightOf(lens: T.PerspectiveCamera) {
 
 /** Which of a pool's pictures plants are put out for. */
 export type ForPool = 'side' | 'mirror'
+/**
+ * The mirror that plants are put out for: a pool's, or that of glass, by the thing that keeps its
+ * picture (`of`), how many times coarser it may be than what the eye sees, and whoever looks into it now.
+ */
+export type PlantsFor =
+  ForPool | { of: object; coarser: number; viewer?: { place: T.Vector3; view: T.Frustum } }
 export type AroundUpdate = {
   renderer: T.WebGLRenderer
   scene: T.Scene

@@ -112,7 +112,7 @@ export async function walkPast(gpu, kind = 'large') {
     const frustum = new T.Frustum().setFromProjectionMatrix(
       new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
     )
-    const update = { renderer, scene, eye, frustum, light: 'walk', still }
+    const update = { renderer, scene, eye, frustum, light: 'walk', still, plant() {} }
     mirrors.plan(update)
     mirrors(update)
     renderer.setRenderTarget(null)
