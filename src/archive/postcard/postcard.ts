@@ -1,5 +1,6 @@
 import './postcard.css'
 import { button, el, icon } from '../icons.ts'
+import { copied, gone } from '../held.ts'
 import { findMatch, photoPath, type Match } from '../matches.ts'
 import { credit, type Source } from '../sources.ts'
 import { places, type Place } from '../../world/model.ts'
@@ -23,6 +24,8 @@ export function postcards(host: {
   stand: (m: Match, top: number, height: number) => void
   /** Whether the walk there looks as it should. */
   ready: () => boolean
+  /** The walk shows behind the card from now on, in place of what was there. */
+  shown: () => void
   /** From behind the card into the scene. Resolves when one is there. */
   enter: () => Promise<unknown>
   compare: (m: Match) => void
@@ -32,7 +35,7 @@ export function postcards(host: {
   closed: () => void
 }) {
   const dialog = el<HTMLDialogElement>('lightbox')
-  dialog.innerHTML = `<div id="behind"><i></i></div>
+  dialog.innerHTML = `<canvas id="lastly" hidden></canvas><div id="behind"><i></i></div>
  <div id="card"><img alt="" draggable="false"></div>
  <canvas id="cardCurl" aria-hidden="true"></canvas>
  <button id="stepIn" aria-label="Step inside"></button>
@@ -45,6 +48,7 @@ export function postcards(host: {
  </footer>`
   const card = el('card'),
     behind = el('behind'),
+    last = el<HTMLCanvasElement>('lastly'),
     image = card.querySelector('img')!
   let paper: ReturnType<typeof curl>,
     all: Source[] = [],
@@ -160,6 +164,8 @@ export function postcards(host: {
         return
       }
       dialog.classList.add('live')
+      host.shown()
+      gone(last)
       if (eager) void enter()
       else rest()
     }
@@ -269,6 +275,7 @@ export function postcards(host: {
     // A lost canvas can't be drawn on again.
     el('cardCurl').replaceWith(el('cardCurl').cloneNode())
     document.body.classList.remove('carded')
+    last.hidden = true
     host.closed()
   }
   window.addEventListener('resize', () => {
@@ -319,6 +326,19 @@ export function postcards(host: {
         )
     },
     close: shut,
+    /**
+     * Keeps the picture that the walk has just drawn before it, until the next one can take its place.
+     * One that is still there from before stays.
+     */
+    keep(view: HTMLCanvasElement, then: () => void) {
+      const fades = last.getAnimations()
+      if (!last.hidden && !fades.length) return then()
+      for (const fade of fades) fade.cancel()
+      copied(view, last, (is) => {
+        last.hidden = !is || !dialog.open
+        then()
+      })
+    },
     /** The photograph that is open, as it stands in the address. */
     shows: () => (dialog.open ? all[at]?.id : undefined),
   }

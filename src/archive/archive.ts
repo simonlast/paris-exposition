@@ -95,6 +95,7 @@ export function archive(host: Parameters<typeof postcards>[0]) {
       if (i >= 0) await show(i, from)
     },
     close: () => cards?.close(),
+    keep: (view: HTMLCanvasElement, then: () => void) => (cards ? cards.keep(view, then) : then()),
     shows: () => cards?.shows(),
   }
 }
