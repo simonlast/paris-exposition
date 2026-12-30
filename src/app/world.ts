@@ -605,7 +605,8 @@ export async function world(
           .catch((error) => console.warn('What is out of sight from the gate did not come', error))
     }
   }
-  comers.ask = (eye, time) => joined?.arriving(eye, time, shadeComes)
+  // Until thin things leave no echo behind when one walks past them, what comes late comes at once.
+  if (probe?.dissolves) comers.ask = (eye, time) => joined?.arriving(eye, time, shadeComes)
   await turn()
   // By now every finish has been looked at.
   const sharp =
