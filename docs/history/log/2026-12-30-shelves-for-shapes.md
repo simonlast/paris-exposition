@@ -11,3 +11,5 @@ What reads the store finds the shelf from the number of the texel, in the page's
 **What may come later.** Before, whatever had once been seen stayed until 2 GB were full. Now it goes sooner, once nobody uses it, had it a moment ago or has it close by, if that saves a shelf. What went last is still kept packed on the page and needs no second fetch.
 
 Nothing here knows the scene. The tests use a ball and the made-up valley, with small shelves: a shelf opens only when it must, nothing moves, no piece lies across an edge, and the pictures agree with three.js.
+
+**A card that takes few pictures.** Opened in the fair, the build was refused some draws by a card that takes 16 pictures in one stage: a finish that is worked out at its corners may name 16, and what finds out which triangles show named two more, five with the shelves. The older two were already too many there. The rule in `gl.ts` now counts them (`canBeSmall`), and `test:renderer -- small` draws once on such a card. A Mac takes 48, so nothing changes on it.

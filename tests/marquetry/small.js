@@ -50,11 +50,39 @@ export const finishes = {
   lacquer: () => ({ kind: T.MeshPhysicalMaterial, color: 0x703030, clearcoat: 1 }),
   leaf: () => ({ color: 0x60a040, side: T.DoubleSide }),
 }
+// One with nearly as many pictures as the first stage may read on a card that takes 16, all fetched by the
+// dot. What finds out which triangles show reads its own besides.
+const fetched = () => {
+  const names = Array.from({ length: 5 }, (_, i) => 'grain' + i)
+  return {
+    color: 0x908070,
+    onBeforeCompile(shader) {
+      for (const name of names) shader.uniforms[name] = { value: checks('#f0f0f0', '#ffffff') }
+      shader.fragmentShader =
+        names.map((name) => `uniform sampler2D ${name};\n`).join('') +
+        shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          `$&\n${names.map((name) => `diffuseColor.rgb*=texelFetch(${name},ivec2(40),0).rgb;`).join('\n')}`,
+        )
+    },
+  }
+}
 /**
  * Pictures of the same scene, `moves` of them, each a little further on. With `small`, small triangles are
- * finished at their corners.
+ * finished at their corners. With `few`, the card takes only 16 pictures at once.
  */
-export async function draw(moves, small) {
+export async function draw(moves, small, few) {
+  if (few) {
+    const { get } = Object.getOwnPropertyDescriptor(GPUAdapter.prototype, 'limits')
+    Object.defineProperty(GPUAdapter.prototype, 'limits', {
+      get() {
+        const all = get.call(this)
+        return new Proxy(all, {
+          get: (_, name) => (name === 'maxSampledTexturesPerShaderStage' ? 16 : all[name]),
+        })
+      },
+    })
+  }
   const canvas = document.createElement('canvas')
   const over = await openWebGPU(canvas, { show: false, worthCorners: small ? 0 : Infinity })
   const renderer = new T.WebGLRenderer({ canvas, context: over.gl })
@@ -72,7 +100,7 @@ export async function draw(moves, small) {
   scene.add(camera, sun, new T.HemisphereLight(0xffffff, 0x445533, 1))
   Object.assign(renderer.shadowMap, { enabled: true, autoUpdate: false, needsUpdate: true })
   const knot = new T.TorusKnotGeometry(1, 0.35, 400, 40)
-  Object.values(finishes).forEach((finish, row) => {
+  Object.values(few ? { ...finishes, lacquer: fetched } : finishes).forEach((finish, row) => {
     const { kind = T.MeshStandardMaterial, ...how } = finish()
     const material = new kind(how)
     for (let i = 0; i < 9; i++) {
