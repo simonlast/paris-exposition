@@ -3,7 +3,7 @@ import type { SunMap } from './index.ts'
 import type { FinishLook } from './look.ts'
 import { lightTarget, pointGLSL, sunMapGLSL } from './sheet.ts'
 
-const most = 1500
+const most = 3000
 const box = [16, 7, 16]
 // Pollen and dust that float in the air round the eye and light up where the sun meets them. They fill a box that goes
 // along with the eye: who leaves it on one side comes back on the other, so there is always as much.
@@ -65,7 +65,7 @@ export function motes(shared: Record<string, T.IUniform>, own: Record<string, T.
         gl_Position=vec4(clip.xy/clip.w+position.xy*wide*2./vec2(high*along,high),0.,1.);
       }`,
       fragmentShader: `varying vec2 at;varying float shine;
-      void main(){float r=dot(at,at);if(r>1.)discard;gl_FragColor=vec4(vec3(shine*(1.-r)*(1.-r)*1.6),0.);}`,
+      void main(){float r=dot(at,at);if(r>1.)discard;gl_FragColor=vec4(vec3(shine*(1.-r)*(1.-r)*4.),0.);}`,
     }),
     most,
   )

@@ -26,6 +26,8 @@ export function grade() {
     // Black, old plate, grain and darker corners.
     finFilm: { value: new T.Vector4() },
     finGrain: { value: 0 },
+    // How far the beams reach, in metres.
+    finReach: { value: 1 },
     finSun: { value: new T.Color() },
     finBloom: { value: none as T.Texture },
     finBeams: { value: none as T.Texture },
@@ -40,6 +42,7 @@ export function grade() {
     uniforms.finLight.value.set(...hue(look.lightColour), look.lightColoured)
     uniforms.finDark.value.set(...hue(look.darkColour), look.darkColoured)
     uniforms.finMagic.value.set(look.bloom, look.softness, look.beams, look.motes > 0 ? 1 : 0)
+    uniforms.finReach.value = look.beamsReach
     uniforms.finFilm.value.set(look.black, look.autochrome, look.grain, look.vignette)
   }
   return { uniforms, set }
@@ -47,7 +50,7 @@ export function grade() {
 
 export const gradeSteps: MoreSteps = {
   head: `
-   uniform vec4 finTone,finLight,finDark,finMagic,finFilm;uniform vec3 finBalance,finSun;uniform float finSaturation,finGrain;
+   uniform vec4 finTone,finLight,finDark,finMagic,finFilm;uniform vec3 finBalance,finSun;uniform float finSaturation,finGrain,finReach;
    uniform sampler2D finBloom,finBeams,finMotes;
    const vec3 finGrey=vec3(.2126,.7152,.0722);
    float finDice(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -59,10 +62,17 @@ export const gradeSteps: MoreSteps = {
      if(finMagic.y>0.)c=mix(c,open*finBalance*min(textureLod(veil,st,0.).rgb,vec3(4.)),.5*finMagic.y);
      if(finMagic.x>0.)c+=finMagic.x*finBalance*textureLod(finBloom,st,0.).rgb;
      if(finMagic.z>0.){
-      vec2 a=1.5/vec2(textureSize(finBeams,0)),b=vec2(a.x,-a.y);
-      float beam=.25*(textureLod(finBeams,st+a,0.).x+textureLod(finBeams,st-a,0.).x
-       +textureLod(finBeams,st+b,0.).x+textureLod(finBeams,st-b,0.).x);
-      c+=finMagic.z*open*finBalance*finSun*max(0.,beam-.6*textureLod(finBeams,st,5.).x);
+      // Drawn with fewer dots, so each takes what lies about as far away as itself, or edges would shine.
+      vec2 a=1./vec2(textureSize(finBeams,0));
+      float own=1./(depth.x*textureLod(zBuffer,st,0.).x+depth.y),sum=0.,weight=0.;
+      for(int k=0;k<9;k++){
+       vec2 near=textureLod(finBeams,st+a*vec2(k%3-1,k/3-1),0.).xy;
+       float w=.0001+exp(-12.*abs(near.y-min(own,finReach))/min(own,finReach));
+       sum+=w*near.x;weight+=w;
+      }
+      float lit=1.-exp(-finMagic.z*max(0.,sum/weight-.6*textureLod(finBeams,st,5.).x));
+      // Lit air also hides what is behind it, so a bright sky hardly gains.
+      c+=lit*max(vec3(0.),.8*open*finBalance*finSun-c);
      }
      if(finMagic.w>0.)c+=open*finBalance*finSun*textureLod(finMotes,st,0.).rgb;
      float stops=log2(max(dot(c,finGrey),1e-6)/.18),y=stops*finTone.y;

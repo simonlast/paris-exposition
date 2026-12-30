@@ -1,6 +1,5 @@
 import * as T from 'three'
 import type { SunMap } from './index.ts'
-import type { FinishLook } from './look.ts'
 import { lightTarget, pointGLSL, sheet, sunMapGLSL } from './sheet.ts'
 
 const steps = 24
@@ -9,7 +8,6 @@ const steps = 24
 // as air that is lit everywhere shows no beams and would only lay milk over the picture (grade.ts).
 export function beams(shared: Record<string, T.IUniform>, own: Record<string, T.IUniform>, sun: SunMap) {
   const target = lightTarget({ generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter })
-  const reach = { value: 0 }
   const march = sheet(
     {
       zBuffer: shared.zBuffer,
@@ -20,7 +18,7 @@ export function beams(shared: Record<string, T.IUniform>, own: Record<string, T.
       sunMap: sun.map,
       sunMatrix: sun.matrix,
       towards: sun.direction,
-      reach,
+      reach: own.finReach,
     },
     `uniform mat3 turned;uniform vec3 eye,towards;uniform float reach;
     ${pointGLSL}
@@ -39,13 +37,12 @@ export function beams(shared: Record<string, T.IUniform>, own: Record<string, T.
         before=to;
       }
       // A wall close by has little air before it.
-      gl_FragColor=vec4(vec3(lit/reach*throwsOn(dot(way,towards))),1.);
+      gl_FragColor=vec4(lit/reach*throwsOn(dot(way,towards)),min(reach,metresTo(st)),0.,1.);
     }`,
   )
-  return (renderer: T.WebGLRenderer, _: T.Camera, look: FinishLook) => {
+  return (renderer: T.WebGLRenderer) => {
     const { width, height } = (shared.steady.value as T.Texture).image as T.WebGLRenderTarget
     target.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
-    reach.value = look.beamsReach
     march(renderer, target)
     own.finBeams.value = target.texture
   }
