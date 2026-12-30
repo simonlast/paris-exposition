@@ -635,7 +635,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     group: GPUBindGroup | undefined
   // The points of the largest picture so far. No more triangles than that can show in it.
   let points = 1
-  // Far fewer do, 254,000 of 10.7 million at the esplanade. So there is room for one or two a dot, and
+  // Far fewer do, 254,000 of 10.7 million in one large scene. So there is room for one or two a dot, and
   // for more only once so many showed.
   const crowd = 3
   let shown = 0

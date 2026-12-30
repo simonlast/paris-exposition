@@ -51,9 +51,9 @@ const small = [1024, 512]
 const coarser = 8
 // Pictures between two looks at whether the eye's lists are far too long.
 const trimEvery = 900
-// Corners for the eye's list that are enough at any place. With less, whoever turns to a fuller view
-// would lack shapes for the two or three pictures until it has grown.
-const everywhere = 50e6
+// The eye's list is never made shorter than this many corners, 200 MB. Little room is won below that, and
+// whoever turns to a fuller view would lack shapes for the two or three pictures until it has grown.
+const shortest = 50e6
 // The radius below which nothing is asked to hide others, as a share of its distance.
 const smallest = 0.04
 
@@ -1004,7 +1004,8 @@ export function programs() {
 /**
  * `first` is how many corners a view may have at first. It grows when it needs more.
  */
-export function chooserOf(card: Card, store: Store, first = 24e6) {
+/** `first` is how many corners there is room for at the start, `metre` how long one is in the scene. */
+export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   const { device } = card
   const { limits } = device
   // The most pieces and corners that one choice can hold on this card.
@@ -1308,8 +1309,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     return [a, b, c, r]
   }
   // The coarsest pieces of a shape come first, and nothing takes their place, so their chunk is never
-  // passed over. Others in it would all be looked at too: at the Greek house 45 for each one that
-  // was needed, as there are 100,000 small plants in view. So the others begin a chunk of their own.
+  // passed over. Others in it would all be looked at too: 45 for each one that was needed
+  // where 100,000 small copies are in view. So the others begin a chunk of their own.
   const chunksIn = ({ begin, count }: Shape) =>
     Math.ceil(begin[0] / chunk) + Math.ceil((count.length - begin[0]) / chunk)
   /** In which chunk of its shape a piece is. */
@@ -1939,7 +1940,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       // How often it still looks again, as what is hidden follows from the picture before.
       settles = 0
     // While the eye moves one choice may serve for the next picture too (serves.ts).
-    const serves = servesOf()
+    const serves = servesOf(metre)
     let served = 0
     // What `stale` was and where the pieces lay when it chose last.
     let staleThen = -1,
@@ -2071,7 +2072,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
     const trim = () => {
       if (++since < trimEvery || resting < 120) return
       since = 0
-      const needs = Math.max(everywhere, 1.5 * peak[1])
+      const needs = Math.max(shortest, 1.5 * peak[1])
       if (lists.seen && peak[1] && needs < 0.7 * lists.corners) {
         lists.rest()
         lists.need = [Math.max(32768, 2 * peak[0]), needs]
@@ -2386,7 +2387,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
    * Goes through a part of all copies at a time, then rests until the eye has moved by `far`. With
    * `later` what is in view goes first: this counts only so much.
    */
-  function about(to: Look, { far = 1, later }: { far?: number; later?: number } = {}) {
+  function about(to: Look, { far = metre, later }: { far?: number; later?: number } = {}) {
     const rank = aside * (later ?? 1 / 2)
     if (!pairs.count) return
     const { now, then } = round
@@ -2483,7 +2484,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
    * Fetch what the eye would need if it turned, or stepped out from behind something. Goes
    * through a part of all copies at a time, then rests until the eye has moved by `far`.
    */
-  function ahead(to: Look, far = 1) {
+  function ahead(to: Look, far = metre) {
     const eye = Array.from(to.eye).slice(0, 3)
     if (next === 0) {
       if (
@@ -2721,7 +2722,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         if (moved) {
           copies.change(block, first + i, 1)
           ranges.moved(first + i)
-          if (!was !== !most || far > leap) stale++
+          if (!was !== !most || far > leap * metre) stale++
         }
         moved = false
         far = 0
