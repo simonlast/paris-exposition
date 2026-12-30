@@ -187,12 +187,12 @@ export function tour(host: {
     start(id?: string) {
       aloud = true
       read(false)
-      teller.allow()
       el('app').append(card)
       document.body.classList.add('touring')
       const i = stops.findIndex((s) => s.id === id)
       if (i < 0) go(0)
       else show(i)
+      teller.allow()
     },
     end,
     pause: quiet,

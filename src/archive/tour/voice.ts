@@ -67,16 +67,22 @@ export function voice({ changed, ended }: { changed: () => void; ended: () => vo
       set(false)
       lines = sentences(text)
       line = 0
-      missing = false
-      audio.src = file(`./tour/${id}.mp3`)
+      const path = `./tour/${id}.mp3`,
+        address = file(path)
+      // Only a file that is there has a mark of its contents.
+      missing = address === path
+      if (missing) audio.removeAttribute('src')
+      else audio.src = address
     },
     /** To be called while a press is handled. Some browsers only let that begin what is heard later. */
     allow() {
-      audio.muted = true
-      audio.play().then(
-        () => on || audio.pause(),
-        () => {},
-      )
+      if (audio.src) {
+        audio.muted = true
+        audio.play().then(
+          () => on || audio.pause(),
+          () => {},
+        )
+      }
       if (speech && !speech.speaking) speech.speak(new SpeechSynthesisUtterance(''))
     },
     play() {
