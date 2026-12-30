@@ -79,10 +79,28 @@ export function patient(device: GPUDevice): Patient {
       const own = copyOf(data)
       line.push(() => writeTexture(to, own, layout, size))
     },
-    copyExternalImageToTexture(...all: Parameters<GPUQueue['copyExternalImageToTexture']>) {
-      // Nobody can say how long such a picture lasts, and to copy it takes longer than to wait less.
-      release()
-      copyImage(...all)
+    copyExternalImageToTexture(
+      from: GPUCopyExternalImageSourceInfo,
+      to: GPUCopyExternalImageDestInfo,
+      size: GPUExtent3D,
+    ) {
+      if (!line) return copyImage(from, to, size)
+      // Nobody can say how long such a picture lasts. So the card gets it at once, into a room of its own, and
+      // it goes on from there when its turn comes. Letting all go that waits would be a hitch.
+      const { origin, mipLevel, aspect, texture: into, ...how } = to
+      const room = texture({
+        size,
+        format: into.format,
+        usage: GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
+      })
+      copyImage(from, { texture: room, ...how }, size)
+      const steps = device.createCommandEncoder()
+      steps.copyTextureToTexture({ texture: room }, { texture: into, origin, mipLevel, aspect }, size)
+      const all = [steps.finish()]
+      line.push(() => {
+        now.submit(all)
+        room.destroy()
+      })
     },
     onSubmittedWorkDone: () => after(now.onSubmittedWorkDone),
   } satisfies Partial<Record<keyof GPUQueue, unknown>>)

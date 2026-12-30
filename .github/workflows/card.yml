@@ -39,11 +39,17 @@ jobs:
       - run: npx playwright install chromium
       - name: Small scenes
         run: npm run test:renderer -- webgpu --gpu
+      - name: Sun through a roof
+        if: success() || failure()
+        run: npm run test:renderer -- roofGlass --gpu
       - name: Hard cases
         if: success() || failure()
         env:
           ONLY: ${{ inputs.only }}
         run: npm run test:renderer -- hard --gpu "$ONLY"
+      - name: What comes late
+        if: success() || failure()
+        run: npm run test:dissolve
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

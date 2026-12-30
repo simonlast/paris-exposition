@@ -93,7 +93,7 @@ try {
   assert.ok(still.equals(await shot('still-later')), 'Reduced motion should freeze the view')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await open('0,18.148,6.642,1.72,-22.581,1.108,0,-1,explore&match=A45530')
-  await page.waitForSelector('#fromHere')
+  await page.waitForSelector('#closePair')
   const plate = await shot('plate')
   await page.waitForTimeout(800)
   assert.ok(plate.equals(await shot('plate-later')), 'Historical view must stay still')

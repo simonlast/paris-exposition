@@ -29,6 +29,7 @@ import {
 import { crownsBeside } from './crownsBeside.ts'
 import { ballPages } from '../marquetry/balls.ts'
 import type { Everywhere } from '../marquetry/store.ts'
+import { opening, opensGLSL } from './opening.ts'
 import { crownGrowth, growthGLSL, type Growth } from './neighbours.ts'
 import { limbs as limbsFrom } from './limbs.ts'
 import type { Limb } from './limbs.worker.ts'
@@ -87,7 +88,7 @@ function leafTexture(data: Float32Array<ArrayBuffer>) {
 }
 
 const head = `
-uniform float summerTime;
+${opensGLSL}uniform float summerTime;
 uniform vec3 solarDirection;
 uniform vec4 crown;
 uniform float droop;
@@ -97,7 +98,7 @@ varying float vBeam;
 varying vec2 vFar;
 varying float vExit;
 #ifdef CROWN_SUN
-// The sun that gets past everything but this crown, known beforehand, or -1.
+// The sun that gets past everything but this crown, known beforehand, or below nought (crowns.ts).
 varying float vOuter;
 #endif
 #ifdef CROWN_LIT
@@ -234,9 +235,9 @@ const begin = `
   // How far the tree is, for a finish that changes without steps. The lens
   // counts as it does when a level is chosen.
   vFar.y=habit>0.?fract(habit*41.7):.5;
-  vFar.x=distance(cameraPosition,(instanceMatrix*vec4(0.,crown.x,0.,1.)).xyz)*clamp(1.921/projectionMatrix[1][1],.12,1.4)-crown.y*length(place[0]);
+  vFar.x=distance(cameraPosition,(instanceMatrix*vec4(0.,crown.x,0.,1.)).xyz)*clamp(OPENS,.12,1.4)-crown.y*length(place[0]);
   // Farther off that is less than half a dot.
-  float still=smoothstep(50.,80.,distance(cameraPosition,instanceMatrix[3].xyz)*1.921/projectionMatrix[1][1]);
+  float still=smoothstep(50.,80.,distance(cameraPosition,instanceMatrix[3].xyz)*OPENS);
   if(summerTime>0. && still<1.){
     // Boughs swing slowly, further towards their ends.
     vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
@@ -404,12 +405,12 @@ const light = `
       // A tree that has moved since the trace, or whose light is still on its way, has what a
       // crown in the same kind of place has, less towards its inside. With the look of leaves
       // without traced light it shone pale beside its neighbours (A46192S).
-      vec3 around=vOuter<0.?vec3(.92,1.,1.04)*mix(.1,.62,smoothstep(0.,.8,vLeaf.x))*mix(.35,1.,clearing):exp2(vAround);
+      vec3 around=vOuter<-1.5?vec3(.92,1.,1.04)*mix(.1,.62,smoothstep(0.,.8,vLeaf.x))*mix(.35,1.,clearing):exp2(vAround);
       // Held against light traced for every dot, the darker the place the more its cells fell short: they
       // take the mean of all leaves, and one sees the outer ones. In a grove it was half. What comes
       // through many leaves is greener too, but needles let nothing through.
       around*=min(2.2,pow(.5/max(.01,around.g),.45))*mix(vec3(.92,1.1,.62),vec3(1.12,1.02,.85),evergreen);
-      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),vOuter<0.?2.2:11.,evergreen);
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*softTone*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),vOuter<-1.5?2.2:11.,evergreen);
       open=min(open,2.*around.g);
     }
   #endif
@@ -457,6 +458,7 @@ function crownMaterial(
   }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
+    shader.uniforms.opening = opening
     shader.uniforms.crown = { value: crown }
     shader.uniforms.fixedRoundness = { value: round }
     shader.uniforms.evergreen = { value: Math.max(0, crown.w) }
@@ -1223,8 +1225,7 @@ export function plantCrowns(
   /** Until then the ball of all of it stands for each, so less of what is out of sight is left out. */
   function roomNear(site: Site, row: number, { many, pages }: (typeof forms)[number]) {
     const start = pages.take(2 * row + 1, many)
-    for (let b = start; b < start + many; b++) pages.own.at.set(site.ball, 4 * b)
-    pages.touch(start, start + many)
+    pages.fill(site.ball, start, start + many)
     site.clusters.ready = 0
     site.clusters.held++
     site.clusters.rough = true
@@ -1239,8 +1240,7 @@ export function plantCrowns(
     if (had >= some) return
     const start = pages.take(2 * row, some),
       room = pages.room(2 * row)
-    for (let b = had; b < room; b++) pages.own.at.set(site.ball, 4 * (start + b))
-    pages.touch(start + had, start + room)
+    pages.fill(site.ball, start + had, start + room)
   }
   const pageOf = ({ form, row, far }: Fit) => forms[form].sites[row][far ? 'far' : 'clusters']
   /** Takes over balls that fit, if their page still has the room they were made for. */

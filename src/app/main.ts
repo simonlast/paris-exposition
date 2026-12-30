@@ -9,6 +9,7 @@ import { archive } from '../archive/archive'
 import { noWebGPU } from '../marquetry/support.ts'
 import { goOld } from '../renderer/cutting'
 import { probe } from '../renderer/profiling.ts'
+import { calmPace } from './calm.ts'
 import { inTime, waiting } from './ahead.ts'
 import { attention, staysAwake } from './attention.ts'
 import { startsAgain, treadsLightly } from './fallen.ts'
@@ -36,7 +37,8 @@ import {
   type Flight,
 } from './flight'
 import { el } from '../archive/icons'
-import { departure, findMatch, photoPath, type Match } from '../archive/matches'
+import { gone } from '../archive/held'
+import { departure, findMatch, photoPath, strolling, type Match } from '../archive/matches'
 import {
   approach,
   dist,
@@ -82,8 +84,8 @@ let flying: (Flight & { time: number }) | undefined
 let saved = 0
 let height: number | undefined
 let before: { view: View; screen: string } | undefined
-// The lens of the photograph just stepped out of. It holds while looking around
-// and widens to the usual view with the first movement.
+// A lens other than the usual one, as an address may name it. It holds while looking around and widens
+// with the first movement.
 let zoom: number | undefined,
   widening = false
 const usual = () => (canvas.clientWidth < canvas.clientHeight ? 70 : 55)
@@ -107,24 +109,35 @@ function uncover() {
   if (document.activeElement === poster) poster.blur()
 }
 
-// What one hears. It is fetched after the first press, as no browser plays anything before, and steps
-// back for a story and for the archive.
+// What one hears. It is made ready behind the poster and begins with the first press, as no browser plays
+// anything before. It steps back for a story. Over photographs it is quiet, until one steps inside.
 let heard: ReturnType<(typeof import('./sounds'))['sounds']> | undefined,
-  hearing: Promise<unknown> | undefined
+  hearing: Promise<unknown> | undefined,
+  pressed = false
 function listen() {
   if (!poster.classList.contains('gone')) return
-  heard?.play()
-  hearing ??= again(() => import('./sounds')).then(
+  pressed = true
+  if (heard) heard.play()
+  else void hear()
+}
+function hear() {
+  return (hearing ??= again(() => import('./sounds')).then(
     ({ sounds }) => {
       heard = sounds(() => ({
         view,
         water: draw?.water,
-        share: !looked() ? 0 : guide?.telling() ? 0.4 : screen === 'archive' ? 0.4 : 1,
+        trees: draw?.trees,
+        share:
+          !behind?.way && (behind || matched || screen === 'archive' || !looked())
+            ? 0
+            : guide?.telling()
+              ? 0.4
+              : 1,
       }))
-      heard.play()
+      if (pressed) heard.play()
     },
     (error) => console.warn('The sounds could not load', error),
-  )
+  ))
 }
 for (const press of ['click', 'keydown'] as const) window.addEventListener(press, listen)
 
@@ -158,9 +171,7 @@ function fly(to: View) {
 const high = () => (flying ? flying.to.y : (height ?? view.y)) > 260
 function tabs() {
   const page = screen === 'archive' ? screen : 'explore'
-  const pressed = page === 'explore' && guide?.stop() ? 'tour' : page
-  for (const n of ['explore', 'tour', 'archive'])
-    el(n + 'Btn').setAttribute('aria-pressed', String(pressed === n))
+  for (const n of ['explore', 'archive']) el(n + 'Btn').setAttribute('aria-pressed', String(page === n))
   if (document.body.dataset.page === page) return
   document.body.dataset.page = page
 }
@@ -170,6 +181,8 @@ function change(name: string) {
   stride.stop()
   document.body.classList.remove('immersive')
   el('explore').hidden = name !== 'explore'
+  // It may just be fading away.
+  for (const fade of el('archive').getAnimations()) fade.cancel()
   el('archive').hidden = name !== 'archive'
   canvas.hidden = name !== 'explore'
   if (name === 'archive') wall.open()
@@ -214,45 +227,62 @@ document.addEventListener('pointerover', (e) => {
 // A postcard lies over the page, and the walk stands behind it exactly as its photograph was taken.
 // Stepping inside straightens it up on the way.
 type Frame = ReturnType<typeof register> & { yaw: number; pitch: number }
+type Pose = Frame & { y: number }
 let behind:
   | {
       m: Match
       from: { view: View; screen: string; zoom?: number }
       at: Frame
       since: number
-      way?: { from: Frame; to: Frame; time: number; there: () => void }
+      way?: { from: Pose; to: Pose; time: number; there: () => void }
     }
   | undefined
+// Goes behind a card once the picture that shows now has been kept, see `keep` in postcard.ts.
+let keeping: (() => void) | undefined
+function stand(m: Match, top: number, height: number) {
+  const from = behind?.from ?? { view: flying ? { ...flying.to } : { ...view }, screen, zoom }
+  const again = behind?.m === m
+  halt()
+  behind = {
+    m,
+    from,
+    at: { ...register(m, top, height, innerHeight), yaw: m.yaw, pitch: m.pitch },
+    since: again ? behind!.since : performance.now(),
+  }
+  widening = false
+  if (screen !== 'explore') {
+    change('explore')
+    // It stays until the walk shows.
+    el('archive').hidden = false
+  }
+  view = { ...departure(m, 1).view, yaw: m.yaw, pitch: m.pitch }
+  zoom = behind.at.fov
+  dirty = true
+  if (!again) foresee(m)
+}
 const wall = archive({
+  // Whatever was there stays behind the card until the new view can be drawn: the wall of the archive, or
+  // the last picture of the walk. That can only be copied when it is drawn.
   stand(m, top, height) {
-    const from = behind?.from ?? { view: flying ? { ...flying.to } : { ...view }, screen, zoom }
-    const again = behind?.m === m
-    halt()
-    behind = {
-      m,
-      from,
-      at: { ...register(m, top, height, innerHeight), yaw: m.yaw, pitch: m.pitch },
-      since: again ? behind!.since : performance.now(),
-    }
-    widening = false
-    if (screen !== 'explore') change('explore')
-    view = { ...departure(m, 1).view, yaw: m.yaw, pitch: m.pitch }
-    zoom = behind.at.fov
+    const go = () => stand(m, top, height)
+    if (!draw || screen !== 'explore' || !el('archive').hidden || behind?.m === m) return go()
+    keeping = go
     dirty = true
-    if (!again) foresee(m)
   },
   // On a slow line it counts as ready once all that is missing is on its way.
   ready: () =>
+    !keeping &&
     !!behind &&
     !!draw &&
     performance.now() - behind.since > 300 &&
     (draw.sharp() || (performance.now() - behind.since > 6000 && draw.calm())),
+  shown: () => gone(el('archive')),
   enter: () =>
     new Promise<void>((there) => {
       if (!behind) return there()
-      const { view: spot, fov } = departure(behind.m, innerWidth / innerHeight)
-      const to = { fov, rise: 0, roll: 0, yaw: spot.yaw, pitch: spot.pitch }
-      behind.way = { from: { ...behind.at }, to, time: 0, there }
+      const { fov, yaw, pitch, y } = strolling(behind.m, usual(), standing)
+      const to = { fov, yaw, pitch, y, rise: 0, roll: 0 }
+      behind.way = { from: { ...behind.at, y: view.y }, to, time: 0, there }
     }),
   compare: align,
   changed: () => remember(),
@@ -262,6 +292,7 @@ const wall = archive({
     describe()
   },
   closed() {
+    keeping = undefined
     if (behind) {
       const { from } = behind
       behind = undefined
@@ -277,9 +308,9 @@ const wall = archive({
 function stepIn(dt: number) {
   if (!behind?.way) return
   const { way } = behind
-  way.time = Math.min(1, way.time + (reduceMotion.matches ? 1 : dt / 1.5))
+  way.time = Math.min(1, way.time + (reduceMotion.matches ? 1 : dt / 1.8))
   const s = way.time * way.time * (3 - 2 * way.time)
-  const between = (key: keyof Frame) => way.from[key] + (way.to[key] - way.from[key]) * s
+  const between = (key: keyof Pose) => way.from[key] + (way.to[key] - way.from[key]) * s
   behind.at = {
     fov: between('fov'),
     rise: between('rise'),
@@ -287,10 +318,11 @@ function stepIn(dt: number) {
     yaw: between('yaw'),
     pitch: between('pitch'),
   }
-  view = { ...view, yaw: behind.at.yaw, pitch: behind.at.pitch }
+  view = { ...view, y: between('y'), yaw: behind.at.yaw, pitch: behind.at.pitch }
   zoom = behind.at.fov
   dirty = true
   if (way.time < 1) return
+  zoom = undefined
   index = behind.m.stop
   // The browser's back button returns to the card.
   save()
@@ -304,11 +336,10 @@ function stepIn(dt: number) {
 }
 const plates = pair(canvas, {
   changed: () => (dirty = true),
-  enter: () => leavePair(),
   close: closePair,
   follow,
 })
-// The guided tour. Its code and its stories are fetched when somebody asks for it.
+// The guided tour is part of the walk. Its code and its stories are fetched when somebody asks for it.
 let guide: ReturnType<(typeof import('../archive/tour/tour'))['tour']> | undefined,
   beginning = false,
   arrived: View | undefined
@@ -331,16 +362,35 @@ async function guideTo(stop?: string) {
         !!arrived &&
         dist(view, arrived) < 0.5 &&
         Math.abs(view.yaw - arrived.yaw) + Math.abs(view.pitch - arrived.pitch) < 1,
-      changed() {
-        tabs()
-        remember()
-      },
+      left: () =>
+        screen === 'explore' &&
+        !matched &&
+        !behind &&
+        !flying &&
+        !!arrived &&
+        Math.hypot(view.x - arrived.x, view.z - arrived.z, view.y - arrived.y) > 4,
+      changed: remember,
     })
     guide.start(stop)
   } catch (error) {
     console.warn('The tour could not load', error)
   } finally {
     beginning = false
+  }
+}
+// The panel that turns light, air and colour. Nothing of it is fetched before somebody presses L, or opens an
+// address with `?look=` in it, which shows that look without the panel.
+let tuner: ReturnType<(typeof import('./tuning/panel'))['panel']> | undefined
+async function tune(look?: string) {
+  if (!draw) return
+  const { tune: turn, rests } = draw
+  try {
+    const { panel } = await again(() => import('./tuning/panel'))
+    tuner ??= panel({ turn, rests, pose: address })
+    if (look === undefined) tuner.toggle()
+    else tuner.show(look)
+  } catch (error) {
+    console.warn('The look could not be tuned', error)
   }
 }
 function align(m: Match) {
@@ -382,29 +432,29 @@ window.addEventListener('popstate', () => {
   if (id) wall.view(id)
   else wall.close()
 })
-// Step out of the photograph and into the scene at the same spot.
+// Whoever opened it by its address then stands where the photograph was taken.
 function leavePair() {
   if (!matched) return
-  const { view: spot, fov } = departure(matched, innerWidth / innerHeight)
-  view = spot
-  zoom = fov
-  widening = false
+  const { x, z, y, yaw, pitch } = strolling(matched, usual(), standing)
+  view = { x, z, y, yaw, pitch }
+  zoom = undefined
   matched = undefined
   uncover()
   plates.hide()
   tabs()
 }
+// Closing a comparison leads back to its postcard.
 function closePair() {
   if (!matched) return
+  const { id } = matched
   leavePair()
-  if (!before) return
-  view = { ...before.view }
-  zoom = undefined
-  change(before.screen)
+  if (before) {
+    view = { ...before.view }
+    change(before.screen)
+  }
   settle()
+  void wall.view(id)
 }
-el('previousPlate').onclick = () => align(plates.step(-1))
-el('otherPlate').onclick = () => align(plates.step(1))
 
 const sight = (p: { x: number; y: number }) =>
   [
@@ -540,11 +590,16 @@ let lastTime: number | undefined,
   rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
   settling = 0
+// How often what moves by itself goes on for whoever stands still.
+const calm = calmPace()
 // `renderProbe.queued` allows more, 0 for as many as the browser takes. It can change at any time.
 const pictures = inTime(
   () => draw?.idle(),
   () => (probe?.queued ?? waiting) || Infinity,
-  (ms) => log.card(ms),
+  (ms) => {
+    log.card(ms)
+    tuner?.took(ms)
+  },
 )
 // For the log: whether this picture had to wait for the card, and when the one before was begun. Only
 // pictures that follow each other tell how fast they come.
@@ -581,7 +636,9 @@ function next() {
 /** `late` if it is called once more for the same turn of the screen, as the card had no room before. */
 function frame(time: number, late = false) {
   // The next one then shows where one looks by that time, and goes as far as the time in between.
-  if (draw && pictures.full(time)) {
+  const full = !!draw && pictures.full(time)
+  const every = matched || behind || keeping ? undefined : draw?.turns()
+  if (full && !every) {
     held = true
     if (!late) beat(time)
     next()
@@ -590,7 +647,6 @@ function frame(time: number, late = false) {
   }
   // A screen with 120 turns a second asks for more than the card can put between two parts of a picture.
   // Every second of them comes evenly, and what is moved in between would only be late in the others.
-  const every = matched || behind ? undefined : draw?.turns()
   if (every && !late && !beat(time)) return next()
   pictures.then(undefined)
   log.picture(time)
@@ -613,28 +669,23 @@ function frame(time: number, late = false) {
     advance(dt)
     stepIn(dt)
     widen(dt)
-    // Animate visible sky or water at a low idle cadence. Walking stays at display rate.
-    const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && view.y < 3
     const motion = !matched && moves()
-    const water = !onStreet && Math.abs(view.z + view.x * 0.1) < 97
-    const sky = view.pitch > (canvas.clientWidth < canvas.clientHeight ? -35 : -27.5)
-    // Within the channel, glints change much faster than the drifting sky.
-    const idleMs = water && (view.y > 3 || Math.abs(view.x) >= 16) ? 32 : 100
     if (dirty) settling = matched ? 0 : 8
-    const news = dirty || settling > 0 || (motion && (sky || water) && time - renderTime >= idleMs)
+    const news = dirty || settling > 0 || (motion && calm.due(time - renderTime))
     // Where the card takes several turns for a picture, the last one goes along with the eye meanwhile.
     if (every) {
       if (news || draw.turning()) {
         previous = earlier
-        shows(time, every, news)
-      }
-      held = false
+        // What one sees goes on while the card is behind. Only the next part of a picture waits.
+        held = !shows(time, every, news, full) && (held || full)
+      } else held = false
       return next()
     }
     draw.still()
     // Whoever zooms into a comparison sees its last picture larger. The scene follows at rest.
     const turning = !!matched && plates.turning()
     if (!turning && news) {
+      calm.drew(!dirty && settling <= 0)
       if (!dirty) settling--
       // The scene may ask for another frame while it draws this one. A comparison is drawn
       // only when asked, so that must not be lost, or its pictures stay as they opened.
@@ -654,6 +705,14 @@ function frame(time: number, late = false) {
           zoom,
           behind?.at,
         )
+        if (keeping) {
+          const go = keeping
+          wall.keep(canvas, () => {
+            if (keeping !== go) return
+            keeping = undefined
+            go()
+          })
+        }
         pictures.handed()
         previous = { began, page: performance.now() - began }
         if (earlier && changed && !matched)
@@ -686,19 +745,19 @@ const moves = () => !reduceMotion.matches
 // Turns of the screen since the last picture was begun.
 let since = 0
 /** Shows the last picture as it looks from here, and has a new one begun when it is time for that. */
-function shows(time: number, every: number, news: boolean) {
+function shows(time: number, every: number, news: boolean, full: boolean) {
   const changed = dirty,
     waited = held,
     earlier = previous
   draw!.push([...keys].some((key) => key !== 'shift'))
   const began = performance.now()
   const at = moves() ? Math.max(0, time - begun) : 0
-  const drew = draw!.step(view, at, zoom, every, news, (drew) => {
+  const drew = draw!.step(view, at, time, zoom, every, news, full, (drew) => {
     pictures.handed()
     if (drew) previous = { began, page: performance.now() - began }
   })
   since++
-  if (!drew) return
+  if (!drew) return false
   if (earlier && changed)
     log.drew({
       ...{ x: view.x, z: view.z, aloft: view.y > 3, held: waited, moved: since - 1 },
@@ -707,6 +766,7 @@ function shows(time: number, every: number, news: boolean) {
       dots: `${canvas.width}x${canvas.height}, ${Math.round(100 * draw!.part())} % of them drawn`,
     })
   since = 0
+  calm.drew(!dirty && settling <= 0)
   if (!dirty) settling--
   dirty = false
   if (changed) {
@@ -714,6 +774,7 @@ function shows(time: number, every: number, news: boolean) {
     remember()
   }
   renderTime = time
+  return true
 }
 window.addEventListener('blur', stride.stop)
 document.addEventListener('visibilitychange', () => {
@@ -724,20 +785,17 @@ document.addEventListener('visibilitychange', () => {
   }
 })
 
-function toScene() {
-  if (matched) leavePair()
-  change('explore')
-}
 bindKeys(keys, {
   // Behind the poster nobody sees where the keys take them.
-  exploring: () => screen === 'explore' && !behind && poster.classList.contains('gone'),
-  home: () => fly(entrance),
+  exploring: () => screen === 'explore' && !matched && !behind && poster.classList.contains('gone'),
+  tune: () => void tune(),
   step(by) {
     if (matched) align(plates.step(by))
     return !!matched
   },
   escape() {
     if (matched) closePair()
+    else if (screen === 'explore' && tuner?.close()) return
     else if (screen === 'archive') change('explore')
     else if (document.body.classList.contains('immersive')) document.body.classList.remove('immersive')
     else guide?.end()
@@ -750,7 +808,7 @@ const overScene = (e: Event) =>
   screen === 'explore' &&
   !matched &&
   e.target instanceof Element &&
-  (e.target === canvas || !!e.target.closest('header, .photo-orbs'))
+  (e.target === canvas || !!e.target.closest('header, .photo-orbs, #tourBtn'))
 drag(canvas, {
   over: overScene,
   start() {
@@ -787,13 +845,10 @@ window.addEventListener(
   { passive: false },
 )
 el('exploreBtn').onclick = () => {
-  if (screen === 'explore' && !matched) guide?.end()
-  toScene()
+  if (matched) leavePair()
+  change('explore')
 }
-el('tourBtn').onclick = () => {
-  toScene()
-  void guideTo()
-}
+el('tourBtn').onclick = () => void guideTo()
 el('archiveBtn').onclick = () => {
   if (matched) leavePair()
   if (flying) {
@@ -916,6 +971,8 @@ function open() {
   poster.classList.add('ready')
   log.event('open, may enter')
   if (called) enter()
+  const look = new URLSearchParams(location.search).get('look')
+  if (look) void tune(look)
   // Whoever went elsewhere meanwhile finds it open, and waiting.
   attend()
 }
@@ -923,10 +980,17 @@ again(() => import('./world'))
   .then(async ({ world }) => {
     // Whoever opens a photograph by its address doesn't see what is behind them.
     const meanwhile = matched && { view: () => view, goes: () => !!matched }
-    const scene = await world(canvas, photoOrbs(align), undefined, view, meanwhile)
+    const scene = await world(
+      canvas,
+      photoOrbs((m, from) => void wall.view(m.id, from)),
+      undefined,
+      view,
+      meanwhile,
+    )
     draw = scene
     log.event('scene made')
     frame(performance.now())
+    void hear()
     // Nobody is let in before the fair itself moves with them. The first pictures still take long, so
     // they pass behind the poster.
     if (!matched)

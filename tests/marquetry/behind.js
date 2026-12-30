@@ -37,6 +37,9 @@ function sceneOn(canvas, context) {
   return { renderer, scene, camera }
 }
 
+/** So many milliseconds at most until nothing changes any more. */
+const patience = 60_000
+
 /** A page of its own, with the shaders of a file or without, as it stands before and after `meanwhile`. */
 async function page(openWebGPU, kept, meanwhile, more) {
   const canvas = document.createElement('canvas')
@@ -47,8 +50,13 @@ async function page(openWebGPU, kept, meanwhile, more) {
   while (joined.send(48e6));
   await joined.refine((job) => cutShape(job))
   const settle = async () => {
+    // By the clock, as a quick card is through with any number of pictures before the finishes are worked out.
+    const until = performance.now() + patience
     for (let still = 0, k = 0; still < 3; k++) {
-      if (k > 200) throw Error('The pieces never settle')
+      if (performance.now() > until)
+        throw Error(
+          `The pieces never settle: finishes ${over.makes.owes()}, waiting ${joined.store().waits()}, sent ${joined.store().sent}, picture ${k}`,
+        )
       const from = joined.store().sent
       joined.prepare(camera, () => false, false)
       renderer.render(scene, camera)

@@ -11,12 +11,17 @@
   overflow: hidden;
   background: none;
   color: inherit;
-  perspective: 2200px;
   outline: none;
-  --veil: #161514;
+  --veil: #161514d9;
 }
 #lightbox::backdrop {
   background: none;
+}
+/* The walk as it stood before, until it can be drawn from behind the photograph. */
+#lastly {
+  position: absolute;
+  width: 100%;
+  height: 100%;
 }
 #lightbox :is(#card, #behind) {
   position: absolute;
@@ -25,41 +30,54 @@
   width: var(--w);
   height: var(--h);
 }
-/* The dark around the card, with a window behind it that opens once the fair stands there. */
+/* The shade around the card, with a window behind it that opens once the fair stands there. */
 #behind {
   box-shadow: 0 0 0 200vmax var(--veil);
-  transition: box-shadow 0.7s;
 }
 #behind i {
   position: absolute;
-  inset: -1px;
+  inset: 0;
   background: var(--veil);
-  transition: opacity 0.5s;
 }
-.live #behind {
-  box-shadow: 0 0 0 200vmax #161514d9;
+/* The corner that is up, for fingers and keys. */
+#stepIn {
+  position: absolute;
+  left: calc(var(--x) + var(--w) - var(--corner));
+  top: calc(var(--y) + var(--h) - var(--corner));
+  width: var(--corner);
+  height: var(--corner);
+}
+/* What turns there until the fair has come. */
+#stepIn::before {
+  content: '';
+  position: absolute;
+  right: 11px;
+  bottom: 13px;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid #fff3;
+  border-top-color: #fffc;
+  border-radius: 50%;
+  animation: turn 1s linear infinite;
+  transition: opacity 0.4s;
+}
+.live #stepIn::before {
+  opacity: 0;
+}
+.leaving #stepIn {
+  visibility: hidden;
 }
 .live #behind i {
   opacity: 0;
+  transition: opacity 0.7s ease-in-out;
 }
 .leaving #behind {
   box-shadow: 0 0 0 200vmax #16151400;
-  transition-duration: 0.9s;
+  transition: box-shadow 0.9s;
 }
 #card {
-  transform-style: preserve-3d;
-  transition: transform 0.6s cubic-bezier(0.4, 0.1, 0.2, 1);
-  cursor: pointer;
-}
-.turned #card {
-  transform: rotateY(180deg);
-}
-#card > div {
-  position: absolute;
-  inset: 0;
   padding: var(--border);
   background: var(--card);
-  backface-visibility: hidden;
   box-shadow: 0 6px 36px #0004;
 }
 #card img {
@@ -71,7 +89,7 @@
   user-select: none;
 }
 /* While its corner is up the card is drawn on the sheet above. */
-.curling:not(.turned) #cardFront {
+.curling #card {
   visibility: hidden;
 }
 #cardCurl {
@@ -81,44 +99,8 @@
   height: 100%;
   pointer-events: none;
 }
-.turned #cardCurl {
-  visibility: hidden;
-}
 .reached {
-  cursor: zoom-in;
-}
-#lightbox #cardBack {
-  transform: rotateY(180deg);
-  color: #2a2724;
-  padding: 5% 0;
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  font-size: clamp(14px, 1.2vw, 18px);
-  line-height: 1.5;
-}
-#cardBack > * {
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  padding: 0 7%;
-}
-#cardBack address {
-  font-style: normal;
-  border-left: 1px solid #0003;
-  align-content: end;
-}
-#cardBack h2 {
-  font: 600 clamp(22px, 2.4vw, 32px) / 1.08 var(--serif);
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-#cardBack p {
-  margin: 12px 0 0;
-  text-wrap: pretty;
-}
-#cardBack address p {
-  margin: 0 0 9px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid #0002;
+  cursor: pointer;
 }
 #closePhoto {
   position: absolute;
@@ -164,15 +146,18 @@
 .carded :is(#explore, #tour) {
   visibility: hidden;
 }
+/* The card has a cross of its own up there. */
+header {
+  transition: opacity 0.3s;
+}
+.carded header {
+  opacity: 0;
+}
 
 @media (orientation: portrait) and (max-width: 700px) {
   #lightbox footer {
     gap: 0 12px;
     justify-content: space-between;
     padding: 0 6px;
-  }
-  #lightbox #cardBack {
-    font-size: 13px;
-    grid-template-columns: 1.3fr 1fr;
   }
 }

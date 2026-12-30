@@ -40,8 +40,7 @@ const put = (shaders, ahead, answers) => {
 const known = answersOf(told.walk),
   answered = new Set(known.map(([name]) => name))
 const shaders = put(all, told.walk.ahead, known)
-// What is first needed farther on, or only by photographs, comes after the opening, in a file
-// that needs no other.
+// What only photographs need, or only saves time, comes after the opening, in a file that needs no other.
 const { layouts, ways } = told.all.ahead
 const early = new Set(told.walk.ahead.ways.map((way) => JSON.stringify(way)))
 const rest = ways.filter((way) => !early.has(JSON.stringify(way)))

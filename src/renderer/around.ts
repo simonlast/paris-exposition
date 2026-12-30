@@ -1,9 +1,12 @@
 import * as T from 'three'
 import { closeGround } from '../ground/ground.ts'
 import { closeCity } from '../kit/kit.ts'
+import { freely, type Allowance } from '../marquetry/allowance.ts'
+import { joinedIn } from './joined.ts'
 import { behind, covers, narrow as cutTo, spread } from './glass.ts'
 import { poolFiles, strip, stripCopier, type Strips, type TakenPool } from './poolFiles.ts'
 import { renderStatic } from './staticBatches.ts'
+import { stirring, tellImages } from './images.ts'
 import { viewTarget } from './viewTarget.ts'
 
 // What still water mirrors. Everything round a pool is drawn once, from a point just
@@ -130,6 +133,10 @@ export function addWater(
   // Where to look round from, in the frame of the shape, if plants stand in the water.
   seat?: [x: number, z: number],
   alone = false,
+  // Its floor shows through it, wherever it isn't seen at a flat angle.
+  clear = false,
+  // Jets fall into it, and waves run over it.
+  stirred = false,
 ) {
   const p = shape.attributes.position,
     { index } = shape
@@ -172,6 +179,11 @@ export function addWater(
   if (seat) aim.set(seat[0], aim.y, seat[1]).applyMatrix4(place).setY(aim.y)
   const off = ({ at, area }: (typeof spots)[0]) => at.distanceTo(aim) - 0.2 * Math.sqrt(area)
   const { at: spot } = spots.reduce((best, s) => (off(s) < off(best) ? s : best))
+  const still = {
+    uniforms: { ...aroundUniforms, sunk: { value: sunk }, clear: { value: clear } },
+    glsl: poolImage,
+  }
+  tellImages(shape, place, stirred ? stirring : still)
   waters.push({ box, spot, area, pillar, level: spot.y - sunk, alone })
 }
 
@@ -224,12 +236,51 @@ const chart = `
   }`
 const zenith = Math.PI / 2
 
+// Which true mirror shows what a ray from the water meets, and where. -1: none.
+const whichMirror = `
+  uniform sampler2D mirrorNow;uniform mat4 mirrorProject[${mirrors}];uniform vec4 mirrorPart[${mirrors}];uniform vec4 mirrorOver[${mirrors}];uniform float mirrorLevel[${mirrors}];uniform float mirrorShown;
+  int mirrorOf(vec3 at,vec3 ray,out vec2 u){
+    u=vec2(0.);
+    for(int i=0;i<${mirrors};i++){
+      vec2 off=abs(at.xz-mirrorOver[i].xy)-mirrorOver[i].zw;
+      if(mirrorPart[i].z<=0.||max(off.x,off.y)>.3||abs(at.y-mirrorLevel[i])>.4) continue;
+      // Water a little above or below the mirror keeps the direction of its ray.
+      vec4 q=mirrorProject[i]*(vec4(at.x,2.*mirrorLevel[i]-at.y,at.z,1.)+vec4(ray*14.,0.));
+      if(q.w<=0.) return -1;
+      u=q.xy/q.w*.5+.5;
+      return i;
+    }
+    return -1;
+  }`
+// How far off that is (images.ts). Beside the light the sheet holds which part of the way lies before the water.
+const poolImage = `
+  uniform float sunk;uniform bool clear;
+  ${whichMirror}
+  float imageShare(vec3 at){
+    if(mirrorShown<=0.) return 0.;
+    vec3 look=at-cameraPosition;
+    // A floor that shows more than the mirror moves with the water.
+    if(clear&&-look.y>.35*length(look)) return 0.;
+    // Some basins are drawn as a window at the rim, with the water lower down.
+    float deeper=1.+sunk/max(1e-3,-look.y);
+    look*=deeper;
+    vec2 u; int i=mirrorOf(cameraPosition+look,normalize(look*vec3(1.,-1.,1.)),u);
+    if(i<0) return 0.;
+    // The nearest around, so that an edge moves with what stands in front there as well.
+    vec2 grain=.5/vec2(textureSize(mirrorNow,0)); float share=-1.;
+    for(int k=0;k<4;k++){
+      vec2 o=1.4*grain*(vec2(k&1,k>>1)*2.-1.);
+      share=max(share,textureLod(mirrorNow,clamp(mirrorPart[i].xy+clamp(u,0.,1.)*mirrorPart[i].zw+o,mirrorPart[i].xy+grain,mirrorPart[i].xy+mirrorPart[i].zw-grain),0.).a-1.);
+    }
+    return share<0.?0.:max(1e-5,share/deeper);
+  }`
+
 // `poolAround(at, ray, steps, seen)` gives in `seen` the light that comes back along the ray, and
 // returns how far that picture has faded in: 0 where there is none. `at` lies on the
 // water, `ray` is of length 1 and points up.
 export const aroundGLSL = `
-  uniform sampler2D around,mirrorNow;uniform vec4 aroundFrom[${slots}];uniform vec4 aroundAcross[${slots}];uniform vec4 aroundOver[${slots}];uniform vec3 aroundLevel[${slots}];
-  uniform mat4 mirrorProject[${mirrors}];uniform vec4 mirrorPart[${mirrors}];uniform vec4 mirrorOver[${mirrors}];uniform float mirrorLevel[${mirrors}];uniform float mirrorShown;
+  uniform sampler2D around;uniform vec4 aroundFrom[${slots}];uniform vec4 aroundAcross[${slots}];uniform vec4 aroundOver[${slots}];uniform vec3 aroundLevel[${slots}];
+  ${whichMirror}
   ${chart}
   // The layer is 0 for the whole picture and 1 for the one without the rim.
   float aroundFarAt(vec2 place,int slot,int layer){
@@ -285,13 +336,9 @@ export const aroundGLSL = `
   // What the true mirror of this pool shows, and how much of it counts.
   float poolMirror(vec3 at,vec3 ray,out vec3 seen){
     seen=vec3(0.);
-    for(int i=0;i<${mirrors};i++){
-      vec2 off=abs(at.xz-mirrorOver[i].xy)-mirrorOver[i].zw;
-      if(mirrorPart[i].z<=0.||max(off.x,off.y)>.3||abs(at.y-mirrorLevel[i])>.4) continue;
-      // Water a little above or below the mirror keeps the direction of its ray.
-      vec4 q=mirrorProject[i]*(vec4(at.x,2.*mirrorLevel[i]-at.y,at.z,1.)+vec4(ray*14.,0.));
-      if(q.w<=0.) return 0.;
-      vec2 u=q.xy/q.w*.5+.5,grain=.5/vec2(textureSize(mirrorNow,0)),beyond=max(-u,u-1.);
+    vec2 u; int i=mirrorOf(at,ray,u);
+    if(i>=0){
+      vec2 grain=.5/vec2(textureSize(mirrorNow,0)),beyond=max(-u,u-1.);
       float share=1.-smoothstep(0.,.04,max(beyond.x,beyond.y));
       if(share<=0.) return 0.;
       // Even still water softens what it mirrors.
@@ -299,6 +346,7 @@ export const aroundGLSL = `
       for(int k=0;k<4;k++){
         vec2 o=1.4*grain*(vec2(k<2?-1.:1.,k==0||k==3?-1.:1.)*mat2(.89,.45,-.45,.89));
         vec4 c=textureLod(mirrorNow,clamp(mirrorPart[i].xy+clamp(u,0.,1.)*mirrorPart[i].zw+o,mirrorPart[i].xy+grain,mirrorPart[i].xy+mirrorPart[i].zw-grain),0.);
+        c.a=min(c.a,1.);
         sum+=.25*vec4(c.rgb*c.a,c.a);
       }
       seen=sum.rgb/max(1e-4,sum.a);
@@ -504,8 +552,8 @@ const lay = new T.ShaderMaterial({
     // The ray is followed until it goes behind something. Between where it leaves the water and where it
     // is lost in the distance it runs along a straight line in the picture, and one over its depth
     // changes evenly on the way. From where the mirror was drawn that line is a point.
-    float shownIn(int i,vec3 at,vec3 ray,out vec3 seen,out float sure){
-      seen=vec3(0.); sure=1.;
+    float shownIn(int i,vec3 at,vec3 ray,out vec3 seen,out float sure,out float away_){
+      seen=vec3(0.); sure=1.; away_=0.;
       vec4 from=project[i]*vec4(at,1.),away=project[i]*vec4(ray,0.);
       if(from.w<=.02||away.w<=.02) return 0.;
       vec2 first=from.xy/from.w*.5+.5,last=away.xy/away.w*.5+.5,u=last,grain=.5/vec2(textureSize(around,0));
@@ -541,6 +589,7 @@ const lay = new T.ShaderMaterial({
       vec2 beyond=max(-u,u-1.);
       float share=1.-smoothstep(0.,.04,max(beyond.x,beyond.y));
       if(share>0.) seen=textureLod(around,clamp(kept[i].xy+clamp(u,0.,1.)*kept[i].zw,kept[i].xy+grain,kept[i].xy+kept[i].zw-grain),0.).rgb;
+      away_=max(0.,(deepAt(u,i)-from.w)/away.w);
       return share;
     }
     void main(){
@@ -549,14 +598,15 @@ const lay = new T.ShaderMaterial({
       vec3 from=image+ray*(level-image.y)/max(ray.y,1e-4),sum=vec3(0.);
       // The row that counts more comes first, as it often is enough.
       int first=counts[1].x>counts[0].x?1:0;
-      float all=0.,most=0.;
+      float all=0.,most=0.,far=0.,out_=length(from-image);
       for(int k=0;k<${calm.rows};k++){
         int i=k==0?first:1-first;
         if(counts[i].x<=0.||(all>.9*counts[first].x&&counts[i].x<.01*all)) continue;
-        vec3 seen; float sure,share=shownIn(i,from,ray,seen,sure),own=share*sure*counts[i].x;
-        sum+=own*seen; all+=own; most=max(most,share);
+        vec3 seen; float sure,met,share=shownIn(i,from,ray,seen,sure,met),own=share*sure*counts[i].x;
+        sum+=own*seen; all+=own; far+=own*out_/(out_+met); most=max(most,share);
       }
-      gl_FragColor=all>0.?vec4(sum/all,most):vec4(0.);
+      // How much this counts, or 1 and which part of the way to what is mirrored lies before the water.
+      gl_FragColor=all>0.?vec4(sum/all,most<1.?most:1.+far/all):vec4(0.);
     }`,
 })
 
@@ -642,8 +692,8 @@ export type AroundUpdate = {
    * quick mirror. A finer one follows once they are there.
    */
   landing?: boolean
-  /** The last picture sent many shapes to the card, so this one draws no side if it can wait. */
-  full?: boolean
+  /** What is asked before something is drawn that could come later. Without it, all may come. */
+  allowance?: Allowance
   /**
    * Puts out all plants, seen from this point, and keeps what is ready for the visitor. A side of
    * the surroundings is seen from the pool, a mirror from the visitor's own image under the water.
@@ -663,6 +713,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
         o.material.uniforms.basin.value.y,
         o.userData.seat,
         o.userData.alone,
+        o.material.uniforms.tiles.value > 0,
       )
   })
   const all = pools()
@@ -718,8 +769,6 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   const whole = sides * parts
   const seat = new T.Vector3()
   let frame = 0,
-    // How many pictures a side has waited for shapes to be sent.
-    late = 0,
     // Whether somebody stands by a pool whose picture for the way is not whole yet.
     half = false
   const distance = (pool: Water, eye: T.Vector3) => pool.box.distanceToPoint(eye)
@@ -931,7 +980,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   }
   // Draws the mirror of one pool, or a strip of it.
   function drawMirror(
-    { renderer, scene, eye, plant }: AroundUpdate,
+    { renderer, scene, eye, plant }: Pick<AroundUpdate, 'renderer' | 'scene' | 'eye' | 'plant'>,
     target: T.WebGLRenderTarget,
     { pool, part, w, h, y }: Mirror,
   ) {
@@ -1117,13 +1166,14 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   }
   // Draws the next strip, and puts all in their place once they are whole.
   function drawStrip(update: AroundUpdate, poor: boolean) {
-    const { jobs, strips, eye, ahead, pace } = coming!
+    const { jobs, strips, eye, ahead, pace } = coming!,
+      { allowance = freely } = update
     const strip = strips.find(({ target }) => !target)
     if (strip) {
-      if (++coming!.since < pace) return
+      if (++coming!.since < pace || !(poor || allowance.may())) return
       coming!.since = 0
       strip.target = mirrorTarget([strip], true)
-      drawMirror({ ...update, eye }, strip.target, strip)
+      allowance.run(() => drawMirror({ ...update, eye }, strip.target!, strip))
       strip.back = glass.projectionMatrixInverse.clone()
       if (strips.some(({ target }) => !target)) return
     }
@@ -1258,15 +1308,23 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     renderer.setRenderTarget(null)
     renderer.autoClear = clears
   }
-  // Copies one of nothing, so that the card has what that needs before anybody rests.
+  // Draws and copies one of a few dots, so that all is there that it needs before anybody comes to a pool.
+  // The first mirror of all takes several times as long as any later one.
   let copies = false
   function readyMirrors(renderer: T.WebGLRenderer) {
     if (copies || rows.some(Boolean)) return
     copies = true
     const none = [{ w: 2, h: 2, y: 0 }],
-      target = mirrorTarget(none, true)
-    renderer.setRenderTarget(target)
-    renderer.clear()
+      target = mirrorTarget(none, true),
+      [pool] = all,
+      eye = new T.PerspectiveCamera(60, 1, 0.1, 1000)
+    eye.position.copy(pool.spot).y += 5
+    eye.lookAt(pool.spot.x, pool.level, pool.spot.z - 5)
+    eye.updateMatrixWorld()
+    const part = new T.Box2(new T.Vector2(-1, -1), new T.Vector2(1, 1))
+    // The leaves are put out for the visitor, and few dots show none.
+    drawMirror({ renderer, scene, eye, plant() {} }, target, { ...none[0], pool, part })
+    joinedIn(scene)?.ended(glass)
     copyMirrors(renderer, 0, none, [{ ...none[0], job: 0, x: 0, target }])
     drop(target)
   }
@@ -1281,13 +1339,16 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     turned = new T.Quaternion(),
     axis = new T.Vector3()
   // Frames that the first mirror after a leap may still take, not counting those of the landing.
-  let leapt = 0
+  let leapt = 0,
+    /** Whether it leapt with this very picture. */
+    leaps = false
   function follow(eye: T.PerspectiveCamera) {
     const { position, quaternion } = eye
     step.place.subVectors(position, before.place)
     step.way.copy(quaternion).multiply(before.way.invert())
     // A leap tells nothing about the way, and no mirror from before it is of any use.
-    if (step.place.length() > leap) {
+    leaps = step.place.length() > leap
+    if (leaps) {
       step.way.identity()
       dropComing()
       if (!there(eye)) dropMirrors()
@@ -1377,7 +1438,9 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       })
       coming = { jobs, strips, eye, ahead: rested < 1, pace, since: pace }
     }
-    if (coming) drawStrip(update, poor)
+    // The picture of a leap draws all of the scene for the first time from there. A strip shows only with
+    // the others, so it would make that picture twice as long for nothing.
+    if (coming && !leaps) drawStrip(update, poor)
   }
   let rested = 0,
     lit = ''
@@ -1482,7 +1545,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       joining() ||
       (aroundUniforms.mirrorShown.value > 0 && aroundUniforms.mirrorShown.value < 1),
     /**
-     * Draws a picture with nothing in it. The card makes what every pool needs, while nobody
+     * Draws pictures of next to nothing. The card and the page make what every pool needs, while nobody
      * looks, or the first pool on the way would stop the visitor for it.
      */
     ready(renderer: T.WebGLRenderer) {
@@ -1537,7 +1600,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     },
     // Returns whether a pool near the eye still waits for its picture.
     step(update: AroundUpdate) {
-      const { renderer, scene, eye, frustum, light, hidden, plant } = update,
+      const { renderer, scene, eye, frustum, light, hidden, plant, allowance = freely } = update,
         busy = update.busy || !!update.landing
       frame++
       const from = eye.position
@@ -1605,13 +1668,11 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
           // the first step.
           const stands = rested >= patience
           half = stands
-          if (update.full && !stands && late < (away < 12 ? 3 : 12)) late++
-          else if (stands || frame % (away < 12 ? 2 : 3) === 0) {
-            late = 0
+          if (stands || (!leaps && frame % (away < 12 ? 2 : 3) === 0 && allowance.may())) {
             const turn = Math.floor(own.parts / parts)
             // Another pool's side was drawn in between.
             if (begun?.own !== own || begun.turn !== turn) own.parts = turn * parts
-            drawSide(renderer, scene, slot, plant, turn, own.parts % parts)
+            allowance.run(() => drawSide(renderer, scene, slot, plant, turn, own.parts % parts))
             if (++own.parts === whole) drawMap(renderer, slot)
           }
           return true

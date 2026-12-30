@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { waterGLSL, waterUniforms } from '../../renderer/water.ts'
+import { dotGrain, grainGLSL } from '../../renderer/grain.ts'
 import { settled } from '../../renderer/settle.ts'
 
 function surface(w: number, d: number, step: number) {
@@ -43,6 +44,7 @@ export function stillWater(
   const material = new T.ShaderMaterial({
     uniforms: {
       ...waterUniforms,
+      dotGrain,
       basin: { value: new T.Vector3(width / 2, sunk, depth / 2) },
       tiles: { value: tiles },
     },
@@ -51,7 +53,7 @@ export function stillWater(
     vertexShader: `varying vec3 site,spot,from;void main(){
       spot=position;from=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;
       vec4 p=modelMatrix*vec4(position,1.);site=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;${settled(0.002)}}`,
-    fragmentShader: `uniform vec3 basin;uniform float tiles;varying vec3 site,spot,from;
+    fragmentShader: `${grainGLSL}uniform vec3 basin;uniform float tiles;varying vec3 site,spot,from;
     ${waterGLSL}
     // How far a line runs before it meets a wall of the basin.
     float edge(vec2 p,vec2 d){vec2 t=(sign(d)*basin.xz-p)/(d+step(abs(d),vec2(1e-5))*1e-5);return max(0.,min(t.x,t.y));}

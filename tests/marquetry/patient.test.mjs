@@ -3,6 +3,7 @@ import test from 'node:test'
 import { patient } from '../../src/marquetry/patient.ts'
 
 globalThis.GPUBufferUsage ??= { MAP_READ: 1 }
+globalThis.GPUTextureUsage ??= { COPY_SRC: 1, COPY_DST: 2, RENDER_ATTACHMENT: 16 }
 /** A card that only writes down what reaches it. */
 function card() {
   const did = []
@@ -11,7 +12,7 @@ function card() {
     writeBuffer: (to, at, data, from = 0, size) =>
       void did.push(`write ${to.name} ${at} ${[...data.slice(from, size && from + size)].join()}`),
     writeTexture: (to, data) => void did.push(`picture ${[...data].join()}`),
-    copyExternalImageToTexture: () => void did.push('image'),
+    copyExternalImageToTexture: (_, { texture }) => void did.push(`image into ${texture.name}`),
     onSubmittedWorkDone: async () => void did.push('asked'),
   }
   const make = ({ name }) => ({
@@ -19,7 +20,18 @@ function card() {
     destroy: () => void did.push(`gone ${name}`),
     mapAsync: async () => void did.push(`read ${name}`),
   })
-  return { did, device: { queue, createBuffer: make, createTexture: make, createQuerySet: make } }
+  const createTexture = ({ name = 'room', ...about }) => ({ ...make({ name }), ...about })
+  const createCommandEncoder = () => {
+    let copy
+    return {
+      copyTextureToTexture: (a, b) => (copy = `${a.texture.name} to ${b.texture.name} ${b.origin}`),
+      finish: () => copy,
+    }
+  }
+  return {
+    did,
+    device: { queue, createBuffer: make, createTexture, createQuerySet: make, createCommandEncoder },
+  }
 }
 
 test('what waits goes in its order, as it was when it was handed over', async () => {
@@ -56,14 +68,21 @@ test('what waits goes in its order, as it was when it was handed over', async ()
   device.queue.submit(['third'])
   assert.equal(did.at(-1), 'submit third')
 })
-test('a picture from outside waits for nobody, and nothing goes behind it that came before', () => {
+test('a picture from outside is read at once, and still comes in its turn', () => {
   const { did, device } = card()
   const way = patient(device)
+  const to = { texture: device.createTexture({ name: 'wall', format: 'rgba8unorm' }), origin: [0, 0, 3] }
+  device.queue.copyExternalImageToTexture({}, to, [4, 4])
+  assert.deepEqual(did, ['image into wall'])
   way.hold()
   device.queue.submit(['a'])
-  device.queue.copyExternalImageToTexture({}, {}, [])
-  assert.deepEqual(did, ['submit a', 'image'])
-  assert.equal(way.held(), false)
+  device.queue.copyExternalImageToTexture({}, to, [4, 4])
+  way.part()
+  device.queue.submit(['b'])
+  assert.deepEqual(did.slice(1), ['image into room'], 'nothing else goes for it')
+  way.release(1)
+  assert.deepEqual(did.slice(2), ['submit a', 'submit room to wall 0,0,3', 'gone room'])
+  assert.equal(way.parts(), 1)
 })
 test('it goes in parts, and what is handed over between two of them waits for the last', () => {
   const { did, device } = card()

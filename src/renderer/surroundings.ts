@@ -28,7 +28,7 @@ export function surroundings() {
 export const surroundingsGLSL = `
    uniform sampler2D outside;
    ${horizonGLSL}
-   uniform float skyHeld;
+   uniform vec3 skyHeld;
    vec3 recede(vec3 c,vec3 metres,vec3 eye,float amount){
     vec2 at=(metres.xz-vec2(${middle[0].toFixed(1)},${middle[1].toFixed(1)}))/${span.toFixed(1)}+.5;
     float away=-${reach.toFixed(1)}*log(max(.004,1.-texture2D(outside,at).x));

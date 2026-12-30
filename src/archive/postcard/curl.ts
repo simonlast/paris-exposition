@@ -12,7 +12,7 @@ const vertex = `attribute vec2 at;void main(){gl_Position=vec4(at,0.,1.);}`
 // The sheet lies flat beyond `line`. There it leaves the table, goes round a cylinder and comes back
 // upside down above itself, so that a point of the window has up to three layers of paper.
 const fragment = `precision highp float;
-uniform vec2 size,low,high,along;uniform vec4 photo;uniform float dots,line,round,push;uniform sampler2D image;
+uniform vec2 size,low,high,along;uniform vec4 photo;uniform vec4 crops;uniform float dots,line,round,push,fresh;uniform sampler2D image,before;
 // Uncoated card, the --card of the page. Its light depends on the bend alone: matte paper has no highlight.
 // A little lighter than that, as the grain only darkens.
 const vec3 paper=vec3(.972,.952,.904);
@@ -23,7 +23,9 @@ float lit(float leans){return .8+.2*leans;}
 float on(vec2 p){vec2 d=min(p-low,high-p);return clamp(min(d.x,d.y)*dots+.5,0.,1.);}
 vec3 front(vec2 p){
  vec2 at=(p-photo.xy)/photo.zw,e=min(p-photo.xy,photo.xy+photo.zw-p);
- return mix(card(p),texture2D(image,clamp(at,0.,1.)).rgb,clamp(min(e.x,e.y)*dots+.5,0.,1.));
+ at=clamp(at,0.,1.)-.5;
+ vec3 seen=mix(texture2D(before,at*crops.zw+.5).rgb,texture2D(image,at*crops.xy+.5).rgb,fresh);
+ return mix(card(p),seen,clamp(min(e.x,e.y)*dots+.5,0.,1.));
 }
 void over(inout vec4 c,vec3 colour,float a){c=vec4(colour*a+c.rgb*(1.-a),a+c.a*(1.-a));}
 void main(){
@@ -86,24 +88,61 @@ export function curl(canvas: HTMLCanvasElement) {
   gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0)
   const u = (name: string) => gl.getUniformLocation(program, name)
   const place = Object.fromEntries(
-    ['size', 'low', 'high', 'along', 'photo', 'dots', 'line', 'round', 'push'].map((n) => [n, u(n)]),
+    [
+      'size',
+      'low',
+      'high',
+      'along',
+      'photo',
+      'dots',
+      'line',
+      'round',
+      'push',
+      'fresh',
+      'crops',
+      'before',
+    ].map((n) => [n, u(n)]),
   )
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-  for (const [name, value] of [
-    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
-    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-  ])
-    gl.texParameteri(gl.TEXTURE_2D, name, value)
+  // The picture that lies there, and the smaller one it came after.
+  const [image, before] = [gl.createTexture(), gl.createTexture()]
+  for (const texture of [image, before]) {
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    for (const [name, value] of [
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    ])
+      gl.texParameteri(gl.TEXTURE_2D, name, value)
+  }
+  gl.uniform1i(place.before, 1)
+  const lay = (unit: number, texture: WebGLTexture, picture: HTMLImageElement) => {
+    gl.activeTexture(gl.TEXTURE0 + unit)
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture)
+  }
+  /** The share of a picture that fills a frame of this shape, as object-fit: cover shows it. */
+  const cover = (picture: HTMLImageElement, aspect: number) => {
+    const wide = picture.naturalWidth / picture.naturalHeight / aspect
+    return [Math.min(1, 1 / wide), Math.min(1, wide)] as const
+  }
   gl.uniform2f(place.along, ...along)
-  let held: HTMLImageElement | undefined
+  let held: HTMLImageElement | undefined,
+    last: HTMLImageElement | undefined,
+    since = 0
   return {
-    /** `turned` is the share of the card that is off the table, `push` how far all of it has slid away. */
-    draw(image: HTMLImageElement, card: Box, border: number, turned: number, push = 0) {
-      if (held !== image) {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
-        held = image
+    /**
+     * `turned` is the share of the card that is off the table, `push` how far all of it has slid away.
+     * A second picture fades in over the first. True while it does.
+     */
+    draw(picture: HTMLImageElement, card: Box, border: number, turned: number, push = 0) {
+      if (held !== picture) {
+        last = held ?? picture
+        since = held ? performance.now() : -Infinity
+        held = picture
+        lay(1, before, last)
+        lay(0, image, picture)
       }
+      const fresh = Math.min(1, (performance.now() - since) / 220)
       const dots = Math.min(devicePixelRatio, 2)
       const w = Math.round(innerWidth * dots),
         h = Math.round(innerHeight * dots)
@@ -123,13 +162,18 @@ export function curl(canvas: HTMLCanvasElement) {
         card.w - 2 * border,
         card.h - 2 * border,
       )
+      const aspect = (card.w - 2 * border) / (card.h - 2 * border)
+      gl.uniform4f(place.crops, ...cover(picture, aspect), ...cover(last!, aspect))
+      gl.uniform1f(place.fresh, fresh)
       gl.uniform1f(place.dots, dots)
       gl.uniform1f(place.line, line)
       gl.uniform1f(place.round, Math.max(0.5, Math.min(Math.min(card.w, card.h) * 0.075, line * 0.3)))
       gl.uniform1f(place.push, push)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
+      return fresh < 1
     },
     clear() {
+      held = undefined
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
     },

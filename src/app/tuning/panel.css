@@ -1,0 +1,138 @@
+/* Neutral and dark, so that it doesn't sway how one sees the colours beside it. */
+#tuning {
+  position: fixed;
+  z-index: 5;
+  left: 16px;
+  top: 60px;
+  width: 316px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 76px);
+  display: flex;
+  flex-direction: column;
+  color: #ddd;
+  background: #1b1b1bee;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.paired #tuning,
+[data-page='archive'] #tuning,
+.immersive #tuning {
+  visibility: hidden;
+}
+#tuning .rows {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px;
+  flex: 1;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+}
+#tuning .looks,
+#tuning footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+}
+#tuning .looks > *,
+#tuning footer button {
+  padding: 4px 8px;
+  background: #333;
+  border-radius: 4px;
+}
+#tuning .looks span button + button {
+  margin-left: 6px;
+  color: #999;
+}
+#tuning button:hover {
+  color: #fff;
+}
+#tuning .looks > [aria-pressed='true'],
+#tuning .looks > :has([aria-pressed='true']),
+#tuning footer [aria-pressed='true'] {
+  background: #ddd;
+  color: #1b1b1b;
+}
+#tuning .looks form {
+  padding: 0;
+}
+#tuning .looks input {
+  width: 92px;
+  padding: 4px 8px;
+}
+#tuning summary {
+  padding: 9px 0 5px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+#tuning [data-key] {
+  display: grid;
+  grid-template-columns: 108px 1fr 48px;
+  align-items: center;
+  gap: 0 8px;
+  min-height: 24px;
+}
+#tuning [data-key] button {
+  text-align: left;
+  color: #aaa;
+}
+#tuning .changed button {
+  color: #ffc56e;
+}
+#tuning input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+#tuning input[type='text'] {
+  width: 100%;
+  padding: 2px 4px;
+  text-align: right;
+  border-radius: 3px;
+  background: #2a2a2a;
+  font-variant-numeric: tabular-nums;
+}
+#tuning input[type='range'] {
+  width: 100%;
+  height: 16px;
+  accent-color: #bbb;
+}
+#tuning .changed input[type='range'] {
+  accent-color: #ffc56e;
+}
+#tuning input[type='color'] {
+  width: 100%;
+  height: 18px;
+  padding: 0;
+}
+#tuning :is(p, small) {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #999;
+}
+#tuning p {
+  padding: 4px 0 6px;
+}
+#tuning [data-pass] {
+  grid-column: 2 / 4;
+}
+#tuning [data-pass]:empty {
+  display: none;
+}
+#tuning .card {
+  width: 100%;
+}
+#tuning textarea {
+  margin: 0 12px 12px;
+  height: 90px;
+  font: 11px/1.4 monospace;
+  color: inherit;
+  background: #2a2a2a;
+  border: 0;
+}

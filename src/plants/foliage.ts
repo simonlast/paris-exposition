@@ -11,6 +11,7 @@ import { plantTextures } from './plantAtlas.ts'
 import { loadTrees } from './trees.ts'
 import { barkMaterial } from './treeMaterial.ts'
 import { dug, plantGardens, topiary } from './gardens.ts'
+import { opens } from './opening.ts'
 import { treeFeet } from './treeFeet.ts'
 import { growLimbs } from './limbs.ts'
 import { leafArea, speciesOf } from './crownNumbers.ts'
@@ -500,6 +501,8 @@ export function* grove(
     rests = false,
     /** The mirror this is for, so that all goes back to the visitor soon. */
     mirror?: PlantsFor,
+    /** How much of the view's height the window shows. The rest makes nothing look smaller. */
+    inner = 1,
   ) => {
     clock.value = seconds
     // Judge distance by apparent size, so a long lens or an enlarged
@@ -507,8 +510,7 @@ export function* grove(
     const glass = typeof mirror === 'object' ? mirror : undefined
     // A mirror in glass is cut to its panes, so its own width says nothing.
     const [, , under, over] = (glass?.viewer?.view ?? frustum).planes
-    const field = Math.PI - under.normal.angleTo(over.normal)
-    const now = T.MathUtils.clamp(Math.tan(field / 2) / Math.tan((27.5 * Math.PI) / 180), 0.12, 1.4)
+    const now = opens(under, over, inner)
     // It comes from two slanted planes, so it differs by a hair whenever the eye turns, and
     // then every bed was looked at again.
     if (Math.abs(now - zoom) > 1e-6) zoom = now

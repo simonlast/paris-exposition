@@ -55,7 +55,7 @@ try {
       assert.equal(a.width, c.width)
       assert.equal(a.height, c.height)
       assert.ok(mobile ? a.y + a.height <= c.y : a.x + a.width <= c.x)
-      assert.ok(c.y + c.height <= (await page.locator('#fromHere').boundingBox()).y)
+      assert.ok(c.y + c.height <= (await page.locator('#pairCredit').boundingBox()).y)
       await page.waitForTimeout(350)
       await page.screenshot({
         path: dir + '/' + (mobile ? 'phone-' : 'full-') + m.id + '.jpg',
@@ -68,10 +68,12 @@ try {
         console.log(link)
         await page.goto('about:blank')
         await open(link)
-        await page.waitForSelector('#fromHere')
+        await page.waitForSelector('#closePair')
         assert.equal(await share(), link)
       }
-      await click('#fromHere')
+      await click('#closePair')
+      await click('#stepIn')
+      await page.waitForSelector('#lightbox', { state: 'hidden' })
       assert.ok(await page.isHidden('#pair'))
       const departure = await share()
       assert.ok(!departure.includes('match='))

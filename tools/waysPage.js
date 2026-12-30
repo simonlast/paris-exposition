@@ -1,7 +1,8 @@
 // Opens the fair as for a visitor, goes to the places of the benchmark, and hands over every
 // way of drawing that was asked for, those of the first view first. Then it stands still by the
 // water, walks through the whole fair and turns round now and then, as a way that is first needed
-// somewhere on a walk holds up a picture for up to 0.3 s, and opens photographs, which have more mirrors at once, for a second file.
+// somewhere on a walk holds up a picture for up to 0.6 s. Then it opens photographs, which have more mirrors at
+// once, for a second file.
 import { places } from '/tools/proof/views.mjs'
 import { viewsAlong, wayThrough } from '/tools/proof/roam.mjs'
 import { entrance } from '/src/app/flight.ts'
@@ -47,7 +48,6 @@ export async function handOver() {
   }
   for (const { view } of places) await show(view, performance.now())
   console.info(`ways: ${many()} at the places`)
-  const walk = over.keep()
   const once = async (view) => {
     draw(view, performance.now())
     await drawn()
@@ -55,7 +55,7 @@ export async function handOver() {
   const turnRound = async (view) => {
     for (let turn = 60; turn < 360; turn += 60) await once({ ...view, yaw: view.yaw + turn })
   }
-  // These are needed soonest, so the card makes them first of all that comes later.
+  // These are needed soonest, so the card makes them first of all that the door doesn't wait for.
   for (const at of water) for (let i = 0; i < stands; i++) await once(viewOf(at))
   console.info(`ways: ${many()} by the water`)
   for (const view of inside.map(viewOf)) {
@@ -69,6 +69,9 @@ export async function handOver() {
     if (i % 10 === 0) await turnRound(view)
   }
   console.info(`ways: ${many()} on a walk through the fair`)
+  // All that anybody may see on their way is in the first file. The second is only asked for once the ways of
+  // the first are made, and whoever leapt before that waited half a second for the leaves of a crown.
+  const walk = over.keep()
   for (const id of photographs) {
     const lens = findMatch(id)
     if (!lens) throw Error(`There is no ${id} any more`)

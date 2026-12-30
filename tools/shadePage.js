@@ -1,7 +1,8 @@
 // Opens the fair as for a visitor and hands over its large shadow map and its shaders.
 export async function handOver() {
   const none = () => {}
-  window.renderProbe = { begin: none, end: none, frame: none, present: none, unseen: true }
+  // Nobody waits for a picture here, so nothing is spread over many for the sake of time.
+  window.renderProbe = { begin: none, end: none, frame: none, present: none, unseen: true, untimed: true }
   const { world } = await import('/src/app/world.ts')
   const draw = await world(document.querySelector('#view'))
   console.info('shade: the page is open')

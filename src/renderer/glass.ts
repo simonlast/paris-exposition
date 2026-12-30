@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { leavesInGlass, reflectedCity } from '../kit/kit.ts'
 import { reflectedGround } from '../ground/ground.ts'
+import { freely, type Allowance } from '../marquetry/allowance.ts'
 import { softer } from './joined.ts'
 import type { PlantsFor } from './around.ts'
 import { reflectedRow } from './detail.ts'
@@ -801,6 +802,8 @@ export type WindowUpdate = {
   hidden?: (box: T.Box3) => boolean
   /** Puts out the leaves that a mirror shows from its place, before each of its pictures. */
   plant: (eye: T.Vector3, frustum: T.Frustum, mirror: PlantsFor) => void
+  /** Asked before a picture is drawn that would only be a better one. Without it, all may come. */
+  allowance?: Allowance
 }
 const clipped = new T.Matrix4(),
   sight = new T.Frustum()
@@ -948,6 +951,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   // of what shows in them, for whatever puts out the trees behind the visitor's back.
   function plan(update: WindowUpdate) {
     const { renderer, eye, frustum, light, still, anew, opening, landing, hidden } = update
+    const { allowance = freely } = update
     frame++
     const rests = last.equals(eye.matrixWorld)
     last.copy(eye.matrixWorld)
@@ -965,7 +969,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
         if (span([p], from) * size > glimpse) street.want(p.spot, p.box.getCenter(middle), from, frame)
     }
     // A still picture shows even these with what they mirror.
-    const size = eye.projectionMatrix.elements[5] * counted * 0.5
+    // What a picture takes in beyond the window's edges makes no window look smaller (src/app/moved.ts).
+    const size = (eye.projectionMatrix.elements[5] * counted * 0.5) / (softer.get(eye) ?? 1)
     const glint = farOnes(from, still ? Infinity : size)
     const shared = middling(from, still ? Infinity : size)
     for (const s of sheets) {
@@ -1106,9 +1111,16 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     if (rests || since.mirror >= (crowded ? pace.crowded : pace.mirror))
       due = [...must, ...waiting.slice(0, room)]
     else due = must
+    // What would only be better waits for a picture that has less to do.
+    const waits = (due.length > must.length || half !== undefined) && !still && !allowance.may()
+    if (waits) {
+      due = must
+      if (half !== undefined) since.street = pace.crowded
+      half = undefined
+    }
     if (due.length > must.length) since.mirror = 0
     const fading = street.settle(light)
-    left = dull || fading || next !== undefined || street.coming() || due.length < jobs.length
+    left = waits || dull || fading || next !== undefined || street.coming() || due.length < jobs.length
     // One picture now and then, and none that would only be a better one.
     if (landing && !still) {
       const first = due.find(({ s }) => s.light !== light)

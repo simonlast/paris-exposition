@@ -136,25 +136,29 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
    // A picture that was laid out larger is squeezed already, and holds the roots.
    vec3 light(vec3 c){return scarce>0.?c*c:squeeze(c);}
 #ifdef COMES
-   uniform highp sampler2D arrived,coarse,stood;uniform highp mat4 forth;uniform bool walks;uniform float takes;
+   uniform highp sampler2D arrived,stood;uniform highp mat4 forth;uniform bool walks;uniform float takes;
    ${farGLSL}
-   // How far off the nearest was that stood here in the last picture.
-   float before(vec2 u){
-    ivec2 most=textureSize(stood,0)-1,at=ivec2(floor(u*vec2(most+1)-.5));
-    float near=1e9;
-    for(int k=0;k<4;k++)near=min(near,texelFetch(stood,clamp(at+ivec2(k&1,k>>1),ivec2(0),most),0).x);
-    return near;
+   // How far off the nearest was that stood here in the last picture, and where. The picture before is read
+   // from two dots to each side, and each of these tells of one more.
+   vec3 before(vec2 u){
+    ivec2 size=textureSize(stood,0),at=ivec2(u*vec2(size));
+    vec3 near=vec3(u,0.);
+    for(int k=0;k<4;k++){
+     ivec2 one=clamp(at+ivec2(k&1,k>>1)*2-1,ivec2(0),size-1);
+     float z=texelFetch(stood,one,0).z;
+     if(z>near.z)near=vec3((vec2(one)+.5)/vec2(size),z);
+    }
+    return vec3(near.xy,1./max(1e-6,near.z));
    }
    // Whether that still stands, only elsewhere in this one: a post that one walks past. Then it is no older
-   // state of what shows here now.
+   // state of what shows here now. It is asked of every dot and not of fewer: a stem left a row of echoes.
    bool walkedPast(vec2 u,float near,float expected){
     if(abs(near-expected)<.03*expected)return false;
     vec4 q=forth*vec4(u*2.-1.,(1./near-depth.y)/depth.x*2.-1.,1.);
     if(q.w<=0.)return true;
     float far=q.w*near;
-    ivec2 most=textureSize(coarse,0)-1,at=ivec2(floor((q.xy/q.w*.5+.5)*vec2(most+1)-.5));
-    for(int k=0;k<4;k++)if(abs(texelFetch(coarse,clamp(at+ivec2(k&1,k>>1),ivec2(0),most),0).x-far)<.03*far)return true;
-    return false;
+    ivec2 size=textureSize(calm,0);
+    return abs(texelFetch(calm,clamp(ivec2((q.xy/q.w*.5+.5)*vec2(size)),ivec2(0),size-1),0).z*far-1.)<.03;
    }
 #endif
    void main(){
@@ -167,11 +171,14 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
     // The nearest surface around the pixel, so that an edge moves with what
     // stands in front.
-    vec3 was=cameFrom(st,min(1.,(told.z-depth.y)/depth.x));
+    // What water shows there moves with its image (images.ts).
+    vec3 was=cameFrom(st,min(1.,((told.a>0.?told.a:told.z)-depth.y)/depth.x));
     vec2 u=was.xy;
     // With fewer dots than the screen has, a picture alone tells each dot too little. So it adds to what
     // the ones before have shown, at any speed, and the more the nearer its samples lie.
     float part=scarce>0.?scarce*dot_.a:freshly((u-st)/pixels);
+    // Waves run by themselves (images.ts).
+    if(told.a<0.)part=max(part,-told.a);
     if(part>.99||was.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
     }
@@ -191,8 +198,9 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     float left=come.x,over=step(.004,left),far=farOf(come.y);
     if(over>0.){
      // Neither what shows here now nor what did before is as near as what has come.
-     float near=before(u);
-     if((told.z*far<1.&&near>far)||(walks&&walkedPast(u,near,was.z/told.z)))over=0.;
+     vec3 near=before(u);
+     float stood_=told.a>0.?cameFrom(st,min(1.,(told.z-depth.y)/depth.x)).z:was.z;
+     if((told.z*far<1.&&near.z>far)||(walks&&walkedPast(near.xy,near.z,stood_/told.z)))over=0.;
     }
 #endif
     vec3 away=(old-mean)/max(spread,vec3(1e-4));
@@ -291,7 +299,7 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       const many = !!parts && Math.max(parts[0].length, parts[1].length) > some.most
       rest.lay(many ? [] : (parts?.[0] ?? allOfIt))
       // The first picture after a cut takes that one as well, so that it is made before anything comes.
-      some.lay(many || !known ? allOfIt : (parts?.[1] ?? []))
+      some.lay(many || (!known && comers.ask) ? allOfIt : (parts?.[1] ?? []))
       renderer.setRenderTarget(now)
       renderer.render(quad, screen)
       // At rest the blend settles on the plain picture, which is sharp by itself.

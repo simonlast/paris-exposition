@@ -21,6 +21,7 @@ import { clusters, layered, leafArea } from '../src/plants/crownNumbers.ts'
 import { seenInGlass } from '../src/renderer/glass.ts'
 import { atOnce } from '../src/marquetry/turns.ts'
 import { coverOf, growth, leafGrowth } from '../src/plants/neighbours.ts'
+import { widen } from '../src/app/moved.ts'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
@@ -598,4 +599,24 @@ test('no habit bends a limb farther than the search for hidden pieces allows', (
     nearest = Math.min(nearest, bendsAtMost(x, y, z, radius) - far)
   }
   assert.ok(nearest >= 0.1 - 1e-6, `room left: ${nearest}`)
+})
+
+test('A view that takes in more than the window shows has every leaf as fine as one that does not', () => {
+  const { scene, advance } = plot([sample(0, 0)])
+  const seen = (edge) => {
+    const camera = new T.PerspectiveCamera(55, 1.5, 0.1, 1000)
+    camera.position.set(30, 1.62, 0)
+    camera.lookAt(0, 5, 0)
+    const inner = widen(camera, { width: 3000 + 2 * edge, height: 2000 + 2 * edge }, edge)
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    const view = new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    )
+    advance(0, camera.position, view, undefined, undefined, undefined, inner)
+    return near(scene)
+      .filter((m) => m.count && m.userData.trees)
+      .map((m) => [m.name, m.count, m.userData.trees.image.data[16].toFixed(4)])
+  }
+  assert.deepEqual(seen(60), seen(0))
 })

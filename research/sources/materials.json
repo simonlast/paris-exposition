@@ -559,14 +559,44 @@
    "src/places/bridge/shops/rosewood.webp"
   ]
  },
+ "sound-basin": {
+  "type": "material",
+  "title": "Fountain, quai aux Briques, Brussels",
+  "maker": "Flavien Gillié",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_71370_83263",
+  "licence": "Public domain",
+  "shows": "A fountain that falls evenly. 44 s, as a loop, for basins with a few thin jets.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "sounds/basin.mp3"
+  ]
+ },
+ "sound-bell": {
+  "type": "material",
+  "title": "Holiday church bells, Edelhofdamm, Berlin",
+  "maker": "Peter Stets",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_66422_76798",
+  "licence": "Public domain",
+  "shows": "Church bells some way off, in Frohnau in Berlin. 24 s that swell and fade, with the high tones taken out, for a church far away in the city. Paris is inferred.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "sounds/bell.mp3"
+  ]
+ },
  "sound-birds": {
   "type": "material",
-  "title": "Birds in the city #2",
-  "maker": "Joseph Sardin",
-  "archive": "BigSoundBank",
-  "link": "https://bigsoundbank.com/birds-in-the-city-2-s3576.html",
-  "licence": "CC0 1.0",
-  "shows": "Blackbirds, blackcaps, a wren and a robin from the garden side of a French town. 44 s of it, as a loop.",
+  "title": "Black bird, 16 Rue Sedaine, Paris",
+  "maker": "Laurent Vu The",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_51997_59371",
+  "licence": "Public domain",
+  "shows": "A blackbird in a yard in Paris. Twelve of its calls, one at a time, moved further away by taking out some of the high tones and adding a little echo.",
   "supports": [
    "*"
   ],
@@ -574,14 +604,44 @@
    "sounds/birds.mp3"
   ]
  },
+ "sound-city": {
+  "type": "material",
+  "title": "Villa Mulas-Mameli, Tuvixeddu",
+  "maker": "maciej janasik",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_62016_71361",
+  "licence": "Public domain",
+  "shows": "A city from the hill above it, Cagliari. 51 s of its calmest part, with the high tones taken out as distance does, as a loop.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "sounds/city.mp3"
+  ]
+ },
+ "sound-clock": {
+  "type": "material",
+  "title": "Time Passes, a grandfather clock in Hackney",
+  "maker": "david.j.pitt",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_52813_60333",
+  "licence": "Public domain",
+  "shows": "A clock in a house in London. 16 s of its ticking, as a loop, for the clocks in the school and in the grand salon. Those may have ticked otherwise.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "sounds/clock.mp3"
+  ]
+ },
  "sound-fountain": {
   "type": "material",
-  "title": "Small waterfall #2",
-  "maker": "Joseph Sardin",
-  "archive": "BigSoundBank",
-  "link": "https://bigsoundbank.com/small-waterfall-2-s0219.html",
-  "licence": "CC0 1.0",
-  "shows": "A small fall of water from close by. 24 s of it, as a loop, for the fountains. Not a recording of a fountain.",
+  "title": "Schiltach, fountain",
+  "maker": "Frank Schulte",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_13655_15925",
+  "licence": "Public domain",
+  "shows": "A fountain. 44 s, as a loop, for the great fountains.",
   "supports": [
    "*"
   ],
@@ -589,14 +649,60 @@
    "sounds/fountain.mp3"
   ]
  },
+ "sound-hall": {
+  "type": "material",
+  "title": "Saratov Art Museum, the hall of European painting",
+  "maker": "dokmwc",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_70285_81897",
+  "licence": "Public domain",
+  "shows": "The quiet of a hall of paintings. 40 s without steps or voices, with the hum of the mains taken out, as a loop, for the large halls.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "sounds/hall.mp3"
+  ]
+ },
+ "sound-leaves": {
+  "type": "material",
+  "title": "Wind in the trees leaves, Vallée des Traouiero",
+  "maker": "Yponomeutaneko !",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_45007_51137",
+  "licence": "Public domain",
+  "shows": "Wind in the leaves of a wooded valley in Brittany. Two calm parts of 40 s, as loops: one as it is for the trees, one with only its low tones for open ground.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "sounds/air.mp3",
+   "sounds/leaves.mp3"
+  ]
+ },
+ "sound-quay": {
+  "type": "material",
+  "title": "Lloydkade, small waves against the dock",
+  "maker": "Thijs Geritz",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_32331_37168",
+  "licence": "Public domain",
+  "shows": "Small waves of the Maas against a dock in Rotterdam. 44 s, as a loop, for the low quays of the Seine.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "sounds/quay.mp3"
+  ]
+ },
  "sound-river": {
   "type": "material",
-  "title": "Pontoon, marina",
-  "maker": "Joseph Sardin",
-  "archive": "BigSoundBank",
-  "link": "https://bigsoundbank.com/pontoon-marina-s1444.html",
-  "licence": "CC0 1.0",
-  "shows": "Water lapping at a pontoon in Deauville. 36 s of it, as a loop, for the Seine.",
+  "title": "Vltava ripples on the landing stage",
+  "maker": "Peter Cusack",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_56670_64826",
+  "licence": "Public domain",
+  "shows": "The river Vltava at a landing stage in Prague. 44 s without the traffic below its tones, as a loop, for the Seine from the bridge and the banks.",
   "supports": [
    "*"
   ],
@@ -604,19 +710,19 @@
    "sounds/river.mp3"
   ]
  },
- "sound-wind": {
+ "sound-room": {
   "type": "material",
-  "title": "Forest, wind in the trees",
-  "maker": "Joseph Sardin",
-  "archive": "BigSoundBank",
-  "link": "https://bigsoundbank.com/forest-wind-in-the-trees-s0904.html",
-  "licence": "CC0 1.0",
-  "shows": "Wind in the crowns of the forest of Rambouillet. 40 s of it, as a loop.",
+  "title": "Hetjens Museum, Düsseldorf",
+  "maker": "Frank Schulte",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_15480_18029",
+  "licence": "Public domain",
+  "shows": "The quiet of a room with ceramics. 40 s without voices, with the hum of the mains taken out, as a loop, for the small rooms.",
   "supports": [
    "*"
   ],
   "files": [
-   "sounds/wind.mp3"
+   "sounds/room.mp3"
   ]
  },
  "sunflowers_puresky": {

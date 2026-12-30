@@ -1,109 +1,141 @@
-import { roomEye } from '../light/roomEyes.ts'
 import { again } from '../loading/arrive.ts'
 import { file } from '../loading/files.ts'
-import { banks, eyeLevel, type View } from '../world/model.ts'
+import type { View } from '../world/model.ts'
+import { beds, calls, mix, type Around, type Bed, type Call } from './soundMap.ts'
 
-/** Running water, with its flow against that of the largest fountain. */
-export type Water = { x: number; y: number; z: number; flow: number }
-const names = ['birds', 'wind', 'river', 'fountain'] as const
-type Name = (typeof names)[number]
-/** How loud each sound is, from 0 to 1, how far to the right the fountain lies, and how far indoors one is. */
-export type Mix = Record<Name, number> & { side: number; indoors: number }
+type Kind = { loud: number; inside?: boolean; slow?: boolean; file?: string }
+const steady = Object.keys(beds) as Bed[],
+  single = Object.keys(calls) as Call[]
+// A recording takes some 15 MB once it is unpacked. What was not heard for so many seconds is let go.
+const rests = 45
 
-const clamp = (v: number, min = 0, max = 1) => Math.max(min, Math.min(max, v))
-
-/** What one hears at a place. Everything fades with distance, so nothing ever begins or ends at a line. */
-export function mix(v: View, water: Water[] = []): Mix {
-  const eye = eyeLevel(v)
-  const indoors = roomEye({ x: v.x, y: eye, z: v.z }).share
-  const up = clamp(Math.log(Math.max(1, v.y / 6)) / Math.log(40))
-  // The Seine runs some 9 m below the street, 50 m to either side of its middle.
-  const bank = Math.max(0, Math.abs(v.z - banks(v.x)) - 50)
-  const river = 1 / (1 + (Math.hypot(bank, eye + 8) / 14) ** 2)
-  let near = 0,
-    side = 0
-  for (const w of water) {
-    const dx = w.x - v.x,
-      dz = w.z - v.z
-    const loud = w.flow ** 0.35 / (1 + (Math.hypot(dx, dz, w.y - eye) / 7) ** 2)
-    const a = Math.atan2(dx, -dz) - (v.yaw * Math.PI) / 180
-    near += loud
-    side += loud * Math.sin(a) * Math.min(1, Math.hypot(dx, dz) / 4)
-  }
-  return {
-    // The trees end at the bridge, and few birds sing high above the roofs.
-    birds: (0.35 + 0.65 * clamp(bank / 40)) * (1 - 0.9 * up),
-    wind: 0.4 + 0.6 * up,
-    river,
-    fountain: Math.min(1, near),
-    side: near ? clamp(side / near, -1) * 0.7 : 0,
-    indoors,
-  }
-}
-
-// Nobody can turn them off, so they stay in the background everywhere, also right beside a fountain. The
-// recordings are all equally loud.
-export const loudness: Record<Name, number> = { birds: 0.07, wind: 0.05, river: 0.12, fountain: 0.15 }
 /**
- * The sounds of the fair: birds, wind, the river and its fountains. Each recording plays all the time and
- * only its loudness changes. A browser plays nothing before the first press, so nothing is fetched before.
+ * Plays what the map of sounds says. Each recording is fetched where it is first heard. From then on it plays,
+ * and only its loudness changes. A browser plays nothing before the first press. The way to the loudspeaker is
+ * made at once all the same, silent: making it holds the page for some 150 ms, so it belongs behind the poster.
  */
-export function sounds(now: () => { view: View; water?: Water[]; share: number }) {
-  let live: { context: AudioContext; turn: () => void } | undefined
+export function sounds(now: () => Around & { view: View; share: number }) {
+  const { context, turn } = build()
+  let wanted = false
+  // Some browsers would let it run before anybody came in.
+  void context.suspend()
 
   function build() {
     const context = new AudioContext()
     const all = context.createGain(),
-      walls = context.createBiquadFilter(),
-      pan = context.createStereoPanner()
+      outside = context.createGain(),
+      walls = context.createBiquadFilter()
     all.gain.value = 0
     walls.type = 'lowpass'
     walls.frequency.value = 20000
-    walls.connect(all).connect(context.destination)
-    pan.connect(walls)
-    const gains = {} as Record<Name, GainNode>
-    for (const name of names) {
-      const gain = (gains[name] = context.createGain())
-      gain.gain.value = 0
-      gain.connect(name === 'fountain' ? pan : walls)
+    walls.connect(outside).connect(all).connect(context.destination)
+
+    const fetched = (name: string) =>
       again(async () => {
         const answer = await fetch(file(`./sounds/${name}.mp3`))
         if (!answer.ok) throw Error(`${answer.status} for ${name}`)
         return context.decodeAudioData(await answer.arrayBuffer())
       })
-        .then((buffer) => {
-          const source = context.createBufferSource()
-          source.buffer = buffer
-          source.loop = true
-          // Half a second at both ends repeats the other end, as coders add silence there.
-          source.loopStart = 0.5
-          source.loopEnd = buffer.duration - 0.5
-          source.connect(gain)
-          source.start(0, 0.5 + Math.random() * (buffer.duration - 1))
-        })
-        .catch((error) => console.warn('A sound is missing', error))
+    const missing = (error: unknown) => console.warn('A sound is missing', error)
+
+    const playing: Partial<Record<Bed, ReturnType<typeof begin>>> = {}
+    function begin(name: Bed) {
+      const bed: Kind = beds[name]
+      const gain = context.createGain(),
+        pan = context.createStereoPanner()
+      gain.gain.value = 0
+      gain.connect(pan).connect(bed.inside ? all : walls)
+      let source: AudioBufferSourceNode | undefined,
+        gone = false
+      fetched(bed.file ?? name).then((buffer) => {
+        if (gone) return
+        source = context.createBufferSource()
+        source.buffer = buffer
+        source.loop = true
+        // Half a second at both ends repeats the other end, as coders add silence there.
+        source.loopStart = 0.5
+        source.loopEnd = buffer.duration - 0.5
+        source.connect(gain)
+        source.start(0, 0.5 + Math.random() * (buffer.duration - 1))
+      }, missing)
+      return {
+        gain: gain.gain,
+        pan: pan.pan,
+        last: context.currentTime,
+        end() {
+          gone = true
+          source?.stop()
+          pan.disconnect()
+        },
+      }
     }
+
+    const next = Object.fromEntries(
+      single.map((name) => [name, context.currentTime + calls[name].first * (1 + 1.5 * Math.random())]),
+    ) as Record<Call, number>
+    const recordings: Partial<Record<Call, AudioBuffer | 'coming'>> = {}
+    /** One bird or one bell, somewhere around and at its own distance. */
+    function call(name: Call, loud: number) {
+      const { many, each } = calls[name],
+        buffer = recordings[name]
+      if (!buffer) {
+        recordings[name] = 'coming'
+        fetched(name).then((buffer) => (recordings[name] = buffer), missing)
+      }
+      if (!buffer || buffer === 'coming') return false
+      const source = context.createBufferSource(),
+        far = context.createGain(),
+        place = context.createStereoPanner()
+      source.buffer = buffer
+      far.gain.value = loud * (0.4 + 0.6 * Math.random())
+      place.pan.value = 1.6 * Math.random() - 0.8
+      source.connect(far).connect(place).connect(walls)
+      source.start(0, each * Math.floor(Math.random() * many), each)
+      return true
+    }
+
     function turn() {
-      const { view, water, share } = now()
-      const heard = mix(view, water),
+      const { view, share, ...around } = now()
+      const heard = mix(view, around),
         at = context.currentTime
-      for (const name of names) gains[name].gain.setTargetAtTime(heard[name] * loudness[name], at, 0.35)
-      pan.pan.setTargetAtTime(heard.side, at, 0.35)
-      walls.frequency.setTargetAtTime(20000 * 0.035 ** heard.indoors, at, 0.35)
-      all.gain.setTargetAtTime(share * (1 - 0.55 * heard.indoors), at, 0.6)
+      for (const name of steady) {
+        const loud = heard[name]
+        let bed = playing[name]
+        if (!bed) {
+          if (!share || loud < 0.02) continue
+          bed = playing[name] = begin(name)
+        }
+        const { loud: most, slow }: Kind = beds[name]
+        bed.gain.setTargetAtTime(loud * most, at, slow ? 1 : 0.5)
+        bed.pan.setTargetAtTime(heard.sides[name] ?? 0, at, 0.35)
+        if (share && loud >= 0.02) bed.last = at
+        else if (at > bed.last + rests) {
+          bed.end()
+          delete playing[name]
+        }
+      }
+      for (const name of single) {
+        if (at < next[name]) continue
+        // Where it is faint it calls as rarely.
+        const called = share && Math.random() < heard[name] && call(name, calls[name].loud)
+        next[name] = at + (called ? calls[name].pause(Math.random()) : 10)
+      }
+      walls.frequency.setTargetAtTime(20000 * 0.03 ** heard.indoors, at, 0.35)
+      outside.gain.setTargetAtTime(1 - 0.65 * heard.indoors, at, 0.35)
+      all.gain.setTargetAtTime(share, at, 0.6)
     }
-    setInterval(() => context.state === 'running' && turn(), 200)
+    setInterval(() => wanted && context.state === 'running' && turn(), 200)
     return { context, turn }
   }
   function play() {
+    wanted = true
     if (document.hidden) return
-    live ??= build()
-    void live.context.resume().then(live.turn, () => {})
+    void context.resume().then(turn, () => {})
   }
   // Without anybody to hear them they stop.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) void live?.context.suspend()
-    else play()
+    if (document.hidden) void context.suspend()
+    else if (wanted) play()
   })
   return {
     /** To be called while a press is handled, or the browser refuses. */

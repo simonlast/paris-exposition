@@ -80,7 +80,8 @@ export interface Switches {
   queued?: number
   /**
    * In how many turns of the screen the card draws a picture while the eye moves. With 2 or 3 the newest one is
-   * moved in between (beats.ts), with 1 or without it none is, and with 0 the page finds out by itself where that is needed. Can change any time.
+   * moved in between (beats.ts). With 0 the page finds out by itself how many are needed. Without it, or with 1,
+   * none is moved. Can change any time.
    */
   every?: number
   // After how many pictures without use a view gives its room back (600).
@@ -99,6 +100,8 @@ export interface Switches {
   shared?: boolean
   // For timing: numbers go over those that the last picture is still drawn with, as before.
   waits?: boolean
+  // Lets what comes late pass over into the picture (arrivals.ts), which leaves echoes of thin things so far.
+  dissolves?: boolean
   // For timing: which things not to draw at all, to see what the rest costs.
   leaveOut?: (object: import('three').Object3D) => boolean
 }

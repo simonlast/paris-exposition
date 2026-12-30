@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { readFileSync } from 'node:fs'
 import { bridgePoint, railOffset, railWalk, surveyPitch } from '../src/archive/surveys/bridgeSurvey.ts'
-import { walkingAxis, matches } from '../src/archive/matches.ts'
+import { comparisonViews, departure, matches, strolling, walkingAxis } from '../src/archive/matches.ts'
+import { standing } from '../src/app/flight.ts'
 import {
   walkable,
   deck,
@@ -15,6 +16,7 @@ import {
   portals,
   pylons,
   inside,
+  walkingEye,
 } from '../src/world/model.ts'
 import { inscription, delzaMark } from '../src/kit/lettering.ts'
 import { carving } from '../src/kit/carving.ts'
@@ -447,5 +449,17 @@ test('A45530 · keyed DELZA strokes share the enamel plane and close the five sl
       assert.equal(probe.intersectObject(enamel).length, 0, 'no enamel across insert ' + x)
       assert.equal(probe.intersectObjects(parts)[0]?.object.name, m.inlay, 'dark core at ' + [x, y])
     }
+  }
+})
+
+test('Whoever steps into a photograph stands there as one walks', () => {
+  for (const m of comparisonViews) {
+    const { view } = departure(m, 1),
+      there = strolling(m, 55, standing)
+    assert.equal(there.fov, 55, m.id)
+    assert.deepEqual([there.x, there.z, there.yaw], [view.x, view.z, view.yaw], m.id)
+    assert.equal(there.y, standing(view) ? walkingEye : view.y, m.id)
+    // Never further from level than the photographer, and never past it.
+    assert.ok(Math.abs(there.pitch) <= Math.abs(view.pitch) && there.pitch * view.pitch >= 0, m.id)
   }
 })

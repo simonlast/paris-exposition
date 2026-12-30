@@ -89,12 +89,13 @@ export function archive(host: Parameters<typeof postcards>[0]) {
         })
     },
     /** One postcard, over whatever is open. */
-    async view(id: string) {
+    async view(id: string, from?: Element) {
       const all = photos.length ? photos : (photos = pictures(await sources()))
       const i = all.findIndex((s) => s.id === id)
-      if (i >= 0) await show(i)
+      if (i >= 0) await show(i, from)
     },
     close: () => cards?.close(),
+    keep: (view: HTMLCanvasElement, then: () => void) => (cards ? cards.keep(view, then) : then()),
     shows: () => cards?.shows(),
   }
 }
