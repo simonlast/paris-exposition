@@ -360,13 +360,15 @@ test('After a leap the water shows the plain sky, and its own mirror a few frame
       }
     return all ? got / all : 1
   }
+  let drawn = 0
+  const card = { ...renderer, render: (what) => void (drawn += +(what === scene)) }
   const look = (turn, on = 0, landing = false, far = 0) => {
     eye.position.set(on, 1.62, -1072 + far)
     eye.rotation.set(-0.15, turn, 0, 'YXZ')
     eye.updateMatrixWorld()
     const clip = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
     pools.step({
-      renderer,
+      renderer: card,
       scene,
       eye,
       frustum: new T.Frustum().setFromProjectionMatrix(clip),
@@ -398,7 +400,10 @@ test('After a leap the water shows the plain sky, and its own mirror a few frame
       for (let i = 0; i < 100; i++) look(turn, side, false, far)
       let first = Infinity
       for (let i = 0; i < landing + 60; i++) {
+        drawn = 0
         const share = look(turn, on, i < landing)
+        // That picture draws all the scene for the first time from there, which takes long enough.
+        if (!i && far) assert.equal(drawn, 0, 'a mirror is drawn in the picture of a leap')
         const own = share * mirrorShown.value
         if (own < 0.9) assert(i < 11 && round() * (1 - mirrorShown.value) < 0.05, `${own} after ${i}`)
         else first = Math.min(first, i)

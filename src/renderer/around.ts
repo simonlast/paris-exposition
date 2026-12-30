@@ -1281,13 +1281,16 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     turned = new T.Quaternion(),
     axis = new T.Vector3()
   // Frames that the first mirror after a leap may still take, not counting those of the landing.
-  let leapt = 0
+  let leapt = 0,
+    /** Whether it leapt with this very picture. */
+    leaps = false
   function follow(eye: T.PerspectiveCamera) {
     const { position, quaternion } = eye
     step.place.subVectors(position, before.place)
     step.way.copy(quaternion).multiply(before.way.invert())
     // A leap tells nothing about the way, and no mirror from before it is of any use.
-    if (step.place.length() > leap) {
+    leaps = step.place.length() > leap
+    if (leaps) {
       step.way.identity()
       dropComing()
       if (!there(eye)) dropMirrors()
@@ -1377,7 +1380,9 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       })
       coming = { jobs, strips, eye, ahead: rested < 1, pace, since: pace }
     }
-    if (coming) drawStrip(update, poor)
+    // The picture of a leap draws all of the scene for the first time from there. A strip shows only with
+    // the others, so it would make that picture twice as long for nothing.
+    if (coming && !leaps) drawStrip(update, poor)
   }
   let rested = 0,
     lit = ''
@@ -1605,7 +1610,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
           // the first step.
           const stands = rested >= patience
           half = stands
-          if (stands || (frame % (away < 12 ? 2 : 3) === 0 && allowance.may())) {
+          if (stands || (!leaps && frame % (away < 12 ? 2 : 3) === 0 && allowance.may())) {
             const turn = Math.floor(own.parts / parts)
             // Another pool's side was drawn in between.
             if (begun?.own !== own || begun.turn !== turn) own.parts = turn * parts
