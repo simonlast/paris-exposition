@@ -69,7 +69,7 @@ import { tracedLight } from '../light/truth.ts'
 import { parisLight } from '../light/parisLight'
 import { arrive } from '../loading/arrive.ts'
 import { entrance } from './flight.ts'
-import { movedOn, widen } from './moved.ts'
+import { edgeOf, movedOn, widen } from './moved.ts'
 import { nearFrom } from './near.ts'
 import { daylight } from '../light/daylight'
 import { probe } from '../renderer/profiling'
@@ -1058,7 +1058,7 @@ export async function world(
           : ratioFor(w, h, devicePixelRatio, true)
     const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage, w, h, devicePixelRatio)
     part = drawn
-    const edge = every > 1 ? mover!.edge(w * ratio) : 0
+    const edge = every > 1 ? edgeOf(w * ratio, ratio) : 0
     fits(w, h, ratio, edge)
     camera.aspect = w / h
     // Restore walking clearance on the first frame out of any distant plate.
@@ -1066,7 +1066,7 @@ export async function world(
     // plane, so move it forward or distant surfaces flicker through each other.
     camera.near = lens?.near ?? nearFrom(v.y)
     camera.fov = lens?.fov ?? fov ?? (w < h ? 70 : 55)
-    widen(camera, canvas, edge)
+    const inner = widen(camera, canvas, edge)
     if (lens && crop) {
       // A sub-frame on the same shifted plate, rendered at full resolution.
       camera.setViewOffset(
@@ -1264,7 +1264,7 @@ export async function world(
     const mirrored = mirroring ? reflectWindows.plan(mirrors) : undefined
     const rests = !moved && !relit && !again && !elsewhere && !mirrored
     elsewhere = false
-    advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests)
+    advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests, undefined, inner)
     if (moved || relit || again) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -1288,7 +1288,8 @@ export async function world(
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false
-      if (mirrored) advanceTrees(seconds, camera.position, frustum, hidden)
+      if (mirrored)
+        advanceTrees(seconds, camera.position, frustum, hidden, undefined, undefined, undefined, inner)
       probe?.end()
     }
     // The sky moves about a pixel per second in the reflection. Refresh it
@@ -1421,14 +1422,15 @@ export async function world(
     fov: number | undefined,
     every: number,
     news: boolean,
+    full: boolean,
     handed: (drew: boolean) => void,
   ) => {
     const w = canvas.clientWidth,
       h = canvas.clientHeight,
       ratio = ratioFor(w, h, devicePixelRatio, true),
-      edge = mover!.edge(w * ratio)
+      edge = edgeOf(w * ratio, ratio)
     const whole = !fits(w, h, ratio, edge, true) || !turned
-    const draws = news && (whole || mover!.free())
+    const draws = news && !full && (whole || mover!.free())
     if (whole && !draws) return false
     turned = true
     const camera = mover!.turn(v, now, fov, edge, every, {
@@ -1436,6 +1438,7 @@ export async function world(
         ? (v, ms) => drawn(v, time + ms, undefined, undefined, fov, undefined, every)
         : undefined,
       whole,
+      full,
       handed,
     })
     markers?.(camera)

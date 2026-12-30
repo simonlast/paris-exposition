@@ -20,7 +20,7 @@ A laptop with half the graphics cores of the Mac mini needs about two turns of t
 
 **Where.** In Chrome and Edge with WebGPU. It needs `object-view-box`, so Safari and Firefox stay as they were. `renderProbe.every = 1` switches it off, 2 and 3 set the number of turns.
 
-**How many turns.** The page finds out by itself (`paceOf` in `src/renderer/dots.ts`). It begins with two turns for a picture, with more dots where there is time. Where more than a tenth of the pictures are late it gives three, as in flight: there finding what shows fits into one turn, but the picture itself with all that is made of it does not. Fewer dots come last. Fewer turns are tried again some way on, and each time that fails, twice as far on. One turn is never tried: it leaves time for fewer dots, and at Moser and in the court pictures came late with it where two turns gave 60 a second. Coarser shapes are no step of it: on 28 December twice the allowed error saved a third of the triangles and under a millisecond of 24.
+**How many turns.** The page finds out by itself (`paceOf` in `src/renderer/dots.ts`). It begins with two turns for a picture, with more dots where there is time. Where late pictures lose more than a sixteenth of the time it tries three, and keeps them only if that loses clearly less. Otherwise it is the page that is late and not the card, and three would only mean fewer pictures. Two are tried again after ten seconds, and what fails is tried again after twice as long. Fewer dots come last. One turn is never tried: it leaves time for fewer dots, and at Moser and in the court pictures came late with it. Coarser shapes are no step of it: on 28 December twice the allowed error saved a third of the triangles and under a millisecond of 24.
 
 **What the first look in the fair showed.** Walking at Moser 59 turns a second showed something new, for 51 to 52 without, and 60 for 31 at the court with the dots of a slower card. But three things at edges were wrong, and none had shown in the garden, whose walls and gravel were too plain. Now it has a wall of bright stones behind its posts, a flick of the mouse, a walk that begins right after a leap, and a page that misses turns.
 
@@ -42,3 +42,16 @@ now. The numbers of pictures a second measured before this are too good, as much
 A moved picture also had about 2 % fewer triangles than one that isn't. It takes in a little more at each edge, and
 how fine a shape has to be goes by the angle of the whole height, so all shapes were held 6 % coarser. `widen` in
 moved.ts now tells by how much the picture is larger, and a shape is as fine as without it.
+
+Plants choose their versions by a rule of their own: the distance times how wide the view opens. That took the wider
+picture for a wider lens, and a cypress at Moser stayed a version plainer than without. `widen` now gives back how
+much of the height the window shows, and plants and the choice of window mirrors go by that. Left: two shaders in
+bedding.ts and treeCrown.ts reckon open leaves in beds and the finish of far crowns from the projection as well, 6 % off and without
+a step. To be mended with the next change that needs new shader files anyway.
+
+The court was 11 % darker than without moved pictures, and other places up to 7 %. The eye opens by 24 x 16 spots
+of the picture, and those took in what lies beyond the window's edges. Now they lie in the window only (`seenOf`).
+At rest the whole picture also lay one dot to the right and one down: 61 dots more at each edge are half a pixel of
+the page, and the browser puts pictures on whole ones. `edgeOf` takes a number that fits (62 at two dots a pixel).
+
+**Hitches.** With all shapes there, pictures more than 34 ms apart did not get fewer. Two causes stood in the code. While the card had more than one turn's work before it, the page let the whole turn go, also the moved picture that costs next to nothing. Now only the next part of a picture waits for that (`full` in `beats.ts`). And a photograph that arrived sent all that waited to the card at once, a whole picture in one go. Now it is read into a room of its own and copied from there when its turn comes (`patient.ts`). How many hitches are left after that, the Mac mini tells.

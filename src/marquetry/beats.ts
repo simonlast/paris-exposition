@@ -38,10 +38,16 @@ export function beatsOn(way: Patient, between: Between, then = afterwards()) {
      * One turn, with the eye's projection as it is now. `draw` begins a picture, if the way is free, and makes
      * of it as many parts as it takes turns. `whole` shows it at once instead, however long that takes: the
      * first one, and one of another size. `handed` hears that the card got something.
+     * While it is `full` it gets nothing new, but what one sees goes on.
      */
     turn(
       projection: ArrayLike<number>,
-      { draw, whole, handed }: { draw?: () => void; whole?: boolean; handed?: (drew: boolean) => void },
+      {
+        draw,
+        whole,
+        full,
+        handed,
+      }: { draw?: () => void; whole?: boolean; full?: boolean; handed?: (drew: boolean) => void },
     ) {
       if (whole && draw) {
         due = undefined
@@ -53,6 +59,7 @@ export function beatsOn(way: Patient, between: Between, then = afterwards()) {
         return
       }
       between.show(projection)
+      if (full) return
       const drew = free() && !!draw
       if (!drew && free()) return
       follow()

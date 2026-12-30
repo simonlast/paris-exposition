@@ -138,9 +138,10 @@ export function* pavilions(
     mirrored?: (bounds: T.Box3) => boolean,
     rests?: boolean,
     forPool?: ForPool,
+    inner?: number,
   ) {
     wave(seconds, eye)
-    advanceGrove(seconds, eye, frustum, hidden, mirrored, rests, forPool)
+    advanceGrove(seconds, eye, frustum, hidden, mirrored, rests, forPool, inner)
   }
   probe?.mark?.('landscape')
   yield
