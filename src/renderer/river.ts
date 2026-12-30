@@ -3,7 +3,6 @@ import { halfSpan, crown, rise } from '../places/bridge/bridgeProfile'
 import { waterLevel } from './riverCamera'
 import * as T from 'three'
 import { geometry, surveyed } from '../places/city/paris'
-import { stirring, tellImages } from './images.ts'
 import { viewTarget } from './viewTarget.ts'
 import { airGLSL, type airLight } from './air'
 import { slopeRange, waveMap } from './riverWaves'
@@ -266,8 +265,6 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
   water.rotation.x = -Math.PI / 2
   water.rotation.y = Math.atan(waterPlane.gradient)
   water.position.y = waterLevel
-  water.updateMatrix()
-  tellImages(water.geometry, water.matrix, stirring)
   // Up and down stream the river follows its surveyed course.
   const upstream = () => {
     const course = surveyed()?.river
@@ -275,13 +272,13 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
     const upper = new T.Mesh(geometry(course), water.material)
     upper.name = 'Upper Seine'
     upper.renderOrder = 1
+    water.updateMatrix()
     upper.matrix
       .copy(water.matrix)
       .invert()
       .multiply(new T.Matrix4().makeTranslation(0, waterLevel, 0))
     upper.matrixAutoUpdate = false
     water.add(upper)
-    tellImages(upper.geometry, new T.Matrix4().makeTranslation(0, waterLevel, 0), stirring)
   }
   scene.add(water)
   return { water, pictures, upstream }
