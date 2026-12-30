@@ -883,7 +883,7 @@ export async function world(
   // Whether pictures are moved in between now.
   let turned = false
   const eyeRests = restOf(),
-    // With 0 the scene finds out by itself whether pictures are moved in between.
+    // With 0 the scene finds out by itself how many turns of the screen a picture needs.
     stages = paceOf(() => !!mover && probe?.every === 0)
   // Whether the last picture was one at rest, and when it was begun.
   let rested = true,

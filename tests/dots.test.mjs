@@ -180,58 +180,46 @@ test('after a leap the first pictures of a walk tell whether half the dots have 
   }
 })
 
-test('a card that falls behind gets two turns for a picture before it gets fewer dots', () => {
-  // `cost` is how many milliseconds a picture takes the card with the dots of a stage.
-  const walk = (cost, { can = true, metres = 400 } = {}) => {
-    const pace = paceOf(() => can)
-    const seen = []
-    let now = 0
-    for (let x = 0; x < metres; x += 10) {
-      pace.setsOff(1512, 982, 2, now, { x, z: 0 })
-      for (let i = 0; i < 100; i++) {
-        const every = pace.every()
-        // It comes with a turn of the screen, and never sooner than it was begun.
-        const ms = 16.7 * Math.max(every, Math.ceil(cost(pace.stage()) / 16.7))
-        now += ms
-        pace.took(ms, every, now, { x: x + 0.05 * i, z: 0 })
-        seen.push(`${every}, ${pace.stage()}`)
-      }
-    }
-    const last = seen.slice(-1000)
-    const most = [...new Set(last)].sort(
-      (a, b) => last.filter((v) => v === b).length - last.filter((v) => v === a).length,
-    )
-    return { most: most[0], changes: last.filter((v, i) => i && v !== last[i - 1]).length }
-  }
-  const laptop = walk((stage) => [22, 28, 32, 40][stage])
-  assert.equal(laptop.most, '2, 2', 'two turns, and more dots than before')
-  assert.ok(laptop.changes <= 6, `it stays there, ${laptop.changes} changes`)
-  assert.equal(
-    walk((stage) => [26, 38, 44, 60][stage]).most,
-    '2, 0',
-    'fewer dots where that is not enough',
-  )
-  assert.equal(walk((stage) => [9, 13, 18, 24][stage]).most, '1, 1', 'a quick card draws at every turn')
-  assert.equal(
-    walk((stage) => [14, 28, 32, 40][stage], { can: false }).most,
-    '1, 0',
-    'as before without it',
-  )
-})
-test('after a slow stretch a picture is drawn at every turn again', () => {
-  const pace = paceOf(() => true)
+/** A walk of so many metres. `cost` is how long the largest part of a picture takes with that many turns and dots. */
+function paced(cost, { can = true, metres = 400 } = {}) {
+  const pace = paceOf(() => can)
+  const seen = []
   let now = 0
-  const walk = (x, slow) => {
+  for (let x = 0; x < metres; x += 10) {
     pace.setsOff(1512, 982, 2, now, { x, z: 0 })
     for (let i = 0; i < 100; i++) {
       const every = pace.every()
-      const ms = 16.7 * Math.max(every, slow ? 2 : 1)
+      // Each part comes with a turn of the screen.
+      const ms = 16.7 * (every - 1 + Math.ceil(cost(every, pace.stage(), x) / 16.7))
       now += ms
       pace.took(ms, every, now, { x: x + 0.05 * i, z: 0 })
+      seen.push(`${every}, ${pace.stage()}`)
     }
   }
-  for (let x = 0; x < 100; x += 10) walk(x, true)
+  const last = seen.slice(-1000)
+  const most = [...new Set(last)].sort(
+    (a, b) => last.filter((v) => v === b).length - last.filter((v) => v === a).length,
+  )
+  return { most: most[0], changes: last.filter((v, i) => i && v !== last[i - 1]).length, seen }
+}
+test('a card that falls behind gets three turns for a picture before it gets fewer dots', () => {
+  const card = (one) => (every, stage) => ({ 1: 2, 2: 1.1, 3: 0.7 })[every] * one[stage]
+  const quick = paced(card([8, 11, 14, 20]))
+  assert.equal(quick.most, '2, 2', 'two turns, and more dots than usual')
+  assert.ok(quick.changes <= 4, `it stays there, ${quick.changes} changes`)
+  const laptop = paced(card([14, 19, 28, 40]))
+  assert.equal(laptop.most, '3, 1', 'three turns with all dots')
+  assert.ok(laptop.changes <= 4, `it stays there, ${laptop.changes} changes`)
+  assert.equal(paced(card([20, 30, 40, 60])).most, '3, 0', 'fewer dots where that is not enough')
+  assert.equal(paced(card([7, 14, 20, 30]), { can: false }).most, '1, 0', 'as before without it')
+})
+test('after a slow stretch a picture gets two turns again', () => {
+  const { seen } = paced((every, stage, x) => (x < 100 && every < 3 ? 20 : 10 + 4 * (stage - 1)))
+  assert.equal(seen[900], '3, 1')
+  assert.match(seen.at(-1), /^2/)
+})
+test('one late picture now and then changes nothing', () => {
+  const pace = paceOf(() => true)
+  for (let i = 0; i < 400; i++) pace.took(i % 15 ? 33.4 : 50, 2, 34 * i, { x: 0, z: 0 })
   assert.equal(pace.every(), 2)
-  for (let x = 100; x < 400; x += 10) walk(x, false)
-  assert.equal(pace.every(), 1)
 })
