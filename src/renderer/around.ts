@@ -6,7 +6,7 @@ import { joinedIn } from './joined.ts'
 import { behind, covers, narrow as cutTo, spread } from './glass.ts'
 import { poolFiles, strip, stripCopier, type Strips, type TakenPool } from './poolFiles.ts'
 import { renderStatic } from './staticBatches.ts'
-import { stirring, tellImages } from './images.ts'
+import { tellImages } from './images.ts'
 import { viewTarget } from './viewTarget.ts'
 
 // What still water mirrors. Everything round a pool is drawn once, from a point just
@@ -135,7 +135,7 @@ export function addWater(
   alone = false,
   // Its floor shows through it, wherever it isn't seen at a flat angle.
   clear = false,
-  // Jets fall into it, and waves run over it.
+  // Jets fall into it. What glints there is finer than a dot, and only many pictures together show it smooth.
   stirred = false,
 ) {
   const p = shape.attributes.position,
@@ -183,7 +183,7 @@ export function addWater(
     uniforms: { ...aroundUniforms, sunk: { value: sunk }, clear: { value: clear } },
     glsl: poolImage,
   }
-  tellImages(shape, place, stirred ? stirring : still)
+  if (!stirred) tellImages(shape, place, still)
   waters.push({ box, spot, area, pillar, level: spot.y - sunk, alone })
 }
 

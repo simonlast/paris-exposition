@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import '../src/renderer/water.ts'
+import { addWater } from '../src/renderer/around.ts'
 import { images, stirring, tellImages } from '../src/renderer/images.ts'
 
 // The scene lets go of the numbers of its shapes once they are joined, and the built site leaves out lists that nobody
@@ -32,3 +34,19 @@ for (const [name, shape] of [
     assert.equal(mesh.geometry.index?.array.length, shape.index ? 6 : undefined)
     assert.ok(images.children.includes(mesh))
   })
+
+test('A basin that jets fall into is steadied like everything else', () => {
+  const told = () => images.children.length
+  const add = (stirred) =>
+    addWater(
+      new T.PlaneGeometry(4, 4).rotateX(-Math.PI / 2),
+      new T.Matrix4(),
+      ...[false, false, 0, undefined, false, false],
+      stirred,
+    )
+  const before = told()
+  add(true)
+  assert.equal(told(), before)
+  add(false)
+  assert.equal(told(), before + 1)
+})
