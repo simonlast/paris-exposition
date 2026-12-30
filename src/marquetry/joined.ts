@@ -2952,6 +2952,7 @@ export function* joining(
             // Gaps cost time, but what a new place lacks shows, and that has the line for itself first.
             if (store) {
               store.arriving = !probe?.gapsAtOnce && frames - landed <= settles && unfinished()
+              store.moves = soon.moves
               store.burdened = triangles > (store.burdened ? 0.85 : 1) * tooMany && !store.arriving
             }
             const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)
