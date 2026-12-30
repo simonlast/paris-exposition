@@ -976,6 +976,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       if (most < 1) ask(panes)
       // Such a pane shows its own mirror only from the very place where it was drawn.
       const resting = !s.coat && !most && across > atRest
+      // So there is something left to do for when the visitor stops.
+      if (resting && !rests) dull = true
       if (!most && !(resting && (rests || s.trust))) {
         trust.value = s.trust = 0
         continue
