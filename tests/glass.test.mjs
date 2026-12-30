@@ -467,11 +467,15 @@ test('Narrow panes that stand aslant keep to the picture of their bay, and sharp
   const step = drawnBy(windowMirrors(scene, sheets)),
     renderer = recorder(),
     eye = new T.PerspectiveCamera(50, 1.54, 0.12, 2500)
+  let stood, more
   const at = (x) => {
     const before = renderer.drawn.length
+    // As the walk does: whoever stands still is asked for no more mirrors once nothing is left to do.
+    const asked = x !== stood || more
+    stood = x
     eye.position.set(x, 1.62, 0)
     const frustum = look(eye, [x, 1.62, -9])
-    const more = step({ renderer, scene, eye, frustum, light: 'day', still: false })
+    if (asked) more = step({ renderer, scene, eye, frustum, light: 'day', still: false })
     const trusts = sheets.map((s) => s.material.uniforms.trust.value)
     // The street of each bay is drawn once here, as there are no files.
     const own = renderer.drawn.slice(before).filter((d) => sheets.some((s) => s.target === d.target))
