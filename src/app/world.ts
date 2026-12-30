@@ -61,7 +61,7 @@ import {
   mirrorScaleMoving,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
-import { drawnAt, ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
+import { drawnAt, ratioFor, paceOf, restOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
 import { skyDome } from '../renderer/sky'
@@ -882,7 +882,8 @@ export async function world(
   // Whether pictures are moved in between now.
   let turned = false
   const eyeRests = restOf(),
-    stages = stagesOf()
+    // With 0 the scene finds out by itself whether pictures are moved in between.
+    stages = paceOf(() => !!mover && probe?.every === 0)
   // Whether the last picture was one at rest, and when it was begun.
   let rested = true,
     // Of the picture's dots, how large a share the scene was last drawn with.
@@ -1045,7 +1046,7 @@ export async function world(
     const still = calmly || !!lens
     if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun, v)
     // Not while a place is still coming, as that takes time of its own.
-    else if (!still && !lens && !joined?.landing()) stages.took((begun - before) / every, begun, v)
+    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, every, begun, v)
     before = begun
     rested = still
     const stage = lens ? undefined : stages.stage()
@@ -1881,7 +1882,7 @@ export async function world(
     part: () => part,
     /** In how many turns of the screen a picture of the walk is drawn, or undefined if none is moved in between. */
     turns: () => {
-      const every = Math.min(3, Math.floor(probe?.every ?? 1))
+      const every = Math.min(3, Math.floor(probe?.every || stages.every()))
       return mover && every > 1 && !probe?.walkPixels ? every : undefined
     },
     step,

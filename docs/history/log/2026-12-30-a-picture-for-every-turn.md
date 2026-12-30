@@ -17,3 +17,5 @@ A laptop with half the graphics cores of the Mac mini needs about two turns of t
 **What it is not.** A moved picture is not a drawn one, and the page's own log (`log.html`) counts the two apart. It makes no picture cheaper. Leaves, water and mirrors move with each drawn picture only.
 
 **Off for visitors** until the Mac mini has looked at it: `renderProbe.every = 2` switches it on, 3 takes three turns. The whole fair has not been seen with it yet. It needs `object-view-box`, so Safari and Firefox stay as they were.
+
+**When it is on.** `paceOf` in `src/renderer/dots.ts` gives a card that falls behind two turns for a picture before it gives it fewer dots, and more dots where two turns leave time. So a slow card gets a sharper picture in motion than before, not a softer one. One turn is tried again some way on, only where two leave plenty of time, and each time it fails twice as far on. Coarser shapes are no step of it: on 28 December twice the allowed error saved a third of the triangles and under a millisecond of 24. `renderProbe.every = 0` has the page find out by itself like that.
