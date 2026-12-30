@@ -750,3 +750,21 @@ test('A shape can come with only the pieces that are drawn, and gets the others 
   assert.equal(missing(), 0)
   assert.equal(shape.lean, undefined)
 })
+
+test('The card knows as how much missed a step waits, so that somebody who misses it more can say so', async () => {
+  const store = storeOf(card(), 31, 8 * 2 ** 20, true)
+  const shape = await store.add(head.slice(), inMemory)
+  const waits = []
+  store.reader = {
+    moved() {},
+    turned() {},
+    waits: (_, step, by) => step === 0 && waits.push(by),
+    uses: () => false,
+    heard: () => 0,
+    wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+  }
+  store.ask(shape, 0, 20, 'mirror')
+  store.ask(shape, 0, 3, 'sun')
+  store.ask(shape, 0, 1200, 'eye')
+  assert.deepEqual(waits, [20, 1200])
+})
