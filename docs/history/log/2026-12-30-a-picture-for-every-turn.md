@@ -29,3 +29,12 @@ A laptop with half the graphics cores of the Mac mini needs about two turns of t
 3. Strips on a quick turn. The eye is let no farther than a fiftieth beyond the two pictures (`within`), and what is left waits for the next one, as it did before. Also a dot's old place was only roughly told, up to some dots off at the edges. For one depth it can be told exactly, from the columns of the projection (`back` in `between.ts`).
 
 A fourth thing showed while the door opens: "Destroyed texture used in a submit". Where the page is late the next turn comes before the card has got what the last one left for it. Then a second picture was begun though the first had not even gone out, both were kept in the same room, and when the number of dots changed that room was thrown away while one of them was still shown. The picture was black for a moment then. Now a turn knows of what is still due (`beatsOn`), what is under way or shown is never taken for another picture (`between.ts`), and the garden has a page that is late while the dots change.
+
+## Leaves that stayed coarse with it
+
+Films on the Mac mini showed leaves and grass at Moser coarse for as long as pictures were moved, also at rest. What
+is sent to the card counts as unread until the card is through with it, and shapes wait while more than 12 MB are
+unread. That count was only taken down where a picture ended by itself (`present` in gl.ts). A moved picture is
+handed over before that, so the count only grew, and after 12 MB nothing finer came any more. Now it is taken down
+there too. `tests/marquetry/between.mjs` tells how much counts as unread after each way: 3.9 and 7.5 MB before, 0
+now. The numbers of pictures a second measured before this are too good, as much of the scene was still coarse.
