@@ -221,6 +221,8 @@ export type Reader = {
   moved(shape: Shape, piece: number): void
   /** Whether what a step replaces may be drawn, is on its way or is away. */
   turned(shape: Shape, step: number): void
+  /** That a step is asked for by now, and as how much missed. Who misses it more has to say so. */
+  waits?(shape: Shape, step: number, by: number): void
   /** Whether a view needs a step, or it has only just come. */
   uses(shape: Shape, step: number): boolean
   /** Whether one did a moment ago, or it came then. It may be needed again as the eye goes on. */
@@ -309,6 +311,7 @@ export function storeOf(
     const one = { ...wish, at: performance.now(), guess: guesses.has(wish.who) }
     asked.push(one)
     pending.set(nameOf(one.shape, one.step), one)
+    store.reader?.waits?.(one.shape, one.step, one.by)
   }
   // Whether whoever set out for the place of a list is there.
   let arrived = true
@@ -1084,6 +1087,7 @@ export function storeOf(
       one.guess &&= guesses.has(who)
       if (by <= 1.001 * one.by) return
       one.by = by
+      store.reader?.waits?.(shape, step, by)
       if (one.reads) void Promise.resolve(shape.read(step, by)).catch(() => {})
       askUnder(shape as Inner, step, by, who)
       return
@@ -1217,7 +1221,11 @@ export function storeOf(
   function arrive() {
     if (arrived) return
     arrived = true
-    for (const one of asked) if (one.who === 'first') one.by /= first
+    for (const one of asked)
+      if (one.who === 'first') {
+        one.by /= first
+        store.reader?.waits?.(one.shape, one.step, one.by)
+      }
   }
   /** Nobody is on the way anywhere any more. What still waits for that is asked for by whoever sees it. */
   function keepNone() {

@@ -29,6 +29,8 @@ const chunk = 64
 const slotsWide = 1024
 /** What can be missed in one look. The rest is asked for next time. */
 const asks = 4096
+/** Who misses a step that is on its way so many times more than who asked for it says so again. */
+const sooner = 2
 /** So many parts of a kept picture are remembered before a new round begins in any case. */
 const mostParts = 64
 /** Finishes, or whatever else is drawn apart. */
@@ -307,8 +309,8 @@ ${copied}
 // size: how many corners, and from the 16th bit on how many texels a vertex has.
 struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
 // state: 0 away, 1 on its way, 2 here, 3 here and to be drawn however far away, as some of what it
-// replaces never came.
-struct Step{ball:vec4f,error:f32,state:u32,a:u32,b:u32,};
+// replaces never came. waits: how much it is missed by whoever asked for it, as long as it is on its way.
+struct Step{ball:vec4f,error:f32,state:u32,waits:f32,b:u32,};
 ${standing}
 fn outside(at:vec3f,r:f32)->bool{
   for(var i=0;i<6;i++){if(dot(look.sides[i],vec4f(at,1.))< -r){return true;}}
@@ -548,7 +550,9 @@ fn consider(copy:u32,i:u32){
         let asks=look.flat<=0.||by>5.;
         if(asks){atomicAdd(&tally[4],1u);}
         if(by>select(${soft}.,${coarse}.,look.around>0u)){atomicAdd(&tally[5],1u);}
-        if(asks&&s.state==0u&&by>=look.least&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
+        // It may be on its way for a mirror, which can wait far longer. Each picture hears of a step once, and
+        // not always by the copy that misses it most, which then is heard in the next one.
+        if(asks&&by*look.rank>${sooner}.*s.waits&&by>=look.least&&atomicMax(&marks[p.own-1u],look.frame)<look.frame){
           let n=atomicAdd(&tally[2],1u);
           if(n<${asks}u){
             atomicStore(&tally[${header + most}u+2u*n],p.own-1u);
@@ -1179,12 +1183,20 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       if ((was === 3) !== (state === 3)) binds(one, s)
       if (state >= 2) for (const tell of waiting) tell(one.step + s)
       steps.whole()[8 * (one.step + s) + 5] = state
+      // Until it says for whom it waits nobody has to ask for it.
+      steps.real()[8 * (one.step + s) + 6] = state === 1 ? 1e30 : 0
       steps.change(one.step + s)
       // What has just come is not the first to go.
       if (state < 2 || was >= 2) return
       if (landed.length < mostLanded) landed.push({ one, s, at: frame })
       since[one.step + s] = frame
       cameAt[one.step + s] = heard
+    },
+    waits(shape, s, by) {
+      const one = known.get(shape)
+      if (!one) return
+      steps.real()[8 * (one.step + s) + 6] = by
+      steps.change(one.step + s)
     },
     uses(shape, s) {
       const one = known.get(shape)

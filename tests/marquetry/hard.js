@@ -226,6 +226,39 @@ export const cases = {
     pictures['back again'] = await it.picture()
     return pictures
   },
+  // A mirror may ask for a shape before the eye does, and can wait far longer for it.
+  async 'the eye misses what waits for a mirror'(plain, told) {
+    const it = await open(plain)
+    await it.ready
+    look(it.world.camera, 0, 9, 0)
+    const store = it.joined?.store()
+    if (store) {
+      const { load, feed, ask } = store
+      // Nothing comes meanwhile, as on a slow line.
+      store.load = store.feed = () => {}
+      for (const { shape } of store.present())
+        shape.state.forEach((_, step) => store.ask(shape, step, 1.5, 'mirror'))
+      told.sooner = 0
+      store.ask = (shape, step, by, who) => {
+        if (who === 'eye' && shape.state[step] === 1 && by > 3) told.sooner++
+        ask(shape, step, by, who)
+      }
+      for (let k = 0; k < 12; k++) {
+        it.draw()
+        await it.turn()
+      }
+      if (!told.sooner) throw Error('The eye never said so')
+      const first = told.sooner
+      for (let k = 0; k < 12; k++) {
+        it.draw()
+        await it.turn()
+      }
+      told.again = told.sooner - first
+      Object.assign(store, { load, feed, ask })
+    }
+    await it.rest()
+    return { whole: await it.picture() }
+  },
   // At rest a picture gets all the dots of the screen, and fewer again once one moves.
   async 'more dots at rest'(plain, told) {
     const it = await open(plain)
