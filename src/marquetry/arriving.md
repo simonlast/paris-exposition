@@ -47,4 +47,6 @@ Avoid it. A shape in pieces gets simpler by itself, and `hasVersions` draws only
 
 ## Shadows
 
-A shadow map draws the same shapes with its own, larger limit of error, so a tree whose steps have not come throws the shadow of a few large triangles. The wanted state: each thing throws its shadow from one fixed version that is there from the start, and only the edge of the shadow ever gets finer.
+A shadow map draws the same shapes with its own, larger limit of error, so a tree whose steps have not come throws the shadow of a few large triangles. Until the shapes close by have what their shade needs, the large map made from the finished fair has the shade, and the crisp shadows stay shut (`sunCircle.ts`, `shapeless` in `store.ts`). What a shape needs for that is its outline. A shrub has its outline and still throws only 11 to 67 % of its shade, as few of its leaves are left, so such shapes say `shade` and wait for their `later` steps as well.
+
+The wanted state: each thing throws its shadow from one fixed version that is there from the start, and only the edge of the shadow ever gets finer.

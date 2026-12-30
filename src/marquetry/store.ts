@@ -64,8 +64,9 @@ type Inner = Shape & {
  * them it shows something else: a crown of leaves throws the shadow of a block. Those down to `later` come
  * once all shapes have their outline. With `share` it is that much of the largest error of the shape, if
  * that is less: of a plant that is off by 7 cm at most, those few steps make leaves of large triangles.
+ * `shade` says that it also throws another shadow until those have come.
  */
-export type Everywhere = { outline?: number; later: number; share?: number }
+export type Everywhere = { outline?: number; later: number; share?: number; shade?: boolean }
 /** From which error in metres on the steps of a shape come early. */
 export function laterOf({ later, share }: Everywhere, { steps }: Pick<Shape, 'steps'>) {
   if (!share) return later
@@ -80,6 +81,7 @@ export const everywhereOf = (a?: Everywhere, b?: Everywhere): Everywhere | undef
         outline: Math.min(a.outline ?? Infinity, b.outline ?? Infinity),
         later: Math.min(a.later, b.later),
         share: a.share && b.share ? Math.min(a.share, b.share) : (a.share ?? b.share),
+        shade: a.shade || b.shade,
       }
     : (a ?? b)
 const most = 1 << 20
@@ -1146,15 +1148,24 @@ export function storeOf(
       if (by >= glaring) urges = true
     }
   }
-  /** Whether one of those that `counts` names, or of what stands everywhere, still lacks its outline. They are asked for, unless `quiet`. */
+  /**
+   * Whether one of those that `counts` names, or of what stands everywhere, still lacks its outline or
+   * its `shade`. They are asked for, unless `quiet`.
+   */
   function shapeless(counts: (shape: Shape) => boolean, quiet: boolean) {
     let some = false
     for (const { shape, step, off } of withoutOutline()) {
       if (shape.state[step] === 2) continue
       if (shape.everywhere?.outline === undefined && !counts(shape)) continue
+      if (quiet) return true
       some = true
-      if (quiet) break
       ask(shape, step, beforehand * (1 + off), 'outline')
+    }
+    for (const { shape, step } of often) {
+      if (!shape.everywhere?.shade || shape.state[step] === 2 || !counts(shape)) continue
+      if (quiet) return true
+      some = true
+      ask(shape, step, beforehand, 'outline')
     }
     return some
   }

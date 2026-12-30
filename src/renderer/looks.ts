@@ -30,6 +30,7 @@ export function keepLooks(scene: T.Object3D) {
     if (name !== 'Garden' && name !== 'cours-leaf') return
     if (!geometry.boundingSphere) geometry.computeBoundingSphere()
     const looks = looksOf(name, mesh.name, geometry.boundingSphere!.radius)
-    if (looks) geometry.userData.everywhere = looks
+    // Of a shrub at its coarsest a few leaves are left, and they throw a tenth to a half of its shade.
+    if (looks) geometry.userData.everywhere = mesh.castShadow ? { ...looks, shade: true } : looks
   })
 }
