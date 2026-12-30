@@ -187,7 +187,8 @@ export function postcards(host: {
   function frame(now: number) {
     turning = 0
     if (!dialog.open || !sheet || !paper) return
-    const dt = Math.min(0.05, Math.max(0, now - before) / 1000)
+    // No slower than the glide into the fair (main.ts), or the card would still be there at its end.
+    const dt = Math.min(0.07, Math.max(0, now - before) / 1000)
     before = now
     turned += (target - turned) * (still.matches ? 1 : 1 - Math.exp(-dt * (leaving ? 7 : 5.5)))
     if (leaving) push += dt * reach(box) * (0.2 + 2.6 * Math.max(0, turned - 0.8))

@@ -142,9 +142,15 @@
   opacity: 0;
   pointer-events: none;
 }
-/* Nothing else shows through the window behind the card. */
+/* Nothing else shows through the window behind the card. It fades back in, or all bubbles would leap up at the
+   moment in which the glide into the fair ends. */
+:is(#explore, #tour) {
+  transition: opacity 0.6s;
+}
 .carded :is(#explore, #tour) {
   visibility: hidden;
+  opacity: 0;
+  transition: none;
 }
 /* The card has a cross of its own up there. */
 header {

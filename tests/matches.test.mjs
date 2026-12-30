@@ -5,11 +5,13 @@ import { readFileSync } from 'node:fs'
 import { bridgePoint, railOffset, railWalk, surveyPitch } from '../src/archive/surveys/bridgeSurvey.ts'
 import { comparisonViews, departure, matches, strolling, walkingAxis } from '../src/archive/matches.ts'
 import { standing } from '../src/app/flight.ts'
+import { glide, register } from '../src/archive/postcard/register.ts'
 import {
   walkable,
   deck,
   eastAxis,
   eastCentral,
+  eyeLevel,
   galleryAt,
   groundHeight,
   rad,
@@ -452,13 +454,66 @@ test('A45530 · keyed DELZA strokes share the enamel plane and close the five sl
   }
 })
 
+test('The way from every photograph into the walk is smooth, and ends where walking begins', () => {
+  // The points of the window as they move from one picture to the next, on a wide screen and a tall one.
+  for (const [w, h] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    const usual = w < h ? 70 : 55
+    const eye = (v, p) => {
+      const camera = new T.PerspectiveCamera(p.fov, w / h, 0.1, 1000)
+      camera.projectionMatrix.elements[9] = p.rise
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+      camera.position.set(v.x, eyeLevel({ ...v, y: p.y }), v.z)
+      camera.rotation.set(p.pitch * rad, -p.yaw * rad, p.roll * rad, 'YXZ')
+      camera.updateMatrixWorld()
+      return camera
+    }
+    // How far any of nine points, 4 m away, moves between two of them, in pixels.
+    const apart = (a, b) => {
+      let most = 0
+      for (const x of [-0.8, 0, 0.8])
+        for (const y of [-0.8, 0, 0.8]) {
+          const p = new T.Vector3(x, y, 0.5).unproject(a).sub(a.position).setLength(4)
+          p.add(a.position).project(b)
+          most = Math.max(most, Math.hypot(((p.x - x) * w) / 2, ((p.y - y) * h) / 2))
+        }
+      return most
+    }
+    for (const m of comparisonViews) {
+      const { view } = departure(m, 1)
+      const high = Math.min(h - 180, (w - 60) / m.aspect)
+      const from = { ...register(m, (h - high) / 2, high, h), yaw: m.yaw, pitch: m.pitch, y: view.y }
+      const { fov, yaw, pitch, y } = strolling(m, usual, standing)
+      const to = { fov, yaw, pitch, y, rise: 0, roll: 0 }
+      let last = eye(view, from),
+        before = 0
+      const turns = 108
+      for (let i = 1; i <= turns; i++) {
+        const next = eye(view, glide(from, to, i / turns)),
+          step = apart(last, next)
+        assert.ok(step < w / 50, `${m.id} leaps ${step.toFixed(1)} px at ${i} of ${turns}`)
+        assert.ok(Math.abs(step - before) < 1.5, `${m.id} jerks at ${i}: ${before} then ${step}`)
+        last = next
+        before = step
+      }
+      assert.ok(before < 0.5, `${m.id} still moves ${before} px at its end`)
+      // The walk that takes over sees exactly the same.
+      const walk = eye(view, { ...strolling(m, usual, standing), rise: 0, roll: 0 })
+      assert.ok(apart(last, walk) < 1e-6, m.id)
+    }
+  }
+})
+
 test('Whoever steps into a photograph stands there as one walks', () => {
   for (const m of comparisonViews) {
     const { view } = departure(m, 1),
       there = strolling(m, 55, standing)
     assert.equal(there.fov, 55, m.id)
     assert.deepEqual([there.x, there.z, there.yaw], [view.x, view.z, view.yaw], m.id)
-    assert.equal(there.y, standing(view) ? walkingEye : view.y, m.id)
+    const ground = view.y < 4.2 && standing({ ...view, y: walkingEye })
+    assert.equal(there.y, ground ? walkingEye : view.y, m.id)
     // Never further from level than the photographer, and never past it.
     assert.ok(Math.abs(there.pitch) <= Math.abs(view.pitch) && there.pitch * view.pitch >= 0, m.id)
   }
