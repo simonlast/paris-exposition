@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import * as T from 'three'
 import { answer, crownWork } from '../src/plants/crownWork.ts'
+import { crownLevels } from '../src/plants/treeCrown.ts'
+import { forms } from '../src/renderer/standIns.ts'
 import { everything, plot } from './plants.mjs'
 
 // Trees that a worker sets out while somebody walks, held against the same trees that the page
@@ -260,4 +262,37 @@ test('In flight half of the trees are listed anew in each picture, and none in v
   flown.advance(0, lens.position, view)
   flown.advance(0, lens.position, view)
   assert.deepEqual(listed(flown), right())
+})
+
+test('What the wood lacks is asked once for each level, however many trees there are', () => {
+  const { off, wish } = forms
+  after(() => Object.assign(forms, { off, wish }))
+  const row = (many) =>
+    Array.from({ length: many }, (_, i) => ({
+      x: 6,
+      z: 9 * i,
+      height: 12,
+      width: 1,
+      angle: 1.18 * i,
+    }))
+  // Of the finer wood nothing is there, all else is good.
+  const asked = [30, 240].map((many) => {
+    const { advance } = plot(row(many))
+    let questions = 0
+    const finer = new Set(),
+      due = []
+    forms.off = (set) => {
+      // The levels of a form are asked one after the other.
+      if (questions++ % crownLevels.length < 4) finer.add(set)
+      return finer.has(set) ? Infinity : 1
+    }
+    forms.wish = (set, away, share) => share === 1 && due.push([finer.has(set), away])
+    eye.set(0, 1.62, 40)
+    advance(0, eye, everything)
+    return { questions, due }
+  })
+  // The nearest tree that wants it speaks for all.
+  assert.ok(asked[0].due.length > 0 && asked[0].due.every(([finer]) => finer))
+  assert.ok(asked[0].questions > 0)
+  assert.deepEqual(asked[0], asked[1])
 })
