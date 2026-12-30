@@ -103,10 +103,12 @@ fn find${its}(p:vec2f)->Found{
   }
  }
  if(any(q<vec2f(0.))||any(q>vec2f(1.))){best=1e9;}
- return Found(q,best,f,way/max(long,.001),m);
+ return Found(q,best,f,way/max(long,.001),m,long);
 }
 // Dots at the rim of what stands before it hold some of its colour. They stay with it.
-fn apart${its}(q:vec2f)->vec2f{
+fn apart${its}(q:vec2f,long:f32)->vec2f{
+ // Where all around moves alike nothing parts.
+ if(long<.5){return q;}
  let z=stood${its}(q);let moved=goes${its}(q,z).xy-q;
  var push=vec2f(0.);
  for(var k=0;k<4;k++){
@@ -119,7 +121,7 @@ fn apart${its}(q:vec2f)->vec2f{
 const moving = `${corners}
 struct Told{to:mat4x4f,before:mat4x4f,size:vec2f,dots:vec2f,had:vec2f,known:f32}
 /** Where it was, how many dots off, and if nowhere: where what is farthest would have been, and the way there. */
-struct Found{at:vec2f,off:f32,far:vec2f,step:vec2f,around:vec2f}
+struct Found{at:vec2f,off:f32,far:vec2f,step:vec2f,around:vec2f,long:f32}
 @group(0) @binding(0) var colour:texture_2d<f32>;
 @group(0) @binding(1) var depth:texture_2d<f32>;
 @group(0) @binding(2) var tiles:texture_2d<f32>;
@@ -145,10 +147,10 @@ fn seen(from_:texture_2d<f32>,u:vec2f)->vec3f{
 @fragment fn dots(@builtin(position) at:vec4f)->@location(0) vec4f{
  let p=vec2f(at.x,told.size.y-at.y)/told.size;
  let now=find(p);
- if(now.off<1.){return vec4f(seen(colour,apart(now.at)),1.);}
+ if(now.off<1.){return vec4f(seen(colour,apart(now.at,now.long)),1.);}
  if(told.known>0.){
   let was=findBefore(p);
-  if(was.off<1.){return vec4f(seen(colourBefore,apartBefore(was.at)),1.);}
+  if(was.off<1.){return vec4f(seen(colourBefore,apartBefore(was.at,was.long)),1.);}
  }
  // Neither has it. What lies behind goes on here, as if mirrored at the rim of what hides it: one place of the
  // rim for all would make a streak.
