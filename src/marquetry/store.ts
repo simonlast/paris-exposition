@@ -117,6 +117,9 @@ const patience = 30,
 // Who asks for what may be needed where somebody goes next. In flight that is out of date long before
 // two seconds are over, and would push out what comes after it. So frames alone count for them.
 const guesses = new Set(['ahead', 'course'])
+// What had to go for lack of room isn't fetched on a mere guess for so many milliseconds. Whoever looked
+// all round them fetched it again at once, for which the next thing had to go, and so on round and round.
+const cools = 10_000
 // Gaps are filled a little at a time, and only after so many frames in which nobody asked for
 // anything. Nobody sees them, and at once they took the line and the card from whoever came there.
 const settled = 60
@@ -271,6 +274,8 @@ export function storeOf(
   const idle = new Set<number>()
   // Steps that came before what stands beside them.
   const early = new Set<number>()
+  // When steps had to go for lack of room, the last ones at the end, for as long as that counts.
+  const went = new Map<number, number>()
   // Steps that will be needed soon, such as at the end of a flight.
   const kept = new Set<number>()
   // The steps without which a shape has lost its outline, the worst first. They stay for good.
@@ -387,6 +392,9 @@ export function storeOf(
     pressed: () => pressed > 1,
     /** Bytes of what nobody needs just now that can stay beside what is needed. */
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
+    /** Whether a step had to go for lack of room only a moment ago. Whoever just guesses leaves it at that. */
+    justWent: (shape: Shape, step: number) =>
+      performance.now() - (went.get(nameOf(shape as Inner, step)) ?? -Infinity) < cools,
     /** Whether anything asked for has not come. */
     waits: () => coming.length + asked.length + came.length + away > 0,
     /** The same, but for the last touch of a place's file (drawn.ts). */
@@ -481,6 +489,13 @@ export function storeOf(
   function drop(name: number) {
     const shape = shapes[Math.floor(name / most)],
       s = name % most
+    const now = performance.now()
+    for (const [other, at] of went) {
+      if (now - at < cools) break
+      went.delete(other)
+    }
+    went.delete(name)
+    went.set(name, now)
     // Its room may be another's in a moment, and the card does all of a parcel at once.
     if (laying.has(name)) lay()
     idle.delete(name)
@@ -1044,6 +1059,7 @@ export function storeOf(
       idle.delete(nameOf(mine, s))
       early.delete(nameOf(mine, s))
       kept.delete(nameOf(mine, s))
+      went.delete(nameOf(mine, s))
       pending.delete(nameOf(mine, s))
       if (mine.users[s]) needed -= mine.bytes[s]
       mine.users[s] = 0

@@ -11,6 +11,7 @@ import { servesOf, type Sight } from './serves.ts'
 import { inTurn, placeOf, recalling, rowsFor, rowWords } from './recalled.ts'
 import { listHead, looking, measuring, range, rangeBytes, rangesOf } from './ranges.ts'
 import { countingApart } from './counting.ts'
+import { guessing } from './guessing.ts'
 import { stays } from './needs.ts'
 import { notches } from './notches.ts'
 import type { Shape, Store, Wants } from './store.ts'
@@ -2298,29 +2299,19 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       store.ask(one.shape, got[at] - one.step, real[at + 1], who)
     }
   }
-  // What was fetched ahead, by the answers after which it was asked for. Nobody uses it yet, so it
-  // stays only as long as other things that nobody needs.
-  let fetched: { heard: number; bytes: number }[] = []
+  const guess = guessing(store, () => heard)
   /** The same, but what is missed most first, and no more than there is room for beside the rest. */
   function askAhead(got: Uint32Array<ArrayBuffer>) {
-    fetched = fetched.filter((one) => one.heard > heard - stays)
-    let room = store.spare() - fetched.reduce((sum, { bytes }) => sum + bytes, 0)
     const real = new Float32Array(got.buffer)
-    const by = (i: number) => real[header + most + 2 * i + 1]
-    const order = Array.from({ length: Math.min(got[2], asks) }, (_, i) => i).sort(
-      (a, b) => by(b) - by(a),
+    guess(
+      Math.min(got[2], asks),
+      (i) => real[header + most + 2 * i + 1],
+      (i) => {
+        const step = got[header + most + 2 * i]
+        const { shape, step: first } = holder(step)
+        return { shape, step: step - first }
+      },
     )
-    let bytes = 0
-    for (const i of order) {
-      if (room <= 0) break
-      const step = got[header + most + 2 * i]
-      const { shape, step: first } = holder(step)
-      if (shape.state[step - first]) continue
-      room -= shape.bytes[step - first]
-      bytes += shape.bytes[step - first]
-      store.ask(shape, step - first, by(i), 'ahead')
-    }
-    if (bytes) fetched.push({ heard, bytes })
   }
   /**
    * All that stands around the eye counts as needed, but only so many times coarser than what
