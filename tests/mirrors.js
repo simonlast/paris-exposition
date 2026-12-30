@@ -185,8 +185,10 @@ export async function walkPast(gpu, kind = 'large') {
  * Round a basin with a pillar in it, like that in the garden court of the Cour des Métiers. Walks
  * by, walks up to it and looks aside, and tells for each picture how much of the water is wrong
  * and how much of what is wrong came with that very picture: a mirror that was swapped in view.
+ * `across`: draws only so many dots of the scene for one of the picture's, as while walking, and tells how much detail
+ * of the water and of the hedge that it mirrors is left. Only the card's own way can do that.
  */
-export async function roundPool(gpu) {
+export async function roundPool(gpu, across) {
   await import('/src/renderer/water.ts')
   const { addWater, aroundGLSL, aroundUniforms, poolPictures } = await import('/src/renderer/around.ts')
   const { renderer, read, canvas } = await easel(gpu)
@@ -221,7 +223,9 @@ export async function roundPool(gpu) {
       put(0, 2, 22, 40, 4, 0.5, 0.05 + 0.03 * across)
       for (let i = -4; i <= 4; i++) put(4.3 * i + 1, 2, 21.7, 1.6, 2.6, 0.1, 0.8)
     }
-  const water = new T.CircleGeometry(2.9, 8).rotateX(-Math.PI / 2)
+  // A hedge.
+  if (across) scatter(scene, 9000, (a, b, c) => [24 * a - 12, 0.2 + 3.6 * b, -8 - 2 * c])
+  const water = new T.CircleGeometry(across ? 4.5 : 2.9, 8).rotateX(-Math.PI / 2)
   addWater(water, new T.Matrix4(), true)
   const sheet = new T.Mesh(
     water,
@@ -249,6 +253,11 @@ export async function roundPool(gpu) {
     eye.rotation.set(pitch, yaw, 0, 'YXZ')
     eye.updateMatrixWorld()
   }
+  // As the walk's own last steps show it, with `across` dots of the scene for one of the picture. The truth
+  // has all dots, and knows of no picture before.
+  const passes = across && (await import('/src/renderer/contact.ts')).contactPass
+  const [walks, stands] = passes ? [passes(), passes()] : []
+  let time = 0
   const draw = async (place, still = false) => {
     stand(place)
     const frustum = new T.Frustum().setFromProjectionMatrix(
@@ -259,7 +268,17 @@ export async function roundPool(gpu) {
       ...{ light: 'day', busy: false, full: true, hidden: () => false, plant() {} },
     })
     renderer.setRenderTarget(null)
-    renderer.render(scene, eye)
+    if (!passes) renderer.render(scene, eye)
+    else if (still) {
+      eye.position.y += 50
+      eye.updateMatrixWorld()
+      stands(renderer, scene, eye, 1)
+      stand(place)
+      stands(renderer, scene, eye, 1)
+    } else {
+      time += 16
+      walks(renderer, scene, eye, 1, 'eases', undefined, 1, time, undefined, undefined, across)
+    }
     return read()
   }
   // Dots of the sheet that nothing hides.
@@ -295,14 +314,18 @@ export async function roundPool(gpu) {
   }
   const pictures = {},
     told = []
-  for (const [name, way] of Object.entries(ways)) {
-    for (let i = 0; i < 60; i++) await draw(way[0])
+  if (across) for (const name of ['walking up to it', 'walking round it']) delete ways[name]
+  for (const [name, all] of Object.entries(ways)) {
+    const way = across ? all.slice(0, 30) : all
+    for (let i = 0; i < (across ? 24 : 60); i++) await draw(way[0])
     const walked = []
     for (const place of way) walked.push((await draw(place)).slice())
     let last
     const wrong = [],
-      came = []
+      came = [],
+      holds = { wet: [], dry: [] }
     for (const [n, place] of way.entries()) {
+      if (across && ![19, 24, 29].includes(n)) continue
       const truth = (await draw(place, true)).slice(),
         dots = await wet(place)
       const off = new Map()
@@ -318,17 +341,156 @@ export async function roundPool(gpu) {
         if (Math.abs(by[1] - last.get(k)) > 0.08) fresh++
       }
       last = off
+      if (across) {
+        const water = new Set(dots)
+        const dry = []
+        // The same leaves above the water, of which each dot stands with all its neighbours.
+        for (let y = Math.floor(0.62 * high); y < high - 2; y++)
+          for (let x = 2; x < wide - 2; x++)
+            if (!water.has(4 * (y * wide + x))) dry.push(4 * (y * wide + x))
+        holds.dry.push(kept(walked[n], truth, dry))
+        holds.wet.push(
+          kept(
+            walked[n],
+            truth,
+            dots.filter((k) => [4, -4, 4 * wide, -4 * wide].every((by) => water.has(k + by))),
+          ),
+        )
+      }
       wrong.push(strays / Math.max(1, dots.length))
       if (both) came.push(fresh / both)
-      if (!gpu && n % 8 === 4) {
+      if (across ? n === 24 : !gpu && n % 8 === 4) {
         pictures[`${name} ${n}`] = await jpegOf(walked[n])
         pictures[`${name} ${n} true`] = await jpegOf(truth)
       }
     }
-    told.push({ name, wrong, came })
+    told.push({ name, wrong, came, holds })
   }
   canvas.remove()
   return { ways: told, pictures }
+}
+/** The river from its quay, before trees and houses on the other bank: how much of its detail is left while walking. */
+export async function riverPast(gpu, across) {
+  const { riverSurface } = await import('/src/renderer/river.ts')
+  const { reflectCamera, waterLevel, mirrorScaleMoving } = await import('/src/renderer/riverCamera.ts')
+  const { airLight } = await import('/src/renderer/air.ts')
+  const { renderStatic } = await import('/src/renderer/staticBatches.ts')
+  const { contactPass } = await import('/src/renderer/contact.ts')
+  const { renderer, read, canvas } = await easel(gpu)
+  const scene = new T.Scene()
+  const box = boxesIn(scene)
+  const sky = new T.Mesh(
+    new T.SphereGeometry(1900, 32, 16),
+    new T.MeshBasicMaterial({ color: new T.Color(0.35, 0.5, 0.75), side: T.BackSide }),
+  )
+  sky.renderOrder = -1
+  scene.add(sky)
+  const air = airLight()
+  air.uniforms.solarDirection.value.set(-0.6, 0.6, -0.5).normalize()
+  const { water, pictures: mirrors } = riverSurface(scene, air)
+  const [x0, bank] = [100, 46]
+  box(x0, waterLevel + 3, bank + 5, 300, 6, 10, 0.4)
+  for (let i = -9; i <= 9; i++) {
+    box(x0 + 14 * i, waterLevel + 14, bank + 30, 9, 18 + 4 * (i % 3), 8, 0.25 + 0.05 * (i % 4))
+    for (let k = 0; k < 9; k++)
+      box(
+        x0 + 14 * i - 3 + 3 * (k % 3),
+        waterLevel + 9 + 4 * Math.floor(k / 3),
+        bank + 25.9,
+        1,
+        2,
+        0.2,
+        0.05,
+      )
+  }
+  scatter(scene, 9000, (a, b, c) => [x0 + 160 * a - 80, waterLevel + 6 + 9 * b, bank + 6 + 4 * c], 5)
+  scene.updateMatrixWorld(true)
+  const eye = new T.PerspectiveCamera(55, wide / high, 0.1, 2000)
+  const stand = (x) => {
+    eye.position.set(x, waterLevel + 8, -58)
+    eye.rotation.set(-0.13, Math.PI, 0, 'YXZ')
+    eye.updateMatrixWorld()
+  }
+  const { uniforms } = water.material
+  const mirror = () => {
+    const [{ target, eye: lens }] = mirrors
+    target.setSize(...[wide, high].map((n) => Math.ceil(0.6 * n)))
+    reflectCamera(eye, lens, mirrorScaleMoving)
+    lens.layers.set(0)
+    water.visible = false
+    renderer.setRenderTarget(target)
+    renderer.autoClear = true
+    renderStatic(renderer, scene, lens)
+    renderer.setRenderTarget(null)
+    water.visible = true
+    uniforms.mirrorFocal.value = target.height * 0.5 * lens.projectionMatrix.elements[5]
+    uniforms.project.value.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
+  }
+  const [walks, stands] = [contactPass(), contactPass()]
+  const at = (i) => {
+    uniforms.clock.value = 5 + 0.016 * i
+    stand(x0 + 0.03 * i)
+    mirror()
+  }
+  const steps = 26
+  for (let i = 0; i < steps; i++) {
+    at(i)
+    walks(renderer, scene, eye, 1, 'eases', undefined, 1, 16 * i + 16, undefined, undefined, across)
+  }
+  const walked = (await read()).slice()
+  // The truth has all dots and knows of no picture before, as the eye comes from far off.
+  at(steps - 1)
+  eye.position.y += 50
+  eye.updateMatrixWorld()
+  stands(renderer, scene, eye, 1)
+  at(steps - 1)
+  stands(renderer, scene, eye, 1)
+  const truth = (await read()).slice()
+  // The water by this bank fills the lowest quarter. It gives back so little that the steps of eight bits count,
+  // so means of four dots are held against each other.
+  const near = []
+  for (let y = 4; y < 0.25 * high; y++) for (let x = 4; x < wide - 4; x++) near.push(4 * (y * wide + x))
+  const pictures = { river: await jpegOf(walked), 'river true': await jpegOf(truth) }
+  canvas.remove()
+  return { held: kept(soft(walked), soft(truth), near), pictures }
+}
+/** Small leaves that hang about in a box, as nothing shows sooner whether a picture holds. */
+function scatter(scene, count, place, size = 1) {
+  const leaves = new T.InstancedMesh(
+      new T.PlaneGeometry(0.16 * size, 0.1 * size),
+      new T.MeshBasicMaterial({ side: T.DoubleSide }),
+      count,
+    ),
+    leaf = new T.Object3D()
+  const dice = (n) => Math.abs((Math.sin(n * 127.1) * 43758.5453) % 1)
+  for (let i = 0; i < count; i++) {
+    const [a, b, c, d] = [1, 2, 3, 4].map((k) => dice(i * 4 + k))
+    leaf.position.set(...place(a, b, c))
+    leaf.rotation.set(6 * d, 6 * a, 6 * b)
+    leaf.updateMatrix()
+    leaves.setMatrixAt(i, leaf.matrix)
+    leaves.setColorAt(i, new T.Color().setScalar(0.03 + 0.5 * d * d))
+  }
+  leaves.frustumCulled = false
+  scene.add(leaves)
+}
+const soft = (rows) => {
+  const out = new Float32Array(rows.length)
+  for (let k = 0; k < rows.length - 4 * wide - 8; k++)
+    out[k] = (rows[k] + rows[k + 4] + rows[k + 4 * wide] + rows[k + 4 * wide + 4]) / 4
+  return out
+}
+/** How much of the detail of `truth` a picture holds, at its place: 1 for all of it, 0 for a blur. */
+function kept(rows, truth, dots) {
+  let both = 0,
+    all = 0
+  for (const k of dots)
+    for (const by of [4, 4 * wide]) {
+      const own = truth[k + 1 + by] - truth[k + 1]
+      both += own * (rows[k + 1 + by] - rows[k + 1])
+      all += own * own
+    }
+  return both / Math.max(1, all)
 }
 async function jpegOf(rows) {
   const flat = new OffscreenCanvas(wide, high),

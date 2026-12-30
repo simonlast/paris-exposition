@@ -58,4 +58,6 @@ export const fountainWaterGLSL = `
     return vec4(slope,here.z*smoothstep(.75-.5*here.z,1.,froth+.25*here.z),focus);
   }`
 export const inBasin = `length(p)<${f(fountain.rim * 1.1)}`
+/** Whether a piece of water that lies here is that of the basin. */
+export const basinAt = (x: number, z: number) => Math.hypot(x - fountain.x, z - fountain.z) < 0.5
 export const basinMiddle = `vec2(${f(fountain.x)},${f(fountain.z)})`

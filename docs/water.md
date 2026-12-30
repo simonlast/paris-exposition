@@ -63,6 +63,14 @@ In a photograph, and for whoever has a pool before them, every pool gets a true 
 - For every picture both are laid into one sheet as this eye sees them (`layNow`, `lay`). The sheet is only as large as the water in view needs, and all pools go onto it at once: the card fetches and stores the whole of what it draws into, so a fixed one of 2048 by 1408, drawn pool by pool, took 2 ms in Moser's garden for a few hundred thousand dots of water. There a ray is followed until it goes behind something. What one thing hides in one mirror comes from the other.
 - The water reads that sheet alone, four soft looks a dot (`poolMirror`). It has 1,000 rows for a whole view, whatever the dots of the moment, so stopping changes nothing.
 
+**What the last pictures showed.** While one walks, three quarters of each dot come from the pictures before (`src/renderer/steady.ts`), looked up where the dot was then. Every water says for itself how (`src/renderer/images.ts`), in the pass that keeps the distances of the picture:
+
+- Still water: where its image was. That stands as far behind the surface as the thing itself in front, so it moves otherwise than the surface. Looked up like something painted on the water, a mirrored hedge kept 29 % of its detail, now 80 % or more, like the hedge itself. The sheet holds how far off everything is for this.
+- Rough water, the river and Lalique's basin: one sees the waves, not the image. They run by themselves, so the more dots they move from one picture to the next, the more of the new picture is taken. To look the river up by its image was worse than before (14 % for 20 %).
+- A floor that shows through, as in the tiled basins: where the floor was, unless one looks at a flat angle.
+
+A new water needs `addWater` or `tellImages`, and `grainGLSL` (`grain.ts`) if its shader is its own, or its finest waves are left out in motion. `npm run test:mirrors -- --webgpu --only=moving` holds this, three minutes.
+
 **Turning away and back.** Of two rows that were drawn near by, the one that shows more water beyond what the new one shows stays, and a mirror of where somebody stood and looked counts nine times one of the way (`rowFor`). Where a tenth of the water in view lacks a mirror, a strip comes with every frame (`bare`). Out of sight nothing fades.
 
 What went on 29 December 2026, and why: one mirror at a time, followed anew in every dot of water. Its edges were hard and jagged in motion and soft at rest, thin lines ran beside pillars, and each new mirror replaced the last at once. A finer one drawn slowly for whoever stood still changed the water once more after each stop. Simon: "water surface still changes too much as you move".
