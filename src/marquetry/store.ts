@@ -220,6 +220,8 @@ export type Reader = {
   uses(shape: Shape, step: number): boolean
   /** Whether one did a moment ago, or it came then. It may be needed again as the eye goes on. */
   lately?(shape: Shape, step: number): boolean
+  /** For a trial: whether any view needed it since it came. */
+  neededSince?(shape: Shape, step: number): boolean
   /**
    * How many times too rough it would be without this step for whoever stands where the eye is and
    * turns to it. At most 1 if they would not miss it.
@@ -406,6 +408,10 @@ export function storeOf(
      * wants to know puts an empty object here.
      */
     counts: undefined as Record<string, { sent: number; again: number }> | undefined,
+    fates: () => ({
+      ...Object.fromEntries(Object.entries(fates).map(([key, bytes]) => [key, Math.round(bytes / 1e5) / 10])),
+      line: `limit ${limit * line}, used ${store.used}, needed ${needed}, around ${store.around}, passes ${store.passes}, spare ${store.spare()}, strain ${store.strain}, wide ${store.wide}, idle ${idle.size}`,
+    }),
     /** How many steps were given up as they waited too long. Who still wants them asks again. */
     forgotten: 0,
     /** Steps that wait to be read, are being read, wait to be sent, or lack what they stand on. */
@@ -486,6 +492,7 @@ export function storeOf(
     idle.delete(name)
     early.delete(name)
     mending.delete(name)
+    if (store.counts) fallen(shape, s)
     close(shape, s)
     store.reader?.turned(shape, s)
     for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
@@ -983,6 +990,22 @@ export function storeOf(
     } else if (store.mends && calls - wished > settled && !store.waits() && !store.crowded()) mend(1e6)
   }
 
+  const wentAt = new Map<number, { at: number; used: boolean }>(),
+    broughtBy = new Map<number, { who: string; at: number }>(),
+    fates: Record<string, number> = {}
+  const within = (seconds: number) =>
+    `up to ${[0.5, 1, 2, 4, 8, 16, 32, 64].find((end) => seconds <= end) ?? 'over 64'} s`
+  function fallen(shape: Inner, step: number) {
+    const name = nameOf(shape, step),
+      one = broughtBy.get(name),
+      used = store.reader?.neededSince?.(shape, step) ?? false,
+      now = performance.now()
+    wentAt.set(name, { at: now, used })
+    if (!one) return
+    broughtBy.delete(name)
+    const key = `${one.who} > left after ${within((now - one.at) / 1000)}, ${used ? 'needed' : 'never needed'}`
+    fates[key] = (fates[key] ?? 0) + shape.bytes[step]
+  }
   function counted({ shape, step, who }: { shape: Inner; step: number; who: string }) {
     if (!store.counts) return
     const name = nameOf(shape, step)
@@ -990,6 +1013,13 @@ export function storeOf(
     one.sent += shape.bytes[step]
     if (once.has(name)) one.again += shape.bytes[step]
     once.add(name)
+    // For a trial: how long it was away, and what becomes of it.
+    const now = performance.now(),
+      went = wentAt.get(name)
+    const away = went === undefined ? 'new' : within((now - went.at) / 1000)
+    const key = `${who} | away ${away}${went ? (went.used ? ', was needed' : ', was not') : ''}`
+    fates[key] = (fates[key] ?? 0) + shape.bytes[step]
+    broughtBy.set(name, { who, at: now })
   }
 
   /** Take a shape in. Its simplest pieces are sent at once. */
