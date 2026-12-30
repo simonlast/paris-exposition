@@ -6,24 +6,19 @@ let worker: Worker | undefined
 let choosers = 0,
   asks = 0
 const waiting = new Map<number, (counted: Counted) => void>()
-/**
- * Starts the worker, if it isn't there yet. Its script may stand in line behind every file that is
- * fetched by then, so whoever will count starts it before there is anything to count.
- */
-function counter() {
-  if (worker) return worker
-  worker = new Worker(new URL('./needs.worker.ts', import.meta.url), { type: 'module' })
-  worker.onmessage = ({ data }: MessageEvent<Answer>) => {
-    waiting.get(data.id)?.(data.counted)
-    waiting.delete(data.id)
+const post = (ask: Ask, move: Transferable[] = []) => {
+  if (!worker) {
+    worker = new Worker(new URL('./needs.worker.ts', import.meta.url), { type: 'module' })
+    worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+      waiting.get(data.id)?.(data.counted)
+      waiting.delete(data.id)
+    }
   }
-  return worker
+  worker.postMessage(ask, move)
 }
-const post = (ask: Ask, move: Transferable[] = []) => counter().postMessage(ask, move)
 
 /** Has a worker count who needs which steps. */
 export function countingApart() {
-  counter()
   const of = ++choosers
   let fresh: Table[] = []
   return {

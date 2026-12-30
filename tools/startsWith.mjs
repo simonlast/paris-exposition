@@ -11,11 +11,11 @@ const apart = /archive\/scoring\/study/
 /** What the first scripts ask for, before the scene's own is there. */
 const opening = ['dm-sans-latin-wght-normal', 'cormorant-garamond-latin-wght-normal', 'shaders']
 /** What the scene's scripts ask for by themselves on every visit. A build that lacks one stops. */
-export const helpers = [
+const helpers = [
   ...['build', 'cast', 'make', 'cloth', 'paris', 'trees', 'crowns', 'crowding', 'depth'].map(
     (name) => name + '.worker',
   ),
-  ...['library', 'steps', 'needs', 'beside', 'keptBlocks'].map((name) => name + '.worker'),
+  ...['library', 'steps', 'beside', 'keptBlocks'].map((name) => name + '.worker'),
   ...['glslang', 'naga_bg', 'basis_transcoder'],
 ]
 

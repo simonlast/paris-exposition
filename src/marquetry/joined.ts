@@ -2412,8 +2412,7 @@ export function* joining(
       shown: all.showing(eye.layers).bits,
     }
     const landing = !unseen && !probe?.sameRank && unfinished()
-    const moves = drawn && soon.moves && !unseen && !landing
-    const turn = turnOf(moves, busy, chooser!.roundWhole(), soon.step.length() / metre)
+    const turn = turnOf(drawn && soon.moves && !unseen && !landing, busy)
     if (turn === 'about' || turn === 'both')
       chooser!.about(look, { later: landing ? waits() / 4 : undefined })
     if (!turn || turn === 'about') return
@@ -2977,7 +2976,6 @@ export function* joining(
             // Gaps cost time, but what a new place lacks shows, and that has the line for itself first.
             if (store) {
               store.arriving = !probe?.gapsAtOnce && frames - landed <= settles && unfinished()
-              store.moves = soon.moves
               store.burdened = triangles > (store.burdened ? 0.85 : 1) * tooMany && !store.arriving
             }
             const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)

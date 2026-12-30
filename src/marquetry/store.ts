@@ -117,7 +117,7 @@ const glaring = 32
 const patience = 30,
   patient = 2000
 // Who asks for what may be needed where somebody goes next. In flight that is out of date long before
-// two seconds are over, and would push out what comes after it. So frames alone count for them on the way.
+// two seconds are over, and would push out what comes after it. So frames alone count for them.
 const guesses = new Set(['ahead', 'course'])
 // Gaps are filled a little at a time, and only after so many frames in which nobody asked for
 // anything. Nobody sees them, and at once they took the line and the card from whoever came there.
@@ -338,8 +338,6 @@ export function storeOf(
     burdened: false,
     /** Whether a new place still comes. What it lacks goes before the gaps that have too much drawn. */
     arriving: false,
-    /** Whether the eye is on its way. What is guessed is soon out of date then, but not for one who stands. */
-    moves: false,
     /** Who asks in vain, while others are waited for. */
     deaf: new Set<string | undefined>(),
     /** Goes up whenever something comes, so that cuts which missed it look again. */
@@ -1389,7 +1387,7 @@ export function storeOf(
     // By one look at the clock: whatever leaves the queue has to be forgotten, or nobody can ask for it again.
     const now = performance.now()
     const nobody = ({ call, at, guess }: Asked) =>
-      calls - call > patience && ((guess && store.moves) || now - at > patient)
+      calls - call > patience && (guess || now - at > patient)
     const old = asked.filter(nobody)
     if (old.length) {
       asked = asked.filter((one) => !nobody(one))
