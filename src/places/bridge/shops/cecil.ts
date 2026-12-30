@@ -1,6 +1,7 @@
-import { BufferAttribute, Shape, ShapeGeometry, Vector2, type BufferGeometry } from 'three'
+import { Shape, ShapeGeometry, Vector2, type BufferGeometry } from 'three'
 import type { Put } from '../street'
 import type { Finishes } from '../../../kit/streetMaterials'
+import { silver } from '../../../renderer/glass.ts'
 import { depthAt, shoes, type Side } from './cecilPlan.ts'
 
 const { fold, slope, recess, box: niche } = shoes
@@ -11,8 +12,10 @@ function pane(side: Side) {
     shoes[side].glass.map(([x, y]) => new Vector2((x - fold) * stretch, y)).reverse(),
   )
   const g = new ShapeGeometry(shape)
-  // The letters are silvered: they show the sky and the trees opposite.
-  g.setAttribute('silver', new BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1))
+  // The letters are silvered: they show the sky and the trees opposite. On the plate the sky in them is a
+  // little paler than the frosted ground round them, and houses are half as bright. In full they went
+  // from black to white with every step.
+  silver(g, { middle: 0.65, grey: 0.75, gentle: 0.4, blur: 0.004 })
   g.name = 'Cécil · ' + side + ' window'
   return g
 }

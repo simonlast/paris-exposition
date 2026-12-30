@@ -2,7 +2,7 @@
 // its own, and far ones that share pictures of the street, drawn there or from files. Silvered at
 // first, so that all shows.
 import * as T from 'three'
-import { shopWindows, windowMirrors } from '/src/renderer/glass.ts'
+import { shopWindows, windowMirrors, silver } from '/src/renderer/glass.ts'
 import * as street from '/src/renderer/opposite.ts'
 import { renderStatic } from '/src/renderer/staticBatches.ts'
 
@@ -26,7 +26,7 @@ export async function drawWindows(canvas, context, read) {
   // Behind the glass it is dark.
   box(0, 2, -9, 120, 4, 1, 0x101418)
   const plane = new T.PlaneGeometry()
-  plane.setAttribute('silver', new T.BufferAttribute(new Float32Array(4).fill(1), 1))
+  silver(plane, { middle: 0.65, grey: 0.75, gentle: 0.4, blur: 0.004 })
   const glass = new T.MeshBasicMaterial()
   const row = new T.InstancedMesh(plane, glass, 16)
   for (let i = 0; i < 16; i++)
