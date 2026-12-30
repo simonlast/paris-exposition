@@ -22,6 +22,7 @@ import { noWebGPU } from './support.ts'
 import { KeepsDots, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { partIn, sharedCorners } from './shared.ts'
+import { shelves } from './shelves.ts'
 import { asked as answersAsked, isTold, once as answered } from './told.ts'
 import { shelfOfTexts, type Text } from './texts.ts'
 
@@ -1464,10 +1465,11 @@ export async function glOver(
     return seen
   }
   // At its corners the first stage reads all of its pictures. A card takes 48 of them there or fewer, and
-  // samplers for 16. What is only fetched dot by dot, as our own lists are, needs none.
+  // samplers for 16. What is only fetched dot by dot, as our own lists are, needs none. What finds out
+  // which triangles show names the list and the shelves of the store besides (`namesOn` in shows.ts).
   const canBeSmall = ({ small, pictures }: Reflection) =>
     small &&
-    pictures.length <= limits.maxSampledTexturesPerShaderStage &&
+    pictures.length + 1 + shelves <= limits.maxSampledTexturesPerShaderStage &&
     pictures.filter((x) => x.samples).length <= limits.maxSamplersPerShaderStage
   type Translated = { wgsl: string[]; reflection: Reflection; holes: boolean }
   function translate(vertex: string, fragment: string): Translated & { names: string[] } {
