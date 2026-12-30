@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { probe } from './profiling.ts'
+import { probe } from '../marquetry/switches.ts'
 
 /**
  * What a dot shows was somewhere else in the last picture, and steady.ts has to find it there, or each picture smears
