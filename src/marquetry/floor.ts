@@ -1,6 +1,6 @@
 // The floor under the pace. While one moves, a picture must not take the card longer than there is for thirty a
-// second. Where it would, the next ones do less, first of what is missed least: work for later pictures comes in
-// fewer of them, then shapes may be off by a little more, and last the scene has fewer dots. It goes by how long
+// second. Where it would, the next ones do less, first of what is missed least: less is loaded with each, work for later pictures comes
+// in fewer of them, then shapes may be off by a little more, and last the scene has fewer dots. It goes by how long
 // the last pictures took, and by nothing in the scene. It is a net and no goal: above thirty it does nothing.
 
 /** The longest a picture may take, and how much sooner it has to be done, in milliseconds. */

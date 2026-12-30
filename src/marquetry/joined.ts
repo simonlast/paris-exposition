@@ -2182,6 +2182,8 @@ export function* joining(
   // that nothing has to come once it has all its dots again.
   // What gives way while the card is behind (floor.ts).
   let eased = atEase
+  /** What a slower page takes in more of with each picture is the first to go, down to what it is at sixty. */
+  const paced = () => Math.max(1, budget.pace() / eased.seldom)
   function rougherFor(eye: T.Camera) {
     const target = isEye(eye) && !probe?.error && renderer.getRenderTarget()
     if (!target) return 1
@@ -3012,7 +3014,7 @@ export function* joining(
             if (rough > leapt * seen) roughAt = frames
             // Whoever has just come down looks about, so there it is the same as in motion.
             const even = !probe?.untimed && !(rests && frames - roughAt > 120)
-            const pace = probe?.untimed ? 1 : budget.pace()
+            const pace = probe?.untimed ? 1 : paced()
             const least = (2 + 2 * eager) * pace
             const usual = 1.75 * part * pace
             const long = even ? Math.min(usual, budget.left(inTime, least) / 2) : usual
@@ -3167,7 +3169,7 @@ export function* joining(
     begin(eases = atEase) {
       eased = eases
       budget.begin()
-      allowance.begin(canWait * budget.gives() * budget.pace(), eased.seldom)
+      allowance.begin(canWait * budget.gives() * paced(), eased.seldom)
     },
     /** What the scene does beside its picture and could do with a later one asks here (allowance.ts). */
     allowance,
