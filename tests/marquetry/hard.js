@@ -95,8 +95,8 @@ async function crowded(plain, told) {
 const there = [44, -40, 2.4],
   elsewhere = [-46, 38, -0.8]
 // Each has houses like no others, or near ones would bring all that is needed there.
-function spread() {
-  const world = valley({ trees: 90, grass: 3000, houses: 8, walkers: 60 })
+function spread(size = {}) {
+  const world = valley({ trees: 90, grass: 3000, houses: 8, walkers: 60, ...size })
   const { finishes, scene } = world
   ;[there, elsewhere].forEach(([x, z, yaw], place) => {
     for (let k = 0; k < 6; k++) {
@@ -122,6 +122,8 @@ export const settings = {
   'mirrors with too little memory': { room: 12 * 2 ** 20, most: 3 },
   'a map of the sun for good, with too little memory': { room: 14 * 2 ** 20 },
   'far too little memory': { room: 8 * 2 ** 20, most: 6 },
+  // Straight there it is as far off: so many houses need more room.
+  'a leap after a long walk with too little memory': { room: 12 * 2 ** 20, most: 8 },
 }
 /** Every case gives pictures by name, and may say more in `told`. */
 export const cases = {
@@ -626,6 +628,56 @@ export const cases = {
       }
     }
     return pictures
+  },
+  // With a full store the sun's map is drawn ever more seldom while one goes on. A leap ends that: the new
+  // place shows the shadows of the little that was there until its map is drawn again.
+  async 'a leap after a long walk with too little memory'(plain, told) {
+    const it = await open(plain, {}, undefined, spread({ trees: 20, grass: 500, houses: 2 }))
+    await it.ready
+    const { camera } = it.world
+    if (!plain) {
+      const { recast } = it.joined
+      let drawn = 0
+      it.joined.recast = () => {
+        const again = recast()
+        drawn += +again
+        return again
+      }
+      const [x, z] = elsewhere
+      let longest = 0
+      for (let k = 0, last = 0; k < 400; k++) {
+        look(camera, x + 0.1 * (k % 100), z, k / 40)
+        const before = drawn
+        it.draw()
+        await it.turn()
+        if (drawn > before) last = k
+        longest = Math.max(longest, k - last)
+      }
+      told.walk = { crowded: it.joined.store().crowded(), drawn, longest }
+      look(camera, ...there)
+      it.renderer.shadowMap.needsUpdate = true
+      const waits = []
+      for (let k = 0, last = 0; k < 90 && waits.length < 2; k++) {
+        const before = drawn
+        it.draw()
+        await it.turn()
+        if (drawn === before) continue
+        waits.push(k - last)
+        last = k
+      }
+      told.leap = { waits }
+      if (!told.walk.crowded || longest < 45)
+        throw Error('The walk was too easy: ' + JSON.stringify(told))
+      if (waits.length < 2 || Math.max(...waits) > 20)
+        throw Error('The sun came late: ' + JSON.stringify(told))
+    } else look(camera, ...there)
+    told.rest = await it.rest()
+    if (it.joined) {
+      const { rough, seen } = it.joined.told(),
+        { used, strain } = it.joined.store()
+      Object.assign(told.rest, { rough, seen, used, strain, crowded: it.joined.store().crowded() })
+    }
+    return { there: await it.picture() }
   },
   // Over the whole valley in two seconds, low enough to see leaves.
   async 'a fast flight'(plain, told) {
