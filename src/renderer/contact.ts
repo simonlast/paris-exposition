@@ -5,6 +5,7 @@ import {
   dayLight,
   exposureGLSL,
   spotGLSL,
+  seenOf,
   spotGrid,
   filmGLSL,
   globalLook,
@@ -215,6 +216,14 @@ const veiling = `varying vec2 st;uniform sampler2D frame;uniform vec2 pixels;
     }
     gl_FragColor=vec4(sum,1.);
    }`
+/** Has a flat piece show only so much of a picture. */
+function showOf(flat: T.BufferGeometry, [left, low, right, high]: number[]) {
+  const uv = flat.getAttribute('uv') as T.BufferAttribute
+  const corners = Float32Array.of(left, high, right, high, left, low, right, low)
+  if (corners.every((v, i) => v === uv.array[i])) return
+  uv.copyArray(corners).needsUpdate = true
+}
+
 /** What a finish of its own adds to the last step: names and functions, then what it does to the light `c` before
  * the film and to the print `plate` after it. */
 export type MoreSteps = { head?: string; light?: string; print?: string }
@@ -664,7 +673,7 @@ export function contactPass() {
   )
   watch.frustumCulled = false
   const spotted = new T.Mesh(
-    quad.geometry,
+    new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
       uniforms: { frame: uniforms.frame, zBuffer: uniforms.zBuffer },
       depthTest: false,
@@ -922,6 +931,7 @@ export function contactPass() {
     )
     if (opens !== 'stays') {
       if (uniforms.looked.value.x > 0 && uniforms.walk.value > 0) {
+        showOf(spotted.geometry, seenOf(part))
         renderer.setRenderTarget(spots)
         renderer.render(spotted, screen)
       }

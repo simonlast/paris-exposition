@@ -1,6 +1,7 @@
 import { atOnce } from '../marquetry/turns.ts'
 import { cutting } from '../renderer/cutting.ts'
 import * as T from 'three'
+import { opening, opensGLSL } from './opening.ts'
 import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { cineraria } from './cineraria.ts'
 import { groundPicture } from '../places/city/groundPicture.ts'
@@ -2712,11 +2713,12 @@ function beddingMaterial(clock: { value: number }) {
   m.defines = { ...m.defines, SUN_TAPS: 12, SUN_STEP: '0.' }
   m.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
+    shader.uniforms.opening = opening
     shader.uniforms.reached = reached
     shader.uniforms.tussocks = { value: tussocks() }
     shader.uniforms.cityPlan = { value: groundPicture.value ?? tussocks() }
     shader.vertexShader =
-      `attribute vec4 tone, data, dim, seat; uniform float summerTime; uniform vec4 reached;
+      `${opensGLSL}attribute vec4 tone, data, dim, seat; uniform float summerTime; uniform vec4 reached;
        varying vec3 vTone; varying vec4 vPlant; varying vec2 vStrand;\n` +
       '#define TUFT_LOD(s) 0.\nuniform sampler2D cityPlan;\n' +
       tussockGLSL +
@@ -2796,7 +2798,7 @@ function beddingMaterial(clock: { value: number }) {
         if(dim.y>0.) {
           // Every leaf has a rank. Those above the share that belongs to this
           // distance have closed, and the others have grown to cover for them.
-          float lens=clamp(1.921/projectionMatrix[1][1],.12,1.4);
+          float lens=clamp(OPENS,.12,1.4);
           float away=lens*distance(cameraPosition,instanceMatrix[3].xyz);
           float left=pow(127.5*dim.y/clamp(away,.1,${remote}.),3.984*dim.z);
           float size=pow(min(1.,left),-.46)*(1.-smoothstep(.85*left,left,seat.w));
@@ -2805,7 +2807,7 @@ function beddingMaterial(clock: { value: number }) {
         // Leaves within arm's reach have a mesh of their own.
         if(dim.w>.25 && seat.w>=0. && (kind<.5 || (dim.w<.75 && seat.w>0.)) && data.y>0. && distance((instanceMatrix*vec4(root,1.)).xyz,reached.xyz)<reached.w) transformed=root;
         // Farther off the wind moves a leaf by less than half a dot, and it need not be worked out.
-        float still=smoothstep(30.,45.,distance(cameraPosition,instanceMatrix[3].xyz)*1.921/projectionMatrix[1][1]);
+        float still=smoothstep(30.,45.,distance(cameraPosition,instanceMatrix[3].xyz)*OPENS);
         if(summerTime>0. && still<1.){
           vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
           float phase=dot(world.xz,vec2(-.16,.07))+.74*summerTime;

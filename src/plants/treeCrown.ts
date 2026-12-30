@@ -29,6 +29,7 @@ import {
 import { crownsBeside } from './crownsBeside.ts'
 import { ballPages } from '../marquetry/balls.ts'
 import type { Everywhere } from '../marquetry/store.ts'
+import { opening, opensGLSL } from './opening.ts'
 import { crownGrowth, growthGLSL, type Growth } from './neighbours.ts'
 import { limbs as limbsFrom } from './limbs.ts'
 import type { Limb } from './limbs.worker.ts'
@@ -87,7 +88,7 @@ function leafTexture(data: Float32Array<ArrayBuffer>) {
 }
 
 const head = `
-uniform float summerTime;
+${opensGLSL}uniform float summerTime;
 uniform vec3 solarDirection;
 uniform vec4 crown;
 uniform float droop;
@@ -234,9 +235,9 @@ const begin = `
   // How far the tree is, for a finish that changes without steps. The lens
   // counts as it does when a level is chosen.
   vFar.y=habit>0.?fract(habit*41.7):.5;
-  vFar.x=distance(cameraPosition,(instanceMatrix*vec4(0.,crown.x,0.,1.)).xyz)*clamp(1.921/projectionMatrix[1][1],.12,1.4)-crown.y*length(place[0]);
+  vFar.x=distance(cameraPosition,(instanceMatrix*vec4(0.,crown.x,0.,1.)).xyz)*clamp(OPENS,.12,1.4)-crown.y*length(place[0]);
   // Farther off that is less than half a dot.
-  float still=smoothstep(50.,80.,distance(cameraPosition,instanceMatrix[3].xyz)*1.921/projectionMatrix[1][1]);
+  float still=smoothstep(50.,80.,distance(cameraPosition,instanceMatrix[3].xyz)*OPENS);
   if(summerTime>0. && still<1.){
     // Boughs swing slowly, further towards their ends.
     vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
@@ -457,6 +458,7 @@ function crownMaterial(
   }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
+    shader.uniforms.opening = opening
     shader.uniforms.crown = { value: crown }
     shader.uniforms.fixedRoundness = { value: round }
     shader.uniforms.evergreen = { value: Math.max(0, crown.w) }

@@ -61,8 +61,11 @@ function garden() {
   const stones = new Uint8Array(4 * 64 * 64).fill(255)
   for (let i = 0; i < stones.length; i += 4)
     stones.set([60 + 180 * chance(), 60 + 160 * chance(), 40 + 120 * chance()], i)
-  const wall = new T.DataTexture(stones, 64, 64)
-  Object.assign(wall, { colorSpace: T.SRGBColorSpace, needsUpdate: true })
+  // Its picture comes from outside, and anew with each one that is drawn, while the way to the card is held.
+  const painted = Object.assign(document.createElement('canvas'), { width: 64, height: 64 })
+  painted.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(stones), 64, 64), 0, 0)
+  const wall = new T.CanvasTexture(painted)
+  wall.colorSpace = T.SRGBColorSpace
   put(new T.PlaneGeometry(5, 2.2), plain(0xffffff, { map: wall }), 2.6, 1.1, -8.4)
   for (const y of [0.1, 1]) box(18, 0.03, 0.03, 0, y, -4.2, 0x202522)
   const crowns = [
@@ -88,6 +91,7 @@ function garden() {
   return {
     scene,
     pours(seconds) {
+      wall.needsUpdate = true
       drops.forEach(([from, way, wide], i) => {
         const u = ((seconds / 1.3 + from) % 1) * 1.3,
           r = (0.35 + 0.25 * wide) * u
@@ -273,6 +277,10 @@ export async function open(wide, high) {
   /** Mean difference to a picture drawn for each turn, the share of dots far off, and how much that flickers. */
   async function judge(name, turns, every, held) {
     const { pictures: mine, places } = await run(name, turns, every, held)
+    // Shapes wait as long as too much lies before the card, so all that it was handed has to be told as read.
+    await card.device.queue.onSubmittedWorkDone()
+    await new Promise((done) => setTimeout(done))
+    const unread = card.behind()
     const right = await drawnAt(name, places)
     let [sum, far, flicker, count, edge] = [0, 0, 0, 0, 0]
     for (let k = 0; k < turns; k++) {
@@ -306,6 +314,7 @@ export async function open(wide, high) {
       return Math.hypot(...place.map((n, i) => n - wished[i]))
     })
     return {
+      unread,
       back: Math.max(...back),
       mean: sum / count,
       far: (100 * far) / count,

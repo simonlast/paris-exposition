@@ -2,6 +2,7 @@ import * as T from 'three'
 import type { Card } from '../marquetry/gl.ts'
 import { beatsOn, follows, lastOf } from '../marquetry/beats.ts'
 import { betweenOn } from '../marquetry/between.ts'
+import { softer } from '../marquetry/joined.ts'
 import { walkingEye, type View } from '../world/model.ts'
 
 // The walk where the card needs several turns of the screen for a picture: each is drawn for where the eye
@@ -57,14 +58,48 @@ export function within<V extends View>(v: V, kept: View, before = kept): V {
   }
 }
 
+/**
+ * How many dots more are drawn at each edge of a page so many wide, with `ratio` of them for a pixel of the page.
+ * The browser puts the picture on whole pixels of the page, and between two all of it would lie a dot aside.
+ */
+export function edgeOf(width: number, ratio: number) {
+  const least = Math.ceil(width * beyond)
+  const off = (edge: number) => Math.abs(edge / ratio - Math.round(edge / ratio))
+  return Array.from({ length: 8 }, (_, k) => least + k).reduce((best, edge) =>
+    off(edge) < off(best) - 1e-3 ? edge : best,
+  )
+}
+
+/**
+ * Has a camera take in as much more as a page has dots beyond each edge. A dot stays as large as without. Gives
+ * back how much of the height the window shows.
+ */
+export function widen(
+  camera: T.PerspectiveCamera,
+  { width, height }: { width: number; height: number },
+  edge: number,
+) {
+  const inner = (height - 2 * edge) / height
+  if (edge) {
+    camera.aspect = width / height
+    camera.fov = (2 / rad) * Math.atan(Math.tan((camera.fov * rad) / 2) / inner)
+  }
+  // How fine a shape has to be goes by the angle that the picture's height takes in, and that is larger now.
+  softer.set(camera, inner)
+  return inner
+}
+
 /** Follows the views, once a turn, and tells where one will be. */
 export function way() {
   const goes = follows()
   let last: View | undefined,
     yaw = 0
+  const leaps = (v: View) => !!last && apart(last, v) > leap
   return {
+    /** Whether this is no way from the last one, but another place. */
+    leaps,
     was(v: View, time: number) {
-      if (last && apart(last, v) > leap) goes.forget()
+      if (leaps(v)) goes.forget()
       // It goes on past north.
       yaw = last ? yaw + round(last.yaw, v.yaw) : v.yaw
       last = { ...v }
@@ -102,9 +137,13 @@ export function movedOn(
   const seen = (eye: T.PerspectiveCamera) =>
     new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse).elements
   return {
-    /** How many dots more are drawn at each edge of a page of so many. */
-    edge: (width: number) => Math.ceil(width * beyond),
     free: beats.free,
+    /**
+     * Whether nothing drawn so far shows anything of what is seen from here. Then there is nothing to move, and
+     * the first picture is better drawn at once: in parts, each would wait for the one before on a card that has
+     * a whole new place to take in.
+     */
+    leaps: goes.leaps,
     /** Whether something is on its way to the screen. */
     owes: () => unseen || !beats.free(),
     /** To be called while a picture is drawn: keeps it with the camera and view it was drawn with. */
@@ -128,10 +167,12 @@ export function movedOn(
       {
         draw,
         whole,
+        full,
         handed,
       }: {
         draw?: (v: View, ms: number) => void
         whole: boolean
+        full: boolean
         handed: (drew: boolean) => void
       },
     ) {
@@ -144,7 +185,7 @@ export function movedOn(
       const shown = kept ? within(v, kept, before) : v
       aim(camera, shown, fov, edge)
       const projection = seen(camera)
-      beats.turn(projection, { draw: draw && (() => draw(next, ms)), whole, handed })
+      beats.turn(projection, { draw: draw && (() => draw(next, ms)), whole, full, handed })
       if (whole) unseen = false
       // Whatever lies over the scene goes by what is shown.
       aim(camera, shown, fov, 0)

@@ -182,59 +182,103 @@ export function stagesOf() {
 /** A picture gets so many turns of the screen at least and at most where the last ones are moved in between. */
 const few = 2,
   many = 3
-/** Too many are late if it is more than this share, once so many pictures are known. */
-const tooMany = 0.1,
-  enough = 20
+/** One turn of the screen, in milliseconds. */
+const beat = 1000 / 60
+/**
+ * Three turns are tried where so large a share of the turns showed nothing new, in so many of them. These are what
+ * one feels. That a picture takes longer than its turns is no harm as long as the last ones go on.
+ */
+const lost = 0.05,
+  tried = 60,
+  // A single long stop of the page counts as no more than this.
+  worst = 4
+/** They stay where less than so much of that is still lost. Otherwise the page is late, and not the card. */
+const helped = 0.6
+/** After so long two are tried again, and the other way round. Each time it was for nothing, twice as long. */
+const patience = 10_000,
+  longest = 160_000
 
 /**
  * In how many turns of the screen a picture is drawn, and with how many dots. Where `can` says that the last
  * ones can be moved in between (marquetry/beats.ts), two turns leave time for more dots than one, and what one
- * sees changes evenly. Where two are not enough it gets three, as each part of a picture has to fit into one.
- * Only where that is not enough either it has to be fewer dots.
+ * sees changes evenly. Where the screen still misses turns three may help, as each part of a picture has to fit
+ * into one. But then fewer are drawn, so they stay only where that brings more. Fewer dots come last.
  */
 export function paceOf(can: () => boolean) {
   const stages = stagesOf()
   let turns = few,
-    after: number[] = [],
-    tries = 0,
-    last = { x: 0, z: 0 },
-    slow: { x: number; z: number; now: number } | undefined
-  const share = () => after.filter((ms) => ms > late).length / after.length
-  const to = (next: number) => {
+    // For each of the last turns, how many were missed with it.
+    missed: number[] = [],
+    // The same for the picture that is drawn now, and whether the last ones took longer than their turns.
+    own = { turns: 0, missed: 0 },
+    long: boolean[] = [],
+    last: number | undefined,
+    // What was lost with the other number of turns, while this one has yet to prove itself.
+    before: number | undefined,
+    wait = patience,
+    until = -Infinity
+  const share = () => {
+    const sum = missed.reduce((a, b) => a + b, 0)
+    return sum / (missed.length + sum || 1)
+  }
+  const to = (next: number, now: number, was?: number) => {
     turns = next
-    after = []
+    missed = []
+    long = []
+    before = was
+    until = now + wait
+  }
+  const judge = (now: number) => {
+    const gone = share()
+    if (before !== undefined) {
+      // Three have to be clearly better than two were, and two good enough by themselves.
+      if (turns === many ? gone >= helped * before : gone > lost) {
+        wait = Math.min(longest, 2 * wait)
+        return to(turns === many ? few : many, now)
+      }
+      before = undefined
+      wait = patience
+      until = now + wait
+    } else if (now > until) {
+      if (turns === many) return to(few, now, gone)
+      if (gone > lost) return to(many, now, gone)
+    }
   }
   return {
     /** How many turns each picture gets. */
     every: () => (can() ? turns : 1),
     stage: stages.stage,
-    setsOff(w: number, h: number, screen: number, now: number, at = last) {
-      // Fewer turns are tried again as more dots are, some way on or after a while.
-      if (can() && turns > few) {
-        const far = Math.hypot(at.x - slow!.x, at.z - slow!.z) > further * 2 ** tries
-        if (after.length < enough || share() > 0.05 || !stages.stage()) return
-        if (far || now - slow!.now > caution * 2 ** tries) to(few)
-        return
+    setsOff(...all: Parameters<typeof stages.setsOff>) {
+      // There is no time for more dots than usual where pictures take longer than two turns.
+      const none = turns === many || long.filter(Boolean).length > 0.05 * long.length
+      if (!can() || !none || !stages.stage()) stages.setsOff(...all)
+    },
+    /**
+     * One turn of the screen while one moves. `full` if the card was behind by more than a turn, so that what the
+     * last one showed came too late. Without a time the row ends, as when one stops.
+     */
+    turned(now?: number, full = false) {
+      if (now === undefined) return void (last = undefined)
+      if (last !== undefined) {
+        const gone = Math.min(worst, Math.max(0, Math.round((now - last) / beat) - 1) + (full ? 1 : 0))
+        missed = [...missed, gone].slice(-tried)
+        own.turns++
+        own.missed += gone
       }
-      stages.setsOff(w, h, screen, now, at)
+      last = now
+      // More dots than usual go first.
+      if (missed.length >= tried && stages.stage() <= usual) judge(now)
     },
     /** A picture came so long after the one before, and they were given so many turns each. */
-    took(ms: number, given: number, now: number, at = last) {
-      last = { x: at.x, z: at.z }
-      const each = ms / given
-      // More dots than usual go first, and what still runs with other turns tells nothing.
-      if (!can() || turns === many || stages.stage() > usual) {
-        after = [...after, each].slice(-lately)
-        return stages.took(each, now, at)
-      }
-      if (given !== turns) return
-      after = [...after, each].slice(-lately)
-      if (after.length >= enough && share() > tooMany) {
-        if (slow) tries = Math.min(3, tries + 1)
-        slow = { ...last, now }
-        return to(many)
-      }
-      stages.took(Math.min(each, behind), now, at)
+    took(ms: number, given: number, now: number, at?: { x: number; z: number }) {
+      if (!can()) return stages.took(ms / given, now, at)
+      const { turns: seen, missed: gone } = own
+      own = { turns: 0, missed: 0 }
+      long = [...long, ms > given * beat + 4].slice(-lately)
+      if (stages.stage() > usual) return stages.took(ms / given, now, at)
+      // It is not yet known whether fewer dots are needed as long as three turns were not tried.
+      const open = turns === few && (before !== undefined || now > until)
+      stages.took(open ? beat : beat * (1 + gone / Math.max(1, seen)), now, at)
     },
   }
 }

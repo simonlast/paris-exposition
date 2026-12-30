@@ -62,10 +62,12 @@ try {
       [way, wide, high, still],
     )
     await page.close()
-    for (const [name, { mean, far, flicker, edge, back, pictures }] of Object.entries(all)) {
+    for (const [name, { mean, far, flicker, edge, back, unread, pictures }] of Object.entries(all)) {
       const told = [mean, far, flicker, edge]
       const wrong = name === 'every 2' ? told.some((v, i) => v > most[i]) : !held(name) && edge > strips
       if (wrong) failed++
+      if (unread)
+        (failed++, console.log(`WRONG ${way}, ${name}: ${unread} bytes count as unread for good`))
       console.log(
         `${wrong ? 'WRONG ' : ''}${way}, ${name}: off by ${mean.toFixed(2)}, ${far.toFixed(2)} % far off, flicker ${flicker.toFixed(2)}, an edge by ${edge.toFixed(2)}, held back ${back.toFixed(2)}`,
       )
