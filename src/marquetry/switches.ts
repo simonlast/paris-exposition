@@ -5,6 +5,8 @@ export interface Switches {
   packs?: boolean
   // How far off a piece may be, in pixels.
   error?: number
+  /** How many times as far off loose leaves may be in motion (2). 1 is as everything else. */
+  loose?: number
   // Draw the frame as without pieces. Set to true or false before the scene opens,
   // so that whole shapes stay beside them.
   plain?: boolean
