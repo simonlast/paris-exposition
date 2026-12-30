@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { loudness, mix } from '../src/app/sounds.ts'
+import { loudness, mix, singing } from '../src/app/sounds.ts'
 
 const at = (x, z, y = 1.62, yaw = 0) => ({ x, z, y, yaw, pitch: 0 })
 const water = [{ x: 0, y: 5, z: 491, flow: 1 }]
@@ -18,11 +18,36 @@ test('The river is heard on the bridge and not at the Invalides', () => {
   assert(mix(at(0, 500)).river < 0.01)
 })
 
-test('High above the fair the birds go and the wind stays', () => {
-  const low = mix(at(0, 200)),
-    high = mix(at(0, 200, 400))
-  assert(high.birds < 0.2 * low.birds)
-  assert(high.wind > 2 * low.wind)
+test('Rising swaps the sounds of the ground for the city, without a leap', () => {
+  const ground = ['birds', 'wind', 'river', 'fountain']
+  for (const [x, z] of [
+    [0, 0],
+    [0, 200],
+    [-9, 491],
+  ]) {
+    assert.equal(mix(at(x, z), water).city, 0)
+    let last = mix(at(x, z), water)
+    for (let y = 1.62; y < 620; y *= 1.02) {
+      const here = mix(at(x, z, y), water)
+      for (const name of [...ground, 'city'])
+        assert(Math.abs(here[name] - last[name]) < 0.06, `${name} at ${y} m`)
+      if (y > 35) for (const name of ground) assert.equal(here[name], 0, `${name} at ${y} m`)
+      if (y > 60) assert.equal(here.city, 1)
+      last = here
+    }
+  }
+})
+
+test('Birds rest longer than they sing, and never for minutes', () => {
+  let sung = 0,
+    rest = 0
+  for (let t = 0; t < 3600; t++) {
+    const now = singing(t)
+    sung += now
+    rest = now > 0.1 ? 0 : rest + 1
+    assert(rest < 100, `silent for ${rest} s at ${t}`)
+  }
+  assert(sung / 3600 > 0.15 && sung / 3600 < 0.4, `${sung / 3600}`)
 })
 
 test('A walk along the axis has no leap in it', () => {
@@ -42,5 +67,5 @@ test('It stays in the background everywhere, right beside the largest fountain t
     const heard = mix(v, water)
     return Math.hypot(...Object.keys(loudness).map((name) => heard[name] * loudness[name]))
   }
-  for (let z = -220; z < 560; z += 1) assert(level(at(0, z)) < 0.17, `${level(at(0, z))} at ${z}`)
+  for (let z = -220; z < 560; z += 1) assert(level(at(0, z)) < 0.08, `${level(at(0, z))} at ${z}`)
 })
