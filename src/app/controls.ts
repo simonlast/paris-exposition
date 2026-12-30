@@ -3,7 +3,6 @@ export function bindKeys(
   on: {
     exploring: () => boolean
     escape: () => void
-    home: () => void
     // Arrow keys belong to the comparison while one is open.
     step: (by: number) => boolean
   },
@@ -27,7 +26,6 @@ export function bindKeys(
     const k = eventKey(e)
     if (!on.exploring()) return
     if (k === 'h' && !e.repeat) document.body.classList.toggle('immersive')
-    if (k === 'home') on.home()
     if ('wasdeq'.includes(k) || k === 'shift') {
       keys.add(k)
       e.preventDefault()

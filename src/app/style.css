@@ -158,6 +158,31 @@ header::before {
   text-align: center;
   background: var(--ink);
 }
+/* The tour waits here, small, until somebody plays it. Then its card takes the place, see tour.css. */
+#tourBtn {
+  position: absolute;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px 0 11px;
+  color: #2a2724;
+  background: var(--card);
+  border-radius: 1px;
+  box-shadow: 0 2px 10px #0003;
+  opacity: 0.88;
+  transition: opacity 0.2s;
+  touch-action: none;
+}
+#tourBtn:hover {
+  opacity: 1;
+}
+.touring #tourBtn {
+  visibility: hidden;
+}
 #stick {
   display: none;
 }
@@ -306,11 +331,6 @@ body.paired {
   justify-items: center;
   gap: 2px;
 }
-#pair footer div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 #historical {
   min-width: 170px;
   text-align: center;
@@ -324,12 +344,12 @@ small {
   min-height: 17px;
   text-align: center;
 }
-#pair :is(#fromHere, #openNotes),
+#openNotes,
 #goPhoto {
   padding: 8px;
   opacity: 0.85;
 }
-:is(#fromHere, #goPhoto, #openNotes):hover,
+:is(#goPhoto, #openNotes):hover,
 #openNotes[aria-expanded='true'] {
   opacity: 1 !important;
   text-decoration: underline;
@@ -340,11 +360,6 @@ small {
   #pairCredit {
     max-width: calc(100% - 230px);
     text-wrap: balance;
-  }
-  #pair #fromHere {
-    position: absolute;
-    right: 0;
-    bottom: 0;
   }
 }
 @media (max-height: 479px) {
@@ -363,10 +378,6 @@ small {
   #pair:has(#notes:not([hidden])) #pairCredit {
     order: 1;
     width: 100%;
-  }
-  #pair #fromHere {
-    white-space: nowrap;
-    position: static;
   }
 }
 
@@ -413,9 +424,6 @@ small {
 #notes .dots {
   list-style: disc;
   padding-left: 16px;
-}
-#backNotes {
-  margin: -12px 0 4px -14px;
 }
 .mention {
   text-decoration: underline;

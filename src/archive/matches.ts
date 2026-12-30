@@ -241,6 +241,22 @@ export function departure(m: Match, aspect: number) {
   }
 }
 
+/**
+ * How one stands there once inside: at eye level, with the usual lens, and looking as level as the
+ * photograph allows. What it showed at its top and bottom stays in view.
+ */
+export function strolling(m: Match, usual: number, stands: (v: View) => boolean) {
+  const { view, fov } = departure(m, 1)
+  if (!stands(view)) return { ...view, fov: usual }
+  const spare = (usual - fov) / 2
+  return {
+    ...view,
+    y: walkingEye,
+    pitch: view.pitch - Math.sign(view.pitch) * Math.min(Math.abs(view.pitch), Math.max(0, spare)),
+    fov: usual,
+  }
+}
+
 // Centre ray of the shifted plate in the unrolled walking camera.
 export function walkingAxis(m: Match) {
   const rad = Math.PI / 180,

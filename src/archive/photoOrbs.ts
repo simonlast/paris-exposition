@@ -113,12 +113,18 @@ function buildings() {
   }
 }
 
-function marker(id: string, name: string, point: Vector3, previewUrl: string, open: () => void) {
+function marker(
+  id: string,
+  name: string,
+  point: Vector3,
+  previewUrl: string,
+  open: (from: Element) => void,
+) {
   const button = document.createElement('button')
   button.className = 'photo-orb'
   button.dataset.photo = id
   button.hidden = true
-  button.setAttribute('aria-label', `Compare photograph · ${name} · ${id}`)
+  button.setAttribute('aria-label', `Photograph · ${name} · ${id}`)
   const preview = document.createElement('span')
   preview.className = 'orb-preview'
   preview.setAttribute('aria-hidden', 'true')
@@ -141,7 +147,8 @@ function marker(id: string, name: string, point: Vector3, previewUrl: string, op
   }
   button.onfocus = load
   button.append(preview)
-  button.onclick = open
+  // A keyboard or a finger opens it without its picture showing first.
+  button.onclick = () => open(preview.offsetHeight > 40 && image.naturalWidth ? preview : button)
   return {
     button,
     point,
@@ -164,7 +171,7 @@ const fade = () => (still?.matches ? 0 : 600)
 const margin = 140
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
 
-export function photoOrbs(open: (m: Match) => void) {
+export function photoOrbs(open: (m: Match, from: Element) => void) {
   const layer = document.createElement('div')
   layer.className = 'photo-orbs'
   layer.setAttribute('role', 'group')
@@ -181,7 +188,7 @@ export function photoOrbs(open: (m: Match) => void) {
           m.z,
         ),
         thumbPath(m),
-        () => open(m),
+        (from) => open(m, from),
       ),
     )
   layer.append(...orbs.map((o) => o.button))
