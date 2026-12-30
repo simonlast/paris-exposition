@@ -19,7 +19,7 @@ import {
   type Stood,
   type View,
 } from './aim.ts'
-import { chooserOf, type Chooser, type Still } from './chooser.ts'
+import { chooserOf, type Chooser, type Learnt, type Still } from './chooser.ts'
 import type { Balls, Card } from './gl.ts'
 import { layerOf, packUp } from './packed.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
@@ -1314,10 +1314,9 @@ export function* joining(
         parts: Map<T.Camera, Seen>
         others: Map<T.Camera, { seen: Seen; used: number }>
         /** What those knew whose camera draws nothing any more, one list for each kind of picture. */
-        known: { again: Repeats; slots: WebGLTexture }[]
+        known: Learnt[]
       }
     | undefined
-  const knownBy = (seen: Seen) => ({ again: seen.again(withCamera), slots: seen.slots() })
   // Which of them a camera has. What a mirror shows is kept while it stands still.
   function seenBy(camera: T.Camera, eye = camera, pass = 'colour') {
     if (pass === 'shadow') {
@@ -1335,9 +1334,12 @@ export function* joining(
         letGo(oldest)
       }
       const seen = chooser!.view(0.1, true, false, 'mirror')
-      const from = [...[...others.values()].map(({ seen }) => knownBy(seen)), ...known].find(
-        ({ again }) => card!.fits(again),
-      )
+      // The one drawn last most likely stands close by, and needs about as much.
+      const from = [...others.values()]
+        .sort((a, b) => b.used - a.used)
+        .map(({ seen }) => seen.knows(withCamera))
+        .concat(known)
+        .find(({ again }) => card!.fits(again))
       // With one finish for all nothing is written down.
       if (from && !scene.overrideMaterial) seen.learn(from)
       others.set(camera, (one = { seen, used: 0 }))
@@ -1355,7 +1357,7 @@ export function* joining(
       const { at, tries } = maps.get(camera) ?? { at: -Infinity, tries: 0 }
       maps.set(camera, { at, tries, rough: behindOf(seen.told) || seen.told.rough > 0 })
     }
-    const one = knownBy(seen)
+    const one = seen.knows(withCamera)
     views!.known = [one, ...views!.known.filter(({ again }) => again.into !== one.again.into)]
     seen.end()
     views!.others.delete(camera)

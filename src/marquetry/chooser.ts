@@ -1002,6 +1002,9 @@ export function programs() {
   }
 }
 
+/** What one view knows for another: its draws, the picture with its pieces, and how much room it needs. */
+export type Learnt = { again: Repeats; slots: WebGLTexture; need: number[] }
+
 /**
  * `first` is how many corners a view may have at first. It grows when it needs more.
  */
@@ -1527,7 +1530,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
        * Begins with the draws that another camera knows. To find them all out takes every draw of the
        * scene the usual way in two pictures, and each of those comes late.
        */
-      learn(from: { again: Repeats; slots: WebGLTexture }) {
+      learn(from: Learnt) {
+        // As much room as that one needed, or all would be written down again once this one finds out.
+        lists.need = [...from.need]
         lists.ready()
         const pictures = new Map<object, object>([[from.slots, picture]])
         lists.again = from.again.copy({ index: out!, args: draws, pictures })
@@ -2286,7 +2291,17 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       again: (likely?: string[]) => (lists.again ??= card.repeats(likely, lists.shows)),
       /** What finds out which of its triangles show, if it was asked to. */
       shows: lists.shows,
-      learn: lists.learn,
+      learn(from: Learnt) {
+        lists.learn(from)
+        // It has room now and is about to be chosen for, so it doesn't count as idle.
+        lastFrame = frame
+      },
+      /** What another camera can begin with. */
+      knows: (likely?: string[]): Learnt => ({
+        again: (lists.again ??= card.repeats(likely, lists.shows)),
+        slots: lists.picture(),
+        need: lists.need,
+      }),
       /** How many steps that the last picture lacked have still not come. */
       lacks: () => missing.size,
       /** Give back what it takes on the card. */
