@@ -1002,6 +1002,9 @@ export function programs() {
   }
 }
 
+/** What one view knows for another: its draws, the picture with its pieces, and how much room it needs. */
+export type Learnt = { again: Repeats; slots: WebGLTexture; need: number[] }
+
 /**
  * `first` is how many corners a view may have at first. It grows when it needs more.
  */
@@ -1450,6 +1453,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     let rowsSize = ''
     let seen: GPUBuffer | undefined,
       out: GPUBuffer | undefined,
+      // The one that is written down in what is repeated, while there is none.
+      gone: GPUBuffer | undefined,
       slots: GPUTexture | undefined,
       picture: WebGLTexture
     let binds: Partial<Record<Job, GPUBindGroup>> = {},
@@ -1521,6 +1526,17 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       },
       /** Draws of one camera that are kept and repeated. */
       again: undefined as Repeats | undefined,
+      /**
+       * Begins with the draws that another camera knows. To find them all out takes every draw of the
+       * scene the usual way in two pictures, and each of those comes late.
+       */
+      learn(from: Learnt) {
+        // As much room as that one needed, or all would be written down again once this one finds out.
+        lists.need = [...from.need]
+        lists.ready()
+        const pictures = new Map<object, object>([[from.slots, picture]])
+        lists.again = from.again.copy({ index: out!, args: draws, pictures })
+      },
       shows,
       /** `triangles` says how many the group had when that was last told. */
       draw(group: number, keep = false, triangles = 0) {
@@ -1594,7 +1610,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           card.after(() => old?.destroy())
           lists.corners = b
           out = make(4 * b, STORAGE | INDEX)
-          lists.again?.renew(old, out)
+          lists.again?.renew(old ?? gone, out)
+          gone = undefined
           bound = ''
         }
         if (shows?.fit(points)) lists.again?.renew()
@@ -1603,9 +1620,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       rest() {
         const old = [seen, slots, out]
         card.after(() => old.forEach((x) => x?.destroy()))
+        // What is repeated is still known, and only draws from another list next time (`ready`).
+        gone = out ?? gone
         seen = slots = out = undefined
         lists.seen = lists.corners = 0
-        lists.again?.clear()
         bound = ''
       },
       /** Write down the work of one choice. `front` is what may hide something. */
@@ -2273,6 +2291,17 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       again: (likely?: string[]) => (lists.again ??= card.repeats(likely, lists.shows)),
       /** What finds out which of its triangles show, if it was asked to. */
       shows: lists.shows,
+      learn(from: Learnt) {
+        lists.learn(from)
+        // It has room now and is about to be chosen for, so it doesn't count as idle.
+        lastFrame = frame
+      },
+      /** What another camera can begin with. */
+      knows: (likely?: string[]): Learnt => ({
+        again: (lists.again ??= card.repeats(likely, lists.shows)),
+        slots: lists.picture(),
+        need: lists.need,
+      }),
       /** How many steps that the last picture lacked have still not come. */
       lacks: () => missing.size,
       /** Give back what it takes on the card. */

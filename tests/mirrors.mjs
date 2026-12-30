@@ -2,7 +2,7 @@
 // silvered pane and a clear one. After each step the picture is held against one whose mirrors were
 // all drawn from that very place. Needs a browser, but neither the fair nor a card: a minute or so. `--webgpu`
 // draws as a Mac does, `--gpu` on its card.
-//   node tests/mirrors.mjs [--webgpu] [--gpu] [--each]
+//   node tests/mirrors.mjs [--webgpu] [--gpu] [--only=windows|pools] [--each]
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { openBrowser } from './marquetry/browser.mjs'
@@ -34,7 +34,8 @@ try {
     r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Mirrors</title>' }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'mirrors.html')
-  for (const kind of ['large', 'front', 'folds']) {
+  const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7)
+  for (const kind of only === 'pools' ? [] : ['large', 'front', 'folds']) {
     const { panes, pictures } = await page.evaluate(
       async ([gpu, kind]) => (await import('/tests/mirrors.js')).walkPast(gpu, kind),
       [gpu, kind],
@@ -56,6 +57,28 @@ try {
       ok(pale < 1.35, `silvered: the sky is ${pale.toFixed(2)} times as pale as the frosted glass`)
       ok(dark > 0.42, `silvered: the houses are ${dark.toFixed(2)} times as bright`)
     }
+  }
+  const pool =
+    only === 'windows'
+      ? { pictures: {}, ways: [] }
+      : await page.evaluate(async (gpu) => (await import('/tests/mirrors.js')).roundPool(gpu), gpu)
+  keep(pool.pictures)
+  // One dot in a hundred lies at an edge that a photograph draws sharper. Before both mirrors were laid
+  // into one sheet, 1.5 to 1.7 % changed at once.
+  for (const { name, wrong, came } of pool.ways) {
+    const share = (v) => (100 * v).toFixed(1) + ' %'
+    const mean = wrong.reduce((sum, v) => sum + v, 0) / wrong.length
+    ok(
+      Math.max(...wrong) < 0.03,
+      `${name}: ${share(Math.max(...wrong))} of the water wrong at most, ${share(mean)} on average`,
+    )
+    ok(Math.max(...came) < 0.014, `${name}: ${share(Math.max(...came))} changes at once in one picture`)
+    if (process.argv.includes('--each'))
+      console.log(
+        wrong.map((v) => (100 * v).toFixed(1)).join(' '),
+        '\n',
+        came.map((v) => (100 * v).toFixed(1)).join(' '),
+      )
   }
 } finally {
   await browser.close()

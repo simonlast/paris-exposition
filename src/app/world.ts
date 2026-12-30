@@ -41,7 +41,7 @@ import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
 import { joinSeeThrough } from '../renderer/seeThrough.ts'
 import { glimpse } from '../renderer/glimpse'
-import { poolPictures } from '../renderer/around.ts'
+import { poolPictures, type PlantsFor } from '../renderer/around.ts'
 import { poolsFrom } from '../renderer/poolFiles.ts'
 import { waterUniforms } from '../renderer/water.ts'
 import { fairJets, runningWater } from '../renderer/jets.ts'
@@ -92,6 +92,7 @@ import pieces, {
   later as laterShaders,
   shaders,
 } from 'virtual:library'
+import { freely } from '../marquetry/allowance.ts'
 import { depthReader } from '../marquetry/depthPictures'
 import { markOf, openLibrary } from '../marquetry/library'
 import { readingApart } from '../marquetry/reading'
@@ -115,7 +116,7 @@ import { comers } from '../renderer/steady'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
-import { cityShade, closeCity, reflectedCity } from '../kit/kit'
+import { cityShade, closeCity, reflectedCity, roughPlants } from '../kit/kit'
 import { skyline } from '../places/city/index'
 import { byWebGPU, core, cutting } from '../renderer/cutting'
 import { cardThere } from '../marquetry/support.ts'
@@ -820,17 +821,22 @@ export async function world(
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
   let poolsLeft = true
-  // Whether the plants are set out for a pool just now, and not for the visitor.
+  // Whether the plants are set out for a mirror just now, and not for the visitor.
   let elsewhere = false
-  let sent = 0
+  const plantFor =
+    (seconds: number) =>
+    (eye: T.Vector3, all: T.Frustum, mirror: PlantsFor = 'side') => {
+      elsewhere = true
+      advanceTrees(seconds, eye, all, undefined, undefined, mirror)
+    }
+  /** What asks whether something may come in this picture. All but `pictures` draw a part of the fair. */
+  const laterOf = (name: string, draws = true) => joined?.allowance.of(name, draws) ?? freely
   const stepPools = (
     light: string,
     still: boolean,
     seconds: number,
     hidden: (box: T.Box3) => boolean,
   ) => {
-    const before = sent
-    sent = joined?.store()?.sent ?? 0
     return aroundPools.step({
       renderer,
       scene,
@@ -840,19 +846,13 @@ export async function world(
       still,
       busy: making,
       landing: joined?.landing(),
-      full: sent - before > 2e6,
       hidden,
-      plant(eye, all, forPool) {
-        elsewhere = true
-        advanceTrees(seconds, eye, all, undefined, undefined, undefined, forPool)
-      },
+      allowance: still ? undefined : laterOf('pools'),
+      plant: plantFor(seconds),
     })
   }
   if (probe) {
-    const plant = (eye: T.Vector3, all: T.Frustum) => {
-      elsewhere = true
-      advanceTrees(0, eye, all, undefined, undefined, undefined, 'side')
-    }
+    const plant = plantFor(0)
     probe.mirrors = {
       pools: aroundPools.pools,
       windows: reflectWindows.spots,
@@ -926,6 +926,7 @@ export async function world(
         reflection.layers.enable(5)
         reflection.layers.enable(reflectedGround)
         reflection.layers.enable(reflectedCity)
+        reflection.layers.enable(roughPlants)
       }
     }
     const clears = renderer.autoClear
@@ -1097,7 +1098,10 @@ export async function world(
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? framed?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
-    if (!shapesFirst) kept?.step(camera, canvas.height, performance.now(), !!lens && !shown)
+    if (!shapesFirst)
+      laterOf('pictures', false).run(() =>
+        kept?.step(camera, canvas.height, performance.now(), !!lens && !shown),
+      )
     late.step()
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(v.y)
@@ -1225,7 +1229,7 @@ export async function world(
       if (circle.moves()) window.dispatchEvent(new Event('picture'))
     }
     updateShadow(v, lens?.fov ?? fov)
-    drawShadow(renderer, camera, recast)
+    drawShadow(renderer, camera, recast, moved && !lens ? laterOf('shade') : undefined)
     // Shapes that were on their way when a mirror was drawn.
     const again = (mirrorsWait = !!joined?.mirrorsLate(!!lens))
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
@@ -1263,14 +1267,18 @@ export async function world(
       opening: arriving,
       landing: joined?.landing(),
       hidden,
+      plant: plantFor(seconds),
+      allowance: lens ? undefined : laterOf('windows'),
     }
-    // What the windows drawn in this frame show from behind the visitor's back. The trees that
-    // stand there are put out for them alone, and never for the main picture.
+    // Windows have the leaves put out for each of their pictures, so the visitor's come after them.
     const mirroring = !probe?.withoutMirrors && (moved || relit || unsharp || again)
-    const mirrored = mirroring ? reflectWindows.plan(mirrors) : undefined
-    const rests = !moved && !relit && !again && !elsewhere && !mirrored
-    elsewhere = false
-    advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests)
+    const mirrored = mirroring && reflectWindows.plan(mirrors)
+    const plantForVisitor = () => {
+      const rests = !moved && !relit && !again && !elsewhere
+      elsewhere = false
+      advanceTrees(seconds, camera.position, frustum, hidden, rests)
+    }
+    if (!mirrored) plantForVisitor()
     if (moved || relit || again) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -1288,13 +1296,15 @@ export async function world(
     if (mirroring) {
       probe?.begin('shop windows', gl)
       water.material.uniforms.indirect.value = true
-      unsharp = reflectWindows(mirrors)
+      unsharp = mirrored
+        ? laterOf('windows').run(() => reflectWindows(mirrors))
+        : reflectWindows(mirrors)
       for (const pane of Object.values(finishes.bent)) {
         pane.prepare(mirrors)
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false
-      if (mirrored) advanceTrees(seconds, camera.position, frustum, hidden)
+      if (mirrored || elsewhere) plantForVisitor()
       probe?.end()
     }
     // The sky moves about a pixel per second in the reflection. Refresh it
@@ -1316,7 +1326,8 @@ export async function world(
           nextMirror = { part: 0, of }
       }
       if (nextMirror) {
-        drawRiverMirror(riverPictures[1], riverAhead.eye, nextMirror)
+        const next = nextMirror
+        laterOf('river').run(() => drawRiverMirror(riverPictures[1], riverAhead.eye, next))
         if (++nextMirror.part === nextMirror.of) {
           nextMirror = undefined
           riverPictures.reverse()
@@ -1327,7 +1338,7 @@ export async function world(
         nextMirror = undefined
         const scale = still ? mirrorScale : mirrorScaleMoving
         if (aimRiverMirror(riverPictures[0], camera, scale)) {
-          drawRiverMirror(riverPictures[0], camera)
+          laterOf('river').run(() => drawRiverMirror(riverPictures[0], camera))
           showRiverMirror(camera, scale)
         }
       }

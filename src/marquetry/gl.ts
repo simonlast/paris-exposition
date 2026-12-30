@@ -148,6 +148,8 @@ export type Card = {
   shows(): Shows
   /** Forget what can no longer be drawn. To be called before asking what it needs. */
   fresh(list: Repeats): void
+  /** Whether a list was written down for the kind of picture that is drawn into now. */
+  fits(list: Repeats): boolean
   repeat(list: Repeats, shows?: Shows): void
   /** From now on draws that cost much wait for the next `repeat`, which draws what shows. */
   catches(shows: Shows): void
@@ -2590,17 +2592,52 @@ export async function glOver(
     })
     const { from } = feed
     const { how, group } = boundOf(p)
+    return drawnOf(
+      {
+        program: p,
+        pipeline: pipeline!,
+        pictures: group,
+        list: listGroup,
+        vertices: from.map(({ gpu, offset }) => ({ gpu, offset })),
+        index,
+        args,
+        offset,
+        into: intoOf(s.draw),
+        uses: pictures.map((x) => x.picture),
+      },
+      p,
+      from,
+      how,
+      pictures,
+    )
+  }
+  function drawnOf(
+    what: Omit<Drawn, 'holds' | 'with'>,
+    p: Program,
+    from: Feed['from'],
+    how: string,
+    pictures: { picture: Picture; shadow: boolean; id: number }[],
+  ): Drawn {
     const again: Drawn = {
-      program: p,
-      pipeline: pipeline!,
-      pictures: group,
-      list: listGroup,
-      vertices: from.map(({ gpu, offset }) => ({ gpu, offset })),
-      index,
-      args,
-      offset,
-      into: intoOf(s.draw),
-      uses: pictures.map((x) => x.picture),
+      ...what,
+      with({ index, args, pictures: others }) {
+        const own = pictures.map(({ picture, shadow }) => ({
+          picture: (others.get(picture) as Picture | undefined) ?? picture,
+          shadow,
+        }))
+        if (p.failed || own.some(({ picture }) => !picture.gpu)) return
+        const reads = own.map(({ picture, shadow }) => readOf(picture, shadow))
+        if (reads.map((r) => r.type + ',').join('') !== how) return
+        const uses = own.map(({ picture }) => picture)
+        for (const picture of uses) picture.listed = true
+        return drawnOf(
+          { ...what, index, args, pictures: boundBy(p, reads).group, uses },
+          p,
+          from,
+          how,
+          own.map((one, i) => ({ ...one, id: reads[i].id })),
+        )
+      },
       holds() {
         if (p.failed) return false
         for (const { gpu, room } of from) if (room && room.gpu !== gpu) return false
@@ -3323,6 +3360,7 @@ export async function glOver(
       repeats: againOn(device),
       shows: () => showsOf(device, names(), (then) => void later.push(then)),
       fresh,
+      fits: (list) => list.into === intoOf(s.draw),
       catches: (shows: Shows) => void (catching = { shows, f: s.draw, triangles: 0, list: [] }),
       stays: (list: Balls) => void (within = list),
       way,
