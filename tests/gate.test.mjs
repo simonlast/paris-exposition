@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { follows, mouse, trackpad, wheel } from '../tools/gate/hand.mjs'
-import { judge, spreadOf } from '../tools/gate/verdict.mjs'
+import { judge, seldomOf, spreadOf } from '../tools/gate/verdict.mjs'
 import { way, within } from '../src/app/moved.ts'
 import { lastOf } from '../src/marquetry/beats.ts'
 
@@ -14,7 +14,8 @@ const runs = (live, now, faults = none) =>
     values,
     faults: i === 0 || i === 3 ? none : faults,
   }))
-const spread = { 'card@court': 0.2, 'drawn@court': 1, 'memory@court': 0.05 }
+const far = (is) => ({ is, free: 7 })
+const spread = { 'card@court': far(0.2), 'drawn@court': far(1), 'memory@court': far(0.05) }
 
 test('A version that is faster and nowhere worse goes live', () => {
   const r = judge({ runs: runs([{ card: 14 }, { card: 14.2 }], [{ card: 12 }, { card: 12.1 }]), spread })
@@ -42,15 +43,17 @@ test('Nobody pays for speed with memory', () => {
   )
 })
 
-test('What chance can explain is no gain and no loss, and needs more runs', () => {
-  const wild = { ...spread, 'card@court': 2 }
-  const r = judge({
-    runs: runs([{ card: 14 }, { card: 14 }], [{ card: 12 }, { card: 12 }]),
-    spread: wild,
-  })
-  assert.equal(r.answer, 'not yet')
-  const unknown = judge({ runs: runs([{ card: 14 }, { card: 14 }], [{ card: 12 }, { card: 12 }]) })
-  assert.equal(unknown.answer, 'not yet')
+test('What chance can explain is no gain and no loss, and a step back that is seldom chance runs again', () => {
+  const wild = { ...spread, 'card@court': far(1) }
+  const step = (to, spread) =>
+    judge({ runs: runs([{ card: 14 }, { card: 14 }], [{ card: to }, { card: to }]), spread }).answer
+  assert.equal(step(16.5, wild), 'not yet')
+  assert.equal(step(18, wild), 'no')
+  // It may be faster, but nobody can say so.
+  assert.equal(step(12, wild), 'no gain')
+  assert.equal(step(15, wild), 'no gain')
+  // How far chance reaches is not known at all.
+  assert.equal(step(12, {}), 'not yet')
 })
 
 test('A version that changes nothing has to say what it is for', () => {
@@ -70,6 +73,31 @@ test('A new fault stops a release, however fast it is, and one nobody looked for
   assert.equal(judge({ runs: some, spread }).answer, 'not yet')
 })
 
+test('A fault that live has now and then holds nothing back, unless it comes more often or elsewhere', () => {
+  const [live, now] = [
+    [{ card: 14 }, { card: 14 }],
+    [{ card: 10 }, { card: 10 }],
+  ]
+  const dark = runs(live, now, { ...none, dark: 1 })
+  const seldom = seldomOf([1, 1, 0, 0].map((dark) => ({ place: 'court', faults: { dark } })))
+  assert.deepEqual(seldom, { 'dark@court': { times: 2, of: 4 } })
+  assert.equal(judge({ runs: dark, spread, seldom }).answer, 'yes')
+  assert.equal(judge({ runs: dark, spread, seldom: { 'dark@Moser': { times: 2, of: 4 } } }).answer, 'no')
+  const rare = { 'dark@court': { times: 1, of: 60 } }
+  assert.equal(judge({ runs: dark, spread, seldom: rare }).answer, 'no')
+})
+
+test('After enough runs a step that chance can still explain holds nothing back', () => {
+  const [live, now] = [
+    [{ card: 14 }, { card: 14 }],
+    [{ card: 16.2 }, { card: 16.2 }],
+  ]
+  const wild = { ...spread, 'card@court': far(1) }
+  const once = runs(live, now)
+  assert.equal(judge({ runs: once, spread: wild }).answer, 'not yet')
+  assert.equal(judge({ runs: [...once, ...once], spread: wild, gains: ['x'] }).answer, 'yes')
+})
+
 test('What was measured on one side only is unknown', () => {
   const r = judge({
     runs: runs(
@@ -87,7 +115,7 @@ test('What was measured on one side only is unknown', () => {
 test('Spread comes from runs of the same build, not from the step between two', () => {
   const list = [10, 10.2, 9.8, 10].map((card) => ({ side: 'live', place: 'court', values: { card } }))
   list.push(...[20, 20.2, 19.8].map((card) => ({ side: 'new', place: 'court', values: { card } })))
-  assert.ok(Math.abs(spreadOf(list)['card@court'] - 0.18) < 0.02)
+  assert.ok(Math.abs(spreadOf(list)['card@court'].is - 0.18) < 0.02)
   assert.deepEqual(spreadOf(list.slice(0, 3)), {})
 })
 
