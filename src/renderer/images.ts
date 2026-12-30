@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { probe } from '../marquetry/switches.ts'
 
 /**
  * What a dot shows was somewhere else in the last picture, and steady.ts has to find it there, or each picture smears
@@ -40,10 +39,14 @@ const shared = { zBuffer: { value: null as T.Texture | null }, depth: { value: n
 
 /** Tells of a piece of water, in world space. */
 export function tellImages(shape: T.BufferGeometry, place: T.Matrix4, { uniforms, glsl }: Water) {
-  // It is drawn from its own numbers, also where the scene itself needs only its pieces.
-  probe?.whole?.(shape)
+  // A shape of its own, with nothing but where it lies. The scene's lets go of its numbers once it is joined
+  // (`forget` in marquetry/joined.ts), and the built site never had those of lists that only its pieces need. Three
+  // sends every list, also one that nobody reads.
+  const bare = new T.BufferGeometry()
+  bare.setAttribute('position', shape.attributes.position.clone())
+  bare.setIndex(shape.index && shape.index.clone())
   const mesh = new T.Mesh(
-    shape,
+    bare,
     new T.ShaderMaterial({
       name: 'what water shows',
       uniforms: { ...uniforms, ...shared },
@@ -67,8 +70,15 @@ export function tellImages(shape: T.BufferGeometry, place: T.Matrix4, { uniforms
           ivec2 last=textureSize(zBuffer,0)-1,at=ivec2(gl_FragCoord.xy);
           // Most water of the fair lies behind something.
           if(depth.x*texelFetch(zBuffer,at,0).x+depth.y>most) discard;
+          #ifdef MARQUETRY
+          for(int k=0;k<4;k++){
+            vec4 four=textureGather(zBuffer,vec2(at+ivec2(k&1,k>>1))/vec2(last+1),0);
+            four.xy=min(four.xy,four.zw);near=max(near,depth.x*min(four.x,four.y)+depth.y);
+          }
+          #else
           for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)
             near=max(near,depth.x*texelFetch(zBuffer,clamp(at+ivec2(i,j),ivec2(0),last),0).x+depth.y);
+          #endif
           gl_FragColor=vec4(0.,0.,0.,near>most?0.:share>0.?own*share:share);
         }`,
     }),

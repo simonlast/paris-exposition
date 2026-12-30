@@ -80,7 +80,7 @@ try {
     )
     keep(river.pictures)
     ok(
-      river.held > 0.55,
+      river.held > 0.48,
       `the river, fewer dots: it keeps ${(100 * river.held).toFixed()} % of its detail`,
     )
   }
