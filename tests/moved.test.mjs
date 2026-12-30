@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { round, way, within } from '../src/app/moved.ts'
+import * as T from 'three'
+import { round, way, widen, within } from '../src/app/moved.ts'
+import { softer } from '../src/marquetry/joined.ts'
 
 const view = (more) => ({ x: 0, y: 1.62, z: 0, yaw: 0, pitch: 0, ...more })
 
@@ -33,4 +35,14 @@ test('between two pictures all can be shown, and beyond only a little', () => {
   near(within(view({ yaw: 10, x: 2.03 }), kept).x, 2.03)
   near(within(view({ yaw: 10, x: 2.6 }), kept).x, 2.0648)
   assert.equal(within(view({ x: 200 }), kept).x, 2)
+})
+test('what is drawn beyond the edges makes no shape coarser', () => {
+  // As the shapes are chosen: how far off one may be at a metre from the eye (`slopeFor` in joined.ts).
+  const slope = (edge) => {
+    const camera = new T.PerspectiveCamera(55, 1.5)
+    widen(camera, { width: 3000 + 2 * edge, height: 2000 + 2 * edge }, edge)
+    camera.updateProjectionMatrix()
+    return softer.get(camera) / camera.projectionMatrix.elements[5]
+  }
+  assert.ok(Math.abs(slope(60) / slope(0) - 1) < 1e-9)
 })

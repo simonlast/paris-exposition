@@ -69,7 +69,7 @@ import { tracedLight } from '../light/truth.ts'
 import { parisLight } from '../light/parisLight'
 import { arrive } from '../loading/arrive.ts'
 import { entrance } from './flight.ts'
-import { movedOn } from './moved.ts'
+import { movedOn, widen } from './moved.ts'
 import { nearFrom } from './near.ts'
 import { daylight } from '../light/daylight'
 import { probe } from '../renderer/profiling'
@@ -972,12 +972,6 @@ export async function world(
     )
     return false
   }
-  /** Has a camera take in as much more at each edge. */
-  function widen(camera: T.PerspectiveCamera, edge: number) {
-    const { width, height } = canvas
-    camera.aspect = width / height
-    camera.fov = (2 / rad) * Math.atan((Math.tan((camera.fov * rad) / 2) * height) / (height - 2 * edge))
-  }
   const mover =
     card &&
     movedOn(card, (to, v, fov, edge) => {
@@ -987,7 +981,7 @@ export async function world(
       to.far = camera.far
       to.fov = fov ?? (w < h ? 70 : 55)
       to.aspect = w / h
-      if (edge) widen(to, edge)
+      widen(to, canvas, edge)
       to.updateProjectionMatrix()
       to.position.set(v.x, eyeLevel(v), v.z)
       to.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
@@ -1072,6 +1066,7 @@ export async function world(
     // plane, so move it forward or distant surfaces flicker through each other.
     camera.near = lens?.near ?? nearFrom(v.y)
     camera.fov = lens?.fov ?? fov ?? (w < h ? 70 : 55)
+    widen(camera, canvas, edge)
     if (lens && crop) {
       // A sub-frame on the same shifted plate, rendered at full resolution.
       camera.setViewOffset(
@@ -1084,7 +1079,6 @@ export async function world(
       )
     } else {
       if (camera.view?.enabled) camera.clearViewOffset()
-      if (edge) widen(camera, edge)
       camera.updateProjectionMatrix()
       if (lens || framed) camera.projectionMatrix.elements[9] = lens ? lens.shift * 2 : framed!.rise
     }
