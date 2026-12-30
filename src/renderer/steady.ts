@@ -171,11 +171,14 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
     // The nearest surface around the pixel, so that an edge moves with what
     // stands in front.
-    vec3 was=cameFrom(st,min(1.,(told.z-depth.y)/depth.x));
+    // What water shows there moves with its image (images.ts).
+    vec3 was=cameFrom(st,min(1.,((told.a>0.?told.a:told.z)-depth.y)/depth.x));
     vec2 u=was.xy;
     // With fewer dots than the screen has, a picture alone tells each dot too little. So it adds to what
     // the ones before have shown, at any speed, and the more the nearer its samples lie.
     float part=scarce>0.?scarce*dot_.a:freshly((u-st)/pixels);
+    // Waves run by themselves (images.ts).
+    if(told.a<0.)part=max(part,-told.a);
     if(part>.99||was.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
     }
@@ -196,7 +199,8 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     if(over>0.){
      // Neither what shows here now nor what did before is as near as what has come.
      vec3 near=before(u);
-     if((told.z*far<1.&&near.z>far)||(walks&&walkedPast(near.xy,near.z,was.z/told.z)))over=0.;
+     float stood_=told.a>0.?cameFrom(st,min(1.,(told.z-depth.y)/depth.x)).z:was.z;
+     if((told.z*far<1.&&near.z>far)||(walks&&walkedPast(near.xy,near.z,stood_/told.z)))over=0.;
     }
 #endif
     vec3 away=(old-mean)/max(spread,vec3(1e-4));
