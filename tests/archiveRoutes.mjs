@@ -45,6 +45,7 @@ try {
       await click('#archiveBtn')
       await page.locator('.tile[data-photo="' + m.id + '"]').waitFor()
       await click('.tile[data-photo="' + m.id + '"]')
+      await click('#comparePhoto')
       await page.waitForSelector('#original')
       await page.locator('#original').evaluate((i) => i.decode())
       assert.equal(await page.getAttribute('#pair', 'data-photo'), m.id)

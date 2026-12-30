@@ -183,6 +183,11 @@ header::before {
   }
 }
 
+#soundBtn {
+  position: absolute;
+  right: 14px;
+  opacity: 0.7;
+}
 .quiet {
   width: 40px;
   height: 40px;
@@ -193,7 +198,7 @@ header::before {
 .quiet:hover {
   opacity: 1;
 }
-:is(#closePair, #closePhoto) {
+#closePair {
   position: fixed;
   z-index: 1;
   top: calc(8px + env(safe-area-inset-top));
@@ -469,11 +474,13 @@ small {
   content: '';
   flex: 100000 1 0;
 }
+/* Each photograph is a postcard with a white edge. */
 .tile {
+  padding: clamp(5px, 0.5vw, 8px);
   flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
   aspect-ratio: var(--ratio);
   max-width: calc(var(--ratio) * var(--row) * 1.8);
-  background: #24221f;
+  background: #fbf9f4;
   cursor: zoom-in;
   overflow: hidden;
 }
@@ -482,11 +489,14 @@ small {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: filter 0.2s;
+  background: #e6e1d6;
 }
-@media (hover: hover) {
-  .tile:hover img {
-    filter: brightness(1.12);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tile {
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .tile:hover {
+    transform: translateY(-3px) rotate(-0.4deg);
   }
 }
 #credits {
@@ -495,41 +505,6 @@ small {
   text-align: center;
   font-size: 12px;
   opacity: 0.55;
-}
-
-#lightbox[open] {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  border: 0;
-  padding: 52px 16px 14px;
-  background: var(--ink);
-  color: inherit;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 14px;
-}
-#lightbox .plate {
-  display: grid;
-  place-items: center;
-  min-height: 0;
-  container-type: size;
-}
-#lightbox img {
-  display: block;
-  width: min(100cqw, 100cqh * var(--ratio));
-  aspect-ratio: var(--ratio);
-  /* The large scans keep the taped edges that the small ones lost. */
-  object-fit: cover;
-}
-#lightbox footer {
-  text-align: center;
-  display: grid;
-  justify-items: center;
-  gap: 3px;
 }
 
 body.immersive :is(header, #explore) {
@@ -545,6 +520,9 @@ body.immersive :is(header, #explore) {
   }
   nav {
     gap: 0;
+  }
+  #soundBtn {
+    position: static;
   }
   #brand {
     font-size: 18px;
