@@ -291,11 +291,15 @@ function stepIn(dt: number) {
   dirty = true
   if (way.time < 1) return
   index = behind.m.stop
+  // The browser's back button returns to the card.
+  save()
+  history.pushState(null, '')
   behind = undefined
   stride.stop()
   nearest()
   way.there()
-  remember()
+  // Once the card has closed.
+  setTimeout(save)
 }
 const plates = pair(canvas, {
   changed: () => (dirty = true),
