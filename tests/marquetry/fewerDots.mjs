@@ -14,20 +14,31 @@ const server = await createServer({
 await server.listen()
 let failed = false
 try {
-  const page = await browser.newPage()
-  page.setDefaultTimeout(900000)
-  page.on('pageerror', (e) => ((failed = true), console.log(e.message)))
-  await page.route('**/fewer.html', (r) =>
-    r.fulfill({ contentType: 'text/html', body: '<title>Fewer dots</title>' }),
-  )
-  await page.goto(server.resolvedUrls.local[0] + 'fewer.html')
-  const got = await page.evaluate(
-    async (sizes) => (await import('/tests/marquetry/fewerDots.js')).run(sizes),
-    { wide: 1000, high: 650, few: [450, 292] },
-  )
-  const { wrong, missed, triangles } = got
-  failed ||= wrong > 0 || missed.some(Boolean) || !(triangles[0] < 0.7 * triangles[1])
-  console.log(failed ? 'WRONG' : 'right', JSON.stringify(got))
+  const tried = async (loose) => {
+    const page = await browser.newPage()
+    page.setDefaultTimeout(900000)
+    page.on('pageerror', (e) => ((failed = true), console.log(e.message)))
+    await page.route('**/fewer.html', (r) =>
+      r.fulfill({ contentType: 'text/html', body: '<title>Fewer dots</title>' }),
+    )
+    await page.goto(server.resolvedUrls.local[0] + 'fewer.html')
+    const got = await page.evaluate(
+      async (sizes) => {
+        window.renderProbe = { loose: sizes.loose }
+        return (await import('/tests/marquetry/fewerDots.js')).run(sizes)
+      },
+      { wide: 1000, high: 650, few: [450, 292], loose },
+    )
+    await page.close()
+    const { wrong, missed, triangles } = got
+    failed ||= wrong > 0 || missed.some(Boolean) || !(triangles[0] < 0.7 * triangles[1])
+    return got
+  }
+  // Loose leaves may be further off in motion, and nothing of that is left at rest.
+  const [as, looser] = [await tried(1), await tried(2)]
+  failed ||= !(looser.triangles[0] < 0.9 * as.triangles[0]) || looser.triangles[1] !== as.triangles[1]
+  failed ||= looser.wrong > as.wrong
+  console.log(failed ? 'WRONG' : 'right', JSON.stringify([as, looser]))
 } finally {
   await browser.close()
   await server.close()
