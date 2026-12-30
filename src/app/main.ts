@@ -117,9 +117,9 @@ function listen() {
   if (!poster.classList.contains('gone')) return
   pressed = true
   if (heard) heard.play()
-  else void tune()
+  else void hear()
 }
-function tune() {
+function hear() {
   return (hearing ??= again(() => import('./sounds')).then(
     ({ sounds }) => {
       heard = sounds(() => ({
@@ -991,7 +991,7 @@ again(() => import('./world'))
     draw = scene
     log.event('scene made')
     frame(performance.now())
-    void tune()
+    void hear()
     // Nobody is let in before the fair itself moves with them. The first pictures still take long, so
     // they pass behind the poster.
     if (!matched)
