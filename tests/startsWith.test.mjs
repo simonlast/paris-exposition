@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { globSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { withEarly } from '../src/loading/early.ts'
 import { opening, treeFile } from '../tools/packedFiles.mjs'
-import { sceneIn, startOf, startsWith } from '../tools/startsWith.mjs'
+import { helpers, sceneIn, startOf, startsWith } from '../tools/startsWith.mjs'
 
 const chunk = (name, more) => ({
   [name]: { type: 'chunk', fileName: name, imports: [], dynamicImports: [], ...more },
@@ -38,6 +39,7 @@ for (const name of [
     'depth',
     'library',
     'steps',
+    'needs',
   ].map((worker) => worker + '.worker-1-_45678.js'),
   'beside.worker-12345678.js',
   'keptBlocks.worker-12345678.js',
@@ -64,7 +66,7 @@ test('the page names all that an ordinary visit runs, and nothing else', () => {
     'assets/dm-sans-latin-wght-normal-12345678.woff2',
     'assets/cormorant-garamond-latin-wght-normal-12345678.woff2',
   ])
-  assert.equal(next.length, 17)
+  assert.equal(next.length, 18)
   assert.ok(!next.some((name) => /fine|study/.test(name)))
   const shaders = { type: 'asset', fileName: 'assets/shaders-82026d45ba06-12345678.json' }
   assert.ok(startOf({ ...bundle, shaders }).first.includes(shaders.fileName))
@@ -166,4 +168,20 @@ test('what the page asked for early is read from memory, and once', async () => 
   assert.equal(await withEarly(url, refuses), 'asked anew')
   delete globalThis.early
   delete globalThis.location
+})
+
+// The script of a worker that nobody named came 2 to 4 seconds late, behind the shapes of the whole fair, and
+// until then nothing around the visitor was asked for. So a new worker is named, or stands here.
+test('every worker is named at the start, or known to be needed later or not at all', () => {
+  const later = [
+    ...['cells', 'enlarge', 'halved', 'limbs', 'mirrorFiles', 'nearShapes', 'painted'],
+    // Asked for by hand, while the visitor walks, or where a file lacks something.
+    ...['kept', 'cut', 'outlook'],
+  ]
+  const made = new Set()
+  for (const file of globSync('src/**/*.ts'))
+    for (const [, name] of readFileSync(file, 'utf8').matchAll(/new URL\('[^']*?(\w+)\.worker\.ts'/g))
+      made.add(name)
+  const named = helpers.filter((name) => name.endsWith('.worker')).map((name) => name.slice(0, -7))
+  assert.deepEqual([...made].sort(), [...named, ...later].sort())
 })
