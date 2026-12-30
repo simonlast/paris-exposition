@@ -122,7 +122,7 @@ function listen() {
       heard = sounds(() => ({
         view,
         water: draw?.water,
-        share: guide?.telling() ? 0.45 : screen === 'archive' ? 0.4 : 1,
+        share: !looked() ? 0 : guide?.telling() ? 0.45 : screen === 'archive' ? 0.4 : 1,
       }))
       if (!silent) heard.play()
     },
