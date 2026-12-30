@@ -54,7 +54,7 @@ import {
 } from '../world/model'
 import { pair } from '../archive/pair'
 import { photoOrbs } from '../archive/photoOrbs'
-import { register } from '../archive/postcard/register.ts'
+import { glide, register, type Pose } from '../archive/postcard/register.ts'
 import { shell } from './shell'
 import { createStride } from './stride'
 
@@ -226,8 +226,7 @@ document.addEventListener('pointerover', (e) => {
 })
 // A postcard lies over the page, and the walk stands behind it exactly as its photograph was taken.
 // Stepping inside straightens it up on the way.
-type Frame = ReturnType<typeof register> & { yaw: number; pitch: number }
-type Pose = Frame & { y: number }
+type Frame = Omit<Pose, 'y'>
 let behind:
   | {
       m: Match
@@ -309,16 +308,9 @@ function stepIn(dt: number) {
   if (!behind?.way) return
   const { way } = behind
   way.time = Math.min(1, way.time + (reduceMotion.matches ? 1 : dt / 1.8))
-  const s = way.time * way.time * (3 - 2 * way.time)
-  const between = (key: keyof Pose) => way.from[key] + (way.to[key] - way.from[key]) * s
-  behind.at = {
-    fov: between('fov'),
-    rise: between('rise'),
-    roll: between('roll'),
-    yaw: between('yaw'),
-    pitch: between('pitch'),
-  }
-  view = { ...view, y: between('y'), yaw: behind.at.yaw, pitch: behind.at.pitch }
+  const { y, ...at } = glide(way.from, way.to, way.time)
+  behind.at = at
+  view = { ...view, y, yaw: at.yaw, pitch: at.pitch }
   zoom = behind.at.fov
   dirty = true
   if (way.time < 1) return
