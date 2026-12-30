@@ -50,7 +50,7 @@ await page.goto(server.resolvedUrls.local[0] + '#0,70,94,29,-37,-11,1,-1,compari
 await page.waitForSelector('#load[hidden]', { state: 'attached' })
 let last = ''
 for (let i = 0; i < steps; i++) {
-  if (i) await page.click('#otherPlate', { timeout: gpu ? 15000 : 600000 })
+  if (i) await page.keyboard.press('ArrowRight')
   await page.waitForFunction((id) => document.querySelector('#pair')?.dataset.photo !== id, last)
   const { id, wait, lost, card, heap } = await page.evaluate(async () => {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))

@@ -46,7 +46,8 @@ try {
   const reached = (id) => page.waitForFunction((name) => window.film.at(-1)?.id === name, id)
   await page.goto(url + '751')
   await reached('751')
-  await page.locator('#fromHere').click()
+  await page.click('#closePair')
+  await page.click('#closePhoto')
   await reached('walk')
   await page.evaluate(
     (hash) => {
@@ -55,6 +56,8 @@ try {
     new URL(url + 'A73764X').hash,
   )
   await reached('A73764X')
+  await page.click('#closePair')
+  await page.click('#closePhoto')
   await page.keyboard.down('w')
   try {
     await reached('walk')
