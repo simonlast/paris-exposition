@@ -599,6 +599,7 @@ const pictures = inTime(
   (ms) => {
     log.card(ms)
     tuner?.took(ms)
+    draw?.took(ms)
   },
 )
 // For the log: whether this picture had to wait for the card, and when the one before was begun. Only
@@ -637,8 +638,10 @@ function next() {
 function frame(time: number, late = false) {
   // The next one then shows where one looks by that time, and goes as far as the time in between.
   const full = !!draw && pictures.full(time)
-  const every = matched || behind || keeping ? undefined : draw?.turns()
-  if (full && !every) {
+  const plain = matched || behind || keeping
+  const every = plain ? undefined : draw?.turns()
+  const steady = !plain && !every && !!draw?.steady()
+  if (full && !every && !steady) {
     held = true
     if (!late) beat(time)
     next()
@@ -679,6 +682,15 @@ function frame(time: number, late = false) {
         // What one sees goes on while the card is behind. Only the next part of a picture waits.
         held = !shows(time, every, news, full) && (held || full)
       } else held = false
+      return next()
+    }
+    // Where it needs longer than a turn each picture stays for as many, and is begun and shown on that beat.
+    if (steady) {
+      if (news || draw.turning()) {
+        previous = earlier
+        stepped(time, news)
+      }
+      held = false
       return next()
     }
     draw.still()
@@ -757,10 +769,34 @@ function shows(time: number, every: number, news: boolean, full: boolean) {
     if (drew) previous = { began, page: performance.now() - began }
   })
   since++
-  if (!drew) return false
+  if (drew) begins(time, began, waited, earlier, changed, since - 1)
+  return drew
+}
+/** The same where each picture stays for as many turns as the last. */
+function stepped(time: number, news: boolean) {
+  const changed = dirty,
+    earlier = previous
+  draw!.push([...keys].some((key) => key !== 'shift'))
+  const at = moves() ? Math.max(0, time - begun) : 0
+  const drew = draw!.stepped(view, at, time, zoom, news, (page) => {
+    pictures.handed()
+    previous = { began: time, page }
+  })
+  if (drew) begins(time, time, false, earlier, changed, 0)
+  return drew
+}
+/** What the page does once a new picture was begun. */
+function begins(
+  time: number,
+  began: number,
+  waited: boolean,
+  earlier: typeof previous,
+  changed: boolean,
+  moved: number,
+) {
   if (earlier && changed)
     log.drew({
-      ...{ x: view.x, z: view.z, aloft: view.y > 3, held: waited, moved: since - 1 },
+      ...{ x: view.x, z: view.z, aloft: view.y > 3, held: waited, moved },
       gap: began - earlier.began,
       page: earlier.page,
       dots: `${canvas.width}x${canvas.height}, ${Math.round(100 * draw!.part())} % of them drawn`,
@@ -774,7 +810,6 @@ function shows(time: number, every: number, news: boolean, full: boolean) {
     remember()
   }
   renderTime = time
-  return true
 }
 window.addEventListener('blur', stride.stop)
 document.addEventListener('visibilitychange', () => {

@@ -325,3 +325,70 @@ export async function open(wide, high) {
   }
   return { judge }
 }
+
+/**
+ * A picture that is withheld must not reach the page before it is laid there, and then it is the same to the last
+ * dot as one that is shown at once. Tells how many dots differ each time (src/app/onTheBeat.ts).
+ */
+export async function laid(wide, high) {
+  const canvas = document.createElement('canvas')
+  // A page of its own, as nobody can read a real one.
+  let about, page
+  canvas.getContext = () => ({
+    canvas,
+    configure: (how) => (about = how),
+    unconfigure() {},
+    getConfiguration: () => about,
+    getCurrentTexture: () =>
+      page?.width === canvas.width && page.height === canvas.height
+        ? page
+        : (page = about.device.createTexture({
+            size: [canvas.width, canvas.height],
+            format: about.format,
+            usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+          })),
+  })
+  const over = await openWebGPU(canvas, { show: true })
+  await over.prepared
+  const renderer = new T.WebGLRenderer({ canvas, context: over.gl })
+  renderer.setSize(wide, high, false)
+  const { scene } = garden()
+  const eye = new T.PerspectiveCamera(55, wide / high, 0.1, 200)
+  const card = over.gl.getExtension('MARQUETRY_card')
+  const { device } = card
+  const draw = (x) => {
+    eye.position.set(x, 1.62, 3)
+    renderer.render(scene, eye)
+  }
+  const turn = () => new Promise((next) => requestAnimationFrame(() => setTimeout(next)))
+  const line = Math.ceil((4 * wide) / 256) * 256
+  async function read() {
+    const back = device.createBuffer({ size: line * high, usage: 9 })
+    const to = device.createCommandEncoder()
+    to.copyTextureToBuffer({ texture: page }, { buffer: back, bytesPerRow: line }, [wide, high])
+    device.queue.submit([to.finish()])
+    await back.mapAsync(GPUMapMode.READ)
+    return new Uint32Array(back.getMappedRange().slice(0))
+  }
+  const off = (a, b) => a.reduce((n, v, i) => n + (v !== b[i]), 0)
+  for (let k = 0; k < 4; k++) (draw(1), await turn())
+  const other = await read()
+  for (let k = 0; k < 4; k++) (draw(0), await turn())
+  const first = await read()
+  card.withholds(true)
+  draw(1)
+  await turn()
+  const kept = await read()
+  card.lays()
+  const shown = await read()
+  // The next one is drawn into the same place, and the page keeps what it has.
+  draw(0)
+  await turn()
+  const next = await read()
+  return {
+    moved: off(first, other),
+    before: off(first, kept),
+    laid: off(other, shown),
+    after: off(shown, next),
+  }
+}

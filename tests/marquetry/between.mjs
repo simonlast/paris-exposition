@@ -1,5 +1,6 @@
 // Whether a picture that is moved to where the eye is by now looks like one drawn for it, and how much better
 // that is than to leave the last one standing (src/marquetry/between.ts).
+// The way `laid` tells whether a picture that is withheld comes to the page as it was drawn.
 //   node tests/marquetry/between.mjs [way] [--gpu] [--show] [--held]
 // --show keeps the last two turns of each way in .test/between: as they should be, and as they are.
 // --held also tells how far off a picture is that stays where it was.
@@ -40,6 +41,25 @@ const server = await createServer({
 await server.listen()
 let failed = 0
 try {
+  if (!only.length || only.includes('laid')) {
+    const page = await browser.newPage()
+    page.on('pageerror', (e) => (failed++, console.log('error:', e.message)))
+    page.on('console', (m) => m.type() === 'warning' && !failed++ && console.log(m.text().slice(0, 600)))
+    await page.route('**/between.html', (r) =>
+      r.fulfill({ contentType: 'text/html', body: '<title>Between</title>' }),
+    )
+    await page.goto(server.resolvedUrls.local[0] + 'between.html')
+    const { moved, before, laid, after } = await page.evaluate(
+      async ([wide, high]) => (await import('/tests/marquetry/between.js')).laid(wide, high),
+      [wide / 2, high],
+    )
+    const wrong = !moved || before || laid || after
+    if (wrong) failed++
+    console.log(
+      `${wrong ? 'WRONG ' : ''}laid: ${moved} dots differ between two places, ${before} change before a picture is laid down, ${laid} are not as drawn, ${after} change after`,
+    )
+    await page.close()
+  }
   for (const [way, most] of Object.entries(ways).filter(
     ([name]) => !only.length || only.includes(name),
   )) {
