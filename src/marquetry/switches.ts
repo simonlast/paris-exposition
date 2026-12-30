@@ -73,6 +73,8 @@ export interface Switches {
   untimed?: boolean
   // Bytes on the card for shapes in pieces.
   room?: number
+  /** The rows of each shelf of that room (shelves.ts), so that a small scene fills more than one. */
+  shelf?: number
   // At which block the list of what is drawn bare begins, to test with numbers as large as those
   // of a large scene. Set before the page opens.
   listsFrom?: number
