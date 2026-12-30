@@ -108,14 +108,19 @@ function uncover() {
   if (document.activeElement === poster) poster.blur()
 }
 
-// What one hears. It is fetched after the first press, as no browser plays anything before, and steps
-// back for a story. Over photographs it is quiet, until one steps inside.
+// What one hears. It is made ready behind the poster and begins with the first press, as no browser plays
+// anything before. It steps back for a story. Over photographs it is quiet, until one steps inside.
 let heard: ReturnType<(typeof import('./sounds'))['sounds']> | undefined,
-  hearing: Promise<unknown> | undefined
+  hearing: Promise<unknown> | undefined,
+  pressed = false
 function listen() {
   if (!poster.classList.contains('gone')) return
-  heard?.play()
-  hearing ??= again(() => import('./sounds')).then(
+  pressed = true
+  if (heard) heard.play()
+  else void tune()
+}
+function tune() {
+  return (hearing ??= again(() => import('./sounds')).then(
     ({ sounds }) => {
       heard = sounds(() => ({
         view,
@@ -128,10 +133,10 @@ function listen() {
               ? 0.4
               : 1,
       }))
-      heard.play()
+      if (pressed) heard.play()
     },
     (error) => console.warn('The sounds could not load', error),
-  )
+  ))
 }
 for (const press of ['click', 'keydown'] as const) window.addEventListener(press, listen)
 
@@ -964,6 +969,7 @@ again(() => import('./world'))
     draw = scene
     log.event('scene made')
     frame(performance.now())
+    void tune()
     // Nobody is let in before the fair itself moves with them. The first pictures still take long, so
     // they pass behind the poster.
     if (!matched)
