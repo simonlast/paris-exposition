@@ -1228,8 +1228,7 @@ export function plantCrowns(
   /** Until then the ball of all of it stands for each, so less of what is out of sight is left out. */
   function roomNear(site: Site, row: number, { many, pages }: (typeof forms)[number]) {
     const start = pages.take(2 * row + 1, many)
-    for (let b = start; b < start + many; b++) pages.own.at.set(site.ball, 4 * b)
-    pages.touch(start, start + many)
+    pages.fill(site.ball, start, start + many)
     site.clusters.ready = 0
     site.clusters.held++
     site.clusters.rough = true
@@ -1244,8 +1243,7 @@ export function plantCrowns(
     if (had >= some) return
     const start = pages.take(2 * row, some),
       room = pages.room(2 * row)
-    for (let b = had; b < room; b++) pages.own.at.set(site.ball, 4 * (start + b))
-    pages.touch(start + had, start + room)
+    pages.fill(site.ball, start + had, start + room)
   }
   const pageOf = ({ form, row, far }: Fit) => forms[form].sites[row][far ? 'far' : 'clusters']
   /** Takes over balls that fit, if their page still has the room they were made for. */

@@ -7,5 +7,6 @@ Pictures came late while things were loading. A recording of sixteen walks, jump
 - The visitor's own view hardly writes anything down again by now, counted in the fair: nothing in most pictures of a walk, some 20 of 707 draws in a picture just after the door. A new mirror still writes everything in its first two pictures, once for each of the two sets of numbers that take turns.
 - What all draws share is found out by comparing marks of their values, in about 60 % of the time.
 - Shapes, packed pictures, pools, shop windows, the river's mirror and patches of shade share one budget (`src/marquetry/allowance.ts`). It took the place of two counters that pools had for themselves.
+- Trees take longest on arrival, when all leaves of a crown first get the ball of the whole crown. That is written in one go now (`fill` in `src/marquetry/balls.ts`), about twelve times as fast in a trial by itself.
 
-Left as they were: the setting out of trees, and the first drawing of all in a new place.
+Left as it was: the first drawing of all in a new place.
