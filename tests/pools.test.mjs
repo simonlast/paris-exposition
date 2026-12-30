@@ -61,23 +61,19 @@ test('Who stands by a pool has its picture at the first step, also once somethin
     assert.equal(shown(), 1, `${i} pictures after something new came`)
   }
   // Whoever walks has the true mirror as well, and it neither leaves when they stop nor when they go on.
-  const { mirrorShown, mirrorMoved, mirrorPart } = aroundUniforms
+  const { mirrorShown, mirrorPart } = aroundUniforms
   assert.equal(mirrorShown.value, 1)
-  assert.equal(mirrorMoved.value, 1)
   for (let i = 0; i < 60; i++) {
     look(false)
     assert.equal(mirrorShown.value, 1, `${i} pictures after a stop`)
-    assert.ok(mirrorPart.value[0].z > 0)
+    assert.ok(mirrorPart.value.some(({ z }) => z > 0))
   }
-  // That of somebody at rest is seen from their own place, and no ray has to be followed in it.
-  assert.equal(mirrorMoved.value, 0)
+  assert.equal(pools.waiting(), false, 'and at rest nothing more is drawn')
   look(false, 0.01)
   assert.equal(mirrorShown.value, 1)
-  assert.equal(mirrorMoved.value, 1)
   // A photograph has its own, at once, and gives the walk back what it had.
   look(false, 0, true)
   assert.equal(mirrorShown.value, 1)
-  assert.equal(mirrorMoved.value, 0)
   look(false, 0.01)
   // A leap leaves it behind.
   for (let i = 0; i < 6; i++) look(false, i ? 0.01 : 3)
@@ -101,7 +97,7 @@ test('A pool that comes into view while somebody stands still gets its true mirr
     drawn = 0
   const look = () =>
     pools.step({
-      renderer: { ...renderer, render: () => void drawn++ },
+      renderer: { ...renderer, render: (what) => void (what === scene && drawn++) },
       scene,
       eye,
       frustum,
@@ -118,6 +114,7 @@ test('A pool that comes into view while somebody stands still gets its true mirr
   for (let i = 0; i < 400 && look(); i++);
   assert.equal(mirrorShown.value, 1)
   // It is drawn once, and then nothing more.
+  assert.ok(drawn > 0)
   drawn = 0
   for (let i = 0; i < 40; i++) assert.equal(look(), false)
   assert.equal(drawn, 0)
@@ -185,7 +182,7 @@ test('Whoever turns away and back finds the whole mirror again in the first pict
   const scene = new T.Scene(),
     eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000),
     pools = poolPictures(scene)
-  const { mirrorShown, mirrorPart, mirrorProject } = aroundUniforms
+  const { mirrorShown } = aroundUniforms
   const { pool } = pools.pools
     .map((pool) => ({ pool, away: pool.spot.distanceTo(at) }))
     .reduce((a, b) => (b.away < a.away ? b : a))
@@ -201,7 +198,7 @@ test('Whoever turns away and back finds the whole mirror again in the first pict
       for (let z = -905.9; z < -894; z += 0.4) {
         if (!inside(clip, x, z)) continue
         all++
-        got += mirrorPart.value.some(({ z: w }, i) => w && inside(mirrorProject.value[i], x, z))
+        got += pools.kept().some(({ project }) => inside(project, x, z))
       }
     return all ? got / all : 1
   }
@@ -252,7 +249,7 @@ test('Not even a glance away costs a wide pool the mirror of what one looked at'
   const scene = new T.Scene(),
     eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000),
     pools = poolPictures(scene)
-  const { mirrorShown, mirrorPart, mirrorProject } = aroundUniforms
+  const { mirrorShown } = aroundUniforms
   const { pool } = pools.pools
     .map((pool) => ({ pool, away: pool.spot.distanceTo(at) }))
     .reduce((a, b) => (b.away < a.away ? b : a))
@@ -268,7 +265,7 @@ test('Not even a glance away costs a wide pool the mirror of what one looked at'
       for (let z = -965.9; z < -954; z += 0.4) {
         if (!inside(clip, x, z)) continue
         all++
-        got += mirrorPart.value.some(({ z: w }, i) => w && inside(mirrorProject.value[i], x, z))
+        got += pools.kept().some(({ project }) => inside(project, x, z))
       }
     return all ? got / all : 1
   }
@@ -313,7 +310,7 @@ test('Whoever glances aside while walking on has the mirror back within a few fr
   const scene = new T.Scene(),
     eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000),
     pools = poolPictures(scene)
-  const { mirrorShown, mirrorPart, mirrorProject } = aroundUniforms
+  const { mirrorShown } = aroundUniforms
   const { pool } = pools.pools
     .map((pool) => ({ pool, away: pool.spot.distanceTo(at) }))
     .reduce((a, b) => (b.away < a.away ? b : a))
@@ -329,7 +326,7 @@ test('Whoever glances aside while walking on has the mirror back within a few fr
       for (let z = -1025.9; z < -1014; z += 0.4) {
         if (!inside(clip, x, z)) continue
         all++
-        got += mirrorPart.value.some(({ z: w }, i) => w && inside(mirrorProject.value[i], x, z))
+        got += pools.kept().some(({ project }) => inside(project, x, z))
       }
     return all ? got / all : 1
   }
@@ -383,7 +380,7 @@ test('After a leap the water shows the plain sky, and its own mirror a few frame
   const scene = new T.Scene(),
     eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000),
     pools = poolPictures(scene)
-  const { mirrorShown, mirrorPart, mirrorProject, aroundFrom } = aroundUniforms
+  const { mirrorShown, aroundFrom } = aroundUniforms
   const { pool } = pools.pools
     .map((pool) => ({ pool, away: pool.spot.distanceTo(at) }))
     .reduce((a, b) => (b.away < a.away ? b : a))
@@ -399,7 +396,7 @@ test('After a leap the water shows the plain sky, and its own mirror a few frame
       for (let z = -1085.9; z < -1074; z += 0.4) {
         if (!inside(clip, x, z)) continue
         all++
-        got += mirrorPart.value.some(({ z: w }, i) => w && inside(mirrorProject.value[i], x, z))
+        got += pools.kept().some(({ project }) => inside(project, x, z))
       }
     return all ? got / all : 1
   }
