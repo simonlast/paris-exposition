@@ -122,6 +122,8 @@ const pace = { mirror: 4, street: 2, crowded: 8, landing: 6, silver: 2 }
 // Large windows that may be drawn in one frame, those first whose picture is farthest off. The
 // others keep what they have until it is their turn.
 const atOnce = 3
+// How sharp a picture has to be still for an eye that turns, against one that is drawn now.
+const enough = { small: 0.7, large: 0.85 }
 // Bent glass that still waits for its picture mirrors dim surroundings instead, as under trees or
 // between houses. Plain daylight made it shine like a lamp.
 const dim = 0.12
@@ -660,18 +662,17 @@ export function spread(
 }
 const point = new T.Vector2()
 
-// Whether a picture taken with `held` has all of a pane that the screen shows. The pane is cut
-// at the sides of the screen first, and each corner of what is left is looked for in it.
-// What is seen in a pane lies between its glass and the far distance, so both are looked for.
+// The part of a pane that the screen shows, as this eye has its corners and as a picture taken with `held`
+// does: at the glass, and in the far distance behind it.
 type Corner = { now: T.Vector4; then: T.Vector4; away: T.Vector4 }
-export function covers(
+function inSight(
   corners: T.Vector3[],
   fold: (p: T.Vector3) => T.Vector3,
   clip: T.Matrix4,
   held: T.Matrix4,
   { x, y }: T.Vector2,
   image: T.Vector3,
-) {
+): Corner[] {
   let rest: Corner[] = corners.map((c) => {
     const now = new T.Vector4(...fold(c).toArray(), 1),
       then = now.clone().applyMatrix4(held),
@@ -701,8 +702,22 @@ export function covers(
     })
     rest = next
   }
+  return rest
+}
+type Looked = Parameters<typeof inSight>
+// Whether that picture has all of it. What is seen in a pane lies between its glass and the far distance, so
+// both are looked for.
+export function covers(...pane: Looked) {
   const holds = ({ x, y, w }: T.Vector4) => w > 0 && Math.max(Math.abs(x), Math.abs(y)) < w
-  return rest.every(({ then, away }) => holds(then) && holds(away))
+  return inSight(...pane).every(({ then, away }) => holds(then) && holds(away))
+}
+/**
+ * How sharp a picture taken with `held` still is in a pane, for an eye that has only turned since: 1 as one
+ * drawn now, and less where the pane has come nearer to the edge of the screen, which has more dots for the
+ * same angle. Nothing else in a mirror changes while one turns.
+ */
+export function sharpIn(...pane: Looked) {
+  return Math.min(1, ...inSight(...pane).map(({ now, then }) => (now.w / Math.max(1e-6, then.w)) ** 1.5))
 }
 
 // Turn `mirror` into the eye's image behind a sheet, looking out through the
@@ -1026,8 +1041,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       image.setFromMatrixPosition(mirror.matrixWorld)
       const whole = fresh && panes.every((p) => covers(p.corners, fold, clip, s.held, screen, image))
       // An eye that only turns sees the same picture behind the glass. It is not as sharp
-      // where a pane has come nearer to the edge, so it is drawn again once the eye has
-      // turned a little, or rests.
+      // where a pane has come nearer to the edge, so it is drawn again once that shows, or
+      // the eye rests. The dots of the moment count the same way.
       const silver = s.coat && across > plain
       const small =
         resting ||
@@ -1048,9 +1063,15 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
         lag[small ? 'small' : silver ? 'silver' : 'large'],
       )
       if (anew) s.stale = true
-      const kept = whole && !s.stale && !still && s.lens === lens[5] * height
+      const kept = whole && !s.stale && !still
+      const dots = lens[5] * height
+      const sharp = () =>
+        (s.lens / dots) *
+        Math.min(...panes.map((p) => sharpIn(p.corners, fold, clip, s.held, screen, image)))
       // A large one is drawn at once. A small one fades in, and out if its picture outlives.
-      const holds = fresh && (resting ? kept && rests && !moved && !turned : moved < outlived * near)
+      const holds =
+        fresh &&
+        (resting ? kept && rests && !moved && !turned && s.lens === dots : moved < outlived * near)
       s.trust = small ? T.MathUtils.clamp(s.trust + (holds ? 0.1 : -0.1), 0, 1) : 1
       if (!fresh) s.trust = 0
       // Above 1 it never asks for the street, not even where its picture ends.
@@ -1061,9 +1082,9 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       }
       if (resting && !rests) continue
       if (kept && (small || panes.every((p) => s.shows.has(p)))) {
-        if (!turned && !moved) continue
-        if (small && !resting && shift < 0.25 && turned < 0.12) continue
-        if (!rests && lagging < 1 && turned < (small ? 0.4 : 0.12)) {
+        if (!turned && !moved && s.lens === dots) continue
+        if (small && !resting && shift < 0.25 && turned < 0.12 && s.lens === dots) continue
+        if (!rests && lagging < 1 && sharp() > enough[small ? 'small' : 'large']) {
           dull = true
           continue
         }

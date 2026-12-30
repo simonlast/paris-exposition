@@ -163,7 +163,10 @@ test('An eye that only turns keeps what a window shows, until it rests', () => {
   assert.deepEqual(frame(0.1), [1, false], 'and is made sharp at rest')
   assert.deepEqual(frame(0.1), [0, false])
   assert.deepEqual(frame(0.1, { anew: true }), [1, false], 'finer shapes have come')
-  assert.deepEqual(frame(1.5), [1, false], 'far round it is drawn again')
+  assert.deepEqual(frame(1.5), [0, true], 'further round it is still sharp enough')
+  assert.deepEqual(frame(1.5), [1, false])
+  assert.deepEqual(frame(7), [1, false], 'near the edge of the screen it would not be')
+  assert.deepEqual(frame(1.5), [1, false], 'and more of it comes in on the way back')
   eye.position.x += 0.01
   assert.deepEqual(frame(1.5), [0, true], 'a small step only shifts what it shows')
   assert.deepEqual(frame(1.5), [1, false], 'and at rest it is made sharp again')
@@ -235,6 +238,32 @@ test('A window at the edge of the screen is not drawn in every frame of a turn',
     else assert.deepEqual([renderer.drawn.length, more], [i === 41 ? 1 : 0, false], `at rest, ${i}`)
   }
   assert.ok(drawn <= 9, `${drawn} times in 41 frames`)
+})
+
+test('A window is drawn again in a turn only once it would look soft, and not by the degree', () => {
+  // A hall with a large window. Whoever looks round in it stands still.
+  const { scene, sheets } = street([0, 1.7, 4, 2, 2.4, Math.PI])
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.position.set(0, 1.7, 0)
+  const renderer = recorder()
+  const update = drawnBy(windowMirrors(scene, sheets))
+  let softest = 1
+  for (let k = 0; k <= 24; k++) {
+    // From one side to the other in a second, at 24 pictures.
+    const a = -0.42 + 0.035 * k
+    const frustum = look(eye, [4 * Math.tan(a), 1.7, 4])
+    update({ renderer, scene, eye, frustum, plant, light: 'walk', still: false })
+    const { held, panes } = sheets[0]
+    const clip = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+    // How many dots the picture has at each corner for one of the screen, along one way.
+    for (const c of panes[0].corners) {
+      const own = new T.Vector4(...c, 1).applyMatrix4(clip)
+      const kept = new T.Vector4(...c, 1).applyMatrix4(held)
+      softest = Math.min(softest, (own.w / kept.w) ** 1.5)
+    }
+  }
+  assert.ok(renderer.drawn.length <= 3, `${renderer.drawn.length} times in 25 pictures`)
+  assert.ok(softest > 0.84, `down to ${softest}`)
 })
 
 test('Small windows far away are left alone while what they show stays put', () => {
