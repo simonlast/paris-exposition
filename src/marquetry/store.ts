@@ -114,6 +114,9 @@ const glaring = 32
 // alone a slow page gave up what it still missed before its turn came.
 const patience = 30,
   patient = 2000
+// Who asks for what may be needed where somebody goes next. In flight that is out of date long before
+// two seconds are over, and would push out what comes after it. So frames alone count for them.
+const guesses = new Set(['ahead', 'course'])
 // Gaps are filled a little at a time, and only after so many frames in which nobody asked for
 // anything. Nobody sees them, and at once they took the line and the card from whoever came there.
 const settled = 60
@@ -287,14 +290,16 @@ export function storeOf(
     call: number
     at: number
     who: string
+    /** Whether nobody misses it yet, and it was asked for as somebody might. */
+    guess: boolean
     /** Whether it is being read. */
     reads?: boolean
   }
   let asked: Asked[] = []
   // These and the ones that are being read, by name.
   const pending = new Map<number, Asked>()
-  const want = (wish: Omit<Asked, 'at'>) => {
-    const one = { ...wish, at: performance.now() }
+  const want = (wish: Omit<Asked, 'at' | 'guess'>) => {
+    const one = { ...wish, at: performance.now(), guess: guesses.has(wish.who) }
     asked.push(one)
     pending.set(nameOf(one.shape, one.step), one)
   }
@@ -1069,6 +1074,7 @@ export function storeOf(
       const one = state[step] === 1 ? pending.get(nameOf(shape as Inner, step)) : undefined
       if (!one || (!arrived && one.who === 'first' && who !== 'outline')) return
       if (one.call < calls) [one.call, one.at] = [calls, performance.now()]
+      one.guess &&= guesses.has(who)
       if (by <= 1.001 * one.by) return
       one.by = by
       if (one.reads) void Promise.resolve(shape.read(step, by)).catch(() => {})
@@ -1364,7 +1370,8 @@ export function storeOf(
       store.strain = Math.max(1, store.strain / 1.1)
     // By one look at the clock: whatever leaves the queue has to be forgotten, or nobody can ask for it again.
     const now = performance.now()
-    const nobody = ({ call, at }: Asked) => calls - call > patience && now - at > patient
+    const nobody = ({ call, at, guess }: Asked) =>
+      calls - call > patience && (guess || now - at > patient)
     const old = asked.filter(nobody)
     if (old.length) {
       asked = asked.filter((one) => !nobody(one))

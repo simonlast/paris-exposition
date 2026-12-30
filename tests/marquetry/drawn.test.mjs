@@ -434,6 +434,28 @@ test('What waits for its turn is given up only after a while without anybody who
   assert.equal(last.state[s], 0)
   store.reader = undefined
 })
+test('What somebody might need next is given up after thirty pictures, unless a view misses it by then', async (t) => {
+  let now = 0
+  t.mock.method(performance, 'now', () => now)
+  const { store } = await shop()
+  const never = Object.assign((from) => (from ? new Promise(() => {}) : inMemory(0, body.length)), {})
+  const shapes = []
+  while (shapes.length * all.length < 900) shapes.push(await store.add(head.slice(), never))
+  const [ahead, course, seen] = shapes.slice(-3)
+  const [s] = rough.filter((s) => !seen.here[s])
+  // The line is full with others before their turn comes.
+  for (const shape of shapes.slice(0, -3)) for (const s of all) store.ask(shape, s, 9)
+  store.ask(ahead, s, 2, 'ahead')
+  store.ask(course, s, 2, 'course')
+  store.ask(seen, s, 2, 'ahead')
+  store.ask(seen, s, 1, 'eye')
+  for (let i = 0; i < 40; i++) (store.load(4e6), (now += 17))
+  assert.deepEqual(
+    [ahead, course, seen].map(({ state }) => state[s]),
+    [0, 0, 1],
+  )
+  store.reader = undefined
+})
 test('What a view asked for is not fetched again once the file of the place has brought it', async () => {
   const { drawn, part, whole } = await open()
   await whole
