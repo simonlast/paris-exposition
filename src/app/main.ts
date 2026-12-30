@@ -120,6 +120,7 @@ function listen() {
       heard = sounds(() => ({
         view,
         water: draw?.water,
+        trees: draw?.trees,
         share:
           !behind?.way && (behind || matched || screen === 'archive' || !looked())
             ? 0
