@@ -44,6 +44,8 @@ export interface Drawn {
   into: GPURenderBundleEncoderDescriptor
   /** The pictures it takes. */
   uses: object[]
+  /** The same draw for another list, which goes its own way from now on. */
+  with(args: GPUBuffer): Drawn
   /** Whether all it takes is still there. A picture that was only made anew is taken up. */
   holds: () => boolean
 }
@@ -94,6 +96,15 @@ type Held = { value: Int32Array; many: number; at: number }
 /** One name in a program: its number, and where its value is, in each stage that has it. */
 type Field = { id: number; stage: number; words: Uint32Array; places: Place[] }
 type Place = { stage: number; words: Uint32Array }
+/** What one list knows, for another to begin with. */
+type Known = {
+  kept: [number, Kept][]
+  ways: number[]
+  numbers: Int32Array<ArrayBuffer>
+  used: number
+  frame: number
+  empty: [Drawn['program'], number[][]][]
+}
 /** What a name does: nobody saw it change, it changes for all alike, or for one alone. */
 const still = 0,
   shared = 1,
@@ -182,17 +193,17 @@ export function againOn(device: GPUDevice) {
    * One list, for one camera. `likely` are names of numbers that will change. With `shows`
    * whatever can be drawn bare draws only the triangles that show.
    */
-  return function repeats(likely: string[] = [], shows?: Shows) {
-    const kept = new Map<number, Kept>()
+  return function repeats(likely: string[] = [], shows?: Shows, from?: Known) {
+    const kept = new Map<number, Kept>(from?.kept)
     /** What each name does. One that is not in it yet is still. */
-    const ways: number[] = []
+    const ways: number[] = [...(from?.ways ?? [])]
     for (const name of likely) ways[idOf(name)] = shared
     /** The draws that are watched for a name. */
     let watched: (Kept[] | undefined)[] = []
-    let numbers = new Int32Array(1 << 16),
-      used = 0,
+    let numbers = from?.numbers ?? new Int32Array(1 << 16),
+      used = from?.used ?? 0,
       turn = 0,
-      frame = 0,
+      frame = from?.frame ?? 0,
       watching = false,
       /** Whether a name is watched by fewer than two, so that whoever comes may be needed. */
       few = true,
@@ -258,7 +269,7 @@ export function againOn(device: GPUDevice) {
     const anewWith = (part: number) => sides.forEach(({ bundles }) => (bundles[part] = undefined))
     const anewAll = () => sides.forEach((one) => (one.bundles = []))
     /** Places among the numbers that nobody has any more. */
-    const empty = new Map<Drawn['program'], number[][]>()
+    const empty = new Map<Drawn['program'], number[][]>(from?.empty)
     const told = { repeated: 0, usual: 0, own: 0, watched: 0, made: 0 }
     const repeated = (k: Kept) => k.ripe && !k.own && !k.watched && !k.asked
     function join(k: Kept) {
@@ -282,14 +293,17 @@ export function againOn(device: GPUDevice) {
       listed = false
       touch(k)
     }
+    /** Puts a value where a draw has it, in each stage. */
+    function lie(k: Kept, f: number, value: Int32Array, into = numbers) {
+      for (const { stage, words } of k.fields[f].places)
+        for (let i = 0; i < words.length; i++) into[k.at[stage] + words[i]] = value[i]
+    }
     // It takes back what it held together with others.
     function part(k: Kept) {
       k.holds!.forEach((one, f) => {
         if (!one) return
-        const { id, places } = k.fields[f]
-        for (const { stage, words } of places)
-          for (let i = 0; i < words.length; i++) numbers[k.at[stage] + words[i]] = one.value[i]
-        const all = held[id]
+        lie(k, f, one.value)
+        const all = held[k.fields[f].id]
         if (--one.many || !all?.includes(one)) return
         all.splice(all.indexOf(one), 1)
         wasted += one.value.length
@@ -903,6 +917,26 @@ export function againOn(device: GPUDevice) {
           if (!k.drawn.holds()) leave(n)
           else if (pictures !== k.drawn.pictures) stir(k)
         }
+      },
+      /**
+       * A list for another camera that knows all that this one does. What belongs to a camera is
+       * found out as if this one had leapt. `args` is where the card says how much the other draws.
+       */
+      copy(args: GPUBuffer) {
+        const own = numbers.slice()
+        const all = Array.from(kept, ([n, k]): [number, Kept] => {
+          k.holds?.forEach((one, f) => one && lie(k, f, one.value, own))
+          return [n, { ...k, drawn: k.drawn.with(args), holds: undefined, changed: [], watched: false }]
+        })
+        const places = Array.from(empty, ([program, some]): [Drawn['program'], number[][]] => [
+          program,
+          [...some],
+        ])
+        return repeats([], shows, { kept: all, ways, numbers: own, used, frame, empty: places })
+      },
+      /** The list of corners that it draws from. */
+      get index() {
+        for (const { drawn } of kept.values()) return drawn.index
       },
       /** Drop one, as it will be drawn in another way. The others go on. */
       leave,

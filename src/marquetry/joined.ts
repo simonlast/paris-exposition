@@ -1313,8 +1313,8 @@ export function* joining(
         course?: Seen
         parts: Map<T.Camera, Seen>
         others: Map<T.Camera, { seen: Seen; used: number }>
-        /** Those whose camera draws nothing any more, the one that was used last at the end. */
-        free: Seen[]
+        /** What those knew whose camera draws nothing any more, one list for each kind of picture. */
+        known: Repeats[]
       }
     | undefined
   // Which of them a camera has. What a mirror shows is kept while it stands still.
@@ -1326,19 +1326,20 @@ export function* joining(
       return parts.get(camera)!
     }
     if (isEye(eye)) return views!.eye
-    const { others, free } = views!
+    const { others, known } = views!
     let one = others.get(camera)
     if (!one) {
       if (others.size >= 12) {
         const [[oldest]] = [...others].sort(([, a], [, b]) => a.used - b.used)
         letGo(oldest)
       }
-      // One that is free knows all draws already, best those into the same kind of picture.
-      let at = free.map((seen) => card!.fits(seen.again(withCamera))).lastIndexOf(true)
-      if (at < 0 && others.size + free.length >= 12) at = 0
-      const [known] = at < 0 ? [] : free.splice(at, 1)
-      known?.resume()
-      others.set(camera, (one = { seen: known ?? chooser!.view(0.1, true, false, 'mirror'), used: 0 }))
+      const seen = chooser!.view(0.1, true, false, 'mirror')
+      const from = [...[...others.values()].map((one) => one.seen.again(withCamera)), ...known].find(
+        (list) => card!.fits(list),
+      )
+      // With one finish for all nothing is written down.
+      if (from && !scene.overrideMaterial) seen.learn(from)
+      others.set(camera, (one = { seen, used: 0 }))
     }
     one.used = frames
     return one.seen
@@ -1353,8 +1354,9 @@ export function* joining(
       const { at, tries } = maps.get(camera) ?? { at: -Infinity, tries: 0 }
       maps.set(camera, { at, tries, rough: behindOf(seen.told) || seen.told.rough > 0 })
     }
-    seen.pause()
-    views!.free.push(seen)
+    const list = seen.again(withCamera)
+    views!.known = [list, ...views!.known.filter(({ into }) => into !== list.into)]
+    seen.end()
     views!.others.delete(camera)
   }
   /**
@@ -3050,7 +3052,7 @@ export function* joining(
           sun: chooser.view(1, true, false, 'sun', true),
           parts: new Map(),
           others: new Map(),
-          free: [],
+          known: [],
         }
       }
       const shapes = new Map<Place, Promise<Packed | undefined>>()

@@ -1450,7 +1450,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     let rowsSize = ''
     let seen: GPUBuffer | undefined,
       out: GPUBuffer | undefined,
-      // The last one, while there is none.
+      // The one that is written down in what is repeated, while there is none.
       gone: GPUBuffer | undefined,
       slots: GPUTexture | undefined,
       picture: WebGLTexture
@@ -1523,6 +1523,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       },
       /** Draws of one camera that are kept and repeated. */
       again: undefined as Repeats | undefined,
+      /**
+       * Begins with the draws that another camera knows. To find them all out takes every draw of the
+       * scene the usual way in two pictures, and each of those comes late.
+       */
+      learn(from: Repeats) {
+        lists.again = from.copy(draws)
+        gone = lists.again.index
+      },
       shows,
       /** `triangles` says how many the group had when that was last told. */
       draw(group: number, keep = false, triangles = 0) {
@@ -1957,7 +1965,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       stale === staleThen &&
       store.texture() === heldThen &&
       serves.holds(sight)
-    const blank = () => ({
+    const told = {
       triangles: 0,
       /** In how many pictures the choice of the one before was good enough. */
       served: 0,
@@ -1990,8 +1998,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       strain: 1,
       /** Bytes on the card for what is chosen. */
       room: 0,
-    })
-    const told = blank()
+    }
     // The most that was chosen since it last gave its room back. While a scene opens that is far
     // more than later.
     const peak = [0, 0]
@@ -2004,16 +2011,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       const long = got[3] > 1e7
       if (got[3] > (long ? 0.85 : 0.7) * lists.corners) lists.need[1] = (long ? 1.3 : 2) * got[3]
     }
-    // How many cameras it has had.
-    let life = 0
     function answer(back: GPUBuffer, at: number, rank: number, by: number, sees: boolean) {
-      const then = life
       back.mapAsync(GPUMapMode.READ).then(
         () => {
-          if (life !== then) {
-            back.unmap()
-            return card.stock.give(back)
-          }
           const got = new Uint32Array(back.getMappedRange())
           peak[0] = Math.max(peak[0], got[1])
           peak[1] = Math.max(peak[1], got[3])
@@ -2068,17 +2068,14 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         () => {},
       )
     }
-    function empty() {
-      last = undefined
-      if (!lists.seen) return
+    // Hundreds of megabytes after many shadows were drawn, and of no use once they are.
+    const giveBack = () => {
+      if (!lists.seen || frame - lastFrame < (probe?.rest ?? 600)) return
       lists.rest()
       told.room = 0
       lists.need = [Math.max(32768, 1.5 * peak[0]), Math.max(first / 8, 1.5 * peak[1])]
       peak.fill(0)
-    }
-    // Hundreds of megabytes after many shadows were drawn, and of no use once they are.
-    const giveBack = () => {
-      if (lists.seen && frame - lastFrame >= (probe?.rest ?? 600)) empty()
+      last = undefined
     }
     if (kept) idle.add(giveBack)
     // While a scene opens far more is chosen than ever later, and this list is never idle. Once the eye
@@ -2288,37 +2285,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       again: (likely?: string[]) => (lists.again ??= card.repeats(likely, lists.shows)),
       /** What finds out which of its triangles show, if it was asked to. */
       shows: lists.shows,
+      learn: (from: Repeats) => lists.learn(from),
       /** How many steps that the last picture lacked have still not come. */
       lacks: () => missing.size,
-      /**
-       * Its camera draws nothing any more. What that saw keeps nothing in use from now on, but how its
-       * draws are written down stays for the next camera (`resume`). To find that out anew takes every
-       * draw of the scene the usual way in two pictures, and each of them comes late.
-       */
-      pause() {
-        life++
-        for (const one of [mine, earlier]) views.delete(one)
-        waiting.delete(follow)
-        idle.delete(giveBack)
-        missing.clear()
-        round.clear()
-        toldOf = written = undefined
-        earlier.many = settles = 0
-        blind = 1
-        worst.least = 0
-        before?.end()
-        before = undefined
-        empty()
-        Object.assign(told, blank())
-      },
-      /** It is for another camera from now on, which may stand anywhere. */
-      resume() {
-        for (const one of [mine, earlier]) views.add(one)
-        if (kept) {
-          waiting.add(follow)
-          idle.add(giveBack)
-        }
-      },
       /** Give back what it takes on the card. */
       end() {
         views.delete(mine)

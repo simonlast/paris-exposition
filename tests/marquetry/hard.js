@@ -391,9 +391,9 @@ export const cases = {
     }
     return { 'at rest': await it.picture() }
   },
-  // Twenty windows, each with a camera of its own. Only so many cameras are known at a time, and one that
-  // comes later takes over how the draws of another are written down. To draw all of them the usual
-  // way for each would make one late picture after another.
+  // Twenty windows, each with a camera of its own. Only so many cameras are known at a time, and each
+  // but the first begins with the draws that another one knows. To draw all of them the usual way for
+  // each would make one late picture after another.
   async 'mirrors one after another'(plain, told) {
     const it = await open(plain, { trees: 12, grass: 200, houses: 8 })
     await it.ready
@@ -428,7 +428,7 @@ export const cases = {
     }
     if (joined) {
       Object.assign(told, { usual })
-      const late = usual.slice(12)
+      const late = usual.slice(1)
       if (late.some((share) => share > 0.6)) throw Error('All drawn the usual way: ' + usual)
     }
     return pictures

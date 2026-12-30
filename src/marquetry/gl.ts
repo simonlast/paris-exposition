@@ -2592,17 +2592,42 @@ export async function glOver(
     })
     const { from } = feed
     const { how, group } = boundOf(p)
+    return drawnOf(
+      {
+        program: p,
+        pipeline: pipeline!,
+        pictures: group,
+        list: listGroup,
+        vertices: from.map(({ gpu, offset }) => ({ gpu, offset })),
+        index,
+        args,
+        offset,
+        into: intoOf(s.draw),
+        uses: pictures.map((x) => x.picture),
+      },
+      p,
+      from,
+      how,
+      pictures,
+    )
+  }
+  function drawnOf(
+    what: Omit<Drawn, 'holds' | 'with'>,
+    p: Program,
+    from: Feed['from'],
+    how: string,
+    pictures: { picture: Picture; shadow: boolean; id: number }[],
+  ): Drawn {
     const again: Drawn = {
-      program: p,
-      pipeline: pipeline!,
-      pictures: group,
-      list: listGroup,
-      vertices: from.map(({ gpu, offset }) => ({ gpu, offset })),
-      index,
-      args,
-      offset,
-      into: intoOf(s.draw),
-      uses: pictures.map((x) => x.picture),
+      ...what,
+      with: (args) =>
+        drawnOf(
+          { ...what, index: again.index, pictures: again.pictures, args },
+          p,
+          from,
+          how,
+          pictures.map((x) => ({ ...x })),
+        ),
       holds() {
         if (p.failed) return false
         for (const { gpu, room } of from) if (room && room.gpu !== gpu) return false

@@ -49,8 +49,8 @@ function stage(count, rare = () => false, mirrored = () => false) {
         setBindGroup(i, g, offsets) {
           if (i === 0) [group, at] = [g, offsets]
         },
-        drawIndexedIndirect: (_args, n) =>
-          ++written && draws.push({ n, buffer: group.buffer, at, index }),
+        drawIndexedIndirect: (args, n) =>
+          ++written && draws.push({ n, args, buffer: group.buffer, at, index }),
         finish: () => draws,
       }
     },
@@ -72,7 +72,7 @@ function stage(count, rare = () => false, mirrored = () => false) {
         : []),
     ]),
   }))
-  const list = againOn(device)(['view'])
+  let list = againOn(device)(['view'])
   const pictures = Array.from({ length: count }, () => ({}))
   const pipelines = kinds.map((_, i) => ({ label: `${i}` }))
   const viewOf = ({ view: [x, y, z] }, n) => (mirrored(n) ? [-x, y, 0] : [x, y, z])
@@ -80,6 +80,12 @@ function stage(count, rare = () => false, mirrored = () => false) {
   return {
     list,
     filled,
+    /** From now on another camera is drawn, which knows what this one did. */
+    copy() {
+      const before = list
+      list = list.copy('its own')
+      return () => (list = before)
+    },
     frame(world) {
       const due = pictures.map((_, n) => list.due(n))
       list.next()
@@ -101,6 +107,7 @@ function stage(count, rare = () => false, mirrored = () => false) {
         program.data[0].i[4] = truth[3]
         program.data[1].i[0] = kind > 2 ? world.rare : kind ? world.time : 0
         const drawn = {
+          with: (args) => ({ ...drawn, args }),
           program,
           pipeline: pipelines[kind],
           pictures: pictures[n],
@@ -374,4 +381,26 @@ test('What was drawn once is repeated, also if the eye and the clock moved meanw
   const { usual, wrong } = frame({ view: [4, 5, 6], time: 1, looks })
   assert.equal(wrong, 0)
   assert.ok(usual < 24, `${usual} the usual way in the second picture`)
+})
+
+test('Another camera begins with what one knows, and leaves that one as it is', () => {
+  const count = 300
+  const { frame, copy } = stage(count, (n) => n % 50 === 7)
+  const world = {
+    view: [1, 2, 3],
+    time: 0,
+    rare: 5,
+    looks: Array.from({ length: count }, (_, n) => n % 7),
+  }
+  for (let i = 0; i < 6; i++) frame({ ...world, view: [i, 2, 3], time: i })
+  const back = copy()
+  for (let i = 0; i < 8; i++) {
+    const { usual, wrong } = frame({ ...world, view: [90 + i, 7, i], time: 40 + i })
+    assert.equal(wrong, 0, `picture ${i}`)
+    assert.ok(usual < 0.2 * count, `${usual} of ${count} drawn the usual way in picture ${i}`)
+  }
+  back()
+  const { usual, wrong } = frame({ ...world, view: [6, 2, 3], time: 6 })
+  assert.equal(wrong, 0)
+  assert.ok(usual < 0.2 * count)
 })
