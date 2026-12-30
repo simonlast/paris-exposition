@@ -513,6 +513,7 @@ test('What a view asked for is not fetched again once the file of the place has 
   }
   assert.deepEqual(read, [])
   assert.ok(store.gaps())
+  store.reader = undefined
 })
 test('Whatever is given up can be asked for again, however late the clock is looked at', async (t) => {
   // It goes on while the queue is gone through, as a real one does.

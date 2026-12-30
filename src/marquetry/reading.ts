@@ -189,5 +189,7 @@ export function readingApart(
     near: (files: string[]) => post({ near: files.map(whole) }),
     /** Fetch so many bytes of the roughest steps while nothing else is asked for. */
     ahead: (bytes: number) => post({ ahead: bytes }),
+    /** Fetches nothing more that nobody asked for, until it is told to go on. */
+    pause: (on: boolean) => post({ pause: on }),
   }
 }
