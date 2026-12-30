@@ -8,8 +8,14 @@ export const waiting = 1
 const patience = 200
 
 /** `idle` ends when the card has done all it was handed so far. */
-export function inTime(idle: () => Promise<unknown> | undefined, most: () => number) {
+export function inTime(
+  idle: () => Promise<unknown> | undefined,
+  most: () => number,
+  /** Hears how long the card was at work on each picture. It works on one after the other. */
+  took?: (ms: number) => void,
+) {
   let under = 0,
+    done = 0,
     since: number | undefined,
     next: (() => void) | undefined
   return {
@@ -30,7 +36,11 @@ export function inTime(idle: () => Promise<unknown> | undefined, most: () => num
     /** Call it after each picture. */
     handed() {
       under++
+      const begun = performance.now()
       const over = () => {
+        const now = performance.now()
+        took?.(now - Math.max(begun, done))
+        done = now
         under--
         if (under <= most()) next?.()
       }

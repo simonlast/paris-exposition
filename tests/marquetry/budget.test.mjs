@@ -60,3 +60,24 @@ test('What is left of a picture falls as it works, down to the least', () => {
   now = 30
   assert.equal(budget.left(10, 2), 2)
 })
+
+test('A slow page gives each picture more, so that as much of every second goes to what comes', () => {
+  const of = (every) => {
+    let now = 0
+    const budget = budgetOf(() => now)
+    for (let i = 0; i < 100; i++) (budget.begin(), (now += every))
+    return budget.pace()
+  }
+  assert.equal(of(8), 1)
+  // A flight that only just misses sixty isn't made slower still.
+  assert.equal(of(20), 1)
+  assert.ok(Math.abs(of(1000 / 30) - 2) < 0.01)
+  assert.ok(Math.abs(of(50) - 3) < 0.01)
+  assert.equal(of(400), 6)
+  // One that stood still changes little.
+  let now = 0
+  const budget = budgetOf(() => now)
+  for (let i = 0; i < 100; i++) (budget.begin(), (now += i === 98 ? 5000 : 16))
+  budget.begin()
+  assert.ok(budget.pace() < 1.3)
+})

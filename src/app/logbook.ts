@@ -26,6 +26,7 @@ const read = (keeps: Keeps): Visit[] => {
 const parts = [
   'start',
   'later',
+  'pace',
   ...Array.from({ length: blocksKept }, (_, i) => String(i).padStart(2, '0')),
 ]
 
@@ -64,17 +65,103 @@ export function openVisit(keeps: Keeps, id: string) {
     },
     second(line: string) {
       lines.push(line.slice(0, longest))
-      put(`${shelf} ${id} ${parts[2 + block]}`, lines.join('\n'))
+      put(`${shelf} ${id} ${parts[3 + block]}`, lines.join('\n'))
       if (lines.length < inBlock) return
       lines.length = 0
       block = (block + 1) % blocksKept
     },
+    pace: (text: string) => put(`${shelf} ${id} pace`, text),
     ended(how: 'fell' | 'left', is = true) {
       if (own[how] === is) return
       // Another tab may have opened since.
       visits = read(keeps).map((v) => (v.id === id ? own : v))
       own[how] = is
       list()
+    },
+  }
+}
+
+/** A picture that comes this many milliseconds after the one before is late, for sixty a second. */
+const late = 21
+/** Upper ends of the steps in which the gaps between pictures are counted. */
+const gaps = [9, 13, 17.5, late, 26, 34, 50, 100, Infinity]
+/** Metres of ground that count as one place, and how many of them stay. */
+const wide = 15,
+  placesKept = 30
+export type Drawn = {
+  x: number
+  z: number
+  /** On foot, or in the air. */
+  aloft: boolean
+  /** Milliseconds since the picture before, and of the page's own work for that one. */
+  gap: number
+  page: number
+  /** Whether the page had to wait for the card before it could begin. */
+  held: boolean
+  dots: string
+}
+type Place = Record<
+  'pictures' | 'time' | 'page' | 'card' | 'answers' | 'byCard' | 'byPage' | 'other',
+  number
+> & {
+  steps: number[]
+  dots: string
+}
+
+/** How fast pictures follow each other while one moves, place by place, and what made the late ones late. */
+export function paces() {
+  const places = new Map<string, Place>()
+  let here: Place | undefined,
+    // How long the card took for the last picture it is through with.
+    last = 0
+  return {
+    drew({ x, z, aloft, gap, page, held, dots }: Drawn) {
+      const [i, j] = [x, z].map((v) => Math.round(v / wide) * wide)
+      const name = `${i},${j}${aloft ? ' in the air' : ''}`
+      here = places.get(name)
+      // The place where one was last stays longest.
+      if (here) places.delete(name)
+      here ??= {
+        ...{ pictures: 0, time: 0, page: 0, card: 0, answers: 0, byCard: 0, byPage: 0, other: 0 },
+        steps: gaps.map(() => 0),
+        dots,
+      }
+      places.set(name, here)
+      if (places.size > placesKept) places.delete(places.keys().next().value!)
+      here.pictures++
+      here.time += gap
+      here.page += page
+      here.dots = dots
+      here.steps[gaps.findIndex((end) => gap <= end)]++
+      if (gap > late) here[held || last > late - 5 ? 'byCard' : page > late - 5 ? 'byPage' : 'other']++
+    },
+    /** How long the card was at work on one picture. */
+    card(ms: number) {
+      last = ms
+      if (!here) return
+      here.card += ms
+      here.answers++
+    },
+    text() {
+      const lines = [...places].map(([name, p]) => {
+        const share = (part: number) => {
+          let left = part * p.pictures
+          return gaps[p.steps.findIndex((n) => (left -= n) <= 0)]
+        }
+        const upTo = (ms: number) => (ms === Infinity ? 'over 100' : `up to ${ms}`)
+        return {
+          pace: (1000 * p.pictures) / p.time,
+          line:
+            `near ${name}: ${((1000 * p.pictures) / p.time).toFixed(1)} a second over ${p.pictures} pictures, ` +
+            `half ${upTo(share(0.5))} ms, 95 of 100 ${upTo(share(0.95))}, ` +
+            `late ${p.byCard + p.byPage + p.other} (card ${p.byCard}, page ${p.byPage}, other ${p.other}), ` +
+            `each takes the page ${(p.page / p.pictures).toFixed(1)}, the card ${p.answers ? (p.card / p.answers).toFixed(1) : '?'} ms, ${p.dots}`,
+        }
+      })
+      return lines
+        .sort((a, b) => a.pace - b.pace)
+        .map(({ line }) => line)
+        .join('\n')
     },
   }
 }
@@ -261,6 +348,9 @@ export function watchCard(gpu: Pick<GPU, 'requestAdapter'>, tell: (text: string)
 const quiet = {
   event: (_: string) => {},
   picture: (_: number) => {},
+  drew: (_: Drawn) => {},
+  card: (_: number) => {},
+  pause: (_: boolean) => {},
   fell: (_: string) => {},
 }
 export type Logbook = typeof quiet
@@ -331,12 +421,16 @@ export function keepLog(where: () => string): Logbook {
     longestGap = 0,
     last: number | undefined,
     pauses = 0,
-    ticked = performance.now()
+    ticked = performance.now(),
+    drawn = 0,
+    paused = false
+  const pace = paces()
+  addEventListener('pagehide', () => drawn && visit.pace(pace.text()))
   setInterval(() => {
     const time = performance.now()
     const late = time - ticked - 1000
     ticked = time
-    if (document.hidden) {
+    if (document.hidden || paused) {
       last = undefined
       return
     }
@@ -347,9 +441,23 @@ export function keepLog(where: () => string): Logbook {
         `page ${memory ? MB(memory.usedJSHeapSize) : '?'} MB | ${where()}`,
     )
     pictures = longestGap = 0
+    // Some hundred pictures are enough to write it down again.
+    if (drawn < 200) return
+    drawn = 0
+    visit.pace(pace.text())
   }, 1000)
   return {
     event,
+    drew(picture) {
+      drawn++
+      pace.drew(picture)
+    },
+    card: pace.card,
+    pause(on) {
+      paused = on
+      last = undefined
+      if (on) visit.second(`${since()}nobody looks, paused`)
+    },
     /** One turn of the page's own clock, whether it drew something or not. */
     picture(time) {
       pictures++

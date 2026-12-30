@@ -1,5 +1,8 @@
 // For sixty pictures a second, one that comes so many milliseconds after the last is late.
 const late = 20
+// So long a picture takes at sixty a second, and this many times as much counts at the most.
+const even = 1000 / 60,
+  slowest = 6
 // What pictures in time may take in at most, against the usual, and how much more each allows.
 const most = 4,
   step = 0.5
@@ -13,15 +16,27 @@ const most = 4,
 export function budgetOf(clock = () => performance.now()) {
   let begun: number | undefined,
     usual = 0,
+    every = even,
     gives = 1
   return {
     /** A picture begins. */
     begin() {
       const now = clock()
-      if (begun !== undefined)
-        gives = now - begun > late ? Math.max(1, gives / 2) : Math.min(most, gives + step)
+      if (begun !== undefined) {
+        const took = now - begun
+        gives = took > late ? Math.max(1, gives / 2) : Math.min(most, gives + step)
+        // One picture that stood still is no measure here either.
+        every += 0.1 * (Math.min(took, 3 * every) - every)
+      }
       begun = now
     },
+    /**
+     * How many times longer than at sixty a second each picture takes. What comes in has to get the same
+     * share of every second: with the same few milliseconds of each picture, a page three times slower
+     * laid in a ninth. One that only just misses sixty gets no more, or that would keep it from getting back:
+     * it begins at 40 a second, and from 30 down the share is full.
+     */
+    pace: () => Math.min(slowest, Math.max(1, Math.min(every / even, 1 + 2 * (every / even - 1.5)))),
     /**
      * How many times as much as usual the pictures could do without coming late, for somebody who waits
      * for a new place and stands still. It grows a little with each that came in time, and halves at once
