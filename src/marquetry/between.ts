@@ -64,13 +64,14 @@ fn goes${its}(u:vec2f,z:f32)->vec3f{
  let q=told.${to}*vec4f(u*2.-1.,z*2.-1.,1.);
  return vec3f(q.xy/q.w*.5+.5,q.w);
 }
-// The other way: what lies here now, if so far off, was where? Over a plane of one depth that is a plain change
-// of view, and its inverse is made of its columns.
-fn back${its}(p:vec2f,z:f32)->vec2f{
+// The other way: what lies here now, if so far off, was where? Its place runs along a straight line and evenly
+// with the depth, whatever the two views are: only the third row of the sum below holds the depth, and it is
+// not in what one divides by. So two places give all of them.
+fn line${its}(p:vec2f)->mat2x2f{
  let m=told.${to};let here=vec3f(p*2.-1.,1.);
- let a=m[0].xyw;let b=m[1].xyw;let c=(m[2]*(z*2.-1.)+m[3]).xyw;
- let q=vec3f(dot(cross(b,c),here),dot(cross(c,a),here),dot(cross(a,b),here));
- return q.xy/q.z*.5+.5;
+ let a=m[0].xyw;let b=m[1].xyw;let c=m[2].xyw;let d=m[3].xyw-c;
+ let ab=cross(here,b);let ba=cross(a,here);let by=.5/dot(cross(a,b),here);
+ return mat2x2f(vec2f(dot(d,ab),dot(d,ba))*by+.5,vec2f(dot(c,ab),dot(c,ba))*2.*by);
 }
 fn around${its}(q:vec2f)->vec2f{
  return textureLoad(tiles${its},vec2i(clamp(floor(q*told.${dots}),vec2f(0.),told.${dots}-1.))/${tile},0).xy;
@@ -78,29 +79,34 @@ fn around${its}(q:vec2f)->vec2f{
 // What shows here lies in the kept picture on the way between where the nearest thing around would have stood
 // and where the farthest would. The first thing on that way that comes to lie here is it.
 fn find${its}(p:vec2f)->Found{
- var m=around${its}(back${its}(p,around${its}(p).y));
- let nearer=around${its}(back${its}(p,m.x));
+ let l=line${its}(p);
+ var m=around${its}(l[0]+l[1]*around${its}(p).y);
+ let nearer=around${its}(l[0]+l[1]*m.x);
  m=vec2f(min(m.x,nearer.x),max(m.y,nearer.y));
- let n=back${its}(p,m.x);let f=back${its}(p,m.y);let way=f-n;
- let long=length(way*told.${dots});
+ let n=l[0]+l[1]*m.x;let way=l[1]*(m.y-m.x);let f=n+way;
+ let dots=way*told.${dots};let long=length(dots);
  var q=.5*(n+f);var best=0.;
  if(long<.5){
-  q=back${its}(p,stood${its}(q));
+  q=l[0]+l[1]*stood${its}(q);
   best=length((goes${its}(q,stood${its}(q)).xy-p)*told.${dots});
  }
  else{
-  let many=clamp(ceil(long*2.)+2.,3.,${most}.);
-  best=1e9;
-  for(var i=-1.;i<=many;i+=1.){
-   let u=n+way*(i/(many-1.));
-   let off=length((goes${its}(u,stood${its}(u)).xy-p)*told.${dots});
-   if(off<best){best=off;q=u;}
-   if(off<=.5){break;}
+  // One step for each dot on the way, and a half one where it may lie. The first that lies here within half a
+  // dot is the one.
+  let many=min(ceil(max(abs(dots.x),abs(dots.y))),${most}.);
+  let each=(m.y-m.x)/many;let enough=.5*many/long;
+  best=1e9;var deep=0.;var size=1.;
+  for(var i=-1.;i<=many+1.;i+=size){
+   let u=n+way*(i/many);
+   let z=stood${its}(u);
+   let off=abs((z-m.x)/each-i);
+   if(off<best){best=off;q=u;deep=z;}
+   if(off<=enough){break;}
+   size=select(1.,.5,off<1.5);
   }
-  if(best<1.){
-   let u=back${its}(p,stood${its}(q));
-   if(abs(stood${its}(u)-stood${its}(q))<(m.y-m.x)*.2){q=u;}
-  }
+  best*=long/many;
+  let u=l[0]+l[1]*deep;
+  if(best<1.&&abs(stood${its}(u)-deep)<(m.y-m.x)*.2){q=u;}
  }
  if(any(q<vec2f(0.))||any(q>vec2f(1.))){best=1e9;}
  return Found(q,best,f,way/max(long,.001),m,long);
