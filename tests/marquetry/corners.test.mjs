@@ -134,3 +134,21 @@ test('Finishes that need the dots beside them, leave dots out or cost little kee
     KeepsDots,
   )
 })
+test('A shape with colours of its own has a finish at its corners, too', () => {
+  // The names of its numbers stand for what was looked up, and so do parts of a kind that are called the same.
+  const sheet = `#define JOINED_SHEET
+vec3 joinedIn_color;
+#define color joinedIn_color
+struct Ray{vec3 color;vec3 way;};
+uniform mat4 projectionMatrix;uniform vec3 position;
+out vec3 vColor;out vec3 vNormal;out vec3 vViewPosition;
+void main(){Ray ray;ray.color=color;vColor=ray.color;vNormal=position;vViewPosition=position;gl_Position=projectionMatrix*vec4(position,1.);}`
+  const finish = `struct Ray{vec3 color;vec3 way;};
+in vec3 vColor;in vec3 vNormal;in vec3 vViewPosition;
+layout(location = 0) out vec4 laid;
+void main(){Ray ray;ray.color=vColor;laid=vec4(ray.color,1.);}`
+  const [first] = atCorners(preprocess(sheet), preprocess(finish), true)
+  assert.equal(first.match(/\bstruct Ray\b/g).length, 1)
+  assert.match(first, /ray\.color=joinedIn_color/)
+  assert.doesNotMatch(first, /\.joinedIn_/)
+})
