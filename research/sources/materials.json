@@ -574,6 +574,21 @@
    "sounds/birds.mp3"
   ]
  },
+ "sound-city": {
+  "type": "material",
+  "title": "Villa Mulas-Mameli, Tuvixeddu",
+  "maker": "maciej janasik",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_62016_71361",
+  "licence": "Public domain",
+  "shows": "A city from the hill above it, Cagliari. 51 s of its calmest part, with the high tones taken out as distance does, as a loop.",
+  "supports": [
+   "*"
+  ],
+  "files": [
+   "sounds/city.mp3"
+  ]
+ },
  "sound-fountain": {
   "type": "material",
   "title": "Small waterfall #2",
