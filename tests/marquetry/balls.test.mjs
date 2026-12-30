@@ -51,3 +51,16 @@ test('Balls keep their place on the card, and only what changed is sent', () => 
   send()
   assert.equal(sent, 80)
 })
+
+test('Many copies get the same ball at once, and no others do', () => {
+  const pages = ballPages(8, 'which', 11)
+  const from = pages.take(3, 100)
+  pages.own.changed.length = 0
+  pages.fill([1, 2, 3, 4], from + 10, from + 60)
+  assert.deepEqual(pages.own.changed, [4 * (from + 10), 4 * (from + 60)])
+  for (let i = 0; i < 100; i++)
+    assert.deepEqual(
+      [...pages.own.at.subarray(4 * (from + i), 4 * (from + i + 1))],
+      i < 10 || i >= 60 ? [0, 0, 0, 0] : [1, 2, 3, 4],
+    )
+})

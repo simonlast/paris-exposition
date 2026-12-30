@@ -74,7 +74,7 @@ What a shader bends: say in `geometry.userData.moves` how far it carries a verte
 - What waits is given up only once nobody has missed it for thirty pictures and two seconds.
 - What the file of a place has brought isn't fetched a second time, also if a view had asked for it before.
 
-For a camera nobody has drawn with before, all draws of the scene would have to be written down, which is the longest single piece of work there is. So its view begins with a copy of what another view knows that is drawn into the same kind of picture (`copy` in `again.ts`). To the copy it is as if the camera had leapt.
+For a camera nobody has drawn with before, all draws of the scene would have to be written down, which is the longest single piece of work there is. So its view begins with a copy of what another view knows that is drawn into the same kind of picture (`copy` in `again.ts`). To the copy it is as if the camera had leapt. It also begins with as much room as the other one needed, or it would soon find out that it has too little and write everything down again.
 
 ## When things go wrong
 

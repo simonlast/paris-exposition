@@ -291,7 +291,7 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       const many = !!parts && Math.max(parts[0].length, parts[1].length) > some.most
       rest.lay(many ? [] : (parts?.[0] ?? allOfIt))
       // The first picture after a cut takes that one as well, so that it is made before anything comes.
-      some.lay(many || !known ? allOfIt : (parts?.[1] ?? []))
+      some.lay(many || (!known && comers.ask) ? allOfIt : (parts?.[1] ?? []))
       renderer.setRenderTarget(now)
       renderer.render(quad, screen)
       // At rest the blend settles on the plain picture, which is sharp by itself.
