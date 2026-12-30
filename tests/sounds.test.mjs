@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { loudness, mix, singing } from '../src/app/sounds.ts'
+import { loudness, mix, calls, pause } from '../src/app/sounds.ts'
 
 const at = (x, z, y = 1.62, yaw = 0) => ({ x, z, y, yaw, pitch: 0 })
 const water = [{ x: 0, y: 5, z: 491, flow: 1 }]
@@ -38,16 +38,20 @@ test('Rising swaps the sounds of the ground for the city, without a leap', () =>
   }
 })
 
-test('Birds rest longer than they sing, and never for minutes', () => {
-  let sung = 0,
-    rest = 0
-  for (let t = 0; t < 3600; t++) {
-    const now = singing(t)
-    sung += now
-    rest = now > 0.1 ? 0 : rest + 1
-    assert(rest < 100, `silent for ${rest} s at ${t}`)
+test('A bird calls about once a minute, and never two at once', () => {
+  const pauses = Array.from({ length: 1000 }, (_, i) => pause(i / 1000))
+  const mean = pauses.reduce((a, b) => a + b) / 1000
+  assert(mean > 45 && mean < 75, `${mean} s apart`)
+  assert(Math.min(...pauses) >= 5 * calls.each)
+})
+
+test('One sound leads at a place, with at most one behind it', () => {
+  const spots = [...water.map((w) => at(w.x + 3, w.z)), at(0, 0), at(0, -220), at(0, 300), at(0, 0, 200)]
+  for (const v of spots) {
+    const heard = mix(v, water)
+    const strong = ['wind', 'river', 'fountain', 'city'].filter((name) => heard[name] > 0.35)
+    assert(strong.length <= 2, `${strong} at ${v.x}, ${v.z}`)
   }
-  assert(sung / 3600 > 0.15 && sung / 3600 < 0.4, `${sung / 3600}`)
 })
 
 test('A walk along the axis has no leap in it', () => {

@@ -561,12 +561,12 @@
  },
  "sound-birds": {
   "type": "material",
-  "title": "Birds in the city #2",
-  "maker": "Joseph Sardin",
-  "archive": "BigSoundBank",
-  "link": "https://bigsoundbank.com/birds-in-the-city-2-s3576.html",
-  "licence": "CC0 1.0",
-  "shows": "Blackbirds, blackcaps, a wren and a robin from the garden side of a French town. 44 s of it, as a loop.",
+  "title": "Black bird, 16 Rue Sedaine, Paris",
+  "maker": "Laurent Vu The",
+  "archive": "Internet Archive, radio aporee",
+  "link": "https://archive.org/details/aporee_51997_59371",
+  "licence": "Public domain",
+  "shows": "A blackbird in a yard in Paris. Twelve of its calls, one at a time, moved further away by taking out some of the high tones and adding a little echo.",
   "supports": [
    "*"
   ],
@@ -626,7 +626,7 @@
   "archive": "BigSoundBank",
   "link": "https://bigsoundbank.com/forest-wind-in-the-trees-s0904.html",
   "licence": "CC0 1.0",
-  "shows": "Wind in the crowns of the forest of Rambouillet. 40 s of it, as a loop.",
+  "shows": "Wind in the crowns of the forest of Rambouillet. 40 s of it, with the high tones turned down, as a loop.",
   "supports": [
    "*"
   ],
