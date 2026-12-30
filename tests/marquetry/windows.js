@@ -50,18 +50,16 @@ export async function drawWindows(canvas, context, read) {
     const frustum = new T.Frustum().setFromProjectionMatrix(
       new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
     )
-    let drawn = 0
     for (let i = 0, more = true; more; i++) {
       if (i > 600) throw Error('The windows never come to rest')
       const update = { renderer, scene, eye, frustum, light: 'walk', still }
-      if (mirrors.plan(update)) drawn++
+      mirrors.plan(update)
       more = mirrors(update)
       // Files come from beside the page.
       if (i % 8 === 7) await new Promise((done) => setTimeout(done, 20))
     }
     renderStatic(renderer, scene, eye)
     pictures[name] = Array.from(await read(wide, high))
-    return drawn
   }
   const along = [[-34, 1.7, -3], [0, 1.7, -8.5], false],
     across = [[4, 1.7, 9], [3, 1.7, -8], false]
@@ -90,8 +88,12 @@ export async function drawWindows(canvas, context, read) {
   }
   scene.remove(...scene.children.filter((o) => o.name === 'shop window'))
   scene.add(clear)
-  const kept = windowMirrors(scene, shopWindows(scene, glass, white, daylight, streets))
-  const drawn = await look('clear windows, their street from files', ...across, kept)
+  const sheets = shopWindows(scene, glass, white, daylight, streets)
+  // A window close by draws its own mirror. Only drawings of the street count.
+  const { draw } = sheets.street
+  let drawn = 0
+  sheets.street.draw = (...how) => (drawn++, draw(...how))
+  await look('clear windows, their street from files', ...across, windowMirrors(scene, sheets))
   if (drawn) console.error(`The street was drawn ${drawn} times for windows that have their files`)
   const [a, b] = ['drawn', 'from files'].map((how) => pictures[`clear windows, their street ${how}`])
   const off = a.filter((v, i) => Math.abs(v - b[i]) > 2).length

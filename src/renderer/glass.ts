@@ -63,6 +63,10 @@ const glimpse = 20
 // stands in a plane of its own. When they took turns for a mirror, each had an old one, and what was
 // missing in it came from the street: smudges at L'Acropole that changed at every turn.
 const own = [7e4, 1.2e5]
+// Pixels across, from which a clear pane that keeps to the picture of its bay gets a true mirror once
+// the visitor stands still. It fades in over what is there already, softer, in the same place, and
+// out again at the next step.
+const atRest = 120
 // The same for silvered glass, by how many pixels its widest pane is across. It shines too strongly
 // for the picture of the street.
 const ownCoat = [18, 36]
@@ -470,7 +474,12 @@ function streetOnly(scene: T.Scene, sheets: Sheets) {
     'shop windows with the street',
     (s, size, away, eye) => {
       const across = (s.widest * size) / Math.max(away, 1e-3)
-      if (across < least || (s.coat ? across > ownCoat[0] : fills(s, eye, size) > own[0])) return
+      if (
+        across < least ||
+        across > (s.coat ? ownCoat[0] : atRest) ||
+        (!s.coat && fills(s, eye, size) > own[0])
+      )
+        return
       return T.MathUtils.smoothstep(across, least, full)
     },
     street,
@@ -965,7 +974,9 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
           ? T.MathUtils.smoothstep(across, ownCoat[0], ownCoat[1])
           : T.MathUtils.smoothstep(fills(s, from, size), own[0], own[1])
       if (most < 1) ask(panes)
-      if (!most) {
+      // Such a pane shows its own mirror only from the very place where it was drawn.
+      const resting = !s.coat && !most && across > atRest
+      if (!most && !(resting && (rests || s.trust))) {
         trust.value = s.trust = 0
         continue
       }
@@ -978,7 +989,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       // turned a little, or rests.
       const silver = s.coat && across > plain
       const small =
-        s.coat && !silver && (w - edge.x * width) * (h - edge.y * height) < 0.06 * width * height
+        resting ||
+        (s.coat && !silver && (w - edge.x * width) * (h - edge.y * height) < 0.06 * width * height)
       // How far what stands opposite may have shifted behind the glass since, in pixels. Panes
       // far away see hardly anything of a step.
       const near = Math.min(...panes.map((p) => p.box.distanceToPoint(from)))
@@ -997,18 +1009,19 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       if (anew) s.stale = true
       const kept = whole && !s.stale && !still && s.lens === lens[5] * height
       // A large one is drawn at once. A small one fades in, and out if its picture outlives.
-      const holds = fresh && moved < outlived * near
+      const holds = fresh && (resting ? kept && rests && !moved && !turned : moved < outlived * near)
       s.trust = small ? T.MathUtils.clamp(s.trust + (holds ? 0.1 : -0.1), 0, 1) : 1
       if (!fresh) s.trust = 0
       // Above 1 it never asks for the street, not even where its picture ends.
-      trust.value = !small && whole && most === 1 ? 2 : Math.min(most, s.trust)
+      trust.value = !small && whole && most === 1 ? 2 : Math.min(resting ? 1 : most, s.trust)
       if (small && s.trust < 1) {
         dull = true
         if (most === 1) ask(panes)
       }
+      if (resting && !rests) continue
       if (kept && (small || panes.every((p) => s.shows.has(p)))) {
         if (!turned && !moved) continue
-        if (small && shift < 0.25 && turned < 0.12) continue
+        if (small && !resting && shift < 0.25 && turned < 0.12) continue
         if (!rests && lagging < 1 && turned < (small ? 0.4 : 0.12)) {
           dull = true
           continue

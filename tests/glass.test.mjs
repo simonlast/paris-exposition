@@ -458,7 +458,7 @@ test('What glass mirrors may be coarser straight on, and not at a glancing view'
   assert.equal(coarserIn([pane(40), pane(0)], normal, 0, eye), 4)
 })
 
-test('Narrow panes that each stand aslant keep the one picture of their bay, near by and at rest', () => {
+test('Narrow panes that stand aslant keep to the picture of their bay, and sharpen at rest', () => {
   // L'Acropole from four metres: when each fold waited for its turn to be drawn, one had an old
   // mirror mixed with the street, and what was missing in it changed at every turn.
   const { scene, sheets } = street(
@@ -467,14 +467,34 @@ test('Narrow panes that each stand aslant keep the one picture of their bay, nea
   const step = drawnBy(windowMirrors(scene, sheets)),
     renderer = recorder(),
     eye = new T.PerspectiveCamera(50, 1.54, 0.12, 2500)
-  for (let i = 0; i <= 90; i++) {
-    // Two metres a second, and a second of rest.
-    const x = Math.min(i, 60) / 30 - 1
+  const at = (x) => {
+    const before = renderer.drawn.length
     eye.position.set(x, 1.62, 0)
     const frustum = look(eye, [x, 1.62, -9])
-    step({ renderer, scene, eye, frustum, light: 'day', still: false })
-    for (const s of sheets) assert.ok(!s.target && !s.material.uniforms.trust.value, `frame ${i}`)
+    const more = step({ renderer, scene, eye, frustum, light: 'day', still: false })
+    const trusts = sheets.map((s) => s.material.uniforms.trust.value)
+    // The street of each bay is drawn once here, as there are no files.
+    const own = renderer.drawn.slice(before).filter((d) => sheets.some((s) => s.target === d.target))
+    return { drawn: own.length, trusts, more }
   }
+  const walk = (from, frames) => Array.from({ length: frames }, (_, i) => at(from + i / 30))
+  for (const { drawn, trusts } of walk(-1, 40)) assert.ok(!drawn && trusts.every((t) => t === 0))
+  // At rest each fades in, never by a leap, and then nothing goes on.
+  let had = at(0.3).trusts,
+    last
+  for (let i = 0; i < 60; i++) {
+    last = at(0.3)
+    last.trusts.forEach((t, k) => assert.ok(t >= had[k] && t - had[k] < 0.11))
+    had = last.trusts
+  }
+  assert.ok(had.filter((t) => t === 1).length >= 4 && !last.more && !last.drawn)
+  // Who walks on sees them fade out again, and none drawn anew.
+  const on = walk(0.34, 20)
+  on.forEach(({ drawn, trusts }, i) => {
+    assert.equal(drawn, 0)
+    trusts.forEach((t, k) => assert.ok(Math.abs(t - (i ? on[i - 1].trusts : had)[k]) < 0.11))
+  })
+  assert.ok(on.at(-1).trusts.every((t) => t === 0))
 })
 
 test('A window mirrors the same with few dots in motion and with all of them at rest', () => {
