@@ -17,6 +17,38 @@ function empty(picture: HTMLCanvasElement) {
 }
 
 /**
+ * Copies the picture that the scene has just drawn, to be called in the same breath. The new renderer puts
+ * it on the page as soon as the page's own work is done (`present` in marquetry/gl.ts). Before that the
+ * canvas is black, and once it is on the screen as well.
+ */
+export function copied(
+  view: HTMLCanvasElement,
+  canvas: HTMLCanvasElement,
+  then?: (is: boolean) => void,
+) {
+  queueMicrotask(() => {
+    if (canvas.width !== view.width) canvas.width = view.width
+    if (canvas.height !== view.height) canvas.height = view.height
+    canvas.getContext('2d', { alpha: false })!.drawImage(view, 0, 0)
+    then?.(!empty(canvas))
+  })
+}
+
+const quick = matchMedia('(prefers-reduced-motion: reduce)')
+/** Fades something away that lies over the scene, and hides it. */
+export function gone(over: HTMLElement) {
+  if (over.hidden) return
+  const fade = over.animate([{}, { opacity: 0 }], {
+    duration: quick.matches ? 0 : 700,
+    fill: 'forwards',
+  })
+  fade.onfinish = () => {
+    over.hidden = true
+    fade.cancel()
+  }
+}
+
+/**
  * Zooming into the scene beside a photograph only magnifies what is there, as it does the
  * photograph. The picture that was complete last stays before the scene meanwhile, and the scene is
  * drawn behind it at its new size. That comes through once it is complete.
@@ -75,14 +107,7 @@ export function held(view: HTMLCanvasElement, changed: () => void) {
     /** The scene has just drawn this part, `complete` or not. To be called in the same breath. */
     drawn(part: Part, complete: boolean) {
       if (holds && !complete && performance.now() - touched < patience) return
-      const { canvas } = fresh
-      // The new renderer puts its picture on the page as soon as the page's own work is done (`present`
-      // in marquetry/gl.ts). Before that the canvas is black, and once it is on the screen as well.
-      queueMicrotask(() => {
-        if (canvas.width !== view.width) canvas.width = view.width
-        if (canvas.height !== view.height) canvas.height = view.height
-        canvas.getContext('2d', { alpha: false })!.drawImage(view, 0, 0)
-      })
+      copied(view, fresh.canvas)
       fresh.part = { ...part }
       if (!holds) return
       holds = false

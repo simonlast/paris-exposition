@@ -12,10 +12,16 @@
   background: none;
   color: inherit;
   outline: none;
-  --veil: #161514;
+  --veil: #161514d9;
 }
 #lightbox::backdrop {
   background: none;
+}
+/* The walk as it stood before, until it can be drawn from behind the photograph. */
+#lastly {
+  position: absolute;
+  width: 100%;
+  height: 100%;
 }
 #lightbox :is(#card, #behind) {
   position: absolute;
@@ -24,16 +30,14 @@
   width: var(--w);
   height: var(--h);
 }
-/* The dark around the card, with a window behind it that opens once the fair stands there. */
+/* The shade around the card, with a window behind it that opens once the fair stands there. */
 #behind {
   box-shadow: 0 0 0 200vmax var(--veil);
-  transition: box-shadow 0.7s;
 }
 #behind i {
   position: absolute;
-  inset: -1px;
+  inset: 0;
   background: var(--veil);
-  transition: opacity 0.7s ease-in-out;
 }
 /* The corner that is up, for fingers and keys. */
 #stepIn {
@@ -63,15 +67,13 @@
 .leaving #stepIn {
   visibility: hidden;
 }
-.live #behind {
-  box-shadow: 0 0 0 200vmax #161514d9;
-}
 .live #behind i {
   opacity: 0;
+  transition: opacity 0.7s ease-in-out;
 }
 .leaving #behind {
   box-shadow: 0 0 0 200vmax #16151400;
-  transition-duration: 0.9s;
+  transition: box-shadow 0.9s;
 }
 #card {
   padding: var(--border);
@@ -143,6 +145,13 @@
 /* Nothing else shows through the window behind the card. */
 .carded :is(#explore, #tour) {
   visibility: hidden;
+}
+/* The card has a cross of its own up there. */
+header {
+  transition: opacity 0.3s;
+}
+.carded header {
+  opacity: 0;
 }
 
 @media (orientation: portrait) and (max-width: 700px) {
