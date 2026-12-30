@@ -39,6 +39,7 @@ import {
   without,
   type V3,
 } from '../../kit/southKit.ts'
+import { noise } from './plumet.ts'
 
 const timber = 0x6b3c2d,
   granite = 0xb9b2a2,
@@ -431,14 +432,15 @@ function paving() {
   }
   // The joints show as fine dark lines in A45500 and A46722S.
   const l = 0.222,
-    gap = 0.004,
-    y = court.floor + 0.004
+    y = court.floor + 0.013
   // u and v run along the two directions of the bricks.
   const world = (u: number, v: number) => [(u - v) * Math.SQRT1_2, (u + v) * Math.SQRT1_2] as const
   const brick = (u: number, v: number, W: number, D: number) => {
     const middle = world(u + W / 2, v + D / 2)
     if (!inside(...middle)) return
     const k = p.length / 3
+    // The plate has open joints of a finger's width beside others that are nearly shut.
+    const gap = 0.0035 + 0.004 * roll() ** 2
     const dy = 0.0018 * (roll() - 0.5),
       tilt = 0.002 * (roll() - 0.5)
     for (const [du, dv, up] of [
@@ -451,8 +453,8 @@ function paving() {
       p.push(x, y + dy + up, z)
     }
     tone
-      .setHex([0xb9b6ad, 0xb0ada4, 0xc1beb5, 0xa9a69e, 0xb6b2a8][Math.floor(roll() * 5)])
-      .multiplyScalar(0.94 + 0.12 * roll())
+      .setHex([0x827c71, 0x7b766b, 0x898376, 0x74706a, 0x807868][Math.floor(roll() * 5)])
+      .multiplyScalar((0.9 + 0.18 * roll()) * (0.84 + 0.3 * noise(middle[0] * 0.9, middle[1] * 0.9)))
     for (let i = 0; i < 4; i++) tones.push(tone.r * 255, tone.g * 255, tone.b * 255, 255)
     index.push(k, k + 1, k + 2, k, k + 2, k + 3)
   }
@@ -470,11 +472,34 @@ function paving() {
   g.setIndex(index)
   g.computeVertexNormals()
   const parts = [painted(g)]
-  const flat = (shape: T.Shape, y: number) => {
+  const flat = (shape: T.Shape, y: number, tone = 0xd2cfc8) => {
     const m = new T.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, y, 0)
     m.deleteAttribute('uv')
-    parts.push(painted(m, speck(61, 0xd2cfc8)))
+    parts.push(painted(m, speck(61, tone)))
   }
+  // Black earth in the joints, a little below the bricks.
+  const bed = new T.Shape(
+    [
+      [-5.3, -1.45],
+      [-4.3, -1.45],
+      [-1.45, -4.3],
+      [-1.45, -5.3],
+      [1.45, -5.3],
+      [1.45, -4.3],
+      [4.3, -1.45],
+      [5.3, -1.45],
+      [5.3, 1.45],
+      [4.3, 1.45],
+      [1.45, 4.3],
+      [1.45, 5.3],
+      [-1.45, 5.3],
+      [-1.45, 4.3],
+      [-4.3, 1.45],
+      [-5.3, 1.45],
+    ].map(([x, z]) => new T.Vector2(x, z)),
+  )
+  bed.holes.push(new T.Path().absarc(0, 0, 2.05, 0, 2 * Math.PI, true))
+  flat(bed, y - 0.009, 0x3d382e)
   // Eight sides round the grass, one square to each arm of the garden (A46722S).
   const octagon = new T.Shape(
     Array.from({ length: 8 }, (_, i) => {
@@ -1284,7 +1309,10 @@ const banks = (n: number): [number, number][][] => [
 // A47055S: a low wall with dark tiles, big nasturtiums heaped over it from the raised ground
 // behind, and a narrow border between the wall and the lawn. Measured on both pictures.
 const low = { at: 6.95, thick: 0.15, from: 1.88, to: 5.78, top: 0.27 }
-const western = (n: number) => n === 1 || n === 2
+// The large scan of A45500 shows the same wall and border on the avenue side of the bench too.
+const walled = (n: number) => n !== 3
+// The two quarters before Mulhouse stand as A45500 has them in June.
+const june = (n: number) => n < 2
 type Line = [number, number][]
 const swap = (line: Line): Line => line.map(([x, z]): [number, number] => [z, x]).reverse()
 const borderLine: Line = [
@@ -1374,6 +1402,18 @@ function shields(n: number, full: boolean) {
         // Full green leaves in A47055S, darker than the lawn.
         shade: 0.4,
       })
+    }
+    // In June they have only started: one young heap on each side of the wall fountain.
+    if (june(n)) {
+      for (let t = 4.25; t < 5.1; t += 0.12) {
+        const high = 0.44 * (0.75 + 0.35 * Math.sin((Math.PI * (t - 4.05)) / 1.5) + 0.15 * wave(5 * t))
+        const ground = turf(low.at, t)
+        put(t, -0.16, ground - 0.01, high, 0.3)
+        put(t + 0.04, -0.05, ground + 0.2, high, 0.25)
+        put(t, 0.08, 0.14, high, 0.3)
+        if (r() < 0.6) put(t, 0.27, 0.13, 0.9 * high, 0.5)
+      }
+      continue
     }
     for (let t = n === 2 && turned ? 2.65 : 2.1; t < 5.5; t += 0.165) {
       // They sink towards the fountain and leave its bowl free.
@@ -1478,9 +1518,22 @@ function lateBorder(n: number) {
           ).normalize(),
         }
       }
-      lots.goldleaf.push({ ...at(0.05, 0.75, 0.62, 0.3), shade: 0 }, at(0.14, 0.8, 0.75))
-      for (let off = 0.26; edge + off < 6.88; off += 0.15) {
-        if (n !== 1) {
+      if (june(n)) {
+        // Barely a line of gold yet. Behind the wall stand low dark leaves with orange heads.
+        if (r() < 0.7) lots.goldleaf.push({ ...at(0.05, 0.5, 0.4, 0.3), shade: 0.2 })
+        for (const off of [7.2, 7.4, 7.62]) {
+          const plant = at(off - edge, 1.15, 1.5)
+          lots.lowLeaves.push({ ...plant, y: 0.13, shade: 0.3 })
+          if (t < 4.1 && r() < 0.32)
+            lots.marigold.push({
+              ...at(off - edge, 0.95, 1.05),
+              y: 0.13,
+              colour: from([0xd9832a, 0xe0a03a, 0xc9702c]),
+            })
+        }
+      } else lots.goldleaf.push({ ...at(0.05, 0.75, 0.62, 0.3), shade: 0 }, at(0.14, 0.8, 0.75))
+      for (let off = june(n) ? 0.16 : 0.26; edge + off < 6.88; off += 0.15) {
+        if (!june(n)) {
           // Small pink heads scattered over dark leaves.
           lots.lowLeaves.push(at(off, 1, 1), at(off, 1.25, 1.9))
           if (r() < 0.55)
@@ -1491,10 +1544,14 @@ function lateBorder(n: number) {
           continue
         }
         const back = (off - 0.26) / 0.4
-        lots.lowLeaves.push(at(off, 1.1, 1 + 0.9 * back))
+        // Dark leaves stand up between the flowers to two thirds of their height.
+        lots.lowLeaves.push(
+          { ...at(off, 1.1, 1 + 0.9 * back), shade: 0.15 },
+          { ...at(off + 0.06, 1.2, 1.7 + 1.3 * back), shade: 0.3 },
+        )
         // Each colour of the spires stands in a drift some four plants long.
         const drift = Math.sin(3.7 * t + 1.9 * n + (turned ? 2 : 0)) + 0.7 * (r() - 0.5)
-        if (r() < 0.3 + 0.5 * back)
+        if (r() < 0.42 + 0.22 * back)
           lots.snapdragon.push({
             ...at(off, 0.95, 1.05 + 0.75 * back),
             colour: from(spires[drift > 0.35 ? 0 : drift > -0.4 ? 1 : 2]),
@@ -1504,10 +1561,10 @@ function lateBorder(n: number) {
             ...at(off, 1, 1.15 + 0.6 * back),
             colour: from([0xd9832a, 0xe6ad3c, 0xd0702c, 0xe9bd58]),
           })
-        else if (r() < 0.6)
+        else if (r() < 0.3)
           lots.dahlia.push({
             ...at(off, 0.8, 0.8 + 0.35 * back),
-            colour: from([0xc95a34, 0xd98a4c, 0xe3b04a, 0xb8483c]),
+            colour: from([0xc9653c, 0xd98a4c, 0xe3b04a, 0xe0c08a]),
           })
       }
     }
@@ -1549,10 +1606,11 @@ function planted(n: number) {
     return list
   }
   // In the western quarters they stand where plate LXXI and A47055S have them.
+  // Before Mulhouse their feet were set back onto the lawn from A45500, with their heights.
   for (const [x, z] of n === 1
     ? [
-        [2.58, 4.68],
-        [4.74, 2.81],
+        [2.55, 4.94],
+        [4.42, 2.52],
       ]
     : n === 2
       ? [
@@ -1560,14 +1618,14 @@ function planted(n: number) {
           [4.8, 2.52],
         ]
       : [
-          [2.45, 5.1],
+          [n ? 2.45 : 2.51, n ? 5.1 : 4.5],
           [5.1, 2.45],
         ])
     narrowYew(
       x,
       turf(x, z) - 0.02,
       z,
-      ...((n === 1 ? [0.17, 1.32] : n === 2 ? [0.17, 1.6] : [0.24, 1.72]) as [number, number]),
+      ...((june(n) ? [0.18, 1.42] : n === 2 ? [0.17, 1.6] : [0.24, 1.72]) as [number, number]),
     )
   // Thin twiggy shrubs lean over both shoulders of the pool. A45514.
   for (const u of [-0.72, 0.72]) {
@@ -1593,7 +1651,7 @@ function planted(n: number) {
     y: turf(3.4, 7.1) - 0.01,
     front: (x: number, z: number) => (Math.max(x, z) - 6.25) / 1.7,
   }
-  if (western(n)) {
+  if (walled(n)) {
     relief('vacherot-low-wall', lowWall, 0, 0, 0, 1, 1, 1, 0xffffff)
     for (const line of [raised, swap(raised)]) earth(line, 0.13)
     shields(n, n === 2)
@@ -1606,7 +1664,7 @@ function planted(n: number) {
     }
   // Pale-leaved bushes near the point of the pool on the avenue side, low roses
   // on the other.
-  const avenue = n === 0 || n === 3
+  const avenue = n === 3
   if (avenue)
     for (const [x, z, k] of [
       [2.98, 4.06, 0.75],
@@ -1624,27 +1682,25 @@ function planted(n: number) {
   // One clump of rose bushes stands at the tip of the lawn, before the point of the pool.
   else
     grow(
-      'lowRose',
-      Array.from({ length: 17 }, (_, i) => {
+      'caneRose',
+      Array.from({ length: 38 }, (_, i) => {
+        // Wiry canes with small dark leaves lean out on all sides, hardly a flower open. A45500.
         const a = i * 2.39996,
-          q = Math.sqrt((i + 0.4) / 17)
-        const [u, v] = [0.6 * q * Math.cos(a) + 0.08, 0.3 * q * Math.sin(a)]
+          q = Math.sqrt((i + 0.4) / 38)
+        const [u, v] = [0.62 * q * Math.cos(a) + 0.08, 0.3 * q * Math.sin(a)]
         const [x, z] = [3.52 + (u + v) * Math.SQRT1_2, 3.58 + (v - u) * Math.SQRT1_2]
-        const size = (1.4 - 0.25 * q) * (0.9 + 0.25 * roll())
+        const size = 0.47 * (0.8 + 0.4 * roll())
+        const lean = 0.5 * (roll() - 0.5)
         return {
           x,
-          y: turf(x, z) - 0.01,
+          y: turf(x, z) - 0.02,
           z,
-          size,
-          height: size * (0.95 + 0.25 * roll()),
+          size: 1.25 * size,
+          height: size * (1.05 - 0.3 * q),
           turn: 6.28 * roll(),
-          tilt: new T.Vector3(
-            0.3 * (roll() - 0.5) + 0.2 * u,
-            1,
-            0.3 * (roll() - 0.5) - 0.2 * u,
-          ).normalize(),
+          tilt: new T.Vector3(lean + 0.6 * (u + v), 1, 0.5 * (roll() - 0.5) + 0.6 * (v - u)).normalize(),
           colour: [0xd8b4ad, 0xc98f8b, 0xe3cfc8][i % 3],
-          shade: 0.35,
+          shade: 0.28 + 0.2 * roll(),
         }
       }),
     )
@@ -1663,7 +1719,7 @@ function planted(n: number) {
         power: 2.5,
         colours: [0xd8b4ad, 0xc98f8b, 0xe3cfc8],
       })
-  if (western(n)) return
+  if (walled(n)) return
   // A bank of big leaves closes the border against the hedge. A46722S.
   const leafy = [
     ...run(2.7, 7.7, 0.27, 7.72, 0.2, 1.12, 1.2),
@@ -1722,13 +1778,14 @@ const roses = (u: number, v: number): [number, number, RoseMass[]][] => [
 const facing = (v: number): RoseMass[] =>
   v < 0
     ? [
-        { toward: 180, half: 46, from: 0.3, to: 2.45, thick: 0.03, thin: 1.4 },
-        { toward: -128, half: 22, from: 0.3, to: 2.2, thick: 0.05, thin: 0.6 },
-        { toward: 128, half: 22, from: 0.3, to: 2.5, thick: 0.05, thin: 0.6 },
+        { toward: 180, half: 46, from: 0.3, to: 2.05, thick: 0.03, thin: 1.1 },
+        { toward: -128, half: 22, from: 0.3, to: 1.9, thick: 0.05, thin: 0.6 },
+        { toward: 128, half: 22, from: 0.3, to: 2.2, thick: 0.05, thin: 0.5 },
+        { toward: 176, half: 30, from: 1.7, to: 2.6, thick: 0.02, thin: -0.4 },
       ]
     : [
-        { toward: -122, half: 16, from: 0.4, to: 2.75, thick: 0.08, thin: 1.4 },
-        { toward: 122, half: 20, from: 0.4, to: 2.9, thick: 0.11, thin: 1.4 },
+        { toward: -118, half: 14, from: 0.4, to: 2.6, thick: 0.06, thin: 1 },
+        { toward: 118, half: 16, from: 0.4, to: 2.9, thick: 0.08, thin: 1 },
         { toward: 180, half: 30, from: 0.6, to: 1.7, thick: 0.04, thin: -0.3 },
       ]
 // Climbing roses on the piers. A45514 and A45517S show single canes that cross the faces, with
@@ -1802,7 +1859,11 @@ function pierRoses(arm: number) {
       step: loose ? 0.034 : 0.044,
       size: loose ? 1.1 : 1.3,
     })
-  grow('roseTwig', leaves)
+  // They stand dark against the stone in every plate.
+  grow(
+    'roseTwig',
+    leaves.map((leaf) => ({ ...leaf, shade: 0.18 + (leaf.shade ?? 0) })),
+  )
 }
 // Nasturtiums heap on the beams between the rafters and hang over the sides, orange above and
 // yellow lower down. A45500 shows a bunch in each of the eight gaps on the side of the court, and
@@ -2046,12 +2107,12 @@ function corner() {
     // Yellow and orange heads heaped in the bowl, with leaves over its lip.
     heap('marigold', 0, 0.18, 0.95, 0.34, {
       y: 1.55,
-      tall: 1.2,
+      tall: 0.85,
       size: 1,
-      step: 0.105,
+      step: 0.08,
       power: 3,
       lean: 1.1,
-      colours: [0xe8c24a, 0xd98a3a, 0xefd88a],
+      colours: [0xe3b53c, 0xd98a3a, 0xe8c24a, 0xdca032],
     })
     heap('potTrail', 0, 0.3, 0.9, 0.12, { y: 1.62, tall: 0.8, step: 0.12, power: 8, lean: 1.4 })
     // Young thujas on both sides and a drooping one behind. Those of the two
@@ -2084,7 +2145,7 @@ function cedars() {
   const at = [
     [-18.2, 346, 3.1],
     [-19, 344.7, 3.7],
-    [-20, 345.1, 3.1],
+    [-20, 345.1, 2.1],
     [-17, 329, 3.55],
     [-18, 328.4, 3.55],
     [-19, 327.4, 3.15],
@@ -2128,7 +2189,7 @@ function garden() {
       turfed(
         quarterLine.map(([x, z]) => [x, z] as const),
         turf,
-        { tile: 0.36, trim: true, mown: 0.62, bare: western(k) ? bareWest : banks(k) },
+        { tile: 0.36, trim: true, mown: 0.62, bare: walled(k) ? bareWest : banks(k) },
       )
       planted(k)
       corner()
@@ -2162,10 +2223,10 @@ function garden() {
         // One feathery conifer by the gallery walk is taller than the pergola. A45489.
         // Its foot hides the cut edge of the ground round the sunken garden.
         // Plate LXXI and A47055S have the hedge there in September. Before Mulhouse it leaves room
-        // for a dark cone.
-        if (k === 0 && s < 0) {
-          hedge(-6.38, half + 0.32, 4.74, 0.78, 1.36, -0.24, 0, 'box', 0.4)
-        } else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24, 0, 'box', 0.4)
+        // for a dark cone on either side and shows the white wing to its foot (A45500).
+        if (k === 0)
+          hedge(s < 0 ? -6.38 : 6.23, half + 0.32, s < 0 ? 4.74 : 5.04, 0.78, 1.36, -0.24, 0, 'box', 0.4)
+        else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24, 0, 'box', 0.4)
       }
     })
   curtain()

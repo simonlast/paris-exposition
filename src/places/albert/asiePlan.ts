@@ -42,6 +42,17 @@ export const beasts = { north: 5.915, south: -5.745 }
 export const beastHalf = { north: 1.33, south: 1.27 }
 export const wingPanel = 9.965
 export const steps = { half: 5.3, edge: -7.45, tread: 0.32, count: 4 }
+// A second flight fills the corner before the southern wing, with a red railing on its landing.
+// The posts were sighted in A46141S and A48004S and meet within 2 pixels of 1000.
+export const terrace = {
+  from: 7.07,
+  to: 8.9,
+  edge: -7.55,
+  post: 9.2,
+  rail: -8.25,
+  end: 11.1,
+  high: 0.95,
+}
 export const vases: [x: number, z: number, y: number][] = [
   [-7.95, 4.73, 0.75],
   [-7.95, -4.81, 0.75],

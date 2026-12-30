@@ -309,14 +309,15 @@ function rears(f: Form) {
           0.1,
           0.06,
         )
-        // Grey stone: half as bright as the wall behind it in the same shade (A45637).
+        // Grey stone: half as bright as the wall behind it in the same shade, and 26 cm thick, by two
+        // rows across the scan of A45637.
         f.use('stone', 0x9c9b9e)
         f.lathe(
           x + e * 0.98,
           0.1,
           [
-            [0, 0.17],
-            [3.0, 0.155],
+            [0, 0.135],
+            [3.0, 0.124],
           ],
           24,
         )
@@ -326,9 +327,9 @@ function rears(f: Form) {
           x + e * 0.98,
           0.1,
           [
-            [3.08, 0.155],
-            [3.17, 0.155],
-            [3.18, 0.15],
+            [3.08, 0.128],
+            [3.17, 0.128],
+            [3.18, 0.122],
             [3.19, 0.001],
           ],
           24,
@@ -338,15 +339,15 @@ function rears(f: Form) {
           x + e * 0.98,
           0.1,
           [
-            [2.99, 0.16],
-            [2.99, 0.185],
-            [3.09, 0.185],
-            [3.09, 0.16],
+            [2.99, 0.128],
+            [2.99, 0.148],
+            [3.09, 0.148],
+            [3.09, 0.128],
           ],
           24,
         )
         // Nearly black, with a sheen (A45637).
-        lion(f, x + e * 0.98, 3.18, 0.1, 0.64, 0x2b2928, 30)
+        lion(f, x + e * 0.98, 3.18, 0.1, 0.6, 0x2b2928, 30, 0.84)
         f.use('stone', brown)
       }
     })

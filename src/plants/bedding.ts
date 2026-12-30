@@ -70,7 +70,7 @@ import {
 import { capucine, petunia, potTrail } from './potPlants.ts'
 import { dapple } from './treeMaterial.ts'
 import { flowerTrail, jointGrass, rhododendron, roundleaf, waterSwords } from './moserPlants.ts'
-import { archedSwords, lowBamboo, overhangingLaurel, spottedLaurel } from './rockPlants.ts'
+import { archedSwords, lowBamboo, overhangingLaurel, pinkHeads, spottedLaurel } from './rockPlants.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
@@ -1921,7 +1921,7 @@ const species = {
   },
   phlox: { grow: annualPhlox, fine: 1.3, near: 1.9, plain: 3.7, coarse: 3, forms: 4 },
   pillarRose: { grow: pillarRose, fine: 3, near: 9, coarse: 2.4, forms: 4 },
-  ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.55), fine: 2, near: 6, coarse: 2.2, forms: 5 },
+  ivyGeranium: { grow: (w: Weave) => ivyGeranium(w, 0.62), fine: 2, near: 6, coarse: 1.7, forms: 5 },
   // The same between flushes.
   ivyGreen: { grow: (w: Weave) => ivyGeranium(w, 0.06), fine: 2, near: 6, coarse: 2.2, forms: 3 },
   woodbine: { grow: (w: Weave) => woodbine(w), fine: 1.9, near: 9, coarse: 2, forms: 6 },
@@ -2103,8 +2103,9 @@ const species = {
   thuja: { grow: thuja, reach: 4, near: 27, whole: 14, coarse: 2.4, forms: 2 },
   plume: { grow: (w: Weave) => spruce(w, true), reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
   falseCypress: { grow: falseCypress, reach: 4, near: 15, whole: 10, coarse: 3, forms: 3 },
-  lowBamboo: { grow: lowBamboo, near: 13, whole: 9, coarse: 2, forms: 3 },
-  spottedLaurel: { grow: spottedLaurel, near: 30, whole: 14, coarse: 2, forms: 3 },
+  lowBamboo: { grow: lowBamboo, near: 13, whole: 14, coarse: 2, forms: 3 },
+  spottedLaurel: { grow: spottedLaurel, near: 13, whole: 14, coarse: 2, forms: 3 },
+  pinkHeads: { grow: pinkHeads, near: 13, whole: 14, coarse: 2, forms: 3 },
   overhangingLaurel: { grow: overhangingLaurel, near: 13, whole: 9, coarse: 2, forms: 3 },
   archedSwords: { grow: archedSwords, near: 13, plain: 26, coarse: 1.8, forms: 4 },
   bamboo: { grow: bamboo, near: 13, whole: 9, coarse: 3, forms: 3 },
@@ -2146,6 +2147,7 @@ const singles = new Set<Species>([
   'lowBamboo',
   'spottedLaurel',
   'overhangingLaurel',
+  'pinkHeads',
   'archedSwords',
   'ball',
   'olive',
@@ -2368,14 +2370,21 @@ const seeded = (x: number, z: number) =>
 
 // A tub heaped with pelargoniums. `y` is the soil and `rim` the lip. They
 // stand highest off centre and trail over some stretches of the rim, while
-// others leave it bare. A47096S.
+// others leave it bare. `fall` is the bearing of the heavy cascade, or none, and
+// `kin` tells tubs apart that stand in frames of their own. A47096S.
 export function pelargoniumTub(
   x: number,
   z: number,
   radius: number,
-  { y, rim, colours = lilac }: { y: number; rim: number; colours?: number[] },
+  {
+    y,
+    rim,
+    colours = lilac,
+    fall,
+    kin = 0,
+  }: { y: number; rim: number; colours?: number[]; fall?: number | null; kin?: number },
 ) {
-  const r = seeded(x, z)
+  const r = seeded(x + kin, z)
   const crest = r() * 6.3
   const flowers: Seedling[] = [],
     green: Seedling[] = []
@@ -2407,7 +2416,7 @@ export function pelargoniumTub(
       shade,
     })
   // A deep mass with a billowing, nearly level top and steep sides. A47096S.
-  const n = Math.round(68 * radius * radius)
+  const n = Math.round(78 * radius * radius)
   for (let i = 0; i < n; i++) {
     const t = Math.sqrt((i + 0.5) / n),
       a = i * 2.39996 + 0.5 * (r() - 0.5)
@@ -2419,30 +2428,30 @@ export function pelargoniumTub(
       1.12 * lump * (0.9 + 0.2 * r()),
       0.22 * t ** 4,
       0.05 * r(),
-      0.2 + 0.9 * patch(a, t),
+      0.06 + 0.9 * patch(a, t),
     )
   }
   // Its sides, leafy down to the rim and dark at the foot.
-  const m = Math.round(34 * radius)
+  const m = Math.round(52 * radius)
   for (let i = 0; i < m; i++) {
     const a = ((i + 0.6 * r()) / m) * 2 * Math.PI
-    add(a, 0.9, rim, 0.66 + 0.2 * r(), 0.42 + 0.25 * r(), 0.3, 0.75 * patch(a, 1) - 0.3)
+    add(a, 0.88, rim, 0.64 + 0.18 * r(), 0.1 + 0.12 * r(), 0.2, 0.6 + 0.45 * patch(a, 1))
   }
-  // A short fringe of leaves over the rim, thin in places: the painted zigzag below it is in
-  // full sight on both tubs.
-  const hem = Math.round(20 * radius)
+  // Leaves close over the rim, so that its edge shows nowhere, and end where the painted zigzag
+  // begins, which is in full sight on both tubs.
+  const hem = Math.round(46 * radius)
   for (let i = 0; i < hem; i++) {
     const a = ((i + 0.8 * r()) / hem) * 2 * Math.PI
-    add(a, 0.91, rim, 0.36 + 0.16 * r(), 0.9 + 0.6 * r(), 0.15, 0.6 * patch(a, 1) - 0.25)
+    add(a, 0.94, rim, 0.28 + 0.14 * r(), 0.45 + 0.4 * r(), 0.15, -0.02)
   }
   // One heavy cascade, in flower, and a longer sprig or two elsewhere.
-  const fall = Math.round(7 * radius)
-  for (let i = 0; i < fall; i++) {
-    const a = crest + 0.75 * (r() + r() - 1)
-    add(a, 0.95, rim - 0.01, 0.62 + 0.25 * r(), 1.3 + 1.6 * r(), 0.12 * r(), 0.55)
+  const over = fall === undefined ? crest : fall
+  for (let i = 0; over !== null && i < 10 * radius; i++) {
+    const a = over + 0.7 * (r() + r() - 1)
+    add(a, 0.95, rim - 0.01, 0.62 + 0.25 * r(), 1 + 1.1 * r(), 0.12 * r(), 0.45)
   }
-  for (const a of [crest + 1.5, crest + 3.7, crest + 3.85])
-    add(a, 0.95, rim - 0.01, 0.6, 1.8 + r(), 0.1, 0.3)
+  for (const a of over === null ? [crest] : [crest + 1.5, crest + 3.7])
+    add(a, 0.95, rim - 0.01, 0.5, 1.6 + 0.6 * r(), 0.1, -1)
   grow('ivyGeranium', flowers)
   grow('ivyGreen', green)
 }

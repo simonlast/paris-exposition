@@ -790,12 +790,14 @@ const mauve = [0xe9dfe8, 0xd9c8de, 0xf2ecec, 0xcdb8d6]
 export function lambertPlanting() {
   each((garden) => {
     const east = garden.name === 'east'
-    for (const { u, v } of tubs[garden.name])
+    tubs[garden.name].forEach(({ u, v }, kin) =>
       group(u, turf(u, v) - 0.02, v, 0, () =>
         east
-          ? pelargoniumTub(0, 0, 0.84, { y: soil, rim: soil + 0.03 })
+          ? // The second hangs over towards the entrance, the first nowhere. A47096S.
+            pelargoniumTub(0, 0, 0.84, { y: soil, rim: soil + 0.03, kin, fall: [null, 0.95][kin] })
           : petuniaTub(0, 0, 0.88, soil, mauve),
-      )
+      ),
+    )
     const base = turf(solitary.u, solitary.v) + step + cup - 0.03
     pottedPelargoniums(
       cups.map(([a, b]) => ({ x: solitary.u + a, y: base, z: solitary.v + b, radius: 0.085 })),
@@ -1032,13 +1034,28 @@ export function lambertPlanting() {
     shrubs('laurel', [23.2, -24.78], [29.3, -24.88], 19, { size: 0.84, depth: 0.14, uneven: 0.08 })
     if (east) {
       shrubs('laurel', [18.7, -25.2], [21.2, -25.2], 10, { size: 0.4, depth: 0.6, uneven: 0.28 })
-      // Four small bushes in flower, with grass between them.
-      shrubs('bedding', [18.7, -24.4], [20.9, -24.35], 4, {
-        size: 1,
-        depth: 0.2,
-        uneven: 0.2,
-        colours: [0xecc4a8, 0xf0e4d2, 0xefe2d6, 0xe3a27c],
-      })
+      // Small bushes in flower, each a clump of its own as high as the rosettes' middle, with dark between them.
+      grow(
+        'bedding',
+        (
+          [
+            [18.75, -24.52, 0.74],
+            [19.2, -24.3, 0.95],
+            [19.88, -24.36, 0.98],
+            [20.2, -24.52, 0.8],
+            [20.86, -24.3, 0.86],
+          ] as const
+        ).map(([u, v, size], i) => ({
+          x: u,
+          y: turf(u, v) - 0.03,
+          z: v,
+          size: 0.62 * size,
+          height: 1.12 * size,
+          shade: 0.28,
+          turn: 2.4 * i,
+          colour: [0xecc4a8, 0xf0e4d2, 0xefe2d6, 0xe3a27c][i % 4],
+        })),
+      )
     } else {
       // A45591S. Low spiky evergreens against the bare wall of the shop, on
       // either side of the white figure, and one more before the last shaft.

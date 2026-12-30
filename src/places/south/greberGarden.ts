@@ -34,86 +34,144 @@ const flat = (line: readonly (readonly number[])[], depth: number) =>
   }).rotateX(-Math.PI / 2)
 
 // Flags as their joints run in the photographs. Those that no plate shows follow in the
-// same way. The gravel of the esplanade fills the joints and the three fields.
+// same way. Sand of the esplanade fills the joints and the three fields. A47177: the joints are
+// narrow, no two alike, some nearly shut and a few three fingers wide.
 function flags() {
   const roll = dice(1925)
+  const sand = (x: number, z: number) =>
+    mix(0x7d7565, 0xa29985, 0.7 * noise(x * 14, z * 14) + 0.3 * noise(x * 41, z * 41))
   return fuse(
-    // Pale grit lies between the flags, almost level with them.
     ...floor.flags.map((line) => {
-      const [cx, cz] = [0, 1].map((k) => line.reduce((s, p) => s + p[k], 0) / line.length)
+      const [cx, cz] = middleOf(line)
       const wider = line.map(([x, z]) => {
         const l = Math.hypot(x - cx, z - cz)
         return [cx + ((x - cx) * (l + 0.07)) / l, cz + ((z - cz) * (l + 0.07)) / l]
       })
-      return painted(flat(wider, 0.008), (x, _y, z) => mix(0x989080, 0xb1a897, noise(x * 14, z * 14)))
+      return painted(flat(wider, 0.008), (x, _y, z) => sand(x, z))
     }),
-    ...floor.flags.map((line) => {
-      const own = mix(0xcbc6bb, 0xebe8df, roll()),
-        warm = roll()
-      // Only the upper face, a little smaller than traced: worn edges, sandy joints.
-      const mx = line.reduce((s, p) => s + p[0], 0) / line.length,
-        mz = line.reduce((s, p) => s + p[1], 0) / line.length
-      const worn = line.map(([x, z]) => {
-        const l = Math.hypot(x - mx, z - mz)
-        return new T.Vector2(mx + ((x - mx) * (l - 0.03)) / l, -(mz + ((z - mz) * (l - 0.03)) / l))
-      })
-      const g = new T.ShapeGeometry(new T.Shape(worn))
-        .rotateX(-Math.PI / 2)
-        .translate(0, 0.013 + 0.002 * roll(), 0)
-      return painted(g, (x, _y, z) =>
-        mix(
-          mix(own, 0xd8c8a8, 0.25 * warm),
-          0xa99f8c,
-          0.3 * noise(x * 2.1, z * 2.1) + 0.15 * noise(x * 9, z * 9),
-        ),
-      )
-    }),
+    ...floor.flags.map((line) => flag(line, roll, sand)),
   )
 }
-// An eight-sided kerb of cut stone round the lawn.
-function kerb() {
-  const parts: T.BufferGeometry[] = []
-  const at = (r: number, k: number, y: number): V3 => {
-    const a = ((k + 0.5) * Math.PI) / 4,
-      l = r / Math.cos(Math.PI / 8)
-    return [l * Math.sin(a), y, -l * Math.cos(a)]
+const middleOf = (line: readonly (readonly number[])[]) =>
+  [0, 1].map((k) => line.reduce((s, p) => s + p[k], 0) / line.length)
+// The spot in a flag that sees all its corners from farthest inside, and how far that is. Below 0
+// there is none.
+function heart(line: readonly (readonly number[])[]) {
+  const area = line.reduce((s, [x, z], i) => {
+    const [X, Z] = line[(i + 1) % line.length]
+    return s + x * Z - X * z
+  }, 0)
+  const inside = (px: number, pz: number) =>
+    Math.min(
+      ...line.map(([x, z], i) => {
+        const [X, Z] = line[(i + 1) % line.length]
+        return (((x - px) * (Z - pz) - (X - px) * (z - pz)) * Math.sign(area)) / Math.hypot(X - x, Z - z)
+      }),
+    )
+  const range = (k: number) => {
+    const list = line.map((p) => p[k])
+    return [Math.min(...list), Math.max(...list)]
   }
-  // Outer face, worn arris, top and inner face.
-  const run: [number, number][] = [
-    [ring.kerb, 0],
-    [ring.kerb, 0.185],
-    [ring.kerb - 0.018, 0.2],
-    [ring.lawn + 0.012, 0.2],
-    [ring.lawn, 0.186],
-    [ring.lawn, 0.08],
-  ]
-  for (let k = 0; k < 8; k++)
-    for (let i = 1; i < run.length; i++)
-      parts.push(
-        sheet(
-          6,
-          1,
-          (u, v) => {
-            const [r, y] = run[v ? i : i - 1],
-              a = at(r, k, y),
-              b = at(r, k + 1, y)
-            return [a[0] + (b[0] - a[0]) * (1 - u), y, a[2] + (b[2] - a[2]) * (1 - u)]
-          },
-          (x, y, z) => mix(0xece7db, 0xcfc8b8, 0.6 * noise(x * 4, z * 4 + y * 9) + (y < 0.05 ? 0.3 : 0)),
-        ),
-      )
-  return fuse(...parts)
+  const [x, X] = range(0),
+    [z, Z] = range(1)
+  let best = [...middleOf(line), inside(...(middleOf(line) as [number, number]))]
+  // The plain middle does where it sees every corner well.
+  if (best[2] > 0.08) return best
+  for (let i = 1; i < 40; i++)
+    for (let j = 1; j < 40; j++) {
+      const at: [number, number] = [x + ((X - x) * i) / 40, z + ((Z - z) * j) / 40],
+        far = inside(...at)
+      if (far > best[2]) best = [...at, far]
+    }
+  return best
+}
+// The upper face of one flag in rings round its middle: worn, chipped edges with sand trodden
+// over them, and a skin that is nowhere quite even.
+function flag(
+  line: readonly (readonly number[])[],
+  roll: () => number,
+  sand: (x: number, z: number) => number,
+) {
+  const [cx, cz, clear] = heart(line)
+  const own = mix(0xc6c0b3, 0xe6e2d8, roll()),
+    warm = roll(),
+    up = 0.013 + 0.002 * roll()
+  const paint = (x: number, y: number, z: number) => {
+    const face = mix(
+      mix(own, 0xd8c8a8, 0.25 * warm),
+      0x9c927f,
+      0.55 * noise(x * 2.1, z * 2.1) + 0.32 * noise(x * 7, z * 7),
+    )
+    return mix(face, sand(x, z), (y < up - 0.002 ? 0.55 : 0.16) * noise(x * 6 + 9, z * 6))
+  }
+  // A flag bent round a corner has no such middle and stays one plain face.
+  if (clear < 0.01)
+    return painted(
+      new T.ShapeGeometry(new T.Shape(line.map(([x, z]) => new T.Vector2(x, -z))))
+        .rotateX(-Math.PI / 2)
+        .translate(0, up, 0),
+      paint,
+    )
+  const rim: [number, number][] = []
+  // How far each side stands back from its joint.
+  const back = line.map(() => 0.004 + 0.022 * roll() ** 1.6)
+  line.forEach(([x, z], i) => {
+    const k = (i + 1) % line.length,
+      [X, Z] = line[k],
+      n = Math.max(2, Math.round(Math.hypot(X - x, Z - z) / 0.13))
+    for (let j = 0; j < n; j++) {
+      const t = j / n,
+        px = x + (X - x) * t,
+        pz = z + (Z - z) * t,
+        l = Math.hypot(px - cx, pz - cz),
+        near = Math.min(t, 1 - t) * n
+      const chip = 0.012 * noise(px * 11 + 3, pz * 11) + (near < 0.5 ? 0.014 * roll() : 0)
+      const off = l - (back[i] + (t ? 0 : back[(i + line.length - 1) % line.length]) / 2) - chip
+      rim.push([(px - cx) / l, (pz - cz) / l].map((d) => d * off) as [number, number])
+    }
+  })
+  // Wound so that the face looks up.
+  const turn = rim.reduce((q, [x, z], i) => {
+    const [X, Z] = rim[(i + 1) % rim.length]
+    return q + x * Z - X * z
+  }, 0)
+  if (turn < 0) rim.reverse()
+  const rings = [0.02, 0.4, 0.74, 0.94, 1]
+  return sheet(
+    rim.length,
+    rings.length - 1,
+    (u, v) => {
+      const [x, z] = rim[Math.round(u * rim.length) % rim.length],
+        t = rings[Math.round(v * (rings.length - 1))]
+      return [cx + x * t, up - (t === 1 ? 0.003 : 0), cz + z * t]
+    },
+    paint,
+  )
+}
+// Lawn and paving meet level, with a strip of loose sand between them (A47177).
+function edge() {
+  const at = (r: number, a: number): V3 => {
+    const k = Math.PI / 4,
+      l = r / Math.cos(((a / k) % 1) * k - k / 2)
+    return [l * Math.sin(a - k / 2), 0.0102, -l * Math.cos(a - k / 2)]
+  }
+  return sheet(
+    160,
+    3,
+    (u, v) => at(ring.lawn - 0.06 + (ring.kerb + 0.14 - ring.lawn + 0.06) * v, u * 1.99999 * Math.PI),
+    (x, _y, z) => mix(0x857d6c, 0xb0a792, 0.6 * noise(x * 19, z * 19) + 0.4 * noise(x * 5, z * 5)),
+  )
 }
 // The cube of stone in the lawn: rough from the quarry on its sides, smooth on top.
 function cube() {
   const h = ring.stone,
-    [low, top] = [0.1, 0.78],
+    [low, top] = [0, 0.78],
     n = 64
   const parts: T.BufferGeometry[] = []
   const rough = (a: number, y: number) =>
-    0.022 * (noise(a * 9, y * 9) - 0.5) +
-    0.03 * (noise(a * 34 + 7, y * 40) - 0.5) +
-    0.03 * (noise(a * 80, y * 92 + 3) - 0.5)
+    0.02 * (noise(a * 9, y * 9) - 0.5) +
+    0.014 * (noise(a * 34 + 7, y * 40) - 0.5) +
+    0.024 * (noise(a * 80, y * 92 + 3) - 0.5)
   const paint = (x: number, y: number, z: number) =>
     mix(0xe9e4d6, 0xb9b09e, 0.75 * noise(x * 14 + z * 9, y * 16) + 0.12 * noise(x * 50, y * 50 + z * 40))
   for (let k = 0; k < 4; k++) {
@@ -610,7 +668,7 @@ export function greberGarden() {
     // Not a 'flag-' relief: that stone has one colour, and here every flag has its own.
     finish('stone', () => {
       whole('greber-flags', flags)
-      whole('greber-kerb', kerb)
+      whole('greber-edge', edge)
       whole('greber-cube', cube)
     })
     const lawnSide: Corner[] = Array.from({ length: 8 }, (_, k) => {
@@ -618,7 +676,7 @@ export function greberGarden() {
         r = (ring.lawn + 0.01) / Math.cos(Math.PI / 8)
       return [r * Math.sin(a), -r * Math.cos(a)]
     })
-    grassPlot('greber-lawn', lawnSide, () => 0.165)
+    grassPlot('greber-lawn', lawnSide, () => 0.03)
     planters()
     finish('timber', () => {
       for (const turn of benches.turns) group(0, 0, 0, turn, () => whole('greber-bench', bench))

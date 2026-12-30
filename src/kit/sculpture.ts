@@ -188,6 +188,8 @@ untouched.needsUpdate = true
 // down them (A47154, A47195), nor down a new bronze (A45593S). Old stone and marble keep theirs.
 const unrained = new Set<Stuff>([
   'limestone',
+  'warmStone',
+  'ochreStone',
   'coated',
   'terracotta',
   'staff',
@@ -229,7 +231,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     m.aoMap = maps.shade
     if (maps.colour) {
       m.map = maps.colour
-      m.color.set('dye' in s ? s.dye : 0xffffff)
+      m.color.set(0xffffff)
     }
   }
   const hollow = new T.Color(s.hollow),

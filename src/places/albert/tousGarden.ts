@@ -1,21 +1,60 @@
+import * as T from 'three'
+import { random } from '../../plants/weave.ts'
 import type { Form } from '../cours/form.ts'
-import { climber, cone, ledge, mound, sapling } from '../../plants/gardens.ts'
+import { climber, cone, mound, sapling } from '../../plants/gardens.ts'
+import { grow, type Seedling } from '../../plants/bedding.ts'
 import { group } from '../../kit/kit.ts'
 import { chair } from '../outer/alsace.ts'
-import { chairs, floor, loggia, porch, river, saw, slits, tubs, upper, vases, wall } from './tousPlan.ts'
+import {
+  chairs,
+  cornerBed,
+  floor,
+  loggia,
+  porch,
+  river,
+  saw,
+  slits,
+  tubs,
+  upper,
+  vases,
+  wall,
+} from './tousPlan.ts'
 import { timber } from './tousShell.ts'
 
 // Plants of the Maison de Tous: scarlet geraniums in every box, more in the hollows of the
 // folded front, and loose shrubs in two square tubs (A47987S, A47995, A45438).
+const petal = 0xc9705c
+const orange = [0xb4452c, 0xa63a28, 0xc05534]
 export function tousGarden() {
-  const box = (length: number, x = 0) =>
-    ledge(x, 0.17, -0.03, length, {
-      depth: 0.14,
-      rise: 0.34,
-      drop: 0.12,
-      flowers: 'scarlet',
-      bloom: 0.3,
+  const r = random(1925)
+  // Old plants one beside the other on bare stems, orange red over grey green leaves (A47995).
+  const box = (length: number) => {
+    const n = Math.max(2, Math.round(length / 0.21))
+    const plants = Array.from({ length: n }, (_, i): Seedling => {
+      const size = 0.62 + 0.26 * r()
+      return {
+        x: ((i + 0.5 + 0.5 * (r() - 0.5)) / n - 0.5) * length,
+        y: 0.14,
+        z: -0.03 + 0.04 * (r() - 0.5),
+        size,
+        height: size * (0.95 + 0.25 * r()),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.3 * (r() - 0.5), 1, 0.05 + 0.25 * r()).normalize(),
+        colour: orange[Math.floor(orange.length * r())],
+      }
     })
+    // Every other one is between two flushes and has leaves only.
+    grow(
+      'leggy',
+      plants.filter((_, i) => i % 2 === 0),
+    )
+    grow(
+      'foliage',
+      plants
+        .filter((_, i) => i % 2 === 1)
+        .map((p) => ({ ...p, size: 1.15 * p.size!, height: 1.45 * p.height! })),
+    )
+  }
   for (const [a, b] of upper.east)
     group(wall.east - 0.06, 4.25, (a + b) / 2, -90, () => box(b - a - 0.1))
   for (const [a, b] of upper.north)
@@ -34,18 +73,36 @@ export function tousGarden() {
       drop: 0.04,
       flowers: 'pale',
     })
-  // Hollows of the front. The plants stand toward the street.
-  for (const [i, k] of [
-    [2, 3],
-    [4, 5],
-    [7, 8],
-    [9, 10],
-  ]) {
-    const [a, tip, b] = [saw[i], saw[k], saw[i + 2]]
-    const at = (t: number) => (p: 0 | 1) => (a[p] * (1 - t) + b[p] * t) * 0.8 + tip[p] * 0.2
-    for (const t of [0.27, 0.5, 0.73])
-      mound(at(t)(0), at(t)(1), 0.21, { y: 0.15, rim: 0.2, rise: 0.36, drop: 0.08, flowers: 'salmon' })
-  }
+  // In the troughs broad pale leaves stand close together, and hardly a flower shows. The plants
+  // are largest in the middle (A47995, A47987S).
+  const leaves: Seedling[] = [],
+    flowering: Seedling[] = []
+  for (const [a, tip, b] of [
+    [saw[0], saw[1], saw[2]],
+    [saw[2], saw[3], saw[4]],
+    [saw[4], saw[5], saw[6]],
+    cornerBed,
+    [saw[7], saw[8], saw[9]],
+    [saw[9], saw[10], saw[11]],
+  ])
+    for (let i = 0; i < 19; i++) {
+      const t = 0.24 + (0.52 * (i + r())) / 19,
+        deep = 0.08 + 0.3 * r()
+      const at = (p: 0 | 1) => (a[p] * (1 - t) + b[p] * t) * (1 - deep) + tip[p] * deep
+      const size = 0.72 + 0.3 * (1 - Math.abs(4 * t - 2)) + 0.25 * r()
+      ;(r() < 0.06 ? flowering : leaves).push({
+        x: at(0),
+        y: 0.14,
+        z: at(1),
+        size,
+        height: size * (0.9 + 0.4 * r()),
+        turn: 6.3 * r(),
+        tilt: new T.Vector3(0.4 * (r() - 0.5), 1, 0.4 * (r() - 0.5)).normalize(),
+        colour: petal,
+      })
+    }
+  grow('foliage', leaves)
+  grow('pelargonium', flowering)
   for (const [x, z] of tubs) {
     sapling(x, z, 1.95, 0.62, 0.6)
     sapling(x + 0.09, z - 0.07, 1.6, 0.6, 0.6)

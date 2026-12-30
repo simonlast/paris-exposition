@@ -132,11 +132,18 @@ function cutWall(
   g.setIndex([...Array(g.attributes.position.count).keys()])
   walls!.push(g)
 }
+// A fresh coat takes hardly any stain: paint without alpha, see paintedStone.ts. A45579S and
+// A45494 show the whole house in one clean white.
+function fresh(g: T.BufferGeometry) {
+  const c = g.attributes.color
+  for (let i = 0; i < c.count; i++) c.setW(i, 0)
+  return g
+}
 function joined(key: string, build: () => void) {
   const parts: T.BufferGeometry[] = (walls = [])
   build()
   walls = undefined
-  relief('salon-' + key, () => mergeGeometries(parts), 0, 0, 0, 1, 1, 1, white)
+  relief('salon-' + key, () => fresh(painted(mergeGeometries(parts), white)), 0, 0, 0, 1, 1, 1, 0xffffff)
 }
 
 // Part of the round front, angles in degrees with 0 at the middle.
@@ -174,6 +181,24 @@ const side = (a: number, y: number, Y: number, inner: number, outer: number, low
     white,
   )
 const reach = 74
+// Edge of the hood over the window at c, as angle and radius. Points gather at the rounded ends.
+const swell = (c: number, t: number) => {
+  const u = 0.5 - 0.5 * Math.cos(t * Math.PI),
+    e = Math.min(u, 1 - u)
+  return [(c + (u * 2 - 1) * (round.jamb + 0.6)) * rad, r + 0.27 * Math.sqrt(clamp(e / 0.07))]
+}
+// Its under side and its top.
+const hood = (c: number, y: number, up: boolean) =>
+  sheet(
+    28,
+    1,
+    (t, v) => {
+      const [a, q] = swell(c, t),
+        out = up ? q + (r - q) * v : r + (q - r) * v
+      return [out * Math.sin(a), y, out * Math.cos(a)]
+    },
+    up ? pale : white,
+  )
 function rotunda() {
   const { turn, open, jamb, sill, head } = round
   const parts: T.BufferGeometry[] = []
@@ -202,17 +227,13 @@ function rotunda() {
         28,
         1,
         (t, v) => {
-          // Points gather at the rounded ends.
-          const u = 0.5 - 0.5 * Math.cos(t * Math.PI),
-            e = Math.min(u, 1 - u),
-            q = r + 0.07 + 0.2 * Math.sqrt(clamp(e / 0.07)),
-            a = (c + (u * 2 - 1) * (jamb + 0.6)) * rad
+          const [a, q] = swell(c, t)
           return [q * Math.sin(a), head + 0.23 * v, q * Math.cos(a)]
         },
         white,
       ),
-      shelf(c - jamb - 0.4, c + jamb + 0.4, head, r, r + 0.27, false),
-      shelf(c - jamb - 0.4, c + jamb + 0.4, head + 0.23, r, r + 0.27, true),
+      hood(c, head, false),
+      hood(c, head + 0.23, true),
     )
     // Fluted jambs, seven channels each.
     for (const s of both)
@@ -255,7 +276,7 @@ function rotunda() {
     parts.push(shelf(-90, 90, y, Q, q, true))
     if (Q) parts.push(arc(-90, 90, y, Y, Q, white, 40))
   })
-  return fuse(...parts)
+  return fresh(fuse(...parts))
 }
 
 // Joseph Bernard's three panels stand between these strips, see `frieze` in
@@ -267,28 +288,35 @@ const strips = () => {
       arc(c - 1, c + 1, frieze.foot, frieze.top, r + 0.07, white, 2),
       side(c - 1, frieze.foot, frieze.top, r - 0.03, r + 0.07, true),
       side(c + 1, frieze.foot, frieze.top, r - 0.03, r + 0.07, false),
+      // Closes the joint between the strip and the edges of the panels.
+      arc(c - 1.9, c + 1.9, frieze.foot, frieze.top, r + 0.04, white, 4),
     )
-  return fuse(...parts)
+  return fresh(fuse(...parts))
 }
 
-// Tall drawn curtains behind dark frames.
-const gather = (x: number) =>
-  mix(
-    0x46505c,
-    0xb4bac2,
-    clamp(0.42 + 0.42 * Math.sin(x * 58 + 1.9 * Math.sin(x * 11)) + 0.35 * (noise(x * 37, 1) - 0.4)),
-  )
+// Tall drawn curtains of thin stuff behind dark frames. A45579S: narrow folds, no two alike, that
+// run straight from the rail and lean apart towards the floor. The rail lies in the shade.
+const gather = (x: number, y: number) => {
+  const fall = clamp((2.6 - y) / 1.8) ** 2
+  const at = x * (1 - 0.07 * fall) + 0.03 * fall * (noise(x * 3.1, 7) - 0.5)
+  const fold =
+    0.5 +
+    0.34 * Math.sin(at * 124 + 5.2 * noise(at * 5.3, 2)) +
+    0.26 * Math.sin(at * 71 + 4.1 * noise(at * 3.7, 5) + 1)
+  const broad = noise(at * 6.5, 11 + 0.12 * y) - 0.5
+  return mix(0x5c6672, 0xf0f1f2, clamp(0.24 + 0.46 * fold + 0.5 * broad))
+}
 function glazing() {
   const { open, sill, head } = round
   const q = r - 0.2
   const cloth = sheet(
-    88,
-    4,
+    200,
+    9,
     (u, v) => {
       const a = (u * 2 - 1) * open * rad
       return [q * Math.sin(a), sill + (head - sill) * v, q * Math.cos(a)]
     },
-    (x, y) => mix(gather(x), 0x262c34, y > head - 0.5 ? 0.35 : 0),
+    (x, y) => mix(gather(x, y), 0x262c34, 0.55 * clamp((y - head + 0.75) / 0.6)),
   )
   cloth.name = 'glazed-salon curtain sheer'
   return cloth
@@ -543,7 +571,8 @@ function masses() {
     span(...q(porch - 0.2, w4), 0.5, 1.38, f4, f4 + 0.47)
     span(...q(5.45, 7.24), 0, 1.38, 305.6, f4)
     span(...q(5.41, 7.28), 1.38, 1.42, 305.56, f4 + 0.5, pale)
-    for (const x of [8.68, 7.3, 5.9]) drum(s * x, 1.38, f4 + 0.24, 0.236, 2.38, white, 28)
+    for (const x of [8.68, 7.3, 5.9])
+      walls!.push(new T.CylinderGeometry(0.236, 0.236, 2.38, 28, 1).translate(s * x, 2.57, f4 + 0.24))
     // Thin copings, dark along their shadow line.
     const lip = (x: number, X: number, y: number, z: number, Z: number) => {
       span(...q(x, X), y, y + 0.035, z, Z, zinc)
@@ -561,6 +590,8 @@ function masses() {
   // Ledge the round windows stand on.
   span(-porch, porch, 0, round.sill - 0.005, 306.72, f2, white)
   hollows = []
+  // The salon's hollow is square and the drum round: this closes the corner between them.
+  for (const s of both) span(s > 0 ? 3.78 : -4.2, s > 0 ? 4.2 : -3.78, 0, t2, f2, f2 + 0.16)
 }
 // The garden front, from A47058S, A47057S and a front view in La Construction
 // moderne of 3 January 1926. Tiers climb from a low wall with slit windows to a
@@ -994,7 +1025,8 @@ function flank() {
   })
 }
 function forecourt() {
-  hedge(0, 0, 306.24, 10.5, 0.82, 0.74)
+  // Its top lets the white ledge show (A45579S).
+  hedge(0, 0, 306.24, 10.5, 0.7, 0.74)
   for (const s of both) {
     hedge(s * 6.98, 0, 304.85, 3.3, 0.96, 0.8)
     hedge(s * 5.42, 0, 305.6, 0.6, 0.86, 1.1)

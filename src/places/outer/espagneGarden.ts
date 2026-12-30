@@ -374,14 +374,15 @@ function tiles() {
 function privet(bushes: readonly (readonly [number, number, number, number])[]) {
   const shoots: Seedling[] = []
   for (const [x, z, r, h] of bushes)
-    for (let i = 0; i < 2; i++) {
-      const a = 3.1 * i + 5 * x + 3 * z
+    for (let i = 0; i < 4; i++) {
+      const a = 1.6 * i + 5 * x + 3 * z
       shoots.push({
         x: x + 0.55 * r * Math.cos(a),
         y: 0,
         z: z + 0.55 * r * Math.sin(a),
-        size: 0.9 + 0.2 * Math.abs(Math.sin(7 * x + i)),
-        height: (h / 1.15) * (1 - 0.13 * i),
+        // Upright, with leaves no longer than a thumb's joint.
+        size: 0.6 + 0.14 * Math.abs(Math.sin(7 * x + i)),
+        height: (h / 1.15) * (1 - 0.07 * i),
         turn: 2.1 * i + x + z,
       })
     }
@@ -535,10 +536,12 @@ export function espagneGarden() {
       Array.from({ length: 10 }, (_, i): [number, number] => {
         const a = (i / 9) * Math.PI
         // The heads are a little flat below, where the shears hardly reach.
-        return [0.8 * r * Math.sin(a) ** 0.75, y - 0.78 * r * Math.cos(a) * (i < 5 ? 0.85 : 1)]
+        return [0.86 * r * Math.sin(a) ** 0.75, y - 0.84 * r * Math.cos(a) * (i < 5 ? 0.85 : 1)]
       }),
       0.05,
       'baySprig',
+      // Small sprigs, or the ball is ragged where the plates show a round head.
+      0.36,
     )
   // Before the east wall, cut level by hand long ago, with a gap between where the foot of the wall
   // shows over low growth. Their ends are read on the ground of A45638S.

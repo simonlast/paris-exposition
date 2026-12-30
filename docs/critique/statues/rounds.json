@@ -56,10 +56,17 @@
     "animal": true
   },
   "alpes-grapes": {
-    "shape": "18fb49890365e185",
-    "verdict": "pass",
-    "bad": 1.5,
-    "worst": "12: the left forearm comes in from the edge, as in A46198, where the frame covers it",
+    "shape": "e994f0e97406219f",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "16: the flanks of arm, hair and drapery towards the wall look combed; blank eyes, a mitten of a hand and feet without toes, as before",
+    "date": "2026-12-29",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "18fb49890365e185",
+      "bad": 2.5
+    },
     "ratios": {
       "plate": "A46198",
       "head": [
@@ -71,8 +78,15 @@
         18
       ]
     },
-    "date": "2026-12-23",
-    "before": "18fb49890365e185"
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
   },
   "alpes-roses": {
     "shape": "fc097bfa7ff8cbf3",
@@ -104,13 +118,13 @@
     }
   },
   "asie-dragon": {
-    "shape": "c58efe3c0866d9e8",
+    "shape": "a7a59abf61ebcef8",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "15: soft foliage without a carved edge",
-    "date": "2026-12-23",
+    "worst": "15: the square blocks of the border have lost their edges, and pale triangles float between the studs",
+    "date": "2026-12-29",
     "instead": {
-      "shape": "e07fbdb02b8025b9",
+      "shape": "c58efe3c0866d9e8",
       "bad": 3
     }
   },
@@ -440,41 +454,41 @@
     }
   },
   "bernard-round-left": {
-    "shape": "38f3e25fa138f922",
+    "shape": "58f0e09ac019a019",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "15: the standing woman's chest is flat with a hard ledge below it, and the neighbour's raised hands have no fingers",
-    "date": "2026-12-23",
+    "worst": "judged beside A45579S: every figure on its place; the shadow under the cornice is broken into steps, and the faces are softer than the marble",
+    "date": "2026-12-29",
     "human": true,
     "instead": {
-      "shape": "f9b3121f75eb5499",
-      "bad": 4.5
+      "shape": "38f3e25fa138f922",
+      "bad": 4
     },
     "relief": true
   },
   "bernard-round-middle": {
-    "shape": "8a9f31419f9e1277",
+    "shape": "d6f25f4626eac764",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "15: the cymbal player's face is broken by gouges round eye and mouth, and the winged dancer's body is flat",
-    "date": "2026-12-23",
+    "bad": 2.5,
+    "worst": "judged beside A45579S: the skirt of the winged dancer is lumpy like rock, and the raised child is cut at the panel edge",
+    "date": "2026-12-29",
     "human": true,
     "instead": {
-      "shape": "075e6a912638639e",
-      "bad": 3.5
+      "shape": "8a9f31419f9e1277",
+      "bad": 4
     },
     "relief": true
   },
   "bernard-round-right": {
-    "shape": "3b57700d1c377758",
+    "shape": "bd74754fc2f8a483",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "14: the second dancer's eye is a dark hole and her far hand a mitten, the women behind have scarred chests, the children are melted",
-    "date": "2026-12-23",
+    "worst": "judged beside A45579S: heads look blotchy from far below, and the end of the panel is inferred",
+    "date": "2026-12-29",
     "human": true,
     "instead": {
-      "shape": "a80023b4d17b93ec",
-      "bad": 3.5
+      "shape": "3b57700d1c377758",
+      "bad": 4
     },
     "relief": true
   },
@@ -646,6 +660,53 @@
       "bad": 3.5
     }
   },
+  "court-door-right": {
+    "shape": "d48b255ffb7b134c",
+    "excepted": "d48b255ffb7b134c",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "second critic, 29 December: stone too even, without grain, streaks or dirt in the hollows; bundle behind the legs with a straight outline and a flat top, the plate shows larger irregular clumps; legs too slender for the plate's one heavy column; near upper arm a smooth tube; long neck off centre. Clearly better than an empty plinth: pose, scale, profile, face, hair, torso, back and feet hold. A first critic gave the shape before it 2.5 too",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "yes",
+      "waist-hips": "yes",
+      "knees": "no",
+      "ankles-feet": "yes",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
+  "court-door-woman": {
+    "shape": "aaba72a4fab2898a",
+    "excepted": "aaba72a4fab2898a",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "third critic of the second version, 29 December: a hard edge under the jaw as if the head sat on a post, forearm swollen and the raised hand blurred, vine like a holed sponge, ankle beside the vine thin. Chosen clearly over the first version, which got 3.5 beside it, and clearly better than an empty plinth. Two critics before gave 2.5 and 2",
+    "date": "2026-12-29",
+    "human": true,
+    "ratios": {
+      "plate": "A47983 for the head, A47966S for its width",
+      "head": [
+        12.5,
+        12.3
+      ],
+      "headWidth": [
+        11.8,
+        12
+      ]
+    },
+    "parts": {
+      "face-neck": "no",
+      "chest": "yes",
+      "waist-hips": "yes",
+      "knees": "yes",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "yes"
+    }
+  },
   "court-elephant": {
     "shape": "c836b4aeee6151f6",
     "verdict": "pass",
@@ -662,24 +723,106 @@
     "date": "2026-12-22",
     "animal": true
   },
-  "court-garland": {
-    "shape": "ba82e42906dd87ee",
+  "court-garden-left": {
+    "shape": "49365e0c46c4352b",
     "verdict": "fail",
+    "excepted": "49365e0c46c4352b",
+    "bad": 2,
+    "worst": "second critic, 29 December: jagged bright specks along the sunlit thigh and drapery, feet like roots, the hand at the waist a mitten, soft cloth on the lower legs, crisp face on a softer body. Clearly better than an empty plinth: pose, outline, face, hair, back and drapery hold. A first critic gave the shape before it 3",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "yes",
+      "chest": "yes",
+      "waist-hips": "yes",
+      "knees": "yes",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
+  "court-garden-middle": {
+    "shape": "a59ee3341435cd6e",
+    "verdict": "fail",
+    "excepted": "a59ee3341435cd6e",
+    "bad": 2,
+    "worst": "second critic, 29 December: shins melt into a web, ragged feet, bright jagged edge at forearm and hip, mitten hands, plain cloak sides; the plate's head tilts more, with fuller hair. Clearly better than an empty plinth: pose, tapering outline, torso, cloak folds hold. A first critic gave the shape before it 2.5",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "yes",
+      "waist-hips": "yes",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
+  "court-garden-right": {
+    "shape": "548fe70adef4812e",
+    "verdict": "fail",
+    "excepted": "548fe70adef4812e",
+    "bad": 2.5,
+    "worst": "second critic, 29 December: dark holes between neck and raised hand, right arm an ear-like flap, chest modelled on one side only, stub feet, blank face from afar. Clearly better than an empty plinth: hip sway, head, hair, belly, back folds hold. A first critic gave the shape before it 3",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "yes",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
+  "court-garland": {
+    "shape": "c58d484eabaeacfb",
+    "excepted": "c58d484eabaeacfb",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "fourth critic, 29 December: forearm cut off like a slab at the elbow with a dark slit beside the body, the hand a mitten, near foot partly swallowed by the garland's foot, long neck in profile, pale slivers beside the thigh, back a flat slab. Chosen for the court over the first version, which got 3 beside it, and clearly better than an empty plinth",
+    "date": "2026-12-29",
     "human": true,
     "ratios": {
       "plate": "A47965S",
       "head": [
-        14.4,
-        14.3
+        13.6,
+        13.1
       ],
       "headWidth": [
-        12.9,
-        13.3
+        12.1,
+        12.5
       ]
     },
-    "bad": 3.5,
-    "worst": "4: the raised arm runs into neck and stone, the fist is a knob",
-    "date": "2026-12-22"
+    "parts": {
+      "face-neck": "yes",
+      "chest": "yes",
+      "waist-hips": "yes",
+      "knees": "yes",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "yes"
+    }
+  },
+  "court-trunk": {
+    "shape": "13e2d32dc8e47a5c",
+    "excepted": "13e2d32dc8e47a5c",
+    "verdict": "fail",
+    "bad": 2,
+    "worst": "critic of the second version, 29 December: the head tips back a little and its crown dissolves into the arm, a thin dark slit with a ragged seam from waist to heel, lumpy flank, small soft feet. Clearly preferred to the first version, which got 3 beside it, and clearly better than an empty plinth",
+    "date": "2026-12-29",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "yes",
+      "waist-hips": "yes",
+      "knees": "yes",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "yes"
+    }
   },
   "dejean-accueil": {
     "shape": "a4287313c9cec331",
@@ -996,11 +1139,11 @@
     "before": "9e530365a0455d6f"
   },
   "limoges-peacock": {
-    "shape": "6a4e84d0234e6288",
-    "excepted": "6a4e84d0234e6288",
+    "shape": "f2cc8143f7e2abf5",
+    "excepted": "f2cc8143f7e2abf5",
     "verdict": "fail",
     "bad": 2.5,
-    "worst": "6: the back of the pillar, which no photograph shows, is a plain slab, and rock and lower scroll are soft. Judged 28 December without the fringe and the grooves in the feathers, added since. Pose, neck, basin and outline match the plate",
+    "worst": "6: the back of the pillar, which no photograph shows, is a plain slab, and rock and lower scroll are soft. Judged 28 December. Fringe, grooves, feet, the rims of the pillar, the upper scroll and a smooth basin are added since and not judged again. Pose, neck, basin and outline match the plate",
     "date": "2026-12-28",
     "animal": true
   },

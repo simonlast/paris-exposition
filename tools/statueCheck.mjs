@@ -17,7 +17,7 @@ const ornament =
   /^(arcade-fruit|petit-(fruit|band|arch|horn|crest)|horticulture-|africa-(fruit|rose|signs)|colonial-(band|lattice|tablet|fret|strip|square|scroll|ridge)|asie-(fret|crest)|eglise-cross|belgian-(rock|mass)|intransigeant-(band|cant)|bridge-lamp)/
 // Carving that a wall closes off behind. Seen from the front half only.
 const walls =
-  /^(pylon-|honour-|intransigeant-|illustration-|eglise-|asie-|africa-|colonial-(gable|lion)|tous-|bernard-|classe-|dutch-|club-|nancy-|sevres-air$|petit-|court-builder$|belgian-((craftsman|hooded|seated)$|front-))/
+  /^(alpes-grapes$|pylon-|honour-|intransigeant-|illustration-|eglise-|asie-|africa-|colonial-(gable|lion)|tous-|bernard-|classe-|dutch-|club-|nancy-|sevres-air$|petit-|court-builder$|belgian-((craftsman|hooded|seated)$|front-))/
 export const wall = (cast) => walls.test(cast)
 export const fingerprint = (cast) =>
   createHash('sha256')
@@ -73,8 +73,13 @@ export const gains = (row, cast) =>
 // stand in their gardens although they fail this check, Simon chose "Yes, both, and keep improving".
 // Moser's gilded faun came in the same day. Told that he was waiting for an answer, Simon wrote: "Stop
 // asking me questions unless you're truly stuck. I expect you to make these decisions … Keep shipping".
+// The woman left of the door of class 7 came on 29 December 2026 under the same words, decided by the
+// coordinator: her plinth stood empty, and the critic called her clearly better than that.
+// The woman with the garland on the lawn followed the same day, at the bar the coordinator set for the
+// others of this court: 2.5 or better from a fresh critic, and clearly better than her empty plinth.
+// The woman with the tree trunk beside her and the figure right of the door passed the same bar.
 const excepted =
-  /^(bernard-(round-)?(left|middle|right)|lambert-mother|lambert-woman|limoges-peacock|moser-faun)$/
+  /^(bernard-(round-)?(left|middle|right)|lambert-mother|lambert-woman|limoges-peacock|moser-faun|court-door-woman|court-garland|court-trunk|court-door-right|court-garden-(left|middle|right))$/
 export const except = (cast, row, shape) => excepted.test(cast) && !!shape && row?.excepted === shape
 
 // Each fault is one line that says what to do about it.

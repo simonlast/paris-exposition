@@ -404,12 +404,14 @@ export function lion(
   high: number,
   colour: number,
   sides = 20,
+  // How wide it is for its height.
+  slim = 1,
 ) {
   const { p, n, k } = cast(sides),
     m = high / 0.592
   const base = new Color(colour)
   f.use('glaze', colour)
-  const point = ([a, b, c]: XYZ): XYZ => [x + a * m, y + b * m, z + c * m]
+  const point = ([a, b, c]: XYZ): XYZ => [x + a * m * slim, y + b * m, z + c * m * slim]
   const tint = (s: number): XYZ => [base.r * s, base.g * s, base.b * s]
   for (let j = 1; j < p.length; j++)
     for (let i = 1; i < p[j].length; i++) {
