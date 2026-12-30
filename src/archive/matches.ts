@@ -218,8 +218,11 @@ export function departureHeight(m: Match) {
 // counts from the tread and beside a kerb from a softened slope, so find the one that puts the eye where the lens was.
 function standpoint({ x, z, eye }: Match) {
   const lens = eye + groundHeight(x, z)
-  if (Math.abs(eyeLevel({ x, z, y: eye }) - lens) < 0.02) return eye
-  let low = eye - 1,
+  // Under 1 m a height is a flight over the river, whatever paving lies there. On the low quays the way down to
+  // eye level would leap by all of the quay's depth there, so count from the paving where that is possible.
+  const paved = eyeLevel({ x, z, y: 1 }) <= lens
+  if (Math.abs(eyeLevel({ x, z, y: eye }) - lens) < 0.02 && (eye >= 1 || !paved)) return eye
+  let low = paved ? Math.max(1, eye - 1) : eye - 1,
     high = eye + 8
   for (let i = 0; i < 40; i++) {
     const y = (low + high) / 2
@@ -241,13 +244,15 @@ export function departure(m: Match, aspect: number) {
   }
 }
 
+// The tallest tripod or ladder from which one steps down to the ground, as a height in the walk.
+const ladder = 4.2
 /**
- * How one stands there once inside: at eye level, with the usual lens, and looking as level as the
- * photograph allows. What it showed at its top and bottom stays in view.
+ * How one stands there once inside: at eye level where there is ground to walk on, with the usual lens, and
+ * looking as level as the photograph allows. What it showed at its top and bottom stays in view.
  */
 export function strolling(m: Match, usual: number, stands: (v: View) => boolean) {
   const { view, fov } = departure(m, 1)
-  if (!stands(view)) return { ...view, fov: usual }
+  if (view.y > ladder || !stands({ ...view, y: walkingEye })) return { ...view, fov: usual }
   const spare = (usual - fov) / 2
   return {
     ...view,

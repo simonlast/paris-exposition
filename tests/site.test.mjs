@@ -3,7 +3,12 @@ import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
 
 // Drawn by themselves, never as copies.
-const alone = ['src/renderer/river.ts', 'src/places/south/pondWater.ts', 'src/places/cours/pool.ts']
+const alone = [
+  'src/renderer/images.ts',
+  'src/renderer/river.ts',
+  'src/places/south/pondWater.ts',
+  'src/places/cours/pool.ts',
+]
 
 test('A finish finds its place in the world also when it is drawn as copies', () => {
   const wrong = globSync('src/**/*.ts')

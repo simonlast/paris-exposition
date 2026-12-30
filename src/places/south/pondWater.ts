@@ -3,6 +3,8 @@
 import * as T from 'three'
 import { waterGLSL, waterUniforms } from '../../renderer/water.ts'
 import { basinMiddle, fountainWaterGLSL, inBasin } from './fountainWater.ts'
+// Whoever lays this water also has to know which of it stirs.
+export { basinAt } from './fountainWater.ts'
 
 export function pondWater() {
   const m = new T.MeshStandardMaterial({ roughness: 0.05, vertexColors: true })

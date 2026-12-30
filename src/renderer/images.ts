@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { probe } from '../marquetry/switches.ts'
 
 /**
  * What a dot shows was somewhere else in the last picture, and steady.ts has to find it there, or each picture smears
@@ -39,6 +40,8 @@ const shared = { zBuffer: { value: null as T.Texture | null }, depth: { value: n
 
 /** Tells of a piece of water, in world space. */
 export function tellImages(shape: T.BufferGeometry, place: T.Matrix4, { uniforms, glsl }: Water) {
+  // It is drawn from its own numbers, also where the scene itself needs only its pieces.
+  probe?.whole?.(shape)
   const mesh = new T.Mesh(
     shape,
     new T.ShaderMaterial({

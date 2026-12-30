@@ -48,8 +48,9 @@ async function standIn(page) {
     const body = `window.drawn = window.wanted = 0
 const paint = document.getElementById('view').getContext('2d')
 // Like the renderer it puts its picture on the page once the page's own work is done.
-const draw = (view, time) => {
+const draw = (view, time, lens, crop, fov) => {
   window.clock = time
+  window.poses?.push([view.y, view.yaw, view.pitch, fov ?? (innerWidth < innerHeight ? 70 : 55)])
   paint.clearRect(0, 0, 9999, 9999)
   Promise.resolve().then(() => { paint.fillStyle = '#9ab'; paint.fillRect(0, 0, 9999, 9999) })
   window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
@@ -662,8 +663,21 @@ async function exercise(mobile, part = 'all') {
     await page.waitForSelector('#lightbox.live')
     await sourced('#lightbox .credit a', 'A45530')
     assert.match(await address(page), /archive&card=A45530/)
+    if (quick) await page.evaluate(() => (window.poses = []))
     await click('#stepIn')
     await page.waitForSelector('#lightbox', { state: 'hidden' })
+    if (quick) {
+      // Every picture on the way follows the last one closely, and so do those after its end.
+      await page.waitForTimeout(400)
+      const poses = await page.evaluate(() => window.poses)
+      const turned = Math.max(...poses.map((p) => Math.abs(p[3] - poses[0][3])))
+      assert.ok(turned > 3, 'the lens widens on the way')
+      const tail = poses.slice(-6)
+      for (const p of tail) assert.deepEqual(p, tail[0], 'it rests where the way ended')
+      const last = poses.findIndex((p) => p.every((n, i) => n === tail[0][i]))
+      const off = poses[last - 1].map((n, i) => Math.abs(n - tail[0][i]))
+      assert.ok(Math.max(...off) < 0.5, `no leap at its end, not ${off}`)
+    }
     const inside = await pose()
     const spot = strolling(findMatch('A45530'), mobile ? 70 : 55, () => true)
     assert.ok(Math.hypot(inside.x - spot.x, inside.z - spot.z) < 0.01, 'inside the photograph')
