@@ -892,8 +892,9 @@ export async function world(
     // What the last turn showed was asked for from here.
     went: View | undefined
   const eyeRests = restOf(),
-    // Only a trial says how many turns of the screen a picture gets.
-    stages = paceOf(() => !!mover && !probe?.every)
+    // Every picture is drawn. Moved in between, the view fell behind a hand that turns unevenly and jumped after
+    // it, and what water mirrors went with its surface. Only a trial moves pictures (`renderProbe.every`).
+    stages = paceOf(() => false)
   // Whether the last picture was one at rest, and when it was begun.
   let rested = true,
     // Of the picture's dots, how large a share the scene was last drawn with.
