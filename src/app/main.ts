@@ -317,6 +317,7 @@ async function guideTo(stop?: string) {
         fly(to)
         if (ahead) void draw?.foresee(ahead, true)
       },
+      flies: () => !!flying,
       open: (m) => void wall.view(m.id),
       rests: () =>
         screen === 'explore' &&

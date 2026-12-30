@@ -1,12 +1,4 @@
-import {
-  createElement,
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-  X,
-} from 'lucide'
+import { createElement, ArrowRight, ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide'
 const icons = { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, X }
 export function icon(name: keyof typeof icons, size = 18) {
   return createElement(icons[name], {

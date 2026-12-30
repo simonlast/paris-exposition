@@ -14,7 +14,8 @@ const vertex = `attribute vec2 at;void main(){gl_Position=vec4(at,0.,1.);}`
 const fragment = `precision highp float;
 uniform vec2 size,low,high,along;uniform vec4 photo;uniform float dots,line,round,push;uniform sampler2D image;
 // Uncoated card, the --card of the page. Its light depends on the bend alone: matte paper has no highlight.
-const vec3 paper=vec3(.953,.933,.886);
+// A little lighter than that, as the grain only darkens.
+const vec3 paper=vec3(.972,.952,.904);
 float speck(vec2 p){return fract(sin(dot(floor(p),vec2(12.9898,78.233)))*43758.5453);}
 vec3 card(vec2 p){float g=.6*speck(p*1.4)+.4*speck(p*.6+7.);return paper*(1.-vec3(.10,.105,.115)*g);}
 // How much soft light from above a sheet gets that leans by an angle with this cosine.
@@ -42,12 +43,13 @@ void main(){
   // On the scene behind lies the shade of the cylinder.
   float near=exp(-max(off-round,0.)/(round*1.1+.5));
   vec2 foot=p+along*off;
-  c.a=.5*near*on(foot);
+  vec2 side=max(max(low-foot,foot-high),0.);
+  c.a=max(.5*near*smoothstep(0.,round,off)*exp(-dot(side,side)/(spread*spread*.5)),shade*.5*(1.-on(p))*(1.-smoothstep(0.,round,off)));
  }
  if(off>=0.&&off<round){
   float t=asin(off/round);
   vec2 q=p+along*(off-round*t);
-  over(c,front(q)*lit(cos(t)),on(q));
+  over(c,front(q)*lit(cos(t))*(1.-shade*(1.-smoothstep(0.,round,off))),on(q));
  }
  if(off<round){
   float t=off>0.?3.14159265-asin(off/round):3.14159265;
