@@ -7,6 +7,7 @@ import { roomIn } from './room.ts'
 import { isParcel, type Layer, type Parcel } from './packed.ts'
 import { notch, notches, wideNotch } from './notches.ts'
 import { across } from './sheet.ts'
+import { shelves as mostShelves, tall } from './shelves.ts'
 import { spent } from './handed.ts'
 import { probe } from './switches.ts'
 import { foremost } from './wishes.ts'
@@ -286,18 +287,24 @@ export function storeOf(
   share = 0.94,
   /** How long a metre is in the scene. */
   metre = 1,
+  /** The rows of a shelf (shelves.ts). */
+  high = tall,
 ) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const line = 16 * across
-  const limit = Math.max(8, Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), Math.floor(bytes / line)))
-  let texture: WebGLTexture | undefined
-  const bind = (which = texture!) => {
+  const limit = Math.max(8, Math.min(mostShelves * high, Math.floor(bytes / line)))
+  const room = roomIn(limit, high)
+  // The pictures of all shelves, those that aren't open yet with a single dot. Then what was written
+  // down to be drawn again names them all from the start.
+  const shelves: WebGLTexture[] = []
+  // Each has a unit of its own, from the last one down.
+  const bind = (shelf: number, which = shelves[shelf]) => {
     // Three only goes to the unit if something else is bound there.
-    renderer.state.activeTexture(gl.TEXTURE0 + unit)
-    renderer.state.bindTexture(gl.TEXTURE_2D, which, gl.TEXTURE0 + unit)
+    renderer.state.activeTexture(gl.TEXTURE0 + unit - shelf)
+    renderer.state.bindTexture(gl.TEXTURE_2D, which, gl.TEXTURE0 + unit - shelf)
   }
+  // The rows that the first one has.
   let rows = 0
-  const room = roomIn(limit)
   const shapes: Inner[] = []
   const readerOf = reader()
   // Steps that nothing uses, the longest unused first.
@@ -351,8 +358,12 @@ export function storeOf(
   const once = new Set<number>()
   const store = {
     unit,
-    bind: () => bind(),
-    texture: () => texture!,
+    bind: () => shelves.forEach((_, shelf) => bind(shelf)),
+    shelves,
+    /** Goes up whenever one of them gets room on the card. */
+    made: 0,
+    /** How many of them have something on them, or did. */
+    opened: () => room.shelves(),
     reader: undefined as Reader | undefined,
     /** Bytes of what the reader needs. */
     read: 0,
@@ -419,8 +430,11 @@ export function storeOf(
      * what it uses. Whoever takes in more than usual then has things vanish that are in view.
      */
     pressed: () => pressed > 1,
-    /** Bytes of what nobody needs just now that can stay beside what is needed. */
-    spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
+    /**
+     * Bytes of what nobody needs just now that can stay beside what is needed. No shelf is opened for
+     * the sake of that.
+     */
+    spare: () => Math.max(0, roomy() - needed - store.read - store.around - store.passes),
     /** Whether anything asked for has not come. */
     waits: () => coming.length + asked.length + came.length + away > 0,
     /** The same, but for the last touch of a place's file (drawn.ts). */
@@ -482,14 +496,30 @@ export function storeOf(
     // Bytes of what cuts use now, and of the simplest pieces.
     needed = 0
 
-  function resize(to: number) {
-    const next = gl.createTexture()!
-    bind(next)
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, across, to)
+  const roomy = () => line * Math.min(0.8 * limit, 0.95 * room.height())
+  /** Gives the picture that is bound this size. Whatever was in it is gone. */
+  function sized(wide: number, to: number) {
+    const [format, kind] = [gl.RGBA_INTEGER, gl.UNSIGNED_INT]
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32UI, wide, to, 0, format, kind, null)
+    store.made++
+  }
+  /** A new picture for this shelf, bound. */
+  function pictureFor(shelf: number) {
+    const picture = gl.createTexture()!
+    bind(shelf, picture)
     for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
       gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST)
-    const old = texture
-    if (old) {
+    return picture
+  }
+  /**
+   * Makes the first shelf higher, until it is a whole one. A small scene needs no more than some of it.
+   * What lies there is copied, so for a moment both are there. The others are never made twice.
+   */
+  function heighten(to: number) {
+    const old = shelves[0]
+    const next = pictureFor(0)
+    sized(across, to)
+    if (rows) {
       const frame = gl.createFramebuffer()
       const last = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING)
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame)
@@ -498,9 +528,17 @@ export function storeOf(
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, last)
       gl.deleteFramebuffer(frame)
     }
-    if (old) gl.deleteTexture(old)
-    texture = next
+    gl.deleteTexture(old)
+    shelves[0] = next
     rows = to
+  }
+  /** Opens another shelf, if there is one. Nothing that lies on the others moves. */
+  function openShelf() {
+    const shelf = room.shelves()
+    if (!room.more()) return false
+    bind(shelf)
+    sized(across, room.rowsOf(shelf))
+    return true
   }
   function give(shape: Inner, i: number) {
     if (shape.place[i] < 0) return
@@ -605,7 +643,7 @@ export function storeOf(
     const enough = Math.min(ahead, aheadOf * line * limit)
     const until = performance.now() + 1
     while (16 * room.open() < enough && performance.now() < until) {
-      const name = oldest(hard)
+      const name = oldest(room.grows() ? 0 : hard)
       if (name === undefined) return
       drop(name)
     }
@@ -674,20 +712,22 @@ export function storeOf(
   const laying = new Set<number>()
   function lay() {
     laying.clear()
-    if (layer?.waits()) layer.send(texture!)
+    if (layer?.waits()) layer.send(shelves)
   }
   // Whether there was room for it.
   function put(shape: Inner, i: number, piece: Piece | Uint32Array) {
     const texels = texelsOf(shape, i)
     let at = room.take(texels)
     while (at === undefined) {
-      const name = oldest()
+      // What nobody would miss goes first. Then there is another shelf, and only once there is none
+      // has something to go that may be missed.
+      const name = oldest(room.grows() ? 0 : 2)
       if (name !== undefined) drop(name)
-      else if (!dropWhole()) return false
+      else if (!openShelf() && !dropWhole()) return false
       at = room.take(texels)
     }
     if (room.rows() > rows) lay()
-    while (room.rows() > rows) resize(Math.min(limit, 2 * rows))
+    while (room.rows() > rows) heighten(Math.min(room.rowsOf(0), 2 * rows))
     shape.place[i] = at / 4
     store.reader?.moved(shape, i)
     store.used += 16 * room.size(texels)
@@ -707,7 +747,8 @@ export function storeOf(
   }
   function write(at: number, texels: number, data: Uint32Array) {
     const { state } = renderer
-    bind()
+    const shelf = Math.floor(at / across / tall)
+    bind(shelf)
     state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
     state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
     state.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
@@ -716,7 +757,7 @@ export function storeOf(
         gl.TEXTURE_2D,
         0,
         (at + from) % across,
-        Math.floor((at + from) / across),
+        Math.floor((at + from) / across) - shelf * tall,
         width,
         height,
         gl.RGBA_INTEGER,
@@ -1052,15 +1093,15 @@ export function storeOf(
     const many = shape.top.length,
       before = needed
     needed += sizeOf(0, many)
-    // As large at once as all of it may need. To grow later would mean to copy it in the
-    // middle of a walk.
+    // The first shelf is as high at once as all of it may need. To grow later would mean to copy it in
+    // the middle of a walk.
     const mine = needed - before + bytes.reduce((a, b) => a + b, 0)
     whole += mine
     expected = Math.max(0, expected - mine)
-    let high = rows
-    while (high < limit && high * line < whole + expected) high *= 2
+    let height = rows
+    while (height < room.rowsOf(0) && height * line < whole + expected) height *= 2
     lay()
-    if (high > rows) resize(Math.min(limit, high))
+    if (height > rows) heighten(Math.min(room.rowsOf(0), height))
     await ready
     const simplest = (await shape.read(-1)) as Piece[]
     for (let i = 0; i < many; i++)
@@ -1552,7 +1593,11 @@ export function storeOf(
     }
     return store.sent - before
   }
-  resize(Math.min(limit, 512))
+  while (shelves.length < Math.ceil(limit / high)) {
+    shelves.push(pictureFor(shelves.length))
+    sized(1, 1)
+  }
+  heighten(Math.min(room.rowsOf(0), 512))
   return store
 }
 export type Store = ReturnType<typeof storeOf>

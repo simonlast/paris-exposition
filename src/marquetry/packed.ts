@@ -2,6 +2,7 @@ import type { Piece, Pieces } from './file.ts'
 import type { Card } from './gl.ts'
 import { programsOn } from './programs.ts'
 import { across } from './sheet.ts'
+import { shelves, tall } from './shelves.ts'
 
 // Shapes on their way to the card, packed. In a piece all vertices lie close together, so each of
 // their numbers is written as how far it is from the least one, in as few bits as the piece needs.
@@ -418,13 +419,13 @@ fn lay(at:u32,texel:vec4u){ textureStore(store,vec2u(at%${across}u,at/${across}u
 }`
 export const layingOut = { code: shader }
 
-/** Lays packed pieces out in a picture on the card. */
+/** Lays packed pieces out in the shelves of the store (shelves.ts) on the card. */
 export type Layer = {
   waits(): boolean
   /** A packed piece goes to this texel and those behind it. */
   add(piece: Uint32Array, to: number): void
   /** Lays out all that was added, at once and in no order. */
-  send(texture: WebGLTexture): void
+  send(pictures: WebGLTexture[]): void
   /** For tests: packs here what no worker has packed. */
   pack?: typeof packUp
 }
@@ -450,7 +451,7 @@ export function layerOf(card: Pick<Card, 'device' | 'submit' | 'textureOf' | 'ha
             size: 4 * numbers.length,
             usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
           })
-          bound = undefined
+          bound = []
         }
         device.queue.writeBuffer(buffer, 0, numbers, 0, this.used)
         this.used = 0
@@ -458,55 +459,64 @@ export function layerOf(card: Pick<Card, 'device' | 'submit' | 'textureOf' | 'ha
       },
     }
   }
-  let bound: { texture: GPUTexture; group: GPUBindGroup } | undefined
+  // For each shelf what it was bound with last, and what is to be laid out there.
+  let bound: ({ texture: GPUTexture; group: GPUBindGroup } | undefined)[] = []
   const data = listOf(2 ** 18),
-    jobs = listOf(2 ** 12)
+    jobs = Array.from({ length: shelves }, () => listOf(2 ** 12))
   return {
-    waits: () => jobs.used > 0,
+    waits: () => data.used > 0,
     add(piece, to) {
       const from = data.used
       data.room(piece.length).set(piece, from)
       data.used += piece.length
       const many = piece[0] & 0xffff,
         corners = piece[1] & 0xffff
+      const shelf = across * tall,
+        mine = jobs[Math.floor(to / shelf)]
       const list = (first: number, of: number) => {
-        jobs.room(4).set([from, to, first, of], jobs.used)
-        jobs.used += 4
+        mine.room(4).set([from, to % shelf, first, of], mine.used)
+        mine.used += 4
       }
       for (let i = 0; i < many; i += group) list(i, 0)
       for (let i = 0; i < corners / 8; i += group) list(i, 1)
     },
-    send(picture) {
-      if (!jobs.used) return
+    send(pictures) {
+      if (!data.used) return
       // What was drawn so far still reads what was there.
       card.submit()
-      const texture = card.textureOf(picture)
-      card.hands(4 * (data.used + jobs.used))
-      // A pass has at most 65,535 groups one way. What is over in the last row does nothing.
-      const wide = 2 ** 15
-      if (jobs.used > 4 * wide)
-        while (jobs.used % (4 * wide)) {
-          jobs.room(4).set([0, 0, 65536, 0], jobs.used)
-          jobs.used += 4
-        }
-      const many = jobs.used / 4
-      const buffers = [data.send(), jobs.send()]
-      if (bound?.texture !== texture)
-        bound = {
-          texture,
-          group: device.createBindGroup({
-            layout: pipeline.getBindGroupLayout(0),
-            entries: [
-              ...buffers.map((buffer, binding) => ({ binding, resource: { buffer } })),
-              { binding: 2, resource: texture.createView() },
-            ],
-          }),
-        }
+      card.hands(4 * data.used)
+      const pieces = data.send()
       const encoder = device.createCommandEncoder()
       const pass = encoder.beginComputePass()
       pass.setPipeline(pipeline)
-      pass.setBindGroup(0, bound.group)
-      pass.dispatchWorkgroups(Math.min(many, wide), Math.ceil(many / wide))
+      jobs.forEach((list, shelf) => {
+        if (!list.used) return
+        const texture = card.textureOf(pictures[shelf])
+        // A pass has at most 65,535 groups one way. What is over in the last row does nothing.
+        const wide = 2 ** 15
+        if (list.used > 4 * wide)
+          while (list.used % (4 * wide)) {
+            list.room(4).set([0, 0, 65536, 0], list.used)
+            list.used += 4
+          }
+        const many = list.used / 4
+        card.hands(4 * list.used)
+        const told = list.send()
+        if (bound[shelf]?.texture !== texture)
+          bound[shelf] = {
+            texture,
+            group: device.createBindGroup({
+              layout: pipeline.getBindGroupLayout(0),
+              entries: [
+                { binding: 0, resource: { buffer: pieces } },
+                { binding: 1, resource: { buffer: told } },
+                { binding: 2, resource: texture.createView() },
+              ],
+            }),
+          }
+        pass.setBindGroup(0, bound[shelf].group)
+        pass.dispatchWorkgroups(Math.min(many, wide), Math.ceil(many / wide))
+      })
       pass.end()
       device.queue.submit([encoder.finish()])
     },
