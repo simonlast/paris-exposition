@@ -41,15 +41,15 @@ export function mix(v: View, water: Water[] = []): Mix {
   }
 }
 
-// Quiet on purpose. The recordings are all equally loud.
-const loudness: Record<Name, number> = { birds: 0.2, wind: 0.13, river: 0.5, fountain: 0.75 }
+// Nobody can turn them off, so they stay in the background everywhere, also right beside a fountain. The
+// recordings are all equally loud.
+export const loudness: Record<Name, number> = { birds: 0.07, wind: 0.05, river: 0.12, fountain: 0.15 }
 /**
  * The sounds of the fair: birds, wind, the river and its fountains. Each recording plays all the time and
  * only its loudness changes. A browser plays nothing before the first press, so nothing is fetched before.
  */
 export function sounds(now: () => { view: View; water?: Water[]; share: number }) {
-  let quiet = false
-  let live: { context: AudioContext; turn: () => void; all: GainNode } | undefined
+  let live: { context: AudioContext; turn: () => void } | undefined
 
   function build() {
     const context = new AudioContext()
@@ -90,13 +90,12 @@ export function sounds(now: () => { view: View; water?: Water[]; share: number }
       for (const name of names) gains[name].gain.setTargetAtTime(heard[name] * loudness[name], at, 0.35)
       pan.pan.setTargetAtTime(heard.side, at, 0.35)
       walls.frequency.setTargetAtTime(20000 * 0.035 ** heard.indoors, at, 0.35)
-      all.gain.setTargetAtTime(quiet ? 0 : share * (1 - 0.55 * heard.indoors), at, 0.6)
+      all.gain.setTargetAtTime(share * (1 - 0.55 * heard.indoors), at, 0.6)
     }
     setInterval(() => context.state === 'running' && turn(), 200)
-    return { context, turn, all }
+    return { context, turn }
   }
   function play() {
-    quiet = false
     if (document.hidden) return
     live ??= build()
     void live.context.resume().then(live.turn, () => {})
@@ -104,16 +103,10 @@ export function sounds(now: () => { view: View; water?: Water[]; share: number }
   // Without anybody to hear them they stop.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) void live?.context.suspend()
-    else if (!quiet) play()
+    else play()
   })
   return {
     /** To be called while a press is handled, or the browser refuses. */
     play,
-    hush() {
-      quiet = true
-      live?.turn()
-      // Once it has faded out nothing needs to be worked out any more.
-      setTimeout(() => quiet && void live?.context.suspend(), 2500)
-    },
   }
 }

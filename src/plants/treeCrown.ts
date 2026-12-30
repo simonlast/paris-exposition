@@ -1404,6 +1404,13 @@ export function plantCrowns(
       const counts = batches.map(() => 0),
         moved = batches.map(() => false)
       for (const batch of batches) batch.parts = []
+      // How rough the wood of each level is now, and the nearest tree for which finer wood is due or soon
+      // will be. That is the same for all trees of a picture, so nobody asks for each of them.
+      const lacks = batches.map(({ stems }) => standIns.off(stems)),
+        due = batches.map(() => Infinity),
+        nears = batches.map(() => Infinity)
+      let away = 1
+      const off = (i: number) => lacks[i] / away
       const room = (batch: (typeof batches)[number], some: number) => {
         const list = batch.leaves.geometry.getAttribute('bunchAt') as T.InstancedBufferAttribute
         if (some <= list.count) return list.array as Float32Array
@@ -1425,19 +1432,18 @@ export function plantCrowns(
         // then. Otherwise a tree close by stood without its trunk for a second.
         const stem = (level: number, distance: number) => {
           const { elements: m } = matrix
-          const away =
+          away =
             Math.max(1, Math.hypot(eye.x - m[12], eye.z - m[14], Math.max(0, eye.y - box.max.y))) / m[5]
-          const off = (i: number) => standIns.off(batches[i].stems, away)
           const i = formFor(level, forPool ? -1 : site.wood, batches.length, off)
           if (!forPool) site.wood = i
           // The wood of another level stays until that of this one is there.
           if (i !== level) {
-            standIns.wish(batches[level].stems, away, 1)
+            due[level] = Math.min(due[level], away)
             late = form.rough = true
           }
           // Whoever comes closer finds the next one there.
           if (level && distance < soon * crownLevels[level - 1].to)
-            standIns.wish(batches[level - 1].stems, away, 1 / 4)
+            nears[level - 1] = Math.min(nears[level - 1], away)
           const { stems, stands, slots } = batches[i]
           const slot = counts[i]++
           if (slots[slot] === matrix) return
@@ -1540,6 +1546,10 @@ export function plantCrowns(
           const [a, z] = [starts[i], starts[i + 1]]
           if (a < z) batches[i].parts.push({ row: n, from: a, to: z, bunches, cut })
         }
+      }
+      for (const [i, { stems }] of batches.entries()) {
+        if (due[i] < Infinity) standIns.wish(stems, due[i], 1)
+        if (nears[i] < Infinity) standIns.wish(stems, nears[i], 1 / 4)
       }
       // From one step to the next most trees need the same leaves as before. A list is written and
       // sent only from where it differs, so trees that the edge of the picture cuts come last.
