@@ -349,7 +349,7 @@ export function storeOf(
     sent: 0,
     add,
     expect,
-    ask,
+    ask: missed,
     remove,
     use,
     leave,
@@ -1072,7 +1072,22 @@ export function storeOf(
     starved = false
     store.version++
   }
-  /** Ask for what a step replaces. `by` says how much it is missed. */
+  /**
+   * How much more a step is missed than its error tells. Without what a shape must have everywhere it is
+   * another thing: a lawn is a few huge blades and off by a centimetre. So all of it is wrong, as wide as it is.
+   */
+  function plainer(shape: Inner, step: number) {
+    if (!shape.everywhere) return 1
+    withoutOutline()
+    if (!outlines.has(nameOf(shape, step))) return 1
+    const [radius, error] = shape.steps.subarray(5 * step + 3, 5 * step + 5)
+    return error > 0 ? Math.max(1, radius / error) : 1
+  }
+  /** Ask for what a step replaces. `by` says how many times rougher than it should be a view is without it. */
+  function missed(shape: Shape, step: number, by: number, who?: string) {
+    ask(shape, step, by * plainer(shape as Inner, step), who)
+  }
+  /** The same where `by` counts as it is, beside all else that is asked for. */
   function ask(shape: Shape, step: number, by: number, who = 'view') {
     const { state, gone } = shape as Inner
     if (gone || store.deaf.has(who)) return
@@ -1149,16 +1164,22 @@ export function storeOf(
   }
   /**
    * The simplest pieces of a shape may be off by as much as it is large, and whoever comes there of
-   * a sudden would see them. So this asks for the steps that give it its outline. `missed` tells how
-   * much an error of so many metres is missed in a shape, if it is.
+   * a sudden would see them. So this asks for the steps that give it its outline. `missing` tells how
+   * much an error of so many metres is missed in a shape, if it is. What else it must have everywhere comes
+   * right after, if anybody will see that it is another thing.
    */
-  function outline(missed: (shape: Shape, error: number) => number | undefined) {
+  function outline(missing: (shape: Shape, error: number) => number | undefined) {
     for (const { shape, step } of withoutOutline()) {
       if (shape.state[step] === 2) continue
-      const by = missed(shape, shape.steps[5 * step + 4])
+      const by = missing(shape, shape.steps[5 * step + 4])
       if (!by) continue
       ask(shape, step, by < glaring ? by : foremost + by, 'outline')
       if (by >= glaring) urges = true
+    }
+    for (const { shape, step, error } of often) {
+      if (shape.state[step] === 2) continue
+      const by = (missing(shape, error) ?? 0) * plainer(shape, step)
+      if (by >= glaring) ask(shape, step, by, 'outline')
     }
   }
   /**

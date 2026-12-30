@@ -18,6 +18,7 @@ What must hold, how it works, and where it does not hold yet. Whoever changes `s
 - **The store fetches** (`store.ts`): what is missed most comes first. A step is only taken in once all it stands on is there, so pieces never overlap or leave a hole. A step goes only when nothing stands on it and no view uses it.
 - **A place has a file of its own** (`drawn.ts`) with just the pieces that are drawn there. What it leaves out is always covered by finer pieces that came with it, and those may not go before the gap is filled (`lean`).
 - **What stands everywhere** says which steps come early and stay (`Everywhere`): down to `outline` before all else, down to `later` once all outlines are there.
+- **An error in metres doesn't tell that a thing is another thing.** Without its later steps a lawn is a few huge blades, and off by a centimetre only. So whatever `Everywhere` names counts as missed by as much as the thing is wide (`plainer` in `store.ts`): it comes before all that only makes others finer. On a leap it comes right after the outlines, if it shows more than 32 dots wide there.
 - **Shapes that nobody sees from the first view** come after it (`fillIn`). A set that is filled again while one walks is never among them.
 
 So within one shape the first rule holds by itself: what is on screen stays until the finer step can be drawn. It breaks where the page changes to **another shape**, because the card then starts from the simplest pieces of that one.

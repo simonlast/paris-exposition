@@ -477,6 +477,42 @@ test('What stands everywhere comes once all have an outline, and stays', async (
   assert.ok(!shape.here.every(Boolean), 'and not the finest')
 })
 
+// Two shapes off by a hundredth of their width without the steps in `later`, and only the first is
+// another thing then. All that is read is told in its order.
+async function lawnAndStone() {
+  const { store } = await row(64 * 2 ** 20)
+  const [lawn, stone] = store.present().map(({ shape }) => shape)
+  const read = []
+  for (const one of [lawn, stone]) {
+    const own = one.read
+    one.read = (step, by) => (read.push(one === lawn ? 'lawn' : 'stone'), own(step, by))
+    one.steps = one.steps.slice()
+    for (let s = 0; s < one.here.length; s++) one.steps[5 * s + 4] = 0.01 * one.steps[5 * s + 3]
+  }
+  lawn.everywhere = { later: Math.min(...lawn.here.keys().map((s) => lawn.steps[5 * s + 4])) }
+  return { store, lawn, stone, read }
+}
+
+test('A view gets what makes a thing look like itself before what only makes others finer', async () => {
+  const { store, lawn, stone, read } = await lawnAndStone()
+  // By its error alone the lawn is missed less than the stone.
+  for (const s of stone.here.keys()) store.ask(stone, s, 20)
+  store.ask(lawn, 0, 5)
+  store.load(1e9)
+  assert.deepEqual(read.slice(0, 2), ['lawn', 'stone'])
+})
+
+test('Where somebody goes, things already look like themselves once they have their outline', async () => {
+  const { store, lawn, read } = await lawnAndStone()
+  const seenFrom = (away) => (shape, error) => (shape === lawn ? error / (5e-4 * away) : undefined)
+  store.outline(seenFrom(1e4))
+  store.load(1e9)
+  assert.deepEqual(read, [], 'nobody sees it from so far away')
+  store.outline(seenFrom(5))
+  store.load(1e9)
+  assert.ok(lawn.here.every(Boolean))
+})
+
 test('Whoever reads gets more to do before the next picture', async () => {
   const { store } = await row(64 * 2 ** 20, async (from, to) => inMemory(from, to))
   const [{ shape }] = store.present()
