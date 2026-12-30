@@ -4,16 +4,16 @@ import { renderStatic } from './staticBatches.ts'
 import { viewTarget } from './viewTarget.ts'
 
 // What stands opposite the shop windows, for all those that are not large enough in the picture
-// to be worth a mirror of their own. From the middle of every few metres of front the street is
+// to be worth a mirror of their own. From every bay the street is
 // taken once, half to the left and half to the right, into two pictures that also hold how far
 // away each thing is. Any window there follows its mirrored ray through them, from wherever it
 // is seen. The pictures are taken when the site is built (tools/makeMirrors.mjs). Only a front
 // without them has the street drawn once somebody comes by.
 
-// Metres of a front that share a picture, and how far apart in height and depth they may stand.
-const apart = 12,
-  storey = 2.5,
-  deep = 4
+// How many metres from the seat a window may be that looks into its picture. What the seat can't see
+// but the window mirrors is missing, so a seat stands in every bay. With one for twelve metres a post
+// or a neighbour across the way broke into stripes, and stood in the wrong place for whoever walked by.
+const apart = 2
 // Dots of one half, and how many halves there is room for: up to 256 are in view at once on a
 // walk through the whole fair. The longest unseen gives way.
 export const wide = 384,
@@ -31,7 +31,7 @@ const out = 0.4
 // How much of its light a new one gains with each frame.
 const fade = 0.08
 // Metres from which the pictures that were taken ahead are fetched, before a window is in view.
-const call = 30
+const call = 20
 // Files under way at once.
 const together = 6
 
@@ -91,10 +91,11 @@ export const oppositeGLSL = `uniform sampler2D opposite;uniform highp sampler2D 
     if(known<=0.) return vec3(0.);
     // The way that half looks lies between the two, and this is what is to its right.
     vec2 aside=(right?side-normal:side+normal)*.70711,corner=oppositeCorner(tile.x),p;
-    vec3 from=at-seat.xyz;
+    // The first steps from the glass, where only its own frame stands, would take most of them.
+    vec3 from=at-seat.xyz+.6*ray;
     float off=max(.02,length(from)),b=dot(from,ray); bool inside;
     // Even steps as seen from the seat, a few dots each, until the ray is behind something.
-    float sweep=acos(clamp(b/off,-1.,1.)),steps=clamp(ceil(sweep*${f(wide / 1.64 / 5)}),4.,40.);
+    float sweep=acos(clamp(b/off,-1.,1.)),steps=clamp(ceil(sweep*${f(wide / 1.64 / 2.5)}),4.,40.);
     float before=0.,met=-1.,beside=0.; bool hidden=false;
     for(int i=1;i<40;i++){
       if(float(i)>=steps) break;
@@ -181,11 +182,7 @@ export function oppositePictures(taken: TakenStreet[] = []) {
     const found = spots.findIndex((s) => {
       if (s.normal.dot(normal) < 0.97) return false
       offset.subVectors(middle, s.at)
-      return (
-        offset.length() < apart &&
-        Math.abs(offset.y) < storey &&
-        Math.abs(offset.dot(normal) + out) < deep
-      )
+      return offset.length() < apart
     })
     if (found >= 0) return found
     const half = (): Half => ({ tile: -1, light: '', shown: 0, stale: false, wanted: -1 })

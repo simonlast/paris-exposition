@@ -32,7 +32,14 @@ const boxesIn =
     scene.add(mesh)
   }
 
-export async function walkPast(gpu) {
+/**
+ * Walks sideways past panes: a large silvered one and a clear one near by, or, as `front`, the small
+ * folded windows of a shop across the street, which share mirrors, or, as `folds`, L'Acropole from four
+ * metres: two doors side by side, each between two narrow panes that stand aslant.
+ */
+export async function walkPast(gpu, kind = 'large') {
+  const front = kind === 'front',
+    folds = kind === 'folds'
   const { renderer, read, canvas } = await easel(gpu)
   const daylight = new T.Color(0.48, 0.5, 0.52)
   const scene = new T.Scene()
@@ -54,24 +61,53 @@ export async function walkPast(gpu) {
   const frosted = daylight.clone().multiplyScalar(0.7)
   box(6.1, 2, 0, 0.1, 6, 14, frosted.r, frosted.g, frosted.b)
   const glass = new T.MeshBasicMaterial()
-  const names = ['silvered', 'clear']
-  const places = names.map((name, i) => {
-    const plane = new T.PlaneGeometry(1.7, 1.5)
-    if (!i) plane.setAttribute('silver', new T.BufferAttribute(new Float32Array(4).fill(1), 1))
+  // The first bay is the neighbour's, out of view. Once all within twelve metres looked into one picture,
+  // taken from there.
+  const panes = folds
+    ? [0, 1.76].flatMap((z) => [
+        {
+          name: 'a fold',
+          turn: 0.65,
+          wide: 0.56,
+          high: 1.55,
+          middle: new T.Vector3(5.8, 1.75, z - 1.54),
+        },
+        { name: 'a door', turn: 0, wide: 0.7, high: 1.96, middle: new T.Vector3(6, 1.75, z - 0.92) },
+        {
+          name: 'a fold',
+          turn: -0.67,
+          wide: 0.56,
+          high: 1.55,
+          middle: new T.Vector3(5.8, 1.75, z - 0.3),
+        },
+      ])
+    : front
+      ? [-9.4, -1.4, 0.6].flatMap((z, bay) =>
+          [-0.6, 0, 0.6].map((turn, i) => ({
+            ...{ name: bay ? 'a small front' : 'the neighbour', turn, wide: 0.45, high: 0.8 },
+            middle: new T.Vector3(turn ? 5.75 : 5.6, 1.6, z + 0.42 * (i - 1)),
+          })),
+        )
+      : ['silvered', 'clear'].map((name, i) => ({
+          ...{ name, turn: 0, wide: 1.7, high: 1.5 },
+          middle: new T.Vector3(6, 1.75, 1.9 * i - 0.95),
+        }))
+  for (const { name, turn, wide, high, middle } of panes) {
+    const plane = new T.PlaneGeometry(wide, high)
+    if (name === 'silvered')
+      plane.setAttribute('silver', new T.BufferAttribute(new Float32Array(4).fill(1), 1))
     const pane = new T.InstancedMesh(plane, glass, 1)
-    const middle = new T.Vector3(6, 1.75, 1.9 * i - 0.95)
-    pane.setMatrixAt(0, new T.Matrix4().makeRotationY(-Math.PI / 2).setPosition(middle))
+    pane.setMatrixAt(0, new T.Matrix4().makeRotationY(turn - Math.PI / 2).setPosition(middle))
     scene.add(pane)
-    return middle
-  })
+  }
   scene.updateMatrixWorld(true)
   const clean = new T.DataTexture(new Uint8Array([8, 8, 8, 255]), 1, 1)
   clean.needsUpdate = true
-  const mirrors = windowMirrors(scene, shopWindows(scene, glass, clean, daylight, []))
+  const mirrors = windowMirrors(scene, shopWindows(scene, glass, clean, daylight))
   const eye = new T.PerspectiveCamera(50, wide / high, 0.05, 3000)
   eye.layers.enableAll()
   const draw = (z, still) => {
-    eye.position.set(1.8, 1.62, z)
+    eye.position.set(front ? -3.5 : folds ? 1.5 : 1.8, 1.62, z)
     eye.rotation.set(0, -Math.PI / 2, 0, 'YXZ')
     eye.updateMatrixWorld()
     const frustum = new T.Frustum().setFromProjectionMatrix(
@@ -84,11 +120,14 @@ export async function walkPast(gpu) {
     renderer.render(scene, eye)
   }
   // What lies within a pane on the screen, a little in from its rim.
-  const within = (middle, rows) => {
+  const within = ({ middle, turn, wide: across, high: up }, rows) => {
     const [a, b] = [-1, 1].map((k) =>
-      middle
-        .clone()
-        .add(new T.Vector3(0, 0.68 * k, 0.78 * k))
+      new T.Vector3(
+        0.46 * k * across * Math.sin(turn),
+        0.45 * k * up,
+        0.46 * k * across * Math.cos(turn),
+      )
+        .add(middle)
         .project(eye),
     )
     const [x0, x1, y0, y1] = [a.x, b.x, a.y, b.y].map((v, i) =>
@@ -104,36 +143,43 @@ export async function walkPast(gpu) {
   }
   const pictures = {}
   const keep = (name) => (pictures[name] = canvas.toDataURL('image/jpeg', 0.9).split(',')[1])
-  const panes = names.map((name) => ({ name, strays: [], dark: 9, pale: 0 }))
+  const told = [...new Set(panes.map((p) => p.name))]
+    .filter((name) => name !== 'the neighbour')
+    .map((name) => ({
+      ...{ name, strays: [], dark: 9, pale: 0 },
+      own: panes.filter((p) => p.name === name),
+    }))
   const ground = new T.Color().copy(frosted).convertLinearToSRGB().g
   for (let i = 0; i < 40; i++) draw(-0.6, false)
   // Steps of 5 cm, as at 3 m a second. The mirrors get no more time than while walking.
-  const way = Array.from({ length: 25 }, (_, n) => -0.6 + 0.05 * n),
+  const way = Array.from({ length: folds ? 40 : 25 }, (_, n) => -0.6 + 0.05 * n),
     walked = []
   for (const [n, z] of way.entries()) {
     draw(z, false)
     const rows = await read()
-    if (!gpu && n % 6 === 0) keep(`step-${n}`)
-    walked.push(places.map((p) => within(p, rows)))
+    if (!gpu && n % 6 === 0) keep(`${front ? 'front' : folds ? 'folds' : 'step'}-${n}`)
+    walked.push(told.map(({ own }) => own.flatMap((p) => within(p, rows))))
   }
-  // Only then the truth, as it draws every mirror anew. Clear glass sends back a sixteenth.
+  // Only then the truth, as it draws every mirror anew, one for each pane. Clear glass sends back a sixteenth.
   for (const [n, z] of way.entries()) {
     draw(z, true)
     const rows = await read()
-    if (!gpu && n % 6 === 0) keep(`step-${n}-true`)
-    places.forEach((p, i) => {
-      const truth = within(p, rows)
-      const off = truth.filter((v, k) => Math.abs(v - walked[n][i][k]) > (i ? 0.02 : 0.12))
-      panes[i].strays.push(off.length / truth.length)
+    if (!gpu && n % 6 === 0) keep(`${front ? 'front' : folds ? 'folds' : 'step'}-${n}-true`)
+    told.forEach(({ own, name, strays }, i) => {
+      const truth = own.flatMap((p) => within(p, rows))
+      const much = name === 'silvered' ? 0.12 : folds ? 0.008 : 0.02
+      const off = truth.filter((v, k) => Math.abs(v - walked[n][i][k]) > much)
+      strays.push(off.length / truth.length)
     })
   }
   for (const seen of walked)
     seen.forEach((dots, i) => {
       const sorted = dots.toSorted((a, b) => a - b)
-      panes[i].dark = Math.min(panes[i].dark, sorted[Math.floor(0.03 * sorted.length)] / ground)
-      panes[i].pale = Math.max(panes[i].pale, sorted[Math.floor(0.97 * sorted.length)] / ground)
+      told[i].dark = Math.min(told[i].dark, sorted[Math.floor(0.03 * sorted.length)] / ground)
+      told[i].pale = Math.max(told[i].pale, sorted[Math.floor(0.97 * sorted.length)] / ground)
     })
-  return { panes, pictures }
+  canvas.remove()
+  return { panes: told.map(({ own, ...rest }) => rest), pictures }
 }
 
 /**
