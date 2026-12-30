@@ -814,7 +814,10 @@ export async function world(
   // The first pictures after it have enough to do as well.
   const allMade = risen.then(async () => {
     for (let i = 0; over && i < 10; i++) await new Promise((done) => requestAnimationFrame(done))
-    await over?.makes.behind()
+    await over?.makes.behind(() => {
+      complete = true
+      window.dispatchEvent(new Event('picture'))
+    })
   })
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false
@@ -1819,6 +1822,7 @@ export async function world(
   /** Whether the picture of a photograph drawn last has all there is room for. */
   const finished = () =>
     shown &&
+    !over?.makes.lacks() &&
     stills >= (library ? answers : 0) &&
     !rough() &&
     !soft?.lacks() &&
@@ -1914,7 +1918,8 @@ export async function world(
     shown: () => shown,
     finished,
     /** Whether nothing in the picture drawn last will get finer. */
-    sharp: () => shown && !rough() && !joined?.told()?.missed && (!kept || kept.sharpest()),
+    sharp: () =>
+      shown && !over?.makes.lacks() && !rough() && !joined?.told()?.missed && (!kept || kept.sharpest()),
     resting,
     clear,
     calm,
