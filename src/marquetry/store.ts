@@ -64,8 +64,9 @@ type Inner = Shape & {
  * them it shows something else: a crown of leaves throws the shadow of a block. Those down to `later` come
  * once all shapes have their outline. With `share` it is that much of the largest error of the shape, if
  * that is less: of a plant that is off by 7 cm at most, those few steps make leaves of large triangles.
+ * `shade` says that it also throws another shadow until those have come.
  */
-export type Everywhere = { outline?: number; later: number; share?: number }
+export type Everywhere = { outline?: number; later: number; share?: number; shade?: boolean }
 /** From which error in metres on the steps of a shape come early. */
 export function laterOf({ later, share }: Everywhere, { steps }: Pick<Shape, 'steps'>) {
   if (!share) return later
@@ -80,6 +81,7 @@ export const everywhereOf = (a?: Everywhere, b?: Everywhere): Everywhere | undef
         outline: Math.min(a.outline ?? Infinity, b.outline ?? Infinity),
         later: Math.min(a.later, b.later),
         share: a.share && b.share ? Math.min(a.share, b.share) : (a.share ?? b.share),
+        shade: a.shade || b.shade,
       }
     : (a ?? b)
 const most = 1 << 20
@@ -92,7 +94,7 @@ const urgent = 4
 const first = 4
 const hurry = 2
 // A form this far off, as a share of how wide it is, has lost its outline: a house is a triangle on
-// its tip. In metres it has to be so much as well, or nobody would see it.
+// its tip. It has to be so many metres as well, or nobody would see it.
 const shapeless = 0.2
 const coarsest = 0.1
 // The card has room for one place, and to read another one again takes a second. So many bytes of
@@ -151,11 +153,14 @@ const settle = 8
 const ahead = 3e6
 const aheadOf = 1 / 32
 
-/** How far off a shape is without a step, as a share of its width, if it has no outline then. */
-export function offWithout({ steps }: Shape, step: number) {
+/**
+ * How far off a shape is without a step, as a share of its width, if it has no outline then. `metre` is how
+ * long one is in the scene.
+ */
+export function offWithout({ steps }: Shape, step: number, metre = 1) {
   const [radius, error] = steps.subarray(5 * step + 3, 5 * step + 5)
   const off = error / (2 * radius)
-  return error >= coarsest && off >= shapeless ? off : 0
+  return error >= coarsest * metre && off >= shapeless ? off : 0
 }
 
 /** Which steps are there, whatever the order they come in. */
@@ -253,6 +258,8 @@ export function storeOf(
   layer?: Layer,
   /** The share of the room that views may fill. The rest is for what they needed a moment ago. */
   share = 0.94,
+  /** How long a metre is in the scene. */
+  metre = 1,
 ) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const line = 16 * across
@@ -1128,7 +1135,7 @@ export function storeOf(
       const later = shape.everywhere ? laterOf(shape.everywhere, shape) : Infinity
       for (let step = 0; step < shape.state.length; step++) {
         const error = shape.steps[5 * step + 4]
-        const off = error >= outline ? 1 + error : offWithout(shape, step)
+        const off = error >= outline ? 1 + error : offWithout(shape, step, metre)
         if (off) worst.push({ shape, step, off })
         else if (error >= later) often.push({ shape, step, error })
         else continue
@@ -1152,15 +1159,24 @@ export function storeOf(
       if (by >= glaring) urges = true
     }
   }
-  /** Whether one of those that `counts` names, or of what stands everywhere, still lacks its outline. They are asked for, unless `quiet`. */
+  /**
+   * Whether one of those that `counts` names, or of what stands everywhere, still lacks its outline or
+   * its `shade`. They are asked for, unless `quiet`.
+   */
   function shapeless(counts: (shape: Shape) => boolean, quiet: boolean) {
     let some = false
     for (const { shape, step, off } of withoutOutline()) {
       if (shape.state[step] === 2) continue
       if (shape.everywhere?.outline === undefined && !counts(shape)) continue
+      if (quiet) return true
       some = true
-      if (quiet) break
       ask(shape, step, beforehand * (1 + off), 'outline')
+    }
+    for (const { shape, step } of often) {
+      if (!shape.everywhere?.shade || shape.state[step] === 2 || !counts(shape)) continue
+      if (quiet) return true
+      some = true
+      ask(shape, step, beforehand, 'outline')
     }
     return some
   }

@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { readsOf, slots } from '../src/renderer/reads.ts'
+import { reads, readsOf, slots } from '../src/renderer/reads.ts'
+import { stockMaterials } from '../src/places/bridge/shops/shopStock.ts'
 import { levelAgain, levelFor, stretches } from '../src/renderer/keep.ts'
 
 const { vertexShader, fragmentShader } = T.ShaderLib.physical
@@ -54,6 +55,14 @@ test('what cannot be told is not guessed', () => {
   assert.equal(read('', 'map', 'vMapUv*=3.;'), undefined)
   // A shift changes no size.
   assert.ok(read('', 'map', 'vMapUv+=vec2(.3);'))
+})
+
+test('goods behind the windows of a shop tell how fine their picture has to be', () => {
+  // A single finish that does not keeps the whole picture on the card, however far away.
+  const finishes = ['cloth', 'velvet', 'silk', 'goods', 'gloss', 'crystal', 'fur', 'tulle', 'silver']
+  stockMaterials(new T.Texture(), finishes).forEach((material, i) =>
+    assert.ok(reads(material).how('map')?.length, finishes[i]),
+  )
 })
 
 test('a picture may shrink with distance, and is whole near by', () => {

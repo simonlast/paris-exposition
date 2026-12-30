@@ -8,7 +8,8 @@ import { readAlone, reader, readPieces, ready } from '../../src/marquetry/file.t
 import { readingApart } from '../../src/marquetry/reading.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
-import { storeOf } from '../../src/marquetry/store.ts'
+import { offWithout, storeOf } from '../../src/marquetry/store.ts'
+import { filled } from '../../tools/filled.mjs'
 import { outlinesOf } from '../../tools/outlineFile.mjs'
 import { card } from './card.mjs'
 
@@ -450,6 +451,52 @@ test('What waits for its turn is given up only after a while without anybody who
   assert.equal(last.state[s], 0)
   store.reader = undefined
 })
+
+test('A tiled roof has its tiles in the file of outlines, though it is off by little without them', async () => {
+  const roof = new T.BufferGeometry()
+  const tile = new T.BoxGeometry(0.4, 0.02, 0.3).toNonIndexed()
+  const places = [],
+    normals = []
+  for (let i = 0; i < 900; i++) {
+    const at = tile.clone().translate(0.42 * (i % 30), 0, 0.32 * Math.floor(i / 30)).attributes
+    places.push(...at.position.array)
+    normals.push(...at.normal.array)
+  }
+  roof.setAttribute('position', new T.Float32BufferAttribute(places, 3))
+  roof.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
+  roof.setIndex([...Array(places.length / 3).keys()])
+  const cut = await cutShape(jobOf(roof, 0, roof.index.count, 1, sheetOf(roof).layout))
+  const own = readPieces(cut.head.slice())
+  assert.ok(!own.begin.slice(1).some((_, s) => offWithout(own, s)), 'its outline is right')
+  const more = await filled(
+    own,
+    reader()(own, (from, to) => cut.body.subarray(from, to)),
+  )
+  assert.ok(more.steps.length > 0)
+  const costs = (steps) =>
+    steps.reduce((sum, s) => sum + own.at[own.begin[s + 1]] - own.at[own.begin[s]], 0)
+  assert.ok(costs(more.steps) < own.at.at(-1), 'and not all of it')
+  // Those it needs come along, or it could not be drawn.
+  assert.deepEqual(more.steps, standing(own, more.steps))
+  // A ball shows all of itself at its simplest.
+  assert.equal(await filled(pieces, stepOf), undefined)
+  const library = {
+    named: () => [[mark, [7]]],
+    where: whereOf,
+    at: () => ({ head: cut.head.slice(), source: (from, to) => cut.body.subarray(from, to) }),
+  }
+  const bytes = await outlinesOf(library, [], { marks: [], metres: [], door: [] })
+  const { drawn } = await readDrawn(
+    new Blob([bytes]).stream(),
+    whereOf,
+    async (packed) => new Uint8Array(gunzipSync(packed)),
+  )
+  assert.deepEqual(
+    drawn.get(7).map(({ steps }) => steps),
+    [more.steps],
+  )
+})
+
 test('What somebody might need next is given up after thirty pictures, unless a view misses it by then', async (t) => {
   let now = 0
   t.mock.method(performance, 'now', () => now)

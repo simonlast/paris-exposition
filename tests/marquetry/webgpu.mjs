@@ -69,7 +69,7 @@ try {
       const draw = async (scenes, kept) => {
         const canvas = document.createElement('canvas')
         if (gpu) {
-          over = await openWebGPU(canvas, { show: false, kept })
+          over = await openWebGPU(canvas, { show: false, kept, worthCorners: 0 })
           const read = async () => (await over.read()).rows
           if (scenes !== drawAll) return scenes(canvas, over.gl, read, over.idle)
           return scenes(canvas, over.gl, read, async (expected) => {
@@ -168,8 +168,9 @@ try {
     const share = (400 * off) / a.length
     // A dot of the shadow map in doubt falls to one side or the other, and an edge that follows
     // it by a hair elsewhere: 0.14 % here.
-    // In the scene of pieces that is 0.04 to 0.05 %, and one shape without its shadow 0.5 or more.
-    const most = name === 'the sun on a wall' ? 0.25 : name.startsWith('pieces') ? 0.1 : 0.05
+    // In the scene of pieces that is 0.04 to 0.05 %, and up to 0.13 as WebGPU finishes all small triangles
+    // at their corners there. One shape without its shadow is 0.5 or more.
+    const most = name === 'the sun on a wall' ? 0.25 : name.startsWith('pieces') ? 0.2 : 0.05
     if (share > most) {
       failed++
       mkdirSync('.test/marquetry', { recursive: true })

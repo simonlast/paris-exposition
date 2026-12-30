@@ -226,13 +226,17 @@ export function contactPass() {
   })
   // Every fourth depth in metres. Wide samples land far apart, and reading
   // them from the full buffer misses the cache of a tile-based card.
-  const coarse = new T.WebGLRenderTarget(1, 1, {
-    format: T.RedFormat,
-    type: T.FloatType,
-    minFilter: T.NearestFilter,
-    magFilter: T.NearestFilter,
-    depthBuffer: false,
-  })
+  // Those of the last picture tell what stood where (steady.ts).
+  const coarse = [0, 1].map(
+    () =>
+      new T.WebGLRenderTarget(1, 1, {
+        format: T.RedFormat,
+        type: T.FloatType,
+        minFilter: T.NearestFilter,
+        magFilter: T.NearestFilter,
+        depthBuffer: false,
+      }),
+  )
   // Contact, and one over the depth to tell faces apart when it is smoothed.
   const shade = new T.WebGLRenderTarget(1, 1, {
     format: T.RGFormat,
@@ -282,7 +286,8 @@ export function contactPass() {
     shade: { value: shade.texture },
     calm: { value: calm.texture },
     veil: { value: veil.texture },
-    coarse: { value: coarse.texture },
+    coarse: { value: coarse[0].texture },
+    stood: { value: coarse[1].texture },
     frame: { value: target.texture },
     // The same picture and its contact shade, steadied over the last frames.
     steady: { value: target.texture },
@@ -768,6 +773,9 @@ export function contactPass() {
     plate?: { light: LightPlate; held: number; paint: (draw: () => void) => void },
     // With how many dots the scene is drawn for one of the picture's, along each side.
     across = 1,
+    // Whether this picture goes to the card in parts, as many as it takes turns of the screen, and is kept
+    // with its depth to be moved (marquetry/beats.ts).
+    parted?: { parts: number; keep(depth: T.Texture): void },
   ) => {
     if (sun) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
@@ -822,7 +830,15 @@ export function contactPass() {
     uniforms.focal.value = camera.projectionMatrix.elements[5] * height * 0.5
     renderer.setRenderTarget(target)
     drawGrain(fewer)
+    const parting = parted && (gl.getExtension('MARQUETRY_card') as Card)
+    // To find out what shows is one part, with all mirrors and shadows. The other is the picture itself, or
+    // two with what is made of its dots.
+    parting?.submit()
+    parting?.apart(true)
     renderStatic(renderer, scene, camera)
+    parting?.submit()
+    parting?.apart(false)
+    if (parting && parted!.parts > 2) parting.way.part()
     drawGrain(1)
     probe?.end()
     if (plate) {
@@ -838,8 +854,11 @@ export function contactPass() {
     }
     probe?.begin('contact', gl)
     if (strength > 0) {
-      coarse.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
-      renderer.setRenderTarget(coarse)
+      coarse.reverse()
+      coarse[0].setSize(Math.ceil(width / 4), Math.ceil(height / 4))
+      uniforms.coarse.value = coarse[0].texture
+      uniforms.stood.value = coarse[1].texture
+      renderer.setRenderTarget(coarse[0])
       renderer.render(reduce, screen)
       shade.setSize(width, height)
       renderer.setRenderTarget(shade)
@@ -906,6 +925,7 @@ export function contactPass() {
       renderer.render(quad, screen)
       if (straight) card!.straight(false)
     }
+    parted?.keep(target.depthTexture!)
     probe?.end()
   }
 }

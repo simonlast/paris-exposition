@@ -26,8 +26,8 @@ import { probe } from './switches.ts'
 export interface Drawn {
   /** Draws only where it stands and which triangle it is (shows.ts). */
   bare?: GPURenderPipeline
-  /** The same finish at the corners, for its small triangles. */
-  small?: GPURenderPipeline
+  /** The same finish at the corners, for its small triangles. Until it is made they keep their dots. */
+  small?: { made?: GPURenderPipeline }
   program: {
     data: { i: Int32Array }[]
     numbers?: GPUBindGroupLayout
@@ -669,6 +669,8 @@ export function againOn(device: GPUDevice) {
       told,
       /** For who plays it: what it was last checked against, and when it was last played. */
       renewed: -1,
+      /** How many finishes for small triangles there were when it was last played. */
+      smallsMade: 0,
       epoch: -1,
       get into(): GPURenderBundleEncoderDescriptor | undefined {
         for (const { drawn } of kept.values()) return drawn.into
@@ -837,7 +839,7 @@ export function againOn(device: GPUDevice) {
       },
       /** Where the draws stand that are kept with a second one for their small triangles. */
       *smalls() {
-        for (const { drawn } of kept.values()) if (drawn.bare && drawn.small) yield drawn.offset
+        for (const { drawn } of kept.values()) if (drawn.bare && drawn.small?.made) yield drawn.offset
       },
       /** What repeats all that was not drawn the usual way. */
       play(): Bundles[] {
@@ -952,8 +954,8 @@ export function againOn(device: GPUDevice) {
         const from = shows && drawn.bare ? shows.to : { index: drawn.index, draws: drawn.args }
         if (index !== from.index) to.setIndexBuffer((index = from.index), 'uint32')
         to.drawIndexedIndirect(from.draws, drawn.offset)
-        if (!shows || !drawn.bare || !drawn.small) continue
-        to.setPipeline((pipeline = drawn.small))
+        if (!shows || !drawn.bare || !drawn.small?.made) continue
+        to.setPipeline((pipeline = drawn.small.made))
         to.drawIndexedIndirect(from.draws, shows.small(drawn.offset))
       }
       return to.finish()
