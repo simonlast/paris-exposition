@@ -8,7 +8,7 @@ import type { Parcel } from './packed.ts'
 import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
-import { atOnce, fetchHead, inTwo, lasting, thenInTwo, wholeFile } from './wholeFile.ts'
+import { atOnce, fetchHead, inFront, inTwo, lasting, thenInTwo, wholeFile } from './wholeFile.ts'
 import { foremost, wishes } from './wishes.ts'
 
 // Fetches files of a library and says which steps are read first. Others read them (steps.ts)
@@ -270,18 +270,9 @@ let looks = () => {}
 const plainest = 6 * 2 ** 20
 // Last in it is what keeps a bamboo from looking like a star. One walks before one sees that.
 const withoutLooks = 14.5 * 2 ** 20
-// Whoever leaps from the door lands beside such plants. Some hundred single steps share the line then,
-// so the end of the file took 18 s where alone it takes half a second. While it comes only a few go
-// beside it, for so many milliseconds at the most: a slow line has to serve those who walk.
-const beside = 6,
-  briefly = 3000
-const inFront: typeof fetch = (url, init = {}) => {
-  const from = Number(/\d+/.exec(new Headers(init.headers).get('Range') ?? '')?.[0] ?? 0)
-  if (from < withoutLooks) return fetch(url, init)
-  fetched.atATime(beside)
-  setTimeout(() => fetched.atATime(Infinity), briefly)
-  return fetch(url, { ...init, priority: 'high' })
-}
+// Some hundred single steps are on the line once the first view is there. An answer that counts for less
+// than they do then waits for the last of them.
+const front = inFront(plainest, fetched.atATime)
 async function outline(file: string) {
   onLine++
   try {
@@ -291,7 +282,7 @@ async function outline(file: string) {
       file,
       await store,
       { priority: 'low' },
-      inTwo(plainest, rest, thenInTwo(withoutLooks, walks, lasting(inFront))),
+      inTwo(plainest, rest, thenInTwo(withoutLooks, walks, lasting(front))),
     )
     outlines = await readDrawn(line, (await library!).where, unpackSmall)
     post({ steps: new Map(), drawn: outlines.drawn, of: 0 })

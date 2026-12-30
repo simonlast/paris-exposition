@@ -231,6 +231,42 @@ export const thenInTwo =
     return (open ? inTwo(bytes, until, bring) : bring)(url, init)
   }
 
+/**
+ * What begins at `bytes` or later goes in front of all else, and only a few others are on the line beside it:
+ * `atATime` says how many may be. With all of them the end of a file of outlines took 18 s where alone it takes
+ * half a second. That lasts until it is through, and for so many milliseconds at the most: a slow line has to
+ * serve those who walk.
+ */
+export function inFront(
+  bytes: number,
+  atATime: (many: number) => void,
+  bring: typeof fetch = fetch,
+  { few = 6, briefly = 3000 } = {},
+): typeof fetch {
+  let latest = 0
+  return async (url, init = {}) => {
+    const from = Number(/\d+/.exec(new Headers(init.headers).get('Range') ?? '')?.[0] ?? 0)
+    if (from < bytes) return bring(url, init)
+    const mine = ++latest
+    // One that ends late must not let all go while the next is on the line.
+    const over = () => mine === latest && atATime(Infinity)
+    atATime(few)
+    setTimeout(over, briefly)
+    try {
+      const { body, status, headers } = await bring(url, { ...init, priority: 'high' })
+      if (!body) over()
+      const through = new TransformStream<Bytes, Bytes>({ flush: () => void over() })
+      return new Response(body && (body as ReadableStream<Bytes>).pipeThrough(through), {
+        status,
+        headers,
+      })
+    } catch (error) {
+      over()
+      throw error
+    }
+  }
+}
+
 /** Fetches the next part that the shelf lacks among the first `bytes`. False if there is none. */
 export async function fetchHead(
   url: string,

@@ -4,6 +4,7 @@ import { shelf } from '../../src/marquetry/shelf.ts'
 import {
   atOnce,
   fetchHead,
+  inFront,
   inTwo,
   lasting,
   thenInTwo,
@@ -266,4 +267,58 @@ test('Also with a server that knows nothing of parts, and from the middle of a f
   const answer = await lasting(part.bring, [0, 0])('a', { headers })
   assert.equal(answer.status, 206)
   assert.deepEqual(await all(answer.body), file.slice(700_000, 2_300_000))
+})
+test('all of a file but its beginning goes in front of the others, and lets them go when it is through', async () => {
+  const far = partly(),
+    asked = [],
+    many = []
+  const bring = (url, init) => {
+    asked.push([new Headers(init.headers).get('Range'), init.priority])
+    return far.bring(url, init)
+  }
+  let walk = () => {}
+  const walks = new Promise((done) => (walk = done))
+  // Each part tells how many others may be beside it from then on.
+  const line = inFront(1_100_000, (n) => many.push(n), bring, { few: 6, briefly: 60 })
+  const first = Promise.resolve()
+  const reading = all(
+    await wholeFile(
+      'a',
+      undefined,
+      { priority: 'low' },
+      inTwo(1_100_000, first, thenInTwo(1_900_000, walks, line)),
+    ),
+  )
+  await new Promise((done) => setTimeout(done, 40))
+  assert.deepEqual(asked, [
+    ['bytes=0-1099999', 'low'],
+    ['bytes=1100000-1899999', 'high'],
+  ])
+  assert.deepEqual(many, [6, Infinity])
+  walk()
+  assert.deepEqual(await reading, file)
+  assert.deepEqual(asked.at(-1), ['bytes=1900000-', 'high'])
+  assert.deepEqual(many.slice(0, 4), [6, Infinity, 6, Infinity])
+  // The clock of the part before must not let the others go beside this one.
+  const slow = []
+  const never = inFront(
+    0,
+    (n) => slow.push(n),
+    () => new Promise(() => {}),
+    { few: 6, briefly: 60 },
+  )
+  void never('a')
+  await new Promise((done) => setTimeout(done, 30))
+  void never('a')
+  await new Promise((done) => setTimeout(done, 45))
+  assert.deepEqual(slow, [6, 6])
+  await new Promise((done) => setTimeout(done, 40))
+  assert.deepEqual(slow, [6, 6, Infinity])
+  const fails = inFront(
+    0,
+    (n) => slow.push(n),
+    () => Promise.reject(Error('gone')),
+  )
+  await assert.rejects(fails('a'), /gone/)
+  assert.deepEqual(slow.slice(3), [6, Infinity])
 })
