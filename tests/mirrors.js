@@ -1,6 +1,6 @@
 // The page's side of tests/mirrors.mjs.
 import * as T from 'three'
-import { shopWindows, windowMirrors } from '/src/renderer/glass.ts'
+import { shopWindows, windowMirrors, silver } from '/src/renderer/glass.ts'
 
 const wide = 720,
   high = 480
@@ -94,8 +94,7 @@ export async function walkPast(gpu, kind = 'large') {
         }))
   for (const { name, turn, wide, high, middle } of panes) {
     const plane = new T.PlaneGeometry(wide, high)
-    if (name === 'silvered')
-      plane.setAttribute('silver', new T.BufferAttribute(new Float32Array(4).fill(1), 1))
+    if (name === 'silvered') silver(plane, { middle: 0.65, grey: 0.75, gentle: 0.4, blur: 0.004 })
     const pane = new T.InstancedMesh(plane, glass, 1)
     pane.setMatrixAt(0, new T.Matrix4().makeRotationY(turn - Math.PI / 2).setPosition(middle))
     scene.add(pane)
