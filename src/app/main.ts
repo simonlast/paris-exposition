@@ -607,21 +607,31 @@ function frame(time: number) {
     widen(dt)
     // Animate visible sky or water at a low idle cadence. Walking stays at display rate.
     const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && view.y < 3
-    const motion = !matched && !reduceMotion.matches
+    const motion = !matched && moves()
     const water = !onStreet && Math.abs(view.z + view.x * 0.1) < 97
     const sky = view.pitch > (canvas.clientWidth < canvas.clientHeight ? -35 : -27.5)
     // Within the channel, glints change much faster than the drifting sky.
     const idleMs = water && (view.y > 3 || Math.abs(view.x) >= 16) ? 32 : 100
     if (dirty) settling = matched ? 0 : 8
+    const news = dirty || settling > 0 || (motion && (sky || water) && time - renderTime >= idleMs)
+    // Where the card takes several turns for a picture, the last one goes along with the eye meanwhile.
+    const every = matched || behind ? undefined : draw.turns()
+    if (every) {
+      if (news || draw.turning()) {
+        previous = earlier
+        shows(time, every, news)
+      }
+      held = false
+      return next()
+    }
+    draw.still()
     // Whoever zooms into a comparison sees its last picture larger. The scene follows at rest.
     const turning = !!matched && plates.turning()
-    if (
-      !turning &&
-      (dirty || settling-- > 0 || (motion && (sky || water) && time - renderTime >= idleMs))
-    ) {
+    if (!turning && news) {
+      if (!dirty) settling--
       // The scene may ask for another frame while it draws this one. A comparison is drawn
       // only when asked, so that must not be lost, or its pictures stay as they opened.
-      const news = dirty
+      const changed = dirty
       dirty = false
       const waits = matched && document.body.classList.contains('unready')
       // The first picture of a place can hold the page. Both have to be on the screen by then.
@@ -639,9 +649,9 @@ function frame(time: number) {
         )
         pictures.handed()
         previous = { began, page: performance.now() - began }
-        if (earlier && news && !matched)
+        if (earlier && changed && !matched)
           log.drew({
-            ...{ x: view.x, z: view.z, aloft: view.y > 3, held },
+            ...{ x: view.x, z: view.z, aloft: view.y > 3, held, moved: 0 },
             gap: began - earlier.began,
             page: earlier.page,
             dots: `${canvas.width}x${canvas.height}, ${Math.round(100 * draw.part())} % of them drawn`,
@@ -654,7 +664,7 @@ function frame(time: number) {
       }
       if (matched && draw.shown() && !document.body.classList.contains('unready'))
         plates.drawn(draw.finished())
-      if (news) {
+      if (changed) {
         tabs()
         remember()
       }
@@ -663,6 +673,40 @@ function frame(time: number) {
   }
   held = false
   next()
+}
+/** Whether leaves, clouds and water go on. */
+const moves = () => !reduceMotion.matches
+// Turns of the screen since the last picture was begun.
+let since = 0
+/** Shows the last picture as it looks from here, and has a new one begun when it is time for that. */
+function shows(time: number, every: number, news: boolean) {
+  const changed = dirty,
+    waited = held,
+    earlier = previous
+  draw!.push([...keys].some((key) => key !== 'shift'))
+  const began = performance.now()
+  const at = moves() ? Math.max(0, time - begun) : 0
+  const drew = draw!.step(view, at, zoom, every, news, (drew) => {
+    pictures.handed()
+    if (drew) previous = { began, page: performance.now() - began }
+  })
+  since++
+  if (!drew) return
+  if (earlier && changed)
+    log.drew({
+      ...{ x: view.x, z: view.z, aloft: view.y > 3, held: waited, moved: since - 1 },
+      gap: began - earlier.began,
+      page: earlier.page,
+      dots: `${canvas.width}x${canvas.height}, ${Math.round(100 * draw!.part())} % of them drawn`,
+    })
+  since = 0
+  if (!dirty) settling--
+  dirty = false
+  if (changed) {
+    tabs()
+    remember()
+  }
+  renderTime = time
 }
 window.addEventListener('blur', stride.stop)
 document.addEventListener('visibilitychange', () => {

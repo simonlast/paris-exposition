@@ -1,0 +1,19 @@
+# A picture for every turn of the screen, 30 December
+
+A laptop with half the graphics cores of the Mac mini needs about two turns of the screen for a picture, so half of all turns showed the same thing again, and what one saw followed the hand late. Now the last picture can go along with the eye in between.
+
+**How.** Each turn begins with the newest picture, moved to where the eye is by then (`src/marquetry/between.ts`). Then the card gets one part of the next (`patient.ts` holds the rest back), or a new one is begun (`beats.ts`). It is drawn for the middle of the turns that will show it, so it is only ever half a turn off with two turns a picture, and a little beyond the window's edges, so that turning shows nothing empty (`src/app/moved.ts`). Where a dot stood comes from the depth. What comes out from behind something is filled with what lies beside it, farther away. It takes a picture, its depth and two projections, so it holds for any scene.
+
+**What it is worth.** `npm run test:renderer -- between` walks through a made-up garden with thin railings, leaves, posts close by and a fountain, and compares each turn with a picture drawn for it. In brightness, of 255, and how much of that changes from turn to turn:
+
+|                          | moved            | left standing |
+| ------------------------ | ---------------- | ------------- |
+| Sideways at a walk       | 2.4, flicker 3.6 | 8.7, 12.2     |
+| Sideways at 4 m a second | 2.8, 4.4         | 13.4, 18.0    |
+| Forward at 4 m a second  | 3.5, 5.2         | 10.2, 13.6    |
+| Turning, 120° a second   | 2.9, 4.4         | 24.1, 31.0    |
+| Swaying to and fro       | 6.8, 10.8        | 22.5, 28.0    |
+
+**What it is not.** A moved picture is not a drawn one, and the page's own log (`log.html`) counts the two apart. It makes no picture cheaper. Leaves, water and mirrors move with each drawn picture only.
+
+**Off for visitors** until the Mac mini has looked at it: `renderProbe.every = 2` switches it on, 3 takes three turns. The whole fair has not been seen with it yet. It needs `object-view-box`, so Safari and Firefox stay as they were.

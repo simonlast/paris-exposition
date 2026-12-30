@@ -18,6 +18,17 @@ Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then dr
 - [blend.ts](../src/marquetry/blend.ts) lets joined finishes share a program even when their code differs. It lays the shaders beside each other statement by statement and puts what only some of them say behind a switch. Builders write `onBeforeCompile` as before. A finish keeps a program of its own when it is see-through, `BackSide`, flat-shaded or physical, when its vertex layout differs, when it drops pixels and the others do not, when more than 160 statements differ, or when one name means two things in two finishes.
 - Data that steps every few instances belongs in a texture, as in [treeCrown.ts](../src/plants/treeCrown.ts). Each step rate is a layout of its own.
 
+## A picture for every turn of the screen
+
+Where the card needs two or three turns of the screen for a picture, the newest one can be moved to where the eye is at each turn. Off until it has been judged on a card, on with `renderProbe.every = 2` ([why and what it is worth](history/log/2026-12-30-a-picture-for-every-turn.md)).
+
+- `src/marquetry/patient.ts` holds back what goes to the card and lets it go in parts. The answers wait as well, and so does what is destroyed.
+- `src/marquetry/between.ts` keeps a picture with its depth and shows it for another projection.
+- `src/marquetry/beats.ts` says what each turn does. First comes what one sees, then the card's next part.
+- `src/app/moved.ts` foresees where the eye will be, and has a little more drawn beyond each edge.
+- A new way of drawing that reads an answer from the card gets it one or two pictures later there. Don't count in turns of the screen.
+- Moved pictures are never told as drawn ones, in no log and no measurement.
+
 ## What walls hide
 
 About half the triangles of a street view stood behind walls. [cover.ts](../src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun.

@@ -2,6 +2,7 @@
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
 import { stockOf, type Stock } from './stock.ts'
+import { patient, type Patient } from './patient.ts'
 import { cornered, dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, fewerBlocks, layBlocks, type Loose, type Off, type Packing } from './blocks.ts'
@@ -159,6 +160,18 @@ export type Card = {
    * if somebody wants to read it afterwards.
    */
   straight(on: boolean): boolean
+  /** The way to it, which can be held (patient.ts). */
+  way: Patient
+  /** With true, what comes before a list of draws, to find out what shows of it, is a part of its own there. */
+  apart(on: boolean): void
+  /**
+   * With true, what is drawn to the page stays in a picture that `sheet` returns, its lowest row first, and
+   * somebody else shows it (between.ts).
+   */
+  withholds(on: boolean): void
+  sheet(): GPUTexture
+  /** The page itself, for whoever shows it. */
+  page?: { next(): GPUTexture; format: GPUTextureFormat }
 }
 /** Four numbers for each copy: a centre in the world, and how far from it the copy reaches. */
 /** Four numbers a copy. Of `at` only the first `used` numbers count, or all. */
@@ -389,6 +402,7 @@ export async function glOver(
     .catch((cause) => {
       throw Error(noWebGPU, { cause })
     })
+  const way = patient(device)
   const { queue } = device
   const told = new Set<string>()
   const once = (text: string) => {
@@ -417,8 +431,11 @@ export async function glOver(
     passMean: Side | undefined
   const doomed: { destroy(): void }[] = []
   const later: (() => void)[] = []
-  // What the card has to do before the present work.
+  // What the card has to do before the present work, and whether that is a part of its own (patient.ts).
   const ahead: GPUCommandBuffer[] = []
+  let apart = false
+  // Whether the page itself is shown what was drawn for it.
+  let withheld = false
   const count = {
     draws: 0,
     passes: 0,
@@ -534,6 +551,10 @@ export async function glOver(
     }
     const from = ringNow
     if (ringAt && from) queue.writeBuffer(from.gpu, 0, ring, 0, ringAt)
+    if (apart && ahead.length) {
+      queue.submit(ahead.splice(0))
+      way.part()
+    }
     queue.submit([...ahead.splice(0), encoder.finish()])
     if (from) {
       from.free = false
@@ -2830,7 +2851,12 @@ export async function glOver(
     rest()
     forget()
     // What went right onto the page is there.
-    if (shows && ground.color[0]?.picture.used === epoch && sheet.color[0]!.picture.used !== epoch) {
+    if (
+      !withheld &&
+      shows &&
+      ground.color[0]?.picture.used === epoch &&
+      sheet.color[0]!.picture.used !== epoch
+    ) {
       presenter ??= device.createRenderPipeline({
         layout: 'auto',
         vertex: { module: back },
@@ -3299,8 +3325,16 @@ export async function glOver(
       fresh,
       catches: (shows: Shows) => void (catching = { shows, f: s.draw, triangles: 0, list: [] }),
       stays: (list: Balls) => void (within = list),
+      way,
+      apart: (on: boolean) => void (apart = on),
+      withholds: (on: boolean) => void (withheld = on),
+      sheet() {
+        makeGround()
+        return ground.color[0]!.picture.gpu!
+      },
+      page: shows && { next: () => shows.getCurrentTexture(), format: shown },
       straight(on: boolean) {
-        if (on && (!shows || keeps)) return false
+        if (on && (!shows || keeps || withheld)) return false
         if (s.draw === (on ? ground : sheet)) s.draw = on ? sheet : ground
         return on
       },
@@ -4148,6 +4182,7 @@ export async function glOver(
         return bytes
       },
     }),
-    idle: () => queue.onSubmittedWorkDone(),
+    /** Once the card is through with what reached it. What is held is nobody's to wait for. */
+    idle: () => way.now.onSubmittedWorkDone(),
   }
 }
