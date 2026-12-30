@@ -21,6 +21,7 @@ import * as T from 'three'
 import { roomEye } from '../light/roomEyes.ts'
 import { softHere, softUnit } from '../light/air.ts'
 import { lightKept } from '../light/name.ts'
+import { images, imagesOver } from './images.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
@@ -197,7 +198,7 @@ const calming = `varying vec2 st;uniform sampler2D frame;uniform highp sampler2D
     for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)
      z=min(z,texelFetch(zBuffer,clamp(at+ivec2(i,j),ivec2(0),last),0).x);
     #endif
-    gl_FragColor=vec4(settled(),farSun(texelFetch(frame,at,0).rgb),depth.x*z+depth.y,1.);
+    gl_FragColor=vec4(settled(),farSun(texelFetch(frame,at,0).rgb),depth.x*z+depth.y,0.);
    }`
 const veiling = `varying vec2 st;uniform sampler2D frame;uniform vec2 pixels;
    // About three percent of the light spreads widely around bright sky and
@@ -788,6 +789,7 @@ export function contactPass() {
     uniforms.lapse.value = jumped ? -1 : dt
   }
   const whole = new T.Vector4(0, 0, 1, 1)
+  const distances = new T.Group().add(settle)
   const steady = steadyPass(uniforms)
   const larger = stretched()
   Object.assign(uniforms, steady.uniforms)
@@ -902,8 +904,11 @@ export function contactPass() {
     calm[0].setSize(width, height)
     uniforms.calm.value = calm[0].texture
     uniforms.stood.value = calm[1].texture
+    // What water mirrors stands farther off than the water. Each of these passes lays it over its own picture.
+    distances.add(images)
+    imagesOver(uniforms.zBuffer.value, uniforms.depth.value)
     renderer.setRenderTarget(calm[0])
-    renderer.render(settle, screen)
+    renderer.render(distances, camera)
     veil.setSize(Math.ceil(width / 8), Math.ceil(height / 8))
     renderer.setRenderTarget(veil)
     renderer.render(spread, screen)
