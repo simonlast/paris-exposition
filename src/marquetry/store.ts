@@ -1444,21 +1444,24 @@ export function storeOf(
     const over = (share = 1) =>
       store.sent > before &&
       (store.sent - before >= share * bytes || performance.now() - begun > share * (until - begun))
-    asked.sort((a, b) => a.by - b.by)
+    // What nobody misses yet comes after all that somebody does.
+    asked.sort((a, b) => +b.guess - +a.guess || a.by - b.by)
     came.sort((a, b) => a.by - b.by)
     if (urges) urges = [...pending.values()].some(({ by }) => by >= foremost)
-    const goes = () => {
-      if (!asked.length) return false
-      return asked.at(-1)!.by >= foremost || (!urges && away < atOnce)
+    const fetchSome = (guesses: boolean) => {
+      while (!full && !over()) {
+        const next = asked.at(-1)
+        if (!next || (next.guess && !guesses)) return
+        if (next.by < foremost && (urges || away >= atOnce)) return
+        asked.pop()
+        // The file of a place may have brought it while it waited, and then its gaps can wait as well.
+        if (next.who !== 'gaps' && next.shape.state[next.step] === 2) forget(next)
+        else full = !fetch(next)
+      }
     }
     // To ask for something takes no time, so it never waits for what is being laid in. Only what is at
     // hand already goes to the card right here.
-    while (goes() && !full && !over()) {
-      const next = asked.pop()!
-      // The file of a place may have brought it while it waited, and then its gaps can wait as well.
-      if (next.who !== 'gaps' && next.shape.state[next.step] === 2) forget(next)
-      else full = !fetch(next)
-    }
+    fetchSome(false)
     // What was asked for and the files of whole places share the time.
     if (!full) takeIn(() => over(came.length ? 1 / 2 : 1))
     const filed = store.sent
@@ -1468,6 +1471,8 @@ export function storeOf(
       if (!full) counted(next)
     }
     if (!full) takeIn(over)
+    // Guesses do cost time once they come, so they get only what is left of this picture's.
+    fetchSome(true)
     lay()
     // What is still wanted will be asked for again.
     if (full) {
