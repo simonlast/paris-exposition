@@ -120,6 +120,8 @@ export const ways = {
 }
 /** When a turn is, in turns that all come. */
 const when = { uneven: (k) => k + Math.floor(k / 3) + 2 * Math.floor(k / 5) }
+/** After which turns the page is late. */
+const late = { uneven: (k) => k % 3 === 0 }
 /** How many pictures come before the first that is looked at. */
 const settled = { leapt: 0 }
 
@@ -170,7 +172,8 @@ export async function open(wide, high) {
   function draw(name, place, seconds, parts) {
     const projection = stands(place)
     pours(seconds)
-    const dots = name === 'stops' && seconds < stop ? 0.75 : 1
+    const dots =
+      (name === 'stops' && seconds < stop) || (name === 'uneven' && seconds % 0.2 < 0.1) ? 0.75 : 1
     drawn.setSize(wide * dots, high * dots)
     renderer.setRenderTarget(drawn)
     renderer.render(scene, eye)
@@ -227,7 +230,6 @@ export async function open(wide, high) {
       goes.now(place, 1000 * seconds)
       const ms = whole ? 0 : goes.lasts(lastOf(every))
       const next = goes.ahead(ms)
-      after = undefined
       const shown =
         kept && !held ? placeOf(within(viewOf(place), viewOf(kept), before && viewOf(before))) : place
       beats.turn(stands(held && kept ? kept : shown), {
@@ -243,7 +245,11 @@ export async function open(wide, high) {
         pictures.push(await read())
         places.push(shown)
       }
-      after?.()
+      // A page that is late begins the next turn before the last one is done with.
+      if (late[name]?.(k)) continue
+      const go = after
+      after = undefined
+      go?.()
     }
     beats.stop()
     return { pictures, places }

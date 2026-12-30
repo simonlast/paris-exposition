@@ -25,7 +25,7 @@ const ways = {
   astray: [3.6, 3.1, 5.6, 7.8],
   flick: [1.9, 1.2, 2.6, 3.8],
   leapt: [2.4, 2.3, 3.7, 5.9],
-  uneven: [2.1, 2.4, 3.6, 2.3],
+  uneven: [5.2, 5.1, 4.8, 4.0],
 }
 /** With three turns, at the edge. A stretched strip makes it 10 to 34. */
 const strips = 9.5
