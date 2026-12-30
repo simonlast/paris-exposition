@@ -10,4 +10,4 @@
 - **Cost:** no pass and no picture more. Water in view is drawn a second time as one number a dot, and water behind something stops after one look. Times have to come from the Mac mini.
 - **Left:** a pool's mirror has 1,000 rows for a whole view, half of a large screen's, moving and standing alike. Finer ones make the mirror itself dearer.
 - `npm run test:mirrors -- --webgpu --only=moving` fails without the change.
-- In the built site the first try stood black behind the door: the water is drawn once more outside the scene, and the build had left out its numbers. It asks for them now (`probe.whole`). No test from the sources can show that, only a built page.
+- In the built site the first two tries stood black behind the door. The water is drawn once more outside the scene, whose shapes let go of their numbers once they are joined, and the build had left out lists that nobody seemed to read. Now it has a small shape of its own, with corners and places only. `tests/opens.mjs` opens the built site and finds such a fault in seconds; tests from the sources can't.

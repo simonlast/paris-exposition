@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { probe } from '../marquetry/switches.ts'
 
 /**
  * What a dot shows was somewhere else in the last picture, and steady.ts has to find it there, or each picture smears
@@ -40,10 +39,14 @@ const shared = { zBuffer: { value: null as T.Texture | null }, depth: { value: n
 
 /** Tells of a piece of water, in world space. */
 export function tellImages(shape: T.BufferGeometry, place: T.Matrix4, { uniforms, glsl }: Water) {
-  // It is drawn from its own numbers, also where the scene itself needs only its pieces.
-  probe?.whole?.(shape)
+  // A shape of its own, with nothing but where it lies. The scene's lets go of its numbers once it is joined
+  // (`forget` in marquetry/joined.ts), and the built site never had those of lists that only its pieces need. Three
+  // sends every list, also one that nobody reads.
+  const bare = new T.BufferGeometry()
+  bare.setAttribute('position', shape.attributes.position.clone())
+  bare.setIndex(shape.index && shape.index.clone())
   const mesh = new T.Mesh(
-    shape,
+    bare,
     new T.ShaderMaterial({
       name: 'what water shows',
       uniforms: { ...uniforms, ...shared },

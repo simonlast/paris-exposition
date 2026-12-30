@@ -32,7 +32,7 @@ export interface Switches {
   flat?: number
   // Make every draw anew instead of repeating those that were written down.
   anew?: boolean
-  // Hears of every shape whose own numbers are needed: it has no pieces, or something outside the scene draws it.
+  // Hears of every shape whose numbers joining needs, as it has no pieces.
   whole?: (g: import('three').BufferGeometry) => void
   // Hears of every simpler version that is never drawn, as the first ones come in pieces.
   spare?: (g: import('three').BufferGeometry, firsts: import('three').BufferGeometry[]) => void

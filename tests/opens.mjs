@@ -16,8 +16,9 @@ const server = remote
   : await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 0 } })
 const url = remote || server.resolvedUrls.local[0]
 const places = {
-  'Moser’s pool': '#0,183.6,-190,1.62,180,-12,0,-1,explore',
-  'the river': '#0,60.0513,511.5421,1.62,293.6904,-8,0,-1,explore',
+  'Moser’s pool': '#0,183.6,-182.9,1.62,268,-12,0,-1,explore',
+  'the southern pool': '#0,60.0513,511.5421,1.62,293.6904,-8,0,-1,explore',
+  'the river from the bridge': '#0,18.6,7.4,1.62,90,-8,0,-1,explore',
 }
 mkdirSync('.test', { recursive: true })
 const browser = await openBrowser()
