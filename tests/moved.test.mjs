@@ -20,7 +20,10 @@ test('where one goes and turns is foreseen, also through north', () => {
 test('a leap is no way that goes on', () => {
   const goes = way()
   goes.was(view(), 0)
+  assert.ok(!goes.leaps(view({ x: 15 })), 'a flight is none')
+  assert.ok(goes.leaps(view({ x: 300 })))
   goes.was(view({ x: 300 }), 10)
+  assert.ok(!goes.leaps(view({ x: 300 })), 'nor what comes after')
   assert.equal(goes.ahead(25).x, 300)
 })
 test('between two pictures all can be shown, and beyond only a little', () => {
