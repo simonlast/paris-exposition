@@ -58,7 +58,10 @@ export function within<V extends View>(v: V, kept: View, before = kept): V {
   }
 }
 
-/** Has a camera take in as much more as a page has dots beyond each edge. A dot stays as large as without. */
+/**
+ * Has a camera take in as much more as a page has dots beyond each edge. A dot stays as large as without. Gives
+ * back how much of the height the window shows.
+ */
 export function widen(
   camera: T.PerspectiveCamera,
   { width, height }: { width: number; height: number },
@@ -71,6 +74,7 @@ export function widen(
   }
   // How fine a shape has to be goes by the angle that the picture's height takes in, and that is larger now.
   softer.set(camera, inner)
+  return inner
 }
 
 /** Follows the views, once a turn, and tells where one will be. */

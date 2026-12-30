@@ -42,3 +42,9 @@ now. The numbers of pictures a second measured before this are too good, as much
 A moved picture also had about 2 % fewer triangles than one that isn't. It takes in a little more at each edge, and
 how fine a shape has to be goes by the angle of the whole height, so all shapes were held 6 % coarser. `widen` in
 moved.ts now tells by how much the picture is larger, and a shape is as fine as without it.
+
+Plants choose their versions by a rule of their own: the distance times how wide the view opens. That took the wider
+picture for a wider lens, and a cypress at Moser stayed a version plainer than without. `widen` now gives back how
+much of the height the window shows, and plants and the choice of window mirrors go by that. Left: two shaders in
+bedding.ts and treeCrown.ts reckon open leaves in beds and the finish of far crowns from the projection as well, 6 % off and without
+a step. To be mended with the next change that needs new shader files anyway.

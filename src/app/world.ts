@@ -1066,7 +1066,7 @@ export async function world(
     // plane, so move it forward or distant surfaces flicker through each other.
     camera.near = lens?.near ?? nearFrom(v.y)
     camera.fov = lens?.fov ?? fov ?? (w < h ? 70 : 55)
-    widen(camera, canvas, edge)
+    const inner = widen(camera, canvas, edge)
     if (lens && crop) {
       // A sub-frame on the same shifted plate, rendered at full resolution.
       camera.setViewOffset(
@@ -1264,7 +1264,7 @@ export async function world(
     const mirrored = mirroring ? reflectWindows.plan(mirrors) : undefined
     const rests = !moved && !relit && !again && !elsewhere && !mirrored
     elsewhere = false
-    advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests)
+    advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests, undefined, inner)
     if (moved || relit || again) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -1288,7 +1288,8 @@ export async function world(
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false
-      if (mirrored) advanceTrees(seconds, camera.position, frustum, hidden)
+      if (mirrored)
+        advanceTrees(seconds, camera.position, frustum, hidden, undefined, undefined, undefined, inner)
       probe?.end()
     }
     // The sky moves about a pixel per second in the reflection. Refresh it
