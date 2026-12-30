@@ -15,16 +15,19 @@ The live version and the new one are opened in turns on the Mac mini: live, new,
 - **Only drawn pictures count.** One that is shifted is not a new picture.
 - **Shapes beside each time.** A version is not faster if it draws fewer triangles.
 
-`node tools/gate/verdict.mjs runs.json` answers:
+  node tools/gate/run.mjs <live url> <new url> <folder> # 14 minutes, both as built sites
+  node tools/gate/verdict.mjs <folder>/runs.json
 
 | Answer  | Means                                                                               |
 | ------- | ----------------------------------------------------------------------------------- |
 | yes     | Something is better and nothing is worse                                            |
 | no      | Something is worse, or a fault is new. It names the number and the place            |
-| not yet | Something was not measured, or chance could explain a step that counts: more runs   |
+| not yet | Something was not measured, or a step back is seldom chance: run once more          |
 | no gain | Nothing changed. Say under `gains` which fault goes, with the picture that shows it |
 
-Chance is learned from runs of one and the same build. Without that the answer is "not yet", never "the same". A rare fault needs many visits: one that shows in a quarter of visits is missed by four visits in three of ten cases, by eight in one of ten.
+[live.json](../tools/gate/live.json) holds what is known of the live version from runs against itself: how far they lie apart, and which faults it has now and then. Such a fault holds nothing else back unless it comes more often. A new one does, and so does a known one at another place.
+
+What the gate can't tell: a step back smaller than chance, which it names, and a fault rarer than its few visits. One that shows in a quarter of visits is missed by four visits in three of ten cases, by eight in one of ten. So the nightly run is longer and also looks back over several releases.
 
 ## A new fault becomes a check
 

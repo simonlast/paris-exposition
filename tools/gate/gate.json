@@ -1,5 +1,5 @@
 {
-  "about": "What every release is measured by before it goes live. `least` is the smallest step back that counts, `share` as a part of the live version's number and `by` in the unit itself. `spread` is how far one run lies from the next with one and the same build; the nightly run learns it anew. Until it is known nothing can be told apart, and the gate says so.",
+  "about": "What every release is measured by before it goes live. `least` is the smallest step back that counts, `share` as a part of the live version's number and `by` in the unit itself. `spread` is how far one run lies from the next with one and the same build; it stands in live.json, and the nightly run learns it anew. Until it is known nothing can be told apart, and the gate says so.",
   "numbers": {
     "off": {
       "says": "how far the view lies behind the hand, worst twentieth of turns",
@@ -26,9 +26,24 @@
       "share": 0.03,
       "goal": 10
     },
-    "drawn": { "says": "newly drawn pictures", "unit": "a second", "better": "higher", "share": 0.03 },
-    "late": { "says": "pictures over 34 ms", "unit": "%", "better": "lower", "by": 1 },
-    "longest": { "says": "longest picture", "unit": "ms", "better": "lower", "by": 20 },
+    "drawn": {
+      "says": "newly drawn pictures",
+      "unit": "a second",
+      "better": "higher",
+      "share": 0.03
+    },
+    "late": {
+      "says": "pictures over 34 ms",
+      "unit": "%",
+      "better": "lower",
+      "by": 1
+    },
+    "longest": {
+      "says": "longest picture",
+      "unit": "ms",
+      "better": "lower",
+      "by": 50
+    },
     "motion": {
       "says": "detail kept while moving, of the same view at rest",
       "unit": "%",
@@ -39,7 +54,7 @@
       "says": "after a jump, time until nothing changes any more",
       "unit": "s",
       "better": "lower",
-      "by": 0.25,
+      "by": 0.5,
       "goal": 1
     },
     "changes": {

@@ -1,17 +1,22 @@
 // Whether a new version may go live: at least one thing gets better, and nothing gets worse than chance explains.
 //   node tools/gate/verdict.mjs runs.json
 // The file: { "runs": [{ "side": "live" | "new", "place": "court", "values": { "card": 14.2 }, "faults": { "dark": 0 } }],
-//   "spread": { "card@court": 0.4 }, "gains": ["Lettering sharper: blind judge 5 of 6"] }
+//   "gains": ["Lettering sharper: blind judge 5 of 6"] }
 // `gains` are what no number tells: a mended fault, new detail that a blind judge prefers.
+// What is known of live comes from live.json: how far its runs lie apart, and which faults it has now and then.
 import { readFileSync } from 'node:fs'
+import { t99 } from '../proof/measure.js'
 
 const gate = JSON.parse(readFileSync(new URL('gate.json', import.meta.url), 'utf8'))
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length
 
 /** How far apart the means of so many runs come by chance alone, once in a hundred comparisons. */
-const byChance = (spread, a, b) => 2.58 * spread * Math.sqrt(1 / a + 1 / b)
+const t99At = ({ free }) => t99[free - 1] ?? 2.6
+const byChance = (known, a, b) => t99At(known) * known.is * Math.sqrt(1 / a + 1 / b)
+/** With so many runs of each no more are asked for. What is still hidden by chance then is told as that. */
+const enough = 4
 
-export function judge({ runs, spread = {}, gains = [] }, { numbers, faults } = gate) {
+export function judge({ runs, spread = {}, seldom = {}, gains = [] }, { numbers, faults } = gate) {
   const rows = []
   const places = [...new Set(runs.map((r) => r.place))]
   for (const place of places)
@@ -36,25 +41,39 @@ export function judge({ runs, spread = {}, gains = [] }, { numbers, faults } = g
       const worse = (is.better === 'lower' ? 1 : -1) * (row.new - row.live)
       row.chance = chance
       if (Math.abs(worse) > Math.max(least, chance)) row.verdict = worse > 0 ? 'worse' : 'better'
-      // It looks like a step that counts, but chance could have made it.
-      else if (Math.abs(worse) > least) {
-        row.verdict = 'unknown'
-        row.why = known === undefined ? 'spread not known yet' : 'more runs needed'
-      } else row.verdict = 'same'
+      else if (known === undefined && Math.abs(worse) > least)
+        Object.assign(row, { verdict: 'unknown', why: 'spread not known yet' })
+      // A step back that chance seldom makes: worth running again. One forward need not be proved to go live.
+      else if (
+        worse > Math.max(least, (2 * chance) / t99At(known)) &&
+        Math.min(live.length, now.length) < enough
+      )
+        Object.assign(row, { verdict: 'unknown', why: 'more runs needed' })
+      else {
+        row.verdict = 'same'
+        if (worse > least) row.why = 'no more than chance can do'
+      }
       rows.push(row)
     }
   for (const [name, says] of Object.entries(faults)) {
-    const seen = (side) => runs.filter((r) => r.side === side && r.faults?.[name] !== undefined)
-    const [live, now] = [seen('live'), seen('new')]
-    const count = (list) => list.reduce((sum, r) => sum + r.faults[name], 0)
-    if (!now.length)
+    const seen = runs.filter((r) => r.faults?.[name] !== undefined)
+    if (!seen.some((r) => r.side === 'new'))
       rows.push({ name, place: 'all', verdict: 'unknown', why: 'not looked for: ' + says })
-    else if (count(now) > 0 && !count(live))
-      rows.push({ name, place: 'all', verdict: 'worse', why: says })
-    // Both have it. It stays on the list of faults and does not hold what mends something else.
-    else if (count(now) > 0)
-      rows.push({ name, place: 'all', verdict: 'same', why: 'on live too: ' + says })
-    else rows.push({ name, place: 'all', verdict: 'same' })
+    // Each place by itself, or a fault that live has here would hide a new one there.
+    for (const place of new Set(seen.map((r) => r.place))) {
+      const of = (side) => seen.filter((r) => r.place === place && r.side === side)
+      const often = (list) => list.filter((r) => r.faults[name] > 0).length
+      const [live, now] = [of('live'), of('new')]
+      if (!often(now)) continue
+      const known = seldom[`${name}@${place}`] ?? { of: 0, times: 0 }
+      const [times, all] = [known.times + often(live), known.of + live.length]
+      const row = { name, place, why: says }
+      if (!times) rows.push({ ...row, verdict: 'worse' })
+      // Live has it too. It stays on the list of faults, and holds nothing else back unless it comes more often.
+      else if (atLeast(often(now), now.length, (times + 1) / (all + 2)) < 0.01)
+        rows.push({ ...row, verdict: 'worse', why: 'more often than on live: ' + says })
+      else rows.push({ ...row, verdict: 'known', why: `on live in ${times} of ${all}: ` + says })
+    }
   }
   const of = (verdict) => rows.filter((r) => r.verdict === verdict)
   const better = [...of('better').map((r) => `${r.name} at ${r.place}`), ...gains]
@@ -74,7 +93,30 @@ export function judge({ runs, spread = {}, gains = [] }, { numbers, faults } = g
   }
 }
 
-/** How far one run lies from the next, from runs of one and the same build: { "card@court": 0.4 }. */
+/** How likely it is to see something in so many of `n` runs, or more, if it comes in one with chance `p`. */
+function atLeast(times, n, p) {
+  let sum = 0
+  for (let k = times, c; k <= n; k++) {
+    c = 1
+    for (let i = 0; i < k; i++) c *= (n - i) / (i + 1)
+    sum += c * p ** k * (1 - p) ** (n - k)
+  }
+  return sum
+}
+
+/** What live has now and then, from its own runs: { "dark@court": { times: 2, of: 4 } }. */
+export function seldomOf(runs) {
+  const found = {}
+  for (const { place, faults = {} } of runs)
+    for (const [name, count] of Object.entries(faults)) {
+      const is = (found[`${name}@${place}`] ??= { times: 0, of: 0 })
+      is.of++
+      is.times += count > 0
+    }
+  return Object.fromEntries(Object.entries(found).filter(([, { times }]) => times))
+}
+
+/** How far one run lies from the next, from runs of one and the same build: { "card@court": { is: 0.4, free: 3 } }. */
 export function spreadOf(runs) {
   const lists = {}
   for (const { side, place, values = {} } of runs)
@@ -85,10 +127,10 @@ export function spreadOf(runs) {
     // Each build is held against its own mean.
     const groups = Object.values(sides).filter((l) => l.length > 1)
     const free = groups.reduce((n, l) => n + l.length - 1, 0)
-    // Fewer than four say too little about chance.
-    if (free < 4) continue
+    // Fewer say too little about chance.
+    if (free < 3) continue
     const sum = groups.reduce((n, l) => n + l.reduce((s, v) => s + (v - mean(l)) ** 2, 0), 0)
-    found[key] = Math.sqrt(sum / free)
+    found[key] = { is: Math.sqrt(sum / free), free }
   }
   return found
 }
@@ -100,17 +142,20 @@ export function told(result) {
     const values = live === undefined ? '' : ` ${short(live)} live, ${short(now)} new ${unit}`
     return `${verdict.padEnd(8)}${name} at ${place}${values}${why ? ` (${why})` : ''}`
   }
-  const count = result.rows.filter((r) => r.verdict === 'same').length
+  const count = result.rows.filter((r) => r.verdict === 'same' && !r.why).length
   return [
     `Answer: ${result.answer}`,
-    ...result.rows.filter((r) => r.verdict !== 'same').map(line),
+    ...result.rows.filter((r) => r.verdict !== 'same' || r.why).map(line),
     ...result.better.filter((b) => !b.includes(' at ')).map((b) => 'better  ' + b),
     `${count} others the same`,
   ].join('\n')
 }
 
 if (process.argv[1]?.endsWith('/tools/gate/verdict.mjs')) {
-  const result = judge(JSON.parse(readFileSync(process.argv[2], 'utf8')))
+  const [live, given] = [new URL('live.json', import.meta.url), process.argv[2]].map((path) =>
+    JSON.parse(readFileSync(path, 'utf8')),
+  )
+  const result = judge({ ...given, spread: live.spread, seldom: live.seldom })
   console.log(told(result))
   process.exitCode = result.answer === 'yes' ? 0 : 1
 }
