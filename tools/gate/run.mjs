@@ -364,7 +364,7 @@ async function weight(side, number) {
     runs: [{ side, opening: number, place: 'visit', values, read, failed }],
     pictures: {},
     gpu: true,
-    old: true,
+    weighed: true,
   }
 }
 
