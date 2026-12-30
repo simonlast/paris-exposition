@@ -30,13 +30,13 @@ export type Jet = {
 const all: Jet[] = []
 export const addJet = (jet: Jet) => void all.push(jet)
 
-/** Where water runs in the open, and how much of it against Lalique's fountain, for what one hears. */
+/** Where water runs, indoors too, and how much of it against Lalique's fountain, for what one hears. */
 export function runningWater() {
-  const places: { x: number; y: number; z: number; flow: number }[] = []
+  const places: { x: number; y: number; z: number; flow: number; inside: boolean }[] = []
   for (const { from, bore, room } of all) {
-    if (room) continue
-    let place = places.find((p) => Math.hypot(p.x - from.x, p.z - from.z) < 10)
-    if (!place) places.push((place = { x: from.x, y: from.y, z: from.z, flow: 0 }))
+    const inside = !!room
+    let place = places.find((p) => p.inside === inside && Math.hypot(p.x - from.x, p.z - from.z) < 10)
+    if (!place) places.push((place = { x: from.x, y: from.y, z: from.z, flow: 0, inside }))
     place.flow += bore * bore
   }
   const most = Math.max(...places.map((p) => p.flow))

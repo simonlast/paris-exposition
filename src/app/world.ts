@@ -30,7 +30,7 @@ import crownParts from 'virtual:crowns'
 import treesURL, { whole as wholeTrees } from 'virtual:trees'
 import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
-import { foliageTexture, grownTrees } from '../plants/foliage'
+import { foliageTexture, grownTrees, standing } from '../plants/foliage'
 import { underBridge, visibleIron } from '../places/bridge/bridgeIron'
 import { lampShadow } from '../places/bridge/bridgeLights'
 import { sunOnly } from '../renderer/cast'
@@ -1919,5 +1919,6 @@ export async function world(
     /** Once the card has done all it was asked for so far. */
     idle: () => over?.idle(),
     water: runningWater(),
+    trees: standing.map(({ tree: { x, z, height } }) => ({ x, z, height })),
   })
 }
