@@ -16,8 +16,8 @@ export async function stills(canvas, first, camera) {
     globalThis.gc?.()
     await new Promise((done) => setTimeout(done, 700))
   }
-  if (!byCard)
-    return async (view, lens, tile, fov) => {
+  if (!byCard) {
+    const still = async (view, lens, tile, fov) => {
       // Light in the air comes over the net. Without waiting only its coarsest cells are on the picture.
       do {
         draw.traced?.follow([view.x, view.y, view.z], true)
@@ -28,6 +28,8 @@ export async function stills(canvas, first, camera) {
       draw(view, 0, lens, tile, fov)
       return canvas
     }
+    return Object.assign(still, { tune: draw.tune })
+  }
   const { over, joined } = window.renderProbe
   over.readable()
   performance.setResourceTimingBufferSize(1e5)

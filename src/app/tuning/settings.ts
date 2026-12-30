@@ -25,9 +25,10 @@ const row = (key: Key, name: string, from: number, to: number, step = 0.01, pass
 })
 const colour = (key: Key, name: string): Row => ({ key, name })
 
-export const groups: { name: string; rows: Row[] }[] = [
+export const groups: { name: string; rows: Row[]; open?: true }[] = [
   {
     name: 'Light',
+    open: true,
     rows: [
       row('hour', 'Time of day', 5.75, 20, 0.05),
       row('sun', 'Sun', 0, 2),
@@ -45,14 +46,14 @@ export const groups: { name: string; rows: Row[] }[] = [
       row('adapts', 'Eye adapts', 0, 1),
       row('contrast', 'Contrast', 0.5, 1.6),
       row('highlights', 'Highlights', -1, 1),
-      row('shadows', 'Dark tones', -1, 1),
+      row('shadows', 'Shadows', -1, 1),
       row('black', 'Black level', -0.05, 0.1, 0.001),
       row('warmth', 'Warmth', -1, 1),
       row('tint', 'Green to magenta', -1, 1),
       row('saturation', 'Saturation', 0, 2),
-      colour('lightColour', 'Light tones'),
+      colour('lightColour', 'Tint light tones'),
       row('lightColoured', 'How much', 0, 1),
-      colour('darkColour', 'Dark tones'),
+      colour('darkColour', 'Tint dark tones'),
       row('darkColoured', 'How much', 0, 1),
     ],
   },
@@ -70,6 +71,7 @@ export const groups: { name: string; rows: Row[] }[] = [
   },
   {
     name: 'Magic',
+    open: true,
     rows: [
       row('bloom', 'Bloom', 0, 1.5, 0.01, 'bloom'),
       row('bloomFrom', 'Blooms from', 0.2, 3),

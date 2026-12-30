@@ -13,7 +13,6 @@
   background: #1b1b1bee;
   border-radius: 6px;
   font-size: 12px;
-  box-shadow: 0 8px 30px #0006;
 }
 .paired #tuning,
 [data-page='archive'] #tuning,

@@ -60,8 +60,8 @@ export function panel(host: {
   box.innerHTML = `<div class="looks"></div>
  <div class="rows">${groups
    .map(
-     ({ name, rows }, g) =>
-       `<details ${g < 4 ? 'open' : ''}><summary>${name}</summary>${rows
+     ({ name, rows, open }) =>
+       `<details ${open ? 'open' : ''}><summary>${name}</summary>${rows
          .map(
            ({ key, name, runs, pass }) =>
              `<div data-key="${key}"><button title="Double-click to put it back">${name}</button>${
@@ -201,7 +201,7 @@ export function panel(host: {
   })
   box.addEventListener('change', (e) => {
     // Out of bounds or no number: it shows again what counts.
-    if ((e.target as HTMLInputElement).type === 'text') draw()
+    if (rowAt(e) && (e.target as HTMLInputElement).type === 'text') draw()
   })
   box.addEventListener('dblclick', (e) => {
     const row = rowAt(e)
