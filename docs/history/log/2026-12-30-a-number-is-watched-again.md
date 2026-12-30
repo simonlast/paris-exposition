@@ -24,3 +24,13 @@ the time costs no more than it did (61 of 300 draws a picture, before and after)
 Ruled out on the way: soft light that comes late, the finish at the corners of small triangles, a full store. Found on the
 way, and still open: of 1,323 cut shapes with clean directions, 319 have a simplest form with more than a tenth of its surface
 turned elsewhere than its light, though some of that is right for a slanted stand-in.
+
+## What starts it
+
+The Mac mini saw the matrix for directions given up in two of eight visits. It comes apart by itself: two things that stand the
+same way, but were turned by different sums, differ in it by at most 0.00000000000000008 in 47 % of all views from above or
+below, and in a mirror's level views by the sign of a nought in 26 %. In one view they have the same bits and are held
+together, in the next they are not. The place of a thing has no such trouble, as few share it.
+
+So `src/marquetry/noise.ts` writes a plain nought where a number is less than 2^-40 of the largest in its column. A float keeps
+24 bits, so nothing drawn can change by it. Test: `tests/marquetry/noise.test.mjs`, 0 of 5,000 views for more than 1,000.

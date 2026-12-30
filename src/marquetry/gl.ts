@@ -3,6 +3,7 @@
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
 import { stockOf, type Stock } from './stock.ts'
 import { patient, type Patient } from './patient.ts'
+import { writeMatrix } from './noise.ts'
 import { cornered, dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, fewerBlocks, layBlocks, type Loose, type Off, type Packing } from './blocks.ts'
@@ -3183,10 +3184,13 @@ export async function glOver(
     for (const { stage, offset, stride, count: n, rows, columns } of l.places) {
       const d = l.program.data[stage],
         to: Float32Array | Int32Array = l.whole ? d.i : d.f
-      let i = from
-      for (let k = 0; k < n && i < from + length; k++)
-        for (let c = 0; c < columns; c++)
-          for (let r = 0; r < rows; r++) to[(offset + k * stride) / 4 + c * 4 + r] = v[i++]
+      const words = rows * columns
+      for (let k = 0; k < n && k * words < length; k++) {
+        const at = (offset + k * stride) / 4,
+          first = from + k * words
+        if (columns > 1) writeMatrix(to, at, v, first, columns)
+        else for (let r = 0; r < rows; r++) to[at + r] = v[first + r]
+      }
       d.dirty = true
     }
   }
