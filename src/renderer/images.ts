@@ -70,8 +70,15 @@ export function tellImages(shape: T.BufferGeometry, place: T.Matrix4, { uniforms
           ivec2 last=textureSize(zBuffer,0)-1,at=ivec2(gl_FragCoord.xy);
           // Most water of the fair lies behind something.
           if(depth.x*texelFetch(zBuffer,at,0).x+depth.y>most) discard;
+          #ifdef MARQUETRY
+          for(int k=0;k<4;k++){
+            vec4 four=textureGather(zBuffer,vec2(at+ivec2(k&1,k>>1))/vec2(last+1),0);
+            four.xy=min(four.xy,four.zw);near=max(near,depth.x*min(four.x,four.y)+depth.y);
+          }
+          #else
           for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)
             near=max(near,depth.x*texelFetch(zBuffer,clamp(at+ivec2(i,j),ivec2(0),last),0).x+depth.y);
+          #endif
           gl_FragColor=vec4(0.,0.,0.,near>most?0.:share>0.?own*share:share);
         }`,
     }),

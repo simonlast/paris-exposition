@@ -3,14 +3,12 @@ import { halfSpan, crown, rise } from '../places/bridge/bridgeProfile'
 import { waterLevel } from './riverCamera'
 import * as T from 'three'
 import { geometry, surveyed } from '../places/city/paris'
-import { dotGrain, grainGLSL } from './grain.ts'
 import { stirring, tellImages } from './images.ts'
 import { viewTarget } from './viewTarget.ts'
 import { airGLSL, type airLight } from './air'
 import { slopeRange, waveMap } from './riverWaves'
 
 const surface = `
-${grainGLSL}
 varying vec3 pos;
 uniform float clock, mirrorFocal;
 uniform bool indirect;
@@ -246,7 +244,6 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
     new T.ShaderMaterial({
       uniforms: {
         ...air.uniforms,
-        dotGrain,
         clock: { value: 0 },
         indirect: { value: false },
         mirrorFocal: { value: 1 },
