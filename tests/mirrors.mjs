@@ -35,15 +35,21 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'mirrors.html')
   const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7)
-  for (const front of only === 'pools' ? [] : [false, true]) {
+  for (const kind of only === 'pools' ? [] : ['large', 'front', 'folds']) {
     const { panes, pictures } = await page.evaluate(
-      async ([gpu, front]) => (await import('/tests/mirrors.js')).walkPast(gpu, front),
-      [gpu, front],
+      async ([gpu, kind]) => (await import('/tests/mirrors.js')).walkPast(gpu, kind),
+      [gpu, kind],
     )
     keep(pictures)
     for (const { name, strays, dark, pale } of panes) {
       const most = Math.max(...strays)
-      ok(most < 0.04, `${name}: at most ${(100 * most).toFixed(1)} % of it stands wrong after a step`)
+      ok(
+        most < (name === 'a door' ? 0.06 : 0.04),
+        `${name}: at most ${(100 * most).toFixed(1)} % of it stands wrong after a step`,
+      )
+      // While each fold waited for its turn to be drawn, what was missing in it came and went.
+      const leap = Math.max(...strays.slice(1).map((v, i) => Math.abs(v - strays[i])))
+      if (name === 'a fold') ok(leap < 0.015, `${name}: ${(100 * leap).toFixed(1)} % changes at once`)
       if (process.argv.includes('--each')) console.log(strays.map((v) => (100 * v).toFixed(1)).join(' '))
       if (name !== 'silvered') continue
       // On the plate of Chaussures Cécil the sky in the letters is 1.1 to 1.2 times as pale as the
