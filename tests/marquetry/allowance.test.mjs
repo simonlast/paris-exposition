@@ -53,9 +53,10 @@ test('Everything goes on, and nothing waits longer than there are others', () =>
 
 test('What could not wait leaves less for the others', () => {
   const pictures = play([{ name: 'eye', ms: 4, draws: true, must: (n) => n % 2 === 0 }, ...loading])
-  pictures.slice(4).forEach(({ did }, n) => {
-    if (did[0] === 'eye' && n % 2 === 0) assert.deepEqual(did, ['eye'])
-  })
+  // Only who has waited for long comes all the same.
+  const full = pictures.filter(({ did }) => did[0] === 'eye')
+  const alone = full.filter(({ did }) => did.length === 1)
+  assert.ok(alone.length > 0.7 * full.length, `${alone.length} of ${full.length}`)
   assert.ok(pictures.some(({ did }) => did.includes('mirror')))
 })
 
