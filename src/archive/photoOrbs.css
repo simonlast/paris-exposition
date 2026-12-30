@@ -10,7 +10,7 @@
     opacity 0.3s ease,
     visibility 0.3s;
 }
-.paired .photo-orbs {
+:is(.paired, .carded) .photo-orbs {
   opacity: 0;
   visibility: hidden;
 }

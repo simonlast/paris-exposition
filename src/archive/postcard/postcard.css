@@ -1,0 +1,180 @@
+/* A photograph on a white card, over the archive or over the fair, which looks out from behind it. */
+#lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  perspective: 2200px;
+  --veil: #161514;
+}
+#lightbox::backdrop {
+  background: none;
+}
+#lightbox :is(#card, #behind) {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+}
+/* The dark around the card, with a window behind it that opens once the fair stands there. */
+#behind {
+  box-shadow: 0 0 0 200vmax var(--veil);
+  transition: box-shadow 0.7s;
+}
+#behind i {
+  position: absolute;
+  inset: -1px;
+  background: var(--veil);
+  transition: opacity 0.5s;
+}
+.live #behind {
+  box-shadow: 0 0 0 200vmax #161514d9;
+}
+.live #behind i {
+  opacity: 0;
+}
+.leaving #behind {
+  box-shadow: 0 0 0 200vmax #16151400;
+  transition-duration: 0.9s;
+}
+#card {
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0.1, 0.2, 1);
+  cursor: pointer;
+}
+.turned #card {
+  transform: rotateY(180deg);
+}
+#card > div {
+  position: absolute;
+  inset: 0;
+  padding: var(--border);
+  background: #fbf9f4;
+  backface-visibility: hidden;
+  box-shadow: 0 8px 40px #0006;
+}
+#card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The large scans keep the taped edges that the small ones lost. */
+  object-fit: cover;
+  user-select: none;
+}
+/* While its corner is up the card is drawn on the sheet above. */
+.curling:not(.turned) #cardFront {
+  visibility: hidden;
+}
+#cardCurl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.turned #cardCurl {
+  visibility: hidden;
+}
+.reached {
+  cursor: zoom-in;
+}
+#lightbox #cardBack {
+  transform: rotateY(180deg);
+  color: #2a2724;
+  padding: 5% 0;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  font-size: clamp(14px, 1.2vw, 18px);
+  line-height: 1.5;
+}
+#cardBack > * {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 0 7%;
+}
+#cardBack address {
+  font-style: normal;
+  border-left: 1px solid #0003;
+  align-content: end;
+}
+#cardBack h2 {
+  font: 600 clamp(22px, 2.4vw, 32px) / 1.08 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+#cardBack p {
+  margin: 12px 0 0;
+  text-wrap: pretty;
+}
+#cardBack address p {
+  margin: 0 0 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #0002;
+}
+#cardBack .credit {
+  font-size: 12px;
+}
+#cardBack a {
+  text-decoration: underline;
+  text-decoration-color: #0004;
+  text-underline-offset: 2px;
+}
+#cardBack :is(a):focus-visible {
+  outline-color: #2a2724;
+}
+#closePhoto {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+}
+#lightbox footer {
+  position: absolute;
+  inset: auto 0 calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  transition: opacity 0.3s;
+}
+#lightbox footer button {
+  min-height: 44px;
+}
+#lightbox footer .quiet {
+  width: 44px;
+}
+#lightbox footer button:not(.quiet) {
+  opacity: 0.85;
+}
+#lightbox footer button:hover {
+  opacity: 1;
+}
+.leaving :is(footer, #closePhoto) {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Nothing else shows through the window behind the card. */
+.carded :is(#explore, #tour) {
+  visibility: hidden;
+}
+
+@media (orientation: portrait) and (max-width: 700px) {
+  #lightbox footer {
+    gap: 12px;
+    justify-content: space-between;
+    padding: 0 6px;
+  }
+  #lightbox #cardBack {
+    font-size: 13px;
+    grid-template-columns: 1.3fr 1fr;
+  }
+}

@@ -951,6 +951,8 @@ export async function world(
     lens?: Match,
     crop?: Crop,
     fov?: number,
+    /** A walk behind a postcard keeps its horizon where the photograph has it (src/archive/postcard). */
+    framed?: { rise: number; roll: number },
   ) => {
     if (lens) {
       if (crop && metered !== lens.id) draw(v, time, lens)
@@ -967,7 +969,22 @@ export async function world(
     // The number of dots stays the same while one moves. At rest all of the screen's are drawn.
     // A page that is drawn only when asked has to come back for that.
     const { rests: calmly, soon } = eyeRests(
-      [v.x, v.y, v.z, v.yaw, v.pitch, fov, lens?.id, crop?.x, crop?.y, crop?.w, w, h],
+      [
+        v.x,
+        v.y,
+        v.z,
+        v.yaw,
+        v.pitch,
+        fov,
+        lens?.id,
+        crop?.x,
+        crop?.y,
+        crop?.w,
+        w,
+        h,
+        framed?.rise,
+        framed?.roll,
+      ],
       begun,
       pushes && !lens,
     )
@@ -1012,7 +1029,7 @@ export async function world(
     } else {
       if (camera.view?.enabled) camera.clearViewOffset()
       camera.updateProjectionMatrix()
-      if (lens) camera.projectionMatrix.elements[9] = lens.shift * 2
+      if (lens || framed) camera.projectionMatrix.elements[9] = lens ? lens.shift * 2 : framed!.rise
     }
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     camera.position.set(
@@ -1021,7 +1038,7 @@ export async function world(
       v.z,
     )
     visibleIron(camera)
-    camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? 0) * rad, 'YXZ')
+    camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? framed?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
     if (!shapesFirst) kept?.step(camera, canvas.height, performance.now(), !!lens && !shown)
     late.step()

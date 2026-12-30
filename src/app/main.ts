@@ -50,6 +50,7 @@ import {
 } from '../world/model'
 import { pair } from '../archive/pair'
 import { photoOrbs } from '../archive/photoOrbs'
+import { register } from '../archive/postcard/register.ts'
 import { shell } from './shell'
 import { createStride } from './stride'
 
@@ -95,7 +96,7 @@ function enter() {
   uncover()
 }
 function uncover() {
-  const away = called && (ready || !!matched || screen === 'archive')
+  const away = called && (ready || !!matched || !!behind || screen === 'archive')
   if (away === poster.classList.contains('gone')) return
   poster.classList.toggle('gone', away)
   if (!away) return
@@ -226,11 +227,93 @@ document.addEventListener('pointerover', (e) => {
   const m = over && findMatch(over.dataset.photo ?? null)
   if (m) resting = window.setTimeout(() => foresee(m), 120)
 })
-const wall = archive(align, (p) => {
-  site = p
-  fly({ ...approach(p), y: walkingEye })
-  describe()
+// A postcard lies over the page, and the walk stands behind it exactly as its photograph was taken.
+// Stepping inside straightens it up on the way.
+type Frame = ReturnType<typeof register> & { yaw: number; pitch: number }
+let behind:
+  | {
+      m: Match
+      from: { view: View; screen: string; zoom?: number }
+      at: Frame
+      since: number
+      way?: { from: Frame; to: Frame; time: number; there: () => void }
+    }
+  | undefined
+const wall = archive({
+  stand(m, top, height) {
+    const from = behind?.from ?? { view: flying ? { ...flying.to } : { ...view }, screen, zoom }
+    const again = behind?.m === m
+    halt()
+    behind = {
+      m,
+      from,
+      at: { ...register(m, top, height, innerHeight), yaw: m.yaw, pitch: m.pitch },
+      since: again ? behind!.since : performance.now(),
+    }
+    widening = false
+    if (screen !== 'explore') change('explore')
+    view = { ...departure(m, 1).view, yaw: m.yaw, pitch: m.pitch }
+    zoom = behind.at.fov
+    dirty = true
+    if (!again) foresee(m)
+  },
+  // On a slow line it counts as ready once all that is missing is on its way.
+  ready: () =>
+    !!behind &&
+    !!draw &&
+    performance.now() - behind.since > 300 &&
+    (draw.sharp() || (performance.now() - behind.since > 6000 && draw.calm())),
+  enter: () =>
+    new Promise<void>((there) => {
+      if (!behind) return there()
+      const { view: spot, fov } = departure(behind.m, innerWidth / innerHeight)
+      const to = { fov, rise: 0, roll: 0, yaw: spot.yaw, pitch: spot.pitch }
+      behind.way = { from: { ...behind.at }, to, time: 0, there }
+    }),
+  compare: align,
+  changed: () => remember(),
+  visit(p) {
+    site = p
+    fly({ ...approach(p), y: walkingEye })
+    describe()
+  },
+  closed() {
+    if (behind) {
+      const { from } = behind
+      behind = undefined
+      view = { ...from.view }
+      zoom = from.zoom
+      change(from.screen)
+      settle()
+    }
+    if (history.state?.photo) history.back()
+  },
 })
+/** On the way from behind a postcard into the scene. */
+function stepIn(dt: number) {
+  if (!behind?.way) return
+  const { way } = behind
+  way.time = Math.min(1, way.time + (reduceMotion.matches ? 1 : dt / 1.5))
+  const s = way.time * way.time * (3 - 2 * way.time)
+  const between = (key: keyof Frame) => way.from[key] + (way.to[key] - way.from[key]) * s
+  behind.at = {
+    fov: between('fov'),
+    rise: between('rise'),
+    roll: between('roll'),
+    yaw: between('yaw'),
+    pitch: between('pitch'),
+  }
+  view = { ...view, yaw: behind.at.yaw, pitch: behind.at.pitch }
+  zoom = behind.at.fov
+  dirty = true
+  if (way.time < 1) return
+  index = behind.m.stop
+  behind = undefined
+  stride.stop()
+  nearest()
+  way.there()
+  remember()
+}
 const plates = pair(canvas, {
   changed: () => (dirty = true),
   enter: () => leavePair(),
@@ -251,7 +334,7 @@ async function guideTo(stop?: string) {
         fly(to)
         if (ahead) void draw?.foresee(ahead, true)
       },
-      open: align,
+      open: (m) => void wall.view(m.id),
       rests: () =>
         screen === 'explore' &&
         !matched &&
@@ -309,9 +392,6 @@ window.addEventListener('popstate', () => {
   const id = history.state?.photo
   if (id) wall.view(id)
   else wall.close()
-})
-el('lightbox').addEventListener('close', () => {
-  if (history.state?.photo) history.back()
 })
 // Step out of the photograph and into the scene at the same spot.
 function leavePair() {
@@ -445,11 +525,13 @@ function address() {
   if (matched) {
     params.set('match', matched.id)
     plates.save(params)
-  } else if (zoom && !widening) params.set('fov', zoom.toFixed(2))
+  } else if (zoom && !widening && !behind) params.set('fov', zoom.toFixed(2))
+  const photo = wall.shows()
+  if (photo && !matched) params.set('card', photo)
   const stop = guide?.stop()
   if (stop) params.set('tour', stop)
-  const at = flying ? flying.to : view
-  return bookmark({ index, view: at, site, screen }, params)
+  const at = behind?.from.view ?? (flying ? flying.to : view)
+  return bookmark({ index, view: at, site, screen: behind?.from.screen ?? screen }, params)
 }
 function save() {
   clearTimeout(saved)
@@ -500,6 +582,7 @@ function frame(time: number) {
     if (delta > 0.25) stride.stop()
     update(dt)
     advance(dt)
+    stepIn(dt)
     widen(dt)
     // Animate visible sky or water at a low idle cadence. Walking stays at display rate.
     const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && view.y < 3
@@ -525,7 +608,14 @@ function frame(time: number) {
       draw.push([...keys].some((key) => key !== 'shift'))
       if (waits && rings < 3) dirty = true
       else {
-        draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
+        draw(
+          view,
+          motion ? Math.max(0, time - begun) : 0,
+          matched,
+          matched && plates.crop(),
+          zoom,
+          behind?.at,
+        )
         pictures.handed()
       }
       if (waits && rings > 2 && draw.shown()) {
@@ -559,7 +649,7 @@ function toScene() {
 }
 bindKeys(keys, {
   // Behind the poster nobody sees where the keys take them.
-  exploring: () => screen === 'explore' && poster.classList.contains('gone'),
+  exploring: () => screen === 'explore' && !behind && poster.classList.contains('gone'),
   home: () => fly(entrance),
   step(by) {
     if (matched) align(plates.step(by))
@@ -696,7 +786,7 @@ function restore() {
       plates.reader.set(true)
     }
     close?.apply()
-  }
+  } else if (options.has('card')) void wall.view(options.get('card')!)
 }
 window.addEventListener('hashchange', () => {
   restore()
