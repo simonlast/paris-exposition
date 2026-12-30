@@ -227,6 +227,8 @@ export function betweenOn({
     projection: ArrayLike<number>
   }
   let newest: Kept | undefined, before: Kept | undefined
+  // Those that are written down, but not yet with the card.
+  const coming = new Set<GPUTexture>()
   const picture = (format: GPUTextureFormat, w: number, h: number) =>
     device.createTexture({
       size: [w, h],
@@ -251,6 +253,7 @@ export function betweenOn({
     }
   }
   const drop = (old?: Kept) => {
+    if (old && coming.has(old.colour)) return
     for (const t of old ? [old.colour, old.depth, old.rough, old.tiles] : []) t.destroy()
   }
   const pass = (
@@ -274,10 +277,10 @@ export function betweenOn({
     })
   return {
     keep({ colour, depth, projection }) {
-      const old = before,
-        again = fits(old, colour, depth)
+      // The older one is shown until this one is there, and nothing is written into it before.
+      const again = !coming.size && fits(before, colour, depth)
       const next = {
-        ...(again ? old! : roomFor(colour, depth)),
+        ...(again ? before! : roomFor(colour, depth)),
         projection: Float64Array.from(projection),
       }
       const to = encoder(true)
@@ -288,10 +291,11 @@ export function betweenOn({
       pass(to, copy, groupOf(copy, depth.createView({ aspect: 'depth-only' })), next.depth)
       pass(to, reduce, groupOf(reduce, next.depth.createView()), next.rough)
       pass(to, spread, groupOf(spread, next.rough.createView()), next.tiles)
+      coming.add(next.colour)
       after(() =>
         way.then(() => {
-          // Until now both were shown.
-          if (!again) drop(old)
+          drop(before)
+          coming.delete(next.colour)
           before = newest
           newest = next
         }),
