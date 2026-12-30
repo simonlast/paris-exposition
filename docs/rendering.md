@@ -29,6 +29,10 @@ Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then dr
 - A new way of drawing that reads an answer from the card gets it one or two pictures later there. Don't count in turns of the screen.
 - Moved pictures are never told as drawn ones, in no log and no measurement.
 
+## Leaves in motion
+
+While one moves, the picture has fewer dots, and shapes may be off by half of one of these. Leaves of a dense mass (`userData.massed`) may be off by a whole one, as nobody finds the one that is ([evidence](history/log/2026-12-30-loose-leaves-in-motion.md)). What has to be loaded goes by the picture at rest all the same.
+
 ## What walls hide
 
 About half the triangles of a street view stood behind walls. [cover.ts](../src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun.
