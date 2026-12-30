@@ -273,6 +273,10 @@ export async function open(wide, high) {
   /** Mean difference to a picture drawn for each turn, the share of dots far off, and how much that flickers. */
   async function judge(name, turns, every, held) {
     const { pictures: mine, places } = await run(name, turns, every, held)
+    // Shapes wait as long as too much lies before the card, so all that it was handed has to be told as read.
+    await card.device.queue.onSubmittedWorkDone()
+    await new Promise((done) => setTimeout(done))
+    const unread = card.behind()
     const right = await drawnAt(name, places)
     let [sum, far, flicker, count, edge] = [0, 0, 0, 0, 0]
     for (let k = 0; k < turns; k++) {
@@ -306,6 +310,7 @@ export async function open(wide, high) {
       return Math.hypot(...place.map((n, i) => n - wished[i]))
     })
     return {
+      unread,
       back: Math.max(...back),
       mean: sum / count,
       far: (100 * far) / count,
