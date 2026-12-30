@@ -12,4 +12,9 @@ so for the ways that the file knows, and once all have come mirrors and shadows 
 only once, and all of the first view, still waits as before. Asked for twice, a way is made once. A comparison doesn't
 count as finished while anything is left out.
 
-`tests/marquetry/ahead.test.mjs` holds it. Still open: which way that was, and whether the file should know it.
+`tests/marquetry/ahead.test.mjs` holds it.
+
+It was the finish of the crowns' leaves (`src/plants/treeCrown.ts`) for shapes in pieces. The file knew it, but only the
+second one, which is asked for once all ways of the first are made. On live it was in the first by chance, as it showed
+at one of the places that this one was written from. The first file has all that is met on the walk through the whole
+fair now (`tools/waysPage.js`), and the second what only photographs need.
