@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { beatsOn, evenBeats, foreseen, middleOf } from '../../src/marquetry/beats.ts'
+import { beatsOn, evenBeats, follows, lastOf } from '../../src/marquetry/beats.ts'
 
 /** A way to the card whose parts are names, and turns that say what was done in each. */
 function stage(every) {
@@ -58,11 +58,25 @@ test('each turn shows first where the eye is, and then the card gets one part', 
   assert.deepEqual(turn(4, false), ['shows for 4', 'on the screen', 'part 3b'])
   assert.deepEqual(turn(5, false), ['shows for 5', 'on the screen'])
 })
-test('a picture is drawn for the middle of the turns that show it', () => {
+test('a picture is drawn for the last turn that shows it', () => {
   // Begun in turn 0, in parts until turn n - 1, and shown from n to 2n - 1.
-  for (const n of [2, 3]) assert.equal(middleOf(n), (n + 2 * n - 1) / 2)
-  assert.equal(foreseen([1, 2, 3, 4], 2.5), 6.5)
-  assert.equal(foreseen([7], 2.5), 7)
+  for (const n of [2, 3]) assert.equal(lastOf(n), 2 * n - 1)
+})
+test('where one will be goes by the clock, whatever turns are left out', () => {
+  const goes = follows()
+  // A metre a second.
+  for (const time of [0, 17, 33, 83, 100]) goes.now([time / 1000, 5], time)
+  const [x, y] = goes.ahead(50)
+  assert.ok(Math.abs(x - 0.15) < 1e-9)
+  assert.equal(y, 5)
+  // One late turn doesn't change how long turns are taken to be.
+  assert.equal(goes.lasts(3), 51)
+  // Asked twice in a turn it knows of one.
+  goes.now([0.1, 6], 100)
+  assert.ok(goes.ahead(50)[1] > 6)
+  goes.forget()
+  goes.now([7, 7], 120)
+  assert.deepEqual(goes.ahead(50), [7, 7])
 })
 test('a picture that breaks leaves nothing held back', () => {
   let held = false

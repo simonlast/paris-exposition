@@ -179,30 +179,62 @@ export function stagesOf() {
   }
 }
 
+/** A picture gets so many turns of the screen at least and at most where the last ones are moved in between. */
+const few = 2,
+  many = 3
+/** Too many are late if it is more than this share, once so many pictures are known. */
+const tooMany = 0.1,
+  enough = 20
+
 /**
- * Where the card falls behind it gets two turns of the screen for each picture, and the last one is moved
- * along in between (marquetry/beats.ts), if `can` says so. That leaves all dots as they are, and there may
- * be time for more. Only where two turns are not enough either it has to be fewer dots.
+ * In how many turns of the screen a picture is drawn, and with how many dots. Where `can` says that the last
+ * ones can be moved in between (marquetry/beats.ts), two turns leave time for more dots than one, and what one
+ * sees changes evenly. Where two are not enough it gets three, as each part of a picture has to fit into one.
+ * Only where that is not enough either it has to be fewer dots.
  */
 export function paceOf(can: () => boolean) {
-  const whole = stagesOf(),
-    parted = stagesOf()
-  const every = () => (whole.stage() || !can() ? 1 : 2)
-  const now = () => (every() > 1 ? parted : whole)
+  const stages = stagesOf()
+  let turns = few,
+    after: number[] = [],
+    tries = 0,
+    last = { x: 0, z: 0 },
+    slow: { x: number; z: number; now: number } | undefined
+  const share = () => after.filter((ms) => ms > late).length / after.length
+  const to = (next: number) => {
+    turns = next
+    after = []
+  }
   return {
     /** How many turns each picture gets. */
-    every,
-    stage: () => now().stage(),
-    setsOff(...all: Parameters<typeof whole.setsOff>) {
-      if (every() > 1) parted.setsOff(...all)
-      whole.setsOff(...all)
+    every: () => (can() ? turns : 1),
+    stage: stages.stage,
+    setsOff(w: number, h: number, screen: number, now: number, at = last) {
+      // Fewer turns are tried again as more dots are, some way on or after a while.
+      if (can() && turns > few) {
+        const far = Math.hypot(at.x - slow!.x, at.z - slow!.z) > further * 2 ** tries
+        if (after.length < enough || share() > 0.05 || !stages.stage()) return
+        if (far || now - slow!.now > caution * 2 ** tries) to(few)
+        return
+      }
+      stages.setsOff(w, h, screen, now, at)
     },
     /** A picture came so long after the one before, and they were given so many turns each. */
-    took(ms: number, turns: number, ...at: [number, { x: number; z: number }?]) {
-      if (turns === 1) return whole.took(ms, ...at)
-      parted.took(ms / turns, ...at)
-      // One turn is tried again only where two leave time for many more dots than one has to do with.
-      whole.took(parted.stage() > usual ? ms / turns : Infinity, ...at)
+    took(ms: number, given: number, now: number, at = last) {
+      last = { x: at.x, z: at.z }
+      const each = ms / given
+      // More dots than usual go first, and what still runs with other turns tells nothing.
+      if (!can() || turns === many || stages.stage() > usual) {
+        after = [...after, each].slice(-lately)
+        return stages.took(each, now, at)
+      }
+      if (given !== turns) return
+      after = [...after, each].slice(-lately)
+      if (after.length >= enough && share() > tooMany) {
+        if (slow) tries = Math.min(3, tries + 1)
+        slow = { ...last, now }
+        return to(many)
+      }
+      stages.took(Math.min(each, behind), now, at)
     },
   }
 }

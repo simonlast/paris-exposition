@@ -2,20 +2,28 @@
 
 A laptop with half the graphics cores of the Mac mini needs about two turns of the screen for a picture, so half of all turns showed the same thing again, and what one saw followed the hand late. Now the last picture can go along with the eye in between.
 
-**How.** Each turn begins with the newest picture, moved to where the eye is by then (`src/marquetry/between.ts`). Then the card gets one part of the next (`patient.ts` holds the rest back), or a new one is begun (`beats.ts`). It is drawn for the middle of the turns that will show it, so it is only ever half a turn off with two turns a picture, and a little beyond the window's edges, so that turning shows nothing empty (`src/app/moved.ts`). Where a dot stood comes from the depth. What comes out from behind something is filled with what lies beside it, farther away. It takes a picture, its depth and two projections, so it holds for any scene.
+**How.** Each turn begins with the newest picture, moved to where the eye is by then (`src/marquetry/between.ts`). Then the card gets one part of the next (`patient.ts` holds the rest back), or a new one is begun (`beats.ts`). It is drawn for the last turn that will show it, and a little beyond the window's edges (`src/app/moved.ts`). Where a dot stood comes from the depth. What comes out from behind something, or into the window, is looked for in the picture before, so two are kept. Only what neither has is made of what lies beside it, farther away. It takes a picture, its depth and two projections, so it holds for any scene.
 
 **What it is worth.** `npm run test:renderer -- between` walks through a made-up garden with thin railings, leaves, posts close by and a fountain, and compares each turn with a picture drawn for it. In brightness, of 255, and how much of that changes from turn to turn:
 
-|                          | moved            | left standing |
-| ------------------------ | ---------------- | ------------- |
-| Sideways at a walk       | 2.4, flicker 3.6 | 8.7, 12.2     |
-| Sideways at 4 m a second | 2.8, 4.4         | 13.4, 18.0    |
-| Forward at 4 m a second  | 3.5, 5.2         | 10.2, 13.6    |
-| Turning, 120° a second   | 2.9, 4.4         | 24.1, 31.0    |
-| Swaying to and fro       | 6.8, 10.8        | 22.5, 28.0    |
+|                               | moved            | left standing |
+| ----------------------------- | ---------------- | ------------- |
+| Sideways at a walk            | 1.4, flicker 2.5 | 6.0, 11.1     |
+| Sideways at 4 m a second      | 1.6, 2.9         | 8.1, 14.8     |
+| Forward at 4 m a second       | 1.9, 3.6         | 6.7, 12.2     |
+| Turning, 120° a second        | 1.6, 2.8         | 14.8, 27.2    |
+| Swaying to and fro            | 3.3, 5.0         | 23.5, 28.5    |
+| A flick of the mouse          | 1.7, 2.4         | 15.1, 19.3    |
+| Walking on right after a leap | 2.2, 3.3         | 12.5, 19.8    |
 
 **What it is not.** A moved picture is not a drawn one, and the page's own log (`log.html`) counts the two apart. It makes no picture cheaper. Leaves, water and mirrors move with each drawn picture only.
 
-**Off for visitors** until the Mac mini has looked at it: `renderProbe.every = 2` switches it on, 3 takes three turns. The whole fair has not been seen with it yet. It needs `object-view-box`, so Safari and Firefox stay as they were.
+**Where.** In Chrome and Edge with WebGPU. It needs `object-view-box`, so Safari and Firefox stay as they were. `renderProbe.every = 1` switches it off, 2 and 3 set the number of turns.
 
-**When it is on.** `paceOf` in `src/renderer/dots.ts` gives a card that falls behind two turns for a picture before it gives it fewer dots, and more dots where two turns leave time. So a slow card gets a sharper picture in motion than before, not a softer one. One turn is tried again some way on, only where two leave plenty of time, and each time it fails twice as far on. Coarser shapes are no step of it: on 28 December twice the allowed error saved a third of the triangles and under a millisecond of 24. `renderProbe.every = 0` has the page find out by itself like that.
+**How many turns.** The page finds out by itself (`paceOf` in `src/renderer/dots.ts`). It begins with two turns for a picture, with more dots where there is time. Where more than a tenth of the pictures are late it gives three, as in flight: there finding what shows fits into one turn, but the picture itself with all that is made of it does not. Fewer dots come last. Fewer turns are tried again some way on, and each time that fails, twice as far on. One turn is never tried: it leaves time for fewer dots, and at Moser and in the court pictures came late with it where two turns gave 60 a second. Coarser shapes are no step of it: on 28 December twice the allowed error saved a third of the triangles and under a millisecond of 24.
+
+**What the first look in the fair showed.** Walking at Moser 59 turns a second showed something new, for 51 to 52 without, and 60 for 31 at the court with the dots of a slower card. But three things at edges were wrong, and none had shown in the garden, whose walls and gravel were too plain. Now it has a wall of bright stones behind its posts, a flick of the mouse, a walk that begins right after a leap, and a page that misses turns.
+
+1. Streaks beside trunks. One picture has nothing behind a trunk, and the gap was filled with one place's colour. Drawn for the middle of its turns, no other picture had it either. Drawn for the last one, what is shown lies between two pictures, and what one lacks the other has.
+2. Stretched strips after a leap. Where one will be was told by the number of turns, but a page that loads misses some. It goes by the clock now.
+3. Strips on a quick turn. The eye is let no farther than a fiftieth beyond the two pictures (`within`), and what is left waits for the next one, as it did before. Also a dot's old place was only roughly told, up to some dots off at the edges. For one depth it can be told exactly, from the columns of the projection (`back` in `between.ts`).

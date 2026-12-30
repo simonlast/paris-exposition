@@ -23,8 +23,11 @@ function afterwards() {
   }
 }
 
-/** A picture in so many parts is begun in one turn and shown for as many, from that many on. */
-export const middleOf = (every: number) => 1.5 * every - 0.5
+/**
+ * A picture in so many parts is begun in one turn and shown for as many, from that many on. It is drawn for the
+ * last of them. So what is shown lies between two pictures, and one of them has what the other lacks.
+ */
+export const lastOf = (every: number) => 2 * every - 1
 
 export function beatsOn(way: Patient, between: Between, then = afterwards()) {
   return {
@@ -73,11 +76,40 @@ export function beatsOn(way: Patient, between: Between, then = afterwards()) {
 }
 
 /** From how many turns back a way is told. One alone jumps with an uneven hand, and many see a turn late. */
-export const told = 2
-/** Where a number goes that was the last of these so many turns ago each, `by` turns from now. */
-export function foreseen(was: number[], by: number) {
-  const now = was[was.length - 1]
-  return was.length < 2 ? now : now + ((now - was[0]) / (was.length - 1)) * by
+const told = 2
+/** Turns whose length is told by the middle one. */
+const lately = 7
+/** Longer than this nobody foresees anything. */
+const longest = 60
+
+/**
+ * Follows some numbers, once a turn, and tells where they will be so many turns from now. By the clock and not
+ * by the count, as turns are left out where the page or the card is late.
+ */
+export function follows() {
+  let was: { at: number[]; time: number }[] = [],
+    gaps: number[] = []
+  return {
+    /** Begins anew, as after a leap. */
+    forget: () => void (was = []),
+    now(at: number[], time: number) {
+      const last = was.at(-1)
+      if (last && time <= last.time) was.pop()
+      else if (last) gaps = [...gaps, time - last.time].slice(-lately)
+      was = [...was, { at: [...at], time }].slice(-told - 1)
+    },
+    /** How many milliseconds so many turns take now. */
+    lasts(turns: number) {
+      const middle = [...gaps].sort((a, b) => a - b)[gaps.length >> 1] ?? 1000 / 60
+      return turns * Math.min(longest, middle)
+    },
+    ahead(ms: number) {
+      const last = was[was.length - 1],
+        [first] = was
+      const by = last.time > first.time ? ms / (last.time - first.time) : 0
+      return last.at.map((v, i) => v + (v - first.at[i]) * by)
+    },
+  }
 }
 
 /**
