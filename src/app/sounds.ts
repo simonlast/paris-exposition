@@ -11,10 +11,14 @@ const rests = 45
 
 /**
  * Plays what the map of sounds says. Each recording is fetched where it is first heard. From then on it plays,
- * and only its loudness changes. A browser plays nothing before the first press.
+ * and only its loudness changes. A browser plays nothing before the first press. The way to the loudspeaker is
+ * made at once all the same, silent: making it holds the page for some 150 ms, so it belongs behind the poster.
  */
 export function sounds(now: () => Around & { view: View; share: number }) {
-  let live: { context: AudioContext; turn: () => void } | undefined
+  const { context, turn } = build()
+  let wanted = false
+  // Some browsers would let it run before anybody came in.
+  void context.suspend()
 
   function build() {
     const context = new AudioContext()
@@ -120,18 +124,18 @@ export function sounds(now: () => Around & { view: View; share: number }) {
       outside.gain.setTargetAtTime(1 - 0.65 * heard.indoors, at, 0.35)
       all.gain.setTargetAtTime(share, at, 0.6)
     }
-    setInterval(() => context.state === 'running' && turn(), 200)
+    setInterval(() => wanted && context.state === 'running' && turn(), 200)
     return { context, turn }
   }
   function play() {
+    wanted = true
     if (document.hidden) return
-    live ??= build()
-    void live.context.resume().then(live.turn, () => {})
+    void context.resume().then(turn, () => {})
   }
   // Without anybody to hear them they stop.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) void live?.context.suspend()
-    else play()
+    if (document.hidden) void context.suspend()
+    else if (wanted) play()
   })
   return {
     /** To be called while a press is handled, or the browser refuses. */
