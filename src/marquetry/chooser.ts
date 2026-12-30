@@ -2776,6 +2776,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     },
     about,
     surrounded,
+    /** Whether nothing around the eye was too rough when it was last looked through. */
+    roundWhole: () => round.whole,
     without,
     /**
      * Whether nobody sees the pictures yet. Until then only what the scene can't be shown
