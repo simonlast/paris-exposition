@@ -37,6 +37,10 @@ Where the card needs longer than a turn of a usual screen (16.7 ms) while one mo
 - `src/app/onTheBeat.ts` begins and lays down. The picture waits in the card's own sheet meanwhile (`withholds`, `lays` in `gl.ts`), so there is no copy.
 - `renderProbe.steady` set to true or false decides it for a trial.
 
+## Never under thirty
+
+`src/marquetry/floor.ts` lets pictures in motion do less where the card would need more than there is for thirty a second: first work for later pictures, then up to twice the error of shapes, last dots ([why, and in this order](history/log/2026-12-30-never-under-thirty.md)). At rest everything is drawn. New work that could come a picture later asks the shared allowance (`allowance.ts`), and then it gives way by itself. `renderProbe.press` sets it by hand.
+
 ## What walls hide
 
 About half the triangles of a street view stood behind walls. [cover.ts](../src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun.

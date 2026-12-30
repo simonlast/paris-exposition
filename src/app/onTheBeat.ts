@@ -16,7 +16,12 @@ export function onTheBeat(
   card: Pick<Card, 'withholds' | 'lays'>,
   /** Ends when the card has done all it was handed so far. */
   idle: () => Promise<unknown>,
-  { then = afterwards(), clock = () => performance.now() } = {},
+  {
+    then = afterwards(),
+    clock = () => performance.now(),
+    /** Hears how long a picture took in all, from its turn on: the next one waits for that. */
+    took = undefined as ((ms: number) => void) | undefined,
+  } = {},
 ) {
   const beat = rhythm()
   let round = 0,
@@ -29,7 +34,9 @@ export function onTheBeat(
   const over = (mine: number, time: number, counts: boolean) => () => {
     if (mine !== round) return
     busy = undefined
-    if (counts) beat.took(clock() - time, clock())
+    if (!counts) return
+    beat.took(clock() - time, clock())
+    took?.(clock() - time)
   }
   return {
     turns: beat.turns,

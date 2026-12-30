@@ -74,6 +74,7 @@ import { entrance } from './flight.ts'
 import { edgeOf, movedOn, widen } from './moved.ts'
 import { onTheBeat } from './onTheBeat.ts'
 import { strained } from '../marquetry/beats.ts'
+import { floorOf } from '../marquetry/floor.ts'
 import { nearFrom } from './near.ts'
 import { daylight } from '../light/daylight'
 import { probe } from '../renderer/profiling'
@@ -895,7 +896,8 @@ export async function world(
     went: View | undefined,
     // Whether pictures are begun and shown on a beat now.
     onBeat = false
-  const hard = strained()
+  const hard = strained(),
+    floor = floorOf()
   const eyeRests = restOf(),
     // Only a trial says how many turns of the screen a picture gets.
     // Moving pictures in between is off unless a trial asks for it (docs/rendering.md): on a card that needs
@@ -1044,7 +1046,11 @@ export async function world(
   const mover = card && movedOn(card, aim)
   // For what lies over the scene, as it is shown and not as it is drawn next.
   const looks = new T.PerspectiveCamera()
-  const beat = card?.page && onTheBeat(card, async () => card.device.queue.onSubmittedWorkDone())
+  const beat =
+    card?.page &&
+    onTheBeat(card, async () => card.device.queue.onSubmittedWorkDone(), {
+      took: (ms) => rested || floor.took(ms),
+    })
   /** Whether each picture is shown for as many turns of the screen as the last. */
   const steady = () => !!beat && (probe?.steady ?? hard.on())
   const textureOf = (picture: T.Texture) =>
@@ -1068,7 +1074,6 @@ export async function world(
       v = { ...v, y: lens.eye }
     }
     const begun = performance.now()
-    joined?.begin()
     if (probe) {
       probe.frame(v)
       renderer.info.reset()
@@ -1099,6 +1104,8 @@ export async function world(
     )
     // A photograph has them from the first. Nobody sees it while it is zoomed (src/archive/held.ts).
     const still = calmly || !!lens
+    const eases = floor.eases(still, probe?.press)
+    joined?.begin(eases)
     if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun, v)
     // Not while a place is still coming, as that takes time of its own.
     else if (!still && !lens && !joined?.landing()) stages.took(begun - before, every, begun, v)
@@ -1116,7 +1123,8 @@ export async function world(
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
           : ratioFor(w, h, devicePixelRatio, true)
-    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage, w, h, devicePixelRatio)
+    const drawn =
+      still || sweep || stage === undefined ? 1 : eases.dots * drawnAt(stage, w, h, devicePixelRatio)
     part = drawn
     const edge = every > 1 ? edgeOf(w * ratio, ratio) : 0
     fits(w, h, ratio, edge)
@@ -2034,7 +2042,12 @@ export async function world(
     steady: () => !probe?.walkPixels && steady(),
     stepped,
     /** The card was at work on the last picture so long. */
-    took: (ms: number) => void (rested || hard.took(ms)),
+    took(ms: number) {
+      if (rested) return
+      hard.took(ms)
+      // On a beat the page's own work counts as well, and the beat tells that.
+      if (!onBeat) floor.took(ms)
+    },
     /** Each picture is shown as it was drawn again. */
     still() {
       if (onBeat) {

@@ -4,6 +4,7 @@ import { roundTheEye } from './roundTheEye.ts'
 import { allowanceOf } from './allowance.ts'
 import { renewals } from './renewals.ts'
 import { budgetOf } from './budget.ts'
+import { atEase } from './floor.ts'
 import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
 import { cornered, dull, probe } from './switches.ts'
@@ -2179,11 +2180,13 @@ export function* joining(
   // While somebody moves, the view may be drawn with fewer dots than the window has. Then half a dot
   // of those is as far as anyone can see. What it needs goes by the full height all the same, so
   // that nothing has to come once it has all its dots again.
+  // What gives way while the card is behind (floor.ts).
+  let eased = atEase
   function rougherFor(eye: T.Camera) {
     const target = isEye(eye) && !probe?.error && renderer.getRenderTarget()
     if (!target) return 1
     const high = Math.min(viewHeight, renderer.getDrawingBufferSize(size).y)
-    return Math.max(1, high / Math.max(1, target.viewport.w))
+    return Math.max(1, high / Math.max(1, target.viewport.w)) * eased.rougher
   }
   // What the present picture is made of. Shadows are drawn from the backs of things.
   const toPicture = new T.Matrix4()
@@ -3161,9 +3164,10 @@ export function* joining(
     /** Look where all that moves stands now. `prepare` does it for each picture. */
     travel,
     /** To be told when the work on a picture begins, so that slow ones take less in. */
-    begin() {
+    begin(eases = atEase) {
+      eased = eases
       budget.begin()
-      allowance.begin(canWait * budget.gives() * budget.pace())
+      allowance.begin(canWait * budget.gives() * budget.pace(), eased.seldom)
     },
     /** What the scene does beside its picture and could do with a later one asks here (allowance.ts). */
     allowance,

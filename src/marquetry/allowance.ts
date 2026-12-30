@@ -33,17 +33,22 @@ export function allowanceOf(clock = () => performance.now()) {
     spent = 0,
     // Whether something was drawn for later. The card takes long over that, which nobody here can see.
     drew = false,
+    // Since how many pictures nothing was drawn for later.
+    since = Infinity,
+    pauses = false,
+    thin = 1,
     /** Whether anybody was told yes. */
     went = false,
     /** Who has waited longest. It goes before the others. */
     first: Kind | undefined
   function may(kind: Kind) {
     const before = first !== kind ? first : undefined
-    const free = spent < room && !(kind.draws && drew)
+    const free = spent < room && !(kind.draws && (drew || pauses))
     // Something always goes on, even if there is less room than it takes.
-    const next = !went && !before && (free || kind.waits >= patience)
+    const next = !went && !before && (free || kind.waits >= patience * thin)
     const fits =
-      spent + kind.cost + (before?.cost ?? 0) <= room && !(kind.draws && (drew || before?.draws))
+      spent + kind.cost + (before?.cost ?? 0) <= room &&
+      !(kind.draws && (drew || pauses || before?.draws))
     kind.asked = true
     kind.waits = next || fits ? 0 : kind.waits + 1
     went ||= next || fits
@@ -64,11 +69,17 @@ export function allowanceOf(clock = () => performance.now()) {
     }
   }
   return {
-    /** A picture begins. All of it together may take so many milliseconds. */
-    begin(long: number) {
+    /**
+     * A picture begins. All of it together may take so many milliseconds. What draws for later comes in one of
+     * `seldom` pictures (floor.ts).
+     */
+    begin(long: number, seldom = 1) {
       room = long
       spent = 0
+      since = drew ? 1 : since + 1
       drew = went = false
+      thin = seldom
+      pauses = since < thin
       first = undefined
       for (const kind of kinds.values()) {
         // Who no longer asks doesn't hold up the others.

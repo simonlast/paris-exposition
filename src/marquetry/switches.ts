@@ -89,6 +89,8 @@ export interface Switches {
    * that goes by how long the card needs. Can change any time.
    */
   steady?: boolean
+  /** How much gives way while one moves, from 0 to 3, whatever the card needs (floor.ts). Can change any time. */
+  press?: number
   // After how many pictures without use a view gives its room back (600).
   rest?: number
   // How often groups of pictures that nobody needs any more are looked for, in epochs (1200).
