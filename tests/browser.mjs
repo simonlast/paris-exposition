@@ -50,7 +50,7 @@ const draw = (view, time) => {
   paint.clearRect(0, 0, 9999, 9999)
   Promise.resolve().then(() => { paint.fillStyle = '#9ab'; paint.fillRect(0, 0, 9999, 9999) })
   window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
-const world = async () => Object.assign(draw, { expect() {}, push() {}, part: () => 1, idle: async () => {}, pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => true, finished: () => window.whole !== false, resting: () => true, calm: () => true }); Object.assign(world, { world })
+const world = async () => Object.assign(draw, { expect() {}, push() {}, part: () => 1, idle: async () => {}, pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => true, finished: () => window.whole !== false, resting: () => true, calm: () => true, tune: async (look) => { window.tuned = look }, rests: () => undefined }); Object.assign(world, { world })
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await r.fulfill({ contentType: 'text/javascript', body })
   })

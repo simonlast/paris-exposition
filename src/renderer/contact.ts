@@ -8,7 +8,6 @@ import {
   spotGrid,
   filmGLSL,
   globalLook,
-  walkAir,
   walkSky,
   walkWhites,
 } from '../light/look.ts'
@@ -216,6 +215,154 @@ const veiling = `varying vec2 st;uniform sampler2D frame;uniform vec2 pixels;
     }
     gl_FragColor=vec4(sum,1.);
    }`
+/** What a finish of its own adds to the last step: names and functions, then what it does to the light `c` before
+ * the film and to the print `plate` after it. */
+export type MoreSteps = { head?: string; light?: string; print?: string }
+/** The last step, from the steadied light of the scene to the screen. */
+const lastStep = (more: MoreSteps = {}) => `varying vec2 st;uniform sampler2D steady,zBuffer,veil;
+   uniform highp sampler2D calm;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels,dots;uniform float strength,gain,walk;uniform vec4 sun;
+   uniform float recession,crisp,softHere,indoors,scarce,lacked;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
+   ${surroundingsGLSL}
+   ${placed}
+   ${squeezing}
+   ${freshness}
+   flat in float iris;flat in vec3 glare;uniform vec4 tone;
+   float ripple(float a,float k,float s){
+    a*=k; float i=floor(a),f=fract(a);
+    f=f*f*(3.-2.*f);
+    return mix(fract(sin(mod(i,k*6.2832)*127.1+s)*43758.5),fract(sin(mod(i+1.,k*6.2832)*127.1+s)*43758.5),f);
+   }
+   // Light of the sun scattered in the eye, after the measurements behind
+   // Spencer's glare model: a burnt core, a steep skirt, and a veil many
+   // degrees wide. It lies over whatever stands in front of the sun.
+   vec3 dazzle(){
+    if(glare.x<=0.)return vec3(0.);
+    vec3 d=normalize(vec3(ray.xy*st+ray.zw,-1.));
+    // Half behind a wall, the light comes from the half still in sight.
+    vec3 from=sun.xyz+vec3(glare.yz,0.);
+    float away=length(d-from)*57.3;
+    vec2 q=(d-from).xy;
+    float turn=atan(q.y,q.x)+3.1416;
+    // Fine lashes of light, never a star.
+    float lash=.5*ripple(turn,14./3.1416*2.,3.)+.5*ripple(turn,37./3.1416*2.,8.);
+    lash=1.+(lash-.5)*1.1*smoothstep(.5,2.,away)*(1.-smoothstep(5.,16.,away));
+    // The burnt core breaks up into glints where leaves stand before it.
+    float open=0.;
+    if(away<5.)for(int i=0;i<4;i++)
+     open+=textureLod(zBuffer,st+pixels*(vec2(i&1,i>>1)*2.-1.),0.).x>=1.?.25:0.;
+    float core=90.*exp(-away*away/1.4)*mix(.06,1.,open);
+    float skirt=150./pow(1.+away*away/3.,1.7)*lash;
+    float veil=.14/(1.+away*away/130.);
+    return glare.x*(core*vec3(1.,.95,.86)+skirt*vec3(1.,.85,.60)+veil*vec3(1.,.78,.50));
+   }
+   // The same film for the walk and the photographs. Around the tone that stays put,
+   // light and shade part by a power, half of it by brightness and half by colour,
+   // or deep shade turns gaudy.
+   ${filmGLSL}
+   vec3 develop(vec3 c){
+    const vec3 grey=vec3(.2126,.7152,.0722);
+    const float turn=${look.turn.toFixed(3)},knee=${look.knee.toFixed(3)};
+    float deep=tone.w;
+    c=max(c*tone.rgb,vec3(1e-5));
+    float dim=dot(c,grey)/turn, foot=${look.toe.toFixed(3)}/dim;
+    float lift=pow(1.+foot*foot,.5*(deep-${look.slope.toFixed(3)}));
+    c=.5*c*pow(dim,deep-1.)+.5*turn*pow(c/turn,vec3(deep));
+    c*=lift;
+    // A long shoulder: what is four times as bright as pale stone still shows its grain.
+    vec3 over=max(c-knee,0.)/(1.-knee);
+    c=min(c,knee)+(1.-knee)*over*pow(1.+pow(over,vec3(1.2)),vec3(-1./1.2));
+    return mix(vec3(dot(c,grey)),c,${look.colour.toFixed(3)});
+   }
+   // Small shadows are found dot by dot, yes or no, and a thin one under a ledge broke up into black
+   // dashes. So each dot shares its shade with the ones around it.
+   float shaded(){
+    vec2 a=.5*pixels,b=vec2(a.x,-a.y);
+    return .25*(textureLod(steady,st+a,0.).a+textureLod(steady,st-a,0.).a
+     +textureLod(steady,st+b,0.).a+textureLod(steady,st-b,0.).a);
+   }
+${more.head ?? ''}   void main(){
+    float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+    vec4 held=textureLod(steady,st,0.);
+    vec3 source=held.rgb;
+    float shade=-1.;
+    if(crisp>0.){
+     // Reading the last frame between its pixels softens the picture a little.
+     // The result stays between its neighbours, or every leaf before the sky
+     // gets a black rim.
+     vec4 right=textureLod(steady,st+vec2(dots.x,0.),0.),left=textureLod(steady,st-vec2(dots.x,0.),0.);
+     vec4 above=textureLod(steady,st+vec2(0.,dots.y),0.),below=textureLod(steady,st-vec2(0.,dots.y),0.);
+     vec3 e=squeeze(right.rgb),w=squeeze(left.rgb),n=squeeze(above.rgb),s=squeeze(below.rgb);
+     // With fewer dots in the scene the shade is as wide as those, and these reads tell it as well.
+     if(scarce>0.)shade=.25*held.a+.1875*(right.a+left.a+above.a+below.a);
+     vec3 c=squeeze(source);
+     vec3 side=.25*(e+w+n+s);
+     // Paintings, letters and carving take more than grass, which would sparkle.
+     float fine=1.3-.3*smoothstep(0.,.1,length(c-side));
+     vec3 low=min(c,min(min(e,w),min(n,s))), high=max(c,max(max(e,w),max(n,s)));
+     // Across an upright or level edge, not along it: the little that differs from row to row there would
+     // stand out as dots.
+     vec2 slope=vec2(dot(e-w,e-w),dot(n-s,n-s));
+     float edge=(slope.x-slope.y)/(slope.x+slope.y+1e-5);
+     vec2 way=1.-smoothstep(.6,.95,vec2(-edge,edge));
+     vec3 own=.25*(way.x*(2.*c-e-w)+way.y*(2.*c-n-s));
+     // Only as much as earlier frames have softened it.
+     float kept=1.;
+     if(scarce<=0.){
+      vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
+      kept=(1.-freshly((was.xy-st)/pixels))/.84;
+     }
+     // And as much as it lacks where the scene has fewer dots than the picture.
+     kept+=${lacking.toFixed(1)}*lacked;
+     source=expand(clamp(c+crisp*kept*fine*own,low,min(high,vec3(.975))));
+    }
+    vec3 rgb=source;
+    if(strength>0.){
+     // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
+     float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
+     rgb*=walk>0.?(shade>=0.?shade:shaded()):mix(textureLod(calm,st,0.).x,1.,lit*.7);
+    }
+    if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
+     vec3 metres=eye+turned*point(st);
+     source=recede(source,metres,eye,recession);
+     rgb=recede(rgb,metres,eye,recession);
+    }
+    // A block of four by four holds every start of the march once.
+    vec3 c=gain*iris*mix(source,rgb,strength);
+    if(walk>0.){
+     // A wide open eye would turn the veil into fog.
+     // The one look keeps no veil and no darker corners out of doors.
+     float older=looked.x>0.?looked.y:1.;
+     c=mix(c,gain*iris*min(textureLod(veil,st,0.).rgb,vec3(2.5)),mix(.006,.03/iris,older));
+     c+=dazzle()*mix(.5,1.,older);
+     vec2 q=part.xy+st*part.zw-.5;
+     c*=1.-.32*older*dot(q,q);
+    }
+${more.light ?? ''}    vec3 plate;
+    if(looked.x>0.&&walk>0.){
+     // Corners finer than the cells of the soft light stay a little too light in it. Beside light
+     // that was traced for every dot, only the darkest tones of the walk were off.
+     float dim=dot(c,vec3(.2126,.7152,.0722));
+     plate=lookFilm(c*vec3(${walkWhites.join()})*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)),1.-indoors);
+     if(looked.y>0.)plate=mix(plate,develop(c),looked.y);
+    }else plate=develop(c);
+${more.print ?? ''}    // Under one display level. Prevents bands across the sky.
+    if(walk>0.)plate+=(seed-.5)*.0028*sqrt(plate);
+    gl_FragColor=vec4(plate,1.);
+    #include <colorspace_fragment>
+   }`
+/** What draws the last step in place of the plain one, and what it needs drawn before (finish/index.ts). */
+export type Finish = {
+  material: T.ShaderMaterial
+  /** How far the eye follows the light of the view out of doors, from 0 to 1. */
+  adapts: number
+  before(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, seconds: number): void
+}
+/** Makes the last step with something added, from the numbers that the plain one reads. */
+export type Finisher = (
+  make: (more: MoreSteps, own: Record<string, T.IUniform>) => T.ShaderMaterial,
+  shared: Record<string, T.IUniform>,
+) => Finish
+
 export function contactPass() {
   const target = new T.WebGLRenderTarget(1, 1, {
     ...viewTarget,
@@ -306,7 +453,7 @@ export function contactPass() {
     // The city beyond the fair recedes as the eye climbs.
     outside: { value: surroundings() },
     recession: { value: 0 },
-    skyHeld: { value: 1 },
+    skyHeld: { value: new T.Vector3(1, 1, 1) },
     // How far the eye has risen above the ground, from 0 to 1, for its exposure.
     aloft: { value: 0 },
     solarDirection: { value: new T.Vector3(0, 1, 0) },
@@ -331,10 +478,9 @@ export function contactPass() {
     depth: uniforms.depth,
     ray: uniforms.ray,
   })
-  const quad = new T.Mesh(
-    new T.PlaneGeometry(2, 2),
+  const lastMaterial = (more?: MoreSteps, own?: Record<string, T.IUniform>) =>
     new T.ShaderMaterial({
-      uniforms,
+      uniforms: own ? { ...uniforms, ...own } : uniforms,
       depthTest: false,
       depthWrite: false,
       // It is turned over where it goes right onto the page.
@@ -342,140 +488,20 @@ export function contactPass() {
       vertexShader: `varying vec2 st;uniform float walk,over;uniform highp sampler2D meter,opened;
   flat out float iris;flat out vec3 glare;
   void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.x,position.y*over,0.,1.);}`,
-      fragmentShader: `varying vec2 st;uniform sampler2D steady,zBuffer,veil;
-   uniform highp sampler2D calm;uniform vec4 ray;uniform vec2 depth;uniform vec2 pixels,dots;uniform float strength,gain,walk;uniform vec4 sun;
-   uniform float recession,crisp,softHere,indoors,scarce,lacked;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
-   ${surroundingsGLSL}
-   ${placed}
-   ${squeezing}
-   ${freshness}
-   flat in float iris;flat in vec3 glare;uniform vec4 tone;
-   float ripple(float a,float k,float s){
-    a*=k; float i=floor(a),f=fract(a);
-    f=f*f*(3.-2.*f);
-    return mix(fract(sin(mod(i,k*6.2832)*127.1+s)*43758.5),fract(sin(mod(i+1.,k*6.2832)*127.1+s)*43758.5),f);
-   }
-   // Light of the sun scattered in the eye, after the measurements behind
-   // Spencer's glare model: a burnt core, a steep skirt, and a veil many
-   // degrees wide. It lies over whatever stands in front of the sun.
-   vec3 dazzle(){
-    if(glare.x<=0.)return vec3(0.);
-    vec3 d=normalize(vec3(ray.xy*st+ray.zw,-1.));
-    // Half behind a wall, the light comes from the half still in sight.
-    vec3 from=sun.xyz+vec3(glare.yz,0.);
-    float away=length(d-from)*57.3;
-    vec2 q=(d-from).xy;
-    float turn=atan(q.y,q.x)+3.1416;
-    // Fine lashes of light, never a star.
-    float lash=.5*ripple(turn,14./3.1416*2.,3.)+.5*ripple(turn,37./3.1416*2.,8.);
-    lash=1.+(lash-.5)*1.1*smoothstep(.5,2.,away)*(1.-smoothstep(5.,16.,away));
-    // The burnt core breaks up into glints where leaves stand before it.
-    float open=0.;
-    if(away<5.)for(int i=0;i<4;i++)
-     open+=textureLod(zBuffer,st+pixels*(vec2(i&1,i>>1)*2.-1.),0.).x>=1.?.25:0.;
-    float core=90.*exp(-away*away/1.4)*mix(.06,1.,open);
-    float skirt=150./pow(1.+away*away/3.,1.7)*lash;
-    float veil=.14/(1.+away*away/130.);
-    return glare.x*(core*vec3(1.,.95,.86)+skirt*vec3(1.,.85,.60)+veil*vec3(1.,.78,.50));
-   }
-   // The same film for the walk and the photographs. Around the tone that stays put,
-   // light and shade part by a power, half of it by brightness and half by colour,
-   // or deep shade turns gaudy.
-   ${filmGLSL}
-   vec3 develop(vec3 c){
-    const vec3 grey=vec3(.2126,.7152,.0722);
-    const float turn=${look.turn.toFixed(3)},knee=${look.knee.toFixed(3)};
-    float deep=tone.w;
-    c=max(c*tone.rgb,vec3(1e-5));
-    float dim=dot(c,grey)/turn, foot=${look.toe.toFixed(3)}/dim;
-    float lift=pow(1.+foot*foot,.5*(deep-${look.slope.toFixed(3)}));
-    c=.5*c*pow(dim,deep-1.)+.5*turn*pow(c/turn,vec3(deep));
-    c*=lift;
-    // A long shoulder: what is four times as bright as pale stone still shows its grain.
-    vec3 over=max(c-knee,0.)/(1.-knee);
-    c=min(c,knee)+(1.-knee)*over*pow(1.+pow(over,vec3(1.2)),vec3(-1./1.2));
-    return mix(vec3(dot(c,grey)),c,${look.colour.toFixed(3)});
-   }
-   // Small shadows are found dot by dot, yes or no, and a thin one under a ledge broke up into black
-   // dashes. So each dot shares its shade with the ones around it.
-   float shaded(){
-    vec2 a=.5*pixels,b=vec2(a.x,-a.y);
-    return .25*(textureLod(steady,st+a,0.).a+textureLod(steady,st-a,0.).a
-     +textureLod(steady,st+b,0.).a+textureLod(steady,st-b,0.).a);
-   }
-   void main(){
-    float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
-    vec4 held=textureLod(steady,st,0.);
-    vec3 source=held.rgb;
-    float shade=-1.;
-    if(crisp>0.){
-     // Reading the last frame between its pixels softens the picture a little.
-     // The result stays between its neighbours, or every leaf before the sky
-     // gets a black rim.
-     vec4 right=textureLod(steady,st+vec2(dots.x,0.),0.),left=textureLod(steady,st-vec2(dots.x,0.),0.);
-     vec4 above=textureLod(steady,st+vec2(0.,dots.y),0.),below=textureLod(steady,st-vec2(0.,dots.y),0.);
-     vec3 e=squeeze(right.rgb),w=squeeze(left.rgb),n=squeeze(above.rgb),s=squeeze(below.rgb);
-     // With fewer dots in the scene the shade is as wide as those, and these reads tell it as well.
-     if(scarce>0.)shade=.25*held.a+.1875*(right.a+left.a+above.a+below.a);
-     vec3 c=squeeze(source);
-     vec3 side=.25*(e+w+n+s);
-     // Paintings, letters and carving take more than grass, which would sparkle.
-     float fine=1.3-.3*smoothstep(0.,.1,length(c-side));
-     vec3 low=min(c,min(min(e,w),min(n,s))), high=max(c,max(max(e,w),max(n,s)));
-     // Across an upright or level edge, not along it: the little that differs from row to row there would
-     // stand out as dots.
-     vec2 slope=vec2(dot(e-w,e-w),dot(n-s,n-s));
-     float edge=(slope.x-slope.y)/(slope.x+slope.y+1e-5);
-     vec2 way=1.-smoothstep(.6,.95,vec2(-edge,edge));
-     vec3 own=.25*(way.x*(2.*c-e-w)+way.y*(2.*c-n-s));
-     // Only as much as earlier frames have softened it.
-     float kept=1.;
-     if(scarce<=0.){
-      vec3 was=cameFrom(st,textureLod(zBuffer,st,0.).x);
-      kept=(1.-freshly((was.xy-st)/pixels))/.84;
-     }
-     // And as much as it lacks where the scene has fewer dots than the picture.
-     kept+=${lacking.toFixed(1)}*lacked;
-     source=expand(clamp(c+crisp*kept*fine*own,low,min(high,vec3(.975))));
-    }
-    vec3 rgb=source;
-    if(strength>0.){
-     // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
-     float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
-     rgb*=walk>0.?(shade>=0.?shade:shaded()):mix(textureLod(calm,st,0.).x,1.,lit*.7);
-    }
-    if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
-     vec3 metres=eye+turned*point(st);
-     source=recede(source,metres,eye,recession);
-     rgb=recede(rgb,metres,eye,recession);
-    }
-    // A block of four by four holds every start of the march once.
-    vec3 c=gain*iris*mix(source,rgb,strength);
-    if(walk>0.){
-     // A wide open eye would turn the veil into fog.
-     // The one look keeps no veil and no darker corners out of doors.
-     float older=looked.x>0.?looked.y:1.;
-     c=mix(c,gain*iris*min(textureLod(veil,st,0.).rgb,vec3(2.5)),mix(.006,.03/iris,older));
-     c+=dazzle()*mix(.5,1.,older);
-     vec2 q=part.xy+st*part.zw-.5;
-     c*=1.-.32*older*dot(q,q);
-    }
-    vec3 plate;
-    if(looked.x>0.&&walk>0.){
-     // Corners finer than the cells of the soft light stay a little too light in it. Beside light
-     // that was traced for every dot, only the darkest tones of the walk were off.
-     float dim=dot(c,vec3(.2126,.7152,.0722));
-     plate=lookFilm(c*vec3(${walkWhites.join()})*mix(1.,1.02*dim/(dim+.006),smoothstep(0.,.5,softHere)),1.-indoors);
-     if(looked.y>0.)plate=mix(plate,develop(c),looked.y);
-    }else plate=develop(c);
-    // Under one display level. Prevents bands across the sky.
-    if(walk>0.)plate+=(seed-.5)*.0028*sqrt(plate);
-    gl_FragColor=vec4(plate,1.);
-    #include <colorspace_fragment>
-   }`,
-    }),
-  )
+      fragmentShader: lastStep(more),
+    })
+  const plain = lastMaterial()
+  const quad = new T.Mesh(new T.PlaneGeometry(2, 2), plain)
   quad.frustumCulled = false
+  let finish: Finish | undefined
+  /** Has the last step done another way, or as ever without one. Until it is asked for nothing of it is made. */
+  // Whoever flips between with and without it gets the same one again.
+  const made = new WeakMap<Finisher, Finish>()
+  const finishWith = (finisher?: Finisher) => {
+    finish = finisher && (made.get(finisher) ?? finisher(lastMaterial, uniforms))
+    if (finish) made.set(finisher!, finish)
+    quad.material = finish?.material ?? plain
+  }
   const occlude = new T.Mesh(
     quad.geometry,
     new T.ShaderMaterial({
@@ -754,7 +780,7 @@ export function contactPass() {
   let telling: ReturnType<typeof teller> | undefined, holding: ReturnType<typeof holder> | undefined
   const screen = new T.OrthographicCamera(),
     eye = new T.Vector3()
-  return (
+  const draw = (
     renderer: T.WebGLRenderer,
     scene: T.Scene,
     camera: T.PerspectiveCamera,
@@ -768,6 +794,8 @@ export function contactPass() {
     plate?: { light: LightPlate; held: number; paint: (draw: () => void) => void },
     // With how many dots the scene is drawn for one of the picture's, along each side.
     across = 1,
+    // How bright the air is before far things, and its tint.
+    air?: T.Vector3,
   ) => {
     if (sun) {
       const d = eye.copy(sun).transformDirection(camera.matrixWorldInverse)
@@ -776,7 +804,7 @@ export function contactPass() {
       uniforms.cloudCover.value = 1 - clear
     } else uniforms.sun.value.set(0, 0, 1, 0)
     uniforms.recession.value = risen(camera.position.y)
-    uniforms.skyHeld.value = heldSky(walkAir)
+    if (air) uniforms.skyHeld.value.copy(air)
     uniforms.turned.value.setFromMatrix4(camera.matrixWorld)
     uniforms.eye.value.copy(camera.position)
     // From the air crowns and shaded roofs fill most of the view, and a photographer
@@ -865,7 +893,14 @@ export function contactPass() {
     iris.material.uniforms.opened.value = last.texture
     const { share, opened } = roomEye(camera.position)
     uniforms.indoors.value = share
-    iris.material.uniforms.settled.value.set(opened, share)
+    // An eye that follows less stays nearer to what suits a street half in the sun.
+    const holds = finish && uniforms.looked.value.x > 0 ? (1 - finish.adapts) * (1 - share) : 0
+    const fixed = share + holds
+    const street = sunnyEye / uniforms.looked.value.x
+    iris.material.uniforms.settled.value.set(
+      holds ? 2 ** ((share * Math.log2(opened) + holds * Math.log2(street)) / fixed) : opened,
+      fixed,
+    )
     if (opens !== 'stays') {
       if (uniforms.looked.value.x > 0 && uniforms.walk.value > 0) {
         renderer.setRenderTarget(spots)
@@ -893,6 +928,7 @@ export function contactPass() {
       width === wide && height === high ? target.texture : larger.lay(renderer, target, wide, high)
     uniforms.steady.value = steady.render(renderer, camera, wide, high, time, fewer)
     uniforms.crisp.value = steady.crisp()
+    finish?.before(renderer, camera, time / 1000)
     renderer.setRenderTarget(null)
     if (probe?.tells) {
       telling ??= teller(uniforms)
@@ -908,6 +944,7 @@ export function contactPass() {
     }
     probe?.end()
   }
+  return Object.assign(draw, { finishWith })
 }
 // Metres along the line of sight, in 4094 steps of a logarithm from half a metre to 4 km, and 0 for
 // the sky. src/loading/outlook.worker.ts reads it. Or the light: the iris in steps of a logarithm from 1/16
