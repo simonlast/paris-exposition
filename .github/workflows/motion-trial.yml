@@ -1,0 +1,23 @@
+name: Motion trial
+on:
+  push:
+    branches: ['claude/project-thread-f0rpf8']
+permissions:
+  contents: read
+jobs:
+  motion:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:renderer -- motion --shard=${{ matrix.part }}/3
