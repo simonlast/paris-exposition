@@ -610,7 +610,9 @@ function next() {
 /** `late` if it is called once more for the same turn of the screen, as the card had no room before. */
 function frame(time: number, late = false) {
   // The next one then shows where one looks by that time, and goes as far as the time in between.
-  if (draw && pictures.full(time)) {
+  const full = !!draw && pictures.full(time)
+  const every = matched || behind || keeping ? undefined : draw?.turns()
+  if (full && !every) {
     held = true
     if (!late) beat(time)
     next()
@@ -619,7 +621,6 @@ function frame(time: number, late = false) {
   }
   // A screen with 120 turns a second asks for more than the card can put between two parts of a picture.
   // Every second of them comes evenly, and what is moved in between would only be late in the others.
-  const every = matched || behind || keeping ? undefined : draw?.turns()
   if (every && !late && !beat(time)) return next()
   pictures.then(undefined)
   log.picture(time)
@@ -655,9 +656,9 @@ function frame(time: number, late = false) {
     if (every) {
       if (news || draw.turning()) {
         previous = earlier
-        shows(time, every, news)
-      }
-      held = false
+        // What one sees goes on while the card is behind. Only the next part of a picture waits.
+        held = !shows(time, every, news, full) && (held || full)
+      } else held = false
       return next()
     }
     draw.still()
@@ -723,19 +724,19 @@ const moves = () => !reduceMotion.matches
 // Turns of the screen since the last picture was begun.
 let since = 0
 /** Shows the last picture as it looks from here, and has a new one begun when it is time for that. */
-function shows(time: number, every: number, news: boolean) {
+function shows(time: number, every: number, news: boolean, full: boolean) {
   const changed = dirty,
     waited = held,
     earlier = previous
   draw!.push([...keys].some((key) => key !== 'shift'))
   const began = performance.now()
   const at = moves() ? Math.max(0, time - begun) : 0
-  const drew = draw!.step(view, at, zoom, every, news, (drew) => {
+  const drew = draw!.step(view, at, time, zoom, every, news, full, (drew) => {
     pictures.handed()
     if (drew) previous = { began, page: performance.now() - began }
   })
   since++
-  if (!drew) return
+  if (!drew) return false
   if (earlier && changed)
     log.drew({
       ...{ x: view.x, z: view.z, aloft: view.y > 3, held: waited, moved: since - 1 },
@@ -751,6 +752,7 @@ function shows(time: number, every: number, news: boolean) {
     remember()
   }
   renderTime = time
+  return true
 }
 window.addEventListener('blur', stride.stop)
 document.addEventListener('visibilitychange', () => {

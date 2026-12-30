@@ -53,15 +53,16 @@ const draw = (view, time) => {
 const world = async () => Object.assign(draw, { expect() {}, push() {}, still() {},
   // As the renderer has it where the card takes several turns for a picture (src/app/moved.ts).
   turns: () => window.every, turning: () => window.part > 0,
-  step(view, time, fov, every, news, handed) {
+  step(view, time, now, fov, every, news, full, handed) {
     window.steps.push([view.x, view.z])
+    if (full) return window.fulls++, false
     const drew = news && !window.part
     window.part = drew ? every - 1 : Math.max(0, (window.part ?? 0) - 1)
     if (drew) window.drawn++
     setTimeout(() => handed(drew))
     return drew
   },
-  part: () => 1, idle: async () => {}, pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => window.sharp !== false, finished: () => window.whole !== false, resting: () => true, calm: () => true }); Object.assign(world, { world })
+  part: () => 1, idle: () => new Promise((done) => setTimeout(done, window.busy ?? 0)), pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => window.sharp !== false, finished: () => window.whole !== false, resting: () => true, calm: () => true }); Object.assign(world, { world })
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await r.fulfill({ contentType: 'text/javascript', body })
   })
@@ -838,7 +839,7 @@ async function between() {
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } })
   await standIn(page)
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.addInitScript(() => (window.steps = []))
+  await page.addInitScript(() => ((window.steps = []), (window.fulls = 0)))
   await page.goto(url + '#0,0.4,-220,1.62,180,6,0,-1,explore')
   await page.waitForSelector('#poster.gone', { state: 'attached' })
   await page.evaluate(() => (window.every = 2))
@@ -849,7 +850,17 @@ async function between() {
     for (let i = 0; i < 40; i++) await new Promise((next) => requestAnimationFrame(next))
     return [window.steps.slice(from), window.drawn - before]
   })
+  // The card is behind. Then no new part goes to it, but what one sees goes on.
+  const slow = await page.evaluate(async () => {
+    window.busy = 60
+    const [from, fulls] = [window.steps.length, window.fulls]
+    for (let i = 0; i < 40; i++) await new Promise((next) => requestAnimationFrame(next))
+    window.busy = 0
+    return { turns: window.steps.length - from, fulls: window.fulls - fulls }
+  })
   await page.keyboard.up('w')
+  assert.ok(slow.fulls > 5, `it was behind in ${slow.fulls} turns`)
+  assert.ok(slow.turns >= 38, `something new at each of 40 turns, not ${slow.turns}`)
   assert.ok(steps.length >= 38, `something new at each of 40 turns, not ${steps.length}`)
   assert.ok(Math.abs(drawn - steps.length / 2) <= 2, `half of ${steps.length} are drawn, not ${drawn}`)
   const stood = steps.filter(([x, z], i) => i && x === steps[i - 1][0] && z === steps[i - 1][1])

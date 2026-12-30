@@ -5,41 +5,52 @@ import type { Patient } from './patient.ts'
 // begins with the newest picture, moved to where the eye is by now (between.ts), so nobody waits for more than
 // that. Then the card gets one part of the next one (patient.ts), or a new one is begun.
 
-/** What follows the turn once it is on its way to the screen. The screen would wait for it otherwise. */
-function afterwards() {
+/** Calls back once the turn is on its way to the screen. The screen would wait for what follows otherwise. */
+function afterwards(): (go: () => void) => void {
   const { port1, port2 } = new MessageChannel()
   let then: (() => void) | undefined
-  const now = () => {
-    const go = then
-    then = undefined
-    go?.()
-  }
-  port1.onmessage = now
-  return (go: () => void) => {
-    // Another turn may come before the last one is done with.
-    now()
+  port1.onmessage = () => then?.()
+  return (go) => {
     then = go
     port2.postMessage(0)
   }
 }
 
-/** A picture in so many parts is begun in one turn and shown for as many, from that many on. */
-export const middleOf = (every: number) => 1.5 * every - 0.5
+/**
+ * A picture in so many parts is begun in one turn and shown for as many, from that many on. It is drawn for the
+ * last of them. So what is shown lies between two pictures, and one of them has what the other lacks.
+ */
+export const lastOf = (every: number) => 2 * every - 1
 
 export function beatsOn(way: Patient, between: Between, then = afterwards()) {
+  // What a turn left for after it. Where the page is late the next turn comes before that.
+  let due: { draws: boolean; go: () => void } | undefined
+  const free = () => !way.held() && !due?.draws
+  const follow = () => {
+    const last = due
+    due = undefined
+    last?.go()
+  }
   return {
     /** Whether a picture can be begun in this turn. */
-    free: () => !way.held(),
+    free,
     /**
      * One turn, with the eye's projection as it is now. `draw` begins a picture, if the way is free, and makes
      * of it as many parts as it takes turns. `whole` shows it at once instead, however long that takes: the
      * first one, and one of another size. `handed` hears that the card got something.
+     * While it is `full` it gets nothing new, but what one sees goes on.
      */
     turn(
       projection: ArrayLike<number>,
-      { draw, whole, handed }: { draw?: () => void; whole?: boolean; handed?: (drew: boolean) => void },
+      {
+        draw,
+        whole,
+        full,
+        handed,
+      }: { draw?: () => void; whole?: boolean; full?: boolean; handed?: (drew: boolean) => void },
     ) {
       if (whole && draw) {
+        due = undefined
         way.release()
         between.forget()
         draw()
@@ -48,9 +59,11 @@ export function beatsOn(way: Patient, between: Between, then = afterwards()) {
         return
       }
       between.show(projection)
-      const drew = !way.held() && !!draw
-      if (!drew && !way.held()) return
-      then(() => {
+      if (full) return
+      const drew = free() && !!draw
+      if (!drew && free()) return
+      follow()
+      const go = () => {
         if (drew) {
           way.hold()
           try {
@@ -62,10 +75,13 @@ export function beatsOn(way: Patient, between: Between, then = afterwards()) {
         }
         way.release(Math.max(0, way.parts() - 1))
         handed?.(drew)
-      })
+      }
+      due = { draws: drew, go }
+      then(follow)
     },
     /** Ends it, with all that waited on its way. */
     stop() {
+      due = undefined
       way.release()
       between.forget()
     },
@@ -73,11 +89,40 @@ export function beatsOn(way: Patient, between: Between, then = afterwards()) {
 }
 
 /** From how many turns back a way is told. One alone jumps with an uneven hand, and many see a turn late. */
-export const told = 2
-/** Where a number goes that was the last of these so many turns ago each, `by` turns from now. */
-export function foreseen(was: number[], by: number) {
-  const now = was[was.length - 1]
-  return was.length < 2 ? now : now + ((now - was[0]) / (was.length - 1)) * by
+const told = 2
+/** Turns whose length is told by the middle one. */
+const lately = 7
+/** Longer than this nobody foresees anything. */
+const longest = 60
+
+/**
+ * Follows some numbers, once a turn, and tells where they will be so many turns from now. By the clock and not
+ * by the count, as turns are left out where the page or the card is late.
+ */
+export function follows() {
+  let was: { at: number[]; time: number }[] = [],
+    gaps: number[] = []
+  return {
+    /** Begins anew, as after a leap. */
+    forget: () => void (was = []),
+    now(at: number[], time: number) {
+      const last = was.at(-1)
+      if (last && time <= last.time) was.pop()
+      else if (last) gaps = [...gaps, time - last.time].slice(-lately)
+      was = [...was, { at: [...at], time }].slice(-told - 1)
+    },
+    /** How many milliseconds so many turns take now. */
+    lasts(turns: number) {
+      const middle = [...gaps].sort((a, b) => a - b)[gaps.length >> 1] ?? 1000 / 60
+      return turns * Math.min(longest, middle)
+    },
+    ahead(ms: number) {
+      const last = was[was.length - 1],
+        [first] = was
+      const by = last.time > first.time ? ms / (last.time - first.time) : 0
+      return last.at.map((v, i) => v + (v - first.at[i]) * by)
+    },
+  }
 }
 
 /**

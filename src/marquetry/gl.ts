@@ -2847,7 +2847,8 @@ export async function glOver(
   let handed = 0,
     unread = 0
   function present() {
-    if (!encoder) return
+    // Whoever has handed the picture over already leaves nothing to do here but this.
+    if (!encoder) return weigh()
     rest()
     forget()
     // What went right onto the page is there.
