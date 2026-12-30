@@ -1,7 +1,7 @@
 [
   {
     "id": "gate",
-    "title": "The gate that wasn’t",
+    "title": "The main gate",
     "view": {
       "x": 0.4,
       "z": -220,
@@ -11,10 +11,11 @@
     },
     "photos": ["A46137S", "A46338S", "696"],
     "text": [
-      "This gate is plaster, painted to pass for granite, iron and bronze.",
-      "Its architects, Henri Favier and André Ventre, drew sixteen pylons of polished granite. They wanted iron grilles between them, and bronze bowls on top, spilling over with glass that glowed at night. The official report calls what you’re looking at a full-size model (which is honest, for a front door).",
-      "Have a look at the grilles, with the same little fountain over and over. They were designed as strips of rolled iron, cut and bent by machine. The architects had a point to prove: with a clever person in charge, a machine could make something as beautiful as a hand could, and for less money.",
-      "The President opened the fair on the twenty-eighth of April 1925, in front of four thousand guests. It gave Art Deco its name, eventually. The label only stuck in the nineteen-sixties."
+      "This is the main entrance to the 1925 fair. It was designed by two architects, Henri Favier and André Ventre.",
+      "They planned sixteen pillars of polished granite, with iron grilles between them and bronze bowls on top. The bowls would have glass pouring out of them, lit up at night.",
+      "In the end the whole gate was made of plaster, and painted to look like the real materials.",
+      "If you look at the grilles, you’ll see the same small fountain repeated again and again. The architects wanted them made by machine, from strips of iron. They wanted to show that a machine could make something beautiful too, and more cheaply than by hand.",
+      "The fair opened on the twenty-eighth of April 1925 and ran until November. Almost sixteen million people came. The style we call Art Deco got its name from this fair, but people only started using that name in the nineteen-sixties."
     ],
     "sources": [
       ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"],
@@ -26,14 +27,14 @@
   },
   {
     "id": "soviet",
-    "title": "A staircase through a glass box",
+    "title": "The Soviet pavilion",
     "photos": ["A45540S", "CNAM-II-94", "RP-F-2012-96-158"],
     "text": [
-      "Konstantin Melnikov had a whole country to represent and a very small budget. So he built in wood and glass. The official report calls it a glazed box.",
-      "Then he ran a staircase straight through it, corner to corner, so you could look down into the rooms as you climbed.",
-      "Now look up at the boards over the stairs. They slant in opposite directions, which was supposed to let the air in and keep the rain out, whichever way it blew.",
-      "The report reads like it was written by someone who’d got wet (my guess). The stairs were hard going, it says, and the boards only partly worked. Then it gives Melnikov his due: he’d set out to build a cheap, temporary shop window that would catch people’s eye and hold it, and he’d done it.",
-      "The report calls him a very young artist. He’d already designed a sarcophagus for Lenin."
+      "This is the pavilion of the Soviet Union. The architect was Konstantin Melnikov. He was young, and he’d won a competition to build it.",
+      "He didn’t have much money, so he used wood and glass. The staircase cuts right through the middle of the building, from one corner to the other. As you walked up, you could look down into the pavilion.",
+      "Above the stairs there’s no normal roof, just boards set at an angle. The idea was to let air in and keep the rain out.",
+      "The stairs were hard to climb, and the boards didn’t keep all of the rain off. But the building did its job. It was cheap, and people noticed it.",
+      "Before this, Melnikov had built the central market halls in Moscow. He also designed the sarcophagus for Lenin."
     ],
     "sources": [
       ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"]
@@ -41,13 +42,14 @@
   },
   {
     "id": "esprit",
-    "title": "The house with a tree in it",
+    "title": "Le Corbusier’s house",
     "photos": ["CNAM-II-65"],
     "text": [
-      "Le Corbusier turned up at a fair for decorative art with a programme of his own. It was, he wrote, to deny decorative art.",
-      "He and his cousin Pierre Jeanneret built one home out of an imaginary block of about a hundred, all identical, stacked five storeys high. Their plot had a tree on it, and they weren’t allowed to touch it. So they left a hole in the terrace ceiling and let the tree stick out of the top.",
-      "The organisers were scandalised, and put up a fence to hide part of the house. Le Corbusier appealed to the Ministry of Fine Arts, and the ministry had the fence torn down.",
-      "The house opened on the eighteenth of July, eighty-one days after the fair did. It was knocked down in 1926. If you’d like to walk through it now, there’s a copy in Bologna, built in 1977 (I don’t know about the tree)."
+      "This house is by Le Corbusier and his cousin, Pierre Jeanneret. The organisers of the fair were shocked by it.",
+      "The fair was about decorative art, and Le Corbusier was against decorative art. He wanted homes that could be built in a factory, with mass-produced furniture.",
+      "This is one apartment from a big block he had in mind, with about a hundred of them, all the same, on five floors.",
+      "There was a tree on the site, and they weren’t allowed to cut it down. So they left a hole in the roof of the terrace, and the tree grew up through it.",
+      "The organisers put up a fence to hide part of it. Le Corbusier complained to the ministry, and the fence was taken down. The house opened in July, almost three months after the rest of the fair. It was torn down in 1926, but there’s a copy in Bologna, in Italy, built in 1977."
     ],
     "sources": [
       [
@@ -59,13 +61,13 @@
   },
   {
     "id": "bridge",
-    "title": "A bridge full of shops",
+    "title": "The bridge of shops",
     "photos": ["A45530", "CH-Simultane", "A47154"],
     "text": [
-      "The planners had a worry. In the full summer sun, would anyone bother to cross the river? So they bolted a shopping street onto the bridge.",
-      "The official report compares it to the Rialto in Venice (which is generous, for plaster). The visitors’ guide counted forty-four shops, each four or five metres wide, and forty-eight pylons, each eleven metres tall. Maurice Dufrène designed the street.",
-      "The front gate is plaster pretending to be granite. Dufrène let his plaster look like plaster, and the report gives him credit for owning up.",
-      "One of the shops belonged to Sonia Delaunay, the painter, and Jacques Heim, the furrier. They sold coats, scarves and bags in big, bright patterns. Some of them look like her paintings with sleeves sewn on."
+      "This is the Pont Alexandre the Third, and during the fair it was full of shops.",
+      "The fair was on both sides of the river. The organisers were worried that on a hot day people wouldn’t want to walk across. So they put a row of shops along each side of the bridge, and turned it into a street.",
+      "Maurice Dufrène designed it. There were forty-four shops, each about four or five metres wide. The tall pillars between them are eleven metres high. It’s all made of plaster, like the main gate.",
+      "One of the shops was run by the painter Sonia Delaunay, together with Jacques Heim, who sold furs. They had coats, scarves and bags in bright colours and bold patterns, a lot like her paintings."
     ],
     "sources": [
       ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"],
@@ -81,7 +83,7 @@
   },
   {
     "id": "barges",
-    "title": "Three barges and a joke",
+    "title": "Paul Poiret’s barges",
     "view": {
       "x": -19.5,
       "z": 39.2,
@@ -91,11 +93,11 @@
     },
     "photos": ["A45420S", "A47104S"],
     "text": [
-      "These three barges belong to Paul Poiret, one of the most famous dressmakers in Paris. They’re called Amours, Délices and Orgues: loves, delights and organs.",
-      "It’s a grammar joke. In French, all three words are masculine when there’s one of them, and feminine when there are several. (It’s funnier if you’ve had to learn it.)",
-      "Amours showed his interiors, Orgues had the fashion, and Délices did perfume and dinner. He paid for all of it himself, a year after selling his own fashion house.",
-      "It didn’t go well. Late in 1925 he sold a hundred and ten pieces from his art collection, including works by friends like Derain and Dufy.",
-      "In his memoirs he put it down as a colossal failure, and he blamed the crowd. The most he ever saw, he wrote, was a flood of concierges and workpeople between nine and eleven at night, who liked lights and noise. (They sound like good company.)"
+      "Down on the river are three barges that belonged to Paul Poiret. He was one of the most famous fashion designers in Paris.",
+      "They were called Amours, Délices and Orgues, which means loves, delights and organs. All three words are masculine when you’re talking about one, and feminine when you’re talking about more than one.",
+      "Each barge had its own use. Amours showed his furniture and interiors. Orgues was for his fashion collections. Délices had his perfumes, and a restaurant.",
+      "Poiret paid for all of this himself, and he was already short of money. He’d sold his fashion house the year before. The barges made things worse, and in late 1925 he sold a hundred and ten pieces from his art collection.",
+      "He wrote about it in his memoirs five years later. He said that mostly working people came, in the evenings, because they liked the lights and the noise. The people who could afford his things stayed away."
     ],
     "sources": [
       ["Apollo, September 2025", "https://apollo-magazine.com/?p=1030337"],
@@ -104,13 +106,13 @@
   },
   {
     "id": "primavera",
-    "title": "A roof drawn by the rules",
+    "title": "The Printemps pavilion",
     "photos": ["A47102S"],
     "text": [
-      "This cone belongs to a department store, the Printemps, and its shape comes straight out of the rulebook.",
-      "Nothing here was allowed to spoil the view of the great dome of the Invalides. So every building had to fit under an invisible line: five metres straight up, then leaning in at forty-five degrees. The architect, Henri Sauvage, didn’t want to lose an inch, so he poured his concrete roof exactly along the line.",
-      "The official report calls it a hut (a very rich one, it adds). Those pebbles in the roof are moulded glass, and they lit up at night. Inside stood some impressive columns, which were hollow and held up nothing at all.",
-      "The columns that matter are under your feet. There’s a railway station down there, and the whole weight of this pavilion rests on four of its cast-iron columns."
+      "This pavilion belonged to Printemps, one of the big department stores in Paris. The architect was Henri Sauvage.",
+      "It looks like this because of a building rule. The organisers wanted to protect the view of the Invalides, the big dome at the end of the esplanade. So nothing here could be taller than five metres at the edge. From there it had to slope back at forty-five degrees.",
+      "Sauvage wanted to use all the space he was allowed, so he made the whole roof follow that slope. It’s made of concrete, and the pebbles set into it are glass. They lit up at night.",
+      "There’s a railway station right under your feet. Because of that, they couldn’t dig deep here. The whole pavilion stands on four of the iron columns in the station below."
     ],
     "sources": [
       ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"],
@@ -122,13 +124,14 @@
   },
   {
     "id": "collector",
-    "title": "The man who didn’t exist",
+    "title": "The collector’s house",
     "photos": ["A45494", "A46723S", "A45579S"],
     "text": [
-      "This is the house of a rich collector. He had silver-grey damask in his oval drawing room, a bedroom in amboyna and Macassar ebony, and an armchair covered in fur. He also didn’t exist.",
-      "Jacques-Émile Ruhlmann made him up. Ruhlmann’s company was six years old and he wasn’t very well known yet, so he used the fair to show off everything he could do in one go. He roped in the architect Pierre Patout, and nearly forty artists and craftsmen.",
-      "Out in front is Diana, with a buck at her feet and a nymph on either side. Alfred Janniot carved them in limestone, two metres twenty tall, and coloured their hair.",
-      "They outlived the house. Calouste Gulbenkian bought them on the twentieth of January 1939 for his estate in Normandy, where they were never put up. They’re in Lisbon now, in his museum."
+      "Visitors to the fair loved this house. It was made by Jacques-Émile Ruhlmann, who designed furniture and interiors.",
+      "He imagined a rich art collector, and built the house that this person would live in. The architect was Pierre Patout, and almost forty artists and craftsmen worked on it.",
+      "Inside there was a large oval living room with silver-grey fabric on the walls. There was also a dining room, and a bedroom with furniture made of rare woods.",
+      "Ruhlmann had started his company only six years earlier, and not many people knew him yet. He used the fair to make a name for himself.",
+      "The sculpture in front shows the goddess Diana with a deer, and a nymph on each side. It’s by Alfred Janniot. The house is gone, but the sculpture still exists. You can see it in Lisbon, at the Gulbenkian Museum."
     ],
     "sources": [
       [
@@ -140,7 +143,7 @@
   },
   {
     "id": "fountain",
-    "title": "Meet me at the fountain",
+    "title": "Lalique’s fountain",
     "view": {
       "x": -1.15,
       "z": 478,
@@ -150,11 +153,11 @@
     },
     "photos": ["A45486"],
     "text": [
-      "If you got lost at the fair, this was the place to be found. This is René Lalique’s fountain, fifteen metres tall covered in glass, and called The Springs of France.",
-      "A hundred and twenty-eight little glass women stand on it, eight to a tier. At night it was lit from inside, and the jets of water looked like long spiders’ webs.",
-      "One critic saw a bottle rack for a pharmacy. Another saw tiny caryatids standing on the slices of a giant banana (and now you will too).",
-      "The fair closed on the eighth of November, after nearly sixteen million visitors. Lalique offered the city his fountain, and the city turned it down: it couldn’t stay here alone, facing the austere Invalides.",
-      "So he took back his little women, set each on a wooden base, and gave her a name. One of them lives in a museum in Liège. She’s called Melite, and she’s holding a fish."
+      "This fountain is by René Lalique, who was famous for his glass. It’s fifteen metres tall, and he called it The Springs of France.",
+      "If you look closely, you’ll see small glass figures of women standing all the way up. There are a hundred and twenty-eight of them. At night the fountain was lit from the inside.",
+      "A lot of people used it as a meeting point, or came here when they’d lost their friends.",
+      "Some critics made fun of it. One said it looked like a rack for medicine bottles.",
+      "When the fair was over, Lalique offered the fountain to the city of Paris. The city said no. They thought it would look wrong here on its own, in front of the Invalides. So he took it down and kept the figures. He put each one on a wooden base and gave it a name. Some of them are in museums today."
     ],
     "sources": [
       ["Grand Curtius, Liège", "https://www.grandcurtius.be/en/node/166"],

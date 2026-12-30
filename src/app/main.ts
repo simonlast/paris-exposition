@@ -107,7 +107,7 @@ function uncover() {
 }
 
 // What one hears. It is fetched after the first press, as no browser plays anything before, and steps
-// back for a story and for the archive.
+// back for a story. Over photographs it is quiet, until one steps inside.
 let heard: ReturnType<(typeof import('./sounds'))['sounds']> | undefined,
   hearing: Promise<unknown> | undefined
 function listen() {
@@ -118,7 +118,12 @@ function listen() {
       heard = sounds(() => ({
         view,
         water: draw?.water,
-        share: !looked() ? 0 : guide?.telling() ? 0.4 : screen === 'archive' ? 0.4 : 1,
+        share:
+          !behind?.way && (behind || matched || screen === 'archive' || !looked())
+            ? 0
+            : guide?.telling()
+              ? 0.4
+              : 1,
       }))
       heard.play()
     },
