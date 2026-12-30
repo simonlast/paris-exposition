@@ -4,7 +4,7 @@ import { staticBatches } from '../renderer/staticBatches.ts'
 import { Tiers } from '../renderer/tiers.ts'
 import * as T from 'three'
 import { houseWindow } from '../renderer/houseGlass.ts'
-import { pondWater } from '../places/south/pondWater.ts'
+import { basinAt, pondWater } from '../places/south/pondWater.ts'
 import { addWater } from '../renderer/around.ts'
 import { rad } from '../world/model.ts'
 import { recordRelief } from '../loading/workshop/made.ts'
@@ -508,7 +508,20 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
     for (const { shape, matrix, colors } of pools.values()) {
       yield
       if (shape.name.startsWith('glazed-water') && !shape.name.includes('leaves'))
-        for (const place of matrix) addWater(shape, place, shape.name.includes('pillar'))
+        for (const place of matrix) {
+          const stirred = basinAt(place.elements[12], place.elements[14])
+          addWater(
+            shape,
+            place,
+            shape.name.includes('pillar'),
+            false,
+            0,
+            undefined,
+            false,
+            false,
+            stirred,
+          )
+        }
       const material =
         shape.name === 'glazed lacquer'
           ? lacquered

@@ -2,7 +2,9 @@
 // silvered pane and a clear one. After each step the picture is held against one whose mirrors were
 // all drawn from that very place. Needs a browser, but neither the fair nor a card: a minute or so. `--webgpu`
 // draws as a Mac does, `--gpu` on its card.
-//   node tests/mirrors.mjs [--webgpu] [--gpu] [--only=windows|pools] [--each]
+// `--only=moving` walks past a pool and the river as a Mac draws them in motion, with fewer dots and what the pictures
+// before have shown. That needs `--webgpu`, and takes three minutes.
+//   node tests/mirrors.mjs [--webgpu] [--gpu] [--only=windows|pools|moving] [--each]
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { openBrowser } from './marquetry/browser.mjs'
@@ -35,7 +37,7 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'mirrors.html')
   const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7)
-  for (const kind of only === 'pools' ? [] : ['large', 'front', 'folds']) {
+  for (const kind of only && only !== 'windows' ? [] : ['large', 'front', 'folds']) {
     const { panes, pictures } = await page.evaluate(
       async ([gpu, kind]) => (await import('/tests/mirrors.js')).walkPast(gpu, kind),
       [gpu, kind],
@@ -58,8 +60,32 @@ try {
       ok(dark > 0.42, `silvered: the houses are ${dark.toFixed(2)} times as bright`)
     }
   }
+  if (gpu && (!only || only === 'moving')) {
+    // Each picture had smeared the reflection of the one before: 29 % was left of it, and 43 % of the river's waves.
+    const { ways, pictures } = await page.evaluate(
+      async (gpu) => (await import('/tests/mirrors.js')).roundPool(gpu, 0.6),
+      gpu,
+    )
+    keep(pictures)
+    for (const { name, holds } of ways) {
+      const [wet, dry] = [holds.wet, holds.dry].map((v) => Math.min(...v))
+      ok(
+        wet > 0.75 && wet > dry - 0.05,
+        `${name}, fewer dots: the water keeps ${(100 * wet).toFixed()} % of its detail, the hedge ${(100 * dry).toFixed()} %`,
+      )
+    }
+    const river = await page.evaluate(
+      async (gpu) => (await import('/tests/mirrors.js')).riverPast(gpu, 0.6),
+      gpu,
+    )
+    keep(river.pictures)
+    ok(
+      river.held > 0.55,
+      `the river, fewer dots: it keeps ${(100 * river.held).toFixed()} % of its detail`,
+    )
+  }
   const pool =
-    only === 'windows'
+    only && only !== 'pools'
       ? { pictures: {}, ways: [] }
       : await page.evaluate(async (gpu) => (await import('/tests/mirrors.js')).roundPool(gpu), gpu)
   keep(pool.pictures)
