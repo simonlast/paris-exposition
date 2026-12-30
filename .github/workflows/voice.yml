@@ -1,0 +1,33 @@
+name: Record the tour
+# Reads the stories of the guided tour aloud with ElevenLabs (tools/tour/voice.mjs) and hands the
+# recordings back as an artifact, to be heard before they go into public/tour. It runs when a story or
+# the tool changes on a branch. The key is a secret of this repository and only the one step sees it.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['src/archive/tour/stops.json', 'tools/tour/**', '.github/workflows/voice.yml']
+permissions:
+  contents: read
+concurrency:
+  group: voice-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node tools/tour/voice.mjs
+        env:
+          ELEVEN_LABS_KEY: ${{ secrets.ELEVEN_LABS_KEY }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: voice
+          path: public/tour
+          if-no-files-found: ignore
+          retention-days: 14
+          overwrite: true

@@ -45,29 +45,51 @@ type Sheet = {
   box: T.Box3
   widest: number
 }
+/**
+ * How glass that is silvered on its back mirrors. True silver has none of the first three.
+ */
+export type Silver = {
+  /** Bright and dark come nearer to each other: 0 as they are, 1 all alike. */
+  gentle?: number
+  /** What stays as bright as it is then, as a share of plain daylight. */
+  middle?: number
+  /** How much of the colour goes. */
+  grey?: number
+  /** Old silver is never quite even. By how many metres an edge is blurred on the glass. */
+  blur?: number
+}
+/** Has a pane mirror as silvered glass does. */
+export function silver(
+  pane: T.BufferGeometry,
+  { gentle = 0, middle = 1, grey = 0, blur = 0 }: Silver = {},
+) {
+  const { count } = pane.attributes.position
+  const each = Float32Array.from({ length: 4 * count }, (_, i) => [middle, grey, gentle, blur][i % 4])
+  return pane.setAttribute('silver', new T.BufferAttribute(each, 4))
+}
 // Panes set a little in front of or behind each other still share a mirror.
 const stepped = 0.6
 // How large a window looks is counted for a picture this high, whatever the screen has. Fewer
 // dots are drawn while one moves than at rest. Counted in those, a whole row of windows went
 // over to a mirror of its own at the moment one stopped, and from bright to dark.
 const counted = 1000
-// Pixels across, below which a window is a glint of plain daylight.
+// Thousandths of that height, below which a window across is a glint of plain daylight.
 const least = 2.5
 // From here on it shows what stands opposite and nothing of the plain daylight.
 const full = 2.4 * least
 // From here on it asks for the picture of the street. Smaller ones show a plain sheen.
 const glimpse = 20
-// Pixels that all panes in the plane of a window fill together, from which it begins to show a
+// How much of a picture as wide as it is high all panes in the plane of a window fill together, from which it begins to show a
 // mirror of its own, and from which it shows nothing else. Before that it keeps to the picture of the
 // street taken from its bay, which moves rightly with whoever walks by. Each fold of a bay window
 // stands in a plane of its own. When they took turns for a mirror, each had an old one, and what was
 // missing in it came from the street: smudges at L'Acropole that changed at every turn.
-const own = [7e4, 1.2e5]
-// Pixels across, from which a clear pane that keeps to the picture of its bay gets a true mirror once
+const own = [0.07 * counted ** 2, 0.12 * counted ** 2]
+// How wide of the same, from which a clear pane that keeps to the picture of its bay gets a true mirror once
 // the visitor stands still. It fades in over what is there already, softer, in the same place, and
 // out again at the next step.
 const atRest = 120
-// The same for silvered glass, by how many pixels its widest pane is across. It shines too strongly
+// The same for silvered glass, by how wide its widest pane is. It shines too strongly
 // for the picture of the street.
 const ownCoat = [18, 36]
 // From here on silvered glass gets its first one as soon as a large window does.
@@ -133,7 +155,7 @@ attribute float opposed;flat varying float spot;
 #ifdef FADES
 attribute float fades;flat varying float faded;
 #endif
-attribute float silver;varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
+attribute vec4 silver;flat varying vec4 silvered;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
 void main(){
   mat4 m=modelMatrix*instanceMatrix;
   at=(m*vec4(position,1.)).xyz;
@@ -142,7 +164,7 @@ void main(){
   flatN=mat3(cross(m[1].xyz,m[2].xyz),cross(m[2].xyz,m[0].xyz),cross(m[0].xyz,m[1].xyz))*normal*sign(determinant(mat3(m)));
   st=uv;
   // Silvered glass carries a 1 at each corner. Clear panes leave it out.
-  coat=silver;
+  silvered=silver;
   #ifdef OPPOSITE
     spot=opposed;
   #endif
@@ -155,7 +177,7 @@ void main(){
 }`
 // What flat and bent panes have in common. `ray` is where the glass looks and
 // `mirrored` what it finds there.
-const varyings = `varying float coat;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
+const varyings = `flat varying vec4 silvered;varying vec3 at;varying vec3 flatN;varying vec2 st;flat varying vec4 own;
 uniform sampler2D surface;uniform vec3 daylight;uniform float shown;`
 const bend = `
   vec3 n=normalize(flatN);
@@ -175,6 +197,7 @@ const bend = `
   vec3 sight=normalize(at-cameraPosition);
   vec3 ray=reflect(sight,normalize(n-side*tilt.x-rise*tilt.y));`
 const pane = `
+  float coat=silvered.x>0.?1.:0.;
   mirrored=min(mirrored,vec3(24.));
   // Open sky in glass is a pale grey veil that never tints what stands behind. In the plate
   // of MAX it is nearly white in the upper panes, with the towers opposite dark against it,
@@ -182,10 +205,9 @@ const pane = `
   float bright=dot(mirrored,vec3(.2126,.7152,.0722)),open=smoothstep(.08,.26,ray.y)*smoothstep(.1,.32,bright);
   // Blue sky comes back nearly as pale as cloud, so its edges never cut through the goods.
   vec3 veiled=mix(mirrored,3.*pow(bright,.55)*vec3(.97,1.,1.04),.8*open);
-  // Silvered letters keep the plate's gentle contrast: sky a little paler than the frosted ground
-  // round them, houses half as bright. In full they went from black to white with every step.
-  float middle=.65*dot(daylight,vec3(.2126,.7152,.0722));
-  vec3 calm=mix(mirrored,vec3(bright),.75)*pow(max(bright,1e-4)/middle,-.4);
+  // Silver sends back nearly all, as softly as \`Silver\` says.
+  float middle=max(silvered.x,1e-4)*dot(daylight,vec3(.2126,.7152,.0722));
+  vec3 calm=mix(mirrored,vec3(bright),silvered.y)*pow(max(bright,1e-4)/middle,-silvered.z);
   mirrored=mix(veiled,calm,coat);
   // Both faces of the sheet reflect, and again inside it: 4 percent each by the book, seen
   // head-on. We take 3. The shops here get less light than real ones, where the street
@@ -258,10 +280,9 @@ vec3 mirror(vec3 sight,vec3 n,vec3 ray,out float has){
   vec2 seen=mix(first.xy,last.xy,met)+.5*(bent.xy/bent.w-flat14.xy/flat14.w);
   vec2 rim=min(seen,1.-seen)*part.xy/part.zw;
   has=smoothstep(-6.,0.,min(rim.x,rim.y));
-  if(coat<.5) return light(seen);
-  // Silver behind old glass is never quite even: an edge is about a centimetre wide in the letters.
+  if(silvered.x<=0.||silvered.w<=0.) return light(seen);
   vec3 side=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));
-  vec4 c=project*vec4(straight+.004*side,0.),d=project*vec4(straight+.004*cross(n,side),0.);
+  vec4 c=project*vec4(straight+silvered.w*side,0.),d=project*vec4(straight+silvered.w*cross(n,side),0.);
   vec2 u=.5*(c.xy/c.w-b.xy/b.w),v=.5*(d.xy/d.w-b.xy/b.w);
   vec3 sum=vec3(0.);
   // By their roots, or the sky would grow over every dark edge.

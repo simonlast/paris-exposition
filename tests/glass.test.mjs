@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { behind, coarserIn, shopWindows, windowMirrors } from '../src/renderer/glass.ts'
+import { behind, coarserIn, shopWindows, windowMirrors, silver } from '../src/renderer/glass.ts'
 import { oppositePictures } from '../src/renderer/opposite.ts'
 
 const plane = new T.PlaneGeometry()
 const silvered = plane.clone()
-silvered.setAttribute('silver', new T.BufferAttribute(new Float32Array(4).fill(1), 1))
+silver(silvered, { middle: 0.65, grey: 0.75, gentle: 0.4, blur: 0.004 })
 const street = (...panes) => streetOf(plane, panes)
 function streetOf(shape, panes) {
   const scene = new T.Scene(),

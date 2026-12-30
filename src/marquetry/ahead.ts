@@ -63,10 +63,27 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
   const early = new Map<string, GPURenderPipeline>()
   // How many the card was asked for ahead, how many of those were ready when they were first
   // needed or not yet, and what nobody had asked for.
-  // And how many draws were left out as their way was still being made.
-  const told = { asked: 0, taken: 0, late: 0, unknown: 0, left: 0 }
+  // And how many draws were left out as their way was still being made, and how many were made that
+  // only save time.
+  const told = { asked: 0, taken: 0, late: 0, unknown: 0, left: 0, extra: 0 }
   const asked = new Set<string>()
   const coming = new Map<string, Coming>()
+  // What only saves time, one after another. Nothing is made of it while anybody waits for the rest.
+  const extras: { way: () => WayToDraw | undefined; then: (made: GPURenderPipeline) => void }[] = []
+  let awaited = 0,
+    busy = false
+  async function makeExtras() {
+    if (busy) return
+    busy = true
+    while (!awaited && extras.length) {
+      const { way, then } = extras.shift()!
+      const whole = way()
+      // This card may not take it. Then all goes on without.
+      const made = whole && (await device.createRenderPipelineAsync(real(whole)).catch(() => {}))
+      if (made) (told.extra++, then(made))
+    }
+    busy = false
+  }
   let makeRest = async () => {},
     behind: Promise<void> | undefined
 
@@ -168,6 +185,7 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       text: (name: string) => string | undefined,
       most = 16,
     ) {
+      awaited++
       const known = layouts.map(group)
       /** One of the file as this page would ask for it, unless it did. */
       function wanted(way: Told<string>) {
@@ -214,7 +232,11 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
         since = performance.now()
       }
       await first
-      if (!rest.length) return
+      const done = () => {
+        awaited--
+        void makeExtras()
+      }
+      if (!rest.length) return done()
       const next = rest.values()
       const several = async (_: unknown, i: number) => {
         // One at first, then one more at a time, or the page would stand still for all their texts
@@ -229,6 +251,7 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       }
       makeRest = async () => {
         await Promise.all(Array.from({ length: Math.min(4, most) }, several))
+        done()
       }
     },
     /**
@@ -237,6 +260,16 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
      * that up.
      */
     behind: () => (behind ??= makeRest()),
+    /**
+     * Has one made that only saves time, once all others are. Whoever asks goes on without it until
+     * `then` brings it. It is in no file, as no first picture needs it.
+     */
+    extra(way: () => WayToDraw | undefined, then: (made: GPURenderPipeline) => void) {
+      extras.push({ way, then })
+      void makeExtras()
+    },
+    /** Whether some of those are still to be made. */
+    owes: () => busy || extras.length > 0,
     /** Every way that was drawn with so far, in that order. `name` keeps a shader by a name. */
     ways: (name: (code: string) => string): Ways => ({
       layouts: texts,

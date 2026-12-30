@@ -377,6 +377,28 @@ test('Shapes get their outline before anyone looks, those first that are missed,
   assert.equal(lacks(), 0)
 })
 
+test('What throws another shadow without its later steps counts as shapeless until they are there', async () => {
+  const { store } = await row(64 * 2 ** 20)
+  const [near, far, plain] = store.present().map(({ shape }) => shape)
+  // None is so far off that it has lost its outline.
+  const later = 0.9 * Math.max(...near.here.keys().map((s) => near.steps[5 * s + 4]))
+  near.everywhere = far.everywhere = { later, shade: true }
+  plain.everywhere = { later }
+  const lacks = (one, quiet = false) => store.shapeless((shape) => shape === one, quiet)
+  assert.equal(lacks(plain), false, 'only its look changes, not its shade')
+  assert.equal(lacks(near, true), true)
+  store.load(1e9)
+  assert.equal(lacks(near, true), true, 'nobody has asked for them')
+  assert.equal(lacks(near), true)
+  store.load(1e9)
+  assert.equal(lacks(near), false)
+  assert.equal(lacks(far, true), true)
+  assert.ok(
+    near.here.some((there) => !there),
+    'the finer ones wait',
+  )
+})
+
 test('Where somebody goes on a slow line, nothing comes before the outlines there', async () => {
   // A line that takes a while for each step, and all that are on it share it.
   let open = []

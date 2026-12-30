@@ -64,8 +64,9 @@ type Inner = Shape & {
  * them it shows something else: a crown of leaves throws the shadow of a block. Those down to `later` come
  * once all shapes have their outline. With `share` it is that much of the largest error of the shape, if
  * that is less: of a plant that is off by 7 cm at most, those few steps make leaves of large triangles.
+ * `shade` says that it also throws another shadow until those have come.
  */
-export type Everywhere = { outline?: number; later: number; share?: number }
+export type Everywhere = { outline?: number; later: number; share?: number; shade?: boolean }
 /** From which error in metres on the steps of a shape come early. */
 export function laterOf({ later, share }: Everywhere, { steps }: Pick<Shape, 'steps'>) {
   if (!share) return later
@@ -80,6 +81,7 @@ export const everywhereOf = (a?: Everywhere, b?: Everywhere): Everywhere | undef
         outline: Math.min(a.outline ?? Infinity, b.outline ?? Infinity),
         later: Math.min(a.later, b.later),
         share: a.share && b.share ? Math.min(a.share, b.share) : (a.share ?? b.share),
+        shade: a.shade || b.shade,
       }
     : (a ?? b)
 const most = 1 << 20
@@ -92,7 +94,7 @@ const urgent = 4
 const first = 4
 const hurry = 2
 // A form this far off, as a share of how wide it is, has lost its outline: a house is a triangle on
-// its tip. In metres it has to be so much as well, or nobody would see it.
+// its tip. It has to be so many metres as well, or nobody would see it.
 const shapeless = 0.2
 const coarsest = 0.1
 // The card has room for one place, and to read another one again takes a second. So many bytes of
@@ -114,6 +116,9 @@ const glaring = 32
 // alone a slow page gave up what it still missed before its turn came.
 const patience = 30,
   patient = 2000
+// Who asks for what may be needed where somebody goes next. In flight that is out of date long before
+// two seconds are over, and would push out what comes after it. So frames alone count for them on the way.
+const guesses = new Set(['ahead', 'course'])
 // Gaps are filled a little at a time, and only after so many frames in which nobody asked for
 // anything. Nobody sees them, and at once they took the line and the card from whoever came there.
 const settled = 60
@@ -148,11 +153,14 @@ const settle = 8
 const ahead = 3e6
 const aheadOf = 1 / 32
 
-/** How far off a shape is without a step, as a share of its width, if it has no outline then. */
-export function offWithout({ steps }: Shape, step: number) {
+/**
+ * How far off a shape is without a step, as a share of its width, if it has no outline then. `metre` is how
+ * long one is in the scene.
+ */
+export function offWithout({ steps }: Shape, step: number, metre = 1) {
   const [radius, error] = steps.subarray(5 * step + 3, 5 * step + 5)
   const off = error / (2 * radius)
-  return error >= coarsest && off >= shapeless ? off : 0
+  return error >= coarsest * metre && off >= shapeless ? off : 0
 }
 
 /** Which steps are there, whatever the order they come in. */
@@ -250,6 +258,8 @@ export function storeOf(
   layer?: Layer,
   /** The share of the room that views may fill. The rest is for what they needed a moment ago. */
   share = 0.94,
+  /** How long a metre is in the scene. */
+  metre = 1,
 ) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const line = 16 * across
@@ -287,14 +297,16 @@ export function storeOf(
     call: number
     at: number
     who: string
+    /** Whether nobody misses it yet, and it was asked for as somebody might. */
+    guess: boolean
     /** Whether it is being read. */
     reads?: boolean
   }
   let asked: Asked[] = []
   // These and the ones that are being read, by name.
   const pending = new Map<number, Asked>()
-  const want = (wish: Omit<Asked, 'at'>) => {
-    const one = { ...wish, at: performance.now() }
+  const want = (wish: Omit<Asked, 'at' | 'guess'>) => {
+    const one = { ...wish, at: performance.now(), guess: guesses.has(wish.who) }
     asked.push(one)
     pending.set(nameOf(one.shape, one.step), one)
   }
@@ -326,6 +338,8 @@ export function storeOf(
     burdened: false,
     /** Whether a new place still comes. What it lacks goes before the gaps that have too much drawn. */
     arriving: false,
+    /** Whether the eye is on its way. What is guessed is soon out of date then, but not for one who stands. */
+    moves: false,
     /** Who asks in vain, while others are waited for. */
     deaf: new Set<string | undefined>(),
     /** Goes up whenever something comes, so that cuts which missed it look again. */
@@ -1069,6 +1083,7 @@ export function storeOf(
       const one = state[step] === 1 ? pending.get(nameOf(shape as Inner, step)) : undefined
       if (!one || (!arrived && one.who === 'first' && who !== 'outline')) return
       if (one.call < calls) [one.call, one.at] = [calls, performance.now()]
+      one.guess &&= guesses.has(who)
       if (by <= 1.001 * one.by) return
       one.by = by
       if (one.reads) void Promise.resolve(shape.read(step, by)).catch(() => {})
@@ -1122,7 +1137,7 @@ export function storeOf(
       const later = shape.everywhere ? laterOf(shape.everywhere, shape) : Infinity
       for (let step = 0; step < shape.state.length; step++) {
         const error = shape.steps[5 * step + 4]
-        const off = error >= outline ? 1 + error : offWithout(shape, step)
+        const off = error >= outline ? 1 + error : offWithout(shape, step, metre)
         if (off) worst.push({ shape, step, off })
         else if (error >= later) often.push({ shape, step, error })
         else continue
@@ -1146,15 +1161,24 @@ export function storeOf(
       if (by >= glaring) urges = true
     }
   }
-  /** Whether one of those that `counts` names, or of what stands everywhere, still lacks its outline. They are asked for, unless `quiet`. */
+  /**
+   * Whether one of those that `counts` names, or of what stands everywhere, still lacks its outline or
+   * its `shade`. They are asked for, unless `quiet`.
+   */
   function shapeless(counts: (shape: Shape) => boolean, quiet: boolean) {
     let some = false
     for (const { shape, step, off } of withoutOutline()) {
       if (shape.state[step] === 2) continue
       if (shape.everywhere?.outline === undefined && !counts(shape)) continue
+      if (quiet) return true
       some = true
-      if (quiet) break
       ask(shape, step, beforehand * (1 + off), 'outline')
+    }
+    for (const { shape, step } of often) {
+      if (!shape.everywhere?.shade || shape.state[step] === 2 || !counts(shape)) continue
+      if (quiet) return true
+      some = true
+      ask(shape, step, beforehand, 'outline')
     }
     return some
   }
@@ -1362,7 +1386,10 @@ export function storeOf(
     // tenth finer takes a fifth more room at the most.
     else if (store.strain > 1 && ++strained % 10 === 0 && 1.25 * needed < 0.8 * line * limit)
       store.strain = Math.max(1, store.strain / 1.1)
-    const nobody = ({ call, at }: Asked) => calls - call > patience && performance.now() - at > patient
+    // By one look at the clock: whatever leaves the queue has to be forgotten, or nobody can ask for it again.
+    const now = performance.now()
+    const nobody = ({ call, at, guess }: Asked) =>
+      calls - call > patience && ((guess && store.moves) || now - at > patient)
     const old = asked.filter(nobody)
     if (old.length) {
       asked = asked.filter((one) => !nobody(one))
@@ -1435,21 +1462,24 @@ export function storeOf(
     const over = (share = 1) =>
       store.sent > before &&
       (store.sent - before >= share * bytes || performance.now() - begun > share * (until - begun))
-    asked.sort((a, b) => a.by - b.by)
+    // What nobody misses yet comes after all that somebody does.
+    asked.sort((a, b) => +b.guess - +a.guess || a.by - b.by)
     came.sort((a, b) => a.by - b.by)
     if (urges) urges = [...pending.values()].some(({ by }) => by >= foremost)
-    const goes = () => {
-      if (!asked.length) return false
-      return asked.at(-1)!.by >= foremost || (!urges && away < atOnce)
+    const fetchSome = (guesses: boolean) => {
+      while (!full && !over()) {
+        const next = asked.at(-1)
+        if (!next || (next.guess && !guesses)) return
+        if (next.by < foremost && (urges || away >= atOnce)) return
+        asked.pop()
+        // The file of a place may have brought it while it waited, and then its gaps can wait as well.
+        if (next.who !== 'gaps' && next.shape.state[next.step] === 2) forget(next)
+        else full = !fetch(next)
+      }
     }
     // To ask for something takes no time, so it never waits for what is being laid in. Only what is at
     // hand already goes to the card right here.
-    while (goes() && !full && !over()) {
-      const next = asked.pop()!
-      // The file of a place may have brought it while it waited, and then its gaps can wait as well.
-      if (next.who !== 'gaps' && next.shape.state[next.step] === 2) forget(next)
-      else full = !fetch(next)
-    }
+    fetchSome(false)
     // What was asked for and the files of whole places share the time.
     if (!full) takeIn(() => over(came.length ? 1 / 2 : 1))
     const filed = store.sent
@@ -1459,6 +1489,8 @@ export function storeOf(
       if (!full) counted(next)
     }
     if (!full) takeIn(over)
+    // Guesses do cost time once they come, so they get only what is left of this picture's.
+    fetchSome(true)
     lay()
     // What is still wanted will be asked for again.
     if (full) {

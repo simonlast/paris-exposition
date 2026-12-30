@@ -608,7 +608,7 @@ function runs({ mesh, shapes, cells, matrix, count, refills }: Part, triangles: 
     for (let i = 0; i < count; i++) if (matrix[i * 16 + 15]) copies.push(i)
     return copies.length ? [{ copies, box: boxOfCopies(own, matrix, copies) }] : []
   }
-  // Things in their thousands, such as the trees of the city, go in wider runs.
+  // Things in their thousands go in wider runs.
   const most = triangles >= 200 ? 1 : Math.min(64, Math.max(16, count >> 7))
   // There are hundreds of thousands of copies, so none gets an object of its own.
   const corners = new Float64Array(6 * count),
@@ -834,6 +834,11 @@ export type Options = {
   height?: number
   /** Which camera is the visitor's own, not that of a mirror. The first one if not told. */
   isEye?: (camera: T.Camera) => boolean
+  /**
+   * How long a metre is in the scene, 1 if not told. Some things go by the size of whoever looks, such as what
+   * is a step and what a leap. All else goes by what shows in the picture.
+   */
+  metre?: number
   /** A layer that joined things are not on, for a camera that only wants the shadows drawn. */
   sunLayer?: number
 }
@@ -1265,7 +1270,15 @@ export const joinParts = (renderer: T.WebGLRenderer, scene: T.Scene, options?: O
 export function* joining(
   renderer: T.WebGLRenderer,
   scene: T.Scene,
-  { fine = false, more = false, find, height: viewHeight = 1300, isEye: eyes, sunLayer }: Options = {},
+  {
+    fine = false,
+    more = false,
+    find,
+    height: viewHeight = 1300,
+    isEye: eyes,
+    metre = 1,
+    sunLayer,
+  }: Options = {},
 ) {
   // The camera of the first picture.
   let visitor: T.Camera | undefined
@@ -1668,7 +1681,7 @@ export function* joining(
     mesh.onBeforeShadow = (_renderer, _object, eye, sun, _geometry, material) => {
       ;(material as T.MeshDepthMaterial).map = null
       // Three reads the layers of the sun's own camera, if it has any.
-      // The width of a dot of its map, in metres.
+      // The width of a dot of its map in the scene.
       const texel =
         2 / (sun.projectionMatrix.elements[5] * (gl.getParameter(gl.VIEWPORT) as Int32Array)[3])
       regard(group, 'shadow', sun, elsewhere.get(sun), texel, sun.layers.mask & ~1 ? sun : eye)
@@ -1806,7 +1819,7 @@ export function* joining(
           for (const [k, piece] of (single ? cuts : [{ start: 0, count, box: run.box }]).entries()) {
             if (k) pieces.push(pieces[pieces.length - 1])
             const bounds = single ? copyBox(piece.box, matrix, run.copies[0]) : piece.box
-            box.union(bounds.expandByScalar(0.005))
+            box.union(bounds.expandByScalar(0.005 * metre))
             boxes.push(bounds)
             counts.push(piece.count)
             starts.push((start + piece.start) * 4)
@@ -1973,7 +1986,12 @@ export function* joining(
     renew(texture, row, 16)
     box.makeEmpty()
     cuts.forEach((cut, k) =>
-      box.union(boxes[from + k].copy(cut).applyMatrix4(world).expandByScalar(0.005)),
+      box.union(
+        boxes[from + k]
+          .copy(cut)
+          .applyMatrix4(world)
+          .expandByScalar(0.005 * metre),
+      ),
     )
   }
   // The same for what is drawn in pieces, alone or in a set that is filled again. There the
@@ -2026,7 +2044,7 @@ export function* joining(
       renew(texture, row, 16)
       box.makeEmpty()
       for (const cut of cuts) box.union(boxMoved(cut, world, round))
-      box.expandByScalar(0.005)
+      box.expandByScalar(0.005 * metre)
       all.moved(thing)
       chooser!.move(group, copy, world.elements)
     }
@@ -2136,7 +2154,7 @@ export function* joining(
     if (camera !== chosen) held.send()
   }
   // Have the card choose, once the items to look at are marked.
-  // The size of an error that can just be seen, at a distance of one metre. A mirror has fewer
+  // The size of an error that can just be seen, as a share of its distance. A mirror has fewer
   // dots than the window.
   function slopeFor(eye: T.Camera, texel = 0) {
     const high = texel || isEye(eye) ? viewHeight : (renderer.getRenderTarget()?.height ?? viewHeight)
@@ -2172,7 +2190,7 @@ export function* joining(
     }
   }
   // A camera without perspective, such as that of a small map of the sun, sees all things
-  // equally large: the width of a dot, in metres, whatever the distance.
+  // equally large: the width of a dot in the scene, whatever the distance.
   function dotOf(eye: T.Camera) {
     if (!(eye instanceof T.OrthographicCamera)) return 0
     return 2 / (eye.projectionMatrix.elements[5] * (renderer.getRenderTarget()?.height ?? viewHeight))
@@ -2247,8 +2265,10 @@ export function* joining(
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
   const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3(), moves: false }
   let going: { to: T.Vector3; until: number } | undefined
-  // Whose outlines come first when somebody goes there, in metres.
-  const near = 150
+  // What is a leap and no movement from one picture to the next, and whose outlines come first when
+  // somebody goes to a place.
+  const leap = 20 * metre,
+    near = 150 * metre
   // After a leap nobody has seen anything there yet, neither before the eye nor behind it. So the
   // picture is finished first, and what stands around it comes then.
   let landed = -Infinity
@@ -2268,7 +2288,7 @@ export function* joining(
   let walker: T.PerspectiveCamera | undefined
   const nowAt = new T.Vector3()
   const leaps = () =>
-    !!walker && nowAt.setFromMatrixPosition(walker.matrixWorld).distanceTo(soon.last) >= 20
+    !!walker && nowAt.setFromMatrixPosition(walker.matrixWorld).distanceTo(soon.last) >= leap
   // Before so many milliseconds of a picture's work are over, shapes have to be on their way to the card.
   // Mirrors and all that is drawn by itself come after, and sixty pictures a second have 16.7.
   const inTime = 10
@@ -2299,7 +2319,7 @@ export function* joining(
     const seconds = (now - passed.when) / 1000
     const way = at.clone().sub(passed.at)
     passed = { at, when: now, frame: frames }
-    const goes = seconds > 0 && seconds < 1 && way.length() > 0.02 && way.length() < 20
+    const goes = seconds > 0 && seconds < 1 && way.length() > 0.02 * metre && way.length() < leap
     if (!goes || store!.crowded() || unfinished() || probe?.noForward) return
     // Whoever is on the way to a place goes no further.
     const far = way.length() / seconds
@@ -2323,17 +2343,17 @@ export function* joining(
   }
   function whereTo(eye: T.Camera) {
     const at = soon.at.setFromMatrixPosition(eye.matrixWorld)
-    if (going && (frames > going.until || at.distanceTo(going.to) < 1)) going = undefined
+    if (going && (frames > going.until || at.distanceTo(going.to) < metre)) going = undefined
     const moved = Number.isNaN(soon.last.x) ? 0 : at.distanceTo(soon.last)
     // One leap is no movement.
-    if (moved >= 20) landed = frames
-    soon.moves = moved > 0.001 && moved < 20
-    if (moved && moved < 20) soon.step.lerp(soon.last.sub(at).negate(), 0.2)
+    if (moved >= leap) landed = frames
+    soon.moves = moved > 0.001 * metre && moved < leap
+    if (moved && moved < leap) soon.step.lerp(soon.last.sub(at).negate(), 0.2)
     else soon.step.set(0, 0, 0)
     soon.last.copy(at)
     // On a long way what stands beside it is needed too, and before the end. So it looks there and
     // here by turns, each for as long as one round takes.
-    const passing = soon.step.length() > 0.05 && (frames >> 5) % 2
+    const passing = soon.step.length() > 0.05 * metre && (frames >> 5) % 2
     if (going && !passing) return at.copy(going.to)
     return at.addScaledVector(soon.step, 60)
   }
@@ -2392,7 +2412,7 @@ export function* joining(
       shown: all.showing(eye.layers).bits,
     }
     const landing = !unseen && !probe?.sameRank && unfinished()
-    const turn = turnOf(drawn && soon.moves && !unseen && !landing, busy)
+    const turn = turnOf(drawn && soon.moves && !unseen && !landing, busy, chooser!.roundWhole())
     if (turn === 'about' || turn === 'both')
       chooser!.about(look, { later: landing ? waits() / 4 : undefined })
     if (!turn || turn === 'about') return
@@ -2403,7 +2423,7 @@ export function* joining(
   // Before the scene is first shown: whoever turns round at once must not find a bed of roses in shards.
   // `about` is content with much less, as it goes for the whole scene, and what it lacks comes within the
   // turn once the eye is on its way. So all that stands this close is asked for almost as if it were in view.
-  const close = 45,
+  const close = 45 * metre,
     less = 2
   function lookAround(eye: T.PerspectiveCamera) {
     const seen = (views!.close ??= chooser!.view(0.1, true, false, 'close'))
@@ -2589,7 +2609,7 @@ export function* joining(
         box.union(ball.getBoundingBox(round))
       }
       const all = box.getBoundingSphere(new T.Sphere())
-      const needs = here.some((_, s) => offWithout(shape, s) > 0)
+      const needs = here.some((_, s) => offWithout(shape, s, metre) > 0)
       spots.set(shape, (one = { middle: all.center, reach: all.radius, at: needs ? [] : undefined }))
     }
     const { at, reach } = one
@@ -2671,7 +2691,7 @@ export function* joining(
             for (let c = 0; c < 4; c++) place.elements[4 * c + r] = data[4 * (row + r) + c]
           const box = new T.Box3()
           for (const cut of cuts) box.union(boxMoved(cut.box, place, round))
-          const at = placedAt(place, shape!, Math.sign(base) * row, box.expandByScalar(0.005))
+          const at = placedAt(place, shape!, Math.sign(base) * row, box.expandByScalar(0.005 * metre))
           steps.push({ ...at, moves, bends })
         }
       }
@@ -2956,6 +2976,7 @@ export function* joining(
             // Gaps cost time, but what a new place lacks shows, and that has the line for itself first.
             if (store) {
               store.arriving = !probe?.gapsAtOnce && frames - landed <= settles && unfinished()
+              store.moves = soon.moves
               store.burdened = triangles > (store.burdened ? 0.85 : 1) * tooMany && !store.arriving
             }
             const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)
@@ -3007,10 +3028,10 @@ export function* joining(
       const most = probe?.room ?? roomFor(!!card)
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
-      store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share)
+      store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share, metre)
       store.expect(later)
       if (card && !probe?.lists) {
-        chooser ??= chooserOf(card, store, probe?.corners)
+        chooser ??= chooserOf(card, store, probe?.corners, metre)
         views ??= {
           eye: chooser.view(1, false, true, 'eye'),
           sun: chooser.view(1, true, false, 'sun', true),
@@ -3154,18 +3175,18 @@ export function* joining(
       const slope = slopeFor(visitor)
       store?.outline((shape, error) => {
         const off = awayFrom(shape, x, y, z)
-        return off < near ? error / (slope * Math.max(1, off)) : undefined
+        return off < near ? error / (slope * Math.max(metre, off)) : undefined
       })
       return !!store?.urges()
     },
     /**
      * How many times rougher than one can see a set that is filled again would be if it were drawn now,
-     * from so many metres away. Infinity as long as nothing of it is there.
+     * from a metre away. From ten it is a tenth of that. Infinity as long as nothing of it is there.
      */
-    offBy(set: T.Object3D, away: number) {
+    offBy(set: T.Object3D) {
       const items = visitor && refilling.get(set)
       if (!items) return 0
-      const slope = slopeFor(visitor!) * away
+      const slope = slopeFor(visitor!)
       return items.reduce((most, { held }) => Math.max(most, held ? offOf(held) / slope : Infinity), 0)
     },
     /** Asks for the steps it lacks for that, before it is drawn. `share` tells how much it is missed. */
@@ -3182,8 +3203,8 @@ export function* joining(
       }
     },
     /**
-     * Whether something close by lacks its outline, or any tree does: it would throw the shadow of a
-     * block. They are asked for, unless `quiet`.
+     * Whether something close by lacks its outline, or anything that must have it wherever it stands
+     * (`Everywhere`): it would throw the shadow of a block. They are asked for, unless `quiet`.
      */
     shapeless(x: number, y: number, z: number, quiet: boolean) {
       if (!chooser || !store) return false
@@ -3362,7 +3383,7 @@ export function* joining(
       if (!still && unfinished()) return false
       // All windows in sight may show more together than the store has room for. Each then
       // brings back what another one pushed out, and that would go on for ever.
-      if (!(soon.last.distanceTo(mirroredFrom) < 1)) {
+      if (!(soon.last.distanceTo(mirroredFrom) < metre)) {
         mirroredFrom.copy(soon.last)
         mirrorings = 0
       }
