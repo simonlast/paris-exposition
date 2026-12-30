@@ -118,3 +118,13 @@ test('the pace tells the slow place first, and what made its pictures late', () 
   for (let i = 0; i < 100; i++) at(1000 + 20 * i, 16, false)
   assert.equal(pace.text().split('\n').length, 30)
 })
+
+test('A flight leaves the places where somebody walked in the log', () => {
+  const pace = paces()
+  const at = (x, aloft) => pace.drew({ x, z: 0, aloft, gap: 20, page: 5, held: false, dots: '10x10' })
+  for (let i = 0; i < 20; i++) at(0, false)
+  for (let x = 0; x < 3000; x += 2) at(x, true)
+  const lines = pace.text().split('\n')
+  assert.ok(lines.some((line) => /^near 0,0: .* over 20 pictures/.test(line)))
+  assert.equal(lines.length, 1 + 15)
+})
