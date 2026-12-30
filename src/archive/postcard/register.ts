@@ -13,3 +13,14 @@ export function register(m: Match, top: number, height: number, room: number) {
     roll: m.roll ?? 0,
   }
 }
+
+/** All that the way from behind a card into the walk changes: the lens, where it looks, and the height. */
+export type Pose = ReturnType<typeof register> & { yaw: number; pitch: number; y: number }
+/** The pose at a share of that way. It sets off and arrives without a jerk. */
+export function glide(from: Pose, to: Pose, share: number): Pose {
+  const s = share * share * (3 - 2 * share)
+  const at = { ...from }
+  for (const key of Object.keys(at) as (keyof Pose)[]) at[key] += (to[key] - from[key]) * s
+  // Exactly there, or the first step from it would be another small one.
+  return share < 1 ? at : { ...to }
+}
