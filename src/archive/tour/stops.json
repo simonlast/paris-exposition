@@ -83,11 +83,11 @@
     "id": "barges",
     "title": "Three barges and a joke",
     "view": {
-      "x": -19.4,
-      "z": 35.75,
+      "x": -19.5,
+      "z": 39.2,
       "y": 1.62,
-      "yaw": -114.5,
-      "pitch": -4
+      "yaw": -117,
+      "pitch": -6
     },
     "photos": ["A45420S", "A47104S"],
     "text": [
@@ -141,6 +141,13 @@
   {
     "id": "fountain",
     "title": "Meet me at the fountain",
+    "view": {
+      "x": -1.15,
+      "z": 478,
+      "y": 1.62,
+      "yaw": 180,
+      "pitch": 20
+    },
     "photos": ["A45486"],
     "text": [
       "If you got lost at the fair, this was the place to be found. This is René Lalique’s fountain, fifteen metres tall covered in glass, and called The Springs of France.",

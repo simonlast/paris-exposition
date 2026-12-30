@@ -557,6 +557,11 @@ async function exercise(mobile, part = 'all') {
     const spot = departure(findMatch('A45530'), 1).view
     assert.ok(Math.hypot(inside.x - spot.x, inside.z - spot.z) < 0.01, 'inside the photograph')
     assert.ok(Math.abs(inside.pitch - spot.pitch) < 0.01, 'level again')
+    // Back returns to the card that was stepped into.
+    await page.waitForFunction(() => !location.hash.includes('card='))
+    await page.goBack()
+    await page.waitForSelector('#lightbox[open]')
+    await click('#closePhoto')
     await click('#archiveBtn')
     await click('.tile[data-photo="A45530"]')
     await click('#comparePhoto')
