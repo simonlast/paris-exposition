@@ -5,19 +5,12 @@ import type { Patient } from './patient.ts'
 // begins with the newest picture, moved to where the eye is by now (between.ts), so nobody waits for more than
 // that. Then the card gets one part of the next one (patient.ts), or a new one is begun.
 
-/** What follows the turn once it is on its way to the screen. The screen would wait for it otherwise. */
-function afterwards() {
+/** Calls back once the turn is on its way to the screen. The screen would wait for what follows otherwise. */
+function afterwards(): (go: () => void) => void {
   const { port1, port2 } = new MessageChannel()
   let then: (() => void) | undefined
-  const now = () => {
-    const go = then
-    then = undefined
-    go?.()
-  }
-  port1.onmessage = now
-  return (go: () => void) => {
-    // Another turn may come before the last one is done with.
-    now()
+  port1.onmessage = () => then?.()
+  return (go) => {
     then = go
     port2.postMessage(0)
   }
@@ -30,9 +23,17 @@ function afterwards() {
 export const lastOf = (every: number) => 2 * every - 1
 
 export function beatsOn(way: Patient, between: Between, then = afterwards()) {
+  // What a turn left for after it. Where the page is late the next turn comes before that.
+  let due: { draws: boolean; go: () => void } | undefined
+  const free = () => !way.held() && !due?.draws
+  const follow = () => {
+    const last = due
+    due = undefined
+    last?.go()
+  }
   return {
     /** Whether a picture can be begun in this turn. */
-    free: () => !way.held(),
+    free,
     /**
      * One turn, with the eye's projection as it is now. `draw` begins a picture, if the way is free, and makes
      * of it as many parts as it takes turns. `whole` shows it at once instead, however long that takes: the
@@ -43,6 +44,7 @@ export function beatsOn(way: Patient, between: Between, then = afterwards()) {
       { draw, whole, handed }: { draw?: () => void; whole?: boolean; handed?: (drew: boolean) => void },
     ) {
       if (whole && draw) {
+        due = undefined
         way.release()
         between.forget()
         draw()
@@ -51,9 +53,10 @@ export function beatsOn(way: Patient, between: Between, then = afterwards()) {
         return
       }
       between.show(projection)
-      const drew = !way.held() && !!draw
-      if (!drew && !way.held()) return
-      then(() => {
+      const drew = free() && !!draw
+      if (!drew && free()) return
+      follow()
+      const go = () => {
         if (drew) {
           way.hold()
           try {
@@ -65,10 +68,13 @@ export function beatsOn(way: Patient, between: Between, then = afterwards()) {
         }
         way.release(Math.max(0, way.parts() - 1))
         handed?.(drew)
-      })
+      }
+      due = { draws: drew, go }
+      then(follow)
     },
     /** Ends it, with all that waited on its way. */
     stop() {
+      due = undefined
       way.release()
       between.forget()
     },
