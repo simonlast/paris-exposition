@@ -48,3 +48,8 @@ picture for a wider lens, and a cypress at Moser stayed a version plainer than w
 much of the height the window shows, and plants and the choice of window mirrors go by that. Left: two shaders in
 bedding.ts and treeCrown.ts reckon open leaves in beds and the finish of far crowns from the projection as well, 6 % off and without
 a step. To be mended with the next change that needs new shader files anyway.
+
+The court was 11 % darker than without moved pictures, and other places up to 7 %. The eye opens by 24 x 16 spots
+of the picture, and those took in what lies beyond the window's edges. Now they lie in the window only (`seenOf`).
+At rest the whole picture also lay one dot to the right and one down: 61 dots more at each edge are half a pixel of
+the page, and the browser puts pictures on whole ones. `edgeOf` takes a number that fits (62 at two dots a pixel).

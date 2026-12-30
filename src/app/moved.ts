@@ -59,6 +59,18 @@ export function within<V extends View>(v: V, kept: View, before = kept): V {
 }
 
 /**
+ * How many dots more are drawn at each edge of a page so many wide, with `ratio` of them for a pixel of the page.
+ * The browser puts the picture on whole pixels of the page, and between two all of it would lie a dot aside.
+ */
+export function edgeOf(width: number, ratio: number) {
+  const least = Math.ceil(width * beyond)
+  const off = (edge: number) => Math.abs(edge / ratio - Math.round(edge / ratio))
+  return Array.from({ length: 8 }, (_, k) => least + k).reduce((best, edge) =>
+    off(edge) < off(best) - 1e-3 ? edge : best,
+  )
+}
+
+/**
  * Has a camera take in as much more as a page has dots beyond each edge. A dot stays as large as without. Gives
  * back how much of the height the window shows.
  */
@@ -122,8 +134,6 @@ export function movedOn(
   const seen = (eye: T.PerspectiveCamera) =>
     new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse).elements
   return {
-    /** How many dots more are drawn at each edge of a page of so many. */
-    edge: (width: number) => Math.ceil(width * beyond),
     free: beats.free,
     /** Whether something is on its way to the screen. */
     owes: () => unseen || !beats.free(),

@@ -5,6 +5,7 @@ import {
   dayLight,
   exposureGLSL,
   spotGLSL,
+  seenOf,
   spotGrid,
   filmGLSL,
   globalLook,
@@ -216,6 +217,14 @@ const veiling = `varying vec2 st;uniform sampler2D frame;uniform vec2 pixels;
     }
     gl_FragColor=vec4(sum,1.);
    }`
+/** Has a flat piece show only so much of a picture. */
+function showOf(flat: T.BufferGeometry, [left, low, right, high]: number[]) {
+  const uv = flat.getAttribute('uv') as T.BufferAttribute
+  const corners = Float32Array.of(left, high, right, high, left, low, right, low)
+  if (corners.every((v, i) => v === uv.array[i])) return
+  uv.copyArray(corners).needsUpdate = true
+}
+
 export function contactPass() {
   const target = new T.WebGLRenderTarget(1, 1, {
     ...viewTarget,
@@ -638,7 +647,7 @@ export function contactPass() {
   )
   watch.frustumCulled = false
   const spotted = new T.Mesh(
-    quad.geometry,
+    new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
       uniforms: { frame: uniforms.frame, zBuffer: uniforms.zBuffer },
       depthTest: false,
@@ -887,6 +896,7 @@ export function contactPass() {
     iris.material.uniforms.settled.value.set(opened, share)
     if (opens !== 'stays') {
       if (uniforms.looked.value.x > 0 && uniforms.walk.value > 0) {
+        showOf(spotted.geometry, seenOf(part))
         renderer.setRenderTarget(spots)
         renderer.render(spotted, screen)
       }

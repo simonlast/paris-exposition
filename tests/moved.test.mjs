@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { round, way, widen, within } from '../src/app/moved.ts'
+import { edgeOf, round, way, widen, within } from '../src/app/moved.ts'
+import { seenOf } from '../src/light/look.ts'
 import { softer } from '../src/marquetry/joined.ts'
 
 const view = (more) => ({ x: 0, y: 1.62, z: 0, yaw: 0, pitch: 0, ...more })
@@ -45,4 +46,22 @@ test('what is drawn beyond the edges makes no shape coarser', () => {
     return softer.get(camera) / camera.projectionMatrix.elements[5]
   }
   assert.ok(Math.abs(slope(60) / slope(0) - 1) < 1e-9)
+})
+test('the picture lies on whole pixels of the page, or all of it would be a dot aside', () => {
+  // As on a laptop, with 2 dots for a pixel, and on screens with 1, 1.25 and 1.5.
+  for (const ratio of [1, 1.25, 1.5, 2, 3]) {
+    const edge = edgeOf(1512 * ratio, ratio)
+    assert.ok(edge >= 0.02 * 1512 * ratio && edge < 0.02 * 1512 * ratio + 8)
+    assert.ok(Math.abs(edge / ratio - Math.round(edge / ratio)) < 1e-9, `${edge} at ${ratio}`)
+  }
+})
+test('the eye opens only for what the window shows', () => {
+  const near = (a, b) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9, `${a} is not ${b}`))
+  // 62 dots more at each edge of 3024 x 1964, as src/app/world.ts tells it.
+  const [w, h] = [3024, 1964]
+  const wider = new T.Vector4(-62 / w, -62 / h, (w + 124) / w, (h + 124) / h)
+  near(seenOf(wider), [62 / (w + 124), 62 / (h + 124), 1 - 62 / (w + 124), 1 - 62 / (h + 124)])
+  // A whole one, and a part of a photograph.
+  near(seenOf(new T.Vector4(0, 0, 1, 1)), [0, 0, 1, 1])
+  near(seenOf(new T.Vector4(0.2, 0.3, 0.5, 0.5)), [0, 0, 1, 1])
 })
