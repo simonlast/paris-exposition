@@ -12,8 +12,9 @@ const only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const show = process.argv.includes('--show')
 const still = process.argv.includes('--held')
 /**
- * Most that may be off, in the mean, in shares of the dots, from turn to turn and along the left or right edge. Left standing it is three to
- * eight times as much. A part of it is that gravel and leaves lie anew between the dots of each picture.
+ * Most that may be off with two turns for a picture: in the mean, in shares of the dots, from turn to turn, and
+ * along the left or right edge. Left standing it is three to eight times as much. A part of it is that gravel and
+ * leaves lie anew between the dots of each picture.
  */
 const ways = {
   sideways: [1.5, 1.7, 2.8, 2.0],
@@ -26,6 +27,9 @@ const ways = {
   leapt: [2.4, 2.3, 3.7, 5.9],
   uneven: [2.1, 2.4, 3.6, 2.3],
 }
+/** With three turns, at the edge. A stretched strip makes it 10 to 34. */
+const strips = 9.5
+const held = (name) => name.endsWith('held')
 const browser = await openBrowser()
 const server = await createServer({
   cacheDir: '.test/perf/vite-between',
@@ -60,7 +64,7 @@ try {
     await page.close()
     for (const [name, { mean, far, flicker, edge, back, pictures }] of Object.entries(all)) {
       const told = [mean, far, flicker, edge]
-      const wrong = name === 'every 2' && told.some((v, i) => v > most[i])
+      const wrong = name === 'every 2' ? told.some((v, i) => v > most[i]) : !held(name) && edge > strips
       if (wrong) failed++
       console.log(
         `${wrong ? 'WRONG ' : ''}${way}, ${name}: off by ${mean.toFixed(2)}, ${far.toFixed(2)} % far off, flicker ${flicker.toFixed(2)}, an edge by ${edge.toFixed(2)}, held back ${back.toFixed(2)}`,

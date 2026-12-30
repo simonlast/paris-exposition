@@ -6,13 +6,15 @@ A laptop with half the graphics cores of the Mac mini needs about two turns of t
 
 **What it is worth.** `npm run test:renderer -- between` walks through a made-up garden with thin railings, leaves, posts close by and a fountain, and compares each turn with a picture drawn for it. In brightness, of 255, and how much of that changes from turn to turn:
 
-|                          | moved            | left standing |
-| ------------------------ | ---------------- | ------------- |
-| Sideways at a walk       | 2.4, flicker 3.6 | 8.7, 12.2     |
-| Sideways at 4 m a second | 2.8, 4.4         | 13.4, 18.0    |
-| Forward at 4 m a second  | 3.5, 5.2         | 10.2, 13.6    |
-| Turning, 120° a second   | 2.9, 4.4         | 24.1, 31.0    |
-| Swaying to and fro       | 6.8, 10.8        | 22.5, 28.0    |
+|                               | moved            | left standing |
+| ----------------------------- | ---------------- | ------------- |
+| Sideways at a walk            | 1.4, flicker 2.5 | 6.0, 11.1     |
+| Sideways at 4 m a second      | 1.6, 2.9         | 8.1, 14.8     |
+| Forward at 4 m a second       | 1.9, 3.6         | 6.7, 12.2     |
+| Turning, 120° a second        | 1.6, 2.8         | 14.8, 27.2    |
+| Swaying to and fro            | 3.3, 5.0         | 23.5, 28.5    |
+| A flick of the mouse          | 1.7, 2.4         | 15.1, 19.3    |
+| Walking on right after a leap | 2.2, 3.3         | 12.5, 19.8    |
 
 **What it is not.** A moved picture is not a drawn one, and the page's own log (`log.html`) counts the two apart. It makes no picture cheaper. Leaves, water and mirrors move with each drawn picture only.
 
