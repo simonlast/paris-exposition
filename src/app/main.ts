@@ -134,9 +134,11 @@ function fly(to: View) {
 const high = () => (flying ? flying.to.y : (height ?? view.y)) > 260
 function tabs() {
   const page = screen === 'archive' ? screen : 'explore'
+  const pressed = page === 'explore' && guide?.stop() ? 'tour' : page
+  for (const n of ['explore', 'tour', 'archive'])
+    el(n + 'Btn').setAttribute('aria-pressed', String(pressed === n))
   if (document.body.dataset.page === page) return
   document.body.dataset.page = page
-  for (const n of ['explore', 'archive']) el(n + 'Btn').setAttribute('aria-pressed', String(page === n))
 }
 function change(name: string) {
   screen = name
@@ -196,6 +198,40 @@ const plates = pair(canvas, {
   close: closePair,
   follow,
 })
+// The guided tour. Its code and its stories are fetched when somebody asks for it.
+let guide: ReturnType<(typeof import('../archive/tour/tour'))['tour']> | undefined,
+  beginning = false,
+  arrived: View | undefined
+async function guideTo(stop?: string) {
+  if (guide?.stop() || beginning) return
+  beginning = true
+  try {
+    guide ??= (await again(() => import('../archive/tour/tour'))).tour({
+      fly(to, ahead) {
+        arrived = to
+        fly(to)
+        if (ahead) void draw?.foresee(ahead, true)
+      },
+      open: align,
+      rests: () =>
+        screen === 'explore' &&
+        !matched &&
+        !flying &&
+        !!arrived &&
+        dist(view, arrived) < 0.5 &&
+        Math.abs(view.yaw - arrived.yaw) + Math.abs(view.pitch - arrived.pitch) < 1,
+      changed() {
+        tabs()
+        remember()
+      },
+    })
+    guide.start(stop)
+  } catch (error) {
+    console.warn('The tour could not load', error)
+  } finally {
+    beginning = false
+  }
+}
 function align(m: Match) {
   // Closing returns to wherever the photograph was opened.
   if (!matched) before = { view: flying ? { ...flying.to } : { ...view }, screen }
@@ -371,6 +407,8 @@ function address() {
     params.set('match', matched.id)
     plates.save(params)
   } else if (zoom && !widening) params.set('fov', zoom.toFixed(2))
+  const stop = guide?.stop()
+  if (stop) params.set('tour', stop)
   const at = flying ? flying.to : view
   return bookmark({ index, view: at, site, screen }, params)
 }
@@ -492,6 +530,7 @@ bindKeys(keys, {
     if (matched) closePair()
     else if (screen === 'archive') change('explore')
     else if (document.body.classList.contains('immersive')) document.body.classList.remove('immersive')
+    else guide?.end()
   },
 })
 stick(el('stick'), keys)
@@ -537,13 +576,21 @@ window.addEventListener(
   },
   { passive: false },
 )
-el('exploreBtn').onclick = toScene
+el('exploreBtn').onclick = () => {
+  if (screen === 'explore' && !matched) guide?.end()
+  toScene()
+}
+el('tourBtn').onclick = () => {
+  toScene()
+  void guideTo()
+}
 el('archiveBtn').onclick = () => {
   if (matched) leavePair()
   if (flying) {
     view = { ...flying.to }
     settle()
   }
+  guide?.pause()
   change('archive')
 }
 el('brand').onclick = () => fly(entrance)
@@ -595,6 +642,13 @@ function restore() {
   const close = plates.detail(options),
     match = close?.match ?? findMatch(options.get('match'))
   if (!match) draw?.expect(view)
+  const stop = options.get('tour')
+  if (!stop) guide?.end()
+  else if (guide?.stop() !== stop) {
+    guide?.end()
+    arrived = view
+    void guideTo(stop)
+  }
   if (match) {
     align(match)
     if (opened) before = opened
