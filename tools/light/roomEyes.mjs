@@ -17,11 +17,15 @@ const bare = {
   enforce: 'pre',
   transform(code, id) {
     if (!/renderer\/contact\.ts/.test(id)) return
+    const place = 'wanted=exp2(mix(log2(wanted),log2(settled.x),settled.y));'
+    if (!code.includes(place))
+      throw new Error('contact.ts lets the place set the eye in another way now')
+    code = code.replace(place, '')
     const from = code.indexOf('gl_FragColor=vec4(plate,1.);')
     const to = code.indexOf('#include <colorspace_fragment>', from)
     if (from < 0 || to < 0) throw new Error('contact.ts ends in another way now')
     return (
-      code.slice(0, from).replace('wanted=exp2(mix(log2(wanted),log2(settled.x),settled.y));', '') +
+      code.slice(0, from) +
       'gl_FragColor=vec4(vec3((log2(iris)+4.)/16.),1.);' +
       code.slice(to + '#include <colorspace_fragment>'.length)
     )

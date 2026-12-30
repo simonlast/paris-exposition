@@ -250,7 +250,7 @@ function ceilings(f: Form) {
     span(r, b, z0 - 0.1, z1 + 0.1)
     span(l, r, z0 - 0.1, n)
     span(l, r, s, z1 + 0.1)
-    // Reveal up to the glass, whose bars throw their shadow on the wall.
+    // Reveal up to the glass and its bars.
     for (const u of [l - 0.05, r + 0.05])
       f.box(u, y, (n + s) / 2, 0.1, ceiling.lid - y + 0.16, s - n + 0.2)
     for (const v of [n - 0.05, s + 0.05]) f.box((l + r) / 2, y, v, r - l, ceiling.lid - y + 0.16, 0.1)
@@ -258,7 +258,9 @@ function ceilings(f: Form) {
     for (let i = 1; i < 6; i++)
       f.box(l + ((r - l) * i) / 6, ceiling.lid + 0.08, (n + s) / 2, 0.035, 0.05, s - n)
     f.box((l + r) / 2, ceiling.lid + 0.08, (n + s) / 2, r - l, 0.05, 0.04)
-    f.use('pane', 0xdfe6e6)
+    // Ground glass, as over every other hall of the fair whose roof light we know: it keeps the sun off
+    // and spreads the day. A47660 has even light and no patch of sun, though on a veiled day. Inferred.
+    f.use('milk', 0xd8d8d0)
     const g = ceiling.lid + 0.14
     f.quad([l, g, s], [r, g, s], [r, g, n], [l, g, n])
     f.use('limewash', lime)
