@@ -1,15 +1,15 @@
 // Opens two versions in turns and writes what gate.json asks for: { runs: [{ side, place, values, faults }] }.
 //   node tools/gate/run.mjs <live url> <new url> <folder>
 //     --openings=live,new,new,live   --set='{"every":0}' switches of renderProbe for the new one
-//     --only=hands,motion,leaps,glides,without   --with=runs.json adds runs of before (live needn't run again)
+//     --only=hands,motion,leaps,glides,memory,without   --with=runs.json adds runs of before (live needn't run again)
 // What couldn't be measured is left out, never written as 0. Then: node tools/gate/verdict.mjs <folder>/runs.json
 import { chromium } from 'playwright'
-import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { installPasses } from '../proof/passes.js'
 import { follows, mouse, trackpad, wheel } from './hand.mjs'
+import { memoryOf } from './memory.mjs'
 import { spreadOf } from './verdict.mjs'
 
 const [live, fresh, out] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
@@ -21,7 +21,7 @@ const option = (name, or) =>
     .join('=') ?? or
 const openings = option('openings', 'live,new,new,live').split(',')
 const set = JSON.parse(option('set', '{}'))
-const only = option('only', 'hands,motion,leaps,glides,without').split(',')
+const only = option('only', 'hands,motion,leaps,glides,memory,without').split(',')
 const before = option('with') ? JSON.parse(readFileSync(option('with'), 'utf8')).runs : []
 mkdirSync(out, { recursive: true })
 
@@ -329,29 +329,50 @@ function snaps(film) {
   }
   return found
 }
-const memory = (folder) => {
-  const ids = execFileSync('ps', ['-axo', 'pid=,command='])
-    .toString()
-    .split('\n')
-    .filter((l) => l.includes(folder) && /--type=(gpu-process|renderer)/.test(l))
-    .map((l) => l.trim().split(' ')[0])
-  const peaks = ids
-    .map((id) =>
-      execFileSync('footprint', [id])
-        .toString()
-        .match(/phys_footprint_peak:\s*([\d.]+) (KB|MB|GB)/),
-    )
-    .filter(Boolean)
-  return peaks.length
-    ? peaks.reduce((s, [, n, unit]) => s + n / { KB: 1e6, MB: 1e3, GB: 1 }[unit], 0)
-    : undefined
+/** A visit that is only weighed, as weighing would disturb the times: the page loads, then the places that take most. */
+async function weight(side, number) {
+  const { page, folder, close } = await browser(['--enable-unsafe-webgpu'])
+  const memory = memoryOf(folder)
+  let failed
+  try {
+    await page.goto(side === 'live' ? live : fresh)
+    await page.waitForSelector('#poster.ready')
+    await wait(8000)
+    await page.click('#poster')
+    await page.waitForSelector('#outlook', { state: 'detached' })
+    for (const [place, h] of Object.entries({
+      court: walks.court,
+      Moser: walks.Moser,
+      bridge: leaps.bridge,
+      Lalique: leaps.Lalique,
+      'court again': walks.court,
+    })) {
+      memory.at(place)
+      await page.evaluate((h) => (location.hash = `#${h},explore`), h)
+      await wait(8000)
+    }
+  } catch (e) {
+    failed = e.message.slice(0, 200)
+  }
+  const read = await memory.stop()
+  await close()
+  console.log(side, 'memory', JSON.stringify(read), failed ?? '')
+  // Half a visit has no highest memory.
+  const values = failed || read.peak === undefined ? {} : { memory: read.peak }
+  return {
+    side,
+    runs: [{ side, opening: number, place: 'visit', values, read, failed }],
+    pictures: {},
+    gpu: true,
+    weighed: true,
+  }
 }
 
 /** One visit with a browser of its own. */
 async function visit(side, number, load, gpu = true) {
   const began = Date.now(),
     url = side === 'live' ? live : fresh
-  const { page, folder, close } = await browser(
+  const { page, close } = await browser(
     gpu
       ? ['--enable-unsafe-webgpu', '--enable-dawn-features=allow_unsafe_apis']
       : ['--disable-features=WebGPU,WebGPUService'],
@@ -717,18 +738,12 @@ async function visit(side, number, load, gpu = true) {
   // Whatever a page says while it is being closed doesn't count.
   const heard = [...said],
     lost = (faults.lost ?? 0) + (await page.evaluate(() => gate.lost).catch(() => 1))
-  let used
-  try {
-    used = gpu ? memory(folder) : undefined
-  } catch (e) {
-    notes.memory = e.message.slice(0, 100)
-  }
   await close()
   notes.black = Math.max(0, ...black)
   // Without the switch for shown views these numbers mean nothing.
   put(
     'all',
-    { memory: used },
+    {},
     {
       faults: { console: heard.length, lost, black: black.filter((b) => b > 0.85).length },
       said: [...new Set(heard)].slice(0, 8),
@@ -760,7 +775,7 @@ const save = () => {
     ...before
       .filter((r) => r.fields)
       .map((r) => ({ side: r.side, gpu: true, pictures: r.fields, old: true })),
-    ...visits,
+    ...visits.filter((v) => !v.weighed),
   ]
   const mean = (l) => l.reduce((a, b) => a + b, 0) / l.length
   for (const v of found) {
@@ -816,7 +831,9 @@ const save = () => {
   )
 }
 for (const [i, side] of openings.entries()) {
-  visits.push(await visit(side, i + 1, load))
+  if (only.some((part) => part !== 'memory' && part !== 'without'))
+    visits.push(await visit(side, i + 1, load))
+  if (only.includes('memory')) visits.push(await weight(side, i + 1))
   save()
 }
 if (only.includes('without'))

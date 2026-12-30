@@ -13,6 +13,7 @@ The live version and the new one are opened in turns on the Mac mini: live, new,
 - **A person's hand.** Mouse, trackpad and wheel are uneven and out of step with the screen ([hand.mjs](../tools/gate/hand.mjs)). The same seed leads both versions along the same way. An even turn hid the jitter of 55.78 to 55.82.
 - **A slowed card.** The same again with some 40 ms for a picture, as on an older laptop.
 - **Only drawn pictures count.** One that is shifted is not a new picture.
+- **Memory at one moment.** A visit of its own weighs the page and the graphics card together, from loading to the last jump ([memory.mjs](../tools/gate/memory.mjs)). The goal is 10 GB; 55.85 took 16.
 - **Shapes beside each time.** A version is not faster if it draws fewer triangles.
 
   node tools/gate/run.mjs <live url> <new url> <folder> # 14 minutes, both as built sites

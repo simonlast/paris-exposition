@@ -76,7 +76,7 @@
       "share": 0.02
     },
     "memory": {
-      "says": "highest memory of the page and the graphics card",
+      "says": "highest memory of the page and the graphics card at one moment, loading included. Goal: 10 GB",
       "unit": "GB",
       "better": "lower",
       "share": 0.03
