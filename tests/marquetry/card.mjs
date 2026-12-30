@@ -41,6 +41,8 @@ export function card() {
         image.width = width
         image.data = new (format === 'RGBA32F' ? Float32Array : Uint32Array)(4 * width * height)
       },
+      texImage2D: (target, level, format, width, height) =>
+        gl.texStorage2D(target, level, format, width, height),
       texSubImage2D(_t, _l, x, y, width, height, _f, _k, data, from) {
         const image = units[unit]
         image.data.set(data.subarray(from, from + 4 * width * height), 4 * (image.width * y + x))
