@@ -99,6 +99,8 @@ export interface Switches {
   shared?: boolean
   // For timing: numbers go over those that the last picture is still drawn with, as before.
   waits?: boolean
+  // Lets what comes late pass over into the picture (arrivals.ts), which leaves echoes of thin things so far.
+  dissolves?: boolean
   // For timing: which things not to draw at all, to see what the rest costs.
   leaveOut?: (object: import('three').Object3D) => boolean
 }
