@@ -78,12 +78,14 @@ test('Who no longer asks holds nobody up', () => {
 test('For what can stop at any moment there is a rest, and always a little', () => {
   let now = 0
   const all = allowanceOf(() => now)
-  assert.equal(all.left(1), Infinity)
+  assert.equal(all.share(7, 1, false), 7)
   all.begin(5)
   all.of('one').run(() => (now += 3))
-  assert.equal(all.left(1), 2)
+  assert.equal(all.share(7, 1, false), 2)
   all.of('one').run(() => (now += 9))
-  assert.equal(all.left(1), 1)
+  assert.equal(all.share(7, 1, false), 1)
+  // A new place without its ground is not for later.
+  assert.equal(all.share(7, 1, true), 7)
 })
 
 test('What draws in every picture keeps the others waiting only for a while', () => {

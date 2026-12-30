@@ -10,3 +10,10 @@ Pictures came late while things were loading. A recording of sixteen walks, jump
 - Trees take longest on arrival, when all leaves of a crown first get the ball of the whole crown. That is written in one go now (`fill` in `src/marquetry/balls.ts`), about twelve times as fast in a trial by itself.
 
 Left as it was: the first drawing of all in a new place.
+
+## What a view lacks is not for later
+
+On the Mac mini the paving in front of Moser's pool came 2.5 s after a leap with this, and after 1.2 s without. Right
+after a leap shapes ask for up to four times as long as in a walk, but the shared budget gave them only its rest of some
+3 ms. Shapes that the view lacks get all the time they ask for again (`share` in `src/marquetry/allowance.ts`), and
+mirrors and shade wait for them. To be measured anew on the mini.
