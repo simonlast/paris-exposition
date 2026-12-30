@@ -89,11 +89,7 @@ export function allowanceOf(clock = () => performance.now()) {
       }
       return kind.allowance
     },
-    /**
-     * How many of the milliseconds that something asks for it gets, if it can stop at any moment. What a view
-     * `lacks` is not for later, so that gets all of them, and the others wait for it.
-     */
-    share: (asks: number, least: number, lacks: boolean) =>
-      lacks ? asks : Math.min(asks, Math.max(least, room - spent)),
+    /** How many milliseconds are left, at least `least`: for what can stop at any moment. */
+    left: (least: number) => Math.max(least, room - spent),
   }
 }

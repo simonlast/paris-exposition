@@ -3011,7 +3011,7 @@ export function* joining(
             const usual = 1.75 * part * pace
             const long = even ? Math.min(usual, budget.left(inTime, least) / 2) : usual
             const bytes = even ? Math.min(3.5e6 * part, (aPicture / 2) * eager) : 3.5e6 * part
-            const now = allowance.share(long, least / 2, more > 0 || !!probe?.untimed)
+            const now = probe?.untimed ? long : Math.min(long, allowance.left(least / 2))
             shapesNow.run(() => store?.load(bytes * pace, now))
             if (rough > leapt * seen || comes) feedOn()
           }
