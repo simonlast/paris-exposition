@@ -92,6 +92,7 @@ import pieces, {
   later as laterShaders,
   shaders,
 } from 'virtual:library'
+import { freely } from '../marquetry/allowance.ts'
 import { depthReader } from '../marquetry/depthPictures'
 import { markOf, openLibrary } from '../marquetry/library'
 import { readingApart } from '../marquetry/reading'
@@ -821,15 +822,14 @@ export async function world(
   let poolsLeft = true
   // Whether the plants are set out for a pool just now, and not for the visitor.
   let elsewhere = false
-  let sent = 0
+  /** What asks whether something may come in this picture. All but `pictures` draw a part of the fair. */
+  const laterOf = (name: string, draws = true) => joined?.allowance.of(name, draws) ?? freely
   const stepPools = (
     light: string,
     still: boolean,
     seconds: number,
     hidden: (box: T.Box3) => boolean,
   ) => {
-    const before = sent
-    sent = joined?.store()?.sent ?? 0
     return aroundPools.step({
       renderer,
       scene,
@@ -839,8 +839,8 @@ export async function world(
       still,
       busy: making,
       landing: joined?.landing(),
-      full: sent - before > 2e6,
       hidden,
+      allowance: still ? undefined : laterOf('pools'),
       plant(eye, all, forPool) {
         elsewhere = true
         advanceTrees(seconds, eye, all, undefined, undefined, undefined, forPool)
@@ -1096,7 +1096,10 @@ export async function world(
     visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? framed?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
-    if (!shapesFirst) kept?.step(camera, canvas.height, performance.now(), !!lens && !shown)
+    if (!shapesFirst)
+      laterOf('pictures', false).run(() =>
+        kept?.step(camera, canvas.height, performance.now(), !!lens && !shown),
+      )
     late.step()
     selectEyeDetail(camera, !!lens)
     selectAerialDetail(v.y)
@@ -1224,7 +1227,7 @@ export async function world(
       if (circle.moves()) window.dispatchEvent(new Event('picture'))
     }
     updateShadow(v, lens?.fov ?? fov)
-    drawShadow(renderer, camera, recast)
+    drawShadow(renderer, camera, recast, moved && !lens ? laterOf('shade') : undefined)
     // Shapes that were on their way when a mirror was drawn.
     const again = (mirrorsWait = !!joined?.mirrorsLate(!!lens))
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
@@ -1262,6 +1265,7 @@ export async function world(
       opening: arriving,
       landing: joined?.landing(),
       hidden,
+      allowance: lens ? undefined : laterOf('windows'),
     }
     // What the windows drawn in this frame show from behind the visitor's back. The trees that
     // stand there are put out for them alone, and never for the main picture.
@@ -1287,7 +1291,9 @@ export async function world(
     if (mirroring) {
       probe?.begin('shop windows', gl)
       water.material.uniforms.indirect.value = true
-      unsharp = reflectWindows(mirrors)
+      unsharp = mirrored
+        ? laterOf('windows').run(() => reflectWindows(mirrors))
+        : reflectWindows(mirrors)
       for (const pane of Object.values(finishes.bent)) {
         pane.prepare(mirrors)
         unsharp ||= pane.unfinished()
@@ -1315,7 +1321,8 @@ export async function world(
           nextMirror = { part: 0, of }
       }
       if (nextMirror) {
-        drawRiverMirror(riverPictures[1], riverAhead.eye, nextMirror)
+        const next = nextMirror
+        laterOf('river').run(() => drawRiverMirror(riverPictures[1], riverAhead.eye, next))
         if (++nextMirror.part === nextMirror.of) {
           nextMirror = undefined
           riverPictures.reverse()
@@ -1326,7 +1333,7 @@ export async function world(
         nextMirror = undefined
         const scale = still ? mirrorScale : mirrorScaleMoving
         if (aimRiverMirror(riverPictures[0], camera, scale)) {
-          drawRiverMirror(riverPictures[0], camera)
+          laterOf('river').run(() => drawRiverMirror(riverPictures[0], camera))
           showRiverMirror(camera, scale)
         }
       }

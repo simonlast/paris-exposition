@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { arrivalsOf } from './arrivals.ts'
 import { roundTheEye } from './roundTheEye.ts'
+import { allowanceOf } from './allowance.ts'
 import { budgetOf } from './budget.ts'
 import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
@@ -1312,6 +1313,8 @@ export function* joining(
         course?: Seen
         parts: Map<T.Camera, Seen>
         others: Map<T.Camera, { seen: Seen; used: number }>
+        /** Those whose camera draws nothing any more, the one that was used last at the end. */
+        free: Seen[]
       }
     | undefined
   // Which of them a camera has. What a mirror shows is kept while it stands still.
@@ -1323,14 +1326,19 @@ export function* joining(
       return parts.get(camera)!
     }
     if (isEye(eye)) return views!.eye
-    const { others } = views!
+    const { others, free } = views!
     let one = others.get(camera)
     if (!one) {
       if (others.size >= 12) {
         const [[oldest]] = [...others].sort(([, a], [, b]) => a.used - b.used)
         letGo(oldest)
       }
-      others.set(camera, (one = { seen: chooser!.view(0.1, true, false, 'mirror'), used: 0 }))
+      // One that is free knows all draws already, best those into the same kind of picture.
+      let at = free.map((seen) => card!.fits(seen.again(withCamera))).lastIndexOf(true)
+      if (at < 0 && others.size + free.length >= 12) at = 0
+      const [known] = at < 0 ? [] : free.splice(at, 1)
+      known?.resume()
+      others.set(camera, (one = { seen: known ?? chooser!.view(0.1, true, false, 'mirror'), used: 0 }))
     }
     one.used = frames
     return one.seen
@@ -1345,7 +1353,8 @@ export function* joining(
       const { at, tries } = maps.get(camera) ?? { at: -Infinity, tries: 0 }
       maps.set(camera, { at, tries, rough: behindOf(seen.told) || seen.told.rough > 0 })
     }
-    seen.end()
+    seen.pause()
+    views!.free.push(seen)
     views!.others.delete(camera)
   }
   /**
@@ -2292,6 +2301,8 @@ export function* joining(
   // Before so many milliseconds of a picture's work are over, shapes have to be on their way to the card.
   // Mirrors and all that is drawn by itself come after, and sixty pictures a second have 16.7.
   const inTime = 10
+  // So many go to all that could come a picture later, and more as long as pictures come in time.
+  const canWait = 3
   // As many bytes of shapes as a picture takes in at the most, and as many as may lie before the card
   // at a time. A card that has to take in more holds up the picture just as a busy page does.
   const aPicture = 4e6
@@ -2878,6 +2889,8 @@ export function* joining(
   // How many mirrors were drawn since shapes were last sent.
   let others = 0
   const budget = budgetOf()
+  const allowance = allowanceOf()
+  const shapesNow = allowance.of('shapes')
   // How the eye stood in the picture before.
   const restedAt = new T.Matrix4()
   let atOnce = false,
@@ -2993,7 +3006,8 @@ export function* joining(
             const usual = 1.75 * part * pace
             const long = even ? Math.min(usual, budget.left(inTime, least) / 2) : usual
             const bytes = even ? Math.min(3.5e6 * part, (aPicture / 2) * eager) : 3.5e6 * part
-            store?.load(bytes * pace, long)
+            const now = probe?.untimed ? long : Math.min(long, allowance.left(least / 2))
+            shapesNow.run(() => store?.load(bytes * pace, now))
             if (rough > leapt * seen || comes) feedOn()
           }
         // What has to go for the next shapes goes with a choice, so that the next picture can do with it.
@@ -3036,6 +3050,7 @@ export function* joining(
           sun: chooser.view(1, true, false, 'sun', true),
           parts: new Map(),
           others: new Map(),
+          free: [],
         }
       }
       const shapes = new Map<Place, Promise<Packed | undefined>>()
@@ -3138,7 +3153,12 @@ export function* joining(
     /** Look where all that moves stands now. `prepare` does it for each picture. */
     travel,
     /** To be told when the work on a picture begins, so that slow ones take less in. */
-    begin: budget.begin,
+    begin() {
+      budget.begin()
+      allowance.begin(canWait * budget.gives() * budget.pace())
+    },
+    /** What the scene does beside its picture and could do with a later one asks here (allowance.ts). */
+    allowance,
     /** What the shapes in pieces take on the card. */
     store: () => store,
     fillIn,

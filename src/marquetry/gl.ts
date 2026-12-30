@@ -148,6 +148,8 @@ export type Card = {
   shows(): Shows
   /** Forget what can no longer be drawn. To be called before asking what it needs. */
   fresh(list: Repeats): void
+  /** Whether a list was written down for the kind of picture that is drawn into now. */
+  fits(list: Repeats): boolean
   repeat(list: Repeats, shows?: Shows): void
   /** From now on draws that cost much wait for the next `repeat`, which draws what shows. */
   catches(shows: Shows): void
@@ -3323,6 +3325,7 @@ export async function glOver(
       repeats: againOn(device),
       shows: () => showsOf(device, names(), (then) => void later.push(then)),
       fresh,
+      fits: (list) => list.into === intoOf(s.draw),
       catches: (shows: Shows) => void (catching = { shows, f: s.draw, triangles: 0, list: [] }),
       stays: (list: Balls) => void (within = list),
       way,

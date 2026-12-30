@@ -1,4 +1,5 @@
 import { compileInTurns } from './prepare.ts'
+import { freely } from '../marquetry/allowance.ts'
 import { spent } from '../marquetry/handed.ts'
 import { landWest, southTurn } from '../archive/surveys/bridgeSurvey.ts'
 import { depthPainter, onlyDepth } from '../marquetry/depthPictures.ts'
@@ -1357,9 +1358,10 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
    * Draw what the map lacks. `again` says that finer shapes have come. A new tile lies at the
    * rim, where the map of the whole site still has all the weight. So one patch a frame will
    * do, unless the visitor is so fast that a tile is needed at once. A whole strip through old
-   * trees costs the card 10 ms and more, so it comes in short pieces.
+   * trees costs the card 10 ms and more, so it comes in short pieces. A piece that is not needed yet
+   * asks whether this picture can do with it.
    */
-  const draw = (renderer: T.WebGLRenderer, eye: T.Camera, again = false) => {
+  const draw = (renderer: T.WebGLRenderer, eye: T.Camera, again = false, allowance = freely) => {
     const { x: size } = shadow.mapSize
     if (whole) {
       settle()
@@ -1392,11 +1394,10 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
           dy = Math.max(j - ey, ey - j - 1, 0)
         return Math.hypot(dx, dy) * focus.z < fadeEnd * tiles + 0.5
       })
-      if (drew && !near) break
       const wanted = missing.length ? new Set(missing) : old
       const [first] = wanted
       complete = first === undefined
-      if (complete) break
+      if (complete || (!near && (drew || !allowance.may()))) break
       const most = !missing.length ? tiles / 2 : near ? tiles : tiles / 4
       // As many squares side by side, then as many rows, as go together.
       const goes = (k: number, i: number, j: number) => {
@@ -1418,7 +1419,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
       viewport.set(column / tiles, row / tiles, wide / tiles, high / tiles)
       const dots = size / tiles
       map.scissor.set(column * dots, row * dots, wide * dots, high * dots)
-      cast(renderer, eye)
+      allowance.run(() => cast(renderer, eye))
       drew = true
       for (let y = 0; y < high; y++)
         for (let x = 0; x < wide; x++) {

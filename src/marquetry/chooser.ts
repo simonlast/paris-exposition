@@ -1450,6 +1450,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     let rowsSize = ''
     let seen: GPUBuffer | undefined,
       out: GPUBuffer | undefined,
+      // The last one, while there is none.
+      gone: GPUBuffer | undefined,
       slots: GPUTexture | undefined,
       picture: WebGLTexture
     let binds: Partial<Record<Job, GPUBindGroup>> = {},
@@ -1594,7 +1596,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           card.after(() => old?.destroy())
           lists.corners = b
           out = make(4 * b, STORAGE | INDEX)
-          lists.again?.renew(old, out)
+          lists.again?.renew(old ?? gone, out)
+          gone = undefined
           bound = ''
         }
         if (shows?.fit(points)) lists.again?.renew()
@@ -1603,9 +1606,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       rest() {
         const old = [seen, slots, out]
         card.after(() => old.forEach((x) => x?.destroy()))
+        // What is repeated is still known, and only draws from another list next time (`ready`).
+        gone = out ?? gone
         seen = slots = out = undefined
         lists.seen = lists.corners = 0
-        lists.again?.clear()
         bound = ''
       },
       /** Write down the work of one choice. `front` is what may hide something. */
@@ -1953,7 +1957,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       stale === staleThen &&
       store.texture() === heldThen &&
       serves.holds(sight)
-    const told = {
+    const blank = () => ({
       triangles: 0,
       /** In how many pictures the choice of the one before was good enough. */
       served: 0,
@@ -1986,7 +1990,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       strain: 1,
       /** Bytes on the card for what is chosen. */
       room: 0,
-    }
+    })
+    const told = blank()
     // The most that was chosen since it last gave its room back. While a scene opens that is far
     // more than later.
     const peak = [0, 0]
@@ -1999,9 +2004,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       const long = got[3] > 1e7
       if (got[3] > (long ? 0.85 : 0.7) * lists.corners) lists.need[1] = (long ? 1.3 : 2) * got[3]
     }
+    // How many cameras it has had.
+    let life = 0
     function answer(back: GPUBuffer, at: number, rank: number, by: number, sees: boolean) {
+      const then = life
       back.mapAsync(GPUMapMode.READ).then(
         () => {
+          if (life !== then) {
+            back.unmap()
+            return card.stock.give(back)
+          }
           const got = new Uint32Array(back.getMappedRange())
           peak[0] = Math.max(peak[0], got[1])
           peak[1] = Math.max(peak[1], got[3])
@@ -2056,14 +2068,17 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         () => {},
       )
     }
-    // Hundreds of megabytes after many shadows were drawn, and of no use once they are.
-    const giveBack = () => {
-      if (!lists.seen || frame - lastFrame < (probe?.rest ?? 600)) return
+    function empty() {
+      last = undefined
+      if (!lists.seen) return
       lists.rest()
       told.room = 0
       lists.need = [Math.max(32768, 1.5 * peak[0]), Math.max(first / 8, 1.5 * peak[1])]
       peak.fill(0)
-      last = undefined
+    }
+    // Hundreds of megabytes after many shadows were drawn, and of no use once they are.
+    const giveBack = () => {
+      if (lists.seen && frame - lastFrame >= (probe?.rest ?? 600)) empty()
     }
     if (kept) idle.add(giveBack)
     // While a scene opens far more is chosen than ever later, and this list is never idle. Once the eye
@@ -2275,6 +2290,35 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       shows: lists.shows,
       /** How many steps that the last picture lacked have still not come. */
       lacks: () => missing.size,
+      /**
+       * Its camera draws nothing any more. What that saw keeps nothing in use from now on, but how its
+       * draws are written down stays for the next camera (`resume`). To find that out anew takes every
+       * draw of the scene the usual way in two pictures, and each of them comes late.
+       */
+      pause() {
+        life++
+        for (const one of [mine, earlier]) views.delete(one)
+        waiting.delete(follow)
+        idle.delete(giveBack)
+        missing.clear()
+        round.clear()
+        toldOf = written = undefined
+        earlier.many = settles = 0
+        blind = 1
+        worst.least = 0
+        before?.end()
+        before = undefined
+        empty()
+        Object.assign(told, blank())
+      },
+      /** It is for another camera from now on, which may stand anywhere. */
+      resume() {
+        for (const one of [mine, earlier]) views.add(one)
+        if (kept) {
+          waiting.add(follow)
+          idle.add(giveBack)
+        }
+      },
       /** Give back what it takes on the card. */
       end() {
         views.delete(mine)

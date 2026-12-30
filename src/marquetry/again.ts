@@ -61,9 +61,7 @@ type Kept = {
   fields: Field[]
   /** Where its numbers are among all, in words, one place for each stage. */
   at: number[]
-  /** How often it was drawn the usual way. */
-  times: number
-  /** Known well enough to be repeated. */
+  /** Drawn the usual way in a picture before this one, so it can be repeated. */
   ripe: boolean
   /** The part that it is in. */
   part: number
@@ -703,7 +701,7 @@ export function againOn(device: GPUDevice) {
           k.leaves = false
           k.asked = k.asks
           k.asks = false
-          k.ripe = k.times > 1
+          k.ripe = true
           if (before !== repeated(k)) anewWith(k.part)
         })
         if (!watching) watch()
@@ -746,7 +744,7 @@ export function againOn(device: GPUDevice) {
         const old = kept.get(n)
         if (old?.drawn.program === program) {
           // While everything is drawn anyway there is nothing to find out.
-          if (!whole && old.times > 1)
+          if (!whole)
             for (let f = 0; f < old.fields.length; f++) {
               const { stage, words } = old.fields[f]
               const now = program.data[stage].i,
@@ -779,7 +777,6 @@ export function againOn(device: GPUDevice) {
             joined = false
             moveAll()
           }
-          old.times++
           old.noted = frame
           const { drawn: before } = old
           const same =
@@ -820,7 +817,6 @@ export function againOn(device: GPUDevice) {
           before: -rest,
           fields: fieldsOf(program),
           at,
-          times: 1,
           ripe: false,
           leaves: false,
           asked: false,

@@ -366,3 +366,12 @@ test('Few of the draws that are repeated are due with the next frame', () => {
   }
   assert.ok(due < 100 * 60, `${due / 100} of 400`)
 })
+
+test('What was drawn once is repeated, also if the eye and the clock moved meanwhile', () => {
+  const { frame } = stage(300)
+  const looks = Array(300).fill(1)
+  assert.equal(frame({ view: [1, 2, 3], time: 0, looks }).usual, 300)
+  const { usual, wrong } = frame({ view: [4, 5, 6], time: 1, looks })
+  assert.equal(wrong, 0)
+  assert.ok(usual < 24, `${usual} the usual way in the second picture`)
+})
