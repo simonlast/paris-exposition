@@ -202,3 +202,39 @@ test('What a later file has asked for is not made twice when a picture needs it 
   assert.equal(makes.pipeline(way('later'), true).label, 'later')
   assert.equal(makes.told.late, 1)
 })
+
+test('What a picture lacks most is made next, and else the file keeps its order', async () => {
+  const { makes, open, way } = card()
+  const told = (n) => ({
+    ...way(n),
+    layout: [0],
+    vertex: { module: 'first ' + n },
+    fragment: { module: 'second ' + n, targets: [] },
+  })
+  const names = ['door', 'a', 'b', 'c', 'pool', 'crown']
+  const ahead = makes.ahead({ layouts: [{ entries: [] }], ways: names.map(told), door: 1 }, (n) => n, 1)
+  await turn()
+  open.shift().done()
+  await ahead
+  const behind = makes.behind()
+  await new Promise((done) => setTimeout(done, 20))
+  const lacks = (n, many) => makes.leave(makes.pipeline(way(n), true), many)
+  const next = async () => {
+    const [{ label, done }] = open.splice(0)
+    done()
+    await turn()
+    return label
+  }
+  // One leaps while the first is under way. Of `c` nothing is in sight, as of most.
+  lacks('c', 0)
+  lacks('crown', 5000)
+  lacks('pool', Infinity)
+  // A mirror sees nothing of it, which doesn't matter.
+  lacks('crown', 0)
+  assert.equal(await next(), 'a')
+  assert.equal(await next(), 'pool')
+  assert.equal(await next(), 'crown')
+  assert.equal(await next(), 'b')
+  assert.equal(await next(), 'c')
+  await behind
+})

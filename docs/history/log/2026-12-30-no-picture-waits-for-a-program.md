@@ -18,3 +18,11 @@ It was the finish of the crowns' leaves (`src/plants/treeCrown.ts`) for shapes i
 second one, which is asked for once all ways of the first are made. On live it was in the first by chance, as it showed
 at one of the places that this one was written from. The first file has all that is met on the walk through the whole
 fair now (`tools/waysPage.js`), and the second what only photographs need.
+
+## What a picture lacks is made first
+
+Once the finish of the calm water stood behind the door, the basin in Moser's garden was empty for up to 3 s after an
+early leap. The ways behind the door were made in the order of the file, wherever one stood. Now each draw that is left
+out says how many of its triangles would show, and the card makes next what a picture lacks most (`leave` and `next` in
+`src/marquetry/ahead.ts`). What three.js draws by itself, such as water, is in sight and goes first. A test holds the
+order. To be measured on the mini.

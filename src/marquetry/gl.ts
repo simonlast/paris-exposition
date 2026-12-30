@@ -1998,16 +1998,16 @@ export async function glOver(
   const pipelines = new Map<string, GPURenderPipeline | Coming>()
   /**
    * The one of this name, which `make` makes if there is none. Where the draw may be left out for
-   * now, it may still be on its way.
+   * now, it may still be on its way. The sooner, the more triangles of it would show.
    */
-  function pipelineBy(key: string, waits: boolean, make: () => WayToDraw | undefined) {
+  function pipelineBy(key: string, waits: boolean, make: () => WayToDraw | undefined, shows = Infinity) {
     let made = pipelines.get(key)
     if (!made || (isComing(made) && (made.over || !waits))) {
       const way = make()
       made = way && makes.pipeline(way, waits)
       if (made) pipelines.set(key, made)
     }
-    if (made && isComing(made)) makes.leave()
+    if (made && isComing(made)) makes.leave(made, shows)
     return made
   }
   const layouts = new Map<
@@ -2176,9 +2176,10 @@ export async function glOver(
   /**
    * `waits` says that the draw may be left out while the card makes its program. So may all that
    * goes into the picture of the eye, which has several samples a dot and is soon drawn again. What
-   * has one may be drawn only once, such as the light of the sky.
+   * has one may be drawn only once, such as the light of the sky. `shows` is how many of its triangles are
+   * in the picture. Without it three.js found that it is in sight, and it goes before all others.
    */
-  function ready(mode: number, waits = false) {
+  function ready(mode: number, waits = false, shows?: number) {
     const p = s.program!
     const f = s.draw
     if (p.failed || !p.about) return
@@ -2245,8 +2246,11 @@ export async function glOver(
     ) {
       const what = [p.id, mode, bound.howId, stateId, feed.id, set.target],
         key = what.join(' ')
-      const made = pipelineBy(key, waits || samplesOf(f) > 1, () =>
-        pipelineOf(p, mode, bound.how, colorsOf(f), f, samplesOf(f)),
+      const made = pipelineBy(
+        key,
+        waits || samplesOf(f) > 1,
+        () => pipelineOf(p, mode, bound.how, colorsOf(f), f, samplesOf(f)),
+        shows,
       )
       if (!made || isComing(made)) return
       pipeline = made
@@ -2359,7 +2363,7 @@ export async function glOver(
   }
   // The pipeline that draws what `ready` was last asked for without its finish, if it hides
   // what is behind it and has no holes.
-  function bareOf(as: 'bare' | 'numbered' = 'bare') {
+  function bareOf(as: 'bare' | 'numbered', shows?: number) {
     const p = s.program!
     const whole =
       !p.holes &&
@@ -2372,8 +2376,11 @@ export async function glOver(
     if (!whole) return
     const key = as + ' ' + pipelineOfWhat.join(' ')
     const f = s.draw
-    return pipelineBy(key, true, () =>
-      pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), as),
+    return pipelineBy(
+      key,
+      true,
+      () => pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), as),
+      shows,
     )
   }
   // Buffers that a program looks its vertices up in.
@@ -3328,11 +3335,11 @@ export async function glOver(
         inBlocks = false,
         triangles = 0,
       ) {
-        const p = ready(C.TRIANGLES, true)
+        const p = ready(C.TRIANGLES, true, triangles)
         if (!p) return undefined
         const program = s.program!
         const { data, about } = program
-        const bare = kept?.shows && bareOf()
+        const bare = kept?.shows && bareOf('bare', triangles)
         // As if it had no program yet.
         if (bare && isComing(bare)) return undefined
         if (inBlocks) {

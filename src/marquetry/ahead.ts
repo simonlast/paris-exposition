@@ -23,8 +23,11 @@ export type Ways = {
   /** How many of them, from the first on, a page can't be shown without. All, if it doesn't say. */
   door?: number
 }
-/** Stands for a way that the card has yet to make. Whoever draws with it is left out meanwhile. */
-export type Coming = { over: boolean }
+/**
+ * Stands for a way that the card has yet to make. Whoever draws with it is left out meanwhile. `shows` is how many
+ * triangles the picture lacked for it at most, and when that was told.
+ */
+export type Coming = { over: boolean; shows?: { many: number; at: number } }
 export const isComing = (way: GPURenderPipeline | Coming): way is Coming => 'over' in way
 
 function named<A, B>({ vertex, fragment, ...way }: Told<A>, name: (m: A) => B): Told<B> {
@@ -35,6 +38,9 @@ function named<A, B>({ vertex, fragment, ...way }: Told<A>, name: (m: A) => B): 
 
 // GLSL lets a finish ask for the slope of a number anywhere.
 const loosely = 'diagnostic(off,derivative_uniformity);\n'
+
+// For so many milliseconds it counts that something was lacking in a picture.
+const lately = 200
 
 // Milliseconds that the card's reading of a shader is held after its last use, at least.
 const held = 5000
@@ -211,8 +217,12 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       used.set(key, { plain, made })
       return made
     },
-    /** Has it that the draw is left out for now. */
-    leave: () => void told.left++,
+    /** Has it that a draw is left out for now, of which so many triangles would show. */
+    leave(way: Coming, many = 0) {
+      told.left++
+      const at = performance.now()
+      if (!way.shows || many >= way.shows.many || at - way.shows.at > lately) way.shows = { many, at }
+    },
     /**
      * Asks for what a file knows, and ends when the card has made what the door waits for. `text`
      * gives a shader by its name there. A few at a time, as the page stands still while more is
@@ -270,12 +280,20 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
         void makeExtras()
       }
       if (!rest.length) return done()
-      const next = rest.values()
+      /** What a picture lacks most just now, as after a leap, or else the next in the order of the file. */
+      const next = () => {
+        const from = performance.now() - lately
+        const many = ({ waits: { shows } }: (typeof rest)[number]) =>
+          shows && shows.at >= from ? shows.many : 0
+        let best = 0
+        for (let i = 1; i < rest.length; i++) if (many(rest[i]) > many(rest[best])) best = i
+        return rest.splice(best, 1)[0]
+      }
       const several = async (_: unknown, i: number) => {
         // One at first, then one more at a time, or the page would stand still for all their texts
         // in the very picture in which one begins to walk.
         await new Promise((done) => setTimeout(done, i * 150))
-        for (const one of next) {
+        for (let one = next(); one; one = next()) {
           // It may have been drawn since with something that could not wait.
           if (!used.has(one.key)) await make(one)
           coming.delete(one.key)
