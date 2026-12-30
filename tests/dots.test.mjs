@@ -213,10 +213,24 @@ test('a card that falls behind gets three turns for a picture before it gets few
   assert.equal(paced(card([20, 30, 40, 60])).most, '3, 0', 'fewer dots where that is not enough')
   assert.equal(paced(card([7, 14, 20, 30]), { can: false }).most, '1, 0', 'as before without it')
 })
-test('after a slow stretch a picture gets two turns again', () => {
+test('three turns stay only where they bring more, and two come back', () => {
   const { seen } = paced((every, stage, x) => (x < 100 && every < 3 ? 20 : 10 + 4 * (stage - 1)))
   assert.equal(seen[900], '3, 1')
   assert.match(seen.at(-1), /^2/)
+  // The page is late now and then, however many turns there are.
+  const pace = paceOf(() => true)
+  let now = 0,
+    three = 0
+  for (let i = 0; i < 4000; i++) {
+    const every = pace.every()
+    if (every === 3) three++
+    const ms = 16.7 * (every + (i % 4 ? 0 : 1))
+    now += ms
+    pace.took(ms, every, now, { x: 0, z: 0 })
+  }
+  assert.equal(pace.every(), 2)
+  assert.ok(three < 200, `${three} of 4000 pictures with three turns`)
+  assert.ok(pace.stage() >= 1, 'and no dots are taken away for it')
 })
 test('one late picture now and then changes nothing', () => {
   const pace = paceOf(() => true)

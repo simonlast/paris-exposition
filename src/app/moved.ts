@@ -158,10 +158,12 @@ export function movedOn(
       {
         draw,
         whole,
+        full,
         handed,
       }: {
         draw?: (v: View, ms: number) => void
         whole: boolean
+        full: boolean
         handed: (drew: boolean) => void
       },
     ) {
@@ -174,7 +176,7 @@ export function movedOn(
       const shown = kept ? within(v, kept, before) : v
       aim(camera, shown, fov, edge)
       const projection = seen(camera)
-      beats.turn(projection, { draw: draw && (() => draw(next, ms)), whole, handed })
+      beats.turn(projection, { draw: draw && (() => draw(next, ms)), whole, full, handed })
       if (whole) unseen = false
       // Whatever lies over the scene goes by what is shown.
       aim(camera, shown, fov, 0)

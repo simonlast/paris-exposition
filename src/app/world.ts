@@ -1422,6 +1422,7 @@ export async function world(
     fov: number | undefined,
     every: number,
     news: boolean,
+    full: boolean,
     handed: (drew: boolean) => void,
   ) => {
     const w = canvas.clientWidth,
@@ -1429,7 +1430,7 @@ export async function world(
       ratio = ratioFor(w, h, devicePixelRatio, true),
       edge = edgeOf(w * ratio, ratio)
     const whole = !fits(w, h, ratio, edge, true) || !turned
-    const draws = news && (whole || mover!.free())
+    const draws = news && !full && (whole || mover!.free())
     if (whole && !draws) return false
     turned = true
     const camera = mover!.turn(v, now, fov, edge, every, {
@@ -1437,6 +1438,7 @@ export async function world(
         ? (v, ms) => drawn(v, time + ms, undefined, undefined, fov, undefined, every)
         : undefined,
       whole,
+      full,
       handed,
     })
     markers?.(camera)
