@@ -7,6 +7,7 @@ import { atCorners } from './corners.ts'
 import { probe } from './switches.ts'
 import { leaner } from './dots.ts'
 import { own } from './lists.ts'
+import { shelfNames, shelfRead } from './shelves.ts'
 import { placed } from './placed.ts'
 import { blockBits, blockOf, inOneGo } from './shows.ts'
 
@@ -776,8 +777,8 @@ ${s.replace(read, `depth_${name}(`)}`
           `all_=uint(gl_VertexIndex)+uint(gl_InstanceIndex)*${blockOf * inOneGo}u;` +
             `uint of_=5u*group_.x,end_=draws_[of_]+draws_[of_+2u],nth_=min(all_,end_-1u),block_=theirs[nth_/${blockOf}u],slot_=block_>>${blockBits},c_=(block_&${2 ** blockBits - 1}u)*${blockOf}u+nth_%${blockOf}u;` +
             `vec4 where_=texelFetch(slots_,ivec2(slot_&1023u,slot_>>10),0);if(c_>=uint(where_.w)||all_>=end_)c_=0u;` +
-            `uint at_=4u*uint(where_.y)+uint(where_.z)+(c_>>3),wide_=uint(textureSize(held_,0).x);` +
-            `corner_=int((slot_<<${own})|((texelFetch(held_,ivec2(at_%wide_,at_/wide_),0)[(c_>>1)&3u]>>(16u*(c_&1u)))&65535u));`,
+            `int at_=int(4u*uint(where_.y)+uint(where_.z)+(c_>>3));` +
+            `corner_=int((slot_<<${own})|((heldAt_(at_)[(c_>>1)&3u]>>(16u*(c_&1u)))&65535u));`,
         )
       }
       if (alone === 'numbered') after.push('copy=gl_InstanceIndex;')
@@ -892,7 +893,12 @@ ${s.replace(read, `depth_${name}(`)}`
     const number =
       (listing ? 'layout(set=2,binding=0) uniform List{int listed;};\n' : '') +
       (pulled
-        ? 'layout(std140,set=3,binding=0) uniform Group_{uvec4 group_;};\nlayout(std430,set=3,binding=1) readonly buffer Draws_{uint draws_[];};\nuint all_;\nlayout(std430,set=3,binding=2) readonly buffer Theirs{uint theirs[];};\nlayout(set=3,binding=3) uniform texture2D slots_;\nlayout(set=3,binding=4) uniform utexture2D held_;\nint corner_;\nlayout(location=0) flat out int triangle;\n'
+        ? 'layout(std140,set=3,binding=0) uniform Group_{uvec4 group_;};\nlayout(std430,set=3,binding=1) readonly buffer Draws_{uint draws_[];};\nuint all_;\nlayout(std430,set=3,binding=2) readonly buffer Theirs{uint theirs[];};\nlayout(set=3,binding=3) uniform texture2D slots_;\n' +
+          shelfNames('held_')
+            .map((name, i) => `layout(set=3,binding=${4 + i}) uniform utexture2D ${name};\n`)
+            .join('') +
+          shelfRead('heldAt_', 'held_') +
+          '\nint corner_;\nlayout(location=0) flat out int triangle;\n'
         : '') +
       (alone === 'numbered' && !stage ? 'layout(location=0) flat out int copy;\n' : '')
     const text = `#version 450\n#extension GL_EXT_samplerless_texture_functions : enable\n${number}${structsFirst.join('\n')}\n${block}${s}`
