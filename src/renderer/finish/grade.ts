@@ -70,7 +70,7 @@ export const gradeSteps: MoreSteps = {
        float w=.0001+exp(-12.*abs(near.y-min(own,finReach))/min(own,finReach));
        sum+=w*near.x;weight+=w;
       }
-      float lit=1.-exp(-finMagic.z*max(0.,sum/weight-.6*textureLod(finBeams,st,5.).x));
+      float lit=1.-exp(-finMagic.z*.8*max(0.,sum/weight-.85*textureLod(finBeams,st,5.).x));
       // Lit air also hides what is behind it, so a bright sky hardly gains.
       c+=lit*max(vec3(0.),.8*open*finBalance*finSun-c);
      }

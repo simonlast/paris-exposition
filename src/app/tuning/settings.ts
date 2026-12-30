@@ -94,7 +94,31 @@ export const groups: { name: string; rows: Row[]; open?: true }[] = [
 export const rows = groups.flatMap((g) => g.rows)
 
 /** Looks to begin from. */
-export const ready: Record<string, Partial<Look>> = {}
+export const ready: Record<string, Partial<Look>> = {
+  'Summer glow': { bloom: 0.2, bloomFrom: 0.9, beams: 0.6, motes: 0.5, saturation: 1.08 },
+  'Early mist': {
+    hour: 7.5,
+    shadows: 0.15,
+    haze: 3,
+    hazeColour: '#ffecd6',
+    mist: 0.003,
+    bloom: 0.35,
+    bloomFrom: 0.8,
+    softness: 0.25,
+    beams: 1,
+    motes: 0.6,
+  },
+  'Golden evening': {
+    hour: 18.5,
+    sunWarmth: 0.15,
+    haze: 2.5,
+    hazeColour: '#ffe2bd',
+    bloom: 0.25,
+    bloomFrom: 0.9,
+    beams: 0.6,
+  },
+  '1920s plate': { softness: 0.15, autochrome: 0.9, grain: 0.35, vignette: 0.3 },
+}
 
 export const changed = (look: Look) => rows.filter(({ key }) => look[key] !== plain[key])
 /** What goes to the scene: nothing at all where all is as it was made. */
