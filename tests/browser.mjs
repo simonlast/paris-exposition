@@ -872,7 +872,10 @@ async function between() {
     for (let i = 0; i < 60; i++) await new Promise((next) => requestAnimationFrame(next))
     return window.drawn - before
   })
-  assert.ok(stirred >= 24 && stirred <= 31, `standing, half of 60 turns bring a picture, not ${stirred}`)
+  assert.ok(
+    stirred >= 17 && stirred <= 21,
+    `standing, a third of 60 turns brings a picture, not ${stirred}`,
+  )
   // Who wants no motion gets none, and nothing is left on its way.
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.waitForTimeout(500)

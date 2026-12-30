@@ -9,6 +9,7 @@ import { archive } from '../archive/archive'
 import { noWebGPU } from '../marquetry/support.ts'
 import { goOld } from '../renderer/cutting'
 import { probe } from '../renderer/profiling.ts'
+import { calmPace } from './calm.ts'
 import { inTime, waiting } from './ahead.ts'
 import { attention, staysAwake } from './attention.ts'
 import { startsAgain, treadsLightly } from './fallen.ts'
@@ -574,6 +575,8 @@ let lastTime: number | undefined,
   rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
   settling = 0
+// How often what moves by itself goes on for whoever stands still.
+const calm = calmPace()
 // `renderProbe.queued` allows more, 0 for as many as the browser takes. It can change at any time.
 const pictures = inTime(
   () => draw?.idle(),
@@ -650,7 +653,7 @@ function frame(time: number, late = false) {
     widen(dt)
     const motion = !matched && moves()
     if (dirty) settling = matched ? 0 : 8
-    const news = dirty || settling > 0 || (motion && time - renderTime >= stirs)
+    const news = dirty || settling > 0 || (motion && calm.due(time - renderTime))
     // Where the card takes several turns for a picture, the last one goes along with the eye meanwhile.
     if (every) {
       if (news || draw.turning()) {
@@ -664,6 +667,7 @@ function frame(time: number, late = false) {
     // Whoever zooms into a comparison sees its last picture larger. The scene follows at rest.
     const turning = !!matched && plates.turning()
     if (!turning && news) {
+      calm.drew(!dirty && settling <= 0)
       if (!dirty) settling--
       // The scene may ask for another frame while it draws this one. A comparison is drawn
       // only when asked, so that must not be lost, or its pictures stay as they opened.
@@ -718,11 +722,6 @@ function frame(time: number, late = false) {
   held = false
   next()
 }
-/**
- * For whoever stands still, leaves, jets, water and clouds get a new picture after so many milliseconds: every
- * second turn of the screen at most. With ten a second they went in steps that one sees.
- */
-const stirs = 32
 /** Whether leaves, clouds and water go on. */
 const moves = () => !reduceMotion.matches
 // Turns of the screen since the last picture was begun.
@@ -749,6 +748,7 @@ function shows(time: number, every: number, news: boolean, full: boolean) {
       dots: `${canvas.width}x${canvas.height}, ${Math.round(100 * draw!.part())} % of them drawn`,
     })
   since = 0
+  calm.drew(!dirty && settling <= 0)
   if (!dirty) settling--
   dirty = false
   if (changed) {
