@@ -30,7 +30,7 @@ import crownParts from 'virtual:crowns'
 import treesURL, { whole as wholeTrees } from 'virtual:trees'
 import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
-import { foliageTexture, grownTrees } from '../plants/foliage'
+import { foliageTexture, grownTrees, standing } from '../plants/foliage'
 import { underBridge, visibleIron } from '../places/bridge/bridgeIron'
 import { lampShadow } from '../places/bridge/bridgeLights'
 import { sunOnly } from '../renderer/cast'
@@ -2017,5 +2017,6 @@ export async function world(
     tune,
     /** What a pass of the look costs is told by leaving it out for some pictures. */
     rests: () => finish?.rests,
+    trees: standing.map(({ tree: { x, z, height } }) => ({ x, z, height })),
   })
 }

@@ -65,7 +65,7 @@ const world = async () => Object.assign(draw, { expect() {}, push() {}, still() 
     setTimeout(() => handed(drew))
     return drew
   },
-  part: () => 1, idle: () => new Promise((done) => setTimeout(done, window.busy ?? 0)), pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => true, finished: () => window.whole !== false, resting: () => true, calm: () => true, tune: async (look) => { window.tuned = look }, rests: () => undefined }); Object.assign(world, { world })
+  part: () => 1, idle: () => new Promise((done) => setTimeout(done, window.busy ?? 0)), pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => window.sharp !== false, finished: () => window.whole !== false, resting: () => true, calm: () => true, tune: async (look) => { window.tuned = look }, rests: () => undefined }); Object.assign(world, { world })
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await r.fulfill({ contentType: 'text/javascript', body })
   })
@@ -628,6 +628,34 @@ async function exercise(mobile, part = 'all') {
     await page.waitForSelector('#tour', { state: 'detached' })
     await page.waitForSelector('#tourBtn')
     await click('#archiveBtn')
+    // Until the fair can be drawn from behind a card, what was there stays, and is never black.
+    if (quick) {
+      await page.evaluate(() => {
+        window.sharp = false
+        location.hash += '&card=A45530'
+      })
+      await page.waitForSelector('#lastly:visible')
+      const dot = () =>
+        page
+          .locator('#lastly')
+          .evaluate((c) => [...c.getContext('2d').getImageData(9, 9, 1, 1).data].join())
+      assert.equal(await dot(), '153,170,187,255')
+      assert.ok(await page.isHidden('#lightbox.live'))
+      await page.evaluate(() => (window.sharp = true))
+      await page.waitForSelector('#lightbox.live')
+      await page.waitForSelector('#lastly', { state: 'hidden' })
+      await click('#closePhoto')
+      await click('#archiveBtn')
+      await page.evaluate(() => (window.sharp = false))
+      await click('.tile[data-photo="A45530"]')
+      await page.waitForFunction(() => location.hash.includes('card=A45530'))
+      await page.waitForTimeout(900)
+      assert.ok(await page.isVisible('#archive'), 'the wall stays behind it')
+      await page.evaluate(() => (window.sharp = true))
+      await page.waitForSelector('#archive', { state: 'hidden' })
+      await click('#closePhoto')
+      assert.ok(await page.isVisible('#archive'))
+    }
     // Behind one with a camera stands the fair. Its corner is up from the start, and one steps in there.
     await click('.tile[data-photo="A45530"]')
     await page.waitForSelector('#lightbox.curling')
@@ -695,6 +723,8 @@ async function exercise(mobile, part = 'all') {
       await page.waitForSelector('#pair[data-photo="A45530"]')
     }
     // Both sides share one zoom, which a link keeps.
+    await page.waitForSelector('body:not(.unready)')
+    await page.waitForTimeout(200)
     await click('#frame')
     await page.waitForSelector('body.enlarged')
     const crop = () => page.locator('#original').evaluate((e) => e.style.transform)
