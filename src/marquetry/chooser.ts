@@ -2156,6 +2156,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
           told.short = false
         }
         told.chosen = frame
+        if (called === 'eye')
+          says(
+            `eye chooses, blind ${blind}, tells ${tells}, reading ${reading}, last asked ${asked}, twice ${twice}`,
+          )
         const near = kept ? store.strain : Math.min(spare, store.strain)
         if (tells) {
           const needs = lists.needs()
@@ -2553,7 +2557,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
   let wants: Wants = { above: none(), floor: 1, around: none() }
   // Whether an answer is on its way.
   let reading = false
+  const says = (what: string) => heard < 3 && probe?.mark?.(`answer ${heard}, picture ${frame}: ${what}`)
   function remember(encoder: GPUCommandEncoder) {
+    says('asked')
     asked = frame
     const told = [...views].filter((one) => one.many)
     let size = 0
@@ -2572,7 +2578,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
       floor = Math.max(...told.map(({ floor }) => floor))
     reading = true
     async function learn() {
+      says('card has it')
       await back.mapAsync(GPUMapMode.READ)
+      says('read')
       const got = new Float32Array(back.getMappedRange(0, 4 * size).slice(0))
       back.unmap()
       card.stock.give(back)
@@ -2583,6 +2591,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6) {
         wide: store.wide,
         telling,
       })
+      says('counted')
       needed.set(counted.needed)
       surrounds.set(counted.surrounds)
       lately = counted.lately
