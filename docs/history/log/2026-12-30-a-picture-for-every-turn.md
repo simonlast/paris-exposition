@@ -38,3 +38,7 @@ unread. That count was only taken down where a picture ended by itself (`present
 handed over before that, so the count only grew, and after 12 MB nothing finer came any more. Now it is taken down
 there too. `tests/marquetry/between.mjs` tells how much counts as unread after each way: 3.9 and 7.5 MB before, 0
 now. The numbers of pictures a second measured before this are too good, as much of the scene was still coarse.
+
+A moved picture also had about 2 % fewer triangles than one that isn't. It takes in a little more at each edge, and
+how fine a shape has to be goes by the angle of the whole height, so all shapes were held 6 % coarser. `widen` in
+moved.ts now tells by how much the picture is larger, and a shape is as fine as without it.

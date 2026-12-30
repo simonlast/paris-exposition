@@ -2,6 +2,7 @@ import * as T from 'three'
 import type { Card } from '../marquetry/gl.ts'
 import { beatsOn, follows, lastOf } from '../marquetry/beats.ts'
 import { betweenOn } from '../marquetry/between.ts'
+import { softer } from '../marquetry/joined.ts'
 import { walkingEye, type View } from '../world/model.ts'
 
 // The walk where the card needs several turns of the screen for a picture: each is drawn for where the eye
@@ -55,6 +56,21 @@ export function within<V extends View>(v: V, kept: View, before = kept): V {
     yaw: kept.yaw + yaw / rad,
     pitch: kept.pitch + pitch / rad,
   }
+}
+
+/** Has a camera take in as much more as a page has dots beyond each edge. A dot stays as large as without. */
+export function widen(
+  camera: T.PerspectiveCamera,
+  { width, height }: { width: number; height: number },
+  edge: number,
+) {
+  const inner = (height - 2 * edge) / height
+  if (edge) {
+    camera.aspect = width / height
+    camera.fov = (2 / rad) * Math.atan(Math.tan((camera.fov * rad) / 2) / inner)
+  }
+  // How fine a shape has to be goes by the angle that the picture's height takes in, and that is larger now.
+  softer.set(camera, inner)
 }
 
 /** Follows the views, once a turn, and tells where one will be. */
