@@ -177,8 +177,8 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     // With fewer dots than the screen has, a picture alone tells each dot too little. So it adds to what
     // the ones before have shown, at any speed, and the more the nearer its samples lie.
     float part=scarce>0.?scarce*dot_.a:freshly((u-st)/pixels);
-    // Waves run by themselves (images.ts).
-    if(told.a<0.)part=max(part,-told.a);
+    // Waves run by themselves (images.ts). At rest the uniform of that name says how much of each picture counts.
+    if(told.a<0.&&rest<=0.)part=max(part,-told.a);
     if(part>.99||was.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
     }
