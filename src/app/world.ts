@@ -41,7 +41,7 @@ import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
 import { joinSeeThrough } from '../renderer/seeThrough.ts'
 import { glimpse } from '../renderer/glimpse'
-import { poolPictures } from '../renderer/around.ts'
+import { poolPictures, type PlantsFor } from '../renderer/around.ts'
 import { poolsFrom } from '../renderer/poolFiles.ts'
 import { waterUniforms } from '../renderer/water.ts'
 import { fairJets, runningWater } from '../renderer/jets.ts'
@@ -61,7 +61,7 @@ import {
   mirrorScaleMoving,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
-import { drawnAt, ratioFor, restOf, stagesOf } from '../renderer/dots.ts'
+import { drawnAt, ratioFor, paceOf, restOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
 import { skyDome } from '../renderer/sky'
@@ -69,6 +69,7 @@ import { tracedLight } from '../light/truth.ts'
 import { parisLight } from '../light/parisLight'
 import { arrive } from '../loading/arrive.ts'
 import { entrance } from './flight.ts'
+import { movedOn } from './moved.ts'
 import { nearFrom } from './near.ts'
 import { daylight } from '../light/daylight'
 import { probe } from '../renderer/profiling'
@@ -114,7 +115,7 @@ import { comers } from '../renderer/steady'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
-import { cityShade, closeCity, reflectedCity } from '../kit/kit'
+import { cityShade, closeCity, reflectedCity, roughPlants } from '../kit/kit'
 import { skyline } from '../places/city/index'
 import { byWebGPU, core, cutting } from '../renderer/cutting'
 import { cardThere } from '../marquetry/support.ts'
@@ -818,8 +819,14 @@ export async function world(
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
   let poolsLeft = true
-  // Whether the plants are set out for a pool just now, and not for the visitor.
+  // Whether the plants are set out for a mirror just now, and not for the visitor.
   let elsewhere = false
+  const plantFor =
+    (seconds: number) =>
+    (eye: T.Vector3, all: T.Frustum, mirror: PlantsFor = 'side') => {
+      elsewhere = true
+      advanceTrees(seconds, eye, all, undefined, undefined, mirror)
+    }
   let sent = 0
   const stepPools = (
     light: string,
@@ -840,17 +847,11 @@ export async function world(
       landing: joined?.landing(),
       full: sent - before > 2e6,
       hidden,
-      plant(eye, all, forPool) {
-        elsewhere = true
-        advanceTrees(seconds, eye, all, undefined, undefined, undefined, forPool)
-      },
+      plant: plantFor(seconds),
     })
   }
   if (probe) {
-    const plant = (eye: T.Vector3, all: T.Frustum) => {
-      elsewhere = true
-      advanceTrees(0, eye, all, undefined, undefined, undefined, 'side')
-    }
+    const plant = plantFor(0)
     probe.mirrors = {
       pools: aroundPools.pools,
       windows: reflectWindows.spots,
@@ -878,8 +879,11 @@ export async function world(
   // Pictures of what was made after the first look stay small as long, so that the line is free for shapes.
   let shapesFirst = false
   let pushes = false
+  // Whether pictures are moved in between now.
+  let turned = false
   const eyeRests = restOf(),
-    stages = stagesOf()
+    // With 0 the scene finds out by itself whether pictures are moved in between.
+    stages = paceOf(() => !!mover && probe?.every === 0)
   // Whether the last picture was one at rest, and when it was begun.
   let rested = true,
     // Of the picture's dots, how large a share the scene was last drawn with.
@@ -921,6 +925,7 @@ export async function world(
         reflection.layers.enable(5)
         reflection.layers.enable(reflectedGround)
         reflection.layers.enable(reflectedCity)
+        reflection.layers.enable(roughPlants)
       }
     }
     const clears = renderer.autoClear
@@ -953,6 +958,45 @@ export async function world(
     mirrorTime = seconds
     riverLasts.drawn(eye, scale)
   }
+  const card = over?.gl.getExtension('MARQUETRY_card') as Card | null | undefined
+  /** How many dots the page has, and of these so many at each edge that it doesn't show (moved.ts). */
+  function fits(w: number, h: number, ratio: number, edge: number, only = false) {
+    const [wide, high] = [w, h].map((n) => Math.floor(n * ratio) + 2 * edge)
+    if (canvas.width === wide && canvas.height === high) return true
+    if (only) return false
+    // It rounds down.
+    renderer.setDrawingBufferSize((wide + 0.01) / ratio, (high + 0.01) / ratio, ratio)
+    canvas.style.setProperty(
+      'object-view-box',
+      edge ? `inset(${(100 * edge) / high}% ${(100 * edge) / wide}%)` : 'none',
+    )
+    return false
+  }
+  /** Has a camera take in as much more at each edge. */
+  function widen(camera: T.PerspectiveCamera, edge: number) {
+    const { width, height } = canvas
+    camera.aspect = width / height
+    camera.fov = (2 / rad) * Math.atan((Math.tan((camera.fov * rad) / 2) * height) / (height - 2 * edge))
+  }
+  const mover =
+    card &&
+    movedOn(card, (to, v, fov, edge) => {
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight
+      to.near = nearFrom(v.y)
+      to.far = camera.far
+      to.fov = fov ?? (w < h ? 70 : 55)
+      to.aspect = w / h
+      if (edge) widen(to, edge)
+      to.updateProjectionMatrix()
+      to.position.set(v.x, eyeLevel(v), v.z)
+      to.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
+      to.updateMatrixWorld()
+    })
+  const textureOf = (picture: T.Texture) =>
+    card!.textureOf(
+      (renderer.properties.get(picture) as { __webglTexture: WebGLTexture }).__webglTexture,
+    )
   // `rested`: a tool draws what whoever stands still soon sees, with the true mirrors of the pools.
   const draw = (
     v: View & { rested?: boolean },
@@ -962,6 +1006,8 @@ export async function world(
     fov?: number,
     /** A walk behind a postcard keeps its horizon where the photograph has it (src/archive/postcard). */
     framed?: { rise: number; roll: number },
+    // In how many turns of the screen, if it is moved in between.
+    every = 1,
   ) => {
     if (lens) {
       if (crop && metered !== lens.id) draw(v, time, lens)
@@ -1001,7 +1047,7 @@ export async function world(
     const still = calmly || !!lens
     if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun, v)
     // Not while a place is still coming, as that takes time of its own.
-    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, begun, v)
+    else if (!still && !lens && !joined?.landing()) stages.took(begun - before, every, begun, v)
     before = begun
     rested = still
     const stage = lens ? undefined : stages.stage()
@@ -1018,8 +1064,8 @@ export async function world(
           : ratioFor(w, h, devicePixelRatio, true)
     const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage, w, h, devicePixelRatio)
     part = drawn
-    if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio))
-      renderer.setDrawingBufferSize(w, h, ratio)
+    const edge = every > 1 ? mover!.edge(w * ratio) : 0
+    fits(w, h, ratio, edge)
     camera.aspect = w / h
     // Restore walking clearance on the first frame out of any distant plate.
     // Aloft nothing stands close to the eye. Depth is shared out from the near
@@ -1038,6 +1084,7 @@ export async function world(
       )
     } else {
       if (camera.view?.enabled) camera.clearViewOffset()
+      if (edge) widen(camera, edge)
       camera.updateProjectionMatrix()
       if (lens || framed) camera.projectionMatrix.elements[9] = lens ? lens.shift * 2 : framed!.rise
     }
@@ -1216,14 +1263,17 @@ export async function world(
       opening: arriving,
       landing: joined?.landing(),
       hidden,
+      plant: plantFor(seconds),
     }
-    // What the windows drawn in this frame show from behind the visitor's back. The trees that
-    // stand there are put out for them alone, and never for the main picture.
+    // Windows have the leaves put out for each of their pictures, so the visitor's come after them.
     const mirroring = !probe?.withoutMirrors && (moved || relit || unsharp || again)
-    const mirrored = mirroring ? reflectWindows.plan(mirrors) : undefined
-    const rests = !moved && !relit && !again && !elsewhere && !mirrored
-    elsewhere = false
-    advanceTrees(seconds, camera.position, frustum, hidden, mirrored, rests)
+    const mirrored = mirroring && reflectWindows.plan(mirrors)
+    const plantForVisitor = () => {
+      const rests = !moved && !relit && !again && !elsewhere
+      elsewhere = false
+      advanceTrees(seconds, camera.position, frustum, hidden, rests)
+    }
+    if (!mirrored) plantForVisitor()
     if (moved || relit || again) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -1247,7 +1297,7 @@ export async function world(
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false
-      if (mirrored) advanceTrees(seconds, camera.position, frustum, hidden)
+      if (mirrored || elsewhere) plantForVisitor()
       probe?.end()
     }
     // The sky moves about a pixel per second in the reflection. Refresh it
@@ -1303,13 +1353,19 @@ export async function world(
       air.uniforms.solarDirection.value,
       1 - air.uniforms.cloudCover.value,
       time,
-      crop &&
-        new T.Vector4(
-          crop.x / crop.width,
-          1 - (crop.y + crop.h) / crop.height,
-          crop.w / crop.width,
-          crop.h / crop.height,
-        ),
+      crop
+        ? new T.Vector4(
+            crop.x / crop.width,
+            1 - (crop.y + crop.h) / crop.height,
+            crop.w / crop.width,
+            crop.h / crop.height,
+          )
+        : edge
+          ? new T.Vector4(
+              ...[canvas.width, canvas.height].map((n) => -edge / (n - 2 * edge)),
+              ...[canvas.width, canvas.height].map((n) => n / (n - 2 * edge)),
+            )
+          : undefined,
       plate && {
         light: plate,
         held: sky.held.value,
@@ -1319,12 +1375,18 @@ export async function world(
         },
       },
       Math.sqrt(still ? 1 : (probe?.drawn ?? drawn)),
+      every > 1
+        ? {
+            parts: every,
+            keep: (depth) => mover!.keep(textureOf(depth), camera, v),
+          }
+        : undefined,
     )
     ;[smoke.value, mist.value] = thick
     if (!lens) metered = undefined
     else if (!crop && !rough()) metered = lens.id
     riverGlimpse.stop()
-    markers?.(camera)
+    if (every === 1) markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     if (prepareRest)
       void prepareRest(() => {
@@ -1355,6 +1417,36 @@ export async function world(
     // view still waits for.
     if (sendRest) void risen.then(() => outlined).then(sendRest)
     sendRest = undefined
+  }
+  /**
+   * One turn of the screen in which the newest picture is moved to where the eye is by now. With `news` a new
+   * one is begun if the card is free for it, and that is told. `handed` hears that the card got something.
+   */
+  const step = (
+    v: View,
+    time: number,
+    fov: number | undefined,
+    every: number,
+    news: boolean,
+    handed: (drew: boolean) => void,
+  ) => {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight,
+      ratio = ratioFor(w, h, devicePixelRatio, true),
+      edge = mover!.edge(w * ratio)
+    const whole = !fits(w, h, ratio, edge, true) || !turned
+    const draws = news && (whole || mover!.free())
+    if (whole && !draws) return false
+    turned = true
+    const camera = mover!.turn(v, fov, edge, every, {
+      draw: draws
+        ? (v, turns) => drawn(v, time + (turns * 1000) / 60, undefined, undefined, fov, undefined, every)
+        : undefined,
+      whole,
+      handed,
+    })
+    markers?.(camera)
+    return draws
   }
   // Programs that nothing showed with at the gate are made once the door is open. What needs one is
   // left out until then. The view asks again by itself, but shadows and mirrors that stay do not.
@@ -1792,6 +1884,20 @@ export async function world(
   return Object.assign(drawn, {
     settled: () => refined,
     part: () => part,
+    /** In how many turns of the screen a picture of the walk is drawn, or undefined if none is moved in between. */
+    turns: () => {
+      const every = Math.min(3, Math.floor(probe?.every || stages.every()))
+      return mover && every > 1 && !probe?.walkPixels ? every : undefined
+    },
+    step,
+    /** Whether something is still on its way to the screen. */
+    turning: () => turned && mover!.owes(),
+    /** Each picture is shown as it was drawn again. */
+    still() {
+      if (!turned) return
+      turned = false
+      mover!.stop()
+    },
     kept,
     expect(v: View) {
       letGo(v)

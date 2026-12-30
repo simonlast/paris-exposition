@@ -39,9 +39,12 @@ const wide = 4096,
 // Beside it lies room for the true mirrors of a walker, at most this large: two rows, each with the
 // mirrors of all pools in view as one place saw them.
 const calm = { wide: 2048, high: 1024, rows: 2 }
-// The sheet as the eye sees it now, and the rows that a whole view would have in it and in the mirrors.
-// They don't go by the dots of the moment, as fewer are drawn in motion and the water would change.
-const sheetNow = { wide: 2048, high: 1408, rows: 1000 }
+// The sheet as the eye sees it now: the rows that a whole view would have in it and in the mirrors, and
+// the most that it may have in all. The rows don't go by the dots of the moment, as fewer are drawn in
+// motion and the water would change. The sheet is only as large as the water in view needs, in steps, as
+// the card writes and reads all of it for every picture, however little of it is used. It grows at once
+// and shrinks after so many pictures in which half of it would do.
+const sheetNow = { wide: 2048, high: 1408, rows: 1000, step: 128, shrinks: 120 }
 const storeHigh = slots * tall + calm.rows * calm.high
 // The picture runs from a little below the horizon to straight up. Its rows lie closest
 // just over the horizon, where a pool looks from most places.
@@ -466,15 +469,15 @@ const copy = new T.ShaderMaterial({
     }`,
 })
 
-// Lays the mirrors that are kept into the sheet as the eye sees them now, one pool at a time.
+// Lays the mirrors that are kept into the sheet as the eye sees them now: one of these for each pool.
 const lay = new T.ShaderMaterial({
   name: 'mirror of this moment',
   depthTest: false,
   depthWrite: false,
   uniforms: {
     around: { value: null },
-    // The part of the sheet, the way back from it into the scene, the eye's image under the water, and
-    // the level of that.
+    // The part of the sheet, from its low corner to its high one, the way back from it into the scene,
+    // the eye's image under the water, and the level of that.
     part: { value: new T.Vector4() },
     back: { value: new T.Matrix4() },
     image: { value: new T.Vector3() },
@@ -485,8 +488,9 @@ const lay = new T.ShaderMaterial({
     kept: { value: Array.from({ length: calm.rows }, () => new T.Vector4()) },
     counts: { value: Array.from({ length: calm.rows }, () => new T.Vector2()) },
   },
-  vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `uniform sampler2D around;uniform vec4 part;uniform mat4 back;uniform vec3 image;uniform float level;
+  vertexShader:
+    'uniform vec4 part;varying vec2 at;void main(){at=position.xy;gl_Position=vec4(mix(part.xy,part.zw,position.xy*.5+.5)*2.-1.,0.,1.);}',
+  fragmentShader: `uniform sampler2D around;varying vec2 at;uniform mat4 back;uniform vec3 image;uniform float level;
     uniform mat4 project[${calm.rows}];uniform vec4 kept[${calm.rows}];uniform vec2 counts[${calm.rows}];
     // How far in front of the mirror's eye the first thing at this place of its picture is.
     float deepAt(vec2 u,int i){
@@ -540,16 +544,16 @@ const lay = new T.ShaderMaterial({
       return share;
     }
     void main(){
-      vec4 to=back*vec4((gl_FragCoord.xy-part.xy)/part.zw*2.-1.,1.,1.);
+      vec4 to=back*vec4(at,1.,1.);
       vec3 ray=normalize(to.xyz/to.w-image);
-      vec3 at=image+ray*(level-image.y)/max(ray.y,1e-4),sum=vec3(0.);
+      vec3 from=image+ray*(level-image.y)/max(ray.y,1e-4),sum=vec3(0.);
       // The row that counts more comes first, as it often is enough.
       int first=counts[1].x>counts[0].x?1:0;
       float all=0.,most=0.;
       for(int k=0;k<${calm.rows};k++){
         int i=k==0?first:1-first;
         if(counts[i].x<=0.||(all>.9*counts[first].x&&counts[i].x<.01*all)) continue;
-        vec3 seen; float sure,share=shownIn(i,at,ray,seen,sure),own=share*sure*counts[i].x;
+        vec3 seen; float sure,share=shownIn(i,from,ray,seen,sure),own=share*sure*counts[i].x;
         sum+=own*seen; all+=own; most=max(most,share);
       }
       gl_FragColor=all>0.?vec4(sum/all,most):vec4(0.);
@@ -614,6 +618,12 @@ function sightOf(lens: T.PerspectiveCamera) {
 
 /** Which of a pool's pictures plants are put out for. */
 export type ForPool = 'side' | 'mirror'
+/**
+ * The mirror that plants are put out for: a pool's, or that of glass, by the thing that keeps its
+ * picture (`of`), how many times coarser it may be than what the eye sees, and whoever looks into it now.
+ */
+export type PlantsFor =
+  ForPool | { of: object; coarser: number; viewer?: { place: T.Vector3; view: T.Frustum } }
 export type AroundUpdate = {
   renderer: T.WebGLRenderer
   scene: T.Scene
@@ -1170,30 +1180,52 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     aroundUniforms.around.value = store!.texture
     return parts
   }
-  // Lays both rows into the sheet for this eye. The water reads it from here on.
-  let now: T.WebGLRenderTarget | undefined
+  // Lays both rows into the sheet for this eye, all pools at once. The water reads it from here on.
+  let now: T.WebGLRenderTarget | undefined,
+    roomy = 0
+  const laid = Array.from({ length: mirrors }, () => {
+    const quad = new T.Mesh(new T.PlaneGeometry(2, 2), lay.clone())
+    quad.frustumCulled = false
+    return quad
+  })
+  const table = new T.Group().add(...laid)
+  /** The sheet, with room for so much. */
+  function sheetFor(w: number, h: number) {
+    const [wide, high] = [w, h].map((v) => Math.ceil(v / sheetNow.step) * sheetNow.step)
+    roomy = now && 2 * wide * high < now.width * now.height ? roomy + 1 : 0
+    now ??= new T.WebGLRenderTarget(wide, high, { type: T.HalfFloatType, depthBuffer: false })
+    if (roomy > sheetNow.shrinks) now.setSize(wide, high)
+    else now.setSize(Math.max(wide, now.width), Math.max(high, now.height))
+    return now
+  }
+  // What it was last laid out from: the pools and the mirrors, and how much each of those counted.
+  let from: unknown[] = []
   function layNow(update: AroundUpdate, pools: Water[]) {
     const { renderer, eye } = update,
-      { mirrorPart, mirrorProject, mirrorNow } = aroundUniforms,
-      { uniforms: own } = lay
-    now ??= new T.WebGLRenderTarget(sheetNow.wide, sheetNow.high, {
-      type: T.HalfFloatType,
-      depthBuffer: false,
-    })
-    now.scissorTest = true
-    mirrorNow.value = now.texture
+      { mirrorPart, mirrorProject, mirrorNow } = aroundUniforms
+    const needs = [...pools, ...rows.flatMap((row) => [row?.project, row?.counts])]
+    if (rested && needs.length === from.length && needs.every((v, i) => v === from[i])) return
+    from = needs
     for (const part of mirrorPart.value) part.set(0, 0, 0, 0)
-    const quad = new T.Mesh(sheet.geometry, lay),
-      clears = renderer.autoClear
-    quad.frustumCulled = false
-    renderer.autoClear = false
-    own.around.value = store!.texture
     const jobs = layMirrors(update, pools.slice(0, mirrors), dots(eye))
+    if (!jobs.length) return
     // Never more than there is room for.
     const fit = Math.min(1, sheetNow.high / jobs.reduce((sum, { h }) => sum + h, 0))
-    jobs.forEach(({ pool, part, w: across, h: along, y: from }, i) => {
-      const w = Math.min(sheetNow.wide, across),
-        [y, h] = [Math.ceil(from * fit), Math.floor(along * fit)]
+    for (const job of jobs)
+      Object.assign(job, {
+        w: Math.min(sheetNow.wide, job.w),
+        y: Math.ceil(job.y * fit),
+        h: Math.floor(job.h * fit),
+      })
+    const target = sheetFor(
+        Math.max(...jobs.map(({ w }) => w)),
+        Math.max(...jobs.map(({ y, h }) => y + h)),
+      ),
+      { width, height } = target
+    mirrorNow.value = target.texture
+    laid.forEach((quad, i) => (quad.visible = i < jobs.length))
+    jobs.forEach(({ pool, part, w, h, y }, i) => {
+      const { uniforms: own } = laid[i].material
       behind(eye, above, pool.level, glass)
       placeMirror(pool, glass, i)
       // From the part of the view that the water fills to the whole of the sheet that it has there.
@@ -1204,8 +1236,9 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
           .makeScale(2 / wideOf.x, 2 / wideOf.y, 1)
           .multiply(new T.Matrix4().makeTranslation(-middle.x, -middle.y, 0)),
       )
-      mirrorPart.value[i].set(0, y / sheetNow.high, w / sheetNow.wide, h / sheetNow.high)
-      own.part.value.set(0, y, w, h)
+      mirrorPart.value[i].set(0, y / height, w / width, h / height)
+      own.around.value = store!.texture
+      own.part.value.set(0, y / height, w / width, (y + h) / height)
       own.back.value.copy(mirrorProject.value[i]).invert()
       own.image.value.setFromMatrixPosition(glass.matrixWorld)
       own.level.value = pool.level
@@ -1216,14 +1249,14 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
         own.project.value[r].copy(row!.project[k])
         own.kept.value[r].copy(row!.part[k])
       })
-      now!.viewport.set(0, y, w, h)
-      now!.scissor.copy(now!.viewport)
-      renderer.setRenderTarget(now!)
-      renderer.render(quad, cameras[0])
     })
+    // Nothing of what it held before is needed, so the card fetches nothing.
+    const clears = renderer.autoClear
+    renderer.autoClear = true
+    renderer.setRenderTarget(target)
+    renderer.render(table, cameras[0])
     renderer.setRenderTarget(null)
     renderer.autoClear = clears
-    own.around.value = null
   }
   // Copies one of nothing, so that the card has what that needs before anybody rests.
   let copies = false

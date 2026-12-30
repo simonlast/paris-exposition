@@ -1,5 +1,6 @@
 import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
+import { missed, type Copies } from './arrivals.ts'
 import { stretchOf, type Bends, type Stood } from './aim.ts'
 import { own } from './lists.ts'
 import { programsOn, type Program } from './programs.ts'
@@ -81,6 +82,8 @@ const leap = 0.1
 
 // A step that was missed more than so many times over changes what one sees as it comes (`arrived`).
 const plainly = 2
+// Nothing one looks at stands closer to the eye, in metres. Many balls are all round it, however little they change.
+const closest = 0.5
 // After a leap thousands come at once. So many are told, and so many copies are looked at.
 const mostLanded = 4096
 const mostLooks = 20000
@@ -924,6 +927,7 @@ const farthest = (kind: string) => /* wgsl */ `
   textureStore(after,at.xy,vec4f(far,0.,0.,0.));
 }`
 
+type Stand = Copies & { travels?: boolean }
 type Known = {
   shape: Shape
   piece: number
@@ -937,11 +941,8 @@ type Known = {
   /** The logarithm of each chunk's error, and which tiles of pairs have copies of it (ranges.ts). */
   fine: Float32Array
   tiles: Set<number>
-  /**
-   * Where its copies stand: how many from which number on in the table they were given in, so many numbers
-   * apart. Or for those that travel, from which place on in the list of copies.
-   */
-  stands: { from: number; step: number; many: number; travels?: boolean }[]
+  /** Where its copies stand, in the table they were given in. Those that travel: in the list of copies. */
+  stands: Stand[]
 }
 
 /** Its programs, by what they do, for `programsOn`. */
@@ -2651,7 +2652,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       let i = 0
       some.forEach(({ moves, data, from, step, many, base, massed, item, travels }, k) => {
         const one = about[k]
-        one.stands.push(travels ? { from: at + i, step: 1, many, travels } : { from, step, many })
+        const place: Stand = travels
+          ? { from: at + i, step: 1, many, most: 0, travels }
+          : { from, step, many, most: 0 }
+        one.stands.push(place)
         const far = still?.moves ? Math.ceil((moves ?? 0) * carries) : 0
         const how = !still?.moves ? all : far > 0 && far < 4096 ? (all & 3) | (far << 4) : 0
         if (!one.how && how) {
@@ -2666,6 +2670,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           const n = 16 * i,
             row = from + c * step
           const size = stretchOf(data, row)
+          place.most = Math.max(place.most, size)
           for (let k = 0; k < 12; k++) real[n + k] = data[row + k]
           real[n + 12] = size
           real[n + 13] = base < 0 ? base - (c * step) / 4 : base + (c * step) / 4
@@ -2747,20 +2752,18 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       for (const { one, s } of now) {
         const { step, stands } = one
         const at = 8 * (step + s)
-        const [bx, by, bz, wide, error] = steps.real().subarray(at, at + 5)
-        for (const { from, step: apart, many, travels } of stands) {
-          const block = travels ? copies.holds(from) : undefined
-          if (travels && !block) continue
-          const m = block?.real ?? table
-          let k = block ? 16 * (from - block.at) : from
-          for (let i = 0; i < many && looks > 0; i++, looks--, k += block ? 16 : apart) {
-            const most = block ? m[k + 12] : stretchOf(m, k)
-            if (!most) continue
-            const x = m[k] * bx + m[k + 1] * by + m[k + 2] * bz + m[k + 3],
-              y = m[k + 4] * bx + m[k + 5] * by + m[k + 6] * bz + m[k + 7],
-              z = m[k + 8] * bx + m[k + 9] * by + m[k + 10] * bz + m[k + 11]
-            const away = Math.hypot(x - eye[0], y - eye[1], z - eye[2]) - wide * most
-            if (error * most > plainly * slope * Math.max(0, away)) tell(x, y, z, wide * most)
+        const ball = steps.real().subarray(at, at + 5)
+        for (const place of stands) {
+          if (looks <= 0) return
+          looks -= place.many
+          const block = place.travels ? copies.holds(place.from) : undefined
+          if (!place.travels) missed(ball, table, place, eye, plainly * slope, tell, closest * metre)
+          else if (block) {
+            const from = 16 * (place.from - block.at)
+            let most = 0
+            for (let i = 0; i < place.many; i++) most = Math.max(most, block.real[from + 16 * i + 12])
+            const now = { ...place, from, step: 16, most, sized: true }
+            missed(ball, block.real, now, eye, plainly * slope, tell, closest * metre)
           }
         }
       }
@@ -2776,8 +2779,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     },
     about,
     surrounded,
-    /** Whether nothing around the eye was too rough when it was last looked through. */
-    roundWhole: () => round.whole,
     without,
     /**
      * Whether nobody sees the pictures yet. Until then only what the scene can't be shown

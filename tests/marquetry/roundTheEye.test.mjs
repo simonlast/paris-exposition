@@ -2,16 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { roundTheEye } from '../../src/marquetry/roundTheEye.ts'
 
-const over = (moves, busy, many = 24, whole = true) => {
+const over = (moves, busy, many = 24) => {
   const turns = roundTheEye()
-  return Array.from({ length: many }, (_, i) => turns(moves, busy(i), whole))
+  return Array.from({ length: many }, (_, i) => turns(moves, busy(i)))
 }
 test('An eye at rest looks through both in every picture', () => {
   assert.deepEqual(new Set(over(false, () => true)), new Set(['both']))
-})
-test('At rest nothing is fetched beyond what must stay before that is there', () => {
-  assert.deepEqual(new Set(over(false, () => true, 24, false)), new Set(['about']))
-  assert.ok(over(true, () => true, 24, false).includes('beyond'))
 })
 test('While it moves they take turns, in pictures that choose nothing else', () => {
   const got = over(true, (i) => i % 2 === 0)

@@ -410,3 +410,56 @@ test('After a leap the water shows the plain sky, and its own mirror a few frame
     }
   }
 })
+
+test('What the water shows is laid out once a picture, on a sheet no larger than the water in view', () => {
+  const at = new T.Vector3(0, 0, -2080)
+  for (const x of [-6, 6])
+    addWater(new T.PlaneGeometry(8, 5).rotateX(-Math.PI / 2), new T.Matrix4().setPosition(x, 0, at.z))
+  const scene = new T.Scene(),
+    eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000),
+    pools = poolPictures(scene)
+  const { mirrorNow, mirrorPart, mirrorShown } = aroundUniforms
+  let onto,
+    drawn = []
+  const card = {
+    ...renderer,
+    setRenderTarget: (target) => (onto = target),
+    render: () => drawn.push([onto, card.autoClear]),
+  }
+  const look = (far, on) => {
+    drawn = []
+    eye.position.set(on, 1.62, at.z + far)
+    eye.rotation.set(-0.1, 0, 0, 'YXZ')
+    eye.updateMatrixWorld()
+    const clip = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
+    pools.step({
+      ...{ renderer: card, scene, eye, frustum: new T.Frustum().setFromProjectionMatrix(clip) },
+      ...{ light: 'day', still: false, busy: false, full: false, hidden: () => false, plant() {} },
+    })
+    return drawn.filter(([target]) => target && target.texture === mirrorNow.value)
+  }
+  let widest = 0
+  for (const far of [8, 18]) {
+    for (let i = 0; i < 200; i++) look(far, 0.01 * i)
+    assert.equal(mirrorShown.value, 1, `from ${far} m`)
+    const sheets = look(far, 2.01)
+    // Both pools at once, and nothing of the last picture is fetched.
+    assert.equal(sheets.length, 1)
+    const [[{ width, height }, clears]] = sheets
+    assert.ok(clears)
+    const used = mirrorPart.value.filter(({ z }) => z > 0)
+    assert.equal(used.length, 2)
+    const wide = Math.max(...used.map(({ z }) => z)) * width,
+      high = used.reduce((sum, { w }) => sum + w, 0) * height
+    assert.ok(
+      width < 2 * wide + 128 && height < 2 * high + 128,
+      `${width} x ${height} for ${wide} x ${high}`,
+    )
+    widest = Math.max(widest, width * height)
+    // From far off the water is small, and so is its sheet.
+    if (far === 18) assert.ok(width * height < widest / 2)
+  }
+  // Whoever stands still needs no new one.
+  for (let i = 0; i < 60; i++) look(18, 2.01)
+  assert.equal(look(18, 2.01).length, 0)
+})

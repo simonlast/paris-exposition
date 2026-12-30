@@ -14,7 +14,7 @@ import type { ForPool } from '../renderer/around.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
 import { nearShape } from './nearShapes.ts'
 import { needles } from './sprigs.ts'
-import { closeCity, placement, reflectedCity } from '../kit/kit.ts'
+import { closeCity, leavesInGlass, placement, roughPlants } from '../kit/kit.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
 import {
   ageratum,
@@ -3302,6 +3302,7 @@ const always = (
   mesh.geometry.setAttribute('dim', new T.InstancedBufferAttribute(dim, 4, true))
   // As no leaf grows, only the wind carries it: .4 times .03 and .004 along each axis.
   mesh.geometry.userData.moves = 0.016
+  if (!small.has(kind)) mesh.layers.enable(leavesInGlass)
   scene.add(mesh)
   return {
     /** Nothing of it is asked for from farther than this. */
@@ -3472,7 +3473,9 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
     // The sun and the mirrors only need the lightest plant. Clipped tiles lie
     // on a core that already casts.
     sketches[0].castShadow = kind !== 'box' && kind !== 'dwarfBox' && kind !== 'yew'
-    if (!small.has(kind)) sketches[1].layers.enable(reflectedCity)
+    if (!small.has(kind)) sketches[1].layers.enable(roughPlants)
+    // Glass mirrors the plants themselves, which get simpler with their size in the mirror.
+    if (!small.has(kind) && !pieces) sketches[0].layers.enable(leavesInGlass)
     sketches[0].layers.enable(lampShadow)
     const ball = sketches[0].boundingSphere!
     const plot: Plot = {
