@@ -25,9 +25,13 @@ export function textsIn(code, name = 'some.ts') {
   return texts
 }
 
-/** The same for all of src, file by file. */
+/**
+ * The same for all of src, file by file. The archive is left out: its cards are drawn on a sheet of their
+ * own, straight in WebGL, and nothing of that is ever translated for the card.
+ */
 export const shaderTexts = (root) =>
   globSync('src/**/*.ts', { cwd: root })
+    .filter((name) => !name.startsWith('src/archive/'))
     .sort()
     .map((name) => [name, textsIn(readFileSync(join(root, name), 'utf8'), name)])
     .filter(([, texts]) => texts.length)
