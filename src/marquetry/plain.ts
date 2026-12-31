@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type { Grown, Writer } from './grown.ts'
+import { piecesOf, type Grown, type Level, type Writer } from './grown.ts'
 import { movesAlone } from './joined.ts'
 import { standIn, type About } from './ready.ts'
 import { sheetOf } from './sheet.ts'
@@ -92,6 +92,19 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
       for (const [name] of own) one.geometry.attributes[name].needsUpdate = true
     }
   }
+}
+
+/** The geometry of a shape that brings its own levels (grown.ts), and what a page without WebGPU draws of it. */
+export function grownShape(grown: Grown, levels: Level[], write: Writer, about: About) {
+  const source = Object.assign(() => new Uint8Array(0), {
+    steps: async (step: number) => piecesOf(grown, step, write),
+    top: () => piecesOf(grown, -1, write),
+  })
+  const plain = levels.map((one, k): PlainLevel => ({
+    error: one.error,
+    shape: () => levelOf(grown, one, k, write, about),
+  }))
+  return { shape: standIn(about, { head: grown.head, source }), plain }
 }
 
 /** All parts of one level of a shape that brings its own (grown.ts), as three.js draws them. */

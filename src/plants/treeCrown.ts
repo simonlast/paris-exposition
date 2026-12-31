@@ -6,11 +6,9 @@ import { lightKept } from '../light/name.ts'
 import { onlyOnCard } from '../renderer/pictures.ts'
 import { staysIn } from '../renderer/joined.ts'
 import { ballPages } from '../marquetry/balls.ts'
-import { piecesOf } from '../marquetry/grown.ts'
-import { levelOf, plainly } from '../marquetry/plain.ts'
+import { grownShape, plainly } from '../marquetry/plain.ts'
 import { cutting } from '../renderer/cutting.ts'
 import type { Layers } from '../marquetry/shape.ts'
-import { standIn } from '../marquetry/ready.ts'
 import type { Everywhere } from '../marquetry/store.ts'
 import { dapple, roundWood, treeHabit } from './treeMaterial.ts'
 import { armLeaves, reacher, swings, type Stand } from './armReach.ts'
@@ -583,17 +581,13 @@ export function plantCrowns(
       veins: leafy(form),
     }
     const write = leafWriter(levels)
-    const source = Object.assign(() => new Uint8Array(0), {
-      steps: async (step: number) => piecesOf(pieces, step, write),
-      top: () => piecesOf(pieces, -1, write),
-    })
     const box = reach.clone()
     const about = {
       lists: crownLists.map((list) => ({ ...list })),
       box: [...box.min.toArray(), ...box.max.toArray()],
       triangles: levels[0].corners * (tree.count / 3),
     }
-    const shape = standIn(about, { head: pieces.head, source })
+    const { shape, plain: byLevel } = grownShape(pieces, levels, write, about)
     shape.userData.everywhere = crownStays
     const wood = limbsFrom(tree, limbsOf(form), woodOff)
     wood.userData.everywhere = woodStays
@@ -635,14 +629,7 @@ export function plantCrowns(
     const plain = cutting
       ? []
       : [
-          plainly(
-            scene,
-            whole,
-            levels.map((one, k) => ({
-              error: one.error,
-              shape: () => levelOf(pieces, one, k, write, about),
-            })),
-          ),
+          plainly(scene, whole, byLevel),
           plainly(
             scene,
             limbs,
