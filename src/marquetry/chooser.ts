@@ -12,7 +12,7 @@ import { servesOf, type Sight } from './serves.ts'
 import { inTurn, placeOf, recalling, rowsFor, rowWords } from './recalled.ts'
 import { listHead, looking, measuring, range, rangeBytes, rangesOf } from './ranges.ts'
 import { countingApart } from './counting.ts'
-import { stays } from './needs.ts'
+import { stays, tick } from './needs.ts'
 import { notches } from './notches.ts'
 import type { Shape, Store, Wants } from './store.ts'
 
@@ -1182,7 +1182,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       if (state < 2 || was >= 2) return
       if (landed.length < mostLanded) landed.push({ one, s, at: frame })
       since[one.step + s] = frame
-      cameAt[one.step + s] = heard
+      cameAt[one.step + s] = clock
     },
     waits(shape, s, by) {
       const one = known.get(shape)
@@ -1201,7 +1201,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     },
     lately(shape, s) {
       const one = known.get(shape)
-      return !!one && Math.max(lately[one.step + s] ?? 0, cameAt[one.step + s]) > heard - stays
+      return !!one && Math.max(lately[one.step + s] ?? 0, cameAt[one.step + s]) > clock - stays
     },
     round(shape, s) {
       const one = known.get(shape)
@@ -2346,12 +2346,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       store.ask(one.shape, got[at] - one.step, real[at + 1], who)
     }
   }
-  // What was fetched ahead, by the answers after which it was asked for. Nobody uses it yet, so it
+  // What was fetched ahead, and when it was asked for. Nobody uses it yet, so it
   // stays only as long as other things that nobody needs.
-  let fetched: { heard: number; bytes: number }[] = []
+  let fetched: { at: number; bytes: number }[] = []
   /** The same, but what is missed most first, and no more than there is room for beside the rest. */
   function askAhead(got: Uint32Array<ArrayBuffer>) {
-    fetched = fetched.filter((one) => one.heard > heard - stays)
+    fetched = fetched.filter((one) => one.at > clock - stays)
     let room = store.spare() - fetched.reduce((sum, { bytes }) => sum + bytes, 0)
     const real = new Float32Array(got.buffer)
     const by = (i: number) => real[header + most + 2 * i + 1]
@@ -2368,7 +2368,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       bytes += shape.bytes[step - first]
       store.ask(shape, step - first, by(i), 'ahead')
     }
-    if (bytes) fetched.push({ heard, bytes })
+    if (bytes) fetched.push({ at: clock, bytes })
   }
   /**
    * All that stands around the eye counts as needed, but only so many times coarser than what
@@ -2582,6 +2582,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   let asked = 0
   // Learn from the card what the views need: each as it was chosen last, all at one moment.
   let heard = 0,
+    // The time of the last answer (needs.ts), and when that was by the page's own.
+    clock = 0,
+    toldAt = 0,
     // The frame that the last answer was about. Whether what came later is needed is not known.
     asOf = 0
   type Needs = {
@@ -2621,6 +2624,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     reading = true
     async function learn() {
       await back.mapAsync(GPUMapMode.READ)
+      const time = performance.now()
+      clock = tick(clock, time - toldAt)
+      toldAt = time
       const got = new Float32Array(back.getMappedRange(0, 4 * size).slice(0))
       back.unmap()
       card.stock.give(back)
@@ -2629,6 +2635,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         lists,
         strain: store.strain,
         wide: store.wide,
+        now: clock,
         telling,
       })
       needed.set(counted.needed)

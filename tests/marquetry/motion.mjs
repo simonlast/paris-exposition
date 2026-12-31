@@ -95,6 +95,9 @@ try {
     if (crowded)
       (failed++,
         console.log(`WRONG  ${name} · ${Math.round(100 * crowded)} % of all triangles in one picture`))
+    const again = Math.max(...frames.map((one) => one.again || 0))
+    if (again)
+      (failed++, console.log(`WRONG  ${name} · ${again} bytes sent again of what had been seen before`))
     const late = frames.filter((one) => one.late)
     if (late.length)
       (failed++,

@@ -4,14 +4,14 @@ import { count, type Counted, type Question, type Table } from './needs.ts'
 export type Ask = { of: number; tables: Table[] } | { of: number; id: number; question: Question }
 export type Answer = { id: number; counted: Counted }
 
-type Known = { tables: Table[]; last?: Counted; answers: number }
+type Known = { tables: Table[]; last?: Counted }
 const none = new Float32Array(0)
 const known = new Map<number, Known>()
 self.onmessage = ({ data }: MessageEvent<Ask>) => {
   let one = known.get(data.of)
-  if (!one) known.set(data.of, (one = { tables: [], answers: 0 }))
+  if (!one) known.set(data.of, (one = { tables: [] }))
   if ('tables' in data) return void one.tables.push(...data.tables)
-  const counted = count(one.tables, data.question, one.last, ++one.answers)
+  const counted = count(one.tables, data.question, one.last)
   // The page gets one of its own.
   one.last = { ...counted, needed: none, surrounds: none }
   // Megabytes that only the next answer needs stay here.

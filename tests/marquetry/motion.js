@@ -332,7 +332,8 @@ const slow = [30, 240]
  * before the first frame unless it is `unrested`. If it `shows`, it only waits as the fair does.
  * `step` may do more before a frame. With `fewer` no picture at rest may draw a larger share of
  * the triangles that the last view has in all. If it is `even`, no picture from there on may have more dots
- * off than those at rest have, by that factor: nothing comes late after a jump.
+ * off than those at rest have, by that factor: nothing comes late after a jump. From the frame `known` on
+ * all has been seen before, and nothing may be sent to the card again.
  */
 export const cases = {
   'close to a trunk, as the page opens': {
@@ -395,6 +396,14 @@ export const cases = {
     even: { from: 5, by: 2 },
     planted: true,
     at: (k) => (k < 5 ? [36, 36, 2.4, 1.7, 0] : [-3, 6, 0, 2.2, -0.15]),
+  },
+  // One looks at something else for a while and comes back. All must be there in the first picture.
+  'away for a while and back': {
+    frames: 90,
+    known: 70,
+    even: { from: 70, by: 2 },
+    planted: true,
+    at: (k) => (k < 10 || k >= 70 ? [-3, 6, 0, 2.2, -0.15] : [-30, -34, 2.4, 1.7, 0]),
   },
   'jumps into what is new': {
     frames: 100,
@@ -538,6 +547,7 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
     planted,
     fewer,
     even,
+    known,
   } = cases[name]
   const place = make?.(seed) ?? at
   const files = line(seed, late)
@@ -645,6 +655,7 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
       short,
       served,
       triangles,
+      sent: store.sent,
       waits: store.waits(),
       strain: +store.strain.toFixed(2),
     }
@@ -670,6 +681,10 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
     const rest = Math.max(...all.slice(-10).map((one) => one.off))
     for (const one of all)
       one.late = one.frame >= even.from && one.off > even.by * rest && one.off / rest
+  }
+  if (known) {
+    const before = all[known - 1].sent
+    for (const one of all) one.again = one.frame >= known && one.sent - before
   }
   return all
 }
