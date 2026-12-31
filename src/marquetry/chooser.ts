@@ -12,6 +12,7 @@ import { servesOf, type Sight } from './serves.ts'
 import { inTurn, placeOf, recalling, rowsFor, rowWords } from './recalled.ts'
 import { listHead, looking, measuring, range, rangeBytes, rangesOf } from './ranges.ts'
 import { reachOf } from './reach.ts'
+import { run, runsOf } from './runs.ts'
 import { countingApart } from './counting.ts'
 import { stays } from './needs.ts'
 import { notches } from './notches.ts'
@@ -27,6 +28,9 @@ import type { Shape, Store, Wants } from './store.ts'
 
 /** Pieces that are looked at together. */
 const chunk = 64
+// How many runs of pieces (runs.ts) a view may ask for, and twice as many chunks of a single piece. Of the fair's
+// 4.4 million chunks no place asks for more than some 60,000 runs and 170,000 single pieces.
+const mostRuns = 1 << 20
 const slotsWide = 1024
 /** What can be missed in one look. The rest is asked for next time. */
 const asks = 4096
@@ -296,9 +300,9 @@ export function poured(device: GPUDevice, words: number) {
 const copied = 'struct Copy{x:vec4f,y:vec4f,z:vec4f,most:f32,base:f32,group:u32,item:u32,};'
 const standing =
   'fn stands(c:Copy,p:vec3f)->vec3f{let v=vec4f(p,1.);return vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));}'
-const chunked = 'struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};'
+const chunked = 'struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,less:u32,};'
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,runs:u32,turns:u32,nth:u32,moved:f32,};
 // Whether a group is written in blocks, see blockOf in shows.ts.
 fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 ${copied}
@@ -385,7 +389,7 @@ ${behind}
 // Those that the first go left for the second.
 @compute @workgroup_size(64) fn late(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
   let id=(g.x+g.y*1024u)*64u+k;
-  if(id<atomicLoad(&tally[7])){consider(work[look.half+id].x);}
+  if(id<min(atomicLoad(&tally[7]),look.runs)){consider(work[3u*look.runs+id].x);}
 }
 fn consider(id:u32){
   let pair=pairs[id];
@@ -401,21 +405,33 @@ fn consider(id:u32){
   // Small things hide next to nothing.
   if(look.solid>0u&&some.ball.w*c.most<${smallest}*distance(at,look.eye)){return;}
   // All of these are finer than anyone can see from here.
-  if(some.error<1e19&&over(c,some.reach,some.error)*look.near<=1.){return;}
+  let by=over(c,some.reach,some.error);
+  if(some.error<1e19&&by*look.near<=1.){return;}
   if(look.go>0u){
     if(behindNow(at,some.ball.w*c.most+carried(c),c.group)){
-      if(look.go==1u){work[look.half+atomicAdd(&tally[7],1u)]=vec2u(id,0u);}
-      return;
+      if(look.go==2u){return;}
+      let n=atomicAdd(&tally[7],1u);
+      // If there is no room to leave it for later it is looked at now.
+      if(n<look.runs){work[3u*look.runs+n]=vec2u(id,0u);return;}
     }
   } else if(behind(at,some.ball.w*c.most)){return;}
-  // Most of what stands far off comes as one single piece. Those are written from the end, for 64 of
-  // them to share a group. Each pair is written once at most, so the two never meet.
+  // Most of what stands far off comes as one single piece. Those have a list of their own, for 64 of
+  // them to share a group.
   if(some.count==1u){
-    let end=select(arrayLength(&work),look.half,look.go>0u);
-    work[end-1u-atomicAdd(&tally[11],1u)]=vec2u(pair.x,some.first);
+    let n=atomicAdd(&tally[11],1u);
+    if(n<2u*look.runs){work[look.runs+n]=vec2u(pair.x,some.first);}
     return;
   }
-  work[atomicAdd(&tally[0],1u)]=vec2u(pair.x,(some.first<<7u)|some.count);
+  var many=some.count;
+  if(some.error<1e19){
+    let less=by*look.near*unpack4x8unorm(some.less);
+    for(var k=0u;k<3u;k++){if(less[k]<=1.){many=min(many,${run}u*(k+1u));break;}}
+  }
+  let runs=(many+${run - 1}u)/${run}u;
+  let to=atomicAdd(&tally[0],runs);
+  for(var k=0u;k<runs&&to+k<look.runs;k++){
+    work[to+k]=vec2u(pair.x,((some.first+${run}u*k)<<7u)|min(${run}u,many-${run}u*k));
+  }
 }`
 const pieces = /* wgsl */ `
 @group(0) @binding(0) var<uniform> look:Look;
@@ -479,24 +495,25 @@ fn need(step:u32,by:f32){
   if(look.around>0u){all=by*look.strain;}
   atomicMax(&needs[step],bitcast<u32>(all));
 }
-@compute @workgroup_size(${chunk}) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
-  let id=g.x+g.y*1024u;
+@compute @workgroup_size(${4 * run}) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
+  let id=(g.x+g.y*1024u)*4u+k/${run}u;
   if(id>=atomicLoad(&tally[0])){return;}
   let some=work[id];
-  if(k<(some.y&127u)){consider(some.x,(some.y>>7u)+k);}
+  let i=k%${run}u;
+  if(i<(some.y&127u)){consider(some.x,(some.y>>7u)+i);}
 }
-// The chunks of one piece, from the end of the list.
+// The chunks of one piece, which have a list of their own.
 @compute @workgroup_size(64) fn single(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
   let id=(g.x+g.y*1024u)*64u+k;
   if(id>=atomicLoad(&tally[11])){return;}
-  let one=work[select(arrayLength(&work),look.half,look.go>0u)-1u-id];
+  let one=work[look.runs+id];
   consider(one.x,one.y);
 }
 // Those that the first go left for the second.
 @compute @workgroup_size(64) fn late(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
   let id=(g.x+g.y*1024u)*64u+k;
   if(id>=min(atomicLoad(&tally[8]),${mostLeft}u)){return;}
-  let one=work[2u*look.half+id];
+  let one=work[4u*look.runs+id];
   consider(one.x,one.y);
 }
 fn consider(copy:u32,i:u32){
@@ -523,7 +540,7 @@ fn consider(copy:u32,i:u32){
       if(look.go==2u){return;}
       let n=atomicAdd(&tally[8],1u);
       // If there is no room to leave it for later it is drawn at once.
-      if(n<${mostLeft}u){work[2u*look.half+n]=vec2u(copy,i);return;}
+      if(n<${mostLeft}u){work[4u*look.runs+n]=vec2u(copy,i);return;}
     }
   } else if(look.around==0u&&behind(at,p.ball.w*c.most)){return;}
   if(p.taker>0u){need(p.taker-1u,by);}
@@ -642,7 +659,10 @@ const count = /* wgsl */ `
 @group(0) @binding(4) var<storage,read_write> goes:array<u32>;
 ${shared}
 fn spread(at:u32,n:u32){args[at]=min(n,1024u);args[at+1u]=(n+1023u)/1024u;args[at+2u]=1u;}
-@compute @workgroup_size(1) fn some(){spread(0u,tally[0]);spread(8u,(tally[11]+63u)/64u);}
+@compute @workgroup_size(1) fn some(){
+  spread(0u,(min(tally[0],look.runs)+3u)/4u);
+  spread(8u,(min(tally[11],2u*look.runs)+63u)/64u);
+}
 // How many each group has, and how many come before those of its kind. Kept here, as a loop
 // that waits for the card's far memory at every step takes it half a millisecond.
 var<workgroup> own_:array<u32,${most}>;
@@ -701,7 +721,7 @@ fn block(g:u32,from_:u32,as_:u32,free:u32){
   for(var g=k;g<look.groups;g+=${lanes}u){tally[${header}u+g]=0u;}
   if(k>0u){return;}
   tally[0]=0u;tally[11]=0u;tally[1]=tally[6];
-  spread(0u,(tally[7]+63u)/64u);
+  spread(0u,(min(tally[7],look.runs)+63u)/64u);
   spread(4u,(min(tally[8],${mostLeft}u)+63u)/64u);
 }
 @compute @workgroup_size(${lanes}) fn rest(@builtin(local_invocation_index) k:u32){
@@ -1038,7 +1058,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   const { STORAGE, COPY_SRC, COPY_DST, UNIFORM, INDIRECT, INDEX, MAP_READ } = GPUBufferUsage
   const tallySize = 4 * (header + most + 2 * asks)
   let marks: GPUBuffer | undefined, shown: GPUBuffer | undefined
-  let work: GPUBuffer | undefined
+  let work: GPUBuffer | undefined,
+    runs = 0
   // What the ranges of pairs hold, and those that can matter to the view that chooses just now.
   const ranges = rangesOf()
   let ranged: GPUBuffer | undefined, nearby: GPUBuffer | undefined
@@ -1277,18 +1298,21 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     pass.end()
   }
 
+  /** What the chunk at `at` can be passed over by. Without errors it always matters. */
+  function rough(at: number, errors?: number[]) {
+    const { error, less } = errors ? runsOf(errors) : { error: 1e20, less: 0xffffff }
+    shapes.real()[at + 8] = error
+    shapes.whole()[at + 11] = less
+  }
   /** Chunks with pieces of a step that has to be drawn from everywhere must not be passed over. */
   function binds(one: Known, s: number) {
     const { begin, taker, steps: made, lean, here } = one.shape
-    const cr = shapes.real()
     const from = holding(one.shape, begin[s]),
       to = begin[s + 1] > begin[s] ? holding(one.shape, begin[s + 1] - 1) + 1 : from
     for (let n = from; n < to; n++) {
       const takers = insideOf(one.shape, n).map((i) => taker[i])
       const always = takers.some((t) => t < 0 || (here[t] && lean?.[t]))
-      cr[12 * (one.chunks + n) + 8] = always
-        ? 1e20
-        : takers.reduce((n, t) => Math.max(n, made[5 * t + 4]), 0)
+      rough(12 * (one.chunks + n), always ? undefined : takers.map((t) => made[5 * t + 4]))
     }
     if (to > from) shapes.change(one.chunks + from, to - from)
     ranges.changed(one.tiles)
@@ -1421,9 +1445,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       const inside = insideOf(shape, n)
       const takers = [...new Set(inside.map((i) => taker[i]))]
       const always = takers.includes(-1)
+      rough(at, always ? undefined : inside.map((i) => made[5 * taker[i] + 4]))
       cr.set(around(ball, 4, inside), at)
       if (!always) cr.set(around(made, 5, takers), at + 4)
-      cr[at + 8] = always ? 1e20 : takers.reduce((n, s) => Math.max(n, made[5 * s + 4]), 0)
       one.fine[n] = Math.log2(Math.max(cr[at + 8], 1e-9))
       c[at + 9] = one.piece + inside[0]
       c[at + 10] = inside.length
@@ -1442,7 +1466,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     const look = make(lookSize, UNIFORM | COPY_DST)
     // The same for the second go, and the list of chunks, with room for what waits for it.
     let lookAgain: GPUBuffer | undefined, left: GPUBuffer | undefined
-    let half = 0
     let second: ((look: GPUBuffer, last: GPUTextureView) => Record<Job, Bound>) | undefined,
       again: { id: string; groups: Record<string, GPUBindGroup> } | undefined
     const tally = make(tallySize, STORAGE | COPY_SRC | COPY_DST)
@@ -1697,12 +1720,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           whole[111] = 1
         }
         whole.set(blocks, 116)
+        whole[149] = runs
         if (how.twice) {
-          if (!left || half < pairs.count) {
+          if (!left || left.size < 8 * (4 * runs + mostLeft)) {
             const old = left
             card.after(() => old?.destroy())
-            half = Math.ceil(1.25 * pairs.count)
-            left = make(8 * (2 * half + mostLeft), STORAGE)
+            left = make(8 * (4 * runs + mostLeft), STORAGE)
             bound = ''
           }
           if (rows.size < rowsFor.bytes) {
@@ -1715,7 +1738,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           const size = String(to.picture?.size)
           if (size !== rowsSize) encoder.clearBuffer(rows)
           rowsSize = size
-          whole.set([1, half, how.turns ?? 0, ++nth], 148)
+          whole.set([1, runs, how.turns ?? 0, ++nth], 148)
           words[152] = how.moved ?? 0
         }
         const chunksFor = how.twice ? left! : work!
@@ -1864,9 +1887,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       marks?.destroy()
       marks = named(make(8 * Math.max(1024, steps.count), STORAGE), 'marks')
     }
-    if (!work || work.size < 8 * pairs.count) {
+    // No chunk has more than four runs.
+    if (runs < Math.min(mostRuns, 4 * pairs.count)) {
+      runs = Math.min(mostRuns, 1024 * Math.ceil((8 * pairs.count) / 1024))
       work?.destroy()
-      work = named(make(16 * Math.max(1024, pairs.count), STORAGE), 'work')
+      work = named(make(8 * 3 * runs, STORAGE), 'work')
     }
     const boxes = Math.ceil(pairs.count / range)
     if (!ranged || ranged.size < rangeBytes * boxes) {
