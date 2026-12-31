@@ -290,6 +290,37 @@ function judge(a, b, last) {
   return { thick: sum, largest, at, flips, stray, gone }
 }
 
+/** A bed of plants before the eye, each of many small leaves. */
+function bed({ finishes, scene }) {
+  const roll = dice(9),
+    place = []
+  const at = new T.Vector3(),
+    way = new T.Quaternion(),
+    corner = new T.Vector3()
+  for (let leaf = 0; leaf < 2400; leaf++) {
+    at.set(roll() - 0.5, roll(), roll() - 0.5).multiplyScalar(0.8)
+    way.setFromEuler(new T.Euler(6 * roll(), 6 * roll(), 6 * roll()))
+    for (const [x, y] of [
+      [-0.02, 0],
+      [0.02, 0],
+      [0, 0.09],
+    ])
+      place.push(...corner.set(x, y, 0).applyQuaternion(way).add(at))
+  }
+  const plant = new T.BufferGeometry()
+  plant.setAttribute('position', new T.Float32BufferAttribute(place, 3))
+  plant.computeVertexNormals()
+  plant.userData.massed = true
+  const plants = new T.InstancedMesh(plant, finishes.leaf, 600),
+    m = new T.Matrix4()
+  for (let i = 0; i < plants.count; i++) {
+    const [x, z] = [-12 + 0.6 * (i % 30), -2 - 0.6 * Math.floor(i / 30)]
+    plants.setMatrixAt(i, m.makeRotationY(6 * roll()).setPosition(x, ground(x, z), z))
+  }
+  plants.computeBoundingSphere()
+  scene.add(plants)
+}
+
 const smooth = (t) => T.MathUtils.smoothstep(t, 0, 1)
 const circle = (r, a) => [r * Math.cos(a), r * Math.sin(a)]
 const MB = 2 ** 20
@@ -299,7 +330,8 @@ const slow = [30, 240]
  * `at` says where the visitor is in a frame: x, z, yaw, metres above the ground and pitch.
  * `late` is how many frames a file takes, and `room` how much the card may hold. It rests
  * before the first frame unless it is `unrested`. If it `shows`, it only waits as the fair does.
- * `step` may do more before a frame.
+ * `step` may do more before a frame. With `fewer` no picture may draw a larger share than the first of
+ * the triangles that the last view has in all, and at rest none more than the second.
  */
 export const cases = {
   'close to a trunk, as the page opens': {
@@ -354,6 +386,14 @@ export const cases = {
     },
   },
   'leaps, all at hand': { frames: 100, at: (k) => leap(Math.floor(k / 10)) },
+  // The card keeps the room for the triangles of its fullest pass for good, so leaves must never all
+  // be drawn in one picture, neither at rest nor when one has just arrived.
+  'standing among leaves after a jump': {
+    frames: 50,
+    fewer: [1.1, 0.6],
+    planted: true,
+    at: (k) => (k < 5 ? [36, 36, 2.4, 1.7, 0] : [-3, 6, 0, 2.2, -0.15]),
+  },
   'jumps into what is new': {
     frames: 100,
     late: [2, 10],
@@ -482,12 +522,26 @@ function mirror({ joined, renderer, world: { scene, camera } }) {
 }
 
 export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) {
-  const { frames, at, make, step, late = [0, 0], unrested, shows, trades, mirrored, leafy } = cases[name]
+  const {
+    frames,
+    at,
+    make,
+    step,
+    late = [0, 0],
+    unrested,
+    shows,
+    trades,
+    mirrored,
+    leafy,
+    planted,
+    fewer,
+  } = cases[name]
   const place = make?.(seed) ?? at
   const files = line(seed, late)
   const open = async (plain) => {
     const world = fair()
     if (leafy) crowns(world)
+    if (planted) bed(world)
     if (trades) world.trade = trading(world)
     world.trade?.(new T.Vector3(...circle(8, 0)))
     const shown = await stage(document.createElement('canvas'), world, {
@@ -574,11 +628,12 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
     await step?.(k, { joined, size: resize, files })
     look(now.world.camera, ...place(k))
     now.world.trade?.(now.world.camera.position)
-    now.renderer.shadowMap.needsUpdate ||= k % 6 === 0
+    // A picture that draws the shadows too is drawn the usual way, with all there is. The fair draws them before.
+    now.renderer.shadowMap.needsUpdate ||= !fewer && k % 6 === 0
     shown = k
     if (mirrored) mirror(now)
     now.draw()
-    const { rough, seen, missed, short, served } = joined.told()
+    const { rough, seen, missed, short, served, triangles } = joined.told()
     const store = joined.store()
     const told = {
       rough,
@@ -586,6 +641,7 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
       missed,
       short,
       served,
+      triangles,
       waits: store.waits(),
       strain: +store.strain.toFixed(2),
     }
@@ -595,5 +651,17 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
     await settle(behind)
   }
   await settle(0)
+  if (fewer) {
+    Object.assign(window.renderProbe, { turns: 1, atOnce: true })
+    for (let i = 0; i < 8; i++) {
+      now.draw()
+      await turn()
+    }
+    const whole = joined.told().triangles
+    for (const one of all) {
+      const share = one.triangles / whole
+      one.crowded = share > fewer[+(one.frame > frames - 15)] && share
+    }
+  }
   return all
 }
