@@ -35,6 +35,8 @@ Test what the change touches, once. The whole set runs when branches are joined 
 
 ## Before a release
 
+The [gate](gate.md) says whether a version may go live: something better, nothing worse than chance explains.
+
 | Command                      | Covers                                                                           |
 | ---------------------------- | -------------------------------------------------------------------------------- |
 | `npm run join -- <branches>` | Merges, runs every test, makes again what no longer fits                         |
