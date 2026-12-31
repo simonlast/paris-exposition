@@ -8,11 +8,12 @@ the picture itself. It took 3.7 ms, and nearly as long in eight rows of dots, so
 were leaves of trees.
 
 A crown was put out for a mirror as a whole as soon as any of it could show there, and the strip told the trees its two
-sides but not its upper and lower edge. A pool's mirror also got as many leaves as the screen would need, with half the
-rows.
+sides but not its upper and lower edge.
 
 Now whoever draws a small picture tells the windows through which it shows anything (`windows` in `PlantsFor`,
-`src/renderer/around.ts`), and how much coarser its dots are. Bunches of leaves that stand in none of the windows are left
-out (`src/renderer/windows.ts`), at any distance. For panes of glass each pane is a window, so what only the wall between
-two of them could show is left out too. The picture stays as it was, but for the pool's leaves, which go by the dots of the
-mirror. The visitor's own picture is unchanged.
+`src/renderer/around.ts`). Bunches of leaves that stand in none of the windows are left out (`src/renderer/windows.ts`), at
+any distance. For panes of glass each pane is a window, so what only the wall between two of them could show is left out too.
+The picture stays as it was, and so does the visitor's own.
+
+A first version also gave a pool's mirror only as many leaves as its own dots need. In Moser's pool single leaves then became
+large pale shapes, also at rest, so they stay as fine as before.

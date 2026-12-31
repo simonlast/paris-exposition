@@ -942,7 +942,6 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     target: T.WebGLRenderTarget,
     { pool, part, w, h, y }: Mirror,
   ) {
-    const viewRows = (2 * h) / (part.max.y - part.min.y)
     // The water in the mirrors must not read the picture that is being drawn.
     const { around, mirrorShown } = aroundUniforms,
       was = [around.value, mirrorShown.value] as const,
@@ -958,11 +957,8 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     clip.multiplyMatrices(glass.projectionMatrix, glass.matrixWorldInverse)
     const { planes } = strait.setFromProjectionMatrix(clip)
     for (const side of [0, 1]) sight.planes[side].copy(planes[side])
-    plant(glass.position, sight, {
-      of: 'mirror',
-      coarser: Math.max(1, renderer.domElement.height / viewRows),
-      windows: [strait],
-    })
+    // With leaves for its own fewer rows, single ones stood out in Moser's pool, also at rest.
+    plant(glass.position, sight, { of: 'mirror', coarser: 1, windows: [strait] })
     target.viewport.set(0, y, w, h)
     target.scissor.copy(target.viewport)
     renderer.setRenderTarget(target)
