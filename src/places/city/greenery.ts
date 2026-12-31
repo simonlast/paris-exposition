@@ -3,8 +3,6 @@ import * as T from 'three'
 import { palaceGarden } from '../outer/plan.ts'
 import type { FoliageTextures, Planting } from '../../plants/foliage.ts'
 import { inCanopy } from '../../plants/canopy.ts'
-import { cityShade, closeCity, reflectedCity } from '../../kit/kit.ts'
-import { Crowd } from '../../renderer/crowd.ts'
 import { banks } from '../../world/model.ts'
 import { onAlmaRoad } from '../../world/pontAlma.ts'
 import { away, surveyed } from './paris.ts'
@@ -161,7 +159,7 @@ const vista = [
   [2, -538, 19.4],
   [20, -520, 18.0],
 ].map(([x, z, h], i): [number, number, number, number] => [x, z, h, (i * 0.618) % 1])
-// Trees in courts carry a height below nought and show only from the air.
+// Trees in courts carry a height below nought. Houses hide them from the streets.
 const inCourt = ([, , height]: number[]) => height < 0
 const nearby = (t: number[]) => !inCourt(t) && away(t[0], t[1]) <= 120
 
@@ -249,9 +247,6 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   const stand = crown(5, 1)
   const ragged = [crown(5, 1, 90), crown(11, 1, 90), crown(23, 1, 90)]
   const leafy = [crown(5, 2, 170, 13), crown(11, 2, 170, 13), crown(23, 2, 170, 13)]
-  // The river's mirror takes whole blocks. The eye chooses among small clusters.
-  const cell = ([x, z]: (typeof sites)[number], size: number) =>
-    [Math.floor(x / size), Math.floor(z / size)].join()
   const m = new T.Matrix4(),
     q = new T.Quaternion(),
     up = new T.Vector3(0, 1, 0)
@@ -264,17 +259,18 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
       new T.Vector3(w, h, w),
     )
   }
-  const open = sites.filter((t) => !inCourt(t))
-  const near = (t: (typeof sites)[number]) => away(t[0], t[1]) < 260
-  const middle = (t: (typeof sites)[number]) => !near(t) && away(t[0], t[1]) < 420
-  const plant = (list: typeof sites, shape: T.BufferGeometry, size: number) => {
+  const near = (t: (typeof sites)[number]) => !inCourt(t) && away(t[0], t[1]) < 260
+  const middle = (t: (typeof sites)[number]) => !inCourt(t) && !near(t) && away(t[0], t[1]) < 420
+  // The river and the sun see the same trees as the visitor.
+  const plant = (list: typeof sites, shape: T.BufferGeometry) => {
     if (!list.length) return
-    const crowd = new Crowd(
-      closeCity,
-      list.map((t) => cell(t, size)),
-    )
-    crowd.part(shape, material, (i) => place(list[i]), 'Paris trees')
-    scene.add(crowd)
+    const mesh = new T.InstancedMesh(shape, material, list.length)
+    list.forEach((t, i) => mesh.setMatrixAt(i, place(t)))
+    mesh.computeBoundingSphere()
+    mesh.name = 'Paris trees'
+    mesh.userData.customFinish = true
+    mesh.castShadow = mesh.receiveShadow = true
+    scene.add(mesh)
   }
   for (const [shapes, within] of [
     [leafy, near],
@@ -282,43 +278,12 @@ export function greenery(scene: T.Scene, foliage: FoliageTextures) {
   ] as const)
     shapes.forEach((shape, k) =>
       plant(
-        open.filter((t) => within(t) && Math.floor(t[3] * 97) % shapes.length === k),
+        sites.filter((t) => within(t) && Math.floor(t[3] * 97) % shapes.length === k),
         shape,
-        60,
       ),
     )
   plant(
-    open.filter((t) => !near(t) && !middle(t)),
+    sites.filter((t) => !near(t) && !middle(t)),
     stand,
-    120,
   )
-  const shade = new T.InstancedMesh(stand, new T.MeshStandardMaterial(), sites.length)
-  sites.forEach((t, i) => shade.setMatrixAt(i, place(t)))
-  shade.computeBoundingSphere()
-  shade.name = 'Shade of trees'
-  shade.userData.customFinish = true
-  shade.layers.set(cityShade)
-  shade.castShadow = true
-  scene.add(shade)
-  const blocks = new Map<string, typeof sites>()
-  for (const t of sites) {
-    const court = inCourt(t)
-    if (!court && Math.abs(t[1] - banks(t[0])) >= 180) continue
-    const key = court ? 'court ' + cell(t, 1300) : cell(t, 520)
-    const list = blocks.get(key)
-    if (list) list.push(t)
-    else blocks.set(key, [t])
-  }
-  for (const [key, list] of blocks) {
-    const court = key.startsWith('court')
-    const mesh = new T.InstancedMesh(stand, material, list.length)
-    list.forEach((t, i) => mesh.setMatrixAt(i, place(t)))
-    mesh.computeBoundingSphere()
-    mesh.name = 'Paris trees'
-    mesh.userData.customFinish = true
-    mesh.receiveShadow = true
-    mesh.userData.fromAir = court
-    mesh.layers.set(court ? closeCity : reflectedCity)
-    scene.add(mesh)
-  }
 }

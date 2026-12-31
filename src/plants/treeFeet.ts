@@ -1,7 +1,5 @@
 import * as T from 'three'
 import type { Planting } from './foliage.ts'
-import { closeCity } from '../kit/kit.ts'
-import { Crowd } from '../renderer/crowd.ts'
 
 // Bare earth, a little higher over the roots, where feet and rakes keep off. It meets the bark
 // a few centimetres up: heaped to a hand's breadth it stood round each trunk as a smooth collar.
@@ -89,23 +87,22 @@ export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z:
         diffuseColor.a*=1.-smoothstep(.62,1.,vFoot.z+.25*(broad-.5));`,
       )
   }
-  const crowd = new Crowd(
-    closeCity,
-    sites.map(({ x, z }) => Math.floor(x / 24) + ',' + Math.floor(z / 24)),
-  )
+  const feet = new T.InstancedMesh(heap(), material, sites.length)
   const m = new T.Matrix4()
-  crowd.part(
-    heap(),
-    material,
-    (i) => {
-      const { x, z, r } = sites[i]
-      const turn = 7.3 * x + 3.1 * z
-      return m
+  sites.forEach(({ x, z, r }, i) => {
+    const turn = 7.3 * x + 3.1 * z
+    feet.setMatrixAt(
+      i,
+      m
         .makeRotationY(turn)
         .scale(new T.Vector3(r, 1, r * (0.8 + 0.2 * Math.cos(5 * turn))))
-        .setPosition(x, 0, z)
-    },
-    'Tree feet',
-  )
-  scene.add(crowd)
+        .setPosition(x, 0, z),
+    )
+  })
+  feet.computeBoundingSphere()
+  feet.name = 'Tree feet'
+  feet.receiveShadow = true
+  feet.userData.customFinish = true
+  feet.userData.anyOrder = true
+  scene.add(feet)
 }
