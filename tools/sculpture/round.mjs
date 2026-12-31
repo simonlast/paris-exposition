@@ -67,7 +67,7 @@ await page.evaluate(async () => {
     const site = sites.find((s) => s.cast === cast)
     if (!site) throw Error('No statue ' + cast)
     const whole = pieces.find(
-      (o) => o.isLOD && o.name === site.name && o.position.distanceTo(site) < 1e-3,
+      (o) => o.isGroup && o.name === site.name && o.position.distanceTo(site) < 1e-3,
     )
     // Its own caster stays with it. A second cast set at the same spot does not.
     // One carving in several casts is drawn whole, with this cast in the middle.
@@ -76,10 +76,10 @@ await page.evaluate(async () => {
     for (const o of pieces)
       o.visible =
         o === whole ||
-        (!o.isLOD && o.position.distanceTo(site) < 1e-3) ||
+        (!o.isGroup && o.position.distanceTo(site) < 1e-3) ||
         beside.some((s) => o.position.distanceTo(s) < 1e-3)
     scene.updateMatrixWorld(true)
-    const box = new T.Box3().setFromObject(whole.levels[0].object, true)
+    const box = new T.Box3().setFromObject(whole, true)
     const middle = box.getCenter(new T.Vector3())
     const size = box.getSize(new T.Vector3())
     const front = (site.facing * Math.PI) / 180
@@ -122,7 +122,7 @@ await page.evaluate(async () => {
     // What it stands on, as a plain block: without one a raised piece shows its underside.
     const foot = new T.Box3()
     const at = new T.Vector3()
-    whole.levels[0].object.traverse((o) => {
+    whole.traverse((o) => {
       // A panel is an open sheet. Lit through its back, the lamp's shadow drew a step across it.
       if (flat && o.material) o.material.shadowSide = T.DoubleSide
       const p = o.geometry?.getAttribute('position')

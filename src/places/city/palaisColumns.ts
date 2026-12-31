@@ -68,9 +68,9 @@ export function columns(): Column[] {
   }
   return all
 }
-export function columnShape(close: boolean, banded = true) {
+export function columnShape(banded = true) {
   const m = new Mass()
-  giant(m, 0, 0, 0, 1, tall, close, banded)
+  giant(m, 0, 0, 0, 1, tall, banded)
   return m.shape()
 }
 export function columnPlaces(list = columns()) {

@@ -23,7 +23,7 @@ on:
         options: ['no', speed, looks, scale, load, cost, twins, bench]
         default: 'no'
       old:
-        description: For a comparison, a commit, with switches such as 36675529 or main?core=old
+        description: For a comparison, a commit, with switches such as 36675529 or main?gpu&core=new
         type: string
       new:
         description: For a comparison, the other version

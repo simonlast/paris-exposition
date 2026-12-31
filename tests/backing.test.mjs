@@ -1,12 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {
-  registerBacking,
-  renderStatic,
-  shareBacking,
-  staticBatches,
-} from '../src/renderer/staticBatches.ts'
+import { registerBacking, renderStatic, standsStill, wallsOf } from '../src/renderer/staticBatches.ts'
 import { reflectCamera, waterLevel } from '../src/renderer/riverCamera.ts'
 import { shopOccluders } from '../src/renderer/occluders.ts'
 
@@ -19,7 +14,8 @@ function fixture(angle = 0) {
   scene.add(face)
   scene.updateMatrixWorld()
   registerBacking(face, frame, wall)
-  staticBatches(shopOccluders(), scene)(face)
+  wallsOf(scene, shopOccluders())
+  standsStill(face)
   return function visible(x, y, z, { near = 0.02, mirror = false, shadow = false } = {}) {
     const camera = new T.PerspectiveCamera(70, 1, near, 100)
     if (!mirror) camera.layers.enable(3)
@@ -64,15 +60,11 @@ test('river relief rejection needs a complete backing above the reflected near p
     const source = new T.InstancedMesh(new T.PlaneGeometry(2, 1.6), new T.MeshBasicMaterial(), 1)
     source.setMatrixAt(0, frame.clone().multiply(new T.Matrix4().makeTranslation(0, 0, 0.06)))
     registerBacking(source, frame, wall)
-    const coarse = new T.InstancedMesh(source.geometry, source.material, 1)
-    assert.throws(() => shareBacking(source, coarse), /Incompatible/)
-    coarse.instanceMatrix = source.instanceMatrix
-    shareBacking(source, coarse)
-    coarse.layers.set(4)
+    source.layers.set(4)
     const scene = new T.Scene()
-    scene.add(coarse)
+    scene.add(source)
     scene.updateMatrixWorld()
-    staticBatches()(coarse)
+    standsStill(source)
     function visible(z, { shadow = false, both = true } = {}) {
       const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
       const mirror = new T.PerspectiveCamera()
@@ -90,13 +82,13 @@ test('river relief rejection needs a complete backing above the reflected near p
           getRenderTarget: () => null,
           setRenderTarget() {},
           render() {
-            drawn = coarse.visible
+            drawn = source.visible
           },
         },
         scene,
         mirror,
       )
-      assert.equal(coarse.visible, true)
+      assert.equal(source.visible, true)
       return drawn
     }
     assert.equal(visible(-100), height === waterLevel + 1)

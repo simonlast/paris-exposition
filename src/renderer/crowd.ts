@@ -66,7 +66,7 @@ export class Crowd extends T.LOD {
     const parts = this.members.map(({ mesh, matrix }) => ({
       mesh,
       copied: true,
-      shapes: [mesh.geometry],
+      shape: mesh.geometry,
       matrix,
       count: this.order.length,
     }))

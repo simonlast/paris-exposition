@@ -1,11 +1,7 @@
-// Distance tiers for the dense painted forms on the south esplanade.
-// Each template is drawn once per tier for the eye, however many buildings use
-// it. The sun gets the whole shape, and a reduced copy of every instance stands in for mirrors.
+// Painted forms that stand in many places, such as those on the south esplanade.
 import { recordTiers } from '../loading/workshop/made.ts'
 import * as T from 'three'
-import { eyeCover } from './cover.ts'
-import { staticBatches } from './staticBatches.ts'
-import { viewHeight, type Part } from './joined.ts'
+import { standsStill } from './staticBatches.ts'
 
 // Largest feature dropped by each tier, in metres.
 export const cells = [0, 0.04, 0.1, 0.22, 0.5]
@@ -167,8 +163,8 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
   return out
 }
 
-// Every tier of a template, finest first. A tier that saves little repeats the
-// one before it. The largest size it is drawn at decides what can be dropped.
+// A template and its reduced shapes, finest first, for mirrors and thrown light. One that saves little
+// repeats the one before it. The largest size it is drawn at decides what can be dropped.
 const kept = new WeakMap<T.BufferGeometry, { size: T.Vector3; shapes: T.BufferGeometry[] }>()
 // Those of large shapes that come from a file of their own, such as the forms of the pavilions. Only
 // the build saw them beside their tiers, so they are known by what is in them.
@@ -211,167 +207,50 @@ export function keepTiers(shape: T.BufferGeometry, size: T.Vector3, shapes: T.Bu
   kept.set(shape, { size, shapes })
 }
 
-type Form = {
-  meshes: T.InstancedMesh[]
-  matrix: Float32Array
-  color: Float32Array
-  sphere: Float32Array
-  unique: Set<T.InstancedMesh>
-}
-const sphere = new T.Sphere(),
-  centre = new T.Vector3(),
-  clip = new T.Matrix4(),
-  box = new T.Box3()
-
-// Presented as a LOD so the eye's own selection updates it once a frame,
-// before any shadow, mirror or colour pass.
-export class Tiers extends T.LOD {
-  forms: Form[] = []
-  last = new T.Matrix4().multiplyScalar(0)
-  view = new T.Frustum()
-  bounds = staticBatches()
-  eyeLayer: number
-  constructor(eyeLayer: number) {
-    super()
-    this.eyeLayer = eyeLayer
-    this.layers.enable(eyeLayer)
-  }
-  pool(
-    scene: T.Object3D,
-    shape: T.BufferGeometry,
-    material: T.Material,
-    matrix: T.Matrix4[],
-    colors: T.Color[],
-    sunLayer: number,
-    mirrorLayer: number,
-  ) {
-    // Neighbours stay together, so the sun can drop the far end of a run.
-    const order = matrix.map((_, i) => i).sort((a, b) => matrix[a].elements[14] - matrix[b].elements[14])
-    const size = new T.Vector3(),
-      one = new T.Vector3()
-    for (const m of matrix) size.max(one.setFromMatrixScale(m))
-    const shapes = tierShapes(shape, size)
-    if (!shape.boundingSphere) shape.computeBoundingSphere()
-    const n = matrix.length
-    const form: Form = {
-      meshes: [],
-      matrix: new Float32Array(n * 16),
-      color: new Float32Array(n * 3),
-      sphere: new Float32Array(n * 4),
-      unique: new Set(),
-    }
+/**
+ * Stands copies of a painted form in the scene: the form itself for the visitor and the sun, and a reduced
+ * one for mirrors.
+ */
+export function standForms(
+  scene: T.Object3D,
+  shape: T.BufferGeometry,
+  material: T.Material,
+  matrix: T.Matrix4[],
+  colors: T.Color[],
+  { eye, sun, mirror }: Record<'eye' | 'sun' | 'mirror', number>,
+) {
+  // Neighbours stay together.
+  const order = matrix.map((_, i) => i).sort((a, b) => matrix[a].elements[14] - matrix[b].elements[14])
+  const size = new T.Vector3(),
+    one = new T.Vector3()
+  for (const m of matrix) size.max(one.setFromMatrixScale(m))
+  const shapes = tierShapes(shape, size)
+  if (!shape.boundingSphere) shape.computeBoundingSphere()
+  const stand = (g: T.BufferGeometry, layer: number) => {
+    const mesh = new T.InstancedMesh(g, material, matrix.length)
+    mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * matrix.length), 3)
     order.forEach((i, k) => {
-      form.matrix.set(matrix[i].elements, k * 16)
-      form.color.set([colors[i].r, colors[i].g, colors[i].b], k * 3)
-      sphere.copy(shape.boundingSphere!).applyMatrix4(matrix[i])
-      form.sphere.set([sphere.center.x, sphere.center.y, sphere.center.z, sphere.radius], k * 4)
+      mesh.setMatrixAt(k, matrix[i])
+      mesh.setColorAt(k, colors[i])
     })
-    const make = (g: T.BufferGeometry, all: boolean) => {
-      const mesh = new T.InstancedMesh(g, material, n)
-      mesh.instanceMatrix.array.set(form.matrix)
-      mesh.instanceColor = new T.InstancedBufferAttribute(form.color.slice(), 3)
-      mesh.receiveShadow = true
-      mesh.userData.customFinish = shape.name.startsWith('glazed') && !shape.name.endsWith('floor')
-      // Drawn curtains let the day into the room behind them.
-      if (shape.name.endsWith(' sheer')) mesh.userData.sheer = true
-      if (all) return mesh
-      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-      mesh.instanceColor.setUsage(T.DynamicDrawUsage)
-      mesh.frustumCulled = false
-      mesh.layers.set(this.eyeLayer)
-      mesh.count = 0
-      return mesh
-    }
-    let previous: T.InstancedMesh | undefined
-    for (const g of shapes) {
-      if (previous?.geometry !== g) this.add((previous = make(g, false)))
-      form.meshes.push(previous!)
-      form.unique.add(previous!)
-    }
-    const stand = (g: T.BufferGeometry, layer: number, cast: boolean) => {
-      const mesh = make(g, true)
-      mesh.castShadow = cast
-      mesh.layers.set(layer)
-      // The light is traced from the copy that casts the shadows. A second one, coarser,
-      // closed the windows of the round salon again.
-      mesh.userData.mirrorOnly = !cast
-      this.bounds(mesh)
-      scene.add(mesh)
-      return mesh
-    }
-    // A shape thinner than the sun's map can hold casts none, or it leaves loose squares.
-    // It gets the whole one: a reduced copy has torn faces, through which light fell into the
-    // shadow of the lamp posts on the southern avenue.
-    if (!shape.name.endsWith(' fine')) {
-      const cast = stand(shape, sunLayer, true)
-      // Light that is thrown back needs no more than the masses (tools/exportBounce.js).
-      if (shapes[2] !== shape) cast.userData.masses = shapes[2]
-    }
-    // River and window mirrors only need the masses.
-    if (shape.boundingSphere!.radius * Math.max(size.x, size.y, size.z) > 1.2)
-      stand(shapes[4], mirrorLayer, false)
-    this.forms.push(form)
+    mesh.receiveShadow = true
+    mesh.userData.customFinish = shape.name.startsWith('glazed') && !shape.name.endsWith('floor')
+    // Drawn curtains let the day into the room behind them.
+    if (shape.name.endsWith(' sheer')) mesh.userData.sheer = true
+    mesh.layers.set(layer)
+    standsStill(mesh)
+    scene.add(mesh)
+    return mesh
   }
-  // Joined drawing takes the parts over and chooses their tiers itself.
-  takeParts(): Part[] {
-    const parts = this.forms.map(({ meshes, matrix, color, sphere }) => ({
-      mesh: meshes[0],
-      copied: true,
-      vanishes: true,
-      shapes: meshes.map((m) => m.geometry),
-      cells,
-      matrix,
-      colour: color,
-      count: sphere.length / 4,
-    }))
-    this.forms = []
-    // Nothing is left to choose for the eye.
-    this.autoUpdate = false
-    this.clear()
-    return parts
-  }
-  update(camera: T.Camera) {
-    clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    if (clip.equals(this.last)) return
-    this.last.copy(clip)
-    this.view.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth)
-    const cover =
-      this.parent && camera instanceof T.PerspectiveCamera ? eyeCover(this.parent, camera) : undefined
-    const focal = (camera.projectionMatrix.elements[5] * viewHeight) / 2
-    const eye = camera.matrixWorld.elements
-    // A dropped feature may span nine tenths of a pixel.
-    const reach = cells.map((c) => (c * 0.5 * focal) / 0.9)
-    for (const f of this.forms) {
-      for (const m of f.meshes) m.count = 0
-      const s = f.sphere
-      for (let i = 0, k = 0; k < s.length; i++, k += 4) {
-        sphere.set(centre.set(s[k], s[k + 1], s[k + 2]), s[k + 3])
-        if (!this.view.intersectsSphere(sphere)) continue
-        const d = Math.hypot(s[k] - eye[12], s[k + 1] - eye[13], s[k + 2] - eye[14]) - s[k + 3]
-        // A whole pot or bulb under a pixel and a half across has nothing left to show.
-        if (s[k + 3] * focal < 0.75 * d) continue
-        if (cover?.hidden(sphere.getBoundingBox(box))) continue
-        let t = 4
-        while (t && d <= reach[t]) t--
-        const m = f.meshes[t]
-        const j = m.count++
-        const a = m.instanceMatrix.array,
-          b = m.instanceColor!.array
-        for (let q = 0; q < 16; q++) a[j * 16 + q] = f.matrix[i * 16 + q]
-        for (let q = 0; q < 3; q++) b[j * 3 + q] = f.color[i * 3 + q]
-      }
-      for (const m of f.unique) {
-        m.visible = m.count > 0
-        if (!m.count) continue
-        for (const [attr, w] of [
-          [m.instanceMatrix, 16],
-          [m.instanceColor!, 3],
-        ] as const) {
-          attr.clearUpdateRanges()
-          attr.addUpdateRange(0, m.count * w)
-          attr.needsUpdate = true
-        }
-      }
-    }
-  }
+  const full = stand(shape, eye)
+  // A shape thinner than the sun's map can hold casts none, or it leaves loose squares.
+  if (!shape.name.endsWith(' fine')) {
+    full.castShadow = true
+    full.layers.enable(sun)
+    // Light that is thrown back needs no more than the masses (tools/exportBounce.js).
+    if (shapes[2] !== shape) full.userData.masses = shapes[2]
+  } else full.userData.mirrorOnly = true // Traced light leaves it out as well.
+  // River and window mirrors only need the masses.
+  if (shape.boundingSphere!.radius * Math.max(size.x, size.y, size.z) > 1.2)
+    stand(shapes[4], mirror).userData.mirrorOnly = true
 }

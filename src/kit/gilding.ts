@@ -129,11 +129,8 @@ export function gildedGroup(scene: T.Scene, x: number, y: number, z: number, geo
     : north
       ? geometry.northwest
       : geometry.southwest
-  let figure: T.Object3D
+  const figure = sculpture(main)
   if (north || east) {
-    // The fine ribs flash across the whole wing at a distance switch.
-    // Keep the full casting in the eye and reserve the small one for the river.
-    figure = sculpture(main)
     figure.name = north
       ? east
         ? 'La Renommée des Arts'
@@ -142,15 +139,10 @@ export function gildedGroup(scene: T.Scene, x: number, y: number, z: number, geo
     figure.position.set(x, y, z)
     figure.scale.setScalar(north ? 5.25 : 5.5)
   } else {
-    const lod = new T.LOD()
-    lod.name = 'La Renommée de la Guerre'
-    lod.position.set(x - 0.076, y, z + 0.035)
-    lod.rotation.y = 5.203 * rad
-    lod.scale.setScalar(5 * 1.1012)
-    lod.layers.set(closeCity)
-    lod.addLevel(sculpture(main), 0)
-    lod.addLevel(sculpture(reduced), 84, 0.08)
-    figure = lod
+    figure.name = 'La Renommée de la Guerre'
+    figure.position.set(x - 0.076, y, z + 0.035)
+    figure.rotation.y = 5.203 * rad
+    figure.scale.setScalar(5 * 1.1012)
   }
   const mirror = new T.Mesh(reduced, material)
   mirror.receiveShadow = true

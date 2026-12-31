@@ -4,7 +4,6 @@ import * as T from 'three'
 import { stage } from '../../examples/marquetry/stage.ts'
 import { cutShape } from '../../src/marquetry/shape.ts'
 import { closeCity } from '../../src/kit/kit.ts'
-import { keepFinest } from '../../src/renderer/finest.ts'
 import { boutiques } from '../../src/places/galerie/gallery.ts'
 import { loadStock, maxFinishes } from '../../src/places/bridge/shops/shopStock.ts'
 import { ceilingPanes, loadCeiling } from '../../src/places/south/laliqueCeiling.ts'
@@ -109,12 +108,11 @@ const fronts = {
   },
 }
 
-async function world({ build, at: [x, z] }, whole) {
+async function world({ build, at: [x, z] }) {
   const scene = new T.Scene()
   scene.background = new T.Color(0x9fc4e0)
   await build(scene)
   // As the fair does.
-  if (!whole) keepFinest(scene)
   const plain = (color) => new T.MeshStandardMaterial({ color })
   const wall = new T.Mesh(new T.BoxGeometry(8, 6.8, 130), plain(0xb9b2a3))
   wall.position.set(x + 11, 3.6, z)
@@ -228,7 +226,7 @@ export async function run(name, distances, show) {
   const front = fronts[name] ?? pavilion(name)
   const [x, z] = front.at
   const open = async (plain) => {
-    const it = await world(front, plain)
+    const it = await world(front)
     const shown = await stage(document.createElement('canvas'), it, {
       plain,
       show: false,
@@ -247,11 +245,6 @@ export async function run(name, distances, show) {
   const fine = await open(true),
     own = await open(false)
   middle = (front.from + front.to) / 2
-  fine.scene.traverse((o) => {
-    if (!(o instanceof T.LOD)) return
-    o.autoUpdate = false
-    o.levels.forEach((l, i) => (l.object.visible = !i))
-  })
   const { joined, renderer, scene, camera } = own
   const drawOwn = async (away) => {
     look(own, away)

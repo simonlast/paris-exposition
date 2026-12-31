@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import * as T from 'three'
 import { arcProfile, archRelief } from '../src/places/bridge/galleryOrnament.ts'
 import { portals } from '../src/world/model.ts'
-import { folding, reduceGrid } from '../src/renderer/detail.ts'
+import { packedGrid } from '../src/geometry/packing.ts'
 
 test('A47154 · the plaster follows the same edge across the central shoulder', () => {
   const opening = portals.central
@@ -13,12 +13,11 @@ test('A47154 · the plaster follows the same edge across the central shoulder', 
     r = p.clone(),
     n = p.clone()
   const panel = (j) => {
-    const g = folding(archRelief(opening, rim, j), 'xy')
-    const { coarse } = reduceGrid(g, 3)
+    const g = packedGrid(archRelief(opening, rim, j), true)
     const { position, normal } = g.attributes
     // A sampled slope can face away from a steep inclined triangle.
-    for (const mesh of [g, coarse]) {
-      const index = mesh.index.array
+    {
+      const index = g.index.array
       for (let i = 0; i < index.length; i += 3) {
         p.fromBufferAttribute(position, index[i])
         q.fromBufferAttribute(position, index[i + 1]).sub(p)
@@ -43,9 +42,6 @@ test('A47154 · the plaster follows the same edge across the central shoulder', 
       p.fromBufferAttribute(a.attributes.position, i)
       q.fromBufferAttribute(b.attributes.position, j)
       assert.ok(p.distanceTo(q) < 1e-5)
-      const c = a.attributes.collapse,
-        d = b.attributes.collapse
-      assert.ok(Math.hypot(c.getX(i) - d.getX(j), c.getY(i) - d.getY(j)) < 4e-5)
       if (row > 3 && row < height - 3) {
         p.fromBufferAttribute(a.attributes.normal, i)
         q.fromBufferAttribute(b.attributes.normal, j)
@@ -56,7 +52,7 @@ test('A47154 · the plaster follows the same edge across the central shoulder', 
   }
 })
 
-test('The folded plaster uses a single metric stream and recycles the original UV buffer', () => {
+test('The plaster reads its place and its chart from one list in metres', () => {
   for (const opening of Object.values(portals)) {
     const rim = arcProfile(opening, -0.215)
     for (let j = 0; j < 7; j++) {
@@ -72,15 +68,10 @@ test('The folded plaster uses a single metric stream and recycles the original U
           assert.ok(diagonal <= point(a + w).distanceTo(point(a + 1)) + 1e-6)
         }
       }
-      const original = g.attributes.uv.array
-      const coords = original.slice()
-      folding(g, 'xy')
-      const { position, uv, collapse, target } = g.attributes
+      const coords = g.attributes.uv.array.slice()
+      packedGrid(g, true)
+      const { position, uv } = g.attributes
       assert.ok(uv.isInterleavedBufferAttribute && uv.data === position.data)
-      assert.equal(collapse.array.buffer, original.buffer)
-      assert.equal(target.array.buffer, original.buffer)
-      assert.equal(target.array.byteOffset, collapse.array.byteLength)
-      assert.ok(original.every((n) => n === 0))
       for (let i = 0; i < position.count; i++) {
         assert.equal(coords[2 * i], uv.getX(i))
         assert.equal(coords[2 * i + 1], uv.getY(i))

@@ -111,7 +111,7 @@ async function checkBuild(site) {
     await page.goto(site)
     await page.waitForFunction(() => {
       const load = document.querySelector('#load')
-      const failed = load?.textContent.includes('Unable to start 3D')
+      const failed = !!document.querySelector('#poster.fell')
       if (!load?.hidden && !failed) return false
       const files = performance.getEntriesByType('resource')
       window.report({ failed, bytes: files.find((r) => r.name.includes('cast.worker-'))?.transferSize })
@@ -161,12 +161,12 @@ async function checkLost(site) {
     return r.abort()
   })
   await failure.goto(site)
+  // It begins once more by itself first.
   await failure
-    .locator('#load')
-    .filter({ hasText: 'Unable to start 3D' })
-    .waitFor({ state: 'visible', timeout: process.env.CI ? patience : 10000 })
+    .locator('#poster.fell')
+    .waitFor({ state: 'visible', timeout: process.env.CI ? patience : 20000 })
   assert.ok(intercepted)
-  console.log('Missing worker displays startup error')
+  console.log('Without the ironwork the poster says so')
 }
 
 try {

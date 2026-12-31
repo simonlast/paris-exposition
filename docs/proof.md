@@ -1,6 +1,6 @@
 # Proving that one version is better
 
-Marquetry is the name of the new renderer core, switched on with `?core=new`. Its scores are kept in the [benchmark](bench.md).
+Marquetry is the name of the renderer core. A build with `MARQUETRY=1` uses it, any other page with `?gpu&core=new`. Its scores are kept in the [benchmark](bench.md).
 
 Simon, 22 December 2026, about the new renderer: "You should be able to prove it's superior with basically no perceptual" trade-offs. This is how. It compares any two versions of the scene and knows nothing about how they draw.
 

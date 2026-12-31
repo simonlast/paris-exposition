@@ -86,9 +86,7 @@ async function statues(scene) {
   const stock = await loadSculpture(undefined, '', pictures)
   const before = new Set(scene.children)
   sculpture(scene, stock)
-  for (const one of scene.children.filter((o) => !before.has(o)))
-    if (one.isLOD) one.remove(...one.levels.slice(1).map((l) => l.object))
-    else scene.remove(one)
+  for (const one of scene.children.filter((o) => !before.has(o))) if (!one.isGroup) scene.remove(one)
 }
 
 // Trees further out than this give no shade on what is traced.

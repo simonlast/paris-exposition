@@ -4,30 +4,23 @@ import * as T from 'three'
 import { createServer } from 'vite'
 import { displays } from '../tools/storefront/stock.mjs'
 
-// Follow the submitted indices only. The cropped reliefs share unused rows
-// with the full grid. Every point in the fold interpolates these endpoints.
+// Follow the submitted indices only. The cropped reliefs share unused rows with the full grid.
 function drawn(g, matrix) {
-  const { position, collapse, target } = g.attributes
-  const { start, count } = g.drawRange
+  const { position } = g.attributes
   const box = new T.Box3()
   const seen = new Uint8Array(position.count)
   const p = new T.Vector3()
-  for (const i of g.index.array.subarray(start, start + count)) {
+  for (const i of g.index.array) {
     if (seen[i]) continue
     seen[i] = 1
     p.fromBufferAttribute(position, i)
-    box.expandByPoint(p.applyMatrix4(matrix))
-    if (target.getW(i) < 0.001) continue
-    p.fromBufferAttribute(position, i)
-    p.y += collapse.getX(i)
-    p.z += collapse.getY(i)
     box.expandByPoint(p.applyMatrix4(matrix))
   }
   assert.ok(!box.isEmpty())
   return box
 }
 
-test('Gallery reliefs stay inside solid backings across both cuts and the fold', async (t) => {
+test('Gallery reliefs stay inside solid backings', async (t) => {
   const server = await createServer({
     server: { middlewareMode: true, hmr: false, watch: null },
     optimizeDeps: { noDiscovery: true },
@@ -58,7 +51,7 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
   scene.updateMatrixWorld()
   const backed = scene.children.filter((mesh) => supports.has(mesh))
   const panels = backed.filter((mesh) => mesh.castShadow)
-  assert.equal(backed.length, 2 * panels.length)
+  assert.equal(backed.length, panels.length)
   const walls = scene.children.filter(
     (o) => o.geometry?.type === 'ExtrudeGeometry' && o.material.depthWrite && !o.material.transparent,
   )
@@ -68,14 +61,11 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
     const support = supports.get(mesh)
     const { wall, face, inverse } = support
     const frame = inverse.clone().invert()
-    const coarse = scene.children.find((o) => o !== mesh && o.instanceMatrix === mesh.instanceMatrix)
-    assert.ok(coarse)
-    assert.equal(supports.get(coarse), support)
-    if (Number.isFinite(mesh.geometry.drawRange.count)) cut++
+    if (mesh.geometry.type === 'BufferGeometry') cut++
     const matrix = new T.Matrix4()
     mesh.getMatrixAt(0, matrix)
     matrix.premultiply(inverse)
-    for (const g of [mesh.geometry, coarse.geometry]) assert.ok(face.containsBox(drawn(g, matrix)))
+    assert.ok(face.containsBox(drawn(mesh.geometry, matrix)))
 
     // Probe both skins of the actual opaque extrusion at all four corners.
     for (const x of [wall.min.x, wall.max.x])
@@ -84,10 +74,8 @@ test('Gallery reliefs stay inside solid backings across both cuts and the fold',
           const p = new T.Vector3(x, y, side === 1 ? 0 : wall.min.z).applyMatrix4(frame)
           const dir = new T.Vector3(0, 0, -side).transformDirection(frame)
           const ray = new T.Raycaster(p.addScaledVector(dir, -0.25), dir, 0.2499, 0.2501)
-          for (const panel of [mesh, coarse]) {
-            ray.layers.mask = panel.layers.mask
-            assert.ok(ray.intersectObjects(walls, false).length)
-          }
+          ray.layers.mask = mesh.layers.mask
+          assert.ok(ray.intersectObjects(walls, false).length)
         }
       }
     const c = new T.PerspectiveCamera(55, 1.3, 0.12, 100)
@@ -183,7 +171,6 @@ function checkOpposite(scene, panels, supports, walls, covered, renderStatic) {
         const drawn = walls.filter(
           (o) => o.visible && o.layers.test(eye.layers) && view.intersectsObject(o),
         )
-        for (const o of drawn) o.onBeforeRender(renderer, scene, eye)
         for (const mesh of panels) {
           const backing = supports.get(mesh)
           const { min, max } = backing.footprint
@@ -210,7 +197,6 @@ function checkOpposite(scene, panels, supports, walls, covered, renderStatic) {
           assert.ok(common.length, 'Uncovered opposite cast ' + [x, min.z])
           checked++
         }
-        for (const o of drawn) o.onAfterRender()
       },
     }
     renderStatic(renderer, scene, eye)

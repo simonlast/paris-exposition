@@ -1,6 +1,5 @@
 import * as T from 'three'
-import { cutting } from '../../renderer/cutting.ts'
-import { staticBatches } from '../../renderer/staticBatches.ts'
+import { standsStill } from '../../renderer/staticBatches.ts'
 import { bridgeCandelabra, standard } from './bridgeCandelabrum.ts'
 import { lampSites, ordinaryScale } from '../../world/bridgeLamps.ts'
 import { closeCity, reflectedCity } from '../../kit/kit.ts'
@@ -89,11 +88,10 @@ export function bridgeLights(
     const none = new T.InstancedBufferAttribute(new Float32Array(lamps.length), 1)
     return g.setAttribute('levelMix', none)
   }
-  // Drawn in pieces, the finest metal gets simpler by itself. Only the glass, which is drawn
-  // whole, still needs its levels.
+  // The finest metal gets simpler by itself. Only the glass, which is drawn whole, still needs its levels.
   const parts = (template: T.Group, layer: number) =>
     (template.children as T.Mesh[]).filter(
-      ({ material }) => !cutting || layer !== closeCity || (material as T.Material).transparent,
+      ({ material }) => layer !== closeCity || (material as T.Material).transparent,
     )
   function batch(template: T.Group, layer: number, matrices: T.InstancedBufferAttribute) {
     return parts(template, layer).map((child) => {
@@ -134,19 +132,17 @@ export function bridgeLights(
   // cache refresh can leave a different shadow at the same street point.
   const sites = buffer()
   lamps.forEach(({ matrix }, i) => matrix.toArray(sites.array, i * 16))
-  const bounds = staticBatches()
-  for (const mesh of batch(templates[0], reflectedCity, sites)) bounds(mesh)
-  for (const mesh of batch(templates[1], lampShadow, sites)) bounds(mesh)
-  if (cutting)
-    for (const child of templates[2].children as T.Mesh[]) {
-      if ((child.material as T.Material).transparent) continue
-      const mesh = new T.InstancedMesh(child.geometry, child.material, lamps.length)
-      mesh.instanceMatrix = sites
-      mesh.layers.set(closeCity)
-      mesh.receiveShadow = true
-      scene.add(mesh)
-      bounds(mesh)
-    }
+  for (const mesh of batch(templates[0], reflectedCity, sites)) standsStill(mesh)
+  for (const mesh of batch(templates[1], lampShadow, sites)) standsStill(mesh)
+  for (const child of templates[2].children as T.Mesh[]) {
+    if ((child.material as T.Material).transparent) continue
+    const mesh = new T.InstancedMesh(child.geometry, child.material, lamps.length)
+    mesh.instanceMatrix = sites
+    mesh.layers.set(closeCity)
+    mesh.receiveShadow = true
+    scene.add(mesh)
+    standsStill(mesh)
+  }
 
   let dirty = true
   return (eye: T.Vector3, frustum: T.Frustum) => {

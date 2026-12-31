@@ -1,8 +1,7 @@
 import { packNormals } from '../geometry/packing.ts'
 import { setSmoothNormals } from '../geometry/mold.ts'
-import { staticBatches } from '../renderer/staticBatches.ts'
+import { standsStill } from '../renderer/staticBatches.ts'
 import { drift, station } from '../archive/surveys/bridgeSurvey.ts'
-import { clipGroundRows } from '../renderer/groundRows.ts'
 import * as T from 'three'
 import { border } from './border.ts'
 import { looseGround } from './loose.ts'
@@ -163,7 +162,7 @@ function kerbs(scene: T.Scene, deck: Deck, mat: T.MeshStandardMaterial) {
     }
   }
   stones.receiveShadow = stones.castShadow = true
-  staticBatches()(stones)
+  standsStill(stones)
   scene.add(stones)
 }
 
@@ -224,7 +223,6 @@ export function bridgeGround(scene: T.Scene, m: Finishes, deck: Deck) {
     for (const reduced of [false, true]) {
       const geo = bed(centre, centre ? 13.48 : 12.8, deck, reduced)
       const mesh = new T.Mesh(geo, centre ? m.paving : m.street)
-      if (!reduced) clipGroundRows(mesh)
       mesh.layers.set(reduced ? reflectedGround : closeGround)
       mesh.receiveShadow = true
       scene.add(mesh)

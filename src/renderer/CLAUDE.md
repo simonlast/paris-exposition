@@ -6,7 +6,7 @@ How the fair is lit, finished and brought in. The library that draws the triangl
 - **Pictures first, then times.** A saving that shows is not a saving. Compare still and moving pictures before you measure.
 - **Nothing new while walking.** No shader, large buffer or picture may be made in the middle of a walk. Prepare it before the door opens, or send it in small parts.
 - **Few programs.** A new look is a branch or a number in a program that exists. A frame may use 80 pipelines.
-- **One way.** Extend the way things are drawn instead of adding a second one beside it. The old renderer (`?core=old`) gets no new work and will be removed.
+- **One way.** Extend the way things are drawn instead of adding a second one beside it. Visitors have no other renderer. Without `MARQUETRY=1` a page draws all shapes whole with three.js, for machines without a card.
 - **Say what you measured.** A time counts from the Mac mini, against the release before, at the same places. A container shows pictures and counts, not times.
 - Write down what failed, on the page of the subject under "Tried and dropped".
 

@@ -58,7 +58,7 @@ const picture = await page.evaluate(
     r.shadowMap.enabled = true
     const scene = new T.Scene()
     sculpture(scene, await loadSculpture())
-    for (const o of scene.children) if (o.isLOD && o.name !== site.name) o.visible = false
+    for (const o of scene.children) if (o.isGroup && o.name !== site.name) o.visible = false
     const at = new T.Vector3(site.x, site.y, site.z)
     const c = new T.PerspectiveCamera(view.fov, view.aspect, 0.05, 400)
     c.layers.enable(closeCity)

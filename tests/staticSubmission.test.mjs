@@ -2,18 +2,17 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { paneMasks } from '../src/renderer/paneMask.ts'
-import { registerRigid, renderStatic, staticBatches } from '../src/renderer/staticBatches.ts'
+import { registerRigid, renderStatic, standsStill } from '../src/renderer/staticBatches.ts'
 
 test('Independent eyes restore fixed batches after skipped, failed or shadow submissions', () => {
-  const scene = new T.Scene(),
-    register = staticBatches()
+  const scene = new T.Scene()
   const eye = new T.PerspectiveCamera(60, 1, 0.1, 100),
     back = eye.clone()
   back.rotation.y = Math.PI
   const meshes = [-3, 4, 6].map((z) => {
     const mesh = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshStandardMaterial(), 1)
     mesh.setMatrixAt(0, new T.Matrix4().makeTranslation(0, 0, z))
-    register(mesh)
+    standsStill(mesh)
     scene.add(mesh)
     return mesh
   })
@@ -66,7 +65,7 @@ test('Independent eyes restore fixed batches after skipped, failed or shadow sub
   assert.deepEqual(states(), [true, true, false])
 })
 
-test('Whole and suffix frusta use the same depth convention for both clip planes', () => {
+test('Large and small sets use the same depth convention for both clip planes', () => {
   for (const coordinateSystem of [T.WebGLCoordinateSystem, T.WebGPUCoordinateSystem])
     for (const reversedDepth of [false, true]) {
       const scene = new T.Scene()
@@ -74,7 +73,6 @@ test('Whole and suffix frusta use the same depth convention for both clip planes
       eye.coordinateSystem = coordinateSystem
       Object.defineProperty(eye, 'reversedDepth', { value: reversedDepth })
       eye.updateProjectionMatrix()
-      const register = staticBatches()
       for (const count of [1, 100])
         for (const distance of [0.8, 1, 5, 10, 11]) {
           const mesh = new T.InstancedMesh(
@@ -84,7 +82,7 @@ test('Whole and suffix frusta use the same depth convention for both clip planes
           )
           const pose = new T.Matrix4().makeTranslation(0, 0, -distance)
           for (let i = 0; i < count; i++) mesh.setMatrixAt(i, pose)
-          register(mesh)
+          standsStill(mesh)
           scene.add(mesh)
         }
       const expected = [false, true, true, true, false]
@@ -96,39 +94,12 @@ test('Whole and suffix frusta use the same depth convention for both clip planes
               scene.children.map((m) => m.visible),
               [...expected, ...expected],
             )
-            for (const [i, mesh] of scene.children.slice(5).entries()) {
-              mesh.onBeforeRender(this, scene, eye)
-              assert.equal(mesh.count, expected[i] ? 100 : 0)
-              mesh.onAfterRender()
-            }
           },
         },
         scene,
         eye,
       )
     }
-})
-
-test('A split within an eight-instance run preserves the exact visible prefix and shadow count', () => {
-  const mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1, 2, 2, 2), new T.MeshBasicMaterial(), 23)
-  const front = new T.PerspectiveCamera(60, 1, 0.1, 100)
-  const reverse = front.clone()
-  reverse.rotation.y = Math.PI
-  reverse.updateMatrixWorld()
-  for (let i = 0; i < mesh.count; i++) {
-    const z = i < 11 ? -20 : 20
-    mesh.setMatrixAt(i, new T.Matrix4().makeTranslation(i < 20 ? 0 : 80, 0, z))
-  }
-  const original = mesh.instanceMatrix.array.slice()
-  staticBatches()(mesh)
-  mesh.onBeforeRender(null, null, front)
-  assert.equal(mesh.count, 11)
-  mesh.onAfterRender()
-  mesh.onBeforeShadow(null, null, front, reverse)
-  assert.equal(mesh.count, 20)
-  mesh.onAfterShadow()
-  assert.equal(mesh.count, 23)
-  assert.deepEqual(mesh.instanceMatrix.array, original)
 })
 
 test('Rigid return trims the long sphere only for an unchanged eye pass', () => {

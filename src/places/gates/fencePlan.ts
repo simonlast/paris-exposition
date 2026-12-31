@@ -289,9 +289,8 @@ export const heart = (k: FenceRun): Point => {
   return [(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...z) + Math.max(...z)) / 2]
 }
 
-// The nails are drawn in pieces of this many metres, each only from close by.
-export const nailPiece = 16,
-  nailReach = 18
+// The nails come in pieces of this many metres.
+export const nailPiece = 16
 export const nailForms = fenceRuns.flatMap((run) => {
   const line: readonly Point[] = runs[run]
   const length = line

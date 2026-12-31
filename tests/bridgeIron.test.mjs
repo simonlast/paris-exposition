@@ -18,7 +18,13 @@ import {
 import { ribTop } from '../src/places/bridge/bridgeProfile.ts'
 import { closeCity, reflectedCity } from '../src/kit/kit.ts'
 import { deck, groundHeight, rad } from '../src/world/model.ts'
-import { bridgePoint, railOffset, railWalk, station, transverse } from '../src/archive/surveys/bridgeSurvey.ts'
+import {
+  bridgePoint,
+  railOffset,
+  railWalk,
+  station,
+  transverse,
+} from '../src/archive/surveys/bridgeSurvey.ts'
 import { bridgeLights, lampShadow } from '../src/places/bridge/bridgeLights.ts'
 
 const scene = new T.Scene()
@@ -166,7 +172,8 @@ test('DELZA walk · lamp culling preserves every offscreen caster and reflection
   const scene = new T.Scene(),
     update = bridgeLights(scene)
   const rows = (layer) => scene.children.filter((m) => m.isInstancedMesh && m.layers.isEnabled(layer))
-  const eye = rows(closeCity),
+  // The metal stands still and is judged piece by piece. The page fills only the rows of glass.
+  const eye = rows(closeCity).filter((m) => m.geometry.attributes.levelMix),
     sun = rows(lampShadow),
     mirror = rows(reflectedCity)
   const triangles = (meshes) => meshes.reduce((t, m) => t + (m.count * m.geometry.index.count) / 3, 0)
@@ -192,7 +199,6 @@ test('DELZA walk · lamp culling preserves every offscreen caster and reflection
     )
     update(camera.position, frustum)
   }
-  const savings = []
   camera.rotation.x = (14 * Math.PI) / 180
   for (let i = 0; i <= 180; i++) {
     const z = 5.75 - i / 16
@@ -203,9 +209,7 @@ test('DELZA walk · lamp culling preserves every offscreen caster and reflection
       56,
     )
     assert.ok(triangles(eye) > 0)
-    savings.push(triangles(sun) - triangles(eye))
   }
-  assert.ok(savings.sort((a, b) => a - b)[90] > 140000)
   const all = keys(sun)
   camera.rotation.set(Math.PI / 2, 0, 0)
   submit()

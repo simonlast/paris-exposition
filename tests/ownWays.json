@@ -1,13 +1,6 @@
 {
   "levels of its own (LOD, Tiers, Crowd)": {
-    "src/kit/gilding.ts": 1,
-    "src/kit/kit.ts": 1,
-    "src/kit/sculpture.ts": 1,
-    "src/places/bridge/bridgeCandelabrum.ts": 1,
     "src/places/city/greenery.ts": 1,
-    "src/places/city/index.ts": 1,
-    "src/places/cours/index.ts": 2,
-    "src/places/galerie/gallery.ts": 1,
     "src/plants/treeFeet.ts": 1
   },
   "copies chosen by the page": {
@@ -18,9 +11,7 @@
     "src/plants/treeCrown.ts": 5,
     "src/renderer/crowd.ts": 1,
     "src/renderer/finish/motes.ts": 1,
-    "src/renderer/glass.ts": 1,
-    "src/renderer/staticBatches.ts": 2,
-    "src/renderer/tiers.ts": 2
+    "src/renderer/glass.ts": 1
   },
   "does something of its own when drawn": {
     "src/kit/wire.ts": 1,
@@ -30,17 +21,13 @@
     "src/places/vitrail/gallery.ts": 1,
     "src/plants/foliage.ts": 1,
     "src/renderer/glimpse.ts": 1,
-    "src/renderer/groundRows.ts": 1,
     "src/renderer/jets.ts": 1,
-    "src/renderer/shadow.ts": 1,
-    "src/renderer/staticBatches.ts": 2
+    "src/renderer/shadow.ts": 1
   },
   "draws a part of a shape": {
     "src/kit/flags/index.ts": 1,
     "src/places/cours/index.ts": 1,
     "src/renderer/alike.ts": 1,
-    "src/renderer/detail.ts": 3,
-    "src/renderer/groundRows.ts": 2,
     "src/renderer/steady.ts": 1
   },
   "a second shape for mirrors or shadows": {

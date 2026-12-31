@@ -12,7 +12,6 @@ import { checkStandardSeats } from '../tests/standardSeats.mjs'
 import { checkTreeCapacity } from '../tests/treeCapacity.mjs'
 import { checkSight, checkTreesClear } from '../tests/treesClear.mjs'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
-import { checkCastTransitions } from '../tests/castTransitions.mjs'
 import { checkBankShadows } from '../tests/bank.mjs'
 import { checkPalais } from '../tests/palais.mjs'
 import { checkAbutmentSightlines } from '../tests/abutmentSightlines.mjs'
@@ -90,7 +89,6 @@ try {
   britishLantern(scene)
   ;(await mod('marquetry/turns')).atOnce(street(scene, m))
   checkGalleryRoof(scene)
-  checkCastTransitions(scene)
   // Every pane on the bridge must mirror what stands opposite, so a shop with
   // clear glass of its own making fails here.
   const { shopWindows } = await mod('renderer/glass')

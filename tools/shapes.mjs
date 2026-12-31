@@ -152,7 +152,6 @@ if (process.send && process.argv[1] === here && process.argv[4]) {
   jobs.push({ data: await pack(result), stand, marks: unpack(result.pack).map(mark) })
   // Large shapes go to files by place, and a light version of each stays.
   const { shareOf } = await server.ssrLoadModule('/src/renderer/joined.ts')
-  const { cells } = await server.ssrLoadModule('/src/renderer/tiers.ts')
   const { entrance } = await server.ssrLoadModule('/src/app/flight.ts')
   const one = (g) => {
     const packer = new Packer()
@@ -161,7 +160,7 @@ if (process.send && process.argv[1] === here && process.argv[4]) {
   }
   const parted = await split(
     jobs,
-    placesIn(scene, shareOf, cells),
+    placesIn(scene, shareOf),
     new T.Vector3(entrance.x, entrance.y, entrance.z),
     one,
   )
