@@ -12,21 +12,22 @@ export const everything = new T.Frustum()
 for (const plane of everything.planes) plane.constant = 1e4
 
 // Plant a grove without a browser.
-export function plot(trees) {
+export function plot(trees, renderer) {
   const t = () => new T.Texture()
   const plants = Object.fromEntries(
     ['trees', 'treeSlopes', 'garden', 'gardenSlopes', 'bark', 'barkSlopes', 'turf'].map((n) => [n, t()]),
   )
   const scene = new T.Scene()
   const advance = atOnce(
-    grove(scene, { atlas: t(), bark: t(), slopes: t(), plants, trees: grown }, trees),
+    grove(scene, { atlas: t(), bark: t(), slopes: t(), plants, trees: grown, renderer }, trees),
   )
   return { scene, advance }
 }
 
 // Every leaf of a form as two triangles. The scene reads them from a texture.
 const crowns = []
-const crown = (form) => (crowns[form] ??= crownGeometry(grown[form], grown[form].count, leafShape('chip', speciesOf(form))))
+const crown = (form) =>
+  (crowns[form] ??= crownGeometry(grown[form], grown[form].count, leafShape('chip', speciesOf(form))))
 export const leafy = (mesh) => /^Trees \d+ · (fine|star|fan|hand|chip|pair|plate)$/.test(mesh.name)
 
 // World triangles of every drawn instance. A crown yields all its leaves.
