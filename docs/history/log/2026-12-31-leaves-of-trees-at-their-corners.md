@@ -24,9 +24,13 @@ say it now.
 
 A white line ran across the dark glass of Herbst's window. It is a strip narrower than a dot. Whether a triangle is wide was asked
 only at dots that it fills, and such a strip fills none, however long it is. So its light came from its three corners and
-missed the shadow between them. Now a triangle that goes from one edge of a tile of four by four dots to the edge across counts as
+missed the shadow between them. Now a triangle that goes from one edge of a tile of eight by eight dots to the edge across counts as
 long and is finished at its dots (`marking` in `src/marquetry/shows.ts`). `small.mjs` draws forty such strips under a
 shadow: 7,468 numbers were off before, none are now.
 
 On the Mac mini, in the main picture, with the mirrors and the end steps as they were: 1.0 ms less at Moser's garden, 0.7 at
 the Cour des Métiers, 1.9 in flight and 1.2 at the entrance. That was before the strips were told apart.
+
+With tiles of four by four dots the gain in flight stayed (1.5 ms of the main picture) and the gain at Moser's garden and the Cour
+des Métiers was gone. The guess is that blades and leaves of four to seven dots counted as long. With eight by eight they don't, and the
+forty strips are still told. Not timed yet.

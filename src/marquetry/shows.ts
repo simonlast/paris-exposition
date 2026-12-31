@@ -95,13 +95,12 @@ fn reaches(at:vec2u,name:u32)->bool{
   return false;
 }
 // One narrower than a dot fills none, however long it is. So those that go from one edge of a tile of
-// four by four dots to the edge across are told as well. Two that want the same place here are no
-// harm: a long one has other tiles.
+// eight by eight dots to the edge across are told as well. Most leaves and blades are shorter, and
+// they are what is worth finishing at corners. Two that want the same place here are no harm: a long
+// one has other tiles.
 var<workgroup> west:array<atomic<u32>,256>;
 var<workgroup> north:array<atomic<u32>,256>;
-fn cell(name:u32,here:vec2u)->u32{
-  return ((name*2654435769u)>>26u)|((here.x>>2u)<<6u)|((here.y>>2u)<<7u);
-}
+fn cell(name:u32)->u32{return (name*2654435769u)>>24u;}
 fn widen(name:u32){
   let word=((name-1u)>>5u)+arrayLength(&bits)/2u;let bit=1u<<((name-1u)&31u);
   if((atomicLoad(&bits[word])&bit)==0u){atomicOr(&bits[word],bit);}
@@ -114,18 +113,18 @@ fn widen(name:u32){
     other=other||(s>0u&&name!=last);
     if(name==0u||name==last){continue;}
     last=name;all_[s]=name;
-    if((here.x&3u)==0u){atomicStore(&west[cell(name,here.xy)],name);}
-    if((here.y&3u)==0u){atomicStore(&north[cell(name,here.xy)],name);}
+    if(here.x==0u){atomicStore(&west[cell(name)],name);}
+    if(here.y==0u){atomicStore(&north[cell(name)],name);}
     let word=(name-1u)>>5u;let bit=1u<<((name-1u)&31u);
     if((atomicLoad(&bits[word])&bit)==0u){atomicOr(&bits[word],bit);}
   }
   workgroupBarrier();
-  if(any((here.xy&vec2u(3u))==vec2u(3u))){
+  if(any(here.xy==vec2u(7u))){
     for(var s=0u;s<${samples}u;s++){
       let name=all_[s];
       if(name==0u){continue;}
-      let place=cell(name,here.xy);
-      if(((here.x&3u)==3u&&atomicLoad(&west[place])==name)||((here.y&3u)==3u&&atomicLoad(&north[place])==name)){widen(name);}
+      let place=cell(name);
+      if((here.x==7u&&atomicLoad(&west[place])==name)||(here.y==7u&&atomicLoad(&north[place])==name)){widen(name);}
     }
   }
   if(last==0u||other){return;}
