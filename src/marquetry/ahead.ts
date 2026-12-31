@@ -344,6 +344,8 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
       ways: [...[...used.values()].map(({ plain }) => plain), ...(all ? saved.values() : [])].map(
         (plain) => named(plain, (n) => name(codes[n])),
       ),
+      // Nobody has to wait for those that only save time.
+      ...(all && { door: used.size }),
     }),
   }
 }

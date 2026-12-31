@@ -150,7 +150,13 @@ async function prepareLater(over: Awaited<ReturnType<typeof openCard>>, most = 4
   if (!laterShaders) return
   const { readBeside } = await import('../marquetry/keptBeside.ts')
   const ways = await again(() => readBeside(laterShaders, over.shaders))
-  if (ways) await over.makes.ahead(ways, (name) => over.shaders.get(name), most)
+  if (!ways) return
+  const { ways: all, layouts, door = all.length } = ways
+  const make = (some: typeof all) =>
+    over.makes.ahead({ layouts, ways: some }, (name) => over.shaders.get(name), most)
+  await make(all.slice(0, door))
+  // Those only save time, so nobody waits for them.
+  void make(all.slice(door)).catch((e) => console.warn(e))
 }
 
 // Tell whoever times the opening when something it waits for has come.
