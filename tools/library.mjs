@@ -37,6 +37,7 @@ const others = new Set([
   'src/marquetry/steps.ts',
   'src/marquetry/steps.worker.ts',
   'tools/cutBefore.mjs',
+  'tools/inOrder.mjs',
   'tools/library.mjs',
   'tools/makeLibrary.mjs',
   'tools/pieces.mjs',
@@ -52,8 +53,8 @@ const near = process.env.LIBRARY === 'near' && !process.env.CI
 const unchanged = (files) => files.every(([file, mark]) => digestOf(file) === mark)
 // How the shapes are laid out in files. It changes no shape, so whatever was drawn from them stays.
 const laidOut = () => {
-  const name = 'src/marquetry/library.ts'
-  return digestOf(name) === JSON.parse(readFileSync(list))[name]
+  const made = JSON.parse(readFileSync(list))
+  return ['src/marquetry/library.ts', 'tools/inOrder.mjs'].every((name) => digestOf(name) === made[name])
 }
 const fits = () => existsSync(list) && (near || (laidOut() && unchanged(cutFrom())))
 /** One mark for all that went into the shapes of this machine. */
