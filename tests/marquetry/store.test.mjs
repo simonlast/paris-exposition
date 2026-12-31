@@ -7,6 +7,8 @@ import { reader, readPieces } from '../../src/marquetry/file.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { packUp } from '../../src/marquetry/packed.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
+import { tall } from '../../src/marquetry/shelves.ts'
+import { across } from '../../src/marquetry/sheet.ts'
 import { storeOf } from '../../src/marquetry/store.ts'
 import { notches, notchOf } from '../../src/marquetry/notches.ts'
 import { card } from './card.mjs'
@@ -767,4 +769,76 @@ test('The card knows as how much missed a step waits, so that somebody who misse
   store.ask(shape, 0, 3, 'sun')
   store.ask(shape, 0, 1200, 'eye')
   assert.deepEqual(waits, [20, 1200])
+})
+
+test('Another shelf is opened only once nothing can go that nobody would miss, and nothing moves for it', async () => {
+  // Four shelves of a megabyte.
+  const renderer = card()
+  const gl = renderer.getContext()
+  const sizes = []
+  const made = gl.texImage2D
+  renderer.getContext = () =>
+    new Proxy(gl, {
+      get: (own, name) =>
+        name === 'texImage2D'
+          ? (...how) => (sizes.push(how.slice(3, 5)), made(...how))
+          : name === 'copyTexSubImage2D'
+            ? () => assert.fail('a shelf was copied')
+            : own[name],
+    })
+  const high = 8
+  const store = storeOf(renderer, 31, 4 * 2 ** 20, true, undefined, undefined, 1, high)
+  const shapes = []
+  for (let i = 0; i < 8; i++) shapes.push(await store.add(head.slice(), inMemory))
+  let heard = 0
+  const used = new Set()
+  const lost = []
+  store.reader = {
+    moved: (shape, i) => shape.place[i] < 0 && used.has(shape) && lost.push(i),
+    turned() {},
+    uses: (shape) => used.has(shape),
+    heard: () => heard,
+    wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+  }
+  const come = (shape) => {
+    store.bring((one) => (one === shape ? [...one.here.keys()].slice(0, 24) : undefined))
+    for (let i = 0; i < 20; i++, heard++) store.load(4e6)
+    assert.ok([...shape.here.keys()].slice(0, 24).every((s) => shape.here[s]))
+  }
+  assert.equal(store.opened(), 1)
+  // Nobody uses any of them, so each takes the place of another.
+  for (let i = 0; i < 16; i++) come(shapes[i % 8])
+  assert.equal(store.opened(), 1)
+  const before = store.made
+  // Now each stays in use.
+  const opened = []
+  for (const shape of shapes) {
+    if (store.used > 3 * 2 ** 20) break
+    used.add(shape)
+    come(shape)
+    opened.push(store.opened())
+  }
+  assert.ok(store.opened() > 2, opened.join())
+  assert.equal(store.made - before, store.opened() - 1)
+  assert.deepEqual(lost, [])
+  // Each was made once, with a single dot before that.
+  const { length } = store.shelves
+  assert.equal(length, 4)
+  assert.equal(sizes.filter(([wide, rows]) => wide === across && rows === high).length, store.opened())
+  // Every piece lies on one shelf, inside of it. All shapes are the same, so on each it reads the same.
+  const seen = new Set(),
+    first = new Map()
+  for (const shape of used)
+    for (let i = 0; i < shape.place.length; i++) {
+      if (shape.place[i] < 0) continue
+      const texels = (shape.vertices[i] * shape.stride) / 16
+      const shelf = Math.floor((4 * shape.place[i]) / across / tall)
+      const at = 4 * shape.place[i] - shelf * tall * across
+      assert.ok(at + texels <= high * across)
+      seen.add(shelf)
+      const there = store.shelves[shelf].data.subarray(4 * at, 4 * (at + texels))
+      if (!first.has(i)) first.set(i, there)
+      else assert.deepEqual(there, first.get(i))
+    }
+  assert.ok(seen.size > 2)
 })

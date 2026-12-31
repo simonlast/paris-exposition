@@ -8,6 +8,7 @@
 
 import type { Bench } from './ahead.ts'
 import { own } from './lists.ts'
+import { heldAt, shelves } from './shelves.ts'
 import { onePass } from './onePass.ts'
 import { pairOf, pairOrder } from './pairs.ts'
 import { programsOn, type Program } from './programs.ts'
@@ -143,10 +144,10 @@ const gathering = /* wgsl */ `${shared.replace('read_write> sums', 'read> sums')
 @group(0) @binding(4) var<storage,read> list:array<u32>;
 @group(0) @binding(5) var<storage,read_write> out:array<u32>;
 @group(0) @binding(6) var slots:texture_2d<f32>;
-@group(0) @binding(7) var held:texture_2d<u32>;
 // The pieces that are drawn, and what of each showed lately (recalled.ts).
 @group(0) @binding(8) var<storage,read> seen:array<vec4u>;
 @group(0) @binding(9) var<storage,read_write> rows:array<atomic<u32>>;
+${heldAt(7, 10)}
 var<workgroup> kept:array<atomic<u32>,${block / 16}>;
 // The first triangle, how many, and the group.
 var<workgroup> given:vec4u;
@@ -157,8 +158,7 @@ fn cornerOf(i:u32)->u32{
   let where_=textureLoad(slots,vec2u(slot&1023u,slot>>10u),0);
   let c=(entry&${2 ** blockBits - 1}u)*${blockOf}u+i%${blockOf}u;
   let at=4u*u32(where_.y)+u32(where_.z)+(c>>3u);
-  let wide=textureDimensions(held).x;
-  return (slot<<${own}u)|((textureLoad(held,vec2u(at%wide,at/wide),0)[(c>>1u)&3u]>>(16u*(c&1u)))&65535u);
+  return (slot<<${own}u)|((heldAt(at)[(c>>1u)&3u]>>(16u*(c&1u)))&65535u);
 }
 fn count(k:u32,at:vec3u)->vec2u{
   if(k==0u){
@@ -512,7 +512,8 @@ export type List = {
   /** The same draws, for the numbers in `inOneGo` blocks. */
   goes: GPUBuffer
   slots: GPUTexture
-  held: GPUTexture
+  /** The shelves with their corners (shelves.ts), the same list until one of them is another picture. */
+  held: GPUTexture[]
   /** Its pieces, and what of each showed lately, see recalled.ts. */
   seen: GPUBuffer
   rows: GPUBuffer
@@ -588,7 +589,11 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
       },
       { binding: 2, visibility: VERTEX, buffer: { type: 'read-only-storage' } },
       { binding: 3, visibility: VERTEX, texture: { sampleType: 'unfilterable-float' } },
-      { binding: 4, visibility: VERTEX, texture: { sampleType: 'uint' } },
+      ...Array.from({ length: shelves }, (_, i) => ({
+        binding: 4 + i,
+        visibility: VERTEX,
+        texture: { sampleType: 'uint' as const },
+      })),
     ],
   })
   const numbers = device.createBuffer({
@@ -890,7 +895,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
           { binding: 1, resource: { buffer: list.draws } },
           { binding: 2, resource: { buffer: list.index } },
           { binding: 3, resource: list.slots.createView() },
-          { binding: 4, resource: list.held.createView() },
+          ...list.held.map((one, i) => ({ binding: 4 + i, resource: one.createView() })),
         ],
       })
       binds = []
@@ -1071,9 +1076,10 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
             from!.index,
             index!,
             slots.createView(),
-            held.createView(),
+            held[0].createView(),
             seen,
             rows,
+            ...held.slice(1).map((one) => one.createView()),
           ]),
         ]
       }

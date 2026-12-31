@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { roomIn } from '../../src/marquetry/room.ts'
 import { across } from '../../src/marquetry/sheet.ts'
+import { tall } from '../../src/marquetry/shelves.ts'
 
 const part = 8
 function dice(seed) {
@@ -76,4 +77,30 @@ test('The shortest run that holds a piece is taken', () => {
   assert.equal(room.take(part * 11), all[2][0])
   assert.equal(room.take(part * 200), all[4][0])
   assert.equal(room.rows(), 1)
+})
+test('Shelves are opened one by one, and no piece goes on from one to the next', () => {
+  // Three shelves of 4 rows, the last with 2.
+  const room = roomIn(10, 4)
+  const long = 1.5 * across
+  const fill = () => {
+    const all = []
+    for (let at; (at = room.take(long)) !== undefined;) all.push(at)
+    return all
+  }
+  assert.equal(room.shelves(), 1)
+  assert.deepEqual(fill(), [0, long])
+  assert.equal(room.height(), 4)
+  assert.ok(room.more())
+  assert.deepEqual(fill(), [tall * across, tall * across + long])
+  assert.ok(room.more())
+  assert.equal(room.height(), 10)
+  assert.deepEqual(fill(), [2 * tall * across])
+  assert.ok(!room.grows() && !room.more())
+  // What is given back at both sides of an edge stays two runs.
+  for (const at of [0, long, tall * across, tall * across + long]) room.give(at, long)
+  assert.equal(room.take(4 * across + part), undefined)
+  assert.equal(room.take(4 * across), 0)
+  assert.equal(room.take(4 * across), tall * across)
+  // Only the first one is made higher bit by bit.
+  assert.equal(room.rows(), 4)
 })

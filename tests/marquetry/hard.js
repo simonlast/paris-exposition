@@ -85,6 +85,7 @@ async function crowded(plain, told) {
     const rest = await it.rest()
     const store = it.joined?.store()
     told[name] = { ...rest, held: store?.used, sent: store?.sent, strain: store?.strain }
+    if (store) told[name].opened = store.opened()
     if (store) Object.assign(told[name], { rough: it.joined.told().rough, full: store.full() })
     pictures[name] = await it.picture()
   }
@@ -379,6 +380,15 @@ export const cases = {
   'too little memory': (plain, told) => crowded(plain, told),
   'a map of the sun for good, with too little memory': { room: 14 * 2 ** 20 },
   'far too little memory': (plain, told) => crowded(plain, told),
+  // What lies on the later shelves is chosen, measured and drawn as what lies on the first one, and
+  // draws that were written down before a shelf was opened find what is on it.
+  async 'a store of several shelves'(plain, told) {
+    if (!plain) window.renderProbe.shelf = 48
+    const pictures = await crowded(plain, told)
+    if (!plain && told['the other way'].opened < 3)
+      throw Error('Everything lay on ' + told['the other way'].opened)
+    return pictures
+  },
   // Windows that mirror what is behind the eye keep their pictures, and are drawn again when
   // something finer has come. With little room that must not push out what others need, and
   // then bring it back, for ever.

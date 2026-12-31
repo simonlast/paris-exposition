@@ -25,20 +25,20 @@ const open = async () => {
   await page.goto(server.resolvedUrls.local[0] + 'small.html')
   return page
 }
-/** With `small` triangles finished at their corners, or without. */
-const draw = async (small, alone, strips) => {
+/** With `small` triangles finished at their corners, or without, and on a card that takes `few` pictures. */
+const draw = async (small, alone, strips, few = false) => {
   const page = await open()
   const told = await page.evaluate(
-    async ([small, moves, alone, strips]) => {
+    async ([small, moves, alone, strips, few]) => {
       window.renderProbe = { untimed: true, listsFrom: 400000, pieces: 1024, packs: true }
       const { draw, finishes, finer } = await import('/tests/marquetry/small.js')
       return {
-        ...(await draw(strips ? 1 : moves, small, alone, strips)),
+        ...(await draw(strips ? 1 : moves, small, alone, strips, few)),
         names: Object.keys(finishes),
         finer,
       }
     },
-    [small, moves, alone, strips],
+    [small, moves, alone, strips, few],
   )
   await page.close()
   return { ...told, out: told.out.map((text) => Buffer.from(text, 'base64')) }
@@ -108,7 +108,9 @@ try {
   const later = await inPage('drawLater', await inPage('writeFiles'))
   console.log('from a file behind the door: ' + JSON.stringify(later))
   if (later.before || !later.small || later.translated) failed++
-  for (const text of [...dots.wrong, ...corners.wrong])
+  // Only that nothing is refused there.
+  const few = await draw(true, false, false, true)
+  for (const text of [...dots.wrong, ...corners.wrong, ...few.wrong])
     console.log('refused: ' + text.slice(0, 300), failed++)
   if (corners.small < 0.5 * corners.showing || dots.small) failed++
   mkdirSync('.test/small', { recursive: true })
