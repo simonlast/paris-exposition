@@ -5,7 +5,7 @@ import { againOn } from '../../src/marquetry/again.ts'
 globalThis.GPUBufferUsage = { UNIFORM: 1, COPY_DST: 2, STORAGE: 4 }
 
 // A card that only remembers what it was told.
-function stage(count, rare = () => false, mirrored = () => false) {
+function stage(count, rare = () => false, mirrored = () => false, { shows, small } = {}) {
   let written = 0
   /** All that the card was told to write into. */
   const filled = new Set()
@@ -78,7 +78,7 @@ function stage(count, rare = () => false, mirrored = () => false) {
   }))
   /** What nobody needs once the picture is handed over. */
   const dropped = []
-  let list = againOn(device, (thing) => thing && dropped.push(thing))(['view'])
+  let list = againOn(device, (thing) => thing && dropped.push(thing))(['view'], shows)
   let own = {}
   const pictures = Array.from({ length: count }, () => ({}))
   const pipelines = kinds.map((_, i) => ({ label: `${i}` }))
@@ -125,6 +125,8 @@ function stage(count, rare = () => false, mirrored = () => false) {
           args: own.args,
           uses: [],
           offset: n,
+          ...(shows && { bare: {}, small }),
+          into: {},
           holds: () => ((drawn.pictures = pictures[n]), true),
         }
         list.note(n, drawn)
@@ -132,10 +134,22 @@ function stage(count, rare = () => false, mirrored = () => false) {
       }
       const usual = shown.size
       let wrong = 0
-      for (const { full: draws } of list.play())
+      // The card takes the small triangles of these out of the usual draw, so each needs its second one.
+      const bundles = list.play(),
+        apart = new Set(shows && list.smalls()),
+        second = new Set()
+      for (const { full: draws } of bundles)
         for (const { n, args, buffer, at, index } of draws) {
+          if (n < 0) {
+            second.add(~n)
+            continue
+          }
           assert.equal(index, own.index ?? world.list, `${n} draws from a list that is gone`)
-          assert.equal(args, own.args, `${n} goes by the counts of another camera`)
+          assert.equal(
+            args,
+            shows ? shows.to.draws : own.args,
+            `${n} goes by the counts of another camera`,
+          )
           assert.ok(!shown.has(n), `${n} is drawn twice`)
           shown.set(n, 'again')
           const [a, b] = at.map((x) => x / 4)
@@ -146,7 +160,9 @@ function stage(count, rare = () => false, mirrored = () => false) {
           wrong += is.join() !== should.join()
         }
       if (!world.away) assert.equal(shown.size, count, 'every one is drawn')
-      return { usual, wrong, written }
+      for (const [n, how] of shown)
+        if (how === 'again') assert.equal(second.has(n), apart.has(n), `small triangles of ${n}`)
+      return { usual, wrong, written, apart: apart.size }
     },
   }
 }
@@ -470,4 +486,39 @@ test('A camera that ends in the middle of a picture leaves its numbers until tha
   for (let i = 0; i < 5; i++) frame({ ...world, time: i })
   list.end()
   for (const buffer of filled) assert.ok(dropped.includes(buffer))
+})
+
+test('A finish for small triangles that comes late is taken up a few parts at a time, and none goes missing', () => {
+  const shows = {
+    to: { index: 'what shows', draws: 'how much of it' },
+    into: () => ({}),
+    draw() {},
+    small: (n) => ~n,
+  }
+  const small = {}
+  const { frame, list } = stage(600, undefined, undefined, { shows, small })
+  const world = { view: [1, 2, 3], looks: Array.from({ length: 600 }, (_, n) => n % 7) }
+  // What it draws from are the lists of what shows.
+  Object.assign(world, { list: shows.to.index })
+  let time = 0
+  const next = () => frame({ ...world, time: time++ })
+  for (let i = 0; i < 100; i++) next()
+  // Some are written now and then, as each part has its turn.
+  let before = list.told.made,
+    calm = 0
+  for (let i = 0; i < 80; i++) {
+    assert.equal(next().apart, 0)
+    calm = Math.max(calm, list.told.made - before)
+    before = list.told.made
+  }
+  small.made = { label: 'at the corners' }
+  let most = 0,
+    apart = 0
+  for (let i = 0; i < 60; i++) {
+    ;({ apart } = next())
+    most = Math.max(most, list.told.made - before)
+    before = list.told.made
+  }
+  assert.equal(apart, 600, 'all have it in the end')
+  assert.ok(most <= calm + 12, `${most} lists written in one picture, ${calm} before`)
 })

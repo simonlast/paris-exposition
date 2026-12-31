@@ -134,3 +134,31 @@ test('Finishes that need the dots beside them, leave dots out or cost little kee
     KeepsDots,
   )
 })
+test('A shape with colours of its own has a finish at its corners, too', () => {
+  // The names of its numbers stand for what was looked up, and so do parts of a kind that are called the same.
+  const sheet = `#define JOINED_SHEET
+vec3 joinedIn_color;
+#define color joinedIn_color
+struct Ray{vec3 color;vec3 way;};
+uniform mat4 projectionMatrix;uniform vec3 position;
+out vec3 vColor;out vec3 vNormal;out vec3 vViewPosition;
+void main(){Ray ray;ray.color=color;vColor=ray.color;vNormal=position;vViewPosition=position;gl_Position=projectionMatrix*vec4(position,1.);}`
+  const finish = `struct Ray{vec3 color;vec3 way;};
+in vec3 vColor;in vec3 vNormal;in vec3 vViewPosition;
+layout(location = 0) out vec4 laid;
+void main(){Ray ray;ray.color=vColor;laid=vec4(ray.color,1.);}`
+  const [first] = atCorners(preprocess(sheet), preprocess(finish), true)
+  assert.equal(first.match(/\bstruct Ray\b/g).length, 1)
+  assert.match(first, /ray\.color=joinedIn_color/)
+  assert.doesNotMatch(first, /\.joinedIn_/)
+})
+
+// Four samples a dot. Asked for at its middle, joints of paving a hair wide glowed white in the shade.
+test('A sliver has the colours of its corners also where it misses the middle of a dot', () => {
+  const [first, second] = both()
+  assert.match(first, /\bcentroid out vec4 colour_laid;/)
+  assert.match(second, /\bcentroid in vec4 colour_laid;/)
+  const { stages } = toVulkan(vertex, '#define SMALL_AT_CORNERS\n' + fragment, new Set(), false, 'small')
+  assert.match(stages[0], /\bcentroid out vec4 colour_laid;/)
+  assert.match(stages[1], /\bcentroid in vec4 colour_laid;/)
+})

@@ -345,6 +345,29 @@ function nameOfList(text: string) {
 }
 
 /**
+ * What passes between the stages `centroid`, asked for where the triangle is covered and not
+ * outside it, says so in WGSL too: the translator leaves it out without a word. `glsl` is the
+ * text of the same stage.
+ */
+export function whereCovered(wgsl: string, glsl: string, stage: 'vertex' | 'fragment') {
+  const way = stage === 'vertex' ? 'out' : 'in'
+  const places = new Set(
+    [...glsl.matchAll(/layout\(location=(\d+)\) smooth centroid (in|out) /g)]
+      .filter((m) => m[2] === way)
+      .map((m) => m[1]),
+  )
+  if (!places.size) return wgsl
+  // What the first stage takes and the second gives has numbers of its own.
+  const between =
+    stage === 'vertex' ? /^struct VertexOutput \{[^}]*\}/m : /^fn main\([^{]*?\)(?= ->| \{)/m
+  return wgsl.replace(between, (all) =>
+    all.replace(/@location\((\d+)\)(?! @interpolate)/g, (one, at) =>
+      places.has(at) ? `${one} @interpolate(perspective, centroid)` : one,
+    ),
+  )
+}
+
+/**
  * Lists of fixed numbers stand once in the shader, outside its functions. The translator writes
  * the whole list into a variable each time one entry is read, so a loop over 46 walls wrote 46
  * walls at every step, for every dot. Only lists that are written once, whole, and with nothing
@@ -480,7 +503,8 @@ function lookUp(
 
 /**
  * Said by a finish in whose small triangles all that is drawn counts as finer than a dot, as in blades of
- * grass. Any other finish of joined shapes reads its patterns and pictures there by how wide a dot is.
+ * grass. Any other finish of joined shapes reads its patterns and pictures there by how wide a dot is. A draw
+ * that three.js makes by itself knows no corner but its own, so without this word it keeps its dots.
  */
 const finelySmall = /^[ \t]*#define SMALL_AT_CORNERS\b.*$/m
 /** Whether small triangles may be finished at their corners, after `preprocess`. */
@@ -521,6 +545,16 @@ export function toVulkan(
   // numbers. They are then guessed from outside it, and leaves come out dark and motley.
   // A finish of many tiny triangles says `#pragma centroid` to be asked where it is covered.
   const usual = /^\s*#pragma centroid\b/m.test(vertex + '\n' + fragment) ? 'centroid ' : ''
+  // Both stages have to say it in WebGPU, one is enough in WebGL.
+  const covered = new Set(
+    [
+      ...`${vertex}\n${fragment}`.matchAll(
+        /\bcentroid\s+(?:in|out|varying)\s+(?:(?:highp|mediump|lowp)\s+)?\w+\s+([^;(){}]+);/g,
+      ),
+    ]
+      .flatMap((m) => names(m[1]))
+      .map(bare),
+  )
   let next = 0
   // The numbers that each stage declares, and those of both once a corner needs them all.
   const declared: Struct[] = []
@@ -673,11 +707,15 @@ ${s.replace(read, `depth_${name}(`)}`
       }
       return at
     }
-    const passing = (kind: string, way: string, type: string, list: string) =>
+    const passing = (said: string, way: string, type: string, list: string) =>
       names(list)
         .map((n) => {
           // Nothing sends it, so nothing reads it either.
           if (stage && !between.has(bare(n))) return `${type} ${n};`
+          const kind =
+            !/flat/.test(said) && (/centroid/.test(said) || covered.has(bare(n)))
+              ? 'smooth centroid '
+              : said
           const name = bare(n),
             columns = wide[type] ?? 1,
             array = n.includes('['),

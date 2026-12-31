@@ -88,6 +88,8 @@ type Kept = {
    * that it had, followed by the one it has.
    */
   changed: number[]
+  /** Whether it is written down with its finish at the corners too, for its small triangles. */
+  small: boolean
   /** The values it holds together with others, by field, while it is repeated. */
   holds?: (Held | undefined)[]
 }
@@ -124,6 +126,8 @@ const quiet = 64
 // picture that sharpens does so in every frame for a while, so whatever shows it moves to these.
 // What gets another one only now and then stays, or these few parts would soon hold half of all.
 const restless = 8
+/** So many parts at most are written down again in one picture for finishes that only save time. */
+const refined = 2
 const parts = quiet + restless
 /** Within how many frames it has to change twice. */
 const often = 3
@@ -742,6 +746,25 @@ export function againOn(
       anewWith(to)
       k.part = to
     }
+    /**
+     * Has those written down again whose finish for small triangles has come since. One finish serves
+     * many draws, and to write them all in one picture took it up to 0.14 s. So only a few parts have their
+     * turn in each picture, and the other draws keep their dots until then.
+     */
+    function refine() {
+      const open = new Set<number>()
+      for (const k of kept.values()) {
+        const { drawn, part } = k
+        const small = !!drawn.bare && !!drawn.small?.made
+        if (small === k.small) continue
+        // Those that are written in this picture anyway, or lost their finish, don't wait.
+        const now = !small || open.has(part) || sides.every(({ bundles }) => !bundles[part])
+        if (!now && open.size === refined) continue
+        k.small = small
+        if (!now) open.add(part)
+        anewWith(part)
+      }
+    }
     /** It got other pictures. If that happens again soon, few others are written down with it. */
     function stir(k: Kept) {
       if (k.stirred !== frame) k.before = k.stirred
@@ -752,8 +775,6 @@ export function againOn(
       told,
       /** For who plays it: what it was last checked against, and when it was last played. */
       renewed: -1,
-      /** How many finishes for small triangles there were when it was last played. */
-      smallsMade: 0,
       epoch: -1,
       get into(): GPURenderBundleEncoderDescriptor | undefined {
         for (const { drawn } of kept.values()) return drawn.into
@@ -916,6 +937,7 @@ export function againOn(
           watched: false,
           noted: frame,
           changed: [],
+          small: false,
         }
         kept.set(n, one)
         // Only its own numbers are new. All of them are some megabytes in a large scene.
@@ -925,7 +947,7 @@ export function againOn(
       },
       /** Where the draws stand that are kept with a second one for their small triangles. */
       *smalls() {
-        for (const { drawn } of kept.values()) if (drawn.bare && drawn.small?.made) yield drawn.offset
+        for (const { drawn, small } of kept.values()) if (small) yield drawn.offset
       },
       /** What repeats all that was not drawn the usual way. */
       play(): Bundles[] {
@@ -934,6 +956,7 @@ export function againOn(
           if (!listed) lay()
           send()
         }
+        if (shows) refine()
         const { bundles } = side
         // How many are in each part, and which, where it has to be written down again.
         const many = new Int32Array(parts)
@@ -1045,7 +1068,7 @@ export function againOn(
       some.sort((a, b) => (a.drawn.pipeline.label < b.drawn.pipeline.label ? -1 : 1))
       let [pipeline, pictures, index]: [Drawn['pipeline']?, GPUBindGroup?, GPUBuffer?] = []
       to.setBindGroup(2, some[0].drawn.list, [0])
-      for (const { drawn, at } of some) {
+      for (const { drawn, at, small } of some) {
         const { program } = drawn
         let group = side.groups.get(program)
         if (!group)
@@ -1075,8 +1098,8 @@ export function againOn(
         const from = shows && drawn.bare ? shows.to : { index: drawn.index, draws: drawn.args }
         if (index !== from.index) to.setIndexBuffer((index = from.index), 'uint32')
         to.drawIndexedIndirect(from.draws, drawn.offset)
-        if (!shows || !drawn.bare || !drawn.small?.made) continue
-        to.setPipeline((pipeline = drawn.small.made))
+        if (!shows || !small) continue
+        to.setPipeline((pipeline = drawn.small!.made!))
         to.drawIndexedIndirect(from.draws, shows.small(drawn.offset))
       }
       return to.finish()

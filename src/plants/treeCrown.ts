@@ -448,6 +448,8 @@ function crownMaterial(
   const material = new T.MeshStandardMaterial({ roughness: 0.5, side: T.DoubleSide })
   material.defines = {
     ...material.defines,
+    // Veins and folds are finer than a dot on a leaf of a few dots.
+    SMALL_AT_CORNERS: '',
     SUN_TAPS: 5,
     CROWN_LIGHT: '.38',
     SUN_CLEAR: 'vExit',
