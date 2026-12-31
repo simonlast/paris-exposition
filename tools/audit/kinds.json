@@ -1,0 +1,9 @@
+{
+  "trees": "^(Trees |Paris trees|Shade of trees)",
+  "grass": "^Bedding · (sward|rough|jointGrass|crumbs)|turf",
+  "hedges": "^Bedding · (box|dwarfBox|boxShoot|privet|laurel|quickset|yew|(weeping)?thuja|thuyaSpray|spruce|(false)?cypress|olive|screen|thicket|bay|deodar)",
+  "flowers": "^(Bedding|Garden$)",
+  "statues": "^sculpture",
+  "water": "water",
+  "buildings": "^(cours-|painting)"
+}
