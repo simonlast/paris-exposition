@@ -43,6 +43,8 @@ export interface RenderProbe extends Switches {
   ) => void
   // With ?gpu, don't put the picture on the page, which software cannot always do.
   unseen?: boolean
+  // From how many triangles on a finish gets a second program for its small ones (corners.ts).
+  worthCorners?: number
   // Is waited for just before the scene is first shown, and may draw it again meanwhile.
   door?: (draw: () => void) => Promise<void>
   // Leaves the pictures on the card as they came, see packAway.ts.

@@ -2825,9 +2825,9 @@ function beddingMaterial(clock: { value: number }) {
         if(stand<=0.) transformed-=vec3(.0024*normal.x,.3,.0024*normal.z);`,
         )
         .replace('#include <color_vertex>', '')
-    // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
+    // Most leaves are smaller than a dot (src/marquetry/corners.ts).
     shader.fragmentShader =
-      '#pragma centroid\n#define SMALL_AT_CORNERS\n#define SOFT_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
+      '#define SMALL_AT_CORNERS\n#define SOFT_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
       dapple +
       veins +
       rootSun +

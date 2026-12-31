@@ -31,7 +31,8 @@ const stands = 80
 
 export async function handOver() {
   const none = () => {}
-  const probe = { begin: none, end: none, frame: none, present: none, unseen: true }
+  // Nothing is drawn here, so the card counts no triangles, and no finish would seem to have enough of them.
+  const probe = { begin: none, end: none, frame: none, present: none, unseen: true, worthCorners: 0 }
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
   const draw = await world(document.querySelector('#view'), undefined, undefined, entrance)
@@ -80,7 +81,12 @@ export async function handOver() {
     await show(...of)
   }
   console.info(`ways: ${many()} in all`)
-  console.info(`ways: ${over.writeSmall()} of them with a finish for small triangles`)
+  const [small, asked] = await over.writeSmall()
+  console.info(
+    `ways: ${small} of ${asked} that may have one with a finish for small triangles, ${over.makes.told.extra} to be made ahead`,
+  )
+  // They would be made while somebody moves then, and nothing else would tell.
+  if (!over.makes.told.extra) throw Error('No finish for small triangles is to be made ahead')
   // One that nobody can translate keeps its dots, which would only show in the time a picture takes.
   for (const text of over.wrong) if (text.includes('at the corners')) console.info('ways: ' + text)
   return JSON.stringify({ walk, all: over.keep(true) })

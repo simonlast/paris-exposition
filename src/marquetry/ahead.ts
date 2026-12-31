@@ -99,6 +99,8 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
   }
   // What only saves time, one after another. Nothing is made of it while anybody waits for the rest.
   const extras: { way: () => WayToDraw | undefined; then: (made: GPURenderPipeline) => void }[] = []
+  // In plain words, for a file that has them made before anybody moves.
+  const saved = new Map<string, Told<number>>()
   let awaited = 0,
     busy = false
   async function makeExtras() {
@@ -107,8 +109,14 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
     while (!awaited && extras.length) {
       const { way, then } = extras.shift()!
       const whole = way()
-      // This card may not take it. Then all goes on without.
-      const made = whole && (await device.createRenderPipelineAsync(real(whole)).catch(() => {}))
+      if (!whole) continue
+      const plain = tell(whole),
+        key = JSON.stringify(plain)
+      saved.set(key, plain)
+      // A file may have had it made already. This card may not take it. Then all goes on without.
+      await make({ key, whole })
+      const made = early.get(key)
+      early.delete(key)
       if (made) (told.extra++, then(made))
     }
     busy = false
@@ -319,7 +327,7 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
     lacks: () => lacking > 0,
     /**
      * Has one made that only saves time, once all others are. Whoever asks goes on without it until
-     * `then` brings it. It is in no file, as no first picture needs it.
+     * `then` brings it. No first picture needs it, so it is only in a file that is read later.
      */
     extra(way: () => WayToDraw | undefined, then: (made: GPURenderPipeline) => void) {
       extras.push({ way, then })
@@ -327,10 +335,17 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
     },
     /** Whether some of those are still to be made. */
     owes: () => busy || extras.length > 0,
-    /** Every way that was drawn with so far, in that order. `name` keeps a shader by a name. */
-    ways: (name: (code: string) => string): Ways => ({
+    /**
+     * Every way that was drawn with so far, in that order, and then those that only save time if they are `all`
+     * asked for. `name` keeps a shader by a name.
+     */
+    ways: (name: (code: string) => string, all = false): Ways => ({
       layouts: texts,
-      ways: [...used.values()].map(({ plain }) => named(plain, (n) => name(codes[n]))),
+      ways: [...[...used.values()].map(({ plain }) => plain), ...(all ? saved.values() : [])].map(
+        (plain) => named(plain, (n) => name(codes[n])),
+      ),
+      // Nobody has to wait for those that only save time.
+      ...(all && { door: used.size }),
     }),
   }
 }

@@ -46,8 +46,39 @@ test('Two that only save time are made one after the other', async () => {
   open[1].done()
   await turn()
   assert.equal(makes.owes(), false)
-  // Every page asks for them itself.
+  // No first picture needs them, so they are only told to who asks for all.
   assert.equal(makes.ways(String).ways.length, 0)
+  assert.deepEqual(
+    makes.ways(String, true).ways.map(({ label }) => label),
+    ['a', 'b'],
+  )
+})
+test('One that a file had made ahead is there at once, and made once', async () => {
+  const { makes, open, way } = card()
+  const file = {
+    layouts: [{ entries: [] }],
+    ways: [
+      {
+        ...way('a'),
+        layout: [0],
+        vertex: { module: 'first a' },
+        fragment: { module: 'second a', targets: [] },
+      },
+    ],
+  }
+  const ahead = makes.ahead(file, (name) => name)
+  await turn()
+  open[0].done()
+  await ahead
+  let made
+  makes.extra(
+    () => way('a'),
+    (one) => (made = one.label),
+  )
+  await turn()
+  assert.equal(made, 'a')
+  assert.equal(open.length, 1)
+  assert.equal(makes.owes(), false)
 })
 test('They wait for the door and for all that comes right behind it', async () => {
   const { makes, open, way } = card()
