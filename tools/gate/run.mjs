@@ -1,7 +1,7 @@
 // Opens two versions in turns and writes what gate.json asks for: { runs: [{ side, place, values, faults }] }.
 //   node tools/gate/run.mjs <live url> <new url> <folder>
 //     --openings=live,new,new,live   --set='{"every":0}' switches of renderProbe for the new one
-//     --only=hands,motion,leaps,glides,memory,without   --with=runs.json adds runs of before (live needn't run again)
+//     --places=court  the hands only there, to settle one number   --only=hands,motion,leaps,glides,memory,without   --with=runs.json adds runs of before (live needn't run again)
 // What couldn't be measured is left out, never written as 0. Then: node tools/gate/verdict.mjs <folder>/runs.json
 import { chromium } from 'playwright'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -22,6 +22,7 @@ const option = (name, or) =>
 const openings = option('openings', 'live,new,new,live').split(',')
 const set = JSON.parse(option('set', '{}'))
 const only = option('only', 'hands,motion,leaps,glides,memory,without').split(',')
+const places = option('places', 'court,Moser,flight').split(',')
 const before = option('with') ? JSON.parse(readFileSync(option('with'), 'utf8')).runs : []
 mkdirSync(out, { recursive: true })
 
@@ -568,6 +569,7 @@ async function visit(side, number, load, gpu = true) {
 
   await part('hands', async () => {
     for (const [place, h] of Object.entries(walks)) {
+      if (!places.includes(place)) continue
       await arrive(h)
       await wait(6000)
       const shapes = (await page.evaluate(() => gate.triangles)) / 1e6
