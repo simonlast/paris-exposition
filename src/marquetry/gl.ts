@@ -1658,6 +1658,7 @@ export async function glOver(
     made?: GPURenderPipeline
     /** How many triangles each group had when it was last drawn, until there are enough. */
     many: Map<number | Feed, number>
+    how: Kind_
     texts: () => Code[] | undefined
     /** Has it made, once its words are known. */
     make?: () => void
@@ -1683,8 +1684,10 @@ export async function glOver(
     const key = (picked ? 'taken ' : '') + pipelineOfWhat.join(' ')
     let one = smalls.get(key)
     if (one && one.asked >= answersAsked.files) return one
-    const how = { cast: feed.cast, reads: picked ? readsFrom(feed, true) : undefined }
-    if (!one) smalls.set(key, (one = { many: new Map(), texts: () => smallTexts(p, how), asked: -1 }))
+    if (!one) {
+      const how = { cast: feed.cast, reads: picked ? readsFrom(feed, true) : undefined }
+      smalls.set(key, (one = { many: new Map(), how, texts: () => smallTexts(p, how), asked: -1 }))
+    }
     one.many.set(as, triangles)
     if ([...one.many.values()].reduce((sum, n) => sum + n, 0) < worthCorners) return one
     one.asked = answersAsked.files
@@ -1717,7 +1720,7 @@ export async function glOver(
     }
     // To work the words out takes a tenth of a second. The site has a file with those of all finishes, and
     // whoever writes that file has them worked out at the end (`writeSmall`).
-    if (!known || p.stages.has('small dots') || smallNames(how).every((n) => isTold(wordsOf(p, n))))
+    if (!known || p.stages.has('small dots') || smallNames(one.how).every((n) => isTold(wordsOf(p, n))))
       one.make()
     return one
   }
