@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { Grown, Writer } from './grown.ts'
+import { movesAlone } from './joined.ts'
 import { standIn, type About } from './ready.ts'
 import { sheetOf } from './sheet.ts'
 
@@ -22,6 +23,8 @@ export type Off = (distance: number) => number
  */
 export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainLevel[]) {
   const made: (T.InstancedMesh | undefined)[] = []
+  // Nobody else draws it.
+  movesAlone(mesh)
   const own = Object.entries(mesh.geometry.attributes).filter(
     ([, a]) => a instanceof T.InstancedBufferAttribute,
   ) as [string, T.InstancedBufferAttribute][]
@@ -58,10 +61,12 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
     return (made[k] = one)
   }
   let before = ''
-  return (eye: T.Vector3, off: Off) => {
+  /** What is out of `view` only throws shadows and is seen in mirrors, so it is drawn as from much further off. */
+  return (eye: T.Vector3, view: T.Frustum, off: Off) => {
     mesh.visible = false
     const taken = balls.map(({ center, radius, scale }) => {
-      const most = off(Math.max(0, center.distanceTo(eye) - radius))
+      const seen = view.intersectsSphere(ball.set(center, radius))
+      const most = off((seen ? 1 : 6) * Math.max(0, center.distanceTo(eye) - radius))
       let k = levels.length - 1
       while (k && levels[k].error * scale > most) k--
       return k

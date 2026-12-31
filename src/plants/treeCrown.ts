@@ -704,8 +704,9 @@ export function plantCrowns(
     }
     return [{ list, plain }]
   })
-  return (eye: T.Vector3, zoom: number) => {
-    for (const { plain } of forms) for (const follow of plain) follow(eye, (far) => offAt(far * zoom))
+  return (eye: T.Vector3, view: T.Frustum, zoom: number) => {
+    for (const { plain } of forms)
+      for (const follow of plain) follow(eye, view, (far) => offAt(far * zoom))
     // Also passes over a picture whose camera is not yet a number.
     if (!(visitor.distanceTo(eye) > 0.12)) return
     visitor.copy(eye)

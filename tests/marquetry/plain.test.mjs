@@ -19,8 +19,10 @@ test('Each copy is drawn once, on the level that its distance asks for, with wha
     mesh,
     [0, 1, 10].map((error, k) => ({ error, shape: () => shape, range: [0, 36 - 6 * k] })),
   )
-  const drawn = (x) => {
-    follow(new T.Vector3(x, 0, 0), (far) => far / 40)
+  const all = new T.Frustum()
+  for (const plane of all.planes) plane.constant = 1e4
+  const drawn = (x, view = all) => {
+    follow(new T.Vector3(x, 0, 0), view, (far) => far / 40)
     const m = new T.Matrix4()
     return scene.children
       .filter((one) => one.visible)
@@ -42,6 +44,19 @@ test('Each copy is drawn once, on the level that its distance asks for, with wha
     [50, 20, 24],
     [500, 30, 36],
   ])
+  // What is behind the visitor still throws shadows, but as from further off.
+  const ahead = all.clone()
+  ahead.planes[0].set(new T.Vector3(-1, 0, 0), 25)
+  assert.deepEqual(drawn(0, ahead), [
+    [0, 10, 36],
+    [50, 20, 30],
+    [500, 30, 24],
+  ])
+  ahead.planes[0].constant = -600
+  assert.deepEqual(
+    drawn(30, ahead).map(([, , count]) => count),
+    [30, 30, 24],
+  )
 })
 
 test('A level is written out whole, however many parts it has', () => {

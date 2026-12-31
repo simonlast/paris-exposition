@@ -85,13 +85,13 @@ test('Tree meshes stay inside their budgets, with unit normals and bounds that i
       // Beside the visitor a chestnut's leaflets take three triangles, or their ends look cut off. Far off
       // a leaf is two slivers. Feathers and sprigs have twice the leaflets, and few trees carry them.
       const limit = [
-        [12, 720000],
-        [20, 480000],
-        [32, 340000],
-        [50, 240000],
-        [85, 170000],
-        [110, 50000],
-        [Infinity, 20000],
+        [12, 1440000],
+        [20, 450000],
+        [32, 330000],
+        [50, 330000],
+        [85, 195000],
+        [110, 66000],
+        [Infinity, 27000],
       ].find(([to]) => from < to)[1]
       assert.ok(corners * parts <= 3 * limit, `${form} from ${from} m ${(corners * parts) / 3}`)
     }

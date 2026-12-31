@@ -508,7 +508,7 @@ export function* grove(
     else if (glass.viewer) showGardens(glass.viewer.place, zoom)
     else showGardens(eye, zoom, 'side')
     // Of the trees only the leaves within reach follow the visitor.
-    if (!mirror) reachLeaves(eye, zoom)
+    if (!mirror) reachLeaves(eye, frustum, zoom)
   }
   return Object.assign(advance, { material })
 }

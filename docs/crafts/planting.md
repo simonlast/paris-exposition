@@ -42,8 +42,8 @@ These are judged by eye. The numbers used for other crafts could not tell a good
 
 ### Garden by the Pavillon du Gant
 
-| Photograph                                                                    | 2 · best                                                                 | 1 · beaten                                                               |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
 | ![Garden by the Pavillon du Gant, photograph](pictures/gant-garden/photo.jpg) | ![Garden by the Pavillon du Gant, version 2](pictures/gant-garden/2.jpg) | ![Garden by the Pavillon du Gant, version 1](pictures/gant-garden/1.jpg) |
 
 - **2, 2026-12-22.** Mixed species with each leaf and flower modelled at real size. Leaves and flowers at their real size, with gaps and uneven heights. The lawn and paving still differ.
@@ -53,8 +53,8 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47096S](https://
 
 ### Lambert garden towards the bridge
 
-| Photograph                                                                          | 2 · best                                                                       | 1 · beaten                                                                     |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
 | ![Lambert garden towards the bridge, photograph](pictures/lambert-garden/photo.jpg) | ![Lambert garden towards the bridge, version 2](pictures/lambert-garden/2.jpg) | ![Lambert garden towards the bridge, version 1](pictures/lambert-garden/1.jpg) |
 
 - **2, 2026-12-22.** Mixed species with each leaf and flower modelled at real size. The stand, its pelargoniums and the loose beds are in. The hollyhocks still differ from the plate.
@@ -64,8 +64,8 @@ Photograph: Roger Dumas, Musée départemental Albert-Kahn, [A45593S](https://co
 
 ### Chestnuts beside Poland
 
-| Photograph                                                           | 2 · best                                                        | 1 · beaten                                                      |
-| -------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| Photograph | 2 · best | 1 · beaten |
+| --- | --- | --- |
 | ![Chestnuts beside Poland, photograph](pictures/chestnuts/photo.jpg) | ![Chestnuts beside Poland, version 2](pictures/chestnuts/2.jpg) | ![Chestnuts beside Poland, version 1](pictures/chestnuts/1.jpg) |
 
 - **2, 2026-12-22.** 14,000 solid leaves on limbs that compete for light. As dark and heavy as in the plate, with sky and limbs showing between real leaves. Only four shapes repeat, and leaves seen from right below have no veins.
