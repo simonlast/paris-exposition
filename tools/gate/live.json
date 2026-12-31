@@ -68,8 +68,8 @@
       "free": 3
     },
     "held@Moser": {
-      "is": 3.16,
-      "free": 3
+      "is": 3.75,
+      "free": 10
     },
     "uneven@Moser": {
       "is": 0.221,
@@ -80,16 +80,16 @@
       "free": 3
     },
     "late@Moser": {
-      "is": 1.29,
-      "free": 3
+      "is": 0.83,
+      "free": 10
     },
     "longest@Moser": {
       "is": 20.4,
       "free": 3
     },
     "card@Moser": {
-      "is": 0.37,
-      "free": 3
+      "is": 0.39,
+      "free": 10
     },
     "shapes@Moser": {
       "is": 0.00905,
@@ -282,6 +282,10 @@
     "still@bridge": {
       "is": 0.00687,
       "free": 3
+    },
+    "memory@visit": {
+      "is": 0.5,
+      "free": 8
     }
   },
   "seldom": {

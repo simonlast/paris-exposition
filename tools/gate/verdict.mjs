@@ -45,6 +45,7 @@ export function judge({ runs, spread = {}, seldom = {}, gains = [] }, { numbers,
         Object.assign(row, { verdict: 'unknown', why: 'spread not known yet' })
       // A step back that chance seldom makes: worth running again. One forward need not be proved to go live.
       else if (
+        known !== undefined &&
         worse > Math.max(least, (2 * chance) / t99At(known)) &&
         Math.min(live.length, now.length) < enough
       )

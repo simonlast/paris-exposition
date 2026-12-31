@@ -28,6 +28,8 @@ The live version and the new one are opened in turns on the Mac mini: live, new,
 
 [live.json](../tools/gate/live.json) holds what is known of the live version from runs against itself: how far they lie apart, and which faults it has now and then. Such a fault holds nothing else back unless it comes more often. A new one does, and so does a known one at another place.
 
+**A copy of live comes first.** Live built once more and served like a new version also held the view still in 18 to 20 % of the mouse's turns at Moser, while live's own runs ranged from 12 to 24 %. A step back only counts if a copy doesn't show it. Each side is opened once without counting before the first run.
+
 What the gate can't tell: a step back smaller than chance, which it names, and a fault rarer than its few visits. One that shows in a quarter of visits is missed by four visits in three of ten cases, by eight in one of ten. So the nightly run is longer and also looks back over several releases.
 
 ## A new fault becomes a check

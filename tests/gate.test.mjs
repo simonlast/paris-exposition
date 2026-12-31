@@ -53,8 +53,9 @@ test('What chance can explain is no gain and no loss, and a step back that is se
   // It may be faster, but nobody can say so.
   assert.equal(step(12, wild), 'no gain')
   assert.equal(step(15, wild), 'no gain')
-  // How far chance reaches is not known at all.
+  // How far chance reaches is not known at all. Hardly any step needs no chance to explain it.
   assert.equal(step(12, {}), 'not yet')
+  assert.equal(step(14.01, {}), 'no gain')
 })
 
 test('A version that changes nothing has to say what it is for', () => {
