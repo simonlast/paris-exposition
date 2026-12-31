@@ -1,15 +1,11 @@
 {
-  "levels of its own (LOD, Tiers, Crowd)": {
-    "src/places/city/greenery.ts": 1,
-    "src/plants/treeFeet.ts": 1
-  },
+  "levels of its own (LOD, Tiers, Crowd)": {},
   "copies chosen by the page": {
     "src/places/bridge/bridgeLights.ts": 2,
     "src/plants/bedding.ts": 1,
     "src/plants/lawns.ts": 2,
     "src/plants/meadow.ts": 2,
     "src/plants/treeCrown.ts": 5,
-    "src/renderer/crowd.ts": 1,
     "src/renderer/finish/motes.ts": 1,
     "src/renderer/glass.ts": 1
   },
@@ -36,8 +32,7 @@
     "src/kit/sculpture.ts": 1,
     "src/kit/streetMaterials.ts": 2,
     "src/places/city/city.ts": 1,
-    "src/places/city/greenery.ts": 1,
-    "src/plants/bedding.ts": 4,
+    "src/plants/bedding.ts": 3,
     "src/plants/treeCrown.ts": 2
   },
   "soft edges": {

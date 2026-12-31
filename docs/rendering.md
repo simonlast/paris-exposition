@@ -35,7 +35,7 @@ About half the triangles of a street view stood behind walls. [cover.ts](../src/
 
 - A plain `box` part of the kit with at least 5 m² of wall hides things without further work. Transparent and alpha tested materials do not. A surface shader must not cut holes in such a box.
 - Fixed meshes and batches are tested whole, so keep a batch compact. One that spans the site is never hidden.
-- Things that stand in great numbers belong in a [Crowd](../src/renderer/crowd.ts), which chooses among small clusters, as the city's trees do.
+- Things that stand in great numbers are one `InstancedMesh`. Marquetry chooses among the copies, for the visitor, each mirror and the sun.
 - A mesh whose vertex shader moves it by more than 0.3 m must set `frustumCulled = false`, or it may vanish early.
 - A whole building or rockery gone from the page while its shapes exist: look for a corner that is no number. One is enough to spoil the boundary of the mesh. `Form.tri` leaves such faces out since 27 December 2026.
 - A hole in `Form.slab` that reaches past the outline isn't cut, and what stands in it is buried (Indochina's southern beast).

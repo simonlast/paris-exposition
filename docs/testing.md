@@ -76,3 +76,7 @@ Set `CHROME=/opt/pw-browsers/chromium`. The first run takes some six minutes, th
 **The page rests while nobody looks at it.** One that Playwright drives goes on. Any other that is measured behind another window needs `?awake` before the `#` of its address.
 
 **A crash somebody reports:** ask for `log.html` of the site, opened in the same browser. It holds the last six visits there, with the reason why the card was lost and the frame rate at each place, slowest first ([src/app/logbook.ts](../src/app/logbook.ts)).
+
+## A build for a trial
+
+`LIBRARY=near npx vite build` takes ten seconds and not five minutes after a change in `src/marquetry` alone. That code draws shapes and makes none, so the ready-made ones from the build before are taken (`fitting` in `tools/shapes.mjs`). A site is always built without it.

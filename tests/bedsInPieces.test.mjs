@@ -12,7 +12,7 @@ test('Beds that are drawn in pieces are there from every distance, each once', a
   const scene = new T.Scene()
   const show = plantBedding(scene, { value: 0 })
   const select = aerialDetail(scene, 23)
-  const eye = 1 << 8
+  const eye = 1 | (1 << 8)
   for (const away of [2, 20, 60, 130, 200, 700]) {
     show(new T.Vector3(0, away, 0))
     select(away)
@@ -23,6 +23,16 @@ test('Beds that are drawn in pieces are there from every distance, each once', a
       assert.equal(own.length, 1, `${kind} from ${away} m: ${own.map((m) => m.name)}`)
     }
   }
+  // The same plant for the river, for glass and for the sun.
+  for (const layer of [0, 9, 12, 14])
+    for (const kind of kinds)
+      assert.equal(
+        scene.children.filter(
+          (m) => m.name.startsWith(`Bedding · ${kind} `) && m.layers.mask & (1 | (1 << layer)),
+        ).length,
+        1,
+      )
+  assert(scene.children.find((m) => m.name.startsWith('Bedding · salvia')).castShadow)
 })
 
 test('A mirror of a pool leaves the leaves within reach of the visitor as they are', async () => {
