@@ -52,15 +52,43 @@ export const finishes = {
   lacquer: () => ({ kind: T.MeshPhysicalMaterial, color: 0x703030, clearcoat: 1 }),
   leaf: () => ({ color: 0x60a040, side: T.DoubleSide }),
 }
+// One with nearly as many pictures as the first stage may read on a card that takes 16, all fetched by the
+// dot. What finds out which triangles show reads its own besides.
+const fetched = () => {
+  const names = Array.from({ length: 5 }, (_, i) => 'grain' + i)
+  return {
+    color: 0x908070,
+    onBeforeCompile(shader) {
+      for (const name of names) shader.uniforms[name] = { value: checks('#f0f0f0', '#ffffff') }
+      shader.fragmentShader =
+        names.map((name) => `uniform sampler2D ${name};\n`).join('') +
+        shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          `$&\n${names.map((name) => `diffuseColor.rgb*=texelFetch(${name},ivec2(40),0).rgb;`).join('\n')}`,
+        )
+    },
+  }
+}
 /**
  * Pictures of the same scene, `moves` of them, each a little further on. With `small`, small triangles are
  * finished at their corners. With `alone`, each finish is a draw with copies that three.js makes by itself,
  * and those named in `finer` say that what they draw in small triangles is finer than a dot. With `strips`
  * there are only long strips narrower than a dot, with a shadow over their middle that their corners know
- * nothing of.
+ * nothing of. With `few`, the card takes only 16 pictures at once.
  */
 export const finer = ['stone', 'painted', 'leaf']
-export async function draw(moves, small, alone, strips) {
+export async function draw(moves, small, alone, strips, few) {
+  if (few) {
+    const { get } = Object.getOwnPropertyDescriptor(GPUAdapter.prototype, 'limits')
+    Object.defineProperty(GPUAdapter.prototype, 'limits', {
+      get() {
+        const all = get.call(this)
+        return new Proxy(all, {
+          get: (_, name) => (name === 'maxSampledTexturesPerShaderStage' ? 16 : all[name]),
+        })
+      },
+    })
+  }
   const canvas = document.createElement('canvas')
   const over = await openWebGPU(canvas, { show: false, worthCorners: small ? 0 : Infinity })
   const renderer = new T.WebGLRenderer({ canvas, context: over.gl })
@@ -116,7 +144,7 @@ export async function draw(moves, small, alone, strips) {
     scene.add(all, over)
   }
   if (!strips)
-    Object.entries(finishes).forEach(([name, finish], row) => {
+    Object.entries(few ? { ...finishes, lacquer: fetched } : finishes).forEach(([name, finish], row) => {
       const { kind = T.MeshStandardMaterial, ...how } = finish()
       const material = new kind(how)
       if (alone) {

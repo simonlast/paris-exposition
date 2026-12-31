@@ -5,6 +5,7 @@ import { stretchOf, type Bends, type Stood } from './aim.ts'
 import { own } from './lists.ts'
 import { programsOn, type Program } from './programs.ts'
 import { across } from './sheet.ts'
+import { heldAt, shelves } from './shelves.ts'
 import { probe } from './switches.ts'
 import { blockBits, blockOf, inOneGo, mostBlocks, pastOf, seesPast } from './shows.ts'
 import { onePass } from './onePass.ts'
@@ -583,10 +584,9 @@ const boxing = /* wgsl */ `
 @group(0) @binding(0) var<storage,read> list:array<vec2u>;
 @group(0) @binding(1) var<storage,read> pieces:array<Piece>;
 @group(0) @binding(2) var<storage,read> places:array<u32>;
-@group(0) @binding(3) var held:texture_2d<u32>;
 @group(0) @binding(4) var bounds:texture_storage_2d<rgba32uint,write>;
+${heldAt(3, 5)}
 struct Piece{ball:vec4f,own:u32,taker:u32,size:u32,texels:u32,};
-fn word(at:u32)->vec4u{return textureLoad(held,vec2u(at%${across}u,at/${across}u),0);}
 @compute @workgroup_size(8) fn main(@builtin(global_invocation_id) g:vec3u){
   // The first entry says how many follow.
   if(g.x>=list[0].x){return;}
@@ -615,7 +615,7 @@ fn word(at:u32)->vec4u{return textureLoad(held,vec2u(at%${across}u,at/${across}u
   textureStore(bounds,vec2u(i%${boxesWide}u,i/${boxesWide}u),vec4u(low|(high<<vec3u(16u)),cone));
 }
 fn placed(at:u32,how:u32)->vec3f{
-  let w=word(at);
+  let w=heldAt(at);
   var p=bitcast<vec3f>(w.xyz);
   if((how&3u)>1u){p=vec3f(vec3i(vec3u(w.x<<16u,w.x,w.y<<16u))>>vec3u(16u));}
   if((how&3u)>2u){p=max(p/32767.,vec3f(-1.));}
@@ -624,7 +624,7 @@ fn placed(at:u32,how:u32)->vec3f{
 fn facing(at:u32,texels:u32,wide:u32,how:u32,t:u32)->vec3f{
   var p:array<vec3f,3>;
   for(var k=0u;k<3u;k++){
-    let i=3u*t+k;let w=word(at+texels+i/8u);
+    let i=3u*t+k;let w=heldAt(at+texels+i/8u);
     p[k]=placed(at+wide*((w[(i>>1u)&3u]>>(16u*(i&1u)))&65535u),how);
   }
   let n=cross(p[1]-p[0],p[2]-p[0]);let long=length(n);
@@ -722,9 +722,9 @@ const whole = /* wgsl */ `
 @group(0) @binding(5) var<storage,read> tally:array<u32>;
 @group(0) @binding(6) var<storage,read_write> draws:array<u32>;
 @group(0) @binding(7) var<storage,read_write> out:array<u32>;
-@group(0) @binding(8) var held:texture_2d<u32>;
 @group(0) @binding(9) var slots:texture_storage_2d<rgba32float,write>;
-@group(0) @binding(10) var<storage,read> rows:array<u32>;
+@group(0) @binding(13) var<storage,read> rows:array<u32>;
+${heldAt(8, 10)}
 ${shared}
 @compute @workgroup_size(64) fn main(@builtin(local_invocation_index) k:u32,@builtin(workgroup_id) g:vec3u){
   let slot=4u*(g.x+g.y*1024u)+(k>>4u)+select(0u,tally[6],look.go==2u);
@@ -757,7 +757,7 @@ ${shared}
   // Eight corners lie in one texel.
   for(var w=k&15u;8u*w<n;w+=16u){
     let at=4u*place+p.texels+w;
-    let eight=textureLoad(held,vec2u(at%${across}u,at/${across}u),0);
+    let eight=heldAt(at);
     for(var j=0u;j<8u;j++){
       let i=8u*w+j;
       // Beyond the room there is. More is made for the next frame.
@@ -779,8 +779,8 @@ const corners = /* wgsl */ `
 @group(0) @binding(5) var<storage,read> tally:array<u32>;
 @group(0) @binding(6) var<storage,read_write> draws:array<atomic<u32>>;
 @group(0) @binding(7) var<storage,read_write> out:array<u32>;
-@group(0) @binding(8) var held:texture_2d<u32>;
 @group(0) @binding(9) var slots:texture_storage_2d<rgba32float,write>;
+${heldAt(8, 10)}
 ${shared}
 struct Task{n:u32,places:u32,at:u32,to:u32,copy:u32,group:u32,how:u32,wide:u32,};
 var<workgroup> given:Task;
@@ -789,10 +789,9 @@ var<workgroup> begin:u32;
 var<workgroup> kept:array<atomic<u32>,32>;
 // Where each vertex stands: in dots of the picture, and how far before the eye.
 var<workgroup> stand:array<vec3f,${mostPlaces}>;
-fn word(at:u32)->vec4u{return textureLoad(held,vec2u(at%${across}u,at/${across}u),0);}
-fn corner(i:u32)->u32{let w=word(given.to+i/8u);return (w[(i>>1u)&3u]>>(16u*(i&1u)))&65535u;}
+fn corner(i:u32)->u32{let w=heldAt(given.to+i/8u);return (w[(i>>1u)&3u]>>(16u*(i&1u)))&65535u;}
 fn placed(v:u32)->vec3f{
-  let w=word(given.at+v*given.wide);
+  let w=heldAt(given.at+v*given.wide);
   var p=bitcast<vec3f>(w.xyz);
   if((given.how&3u)>1u){p=vec3f(vec3i(vec3u(w.x<<16u,w.x,w.y<<16u))>>vec3u(16u));}
   if((given.how&3u)>2u){p=max(p/32767.,vec3f(-1.));}
@@ -899,12 +898,12 @@ const solids = /* wgsl */ `
 @group(0) @binding(2) var<storage,read> pieces:array<Piece>;
 @group(0) @binding(3) var<storage,read> places:array<u32>;
 @group(0) @binding(4) var<storage,read> seen:array<vec4u>;
-@group(0) @binding(5) var held:texture_2d<u32>;
+${heldAt(5, 6)}
 ${shared}
 @vertex fn main(@builtin(vertex_index) corner:u32)->@builtin(position) vec4f{
   let s=seen[corner>>${own}u];
   let at=4u*places[s.y]+(corner&${(1 << own) - 1}u)*(pieces[s.y].size>>16u);
-  let p=bitcast<vec3f>(textureLoad(held,vec2u(at%${across}u,at/${across}u),0).xyz);
+  let p=bitcast<vec3f>(heldAt(at).xyz);
   let v=look.view*vec4f(stands(copies[s.x],p),1.);
   return vec4f(look.lens.xy*v.xy+look.lens.zw*v.z,.5*(look.lay.x*v.z+look.lay.y-v.z),-v.z);
 }`
@@ -962,13 +961,13 @@ export function programs() {
     takes: given(list, COMPUTE),
   })
   const between = 'uwwww',
-    written = 'urrrrrwwts',
+    written = 'urrrrrwwtsttt',
     chunksTake = 'urrrrwwff',
     chosen = 'urrrwwwwwfftw'
   const nearest = { format: 'depth32float', depthCompare: 'less' } as const
   // A wall that is not drawn from behind hides nothing from there either.
   const sided = (cullMode: GPUCullMode, frontFace: GPUFrontFace = 'ccw') => ({
-    ...{ code: solids, takes: given('urrrrt', VERTEX) },
+    ...{ code: solids, takes: given('urrrrtttt', VERTEX) },
     draws: {
       primitive: { topology: 'triangle-list' as const, cullMode, frontFace },
       depthStencil: { ...nearest, depthWriteEnabled: true },
@@ -985,7 +984,7 @@ export function programs() {
     all: job(count, between, 'all'),
     corners: job(corners, written),
     whole: job(whole, written + 'r'),
-    boxes: job(boxing, 'rrrtb'),
+    boxes: job(boxing, 'rrrtbttt'),
     late: job(count, between, 'late'),
     lateChunks: job(chunks, chunksTake, 'late'),
     latePieces: job(pieces, chosen, 'late'),
@@ -1013,6 +1012,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     // Software gives no more than a gigabyte in one piece, whatever its limits say.
     mostCorners = Math.floor(Math.min(limits.maxStorageBufferBindingSize, 2 ** 30 - 2 ** 20) / 4)
   const known = new Map<Shape, Known>()
+  // The shelves of the store on the card, one for each that a shader names (shelves.ts).
+  let held: GPUTexture[] = [],
+    heldMade = -1
+  function heldNow() {
+    const all = store.shelves.map(card.textureOf)
+    if (heldMade !== store.made) held = Array.from({ length: shelves }, (_, i) => all[i] ?? all[0])
+    heldMade = store.made
+    return held
+  }
   const byStep: Known[] = []
   const counting = countingApart()
   const copies = poured(device, 16),
@@ -1266,10 +1274,17 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     card.after(() => told.destroy())
     const pass = encoder.beginComputePass({ label: 'pieces: boxes' })
     pass.setPipeline(boxer.run)
-    const held = card.textureOf(store.texture()).createView()
+    const [held, ...others] = heldNow().map((one) => one.createView())
     pass.setBindGroup(
       0,
-      groupOf(boxer.layout, [told, parts.buffer(), places.buffer(), held, bounds.createView()]),
+      groupOf(boxer.layout, [
+        told,
+        parts.buffer(),
+        places.buffer(),
+        held,
+        bounds.createView(),
+        ...others,
+      ]),
     )
     pass.dispatchWorkgroups(Math.ceil(many / 8))
     pass.end()
@@ -1718,7 +1733,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         }
         const chunksFor = how.twice ? left! : work!
         device.queue.writeBuffer(look, 0, words)
-        const held = card.textureOf(store.texture())
+        const held = heldNow()
         if (shows?.take({ index: out!, draws, goes, slots: slots!, held, seen: seen!, rows }))
           lists.again?.renew()
         const front = how.hide ? hiding!.front : nothing
@@ -1728,8 +1743,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           ranged!.label,
           work!.label,
           shown!.label,
-          held.label,
-          held.height,
+          store.made,
           how.hide,
           how.twice,
           past?.id,
@@ -1746,8 +1760,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
             tally,
             draws,
             out!,
-            held.createView(),
+            held[0].createView(),
             slots!.createView(),
+            ...held.slice(1).map((one) => one.createView()),
           ]
           const boundTo = (look: GPUBuffer, last: GPUTextureView): Record<Job, Bound> => ({
             chunks: [
@@ -1809,7 +1824,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
                 parts.buffer(),
                 places.buffer(),
                 seen!,
-                held.createView(),
+                ...held.map((one) => one.createView()),
               ])
             : undefined
         }
@@ -1963,13 +1978,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     let served = 0
     // What `stale` was and where the pieces lay when it chose last.
     let staleThen = -1,
-      heldThen: WebGLTexture | undefined
+      heldThen = -1
     /** Whether what was chosen last will do for this eye as well, and can still be drawn. */
     const holds = (sight: Sight) =>
       served < (probe?.serves ?? 1) &&
       blind === 1 &&
       stale === staleThen &&
-      store.texture() === heldThen &&
+      store.made === heldThen &&
       serves.holds(sight)
     const told = {
       triangles: 0,
@@ -2162,7 +2177,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         tell(to.shown)
         lastVersion = version
         staleThen = stale
-        heldThen = store.texture()
+        heldThen = store.made
         // Draws that repeat find out what is hidden as they are drawn, once there is a last picture.
         const hide = !!to.hide && !twice && solid.some((s) => s)
         const { picture } = to

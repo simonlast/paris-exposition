@@ -28,6 +28,7 @@ import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
 import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
+import { shelfNames, shelfRead, shelves } from './shelves.ts'
 import type { Known, Steps } from './first.ts'
 import { everywhereOf, offWithout, storeOf, type Everywhere, type Shape, type Source } from './store.ts'
 import { share, useShared, type Shared } from './blend.ts'
@@ -278,15 +279,14 @@ const lookup = `
 // For finishes that look their vertices up themselves.
 const sheetLookup = `
   #define JOINED_SHEET
-  uniform highp usampler2D joinedCorners;
-  uniform highp sampler2D joinedSlots;
+${shelfNames('joinedCorners')
+  .map((name) => `  uniform highp usampler2D ${name};\n`)
+  .join('')}  uniform highp sampler2D joinedSlots;
   // How many texels each vertex takes.
   uniform int joinedStride;
   int joinedVertex,joinedFirst;
-  uvec4 joinedCorner(int vertex,int k){
-    int i=joinedFirst+vertex*joinedStride+k;
-    return texelFetch(joinedCorners,ivec2(i&${across - 1},i/${across}),0);
-  }
+  ${shelfRead('joinedTexel', 'joinedCorners')}
+  uvec4 joinedCorner(int vertex,int k){return joinedTexel(joinedFirst+vertex*joinedStride+k);}
 `
 const copiedPlace = `
   #define instanceMatrix joinedMatrix
@@ -1300,7 +1300,7 @@ export function* joining(
   // Three knows nothing of the sheets and of what stays on the card, so they have
   // places that it does not use.
   const unit = fine ? Math.min(32, gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS)) - 1 : 0
-  const held = slotTable(renderer, unit - 1)
+  const held = slotTable(renderer, unit - shelves)
   let store: ReturnType<typeof storeOf> | undefined
   // With WebGPU the card itself chooses what the eye sees of the shapes in pieces.
   const card = gl.getExtension('MARQUETRY_card') as Card | null
@@ -1452,7 +1452,9 @@ export function* joining(
     order.needsUpdate = true
     renderer.initTexture(order)
   }
-  type Told = Record<'shift' | 'stride' | 'corners' | 'slots', WebGLUniformLocation | null>
+  type Told = Record<'shift' | 'stride' | 'slots', WebGLUniformLocation | null> & {
+    corners: (WebGLUniformLocation | null)[]
+  }
   const told = new WeakMap<WebGLProgram, Told>()
   function tell(used: T.Material, sheet?: Sheet, slots?: WebGLTexture) {
     const { program } = (renderer.properties.get(used) as { currentProgram: { program: WebGLProgram } })
@@ -1463,7 +1465,7 @@ export function* joining(
       found = {
         shift: at('joinedShift'),
         stride: at('joinedStride'),
-        corners: at('joinedCorners'),
+        corners: shelfNames('joinedCorners').map(at),
         slots: at('joinedSlots'),
       }
       told.set(program, found)
@@ -1482,7 +1484,9 @@ export function* joining(
         else held.bind()
         gl.uniform1i(found.slots, held.unit)
       }
-      gl.uniform1i(found.corners, unit)
+      // What isn't there is taken to be the first one, as each has to be some picture.
+      const many = sheet.texture ? 1 : store!.shelves.length
+      found.corners.forEach((name, i) => gl.uniform1i(name, i < many ? unit - i : unit))
       gl.uniform1i(found.stride, sheet.layout.texels)
     }
     return found
@@ -3049,7 +3053,7 @@ export function* joining(
       const most = probe?.room ?? roomFor(!!card)
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
-      store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share, metre)
+      store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share, metre, probe?.shelf)
       store.expect(later)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners, metre)

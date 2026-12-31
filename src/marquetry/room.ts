@@ -1,4 +1,5 @@
 import { across } from './sheet.ts'
+import { tall } from './shelves.ts'
 
 // Which parts of the store are taken. Pieces lie one behind the other in it, and a piece may go on
 // in the next row. What is given back joins what is free before and behind it. A new piece goes to
@@ -6,6 +7,8 @@ import { across } from './sheet.ts'
 //
 // Pieces once had to lie within a row. Then the ends of rows were lost, and one that was a little
 // longer than a row had thousands of others thrown out until two rows side by side were free.
+//
+// The room stands on shelves (shelves.ts), and only the first is open. No piece goes on from one to the next.
 const part = 8
 // Runs up to this long have a list for each length, longer ones for each power of two.
 const exact = 1024
@@ -13,8 +16,13 @@ const lists = exact + 32
 // Hardly any piece takes more texels.
 const large = 512
 
-export function roomIn(rows: number) {
-  const parts = (rows * across) / part
+/** `high` is how many rows of a shelf are used. Each begins `tall` rows after the one before it all the same. */
+export function roomIn(rows: number, high = tall) {
+  const apart = (tall * across) / part,
+    all = Math.ceil(rows / high)
+  const rowsOf = (shelf: number) => Math.min(high, rows - shelf * high)
+  const endOf = (shelf: number) => shelf * apart + (rowsOf(shelf) * across) / part
+  let shelves = 0
   // The free runs, by number from 1 on: where each begins, how long it is, and who is before and
   // behind it in the list of its length.
   let from = new Int32Array(1024),
@@ -24,11 +32,12 @@ export function roomIn(rows: number) {
   let many = 1
   const unused: number[] = []
   // The number of the free run at its first and at its last part.
-  const ends = new Int32Array(parts)
+  const ends = new Int32Array(endOf(all - 1))
   const first = new Int32Array(lists),
     last = new Int32Array(lists)
   // A bit for each list with something in it.
   const some = new Int32Array(Math.ceil(lists / 32))
+  // The parts of the first shelf that were ever used.
   let top = 0
   // The parts of free runs that hold any piece.
   let open = 0
@@ -76,8 +85,22 @@ export function roomIn(rows: number) {
     }
     return lists
   }
-  enter(0, parts)
+  /** Opens the next shelf. False if all are open. */
+  function more() {
+    if (shelves === all) return false
+    enter(shelves * apart, endOf(shelves) - shelves * apart)
+    shelves++
+    return true
+  }
+  more()
   return {
+    more,
+    /** Whether there is another shelf to open. */
+    grows: () => shelves < all,
+    /** How many are open, and the rows of all of these or of one. */
+    shelves: () => shelves,
+    height: () => Math.min(rows, shelves * high),
+    rowsOf,
     /** The texels that so many take up. */
     size: (texels: number) => part * Math.ceil(texels / part),
     /** Where so many texels may go, or nothing. */
@@ -91,15 +114,16 @@ export function roomIn(rows: number) {
           if (rest < 0) continue
           leave(one)
           if (rest) enter(at + wanted, rest)
-          top = Math.max(top, at + wanted)
+          if (at < apart) top = Math.max(top, at + wanted)
           return part * at
         }
     },
     give(at: number, texels: number) {
       let start = at / part,
         end = start + Math.ceil(texels / part)
-      const left = start && ends[start - 1],
-        right = end < parts ? ends[end] : 0
+      const shelf = Math.floor(start / apart)
+      const left = start > shelf * apart && ends[start - 1],
+        right = end < endOf(shelf) && ends[end]
       if (left) {
         start = from[left]
         leave(left)
@@ -112,7 +136,7 @@ export function roomIn(rows: number) {
     },
     /** So many texels are free where any piece fits, and not in small gaps. */
     open: () => part * open,
-    /** The rows that were ever used. */
+    /** The rows of the first shelf that were ever used. */
     rows: () => Math.ceil((top * part) / across),
   }
 }
