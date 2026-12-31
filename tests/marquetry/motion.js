@@ -333,7 +333,8 @@ const slow = [30, 240]
  * `step` may do more before a frame. With `fewer` no picture at rest may draw a larger share of
  * the triangles that the last view has in all. If it is `even`, no picture from there on may have more dots
  * off than those at rest have, by that factor: nothing comes late after a jump. From the frame `known` on
- * all has been seen before, and nothing may be sent to the card again.
+ * all has been seen before, and nothing may be sent to the card again. From `back` on no picture may be further off
+ * than the first one: what is there stays while the rest comes.
  */
 export const cases = {
   'close to a trunk, as the page opens': {
@@ -404,6 +405,16 @@ export const cases = {
     even: { from: 70, by: 2 },
     planted: true,
     at: (k) => (k < 10 || k >= 70 ? [-3, 6, 0, 2.2, -0.15] : [-30, -34, 2.4, 1.7, 0]),
+  },
+  // The same where the store can't hold all the places on the way. What is still there of the first may not go
+  // while the rest comes.
+  'round and back with a full store': {
+    frames: 100,
+    back: 75,
+    room: 44 * MB,
+    late: [1, 3],
+    planted: true,
+    at: (k) => (k < 15 || k >= 75 ? [-3, 6, 0, 2.2, -0.15] : leap(3 + Math.floor((k - 15) / 15))),
   },
   'jumps into what is new': {
     frames: 100,
@@ -548,6 +559,7 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
     fewer,
     even,
     known,
+    back,
   } = cases[name]
   const place = make?.(seed) ?? at
   const files = line(seed, late)
@@ -682,6 +694,9 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
     for (const one of all)
       one.late = one.frame >= even.from && one.off > even.by * rest && one.off / rest
   }
+  if (back)
+    for (const one of all)
+      one.lost = one.frame > back && one.off > 1.5 * all[back].off && one.off / all[back].off
   if (known) {
     const before = all[known - 1].sent
     for (const one of all) one.again = one.frame >= known && one.sent - before

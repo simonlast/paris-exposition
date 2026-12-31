@@ -81,6 +81,8 @@ export const coarse = 4
 
 // A copy that goes further than this between two pictures, in metres, is chosen for anew at once.
 const leap = 0.1
+// And an eye that goes further than this stands somewhere else, where the last answer knows of nothing.
+const elsewhere = 20
 
 // A step that was missed more than so many times over changes what one sees as it comes (`arrived`).
 const plainly = 2
@@ -1199,10 +1201,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         since[one.step + s] >= asOf
       )
     },
-    lately(shape, s) {
+    usedAt(shape, s) {
       const one = known.get(shape)
-      return !!one && Math.max(lately[one.step + s] ?? 0, cameAt[one.step + s]) > clock - stays
+      return one ? Math.max(lately[one.step + s] ?? 0, cameAt[one.step + s]) : 0
     },
+    clock: () => clock,
+    // Not for ever, should the card never tell.
+    unsure: () => asOf < leaptAt && frame - leaptAt < 60,
     round(shape, s) {
       const one = known.get(shape)
       return one ? surrounds[one.step + s] : 0
@@ -2140,7 +2145,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         // A choice that found too little room is made again, or what it had no room for never comes: it
         // told so only once.
         const still =
-          same && !news && lastVersion === version && blind === 1 && !(lists.seen && lists.grows())
+          same &&
+          !news &&
+          lastVersion === version &&
+          blind === 1 &&
+          (kept || asked >= leaptAt) &&
+          !(lists.seen && lists.grows())
         const twice = !!to.hide && !!to.way && !!lists.shows?.last
         const { hide: sight } = to
         // What has come meanwhile is not sent before the next choice, nor what is shown now and was not.
@@ -2159,6 +2169,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         else if (frame - lastFrame < 30 && !(loose && twice && !kept)) return
         const from = last?.numbers.slice(24, 27)
         const moved = from ? Math.hypot(...from.map((n, i) => n - to.eye[i])) : Infinity
+        if (bare && moved > elsewhere * metre) leaptAt = frame
         last = { numbers, shown: to.shown.slice() }
         lastFrame = frame
         tell(to.shown)
@@ -2186,7 +2197,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         // What is kept may not be chosen again for long, so it tells everything at once.
         const tells = to.passing
           ? alone && !reading
-          : blind === 1 && (kept || (!reading && frame - asked > (store.full() ? 0 : 20)))
+          : blind === 1 &&
+            (kept || (!reading && frame - asked > (store.full() || asked < leaptAt ? 0 : 20)))
         // What it lacked before was for another part.
         if (to.passing) {
           missing.clear()
@@ -2585,6 +2597,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     // The time of the last answer (needs.ts), and when that was by the page's own.
     clock = 0,
     toldAt = 0,
+    // The frame of the last leap of the eye.
+    leaptAt = 0,
     // The frame that the last answer was about. Whether what came later is needed is not known.
     asOf = 0
   type Needs = {

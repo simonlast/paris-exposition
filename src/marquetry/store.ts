@@ -8,6 +8,8 @@ import { isParcel, type Layer, type Parcel } from './packed.ts'
 import { notch, notches, wideNotch } from './notches.ts'
 import { across } from './sheet.ts'
 import { spent } from './handed.ts'
+import { lineOf } from './line.ts'
+import { stays as aMoment } from './needs.ts'
 import { probe } from './switches.ts'
 import { foremost } from './wishes.ts'
 
@@ -249,8 +251,12 @@ export type Reader = {
   waits?(shape: Shape, step: number, by: number): void
   /** Whether a view needs a step, or it has only just come. */
   uses(shape: Shape, step: number): boolean
-  /** Whether one did a moment ago, or it came then. It may be needed again as the eye goes on. */
-  lately?(shape: Shape, step: number): boolean
+  /** When one did last, or when it came, by its `clock`. It may be needed again as the eye goes on or comes back. */
+  usedAt?(shape: Shape, step: number): number
+  /** The time in milliseconds of what it knows. */
+  clock?(): number
+  /** Whether the eye has leapt since, so that it can't tell yet what is in view. */
+  unsure?(): boolean
   /**
    * How many times too rough it would be without this step for whoever stands where the eye is and
    * turns to it. At most 1 if they would not miss it.
@@ -301,7 +307,7 @@ export function storeOf(
   const shapes: Inner[] = []
   const readerOf = reader()
   // Steps that nothing uses, the longest unused first.
-  const idle = new Set<number>()
+  const idle = lineOf()
   // Steps that came before what stands beside them.
   const early = new Set<number>()
   // Steps that will be needed soon, such as at the end of a flight.
@@ -532,7 +538,8 @@ export function storeOf(
         !shape.above[u] &&
         idle.has(nameOf(shape, u)) &&
         !reader.uses(shape, u) &&
-        !stays(reader, shape, u)
+        !stays(reader, shape, u) &&
+        usedAt(shape, u) <= usedAt(shape, s)
       )
         going.push(nameOf(shape, u))
   }
@@ -541,8 +548,7 @@ export function storeOf(
   // room is needed: with a hundred thousand steps in it, all at once is a frame of its own.
   let going: number[] = [],
     heard = -1,
-    queue = idle.values(),
-    left = 0,
+    queue = idle.walk(),
     // How much may go, as nothing else is left: what was in use a moment ago and what is hardly missed
     // when one turns round, then also outlines and what is plainly missed, and in the end all.
     pressed = 0,
@@ -552,19 +558,27 @@ export function storeOf(
     if (pressed > 1) return false
     const name = nameOf(shape, s)
     if (outlines.has(name) || (reader.round?.(shape, s) ?? 0) > (pressed ? plainly : 1)) return true
-    return !pressed && (kept.has(name) || !!reader.lately?.(shape, s))
+    return !pressed && (kept.has(name) || usedAt(shape, s) > (reader.clock?.() ?? 0) - aMoment)
   }
+  const usedAt = (shape: Inner, s: number) => store.reader?.usedAt?.(shape, s) ?? -Infinity
+  /** Puts it in line by when it was used last. Whether that is later than where it stood. */
+  const wait = (shape: Inner, s: number) => idle.put(nameOf(shape, s), Math.max(0, usedAt(shape, s)))
+  /** Just after a leap nothing may go: what is in view now counts as unused until the card has told. */
+  const unsure = () => !!store.reader?.unsure?.()
+  /** Whether steps of so many bytes can come without anything going, if nothing may. */
+  const fitsNow = (bytes: number) => !unsure() || 16 * room.open() > 1.5 * bytes + 1e5
   function oldest(may = 2) {
     const { reader } = store
     if (!reader) {
-      for (const name of idle) if (!shapes[Math.floor(name / most)].above[name % most]) return name
+      for (const name of idle.walk())
+        if (!shapes[Math.floor(name / most)].above[name % most]) return name
       return
     }
+    if (unsure()) return
     if (reader.heard() !== heard) {
       heard = reader.heard()
       going = []
-      queue = idle.values()
-      left = idle.size
+      queue = idle.walk()
       hard = Math.min(1, pressed)
       pressed = probe?.forgets ? 2 : 0
     }
@@ -578,21 +592,20 @@ export function storeOf(
       if (idle.has(name) && !stands(name)) return name
     }
     for (;;) {
-      while (left-- > 0) {
+      for (;;) {
         const { value: name, done } = queue.next()
         if (done) break
         const shape = shapes[Math.floor(name / most)],
           s = name % most
         if (reader.uses(shape, s) || stays(reader, shape, s)) {
           // It goes to the end.
-          idle.delete(name)
-          idle.add(name)
-        } else if (!stands(name)) return name
+          idle.put(name, reader.clock?.() ?? 0)
+          // Somebody may have used it after it got in line.
+        } else if (!wait(shape, s) && !stands(name)) return name
       }
       if (pressed >= may) return
       pressed++
-      queue = idle.values()
-      left = idle.size
+      queue = idle.walk()
     }
   }
   /**
@@ -653,7 +666,7 @@ export function storeOf(
   // Nothing uses a step any more. What stands on it is idle already, so it also goes
   // before it.
   function rest(shape: Inner, s: number) {
-    idle.add(nameOf(shape, s))
+    wait(shape, s)
     // There is room again for what had to wait.
     if (starved) store.version++
     starved = false
@@ -683,7 +696,7 @@ export function storeOf(
     while (at === undefined) {
       const name = oldest()
       if (name !== undefined) drop(name)
-      else if (!dropWhole()) return false
+      else if (unsure() || !dropWhole()) return false
       at = room.take(texels)
     }
     if (room.rows() > rows) lay()
@@ -784,7 +797,7 @@ export function storeOf(
       return true
     }
     open(shape, s, true, store.reader?.turned)
-    if (!shape.users[s]) idle.add(nameOf(shape, s))
+    if (!shape.users[s]) wait(shape, s)
     if (!shape.here[s]) early.add(nameOf(shape, s))
     store.version++
     return true
@@ -840,7 +853,7 @@ export function storeOf(
         // Before it may be drawn it has to be known what must not be.
         here[s] = 1
         for (const u of under[s]) shape.above[u]++
-        if (!shape.users[s]) idle.add(nameOf(shape, s))
+        if (!shape.users[s]) wait(shape, s)
         early.delete(nameOf(shape, s))
       }
       leanOn(shape)
@@ -946,6 +959,7 @@ export function storeOf(
       while (!one.gone && pieces[one.next]) {
         if (enough()) return
         const { steps } = lots[one.next]
+        if (!fitsNow(steps.reduce((sum, s) => sum + shape.bytes[s], 0))) break
         const some = pieces[one.next]!
         pieces[one.next] = undefined
         if (some.length && !fill(shape, steps, some)) {
@@ -1461,6 +1475,8 @@ export function storeOf(
     const { shape, step, by, who } = one
     const part = recalled.get(nameOf(shape, step)) ?? shape.read(step, by)
     if (!(part instanceof Promise)) {
+      if (!fitsNow(shape.bytes[step]))
+        return (void came.push({ shape, step, by, pieces: part, who }), true)
       pending.delete(nameOf(shape, step))
       if (!land(shape, step, part)) return false
       counted({ shape, step, who })
@@ -1523,7 +1539,8 @@ export function storeOf(
     // What was asked for and the files of whole places share the time.
     if (!full) takeIn(() => over(came.length ? 1 / 2 : 1))
     const filed = store.sent
-    while (came.length && !full && (store.sent === filed || !over())) {
+    const lays = () => fitsNow(came.at(-1)!.shape.bytes[came.at(-1)!.step])
+    while (came.length && !full && lays() && (store.sent === filed || !over())) {
       const next = came.pop()!
       full = !land(next.shape, next.step, next.pieces)
       if (!full) counted(next)
@@ -1533,7 +1550,7 @@ export function storeOf(
     fetchSome(true)
     lay()
     // What is still wanted will be asked for again.
-    if (full) {
+    if (full && !unsure()) {
       starved = true
       if (store.reader) {
         // What is only around makes room first, and at once, but for what is held for it.

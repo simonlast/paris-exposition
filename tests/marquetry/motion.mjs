@@ -98,6 +98,12 @@ try {
     const again = Math.max(...frames.map((one) => one.again || 0))
     if (again)
       (failed++, console.log(`WRONG  ${name} · ${again} bytes sent again of what had been seen before`))
+    const lost = frames.filter((one) => one.lost)
+    if (lost.length)
+      (failed++,
+        console.log(
+          `WRONG  ${name} · what was there went again: ${Math.max(...lost.map((one) => one.lost)).toFixed(1)} times as many dots off, in ${lost.length} pictures from ${lost[0].frame} on`,
+        ))
     const late = frames.filter((one) => one.late)
     if (late.length)
       (failed++,
