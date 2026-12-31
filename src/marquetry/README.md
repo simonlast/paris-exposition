@@ -80,7 +80,7 @@ For a camera nobody has drawn with before, all draws of the scene would have to 
 
 ## How much a picture may draw
 
-A Mac's card keeps the room for the triangles of its fullest pass for good. So shapes made of many small loose parts (`massed`) are never all drawn in one picture: those that showed lately are, and each piece whole once in eight pictures, also at rest (`recalled.ts`). After a jump they begin four times rougher and get their full detail one part of the copies after the other, within eight pictures (`eased` in `chooser.ts`). To divide the pass saves nothing.
+A Mac's card keeps the room for the triangles of its fullest pass for good. So shapes made of many small loose parts (`massed`) are not all drawn in one picture where that can be helped: those that showed lately are, and each piece whole once in eight pictures, also at rest (`recalled.ts`). Just after a jump nobody knows yet which leaves show, so all of them are drawn. Rougher ones for those eight pictures left out blades and far flowers. To divide the pass saves nothing.
 
 ## When things go wrong
 

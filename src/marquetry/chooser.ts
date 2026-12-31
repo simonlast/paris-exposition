@@ -69,12 +69,6 @@ const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yi
 // With all shapes there from the start that is several times what any later one draws, and a Mac's
 // card keeps the room for its largest pass for good. So the first ones are coarser by this much.
 const blindly = 8
-// Where one has just arrived all leaves are new, and to find out which of them show each would be drawn
-// once. That is several times what any later picture draws. So leaves are rougher by this much in the first
-// picture there, and in each of the next ones a part of the copies gets its full detail (`eased`).
-const easy = 4
-// To go so many metres from one picture to the next, or to turn so far, is to arrive.
-const arrives = { far: 20, turn: 1 }
 // What stands around the eye, out of view, only has to be so many times coarser than what is in
 // view, and still coarser where that leaves too little room for it (`wide` in the store).
 const aside = 8
@@ -303,7 +297,7 @@ const standing =
   'fn stands(c:Copy,p:vec3f)->vec3f{let v=vec4f(p,1.);return vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));}'
 const chunked = 'struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};'
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,eases:f32,eased:u32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,};
 // Whether a group is written in blocks, see blockOf in shows.ts.
 fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 ${copied}
@@ -323,15 +317,6 @@ fn over(c:Copy,ball:vec4f,error:f32)->f32{
   let away=distance(stands(c,ball.xyz),look.eye)-ball.w*c.most;
   if(away<=0.){return select(0.,1e9,error>0.);}
   return error*c.most/(look.slope*away);
-}`
-// How far off a shape may be here. Where one has just arrived nobody knows yet which leaves show, so all would
-// be drawn, several times what any later picture draws. So leaves begin rougher, and one copy after
-// the other gets its full detail (`arrives`).
-const easing = /* wgsl */ `
-fn eased(c:Copy)->f32{
-  if(look.eases<=1.||(c.item&0x40000000u)!=0u){return 1.;}
-  let h=(bitcast<u32>(c.x.w)*0x9e3779b1u)^(bitcast<u32>(c.z.w)*0x85ebca77u);
-  return select(look.eases,1.,((h^(h>>15u))>>4u)%${inTurn}u<look.eased);
 }`
 // Whether a ball is behind what was drawn small. The picture holds the farthest depth in
 // ever larger squares, so a few looks cover any ball. A slit between two of its dots is not in
@@ -450,7 +435,6 @@ const pieces = /* wgsl */ `
 // What of each piece showed lately, see recalled.ts.
 @group(0) @binding(12) var<storage,read_write> rows:array<atomic<u32>>;
 ${shared}
-${easing}
 ${behind}
 ${recalling}
 // A ball is often far wider than what is in it, and it doesn't tell which way that faces. So a
@@ -516,7 +500,6 @@ fn need(step:u32,by:f32){
 }
 fn consider(copy:u32,i:u32){
   let c=copies[copy];
-  let fine=eased(c);
   let p=pieces[i];
   var ready=true;
   var bound=false;
@@ -544,7 +527,7 @@ fn consider(copy:u32,i:u32){
   } else if(look.around==0u&&behind(at,p.ball.w*c.most)){return;}
   if(p.taker>0u){need(p.taker-1u,by);}
   // Finer than what is drawn.
-  if(by<=fine&&!bound){return;}
+  if(by<=1.&&!bound){return;}
   if(p.own>0u){
     let s=steps[p.own-1u];
     let by=over(c,s.ball,s.error);
@@ -568,7 +551,7 @@ fn consider(copy:u32,i:u32){
             atomicStore(&tally[${header + most + 1}u+2u*n],bitcast<u32>(by*look.rank));
           }
         }
-      } else if(by>fine||s.state==3u){return;}
+      } else {return;}
     }
   }
   if(!ready){return;}
@@ -1660,9 +1643,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           turns?: number
           /** How far the eye went since the choice before. */
           moved?: number
-          /** So many times rougher leaves are for now, but for so many of `inTurn` copies. */
-          eases?: number
-          eased?: number
           solid?: boolean
           around?: [from: number, to: number]
           /** Tell what it needs, and also what it would need if all was finer by so much. */
@@ -1735,8 +1715,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           rowsSize = size
           whole.set([1, half, how.turns ?? 0, ++nth], 148)
           words[152] = how.moved ?? 0
-          words[153] = how.eases ?? 1
-          whole[154] = how.eased ?? 0
         }
         const chunksFor = how.twice ? left! : work!
         device.queue.writeBuffer(look, 0, words)
@@ -2112,8 +2090,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     // has rested for a while it gets one that fits what was chosen since the last look.
     let since = 0,
       resting = 0
-    // Pictures since one arrived where one is.
-    let settled = inTurn as number
     const trim = () => {
       if (++since < trimEvery || resting < 120) return
       since = 0
@@ -2183,13 +2159,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         else if (frame - lastFrame < 30 && !(loose && twice && !kept)) return
         const from = last?.numbers.slice(24, 27)
         const moved = from ? Math.hypot(...from.map((n, i) => n - to.eye[i])) : Infinity
-        if (loose && twice && !kept) {
-          const before = lists.shows!.last!.view
-          const turned = [2, 6, 10].reduce((sum, k) => sum + before[k] * sight!.view[k], 0)
-          if (moved > arrives.far * metre || turned < Math.cos(arrives.turn)) settled = 0
-          else settled++
-        }
-        const arriving = loose && twice && !kept && settled < inTurn && !probe?.atOnce
         last = { numbers, shown: to.shown.slice() }
         lastFrame = frame
         tell(to.shown)
@@ -2273,8 +2242,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           // At rest too: it is chosen anew in each picture as long as there are leaves, so all have their turn.
           turns: probe?.turns ?? inTurn,
           moved,
-          eases: arriving ? easy : 1,
-          eased: settled,
           near: tells ? near : undefined,
           least: Math.max(worst.least, unseen ? soft : 0),
           rank: to.weight,
