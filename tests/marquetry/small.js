@@ -55,10 +55,12 @@ export const finishes = {
 /**
  * Pictures of the same scene, `moves` of them, each a little further on. With `small`, small triangles are
  * finished at their corners. With `alone`, each finish is a draw with copies that three.js makes by itself,
- * and those named in `finer` say that what they draw in small triangles is finer than a dot.
+ * and those named in `finer` say that what they draw in small triangles is finer than a dot. With `strips`
+ * there are only long strips narrower than a dot, with a shadow over their middle that their corners know
+ * nothing of.
  */
 export const finer = ['stone', 'painted', 'leaf']
-export async function draw(moves, small, alone) {
+export async function draw(moves, small, alone, strips) {
   const canvas = document.createElement('canvas')
   const over = await openWebGPU(canvas, { show: false, worthCorners: small ? 0 : Infinity })
   const renderer = new T.WebGLRenderer({ canvas, context: over.gl })
@@ -92,35 +94,57 @@ export async function draw(moves, small, alone) {
     behind.position.z = -4
     scene.add(behind)
   }
-  Object.entries(finishes).forEach(([name, finish], row) => {
-    const { kind = T.MeshStandardMaterial, ...how } = finish()
-    const material = new kind(how)
-    if (alone) {
-      if (finer.includes(name)) material.defines.SMALL_AT_CORNERS = ''
-      const copies = new T.InstancedMesh(knot, material, 9)
-      const at = new T.Object3D()
-      for (let i = 0; i < 9; i++) {
-        at.position.set(3 * (i - 4), 8.2 - 2.1 * row, 0)
-        at.rotation.set(i, 2 * i, 0)
-        // So that no row reaches into the next.
-        at.scale.setScalar(0.5)
-        at.updateMatrix()
-        copies.setMatrixAt(i, at.matrix)
+  if (strips) {
+    const thin = new T.PlaneGeometry(20, 0.03)
+    const all = new T.InstancedMesh(thin, new T.MeshStandardMaterial({ color: 0xffffff }), 40)
+    const at = new T.Object3D()
+    for (let i = 0; i < 40; i++) {
+      at.position.y = 0.4 * (i - 20)
+      // Straight across, upright and between.
+      at.rotation.z = i % 4 ? 0.1 * (i % 4) : 0
+      if (i % 5 === 0) at.rotation.z = Math.PI / 2
+      at.updateMatrix()
+      all.setMatrixAt(i, at.matrix)
+    }
+    all.receiveShadow = true
+    const over = new T.Mesh(
+      new T.BoxGeometry(7, 7, 0.5),
+      new T.MeshStandardMaterial({ color: 0x604020 }),
+    )
+    over.position.set(4.5, 7.5, 6)
+    over.castShadow = true
+    scene.add(all, over)
+  }
+  if (!strips)
+    Object.entries(finishes).forEach(([name, finish], row) => {
+      const { kind = T.MeshStandardMaterial, ...how } = finish()
+      const material = new kind(how)
+      if (alone) {
+        if (finer.includes(name)) material.defines.SMALL_AT_CORNERS = ''
+        const copies = new T.InstancedMesh(knot, material, 9)
+        const at = new T.Object3D()
+        for (let i = 0; i < 9; i++) {
+          at.position.set(3 * (i - 4), 8.2 - 2.1 * row, 0)
+          at.rotation.set(i, 2 * i, 0)
+          // So that no row reaches into the next.
+          at.scale.setScalar(0.5)
+          at.updateMatrix()
+          copies.setMatrixAt(i, at.matrix)
+        }
+        copies.castShadow = copies.receiveShadow = true
+        copies.frustumCulled = false
+        apart.push(copies)
+        return
       }
-      copies.castShadow = copies.receiveShadow = true
-      copies.frustumCulled = false
-      apart.push(copies)
-      return
-    }
-    for (let i = 0; i < 9; i++) {
-      const mesh = new T.Mesh(knot, material)
-      mesh.position.set(3 * (i - 4), 8.2 - 2.1 * row, 0)
-      mesh.rotation.set(i, 2 * i, 0)
-      if (i % 4 > 1) mesh.scale.x = -1
-      mesh.castShadow = mesh.receiveShadow = true
-      scene.add(mesh)
-    }
-  })
+      for (let i = 0; i < 9; i++) {
+        const mesh = new T.Mesh(knot, material)
+        mesh.position.set(3 * (i - 4), 8.2 - 2.1 * row, 0)
+        mesh.rotation.set(i, 2 * i, 0)
+        if (i % 4 > 1) mesh.scale.x = -1
+        mesh.castShadow = mesh.receiveShadow = true
+        scene.add(mesh)
+      }
+    })
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
   const joined = joinParts(renderer, scene, { fine: true })
@@ -130,6 +154,13 @@ export async function draw(moves, small, alone) {
   while (joined.send(48e6));
   await joined.refine((job) => cutShape(job))
   const hidden = () => false
+  // The strips with four looks a dot, as the walk is drawn: none of them fills one.
+  const four = strips && new T.WebGLRenderTarget(wide, high, { samples: 4, type: T.HalfFloatType })
+  const sheet = new T.Scene()
+  if (four)
+    sheet.add(new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ map: four.texture })))
+  const flat = new T.OrthographicCamera()
+  flat.position.z = 1
   const out = []
   for (let move = 0; move < moves; move++) {
     camera.position.set(0.02 * move, 0.013 * move, 26)
@@ -137,7 +168,12 @@ export async function draw(moves, small, alone) {
     for (let still = 0, k = 0; still < 3 && k < 200; k++) {
       const from = joined.store().sent
       joined.prepare(camera, hidden, renderer.shadowMap.needsUpdate)
+      renderer.setRenderTarget(four || null)
       renderer.render(scene, camera)
+      if (four) {
+        renderer.setRenderTarget(null)
+        renderer.render(sheet, flat)
+      }
       joined.done()
       await over.idle()
       const recast = joined.recast()

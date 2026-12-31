@@ -26,15 +26,19 @@ const open = async () => {
   return page
 }
 /** With `small` triangles finished at their corners, or without. */
-const draw = async (small, alone) => {
+const draw = async (small, alone, strips) => {
   const page = await open()
   const told = await page.evaluate(
-    async ([small, moves, alone]) => {
+    async ([small, moves, alone, strips]) => {
       window.renderProbe = { untimed: true, listsFrom: 400000, pieces: 1024, packs: true }
       const { draw, finishes, finer } = await import('/tests/marquetry/small.js')
-      return { ...(await draw(moves, small, alone)), names: Object.keys(finishes), finer }
+      return {
+        ...(await draw(strips ? 1 : moves, small, alone, strips)),
+        names: Object.keys(finishes),
+        finer,
+      }
     },
-    [small, moves, alone],
+    [small, moves, alone, strips],
   )
   await page.close()
   return { ...told, out: told.out.map((text) => Buffer.from(text, 'base64')) }
@@ -72,6 +76,18 @@ function compare(dots, corners, file, atCorners) {
   })
 }
 try {
+  // Strips narrower than a dot, long as they are, aren't small: their corners know nothing of the shadow between.
+  const strips = await Promise.all([draw(false, false, true), draw(true, false, true)])
+  const [a, b] = strips.map(({ out }) => out[0])
+  let off = 0
+  for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 24) off++
+  mkdirSync('.test/small', { recursive: true })
+  writeFileSync('.test/small/strips.png', sheet(a, b, 640, 400))
+  console.log(
+    `long strips: ${off} numbers off, ${Math.round(strips[1].small)} of ${Math.round(strips[1].showing)} at their corners`,
+  )
+  if (off > 100) failed++
+  if (process.argv.includes('--strips')) process.exit(failed ? 1 : 0)
   const [dots, corners] = await Promise.all([draw(false), draw(true)])
   console.log(
     `${Math.round(corners.small)} of ${Math.round(corners.showing)} triangles finished at their corners`,

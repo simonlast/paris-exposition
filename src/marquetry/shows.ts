@@ -75,8 +75,8 @@ ${adding}
   for(var g=k;g<${2 * most}u;g+=${lanes}u){less[5u*g]=0u;less[5u*g+2u]=own_[g];}
 }`
 // A triangle that fills four dots side by side is wide. Any other touches more blocks of dots
-// than it is worth, and may be finished at its corners (corners.ts). Which are wide stands in the
-// second half of the bits.
+// than it is worth, and may be finished at its corners (corners.ts), unless it is long. Which are
+// wide stands in the second half of the bits.
 const marking = (samples: number) => /* wgsl */ `
 @group(0) @binding(0) var names:${samples > 1 ? 'texture_multisampled_2d<u32>' : 'texture_2d<u32>'};
 @group(0) @binding(1) var<storage,read_write> bits:array<atomic<u32>>;
@@ -94,22 +94,45 @@ fn reaches(at:vec2u,name:u32)->bool{
   }
   return false;
 }
-@compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) at:vec3u){
-  if(any(at.xy>=textureDimensions(names))){return;}
+// One narrower than a dot fills none, however long it is. So those that go from one edge of a tile of
+// four by four dots to the edge across are told as well. Two that want the same place here are no
+// harm: a long one has other tiles.
+var<workgroup> west:array<atomic<u32>,256>;
+var<workgroup> north:array<atomic<u32>,256>;
+fn cell(name:u32,here:vec2u)->u32{
+  return ((name*2654435769u)>>26u)|((here.x>>2u)<<6u)|((here.y>>2u)<<7u);
+}
+fn widen(name:u32){
+  let word=((name-1u)>>5u)+arrayLength(&bits)/2u;let bit=1u<<((name-1u)&31u);
+  if((atomicLoad(&bits[word])&bit)==0u){atomicOr(&bits[word],bit);}
+}
+@compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) at:vec3u,@builtin(local_invocation_id) here:vec3u){
   var last=0u;var other=false;
+  var all_:array<u32,${samples}>;
   for(var s=0u;s<${samples}u;s++){
     let name=nameAt(at.xy,s);
     other=other||(s>0u&&name!=last);
     if(name==0u||name==last){continue;}
-    last=name;
+    last=name;all_[s]=name;
+    if((here.x&3u)==0u){atomicStore(&west[cell(name,here.xy)],name);}
+    if((here.y&3u)==0u){atomicStore(&north[cell(name,here.xy)],name);}
     let word=(name-1u)>>5u;let bit=1u<<((name-1u)&31u);
     if((atomicLoad(&bits[word])&bit)==0u){atomicOr(&bits[word],bit);}
+  }
+  workgroupBarrier();
+  if(any((here.xy&vec2u(3u))==vec2u(3u))){
+    for(var s=0u;s<${samples}u;s++){
+      let name=all_[s];
+      if(name==0u){continue;}
+      let place=cell(name,here.xy);
+      if(((here.x&3u)==3u&&atomicLoad(&west[place])==name)||((here.y&3u)==3u&&atomicLoad(&north[place])==name)){widen(name);}
+    }
   }
   if(last==0u||other){return;}
   let word=((last-1u)>>5u)+arrayLength(&bits)/2u;let bit=1u<<((last-1u)&31u);
   if((atomicLoad(&bits[word])&bit)!=0u){return;}
   if((nameAt(at.xy+vec2u(1u,0u),0u)==last&&nameAt(at.xy+vec2u(0u,1u),0u)==last&&nameAt(at.xy+1u,0u)==last)||reaches(at.xy,last)){
-    atomicOr(&bits[word],bit);
+    widen(last);
   }
 }`
 // The kept ones of each group lie one after the other in a list that is only as long as it
