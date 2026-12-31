@@ -4207,7 +4207,8 @@ export async function glOver(
     count,
     makes,
     /** Puts all finishes for small triangles into words, for a file. Tells how many could be. */
-    writeSmall: () => [...smalls.values()].filter(({ texts }) => texts()).length,
+    /** Gives how many were written, and how many ways of drawing asked for one. The others were refused. */
+    writeSmall: () => [[...smalls.values()].filter(({ texts }) => texts()).length, smalls.size],
     stock,
     /** Ends when the card has made what it was asked for in advance. */
     prepared,

@@ -5,7 +5,7 @@
 import { spreading } from './again.ts'
 import { programs as choosing } from './chooser.ts'
 import { glOver, weaving, type Compile } from './gl.ts'
-import { alike, lists, numbered, remainders } from './glsl.ts'
+import { alike, lists, numbered, remainders, whereCovered } from './glsl.ts'
 import { answersOf, keep, nameOf, reader, type Kept } from './kept.ts'
 import { layingOut } from './packed.ts'
 import { programsOn, type Program } from './programs.ts'
@@ -44,7 +44,7 @@ async function translators() {
     try {
       const module = naga.parseSpirv(glslang.it.compileGLSL(text, stage))
       const info = naga.validate(module)
-      const made = lists(numbered(remainders(naga.writeWgsl(module, info))))
+      const made = lists(numbered(remainders(whereCovered(naga.writeWgsl(module, info), text, stage))))
       info.free()
       module.free()
       return stage === 'vertex' ? alike(made) : made
