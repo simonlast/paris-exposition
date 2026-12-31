@@ -8,6 +8,7 @@ import { isParcel, type Layer, type Parcel } from './packed.ts'
 import { notch, notches, wideNotch } from './notches.ts'
 import { across } from './sheet.ts'
 import { spent } from './handed.ts'
+import { atHandOf } from './atHand.ts'
 import { lineOf } from './line.ts'
 import { stays as aMoment } from './needs.ts'
 import { probe } from './switches.ts'
@@ -125,9 +126,6 @@ const hurry = 2
 // its tip. It has to be so many metres as well, or nobody would see it.
 const shapeless = 0.2
 const coarsest = 0.1
-// The card has room for one place, and to read another one again takes a second. So many bytes of
-// what went to the card stay in memory as well, packed, which is two or three times as much there.
-const recalls = 384e6
 // So many steps that mend that may be on their way at once while nobody needs them yet.
 const quietly = 128
 // What is missed this many times over anybody sees at once.
@@ -294,6 +292,11 @@ export function storeOf(
   share = 0.94,
   /** How long a metre is in the scene. */
   metre = 1,
+  /**
+   * The card has room for one place, and to read another one again takes a second. So many bytes of what
+   * went to the card stay in memory as well, packed, which is two or three times as much there.
+   */
+  recalls = 384e6,
 ) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const line = 16 * across
@@ -752,20 +755,11 @@ export function storeOf(
     if (isParcel(pieces)) return spent(pieces.data.buffer)
     if (source.steps && store.reader) for (const { rows } of pieces) spent(rows.buffer)
   }
-  const recalled = new Map<number, Parcel>()
-  let recalling = 0
-  /** What went to the card last can go there again without being read. */
-  function recall(name: number, parcel: Parcel) {
-    const before = recalled.get(name)
-    if (before) recalled.delete(name)
-    else recalling += parcel.data.byteLength
-    recalled.set(name, parcel)
-    for (const [other, { data }] of recalled) {
-      if (recalling <= recalls) break
-      recalled.delete(other)
-      recalling -= data.byteLength
-      spent(data.buffer)
-    }
+  const atHand = atHandOf(recalls)
+  /** Keeps the pieces of a step, if they are packed, so that nobody has to read them again. */
+  function keep(shape: Inner, s: number, pieces: Piece[] | Parcel) {
+    if (isParcel(pieces) && !probe?.forgetful) atHand.keep(nameOf(shape, s), pieces)
+    else giveBack(shape, pieces)
   }
   function land(shape: Inner, s: number, given: Piece[] | Parcel) {
     const pieces = layer?.pack && !isParcel(given) ? layer.pack(given, shape) : given
@@ -786,13 +780,12 @@ export function storeOf(
         for (const k of mine) give(shape, k)
         if (!had) shape.state[s] = 0
         store.reader?.turned(shape, s)
-        if (recalled.get(nameOf(shape, s)) !== pieces) giveBack(shape, pieces)
+        keep(shape, s, pieces)
         return false
       }
       mine.push(i)
     }
-    if (isParcel(pieces) && !probe?.forgetful) recall(nameOf(shape, s), pieces)
-    else giveBack(shape, pieces)
+    keep(shape, s, pieces)
     if (had) {
       leanOn(shape)
       store.version++
@@ -1417,7 +1410,9 @@ export function storeOf(
         else forget(one)
       }
   }
-  function forget({ shape, step }: { shape: Inner; step: number }) {
+  function forget({ shape, step, pieces }: { shape: Inner; step: number; pieces?: Piece[] | Parcel }) {
+    // What waited for room is still at hand when somebody asks again.
+    if (pieces) keep(shape, step, pieces)
     // One that is there but for some gaps stays as it is, also if it was on its way when it came.
     mending.delete(nameOf(shape, step))
     pending.delete(nameOf(shape, step))
@@ -1475,7 +1470,7 @@ export function storeOf(
   /** Reads a step that was asked for, or takes it in if it is at hand. False if there is no room. */
   function fetch(one: Asked) {
     const { shape, step, by, who } = one
-    const part = recalled.get(nameOf(shape, step)) ?? shape.read(step, by)
+    const part = atHand.take(nameOf(shape, step)) ?? shape.read(step, by)
     if (!(part instanceof Promise)) {
       if (!fitsNow(shape.bytes[step]))
         return (void came.push({ shape, step, by, pieces: part, who }), true)

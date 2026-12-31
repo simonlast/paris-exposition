@@ -46,6 +46,16 @@ export function stockOf(
     if (!found) kinds.set(thing, { key, bytes: size })
     return { thing, used: !!found }
   }
+  /** Of those that were given back, the smallest buffer for this use from `least` to `largest` bytes. */
+  function fitting(usage: number, least: number, largest: number) {
+    let best: One | undefined
+    for (const one of all) {
+      const { thing, bytes } = one
+      if (!('usage' in thing) || !('mapState' in thing) || thing.usage !== usage) continue
+      if (bytes >= least && bytes <= largest && !(best && best.bytes <= bytes)) best = one
+    }
+    return best
+  }
   const stock = {
     /** How many were made, and how many were handed out again. */
     made: 0,
@@ -54,9 +64,14 @@ export function stockOf(
     /** Holds what it held before, if it was used. */
     buffer: (size: number, usage: number) =>
       take(`${size} ${usage}`, size, () => device.createBuffer({ size, usage })).thing,
+    /** One for a list that has no length of its own: up to twice as long as asked for. */
+    room(size: number, usage: number, largest = 2 * size) {
+      const { bytes = size } = fitting(usage, size, largest) ?? {}
+      return stock.buffer(bytes, usage)
+    },
     /** A flat picture of one step. Tells whether it was used, and so holds something. */
     texture(format: GPUTextureFormat, w: number, h: number, samples: number, usage: number) {
-      const each = /32float|11b10|^rgba8|^bgra8/.test(format) ? 4 : /^rgba16/.test(format) ? 8 : 4
+      const each = format === 'rgba32float' ? 16 : /^rgba16/.test(format) ? 8 : 4
       return take([format, w, h, samples, usage].join(), w * h * samples * each, () =>
         device.createTexture({ size: [w, h], format, sampleCount: samples, usage }),
       )
