@@ -83,7 +83,7 @@ function wood(seed) {
 }
 
 /** The valley with old trees without leaves round the green, and a town on the hills. */
-function fair() {
+export function fair() {
   const world = valley({ trees: 20, grass: 600, houses: 4, walkers: 0 })
   const { finishes, scene } = world
   for (let kind = 0; kind < 3; kind++) {
@@ -287,11 +287,11 @@ function judge(a, b, last) {
     for (let i = 0; i < off.length; i++) if (last[0][i] === thick[i] && last[1][i] !== thick[i]) flips++
   last.push(thick)
   if (last.length > 2) last.shift()
-  return { thick: sum, largest, at, flips, stray, gone }
+  return { thick: sum, off: off.reduce((a, b) => a + b, 0), largest, at, flips, stray, gone }
 }
 
 /** A bed of plants before the eye, each of many small leaves. */
-function bed({ finishes, scene }) {
+export function bed({ finishes, scene }) {
   const roll = dice(9),
     place = []
   const at = new T.Vector3(),
@@ -330,8 +330,9 @@ const slow = [30, 240]
  * `at` says where the visitor is in a frame: x, z, yaw, metres above the ground and pitch.
  * `late` is how many frames a file takes, and `room` how much the card may hold. It rests
  * before the first frame unless it is `unrested`. If it `shows`, it only waits as the fair does.
- * `step` may do more before a frame. With `fewer` no picture may draw a larger share than the first of
- * the triangles that the last view has in all, and at rest none more than the second.
+ * `step` may do more before a frame. With `fewer` no picture at rest may draw a larger share of
+ * the triangles that the last view has in all. If it is `even`, no picture from there on may have more dots
+ * off than those at rest have, by that factor: nothing comes late after a jump.
  */
 export const cases = {
   'close to a trunk, as the page opens': {
@@ -386,11 +387,12 @@ export const cases = {
     },
   },
   'leaps, all at hand': { frames: 100, at: (k) => leap(Math.floor(k / 10)) },
-  // The card keeps the room for the triangles of its fullest pass for good, so leaves must never all
-  // be drawn in one picture, neither at rest nor when one has just arrived.
+  // At rest leaves are not all drawn in one picture. Just after a jump they are: blades and far flowers
+  // that were rougher for eight pictures were gone, and grew in one by one.
   'standing among leaves after a jump': {
     frames: 50,
-    fewer: [1.1, 0.6],
+    fewer: 0.6,
+    even: { from: 5, by: 2 },
     planted: true,
     at: (k) => (k < 5 ? [36, 36, 2.4, 1.7, 0] : [-3, 6, 0, 2.2, -0.15]),
   },
@@ -535,6 +537,7 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
     leafy,
     planted,
     fewer,
+    even,
   } = cases[name]
   const place = make?.(seed) ?? at
   const files = line(seed, late)
@@ -652,7 +655,7 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
   }
   await settle(0)
   if (fewer) {
-    Object.assign(window.renderProbe, { turns: 1, atOnce: true })
+    Object.assign(window.renderProbe, { turns: 1 })
     for (let i = 0; i < 8; i++) {
       now.draw()
       await turn()
@@ -660,8 +663,13 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
     const whole = joined.told().triangles
     for (const one of all) {
       const share = one.triangles / whole
-      one.crowded = share > fewer[+(one.frame > frames - 15)] && share
+      one.crowded = one.frame > frames - 15 && share > fewer && share
     }
+  }
+  if (even) {
+    const rest = Math.max(...all.slice(-10).map((one) => one.off))
+    for (const one of all)
+      one.late = one.frame >= even.from && one.off > even.by * rest && one.off / rest
   }
   return all
 }

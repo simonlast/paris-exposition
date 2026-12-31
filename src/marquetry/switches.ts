@@ -24,8 +24,6 @@ export interface Switches {
   parted?: boolean
   /** In how many pictures each piece is drawn whole once (recalled.ts). 0: always, 1: always, but noted. */
   turns?: number
-  /** Leaves have their full detail at once where one has just arrived. */
-  atOnce?: boolean
   // For how many further pictures a choice may serve while the eye moves (1). 0: for its own.
   serves?: number
   // Also draw triangles that make no dot in the picture.
