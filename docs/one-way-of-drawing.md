@@ -1,26 +1,69 @@
 # One way of drawing
 
-What Marquetry does not draw yet, ranked. Simon, 24 December 2026: "avoid any kind of inconsistencies for now, and … focus on really … hardening the new renderer and adding all the stuff to it that it makes sense to add, like the trees". The picture stays the same: shapes and textures are frozen while this goes on.
+Simon, 31 December 2026: "Simpler leaves while you move seems kinda like a hack? Why not rethink how we are doing leaves in general", "Yes apply this everywhere not just leaves / Be more radical", and "Each element must be fundamentally more performant using our framework / No bespoke inefficient stuff".
 
-Counted on 24 December in the built fair (3016c7d1a), at the avenue: everything visible that is not drawn in pieces, of any camera. Numbers are triangles a pass could be handed, not what one view draws.
+So there is one way, for the picture, the mirrors and the shadows, and it lives in [Marquetry](../src/marquetry/README.md). It knows nothing of the fair.
 
-| #   | What                                                                                                                                                                                          | How much                              | Verdict                                                                                                                                                         |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The old renderer (`?core=old`, WebGL)                                                                                                                                                         | Everything, twice                     | **Remove.** Two ways to draw are the largest inconsistency. First, comparisons and checks have to be drawn the new way in a cloud container                     |
-| 2   | Leaves of trees (`Trees · pair`, `· chip`)                                                                                                                                                    | 1,280,000 in 10 draws                 | **Bring in**, with branches that trees share ("Try bold ways to reach 60 fps"). Their wood is in already                                                        |
-| 3   | Lamps of the bridge (`src/places/bridge/bridgeLights.ts`): three forms that pass over into each other, metal (`levelMix`) and bulbs (`MeshBasicMaterial`), and a copy that only casts shadows | 1,830,000 in some 80 draws            | **Bring in.** Pieces choose their own fineness, so forms, change-over and copy can go. The door has to take `MeshBasicMaterial` for that                        |
-| 4   | Cut-out leaves of hedges and beds, with soft edges (`alphaToCoverage`) and bending ones (`bend`)                                                                                              | 480,000 in 12 draws                   | **Bring in**: the bare picture has to ask the cut-out, as it does for tree leaves on a Mac                                                                      |
-| 5   | Flags and pennants (`beat`, `sewn`)                                                                                                                                                           | 320,000 in 10 draws                   | **Bring in** with things that bend, as people will need it too: pieces with room for how far they move                                                          |
-| 6   | Loose gravel, leaf litter (`seat`)                                                                                                                                                            | 181,000 in 8 draws                    | **Bring in.** They follow the visitor, which sets that are filled again can do                                                                                  |
-| 7   | Things from `add`                                                                                                                                                                             | Whole until the next opening          | **Bring in**: cut them while the page runs, as the first shapes were                                                                                            |
-| 8   | Beds that thin out by a rule of their own, sets chosen by distance (`bedding.ts`, `tiers.ts`, `crowd.ts`)                                                                                     | Drawn in pieces, chosen twice         | **Bring in.** Two rules for one thing: keep the card's                                                                                                          |
-| 9   | The large shadow map, right only from a Mac                                                                                                                                                   | 64 squares                            | **Mend.** Branches without a place yet stood in its middle ([log](history/log/2026-12-24-branches-without-a-place.md)). Any machine should make it              |
-| 10  | Mirrors: one camera for all windows, a pass for each                                                                                                                                          | 648 windows, 20 in sight at the Cours | **Stays separate, because** each shows another view. But it should know what each window needs, not only the last one, and take one pass for many small windows |
-| 11  | Glass and panes                                                                                                                                                                               | 440,000 in 120 draws                  | **Stays separate, because** light goes through it, in order from far to near. Its frames and the opaque parts within belong in pieces                           |
-| 12  | Water, fountains, sky                                                                                                                                                                         | 15,000 in 20 draws                    | **Stays separate, because** each is a finish that moves, with hardly a triangle                                                                                 |
+## What always holds
 
-Hardening, beside that:
+1. **A thing is a chain of levels.** The chooser takes the coarsest one that is off by less than 0.75 of a dot of a window 1,300 high. Nothing else decides, and above all not whether somebody moves.
+2. **The picture, mirrors and shadows ask the same chooser for the same chain**, each with its own eye. There is no second shape for a mirror and none for the sun.
+3. **One dial.** If pictures come late, the allowance rises for everything at once.
+4. **Each kind has to be cheaper than before at the same look**, measured by itself on the Mac mini, old beside new. If it isn't, its method is thought over again before it moves.
+5. **Nothing draws beside it.** [ownWays.json](../tests/ownWays.json) lists each place in the code that still does, and `npm test` fails when one is added. After taking one out: `node tests/ownWays.test.mjs --shorter`. In a page, `renderProbe.joined.apart()` names every mesh that is drawn by itself or has no levels, with the reason.
 
-- Done: a piece that cannot be read is asked for less and less, at the least every 15 seconds, and the console says so once. A lost card opens the page again.
-- `primitive_index` is wrong for some triangles on the M4. It was thought to be worth 2 ms a frame. Since two triangles share an edge ([blocks](../src/marquetry/pairs.ts)) little is left to win: going from 3 corners a triangle to 2.15 saved 0.2 to 0.8 ms, and it could at best halve what remains.
-- Hard cases to add to `tests/marquetry/hard.js`: a file that fails, many mirrors while walking, a set that is never filled.
+## What a level carries
+
+| What              | Why                                                                                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shape             | Triangles, or clumps: one triangle turned to the eye for all matter in a cell of some dots. A clump holds as much area as what it stands for, so no edge needs blending |
+| Error             | In metres, on one scale for both. It grows with each step and is never less than that of what it replaces                                                               |
+| Colour            | The mean of what it replaces, as the light sees it                                                                                                                      |
+| Cover and outline | As much of the background shows through as before, and the edge stays as ragged                                                                                         |
+| Light             | Enough of the directions it holds to light it as a whole: for clumps the mean of the normals and of their squares                                                       |
+| Shadow            | The same level throws it. Nothing may cast from a shape that isn't drawn                                                                                                |
+
+A chain goes on above one thing: many copies that stand together, such as the plants of a bed, share levels for all of them. They are not asked one by one until those are too rough.
+
+## Where a picture's time goes in Moser's garden
+
+Live 55.85, walking, 1,798 by 1,167 dots, on the Mac mini. 5.6 million triangles are gone through and 1.0 million finished.
+
+| Step                                    | ms now   | What it could be with shapes alone                                    |
+| --------------------------------------- | -------- | --------------------------------------------------------------------- |
+| Choosing pieces                         | 1.9      | 1.0, as a bed is asked once and not plant by plant                    |
+| Depth of what showed before             | 3.6      | 2.1 with 1.5 million triangles. A sixteenth of the dots saves nothing |
+| What hides what, and the second go      | 1.5      | 1.4                                                                   |
+| Lists of the single triangles that show | 1.3      | 0.3: with few triangles whole pieces can be drawn                     |
+| Finishing                               | 8.1      | 5.5, estimated. Triangles alone take 2.2, light 5.8                   |
+| Steadying, sharpening, glow, last step  | 3.8      | 2.8 if the three steps at full size become one                        |
+| **All**                                 | **19.8** | **about 13**                                                          |
+
+So better shapes alone don't reach 10 ms. What is in the way is light: 5.8 ms for 2.1 million dots. Clumps are lit once each and not at every dot, which is why plants go first. The rest of the way is light that costs less per dot. The right column is worked out from single steps, not measured as a whole.
+
+## What still goes its own way
+
+Counted in the live fair on 31 December: what is drawn by itself, and in the code: what chooses by itself.
+
+| #   | What                                                                                                    | Where                                                                                  | What replaces it, and what is deleted then                                                                      |
+| --- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | Coarser shapes only in motion                                                                           | the chooser                                                                            | One allowance. **Done** in one-level                                                                            |
+| 2   | Trees: leaves without levels, parts put in and out by the page, a crown of its own for mirrors and sun  | treeCrown.ts, treeFeet.ts, nearLeaves.ts, standIns.ts                                  | One chain a tree, from leaf to crown. The mirror's and the sun's crowns, `sifting` and the page's own choice go |
+| 3   | Beds, hedges, lawns: levels end at one plant, rows of plants chosen by the page, `middle` and `distant` | bedding.ts, lawns.ts, meadow.ts, foliage.ts                                            | Clumps and levels across plants. `fine`, `middle`, `distant`, the ladder of distances and the thinning go       |
+| 4   | Rough masses for mirrors and for the sun                                                                | layers `reflectedCity`, `roughPlants`, `leavesInGlass`, `cityShade`, `reflectedGround` | The same chain with the mirror's dots. The layers go                                                            |
+| 5   | Sets with levels by distance                                                                            | tiers.ts, crowd.ts, kit.ts, city, gallery, candelabra                                  | Pieces choose. Tiers, Crowd and all LODs go                                                                     |
+| 6   | Heavier shape once somebody is near                                                                     | sculpture.ts, gilding.ts, cours, finest.ts                                             | The finest levels of the same chain, fetched when wanted                                                        |
+| 7   | Ground in rows, chosen by the page                                                                      | detail.ts, groundRows.ts, staticBatches.ts                                             | Ground as pieces like all else                                                                                  |
+| 8   | Gravel and litter that follow the visitor (330,000 triangles)                                           | loose.ts                                                                               | A chain whose top is the ground itself                                                                          |
+| 9   | Flags (240,000)                                                                                         | flags                                                                                  | Pieces with room for how far they sway                                                                          |
+| 10  | Leaves cut out of a picture, soft edges                                                                 | foliage.ts, shopStock.ts, frontMaterial.ts                                             | Real leaves near by, clumps from afar                                                                           |
+| 11  | Glass and panes (430,000 with what is in them)                                                          | cours, vitrail, bridge                                                                 | Chosen as pieces, drawn from far to near. Only the order stays its own                                          |
+| 12  | Mirrors with rules of their own: windows, pools, river, coarser by a factor for each                    | glass.ts, around.ts, riverCamera.ts, opposite.ts                                       | One system: a mirror is an eye with its dots. The factors and the smaller size in motion go                     |
+| 13  | Shadows: 0.2 of a dot and factors of their own                                                          | shadow.ts                                                                              | The same allowance in dots of the shadow's map                                                                  |
+| 14  | Pictures on surfaces, by the nearest thing                                                              | keep.ts                                                                                | Asked by the chooser with the piece                                                                             |
+| 15  | Dots of the picture, by lateness                                                                        | dots.ts                                                                                | The dial                                                                                                        |
+| 16  | The hall of the Vitrail, threads, jets, fountains, sky, water                                           | a few files                                                                            | Finishes that move stay as finishes, with their shapes as pieces                                                |
+
+The order is that of cost in the audit: 2 and 4 with 3, then 12 and 13, then 5 to 7, then the rest. Moser's garden comes first as a whole place, beside the old.
+
+Drawn by itself and kept so on purpose: nothing yet. If one has to stay, it is named here with the reason.
