@@ -70,7 +70,8 @@
       "by": 1
     },
     "shapes": {
-      "says": "triangles in the finished picture, so that no speed is won with coarser shapes",
+      "says": "triangles, mirrors and shadows included. Fewer are welcome if the picture is as fine, which only a look can tell",
+      "looked": true,
       "unit": "million",
       "better": "higher",
       "share": 0.02

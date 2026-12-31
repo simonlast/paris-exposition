@@ -1,8 +1,9 @@
 // Whether a new version may go live: at least one thing gets better, and nothing gets worse than chance explains.
 //   node tools/gate/verdict.mjs runs.json
 // The file: { "runs": [{ "side": "live" | "new", "place": "court", "values": { "card": 14.2 }, "faults": { "dark": 0 } }],
-//   "gains": ["Lettering sharper: blind judge 5 of 6"] }
+//   "gains": ["Lettering sharper: blind judge 5 of 6"], "looked": { "shapes": "Moser, pool, court enlarged: as fine as live" } }
 // `gains` are what no number tells: a mended fault, new detail that a blind judge prefers.
+// `looked` says what a look at the pictures found where a number alone can't tell, such as fewer triangles.
 // What is known of live comes from live.json: how far its runs lie apart, and which faults it has now and then.
 import { readFileSync } from 'node:fs'
 import { t99 } from '../proof/measure.js'
@@ -16,7 +17,10 @@ const byChance = (known, a, b) => t99At(known) * known.is * Math.sqrt(1 / a + 1 
 /** With so many runs of each no more are asked for. What is still hidden by chance then is told as that. */
 const enough = 4
 
-export function judge({ runs, spread = {}, seldom = {}, gains = [] }, { numbers, faults } = gate) {
+export function judge(
+  { runs, spread = {}, seldom = {}, gains = [], looked = {} },
+  { numbers, faults } = gate,
+) {
   const rows = []
   const places = [...new Set(runs.map((r) => r.place))]
   for (const place of places)
@@ -40,8 +44,14 @@ export function judge({ runs, spread = {}, seldom = {}, gains = [] }, { numbers,
       const chance = known === undefined ? Infinity : byChance(known, live.length, now.length)
       const worse = (is.better === 'lower' ? 1 : -1) * (row.new - row.live)
       row.chance = chance
-      if (Math.abs(worse) > Math.max(least, chance)) row.verdict = worse > 0 ? 'worse' : 'better'
-      else if (known === undefined && Math.abs(worse) > least)
+      if (Math.abs(worse) > Math.max(least, chance)) {
+        row.verdict = worse > 0 ? 'worse' : 'better'
+        // No gain and no loss in itself.
+        if (is.looked && worse < 0) row.verdict = 'same'
+        else if (is.looked && looked[name]) Object.assign(row, { verdict: 'same', why: looked[name] })
+        else if (is.looked)
+          Object.assign(row, { verdict: 'unknown', why: 'look at the pictures, enlarged' })
+      } else if (known === undefined && Math.abs(worse) > least)
         Object.assign(row, { verdict: 'unknown', why: 'spread not known yet' })
       // A step back that chance seldom makes: worth running again. One forward need not be proved to go live.
       else if (

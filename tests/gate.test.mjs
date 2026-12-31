@@ -204,3 +204,25 @@ test('A hand first rises, as nobody who stands on the ground can go down', () =>
     for (const [, by] of events) assert.ok((high += by) >= 0)
   }
 })
+
+test('Fewer triangles are neither good nor bad before somebody has looked', () => {
+  const some = runs(
+    [
+      { card: 14, shapes: 6.8 },
+      { card: 14, shapes: 6.8 },
+    ],
+    [
+      { card: 12, shapes: 5 },
+      { card: 12, shapes: 5 },
+    ],
+  )
+  const known = { ...spread, 'shapes@court': far(0.05) }
+  assert.equal(judge({ runs: some, spread: known }).answer, 'not yet')
+  assert.equal(
+    judge({ runs: some, spread: known, looked: { shapes: 'court enlarged, as fine' } }).answer,
+    'yes',
+  )
+  // More of them alone are no gain.
+  const more = runs([{ shapes: 5 }, { shapes: 5 }], [{ shapes: 6 }, { shapes: 6 }])
+  assert.equal(judge({ runs: more, spread: known }).answer, 'no gain')
+})
