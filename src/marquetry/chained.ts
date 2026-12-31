@@ -3,12 +3,12 @@ import { writeHead, type Piece } from './file.ts'
 import { standIn, type About } from './ready.ts'
 import { sheetOf } from './sheet.ts'
 
-// A shape whose simpler steps are known to whoever made it, such as the leaves of a crown and the
+// A shape whose simpler steps are known to whoever made it, such as leaves and the
 // clumps of them (clumps.ts), as a shape in pieces like any other. Each step has things, a leaf or a
 // clump, and each thing stands for some of the finer step. So the pieces of a step can be parted along
 // the one above it: whatever a piece stands for is drawn in its place and nothing else.
 //
-// Its pieces are made when they are asked for. Only the tree of pieces is worked out ahead, so a crown
+// Its pieces are made when they are asked for. Only which pieces there are is worked out ahead, so a plant
 // of half a million triangles takes little more room than the list of its leaves.
 
 /** One step, the finest first: how many things it has, of how many triangles and vertices each, and how far off it is. */
