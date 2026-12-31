@@ -145,8 +145,8 @@ async function openCard(canvas: HTMLCanvasElement) {
 
 // What is first needed farther on in the fair, or only by photographs. They would wait for up to a
 // hundred programs, made one after the other while the page stands still. So the card makes them
-// once the visitor walks, a few at a time.
-async function prepareLater(over: Awaited<ReturnType<typeof openCard>>, most = 4) {
+// once the visitor walks, a few at a time. `waits` tells whether somebody waits for a photograph.
+async function prepareLater(over: Awaited<ReturnType<typeof openCard>>, waits: () => boolean, most = 4) {
   if (!laterShaders) return
   const { readBeside } = await import('../marquetry/keptBeside.ts')
   const ways = await again(() => readBeside(laterShaders, over.shaders))
@@ -155,8 +155,14 @@ async function prepareLater(over: Awaited<ReturnType<typeof openCard>>, most = 4
   const make = (some: typeof all) =>
     over.makes.ahead({ layouts, ways: some }, (name) => over.shaders.get(name), most)
   await make(all.slice(0, door))
-  // Those only save time, so nobody waits for them.
-  void make(all.slice(door)).catch((e) => console.warn(e))
+  // Those only save time, so nobody waits for them, and they hold nobody up.
+  const besides = async () => {
+    for (let i = door; i < all.length; i += 4) {
+      while (waits()) await new Promise((done) => setTimeout(done, 100))
+      await make(all.slice(i, i + 4))
+    }
+  }
+  void besides().catch((e) => console.warn(e))
 }
 
 // Tell whoever times the opening when something it waits for has come.
@@ -1493,7 +1499,7 @@ export async function world(
           if (over)
             void risen
               .then(() => behindTheDoor(over))
-              .then(() => prepareLater(over))
+              .then(() => prepareLater(over, () => !shown))
               .catch((e) => console.warn(e))
               .then(() => hurried)
               .finally(() => {
@@ -1808,7 +1814,8 @@ export async function world(
     if (part !== lastPart) stills = 0
     lastPart = part
     if (lens && unprepared) {
-      if (over && !hurried) hurried = risen.then(() => prepareLater(over, 12)).catch(() => {})
+      if (over && !hurried)
+        hurried = risen.then(() => prepareLater(over, () => !shown, 12)).catch(() => {})
       waitsFor('ways to draw')
       hush(besides)
       since = performance.now()

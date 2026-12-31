@@ -18,6 +18,7 @@ that picture took 140 ms.
 - The second try named 3 of about 22. Nothing is drawn while the file is written, so the card counts no triangles there, and 25,000 were
   asked for. Now the file names all 64. A visitor's page still takes one up only where it finishes 25,000.
 - The card needs 2 to 7 s for all 64 behind the door, and photographs waited for them. They come after what a photograph needs now, and
-  it waits only for that.
+  it waits only for that. While somebody waits for one, no more of them are begun: a photograph opened right after the door came half a
+  second late otherwise.
 
 On the Mac mini the lists written in one picture fell from 279 to at most 129. Not timed yet with the finishes made ahead.
