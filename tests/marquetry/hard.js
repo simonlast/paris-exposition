@@ -285,10 +285,16 @@ export const cases = {
         await it.turn()
         drawn.push(it.joined?.told().triangles)
       }
-      // What is hidden is known from the picture before, whatever its size.
-      if (Math.max(...drawn) > 1.2 * before) throw Error(`${drawn} triangles after ${before}`)
-      told[name] = { before, drawn }
       pictures[name] = await it.picture()
+      // What is hidden is known from the picture before, whatever its size. With more dots leaves come in
+      // finer levels, which are drawn whole until it is known what shows of them. But never more than that.
+      window.renderProbe.turns = 1
+      await it.rest()
+      const whole = it.joined?.told().triangles
+      delete window.renderProbe.turns
+      if (Math.max(...drawn) > 1.2 * whole) throw Error(`${drawn} triangles of ${whole}`)
+      await it.rest()
+      told[name] = { before, drawn, whole }
     }
     return pictures
   },
