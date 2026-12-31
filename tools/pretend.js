@@ -25,6 +25,12 @@ GPUDevice.prototype.createRenderPipeline = function (way) {
   drawn.add(pipeline)
   return pipeline
 }
+const { createRenderPipelineAsync } = GPUDevice.prototype
+GPUDevice.prototype.createRenderPipelineAsync = async function (way) {
+  return drawn.has(way.vertex.module)
+    ? this.createRenderPipeline(way)
+    : createRenderPipelineAsync.call(this, way)
+}
 for (const { prototype } of [GPURenderPassEncoder, GPURenderBundleEncoder]) {
   const { setPipeline } = prototype
   prototype.setPipeline = function (pipeline) {
