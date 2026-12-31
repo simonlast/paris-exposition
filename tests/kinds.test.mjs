@@ -40,3 +40,13 @@ test('a kind costs what the whole is dearer than the place without it', () => {
   // Alone, it is what it adds to a place with nothing in it.
   assert.equal(costs([run('nothing', 4, 0), run('trees', 9, 400)], true).trees.rest.all, 5)
 })
+test('waiting for the step before is no work', () => {
+  // The card begins the two small steps while the picture is still being drawn.
+  const one = picture(
+    ['1799x1168 rg11b10ufloat x4', 0, 10],
+    ['3024x1964 rgb10a2unorm', 1, 11],
+    ['3024x1964 bgra8unorm', 2, 11.5],
+  )
+  const { all, main, finishing } = parts([one])
+  assert.deepEqual([all, main, finishing], [11.5, 10, 1.5])
+})

@@ -32,7 +32,12 @@ export function parts(pictures) {
     const main = timed.map(([n]) => n).filter((n) => / x4/.test(n)).sort((a, b) => area(b) - area(a))[0]
     if (!main) continue
     const row = { all: 0, main: 0, bare: 0, finding: 0, mirrors: 0, shadows: 0, finishing: 0 }
-    for (const [n, a, b] of timed) { row[partOf(n, main)] += b - a; row.all += b - a }
+    // The card begins small steps while a large one still runs, and their waiting is no work: each counts from where the last ended.
+    let end = 0
+    for (const [n, a, b] of [...timed].sort((x, y) => x[2] - y[2])) {
+      const own = Math.max(0, b - Math.max(a, end)); end = Math.max(end, b)
+      row[partOf(n, main)] += own; row.all += own
+    }
     rows.push(row)
   }
   const out = { pictures: rows.length }
