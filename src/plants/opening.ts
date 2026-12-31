@@ -15,3 +15,10 @@ export function opens(upper: T.Plane, lower: T.Plane, inner: number) {
 }
 /** The same for a shader, without the bounds. */
 export const opensGLSL = 'uniform float opening;\n#define OPENS (opening/projectionMatrix[1][1])\n'
+
+/**
+ * How much smaller things look in this window than in that of the Mac mini, 1,612 dots high. The window
+ * counts, and not how finely a picture is drawn, as that changes when one stops.
+ */
+export const windowScale = () =>
+  typeof innerHeight === 'number' ? 1612 / (innerHeight * Math.min(devicePixelRatio, 2) || 1612) : 1
