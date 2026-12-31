@@ -342,7 +342,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     library = openLibrary((i) => (i ? fetched(files[i]) : first), {
       // Blocks stay as they are packed, for two readers that need the same one, and for whoever
       // comes back: a place has some 60 MB, and to read those from the disk took longer than all else.
-      keep: 192e6,
+      keep: 128e6,
       // Without a store of its own, or with a full one, the browser's has to do.
       spans: (i, from, to) => {
         onLine++

@@ -29,7 +29,7 @@ const blocks = plain
 const unpack = async (bytes) => new Uint8Array(gunzipSync(bytes))
 
 /** A library whose steps are read by `many`, as the workers do it. `spoil` changes a block that comes. */
-async function apart(many, packs, spoil = (bytes) => bytes) {
+async function apart(many, packs, spoil = (bytes) => bytes, keep = undefined) {
   const first = new Uint8Array(
     Buffer.concat(laid.begin(blocks.map((some) => some.map((b) => b.length)))),
   )
@@ -65,6 +65,7 @@ async function apart(many, packs, spoil = (bytes) => bytes) {
       unpack,
       blocks: (file) => !!blocks[file]?.length,
       packs,
+      keep,
     })
     return obey
   })
@@ -149,4 +150,21 @@ test('A block that came broken is fetched anew by whoever asks again', async () 
   assert.ok(once.some((got) => !got))
   const again = await Promise.all(wanted.map(({ where, step }) => all.read(where, step)))
   assert.ok(again.every(Boolean))
+})
+
+test('What was read stays, but of the blocks it was in only a quarter as much', async () => {
+  const size = plain.slice(1, -1).reduce((sum, { length }) => sum + length, 0)
+  const all = await apart(1, true, undefined, size)
+  const wanted = stepsOf(all)
+  const blocksAsked = async () => {
+    const from = all.asked.length
+    for (const { where, step } of wanted) assert.ok(await all.read(where, step))
+    return all.asked.slice(from).filter((need) => 'block' in need)
+  }
+  const once = await blocksAsked()
+  const each = new Set(once.map(({ file, block }) => `${file} ${block}`)).size
+  // Neighbours lie together, so few are needed again after a while.
+  assert.ok(once.length < 1.5 * each, `${once.length} for ${each}`)
+  // All of them would fit.
+  assert.ok((await blocksAsked()).length > each / 4)
 })

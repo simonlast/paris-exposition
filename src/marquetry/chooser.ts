@@ -12,7 +12,7 @@ import { servesOf, type Sight } from './serves.ts'
 import { inTurn, placeOf, recalling, rowsFor, rowWords } from './recalled.ts'
 import { listHead, looking, measuring, range, rangeBytes, rangesOf } from './ranges.ts'
 import { countingApart } from './counting.ts'
-import { stays } from './needs.ts'
+import { stays, tick } from './needs.ts'
 import { notches } from './notches.ts'
 import type { Shape, Store, Wants } from './store.ts'
 
@@ -81,6 +81,8 @@ export const coarse = 4
 
 // A copy that goes further than this between two pictures, in metres, is chosen for anew at once.
 const leap = 0.1
+// And an eye that goes further than this stands somewhere else, where the last answer knows of nothing.
+const elsewhere = 20
 
 // A step that was missed more than so many times over changes what one sees as it comes (`arrived`).
 const plainly = 2
@@ -1182,7 +1184,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       if (state < 2 || was >= 2) return
       if (landed.length < mostLanded) landed.push({ one, s, at: frame })
       since[one.step + s] = frame
-      cameAt[one.step + s] = heard
+      cameAt[one.step + s] = clock
     },
     waits(shape, s, by) {
       const one = known.get(shape)
@@ -1199,10 +1201,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         since[one.step + s] >= asOf
       )
     },
-    lately(shape, s) {
+    usedAt(shape, s) {
       const one = known.get(shape)
-      return !!one && Math.max(lately[one.step + s] ?? 0, cameAt[one.step + s]) > heard - stays
+      return one ? Math.max(lately[one.step + s] ?? 0, cameAt[one.step + s]) : 0
     },
+    clock: () => clock,
+    // Not for ever, should the card never tell.
+    unsure: () => asOf < leaptAt && frame - leaptAt < 60,
     round(shape, s) {
       const one = known.get(shape)
       return one ? surrounds[one.step + s] : 0
@@ -1465,7 +1470,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       solids: GPUBindGroup | undefined,
       bound = ''
     // Groups that have been drawn bare are written in blocks, as nobody else reads their
-    // corners. For each group how often that was so without a break, or -1 where it was not.
+    // corners. For each group 1 if the last draw was, or -1 where it was not. Once is enough: after that
+    // draw it is repeated as it was noted, whole, until its next turn. While that was asked for twice,
+    // a scene of 800 groups drew nearly everything whole for the first 60 pictures.
     const bares = new Int8Array(most),
       ways = new Float64Array(most),
       blocks = new Uint32Array(most / 32)
@@ -1549,7 +1556,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         const drawn = card.drawIndirect(out!, draws, 20 * group, kept || undefined, inBlocks, triangles)
         // It may wait for its program.
         if (!kept || drawn === undefined || bares[group] < 0) return
-        bares[group] = drawn ? Math.min(2, bares[group] + 1) : -1
+        bares[group] = drawn ? 1 : -1
       },
       /** Take down which groups are written in blocks from now on. Tells whether that changed. */
       block(way?: Look['way']) {
@@ -1561,7 +1568,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           // as twenty draws. What is only repeated is drawn as it was, whatever its finish says now.
           if (
             way &&
-            (!again || again.due(g) || ((blocks[g >> 5] & (1 << (g & 31))) === 0) === bares[g] > 1)
+            (!again || again.due(g) || ((blocks[g >> 5] & (1 << (g & 31))) === 0) === bares[g] > 0)
           ) {
             const now = way(g)
             if (ways[g] !== now) bares[g] = 0
@@ -1569,7 +1576,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           }
           const bit = 1 << (g & 31)
           const is = (blocks[g >> 5] & bit) !== 0
-          if (is === (!!way && bares[g] > 1)) continue
+          if (is === (!!way && bares[g] > 0)) continue
           blocks[g >> 5] ^= bit
           changed = true
           // What is written down for it draws from the list as it was.
@@ -1910,6 +1917,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     pass.end()
   }
 
+  // Whether anything here is made of many small loose parts, of which only what showed lately is drawn.
+  let loose = false
   /**
    * What one view shows. `share` is how much of the first room it gets. A view that is
    * `kept` once it is drawn is told in `came` how much of what it missed is there now.
@@ -2138,7 +2147,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         // A choice that found too little room is made again, or what it had no room for never comes: it
         // told so only once.
         const still =
-          same && !news && lastVersion === version && blind === 1 && !(lists.seen && lists.grows())
+          same &&
+          !news &&
+          lastVersion === version &&
+          blind === 1 &&
+          (kept || asked >= leaptAt) &&
+          !(lists.seen && lists.grows())
         const twice = !!to.hide && !!to.way && !!lists.shows?.last
         const { hide: sight } = to
         // What has come meanwhile is not sent before the next choice, nor what is shown now and was not.
@@ -2154,9 +2168,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         served = 0
         if (!still) settles = to.hide && lists.shows ? 3 : 0
         else if (settles > 0) settles--
-        else if (frame - lastFrame < 30) return
+        else if (frame - lastFrame < 30 && !(loose && twice && !kept)) return
         const from = last?.numbers.slice(24, 27)
         const moved = from ? Math.hypot(...from.map((n, i) => n - to.eye[i])) : Infinity
+        if (bare && moved > elsewhere * metre) leaptAt = frame
         last = { numbers, shown: to.shown.slice() }
         lastFrame = frame
         tell(to.shown)
@@ -2184,7 +2199,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         // What is kept may not be chosen again for long, so it tells everything at once.
         const tells = to.passing
           ? alone && !reading
-          : blind === 1 && (kept || (!reading && frame - asked > (store.full() ? 0 : 20)))
+          : blind === 1 &&
+            (kept || (!reading && frame - asked > (store.full() || asked < leaptAt ? 0 : 20)))
         // What it lacked before was for another part.
         if (to.passing) {
           missing.clear()
@@ -2237,8 +2253,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         lists.choose(encoder, sides ? { ...to, sides } : to, to.slope * by, {
           hide,
           twice,
-          // At rest nothing may be missing, as one choice stays for many pictures.
-          turns: probe?.turns ?? (same ? 1 : inTurn),
+          // At rest too: it is chosen anew in each picture as long as there are leaves, so all have their turn.
+          turns: probe?.turns ?? inTurn,
           moved,
           near: tells ? near : undefined,
           least: Math.max(worst.least, unseen ? soft : 0),
@@ -2344,12 +2360,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       store.ask(one.shape, got[at] - one.step, real[at + 1], who)
     }
   }
-  // What was fetched ahead, by the answers after which it was asked for. Nobody uses it yet, so it
+  // What was fetched ahead, and when it was asked for. Nobody uses it yet, so it
   // stays only as long as other things that nobody needs.
-  let fetched: { heard: number; bytes: number }[] = []
+  let fetched: { at: number; bytes: number }[] = []
   /** The same, but what is missed most first, and no more than there is room for beside the rest. */
   function askAhead(got: Uint32Array<ArrayBuffer>) {
-    fetched = fetched.filter((one) => one.heard > heard - stays)
+    fetched = fetched.filter((one) => one.at > clock - stays)
     let room = store.spare() - fetched.reduce((sum, { bytes }) => sum + bytes, 0)
     const real = new Float32Array(got.buffer)
     const by = (i: number) => real[header + most + 2 * i + 1]
@@ -2366,7 +2382,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       bytes += shape.bytes[step - first]
       store.ask(shape, step - first, by(i), 'ahead')
     }
-    if (bytes) fetched.push({ heard, bytes })
+    if (bytes) fetched.push({ at: clock, bytes })
   }
   /**
    * All that stands around the eye counts as needed, but only so many times coarser than what
@@ -2580,6 +2596,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   let asked = 0
   // Learn from the card what the views need: each as it was chosen last, all at one moment.
   let heard = 0,
+    // The time of the last answer (needs.ts), and when that was by the page's own.
+    clock = 0,
+    toldAt = 0,
+    // The frame of the last leap of the eye.
+    leaptAt = 0,
     // The frame that the last answer was about. Whether what came later is needed is not known.
     asOf = 0
   type Needs = {
@@ -2619,6 +2640,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     reading = true
     async function learn() {
       await back.mapAsync(GPUMapMode.READ)
+      const time = performance.now()
+      clock = tick(clock, time - toldAt)
+      toldAt = time
       const got = new Float32Array(back.getMappedRange(0, 4 * size).slice(0))
       back.unmap()
       card.stock.give(back)
@@ -2627,6 +2651,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         lists,
         strain: store.strain,
         wide: store.wide,
+        now: clock,
         telling,
       })
       needed.set(counted.needed)
@@ -2680,6 +2705,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       let i = 0
       some.forEach(({ moves, data, from, step, many, base, massed, item, travels }, k) => {
         const one = about[k]
+        if (massed && !still?.closed) loose = true
         const place: Stand = travels
           ? { from: at + i, step: 1, many, most: 0, travels }
           : { from, step, many, most: 0 }

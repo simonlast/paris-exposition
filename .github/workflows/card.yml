@@ -13,7 +13,7 @@ on:
     paths:
       - 'src/marquetry/**'
       - 'tests/marquetry/*.js'
-      - 'tests/marquetry/{webgpu,hard,browser}.mjs'
+      - 'tests/marquetry/{webgpu,hard,recalled,browser}.mjs'
       - '.github/workflows/card.yml'
 permissions:
   contents: read
@@ -39,6 +39,9 @@ jobs:
       - run: npx playwright install chromium
       - name: Small scenes
         run: npm run test:renderer -- webgpu --gpu
+      - name: What showed lately is remembered
+        if: success() || failure()
+        run: npm run test:renderer -- recalled --gpu
       - name: Sun through a roof
         if: success() || failure()
         run: npm run test:renderer -- roofGlass --gpu

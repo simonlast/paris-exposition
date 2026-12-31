@@ -166,7 +166,8 @@ type Side = {
   buffer?: GPUBuffer
   /** Programs may share a layout, but each has blocks of its own size. */
   groups: Map<Drawn['program'], GPUBindGroup>
-  bundles: (Bundles | undefined)[]
+  /** Without `full` where only the finishes have to be written down again. */
+  bundles: ((Omit<Bundles, 'full'> & Partial<Bundles>) | undefined)[]
   /** What the card takes to write what many hold together. */
   writes?: GPUBindGroup
   /** Whether all numbers are others, those of which draws, and what is held together. */
@@ -762,7 +763,8 @@ export function againOn(
         if (!now && open.size === refined) continue
         k.small = small
         if (!now) open.add(part)
-        anewWith(part)
+        // What finds out which triangles show knows no finish, so that stays as it is.
+        for (const { bundles } of sides) if (bundles[part]) bundles[part].full = undefined
       }
     }
     /** It got other pictures. If that happens again soon, few others are written down with it. */
@@ -969,7 +971,7 @@ export function againOn(
           if (!repeated(k)) continue
           if (!whole && part !== turn) told.repeated++
           many[part]++
-          if (bundles[part] || part === turn) continue
+          if (bundles[part]?.full || part === turn) continue
           const some = anew.get(part)
           if (some) some.push(k)
           else anew.set(part, [k])
@@ -978,16 +980,19 @@ export function againOn(
         if (whole) return play
         for (let part = 0; part < parts; part++) {
           if (part === turn || !many[part]) continue
-          if (!bundles[part]) {
+          const before = bundles[part]
+          if (!before?.full) {
             const some = anew.get(part)!
             const able = shows ? some.filter(({ drawn }) => drawn.bare) : []
             bundles[part] = {
+              ...(before ?? {
+                bare: able.length ? bundleOf(able, true) : undefined,
+                second: able.length ? bundleOf(able, true, true) : undefined,
+              }),
               full: bundleOf(some),
-              bare: able.length ? bundleOf(able, true) : undefined,
-              second: able.length ? bundleOf(able, true, true) : undefined,
             }
           }
-          play.push(bundles[part]!)
+          play.push(bundles[part] as Bundles)
         }
         return play
       },

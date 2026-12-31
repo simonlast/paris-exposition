@@ -520,5 +520,5 @@ test('A finish for small triangles that comes late is taken up a few parts at a 
     before = list.told.made
   }
   assert.equal(apart, 600, 'all have it in the end')
-  assert.ok(most <= calm + 12, `${most} lists written in one picture, ${calm} before`)
+  assert.ok(most <= calm + 4, `${most} lists written in one picture, ${calm} before`)
 })

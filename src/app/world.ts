@@ -106,7 +106,7 @@ import { farFrom, litAround } from '../light/around.ts'
 import lightGrid from '../baked/bounceGrid.json' with { type: 'json' }
 import pools from '../baked/pools.json' with { type: 'json' }
 import streets from '../baked/streets.json' with { type: 'json' }
-import { clearUp, owned } from '../marquetry/handed.ts'
+import { clearUp, owned, search } from '../marquetry/handed.ts'
 import { keepPictures } from '../renderer/keep'
 import { lateShapes, type Late } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
@@ -1649,6 +1649,9 @@ export async function world(
     // It lands beside what the first view needs, wherever that leaves room.
     void outlining?.then((known) => filledIn.then(() => joined?.outline(known)))
     await wait('first pictures', (n) => n < answers)
+    // Much of what the opening made is done with by now. The page takes most memory in the seconds after the
+    // door, so that has to be gone before, and behind the poster nobody sees the page stand still for it.
+    search()
     await wait('first view', () => doorWaits() && !goesIn() && (broken() || !meanwhile?.goes()))
     // Outlines that the file didn't bring come next, one by one.
     void Promise.resolve(mayOutline).then(library.allOutlines)

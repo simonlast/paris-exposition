@@ -594,7 +594,9 @@ test('What was needed a moment ago, is near behind one or kept for later goes af
       moved() {},
       turned() {},
       uses: () => false,
-      lately: (shape) => how === 'lately' && shape === first,
+      // A moment is eight seconds, and one passes with each picture.
+      clock: () => 1e6 + 1000 * heard,
+      usedAt: (shape) => (how === 'lately' && shape === first ? 1e6 + 1000 * heard : 0),
       round: (shape) => (how === 'near' && shape === first ? 1.5 : 0),
       heard: () => heard,
       wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
@@ -767,4 +769,80 @@ test('The card knows as how much missed a step waits, so that somebody who misse
   store.ask(shape, 0, 3, 'sun')
   store.ask(shape, 0, 1200, 'eye')
   assert.deepEqual(waits, [20, 1200])
+})
+
+test('Of what nobody uses that goes first which was used longest ago, whenever it came', async () => {
+  const store = storeOf(card(), 31, 1.5 * 2 ** 20, true)
+  const shapes = []
+  for (let i = 0; i < 3; i++) shapes.push(await store.add(head.slice(), inMemory))
+  let heard = 0
+  const used = new Map()
+  store.reader = {
+    moved() {},
+    turned() {},
+    uses: () => false,
+    clock: () => 1e6 + 1000 * heard,
+    usedAt: (shape) => used.get(shape) ?? 0,
+    heard: () => heard,
+    wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+  }
+  const some = (shape) => [...shape.here.keys()].slice(0, 24)
+  const there = (shape) => some(shape).filter((s) => shape.here[s]).length
+  const come = (shape) => {
+    used.set(shape, 1e6 + 1000 * heard)
+    store.bring((one) => (one === shape ? some(shape) : undefined))
+    for (let i = 0; i < 20; i++, heard++) store.load(4e6)
+  }
+  const [first, second, third] = shapes
+  come(first)
+  come(second)
+  const [a, b] = [there(first), there(second)]
+  assert.ok(a && b)
+  // The first is looked at again, but it lies there already and nothing has to come.
+  used.set(first, 1e6 + 1000 * heard)
+  heard += 20
+  come(third)
+  assert.equal(there(first), a)
+  assert.ok(there(second) < b)
+})
+
+test('Just after a leap nothing goes until the card has told what is in view, and then all comes', async () => {
+  const store = storeOf(card(), 31, 1.5 * 2 ** 20, true)
+  const shapes = []
+  for (let i = 0; i < 3; i++) shapes.push(await store.add(head.slice(), inMemory))
+  let heard = 0,
+    unsure = false,
+    gone = 0
+  store.reader = {
+    moved: (shape, i) => void (gone += +(shape.place[i] < 0)),
+    turned() {},
+    uses: () => false,
+    clock: () => 1e6 + 1000 * heard,
+    usedAt: () => 0,
+    unsure: () => unsure,
+    heard: () => heard,
+    wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+  }
+  const some = (shape) => [...shape.here.keys()].slice(0, 24)
+  const all = (shape) => some(shape).every((s) => shape.here[s])
+  const load = () => {
+    store.makeRoom()
+    for (let i = 0; i < 20; i++) store.load(4e6)
+  }
+  for (const shape of [shapes[0], shapes[1]]) {
+    store.bring((one) => (one === shape ? some(shape) : undefined))
+    load()
+  }
+  unsure = true
+  gone = 0
+  store.bring((one) => (one === shapes[2] ? some(shapes[2]) : undefined))
+  load()
+  assert.equal(gone, 0)
+  assert.ok(!all(shapes[2]) && store.waits())
+  // Nothing is asked for twice, and nothing is taken for too large.
+  assert.ok(!store.full())
+  unsure = false
+  heard++
+  load()
+  assert.ok(all(shapes[2]) && gone > 0)
 })
