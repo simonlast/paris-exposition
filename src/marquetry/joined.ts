@@ -696,6 +696,8 @@ const longest = 3 * 2048
 const gap = 512
 // How far off a piece may be drawn, in pixels of a window of the height that is asked for.
 const error = 0.5
+// So many times as much for each leaf of a dense mass, while one moves and the picture has fewer dots.
+const loose = 2
 // Cameras whose picture is not looked at as closely as the view itself, and how many times
 // larger an error may be there.
 export const softer = new WeakMap<T.Camera, number>()
@@ -2228,11 +2230,13 @@ export function* joining(
     const projection = eye.projectionMatrix.elements
     const sun = by === views!.sun
     if (doorway && sun) onlyShadeOf(doorway, camera)
+    const rougher = rougherFor(eye)
     const look: Parameters<typeof by.choose>[0] = {
       sides: planes,
       eye: [at[12], at[13], at[14]],
       slope: slopeFor(eye, texel),
-      rougher: rougherFor(eye),
+      rougher,
+      loose: rougher > 1 ? (probe?.loose ?? loose) : 1,
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
       flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),

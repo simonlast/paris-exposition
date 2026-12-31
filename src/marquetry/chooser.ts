@@ -115,6 +115,8 @@ export type Look = {
    * needs is told as without that, so that all is there once it has more.
    */
   rougher?: number
+  /** So many times more where a copy is a mass of loose leaves (1). */
+  loose?: number
   /** For a view from the sun, where everything is equally far: how large an error may be. */
   flat?: number
   /**
@@ -302,7 +304,7 @@ const standing =
   'fn stands(c:Copy,p:vec3f)->vec3f{let v=vec4f(p,1.);return vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));}'
 const chunked = 'struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};'
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,rougher:f32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,rougher:f32,loose:f32,};
 // Whether a group is written in blocks, see blockOf in shows.ts.
 fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 ${copied}
@@ -317,11 +319,13 @@ fn outside(at:vec3f,r:f32)->bool{
   return false;
 }
 // How many times larger an error is than what can be seen at the near side of its ball.
+// Among many loose leaves one that is a little off is hard to find while one moves.
+fn loosely(c:Copy)->f32{return select(look.loose,1.,(c.item&0x40000000u)>0u);}
 fn over(c:Copy,ball:vec4f,error:f32)->f32{
   if(look.flat>0.){return error*c.most/look.flat;}
   let away=distance(stands(c,ball.xyz),look.eye)-ball.w*c.most;
   if(away<=0.){return select(0.,1e9,error>0.);}
-  return error*c.most/(look.slope*away);
+  return error*c.most/(look.slope*loosely(c)*away);
 }`
 // Whether a ball is behind what was drawn small. The picture holds the farthest depth in
 // ever larger squares, so a few looks cover any ball. A slit between two of its dots is not in
@@ -405,7 +409,7 @@ fn consider(id:u32){
   // Small things hide next to nothing.
   if(look.solid>0u&&some.ball.w*c.most<${smallest}*distance(at,look.eye)){return;}
   // All of these are finer than anyone can see from here.
-  if(some.error<1e19&&over(c,some.reach,some.error)*look.near<=1.){return;}
+  if(some.error<1e19&&over(c,some.reach,some.error)*loosely(c)*look.near<=1.){return;}
   if(look.go>0u){
     if(behindNow(at,some.ball.w*c.most+carried(c),c.group)){
       if(look.go==1u){work[look.half+atomicAdd(&tally[7],1u)]=vec2u(id,0u);}
@@ -513,7 +517,7 @@ fn consider(copy:u32,i:u32){
     let s=steps[p.taker-1u];
     by=over(c,s.ball,s.error);
     bound=s.state==3u;
-    if(by*look.near<=1.&&!bound){return;}
+    if(by*loosely(c)*look.near<=1.&&!bound){return;}
     ready=s.state>=2u;
   }
   let at=stands(c,p.ball.xyz);
@@ -530,19 +534,19 @@ fn consider(copy:u32,i:u32){
       if(n<${mostLeft}u){work[2u*look.half+n]=vec2u(copy,i);return;}
     }
   } else if(look.around==0u&&behind(at,p.ball.w*c.most)){return;}
-  if(p.taker>0u){need(p.taker-1u,by);}
+  if(p.taker>0u){need(p.taker-1u,by*loosely(c));}
   // Finer than what is drawn.
   let drawn=by>1.||bound;
-  if(!drawn&&by*look.rougher<=1.){return;}
+  if(!drawn&&by*loosely(c)*look.rougher<=1.){return;}
   if(p.own>0u){
     let s=steps[p.own-1u];
     let rough=over(c,s.ball,s.error);
     if(rough<=1.&&s.state==3u){return;}
     // What is there and what is still asked for go by what a picture with all its dots would show.
-    let by=rough*look.rougher;
+    let by=rough*loosely(c)*look.rougher;
     if(by>1.){
       // Told whether it is there or not, or what is needed would depend on what came.
-      need(p.own-1u,rough);
+      need(p.own-1u,rough*loosely(c));
       if(s.state<2u){
         // Rougher than was asked for, so it may cover what is in plain sight.
         if(look.solid>0u){return;}
@@ -1665,6 +1669,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         const whole = new Uint32Array(words.buffer)
         const rougher = (how.solid || how.around ? 1 : to.rougher) ?? 1
         words[153] = rougher
+        words[154] = how.solid || how.around ? 1 : (to.loose ?? 1)
         words.set(to.sides)
         words.set(to.eye, 24)
         words[27] =
@@ -2127,6 +2132,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           ...Array.from(to.eye).slice(0, 3),
           to.slope,
           to.rougher ?? 1,
+          to.loose ?? 1,
           to.flat ?? 0,
           ...(to.picture
             ? [
