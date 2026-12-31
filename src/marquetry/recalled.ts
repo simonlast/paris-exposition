@@ -6,9 +6,13 @@
 // of them is remembered from then on. A piece that was not in the last picture, or stood at its
 // edge, is drawn whole at once. At rest everything is, so a still picture lacks nothing.
 
-/** Pieces that are remembered. Each has a place by its number and its copy's, or one of the next. */
-const many = 2 ** 17
-const tries = 4
+/**
+ * Pieces that are remembered. Each has a place by its number and its copy's, or one of some more. One that
+ * finds no place is drawn whole in every picture. Before a hedge near by 170,000 are looked at in each, so the
+ * table has to be larger by far than that.
+ */
+const many = 2 ** 18
+const tries = 12
 /** A bit for each block, twice: those of these pictures, and those of the ones before. */
 const words = 8
 /** After so many pictures the older half is forgotten. */
@@ -41,7 +45,7 @@ export const past = 0.1
 const large = 64
 
 /** Where the list of what is chosen says which place a piece has, and that only some is drawn. */
-export const placeOf = { from: 12, mask: (2 * many - 1) << 12, some: 1 << 30 }
+export const placeOf = { from: 12, mask: (2 * many - 1) * 2 ** 12, some: 2 ** 31 }
 
 /**
  * How many blocks of a piece are drawn, and what the list says of it. It wants `rows`, `look` and
@@ -62,17 +66,20 @@ fn recall(copy:u32,piece:u32,n:u32,at:vec3f,r:f32)->vec2u{
   if(n>${32 * words}u||3.*wide*wide>${large}.*f32(n)){return vec2u(n,0u);}
   var h=(copy*0x9e3779b1u)^(piece*0x85ebca77u);
   h=(h^(h>>15u))*0x2c1b3c6du;h=h^(h>>13u);
+  // Each goes on from there in strides of its own, or full stretches would form.
+  let leap=(h>>17u)|1u;
   var row=0xffffffffu;
   for(var k=0u;k<${tries}u;k++){
-    let a=${rowWords}u*((h+k)&${many - 1}u);
+    let a=${rowWords}u*((h+k*leap)&${many - 1}u);
     if(atomicLoad(&rows[a+1u])==copy+1u&&atomicLoad(&rows[a+2u])==piece){row=a;break;}
   }
   if(row==0xffffffffu){
-    // The place of one that nobody looked at any more.
+    // The place of one that the last picture didn't look at. It would be drawn whole at once if it came back,
+    // so what it remembers is of no use, and as one turns there would soon be more of those than places.
     for(var k=0u;k<${tries}u;k++){
-      let a=${rowWords}u*((h+k)&${many - 1}u);
+      let a=${rowWords}u*((h+k*leap)&${many - 1}u);
       let last=atomicLoad(&rows[a]);
-      if(last!=0u&&last+${span}u>=look.nth){continue;}
+      if(last!=0u&&last+1u>=look.nth){continue;}
       if(!atomicCompareExchangeWeak(&rows[a],last,look.nth).exchanged){continue;}
       atomicStore(&rows[a+1u],copy+1u);atomicStore(&rows[a+2u],piece);atomicStore(&rows[a+3u],look.nth);
       atomicStore(&rows[a+4u],0x80000000u);atomicStore(&rows[a+5u],1u);
