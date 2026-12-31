@@ -1602,8 +1602,12 @@ export function* joining(
     const list = repeating.get(camera)
     if (!list) return
     repeating.delete(camera)
-    card!.repeat(list, seenBy(camera).shows)
-    renderer.info.render.calls += list.told.repeated
+    const sides = look(camera).planes.slice(0, 4)
+    const there = probe?.empties
+      ? undefined
+      : chooser?.inView(sides.flatMap(({ normal: { x, y, z }, constant }) => [x, y, z, constant]))
+    card!.repeat(list, seenBy(camera).shows, there)
+    renderer.info.render.calls += list.told.repeated - list.told.left
   }
   // Comes before everything else. From there on draws of many triangles wait for the player.
   const opener = player.clone()
