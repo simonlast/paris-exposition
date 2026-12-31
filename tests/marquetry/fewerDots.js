@@ -1,12 +1,14 @@
 // A view drawn into a picture with fewer dots than the window, as while somebody moves, and then
-// with all of them. For tests/marquetry/fewerDots.mjs.
+// with all of them. `thick` says that nobody finds a leaf of its masses that is a little off. For tests/marquetry/fewerDots.mjs.
 import * as T from 'three'
 import { stage } from '/examples/marquetry/stage.ts'
 import { look, valley } from '/examples/marquetry/valley.ts'
 
-export async function run({ wide, high, few }) {
+export async function run({ wide, high, few, thick }) {
   const world = valley({ trees: 60, grass: 2500, houses: 14, walkers: 0 })
   const { scene, camera } = world
+  if (thick)
+    scene.traverse(({ geometry }) => geometry?.userData.massed && (geometry.userData.thick = true))
   const { renderer, joined, over, ready, size, read } = await stage(
     document.createElement('canvas'),
     world,

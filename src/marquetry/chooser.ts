@@ -115,7 +115,7 @@ export type Look = {
    * needs is told as without that, so that all is there once it has more.
    */
   rougher?: number
-  /** So many times more where a copy is a mass of loose leaves (1). */
+  /** So many times more where a copy is a thick mass of leaves, all alike (1). */
   loose?: number
   /** For a view from the sun, where everything is equally far: how large an error may be. */
   flat?: number
@@ -319,8 +319,15 @@ fn outside(at:vec3f,r:f32)->bool{
   return false;
 }
 // How many times larger an error is than what can be seen at the near side of its ball.
-// Among many loose leaves one that is a little off is hard to find while one moves.
-fn loosely(c:Copy)->f32{return select(look.loose,1.,(c.item&0x40000000u)>0u);}
+// In a thick mass of leaves one that is a little off is hard to find while one moves.
+// Not where the whole of it is so few dots wide that its last, crudest steps come next.
+fn loosely(c:Copy)->f32{
+  let sized=(c.item>>22u)&127u;
+  if(sized==0u||look.loose<=1.){return 1.;}
+  let away=max(1e-6,distance(vec3f(c.x.w,c.y.w,c.z.w),look.eye));
+  let wide=exp2((f32(sized)-64.)/8.)*c.most*look.rougher/(look.slope*away);
+  return mix(1.,look.loose,clamp((wide-16.)/16.,0.,1.));
+}
 fn over(c:Copy,ball:vec4f,error:f32)->f32{
   if(look.flat>0.){return error*c.most/look.flat;}
   let away=distance(stands(c,ball.xyz),look.eye)-ball.w*c.most;
@@ -401,7 +408,7 @@ fn consider(id:u32){
   // Its set has room for it, but holds fewer now.
   if(c.most<=0.){return;}
   if(look.solid>(c.item>>31u)){return;}
-  let item=c.item&0x3fffffffu;
+  let item=c.item&0x3fffffu;
   if(((shown[item>>5u]>>(item&31u))&1u)==0u){return;}
   let some=chunks[pair.y];
   let at=stands(c,some.ball.xyz);
@@ -1017,6 +1024,8 @@ export type Learnt = { again: Repeats; slots: WebGLTexture; need: number[] }
  * `first` is how many corners a view may have at first. It grows when it needs more.
  */
 /** `first` is how many corners there is room for at the start, `metre` how long one is in the scene. */
+// The radius of a thick mass as a copy carries it, in eighths of a doubling. See `loosely`.
+const sizedAs = (radius: number) => Math.min(127, Math.max(1, Math.round(64 + 8 * Math.log2(radius))))
 export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   const { device } = card
   const { limits } = device
@@ -2697,7 +2706,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       const of = new Uint32Array(many),
         sizes = new Float32Array(many)
       let i = 0
-      some.forEach(({ moves, data, from, step, many, base, massed, item, travels }, k) => {
+      some.forEach(({ moves, data, from, step, many, base, massed, thick, item, travels }, k) => {
         const one = about[k]
         const place: Stand = travels
           ? { from: at + i, step: 1, many, most: 0, travels }
@@ -2712,7 +2721,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         chunksOf += many * one.many
         const first = (group | (how << 16)) >>> 0
         const second =
-          (item | (opaque ? 0x80000000 : 0) | (massed && !still?.closed ? 0 : 0x40000000)) >>> 0
+          (item |
+            (opaque ? 0x80000000 : 0) |
+            (massed && !still?.closed ? 0 : 0x40000000) |
+            ((thick && !still?.closed ? sizedAs(thick) : 0) << 22)) >>>
+          0
         for (let c = 0; c < many; c++, i++) {
           const n = 16 * i,
             row = from + c * step

@@ -14,7 +14,7 @@ const server = await createServer({
 await server.listen()
 let failed = false
 try {
-  const tried = async (loose) => {
+  const tried = async (loose, thick) => {
     const page = await browser.newPage()
     page.setDefaultTimeout(900000)
     page.on('pageerror', (e) => ((failed = true), console.log(e.message)))
@@ -27,18 +27,20 @@ try {
         window.renderProbe = { loose: sizes.loose }
         return (await import('/tests/marquetry/fewerDots.js')).run(sizes)
       },
-      { wide: 1000, high: 650, few: [450, 292], loose },
+      { wide: 1000, high: 650, few: [450, 292], loose, thick },
     )
     await page.close()
     const { wrong, missed, triangles } = got
     failed ||= wrong > 0 || missed.some(Boolean) || !(triangles[0] < 0.7 * triangles[1])
     return got
   }
-  // Loose leaves may be further off in motion, and nothing of that is left at rest.
-  const [as, looser] = [await tried(1), await tried(2)]
+  // Leaves of a thick mass may be further off in motion, those of others not, and nothing of that is
+  // left at rest.
+  const [as, others, looser] = [await tried(1, true), await tried(2, false), await tried(2, true)]
+  failed ||= others.triangles[0] !== as.triangles[0]
   failed ||= !(looser.triangles[0] < 0.9 * as.triangles[0]) || looser.triangles[1] !== as.triangles[1]
   failed ||= looser.wrong > as.wrong
-  console.log(failed ? 'WRONG' : 'right', JSON.stringify([as, looser]))
+  console.log(failed ? 'WRONG' : 'right', JSON.stringify([as, others, looser]))
 } finally {
   await browser.close()
   await server.close()

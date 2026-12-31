@@ -41,6 +41,7 @@ import {
 // By how much each lighter level enlarges what it keeps, so that a bed has as
 // much colour far away as near. Written by tools/plants/coverage.mjs.
 import swell from './plantSwell.json' with { type: 'json' }
+import thickOnes from './thickPlants.json' with { type: 'json' }
 import {
   marguerite,
   snapdragon,
@@ -2113,6 +2114,11 @@ const species = {
 export type Species = keyof typeof species
 // Grass is drawn only around the visitor, near and middling.
 const grasses = new Set<Species>(['sward', 'rough'])
+// Plants whose leaves lie so thick and are so much alike that nobody finds one that is a little off
+// while walking. tests/thickPlants.test.mjs works them out from the shapes: blades in the joints of a
+// paving stand alone, and flowers among leaves catch the eye. Those of the grass above move in the
+// shader, so nobody has measured how far off their steps are.
+const thick = new Set<string>(thickOnes)
 
 export type Seedling = {
   x: number
@@ -3117,7 +3123,8 @@ export const raisePlants = (share = 0, of = 1, fine?: boolean, whole?: boolean) 
   dealt(share, of, fine).map(({ kind, form, level }) => shape(kind, form, level, whole))
 /** One plant as it is within arm's reach, for the worker that grows it again (nearShapes.ts). */
 export function raiseNear(kind: Species, form: number) {
-  const level = ladder(kind).find(({ fine }) => fine)!
+  const levels = ladder(kind)
+  const level = levels.find(({ fine }) => fine) ?? levels[0]
   const key = kind + form + level.name
   // One without its needles may be there. And as it goes to the page, nothing of it stays here.
   shapes.delete(key)
@@ -3417,6 +3424,7 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
       // rank there, and halfway between two ranks it would never stand.
       mixes: grasses.has(kind) ? undefined : { data: 1, tone: 3, normal: 3 },
     }
+    g.userData.thick = thick.has(kind)
     for (const [k, a] of Object.entries(whole.attributes)) g.setAttribute(k, a)
     g.setIndex(whole.index)
     const mesh = new T.InstancedMesh(g, material, size)

@@ -688,6 +688,8 @@ type Place = {
   bends?: Bends
   // Whether it is made of many small loose parts, as leaves are.
   massed?: boolean
+  // The radius of a mass whose parts lie so thick and are so much alike that one that is a little off is hard to find.
+  thick?: number
   // Copies of it stand everywhere, so it is there and stays wherever one goes.
   everywhere?: Everywhere
 }
@@ -696,7 +698,7 @@ const longest = 3 * 2048
 const gap = 512
 // How far off a piece may be drawn, in pixels of a window of the height that is asked for.
 const error = 0.5
-// So many times as much for each leaf of a dense mass, while one moves and the picture has fewer dots.
+// So many times as much for each leaf of a thick mass, while one moves and the picture has fewer dots.
 const loose = 2
 // Cameras whose picture is not looked at as closely as the view itself, and how many times
 // larger an error may be there.
@@ -956,6 +958,8 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     told.add(place)
     place.bends ??= userData.bends
     place.massed ||= !!userData.massed
+    if (userData.thick)
+      place.thick ??= (g.boundingSphere ?? boxOf(g).getBoundingSphere(new T.Sphere())).radius
     place.everywhere = everywhereOf(place.everywhere, userData.everywhere)
   }
   const geometry = new T.BufferGeometry()
@@ -2683,7 +2687,7 @@ export function* joining(
     const lacking: [number, Omit<Stood, 'shape'>][] = []
     const items = mine.map((item, n): Item => {
       const shape = laid.get(item.whole)
-      const { moves, bends, massed, cuts } = item.whole
+      const { moves, bends, massed, thick, cuts } = item.whole
       const travels = !!(item.carried || item.refill)
       begins.push(before)
       const each = item.versions ? 1 : item.whole.cuts.length
@@ -2697,7 +2701,7 @@ export function* joining(
         if (chooser) {
           const from = 4 * Math.abs(base)
           const step = 4 * wide
-          const some = { data, from, step, many, base, moves, bends, massed, travels, item: n }
+          const some = { data, from, step, many, base, moves, bends, massed, thick, travels, item: n }
           if (!shape) {
             lacking.push([n, some])
             continue

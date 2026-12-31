@@ -22,6 +22,8 @@ export type Stood = {
   bends?: Bends
   /** Whether it is made of many small loose parts, as leaves are. */
   massed?: boolean
+  /** The radius of a mass whose parts lie so thick and are so much alike that one that is a little off is hard to find. */
+  thick?: number
   /** Whether they may ever stand elsewhere (`move`). */
   travels?: boolean
   /** The number of the thing that they are. */
