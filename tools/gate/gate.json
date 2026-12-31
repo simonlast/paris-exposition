@@ -1,0 +1,94 @@
+{
+  "about": "What every release is measured by before it goes live. `least` is the smallest step back that counts, `share` as a part of the live version's number and `by` in the unit itself. `spread` is how far one run lies from the next with one and the same build; it stands in live.json, and the nightly run learns it anew. Until it is known nothing can be told apart, and the gate says so.",
+  "numbers": {
+    "off": {
+      "says": "how far the view lies behind the hand, worst twentieth of turns",
+      "unit": "degrees",
+      "better": "lower",
+      "by": 0.5
+    },
+    "held": {
+      "says": "turns in which the hand moves and the view does not",
+      "unit": "%",
+      "better": "lower",
+      "by": 2
+    },
+    "uneven": {
+      "says": "steps on the screen against those of the hand",
+      "unit": "times",
+      "better": "lower",
+      "by": 0.1
+    },
+    "card": {
+      "says": "graphics card's time for one drawn picture",
+      "unit": "ms",
+      "better": "lower",
+      "share": 0.03,
+      "goal": 10
+    },
+    "drawn": {
+      "says": "newly drawn pictures",
+      "unit": "a second",
+      "better": "higher",
+      "share": 0.03
+    },
+    "late": {
+      "says": "pictures over 34 ms",
+      "unit": "%",
+      "better": "lower",
+      "by": 1
+    },
+    "longest": {
+      "says": "longest picture",
+      "unit": "ms",
+      "better": "lower",
+      "by": 50
+    },
+    "motion": {
+      "says": "detail kept while moving, of the same view at rest",
+      "unit": "%",
+      "better": "higher",
+      "by": 3
+    },
+    "right": {
+      "says": "after a jump, time until nothing changes any more",
+      "unit": "s",
+      "better": "lower",
+      "by": 0.5,
+      "goal": 1
+    },
+    "changes": {
+      "says": "visible changes later than a second after a jump",
+      "unit": "%",
+      "better": "lower",
+      "by": 1
+    },
+    "still": {
+      "says": "difference between the two versions' finished pictures in brightness",
+      "unit": "%",
+      "better": "lower",
+      "by": 1
+    },
+    "shapes": {
+      "says": "triangles, mirrors and shadows included. Fewer are welcome if the picture is as fine, which only a look can tell",
+      "looked": true,
+      "unit": "million",
+      "better": "higher",
+      "share": 0.02
+    },
+    "memory": {
+      "says": "highest memory of the page and the graphics card at one moment, loading included. Goal: 10 GB",
+      "unit": "GB",
+      "better": "lower",
+      "share": 0.03
+    }
+  },
+  "faults": {
+    "console": "an error or a warning of the graphics card in the console",
+    "lost": "the graphics card or the page was lost",
+    "black": "a picture that is black or empty in a large part",
+    "dark": "a still after a jump whose walls or water are darker or paler than in the finished picture",
+    "snaps": "one picture of a glide in which the eye or the frame leaps",
+    "without": "something missing when the browser has no WebGPU"
+  }
+}
