@@ -162,13 +162,16 @@ const add = (change) => {
  * `node tools/makeFirst.mjs --covered`.
  */
 async function countCovered() {
+  // Once in some builds a file didn't load, and the door then waited for more than it has to.
+  const twice = (before, other) =>
+    open(before, other).catch((error) => (say(`Once more, as ${error.message}`), open(before, other)))
   const needed = lists().flatMap((file) => {
     const { pictures = [], covered = [] } = JSON.parse(readFileSync(file))
     return [...pictures, ...covered]
   })
   // The page keeps its own shapes for this, so it needs none of the library's.
   process.env.MARQUETRY = ''
-  const told = await open(`window.needed = ${JSON.stringify(needed)}; window.all = true`, {
+  const told = await twice(`window.needed = ${JSON.stringify(needed)}; window.all = true`, {
     ...{ module: '/tools/coveredPage.js', word: 'covered', search: 'core=0' },
   }).catch((error) => say(`The door waits for what nobody sees too. ${error.message}`))
   process.env.MARQUETRY = '1'
@@ -181,9 +184,12 @@ async function countCovered() {
   }))
   say(`${covered.length} pictures hang only on what nobody sees from the gate`)
   process.env.WITHOUT_FIRST = '1'
-  const found = await open(`${card ? '' : pretending()};window.outOfSight = ${JSON.stringify(hidden)}`, {
-    module: '/tools/unseenPage.js',
-  }).catch((error) => say(`The door waits for shapes that nobody sees too. ${error.message}`))
+  const found = await twice(
+    `${card ? '' : pretending()};window.outOfSight = ${JSON.stringify(hidden)}`,
+    {
+      module: '/tools/unseenPage.js',
+    },
+  ).catch((error) => say(`The door waits for shapes that nobody sees too. ${error.message}`))
   delete process.env.WITHOUT_FIRST
   if (!found) return
   const unseen = new Set(found.unseen)

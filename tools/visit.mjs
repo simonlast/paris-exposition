@@ -54,6 +54,10 @@ export async function visit({
       page.on('crash', () => reject(Error('The page ran out of memory')))
     })
     page.on('console', (m) => m.text().startsWith(word) && say(m.text()))
+    // "Failed to fetch" alone doesn't say what.
+    page.on('requestfailed', (r) =>
+      say(`Not loaded: ${r.url().slice(0, 200)}, ${r.failure()?.errorText}`),
+    )
     // Pictures come one by one: a single answer with all of them is too large for the browser.
     if (keep) await page.exposeFunction('keepPicture', keep)
     await page.addInitScript({ content: before })
