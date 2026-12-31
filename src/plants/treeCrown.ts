@@ -1043,7 +1043,6 @@ export function plantCrowns(
       mesh.layers.enable(roughPlants)
       mesh.userData.customFinish = true
       mesh.receiveShadow = true
-      mesh.renderOrder = 1
       mesh.boundingSphere = extent.getBoundingSphere(new T.Sphere())
       mesh.name = `Trees ${form} · leaves`
       scene.add(mesh)

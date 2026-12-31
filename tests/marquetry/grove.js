@@ -19,7 +19,7 @@ const planting = (form) =>
     ...form,
   }))
 
-export async function open({ wide, high, back = 0, form = {}, only, slow }) {
+export async function open({ wide, high, back = 0, form = {}, only, slow, wood }) {
   const { trees } = await grownTrees()
   const scene = new T.Scene()
   scene.background = new T.Color(0x9fc4e0)
@@ -27,6 +27,8 @@ export async function open({ wide, high, back = 0, form = {}, only, slow }) {
   camera.layers.enable(closeCity)
   const sun = new T.DirectionalLight(0xffffff, 3)
   sun.position.set(5, 9, 6)
+  // Without a light that casts any, three.js keeps asking for new shadows, and no draw is repeated.
+  sun.castShadow = true
   scene.add(sun, sun.target, new T.HemisphereLight(0xffffff, 0x888888, 2))
   const plain = () => {
     const map = new T.DataTexture(new Uint8Array([90, 70, 50, 255]), 1, 1)
@@ -46,11 +48,16 @@ export async function open({ wide, high, back = 0, form = {}, only, slow }) {
   )
   for (const one of scene.children)
     if (/ leaves$/.test(one.name)) console.log(one.name, one.count, whyApart(one) ?? 'joined')
+  // The shared way takes nothing that asks for a place in the order.
+  if (wood) for (const one of scene.children) if (/ wood$/.test(one.name)) one.renderOrder = 0
   const drawn = await stage(
     document.createElement('canvas'),
     { scene, camera, sun, moving: [], advance },
     { show: false },
   )
+  // Draws are only repeated, and what shows of them found out, where nothing moves by itself.
+  scene.updateMatrixWorld()
+  scene.matrixWorldAutoUpdate = false
   drawn.size(wide, high)
   await drawn.ready
   const { joined, over } = drawn
@@ -91,7 +98,7 @@ export async function open({ wide, high, back = 0, form = {}, only, slow }) {
   }
   return {
     wrong: () => [...over.wrong],
-    counts: () => joined.told(),
+    counts: () => ({ ...joined.told(), repeated: drawn.repeated() }),
     /** The picture from the place of step `k`. */
     async picture(k) {
       await settle(k)
