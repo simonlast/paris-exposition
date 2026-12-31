@@ -7,4 +7,4 @@ While one walked, the picture had fewer dots and shapes were allowed to be rough
 - `npm run test:renderer -- fewerDots` now asks that a picture with fewer dots draws the same shapes.
 - The round shape in `tests/refine.test.mjs` has fewer sides, so that each is still larger than what may be left out.
 
-Inferred: that nobody sees 0.75. Shapes at one and two dots were judged side by side before, for beds only.
+Judged on stills: two blind judges saw eight views (court, Moser's garden, entrance, a statue, a carved pier, three comparisons) at 0.5, 0.75 and 1, in mixed order. At 1 the roses at the entrance fall into flat shards and a bronze goes like wax. 0.75 was never named the worst. Beside 0.5 one of them saw a trace in the tufts between Moser's paving. Not judged on stills: motion.
