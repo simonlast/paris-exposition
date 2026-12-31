@@ -3,13 +3,18 @@
   const D = GPUDevice.prototype, Q = GPUQueue.prototype, E = GPUCommandEncoder.prototype
   const views = new WeakMap(), shown = new WeakSet(), codes = new WeakMap(), pipes = new WeakMap(), bundles = new WeakMap()
   const listOf = new WeakMap(), done = new WeakMap(), maps = new WeakSet(), args = new Map()
+  // What showed lately of each piece (src/marquetry/recalled.ts), by its size. A picture changes it, and drawn again it would then
+  // take every piece for new and draw it whole. So it is kept as it was before the picture, and put back before each replay.
+  const rowsSize = 11534336; let rows, before_, ours = false
+  const rowsTo = (back) => { if (!rows || (back && window.forgets)) return; if (!before_) { ours = true; before_ = device.createBuffer({ size: rowsSize, usage: 12 }); ours = false }
+    const e = raw.enc.call(device); e.copyBufferToBuffer(back ? before_ : rows, 0, back ? rows : before_, 0, rowsSize); raw.sub.call(device.queue, [e.finish()]) }
   let device, on = false, frozen = false, seq = [], nPipe = 0
   const doomed = []
   const wrap = (o, m, make) => { const f = o[m]; if (f) o[m] = make(f) }
   wrap(GPUAdapter.prototype, 'requestDevice', (f) => async function (d) { const x = await f.call(this, d); device ??= x; return x })
   wrap(GPUTexture.prototype, 'createView', (f) => function (d) { const v = f.call(this, d); views.set(v, { t: this, d }); return v })
   wrap(GPUCanvasContext.prototype, 'getCurrentTexture', (f) => function () { const t = f.call(this); shown.add(t); return t })
-  wrap(D, 'createBuffer', (f) => function (d) { if (d.usage & 256) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (d.usage & 3) maps.add(b); return b })
+  wrap(D, 'createBuffer', (f) => function (d) { const asRows = d.size === rowsSize && !ours; if (d.usage & 256 || asRows) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (asRows) rows = b; if (d.usage & 3) maps.add(b); return b })
   for (const C of [GPUBuffer, GPUTexture]) wrap(C.prototype, 'destroy', (f) => function () { if (on || frozen) return void doomed.push(() => f.call(this)); return f.call(this) })
   wrap(D, 'createShaderModule', (f) => function (d) { const m = f.call(this, d); codes.set(m, d.code); return m })
   const keep = (p, d) => { pipes.set(p, { d, id: nPipe++ }); return p }
@@ -52,7 +57,7 @@
   window.record = async (wantsMirror, most = 240, from = 0) => {
     on = true; await later()
     for (let i = 0; i < most; i++) {
-      seq = []; await later(); await new Promise((r) => setTimeout(r)); const f = seq
+      rowsTo(false); seq = []; await later(); await new Promise((r) => setTimeout(r)); const f = seq
       const passes = f.flatMap((s) => (s.kind === 'S' ? s.ops.filter((o) => o.kind !== 'X') : [])), names = passes.map(nameOf)
       window.sawLast = names; const main = passes.findLastIndex((p) => p.kind === 'D' && / x4$/.test(nameOf(p)) && !/shows/.test(nameOf(p)) && flat(p.steps).filter(([m]) => /^draw/.test(m)).length > (window.manyDraws ?? 20))
       const bare = names.findIndex((n) => /^shows: bare/.test(n))
@@ -102,6 +107,7 @@
   function once(how, { before = Infinity, alone, joined } = {}) {
     const q = device.queue
     if (alone !== undefined) { const e = raw.enc.call(device); for (const i of [alone].flat()) plays(frame.passes[i], how(frame.passes[i]) || {}, e); return raw.sub.call(q, [e.finish()]) }
+    rowsTo(true)
     for (const s of frame.seq) {
       if (s.kind === 'W') { raw.wb.call(q, s.b, s.at, s.data); continue }
       const e = raw.enc.call(device); let stop = false, into
@@ -223,7 +229,7 @@
   }
   /** What the main picture and the bare step before it cost if light were worked out less often. */
   window.bound = async () => {
-    kinds.clear(); const f = frame, out = { names: f.names, main: f.main, bare: f.bare, sum: {} }
+    kinds.clear(); const f = frame, out = { names: f.names, main: f.main, bare: f.bare, again, sum: {} }
     const put = async (name, how, what) => { const [ms] = await time(how, what); (out.sum[name] ??= []).push(+ms.toFixed(3)) }
     const pipe = async (kind, at, samples) => { const made = await other(kind, at, samples); return { pipe: (p) => made.get(p), ...(samples ? { samples } : {}) } }
     out.main_ = await drawn(f.main); out.bare_ = await drawn(f.bare)
@@ -249,6 +255,12 @@
    * What the bare step costs before it draws anything, by the triangle, and by the way of drawing. `part` of the triangles of
    * each draw come from a list of our own, with the first of its corners.
    */
+  // For a small scene: triangles of the bare step the first time, drawn again, and again without what it knew.
+  window.again = async () => {
+    const count = async () => Object.values(await drawn(frame.bare)).reduce((n, w) => n + w.triangles, 0), out = [await count()]
+    for (const forgets of [false, false, true, false]) { window.forgets = forgets; once(() => ({})); out.push(await count()) }
+    window.forgets = false; return JSON.stringify(out)
+  }
   window.bareParts = async () => {
     kinds.clear(); const f = frame, at = f.bare, out = { bare: at, names: f.names, ways: {}, sum: {} }
     const put = async (name, how, what, many) => { const [ms] = await time(how, what, many); (out.sum[name] ??= []).push(+ms.toFixed(3)); if (window.tells) console.warn(name, ms) }
@@ -261,14 +273,19 @@
       const one = (out.ways[id] ??= { draws: 0, empty: 0, triangles: 0, copies: 0, type: w.d.primitive?.topology ?? '', cull: w.d.primitive?.cullMode ?? '', buffers: (w.d.vertex.buffers ?? []).map((b) => b && b.arrayStride + ' ' + b.stepMode), vertex: (codes.get(w.d.vertex.module) ?? '').length, reads: [...(codes.get(w.d.vertex.module) ?? '').matchAll(/texture(Load|Sample)\w*\(/g)].length, drops: /discard/.test(codes.get(w.d.fragment?.module) ?? '') })
       one.draws++; one.empty += +!(args[0] * args[1]); one.triangles += Math.round((args[0] * args[1]) / 3); one.copies += args[1]
     }
-    const some = (part) => {
+    // A picture drawn again has to draw as much as it did the first time, or its times say nothing.
+    const total = async () => { let sum = 0; for (const { a, m, wide } of all) { const n = /Indirect/.test(m) ? await read(a[0], a[1], 4 * wide) : [a[0], a[1] ?? 1]; sum += (n[0] * n[1]) / 3 } return Math.round(sum) }
+    out.rows = !!rows; out.again = JSON.parse(await again()); out.triangles = [await total()]
+    const some = (part, full) => {
       const numbers = new Uint32Array(5 * all.length); all.forEach(({ args }, i) => { numbers.set(args, 5 * i); numbers[5 * i] = 3 * Math.floor((args[0] / 3) * part) })
       const b = device.createBuffer({ size: numbers.byteLength, usage: 256 | 8 }); device.queue.writeBuffer(b, 0, numbers)
-      return { draws: new Map(all.map(({ a, wide }, i) => [a, [wide === 5 ? 'drawIndexedIndirect' : 'drawIndirect', [b, 20 * i]]])) }
+      return { draws: new Map(all.map(({ a, wide }, i) => [a, full && !(all[i].args[0] * all[i].args[1]) ? undefined : [wide === 5 ? 'drawIndexedIndirect' : 'drawIndirect', [b, 20 * i]]])) }
     }
     const full = { draws: new Map(all.map(({ m, a, args }) => [a, args[0] * args[1] ? [m, a] : undefined])) }
-    const ways = { 'as it is': {}, 'from a list of our own': some(1), 'half of the triangles': some(0.5), 'a quarter of the triangles': some(0.25), 'no triangles': some(0), 'empty draws left out': full, 'nothing in it': { empty: true } }
+    const ways = { 'as it is': {}, 'from a list of our own': some(1), 'half of the triangles': some(0.5), 'a quarter of the triangles': some(0.25), 'no triangles': some(0), 'no triangles, no empty draws': some(0, true), 'half, no empty draws': some(0.5, true), 'empty draws left out': full, 'nothing in it': { empty: true } }
     for (let round = 0; round < (window.rounds ?? 3); round++) {
+      once(plain); out.triangles.push(await total())
+      if (Math.abs(out.triangles.at(-1) / out.triangles[0] - 1) > 0.02) return { ...out, wrong: 'drawn again it draws another number of triangles' }
       for (const [n, h] of Object.entries(ways)) { await put('bare alone: ' + n, () => h, { alone: at }); /* Fewer triangles by our own list confuse the steps that follow, so those are only timed alone. */ if (/as it is|left out/.test(n)) await put('whole, bare: ' + n, (p) => (p.i === at ? h : {})) }
       for (const [id, { triangles }] of Object.entries(out.ways)) if (triangles > 2e4) {
         await put(`only way ${id}, ${triangles} triangles`, () => ({ only: new Set([+id]) }), { alone: at }); await put(`without way ${id}`, () => ({ less: new Set([+id]) }), { alone: at })
@@ -281,6 +298,7 @@
    * What a step writes stays from the picture that was kept, so leaving one out changes nothing for the others.
    */
   window.around = async () => {
+    const again = JSON.parse(await window.again()); if (Math.abs(again[1] / again[0] - 1) > 0.02) return { again, wrong: 'drawn again it draws another number of triangles' }
     kinds.clear(); const f = frame, n = f.names, out = { names: n, main: f.main, bare: f.bare, sum: {} }
     const put = async (name, how, what, many) => { const [ms] = await time(how, what, many); (out.sum[name] ??= []).push(+ms.toFixed(3)); if (window.tells) console.warn(name, ms) }
     // Before the last boxes of the eye come the mirrors with all that is chosen for them.
