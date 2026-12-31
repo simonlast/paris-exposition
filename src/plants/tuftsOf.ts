@@ -2,9 +2,8 @@ import { raiseNear } from './bedding.ts'
 import { cells, type Stretch } from './stretches.ts'
 import { leavesOf, packed, shown, standing, tufts } from './tufts.ts'
 
-// Makes the tufts of a hedge beside the page, see stretches.ts.
-self.onmessage = ({ data: { name, stretch } }: MessageEvent<{ name: string; stretch: Stretch }>) => {
-  const { kind, places, which, dim } = stretch
+/** The tufts of a hedge, a step for each width of cells. It takes seconds, so a worker does it (stretches.ts). */
+export function tuftsOf({ kind, places, which, dim }: Stretch) {
   const forms = Array.from({ length: 1 + which.reduce((a, b) => Math.max(a, b), 0) }, (_, form) => {
     const { attributes: a, index } = raiseNear(kind, form)
     const three = (from: typeof a.position) =>
@@ -22,15 +21,5 @@ self.onmessage = ({ data: { name, stretch } }: MessageEvent<{ name: string; stre
   })
   const all = standing(forms, places, which, dim)
   const see = shown(all)
-  const steps = cells.map((cell) => packed(tufts(all, see, cell)))
-  self.postMessage(
-    { name, steps },
-    {
-      transfer: steps.flatMap(({ place, face, tone }) => [
-        place.buffer,
-        face.buffer,
-        tone.buffer,
-      ]) as Transferable[],
-    },
-  )
+  return cells.map((cell) => packed(tufts(all, see, cell)))
 }

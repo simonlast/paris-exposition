@@ -86,7 +86,7 @@ export function stretches(scene: T.Scene, material: T.Material) {
   function begin() {
     begun = true
     if (typeof Worker === 'undefined' || !found.size) return
-    const worker = new Worker(new URL('./tufts.worker.ts', import.meta.url), { type: 'module' })
+    const worker = new Worker(new URL('./nearShapes.worker.ts', import.meta.url), { type: 'module' })
     let left = found.size
     worker.onmessage = ({ data }: MessageEvent<{ name: string; steps: Packed[] }>) => {
       take(data.name, data.steps)
