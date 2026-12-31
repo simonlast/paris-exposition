@@ -6,13 +6,13 @@ import { evenBeats } from '../marquetry/beats.ts'
 import { again } from '../loading/arrive.ts'
 import { keepAsking } from '../loading/pictures'
 import { archive } from '../archive/archive'
-import { noWebGPU } from '../marquetry/support.ts'
-import { goOld } from '../renderer/cutting'
+import { noCard, noWebGPU } from '../marquetry/support.ts'
 import { probe } from '../renderer/profiling.ts'
 import { calmPace } from './calm.ts'
 import { inTime, waiting } from './ahead.ts'
 import { attention, staysAwake } from './attention.ts'
-import { startsAgain, treadsLightly } from './fallen.ts'
+import { afterFall, treadsLightly, type Fall } from './fallen.ts'
+import { askAgain } from './poster.ts'
 import { keepLog } from './logbook.ts'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
@@ -931,32 +931,21 @@ keepAsking()
 
 poster.onclick = enter
 
-// After a card has stopped twice the browser refuses it to this page for two minutes, also when the page
-// reloads itself. So the text asks for the browser's own button.
+// Start again where the visitor stands, unless it fell a moment ago as well. Then the poster says so.
 let failed = false
-function displayError(text: string) {
+function fell(what: Fall, why: string) {
   // What went wrong first is the cause of what follows.
   if (failed) return
   failed = true
   draw = undefined
-  poster.classList.add('gone')
-  el('load').hidden = false
-  el('load').textContent = text
-  el('load').onclick = () => location.reload()
+  const text = afterFall(what)
+  log.fell(`${what}: ${why}, ${text ? 'the visitor is asked' : 'the page starts again by itself'}`)
+  // Whoever had come in goes on where they stood.
+  if (ready) save()
+  if (text) askAgain(text)
+  else location.reload()
 }
-// Start again where the visitor stands, unless it was lost a moment ago as well.
-canvas.addEventListener('webglcontextlost', () => {
-  const again = startsAgain()
-  log.fell(
-    again ? 'the card is gone, the page starts again by itself' : 'the card is gone for the second time',
-  )
-  if (!again)
-    return displayError(
-      'The graphics card stopped twice. Reload the page with the button of the browser to start again.',
-    )
-  save()
-  location.reload()
-})
+canvas.addEventListener('webglcontextlost', () => fell('card lost', 'while it drew'))
 function open() {
   el('load').hidden = true
   ready = true
@@ -998,13 +987,9 @@ again(() => import('./world'))
   })
   .catch((e) => {
     console.error(e)
-    const none = e instanceof Error && e.message === noWebGPU
-    log.fell(`the start failed: ${e instanceof Error ? e.message : e}${e?.cause ? ` (${e.cause})` : ''}`)
-    if (none && goOld()) return
-    if (!none && startsAgain()) return location.reload()
-    displayError(
-      none
-        ? 'This exhibition needs a browser with WebGPU.'
-        : `Unable to start 3D. Reload the page with the button of the browser to try again. (${e instanceof Error ? e.message : e})`,
+    const why = e instanceof Error ? e.message : String(e)
+    fell(
+      why === noWebGPU ? 'no WebGPU' : why === noCard ? 'no card' : 'no scene',
+      why + (e?.cause ? ` (${e.cause})` : ''),
     )
   })
