@@ -4,7 +4,8 @@ import { aerialDetail, eyeDetail } from '../renderer/detail.ts'
 import { keepFinest } from '../renderer/finest.ts'
 import { drawingAlike } from '../renderer/alike.ts'
 import { eyeCover } from '../renderer/cover.ts'
-import { eyeOccluders, renderStatic, type Turn } from '../renderer/staticBatches.ts'
+import { eyeOccluders, renderStatic } from '../renderer/staticBatches.ts'
+import { drawStrip, type Strip } from '../renderer/strips.ts'
 import { loadWalkLighting, type InstallLighting } from '../light/walkLighting'
 import { lightingAfter } from '../light/laterLighting'
 import { beginIron } from '../loading/ironTask'
@@ -761,7 +762,7 @@ export async function world(
   const riverLasts = riverMirrorLasts()
   const riverAhead = riverMirrorAhead()
   // How much of the river's next mirror is drawn.
-  let nextMirror: Turn | undefined
+  let nextMirror: Strip | undefined
   // Whether a mirror was drawn before its shapes were there.
   let mirrorsWait = false
   let unsharp = false
@@ -956,14 +957,14 @@ export async function world(
     nativePixels?: boolean
   }
   // A photograph, `lens`, gives nothing but its camera. All that is seen through it is the walk.
-  /** Draws the river's mirror for an eye, or a part of the things in it. */
+  /** Draws the river's mirror for an eye, or one of some strips of it. */
   function drawRiverMirror(
     { target, eye: reflection, part }: (typeof riverPictures)[number],
     eye: T.PerspectiveCamera,
-    turn?: Turn,
+    strip: Strip = { part: 0, of: 1 },
   ) {
     probe?.begin('river', gl)
-    if (!turn?.part) {
+    if (!strip.part) {
       target.setSize(
         Math.ceil(Math.min(1024, canvas.width * 0.6) * part.w),
         Math.ceil(Math.min(640, canvas.height * 0.6) * part.h),
@@ -978,13 +979,8 @@ export async function world(
         reflection.layers.enable(roughPlants)
       }
     }
-    const clears = renderer.autoClear
     water.visible = false
-    renderer.autoClear = !turn?.part
-    renderer.setRenderTarget(target)
-    renderStatic(renderer, scene, reflection, turn)
-    renderer.setRenderTarget(null)
-    renderer.autoClear = clears
+    drawStrip(renderer, target, reflection, strip, () => renderStatic(renderer, scene, reflection))
     water.visible = true
     probe?.end()
   }
@@ -1392,11 +1388,13 @@ export async function world(
     riverAhead.follow(camera)
     const waterFrom = reflects && !hides ? riverFrom(frustum, camera.position) : 0
     const mirrorServes = () => !moved || riverLasts.serves(camera, waterFrom)
-    const mirrorStale = relit || again || unmirrored || Math.abs(seconds - mirrorTime) >= 0.5
+    // While one moves clouds and finer shapes may wait a little for a mirror that is drawn in strips.
+    const mirrorOld = again || Math.abs(seconds - mirrorTime) >= (moved ? 1 : 0.5)
+    const mirrorStale = relit || unmirrored || (!moved && mirrorOld)
     if (!reflects || hides || mirrorStale || !moved) nextMirror = undefined
     if (reflects && !hides) {
       if (!nextMirror && moved && !mirrorStale && mirrorServes()) {
-        const of = riverAhead.begin(camera, waterFrom, riverLasts)
+        const of = riverAhead.begin(camera, waterFrom, riverLasts, mirrorOld)
         if (of > 1 && aimRiverMirror(riverPictures[1], riverAhead.eye, mirrorScaleMoving))
           nextMirror = { part: 0, of }
       }
