@@ -1,0 +1,218 @@
+// Records one picture of a page that draws with WebGPU, and draws it again as often as wanted, whole or in part.
+(() => {
+  const D = GPUDevice.prototype, Q = GPUQueue.prototype, E = GPUCommandEncoder.prototype
+  const views = new WeakMap(), shown = new WeakSet(), codes = new WeakMap(), pipes = new WeakMap(), bundles = new WeakMap()
+  const listOf = new WeakMap(), done = new WeakMap(), maps = new WeakSet(), args = new Map()
+  let device, on = false, frozen = false, seq = [], nPipe = 0
+  const doomed = []
+  const wrap = (o, m, make) => { const f = o[m]; if (f) o[m] = make(f) }
+  wrap(GPUAdapter.prototype, 'requestDevice', (f) => async function (d) { const x = await f.call(this, d); device ??= x; return x })
+  wrap(GPUTexture.prototype, 'createView', (f) => function (d) { const v = f.call(this, d); views.set(v, { t: this, d }); return v })
+  wrap(GPUCanvasContext.prototype, 'getCurrentTexture', (f) => function () { const t = f.call(this); shown.add(t); return t })
+  wrap(D, 'createBuffer', (f) => function (d) { if (d.usage & 256) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (d.usage & 3) maps.add(b); return b })
+  for (const C of [GPUBuffer, GPUTexture]) wrap(C.prototype, 'destroy', (f) => function () { if (on || frozen) return void doomed.push(() => f.call(this)); return f.call(this) })
+  wrap(D, 'createShaderModule', (f) => function (d) { const m = f.call(this, d); codes.set(m, d.code); return m })
+  const keep = (p, d) => { pipes.set(p, { d, id: nPipe++ }); return p }
+  wrap(D, 'createRenderPipeline', (f) => function (d) { return keep(f.call(this, d), d) })
+  wrap(D, 'createRenderPipelineAsync', (f) => async function (d) { return keep(await f.call(this, d), d) })
+  const passSteps = ['setPipeline', 'setBindGroup', 'setVertexBuffer', 'setIndexBuffer', 'draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect', 'setViewport', 'setScissorRect', 'setBlendConstant', 'setStencilReference', 'executeBundles', 'dispatchWorkgroups', 'dispatchWorkgroupsIndirect']
+  const copyOf = (a) => a.map((x) => (ArrayBuffer.isView(x) ? x.slice() : Array.isArray(x) ? [...x] : x))
+  for (const C of [GPURenderPassEncoder, GPUComputePassEncoder, GPURenderBundleEncoder])
+    for (const m of passSteps) wrap(C.prototype, m, (f) => function (...a) { const l = listOf.get(this); if (l) l.push([m, copyOf(a)]); return f.apply(this, a) })
+  wrap(D, 'createRenderBundleEncoder', (f) => function (d) { const e = f.call(this, d); listOf.set(e, []); return e })
+  wrap(GPURenderBundleEncoder.prototype, 'finish', (f) => function (d) { const b = f.call(this, d); bundles.set(b, listOf.get(this)); return b })
+  wrap(D, 'createCommandEncoder', (f) => function (d) { const e = f.call(this, d); if (on) listOf.set(e, []); return e })
+  const strip = (d) => { const { timestampWrites, occlusionQuerySet, ...r } = d ?? {}; if (r.colorAttachments) r.colorAttachments = [...r.colorAttachments].map((c) => c && { ...c }); if (r.depthStencilAttachment) r.depthStencilAttachment = { ...r.depthStencilAttachment }; return r }
+  for (const [m, kind] of [['beginRenderPass', 'D'], ['beginComputePass', 'C']])
+    wrap(E, m, (f) => function (d) { const p = f.call(this, d), l = listOf.get(this); if (l) { const one = { kind, d: strip(d), steps: [] }; l.push(one); listOf.set(p, one.steps) } return p })
+  for (const m of ['copyBufferToBuffer', 'copyBufferToTexture', 'copyTextureToBuffer', 'copyTextureToTexture', 'clearBuffer'])
+    wrap(E, m, (f) => function (...a) { const l = listOf.get(this); if (l && !a.some((x) => maps.has(x) || maps.has(x?.buffer))) l.push({ kind: 'X', m, a }); return f.apply(this, a) })
+  wrap(E, 'finish', (f) => function (d) { const c = f.call(this, d); done.set(c, listOf.get(this)); return c })
+  wrap(Q, 'submit', (f) => function (l) { l = [...l]; if (on) for (const c of l) seq.push({ kind: 'S', ops: done.get(c) ?? [] }); return f.call(this, l) })
+  wrap(Q, 'writeBuffer', (f) => function (b, at, data, from = 0, size) {
+    if (on) { const v = ArrayBuffer.isView(data) ? data : new Uint8Array(data); const s = v.BYTES_PER_ELEMENT ?? 1; const n = size ?? v.byteLength / s - from
+      if (n * s <= 4e6) seq.push({ kind: 'W', b, at, data: new Uint8Array(v.buffer.slice(v.byteOffset + from * s, v.byteOffset + (from + n) * s)) }) }
+    return size === undefined ? f.call(this, b, at, data, from) : f.call(this, b, at, data, from, size) })
+  // The page's own pictures, held back while one is drawn again.
+  const ask = window.requestAnimationFrame.bind(window), held = []
+  // With `goSlow` the page's clock moves 16.7 ms a picture, so every visit takes the same way and keeps its n-th picture at the same spot.
+  const real = performance.now.bind(performance); let slow = false, clock = 0, shift = 0, shared
+  performance.now = () => (slow ? clock : real() + shift)
+  window.goSlow = () => { clock = performance.now(); slow = true }
+  window.goReal = () => { shift = clock - real(); slow = false }
+  const tick = (g, t) => { if (!slow) return g(t + shift); if (shared !== t) { shared = t; clock += 1000 / 60 } g(clock) }
+  window.requestAnimationFrame = (g) => (frozen ? held.push(g) : ask((t) => (frozen ? held.push(g) : tick(g, t))))
+  const raw = { enc: D.createCommandEncoder, sub: Q.submit, wb: Q.writeBuffer }
+  const later = () => new Promise((r) => ask(r))
+  const sizeOf = (v) => { const e = views.get(v) ?? { t: v }; const l = e.d?.baseMipLevel ?? 0; return { e, w: Math.max(1, e.t.width >> l), h: Math.max(1, e.t.height >> l), f: e.t.format, s: e.t.sampleCount } }
+  const nameOf = (p) => { if (p.kind === 'C') return p.d.label || 'computing'; const a = [...(p.d.colorAttachments ?? [])].filter(Boolean)[0] ?? p.d.depthStencilAttachment; const { w, h, f, s } = sizeOf(a.view); return (p.d.label ? p.d.label + ' ' : '') + `${w}x${h} ${f}${s > 1 ? ' x' + s : ''}` }
+  const flat = (steps) => { const out = []; for (const [m, a] of steps) if (m === 'executeBundles') for (const b of a[0]) out.push(['reset'], ...(bundles.get(b) ?? []), ['reset']); else out.push([m, a]); return out }
+  let frame
+  /** Waits for a picture that `fits`, keeps it and stops the page. */
+  window.record = async (wantsMirror, most = 240, from = 0) => {
+    on = true; await later()
+    for (let i = 0; i < most; i++) {
+      seq = []; await later(); await new Promise((r) => setTimeout(r)); const f = seq
+      const passes = f.flatMap((s) => (s.kind === 'S' ? s.ops.filter((o) => o.kind !== 'X') : [])), names = passes.map(nameOf)
+      const main = passes.findLastIndex((p) => p.kind === 'D' && / x4$/.test(nameOf(p)) && !/shows/.test(nameOf(p)) && flat(p.steps).filter(([m]) => /^draw/.test(m)).length > (window.manyDraws ?? 20))
+      const bare = names.findIndex((n) => /^shows: bare/.test(n))
+      const mirror = passes.some((p, k) => k !== main && p.kind === 'D' && / x4$/.test(names[k]) && !/shows/.test(names[k]) && flat(p.steps).filter(([m]) => /^draw/.test(m)).length > (window.manyDraws ?? 20))
+      // Two pictures can come in one go; each ends with one step onto the page.
+      const onPage = passes.map((p, i) => p.kind === 'D' && ((window.endsWith ?? / bgra8unorm$/).test(names[i]) || [...p.d.colorAttachments].some((c) => c && shown.has(sizeOf(c.resolveTarget ?? c.view).e.t))))
+      if (onPage.filter(Boolean).length !== 1 || !onPage.at(-1)) continue
+      if (i < from) continue
+      if (main < 0 || bare < 0 || (wantsMirror !== undefined && mirror !== wantsMirror && i < most - 20)) continue
+      frozen = true; on = false; frame = { seq: f, passes, names, main, bare, mirror }
+      passes.forEach((p, i) => (p.i = i)); for (let k = 0; k < 5; k++) await later()
+      await device.queue.onSubmittedWorkDone()
+      return { names: passes.map((p, k) => [names[k], flat(p.steps).filter(([m]) => /^d(raw|isp)/.test(m)).length]), main, bare, mirror, tried: i }
+    }
+    on = false; return null
+  }
+  window.goOn = () => { frozen = false; frame = undefined; for (const g of doomed.splice(0)) g(); for (const g of held.splice(0)) window.requestAnimationFrame(g) }
+  const stand = new Map()
+  const swapped = (v, half) => { const x = sizeOf(v); if (!shown.has(x.e.t) && !half) return v
+    const k = x.e.t, key = half ? 'half' : 'own'; let m = stand.get(k); if (!m) stand.set(k, (m = {}))
+    return (m[key] ??= device.createTexture({ size: half ? [Math.ceil(x.w / 4), Math.ceil(x.h / 4)] : [x.w, x.h], format: x.f, sampleCount: x.s, usage: 16 }).createView()) }
+  function plays(p, how, encoder) {
+    const quarter = how.quarter
+    const d = { ...p.d }
+    if (p.kind === 'D') {
+      d.colorAttachments = d.colorAttachments.map((c) => c && { ...c, view: swapped(c.view, quarter), ...(c.resolveTarget ? { resolveTarget: swapped(c.resolveTarget, quarter) } : {}) })
+      if (d.depthStencilAttachment) d.depthStencilAttachment = { ...d.depthStencilAttachment, view: swapped(d.depthStencilAttachment.view, quarter) }
+    }
+    if (how.into && p.kind === 'C') { for (const [m, a] of p.steps) how.into[m](...a); return }
+    const pass = p.kind === 'D' ? encoder.beginRenderPass(d) : encoder.beginComputePass(d)
+    if (how.empty) return void pass.end()
+    const plain = !how.pipe && !how.strip && !quarter && !how.only && !how.less
+    let ok = true, area, id
+    if (how.strip) { const a = d.colorAttachments[0] ?? d.depthStencilAttachment; const { w, h } = sizeOf(p.d.colorAttachments[0]?.view ?? a.view); area = [0, h >> 1, w, 8] ; pass.setScissorRect(...area) }
+    for (const [m, a] of plain ? p.steps : flat(p.steps)) {
+      if (m === 'reset') continue
+      if (m === 'setPipeline') { id = pipes.get(a[0])?.id; const q = how.pipe ? how.pipe(a[0]) : a[0]; ok = !!q && (how.only === undefined || how.only.has(id)) && !how.less?.has(id); if (ok) pass.setPipeline(q); continue }
+      if (/^draw/.test(m)) { if (ok) pass[m](...a); continue }
+      if (m === 'setScissorRect' && (how.strip || quarter)) continue
+      if (m === 'setViewport' && quarter) { pass.setViewport(...a.slice(0, 4).map((x) => x / 4), a[4], a[5]); continue }
+      pass[m](...a)
+    }
+    pass.end()
+  }
+  // `how(pass)` says how to draw it: false leaves it out. With `before`, only what comes before that pass. With `alone`, nothing else.
+  function once(how, { before = Infinity, alone, joined } = {}) {
+    const q = device.queue
+    if (alone !== undefined) { const e = raw.enc.call(device); for (const i of [alone].flat()) plays(frame.passes[i], how(frame.passes[i]) || {}, e); return raw.sub.call(q, [e.finish()]) }
+    for (const s of frame.seq) {
+      if (s.kind === 'W') { raw.wb.call(q, s.b, s.at, s.data); continue }
+      const e = raw.enc.call(device); let stop = false, into
+      for (const o of s.ops) { if (joined && o.kind === 'C' && !(o.i >= before)) { into ??= e.beginComputePass(); if (how(o) !== false) plays(o, { into }, e); continue }
+        into?.end(); into = undefined
+        if (o.kind === 'X') { e[o.m](...o.a); continue } if (o.i >= before) { stop = true; break } const h = how(o); if (h !== false) plays(o, h ?? {}, e) }
+      into?.end(); raw.sub.call(q, [e.finish()]); if (stop) return
+    }
+  }
+  /** Milliseconds a picture, many drawn right after each other, so that the card runs at its full speed and overlaps what it can. */
+  async function time(how, what, many = window.repeats ?? 24) {
+    const go = async (n) => { let t = real(), page = 0; for (let i = 0; i < n; i++) { const a = real(); once(how, what); page += real() - a; if (i % 8 === 7) await device.queue.onSubmittedWorkDone() } await device.queue.onSubmittedWorkDone(); return [(real() - t) / n, page / n] }
+    many = window.repeats ?? many; await go(window.repeats ? 1 : 8); return go(many)
+  }
+  const plain = () => ({})
+  // What in a finish costs? The same finish without some of its parts: what they read, or whole functions, which then give a plain number.
+  const closing = (text, at, open, shut) => { let n = 0; for (let i = at; i < text.length; i++) { if (text[i] === open) n++; else if (text[i] === shut && !--n) return i } return -1 }
+  const withoutReads = (text, calls) => {
+    const deep = new Set([...text.matchAll(/var\s+(\w+)\s*:\s*texture_depth/g)].map((x) => x[1])); let out = '', from = 0
+    const seek = /\b(texture(?:Sample|Gather)\w*)\(/g
+    for (let m; (m = seek.exec(text)); ) { if (!calls.test(m[1])) continue
+      const end = closing(text, m.index, '(', ')'), of = text.slice(seek.lastIndex).match(/^\s*(\w+)/)[1]
+      out += text.slice(from, m.index) + (/Gather/.test(m[1]) ? 'vec4<f32>(.6)' : /Compare/.test(m[1]) || deep.has(of) ? '(.6)' : 'vec4<f32>(.6)'); from = seek.lastIndex = end + 1 }
+    return out + text.slice(from) }
+  const withoutWork = (text, names) => {
+    let out = '', from = 0; const seek = /\nfn (\w+?)(?:_u0028\w*)?\(([^)]*)\)(?:\s*->\s*([\w<>]+))?\s*\{/g
+    for (let m; (m = seek.exec(text)); ) { if (/^(main|main_1|joined_main)$/.test(m[1]) || !names.test(m[1])) continue
+      const at = seek.lastIndex - 1, end = closing(text, at, '{', '}'), kind = m[3]
+      const gives = !kind ? '' : kind === 'bool' ? 'return true;' : kind === 'f32' ? 'return .6;' : /^vec[234]<f32>$/.test(kind) ? `return ${kind}(.6);` : undefined
+      if (gives === undefined) continue
+      out += text.slice(from, at) + '{' + gives + '}'; from = seek.lastIndex = end + 1 }
+    return out + text.slice(from) }
+  const every = /./, partsLess = {
+    'no reads': (t) => withoutReads(t, every),
+    'no shadow reads': (t) => withoutReads(t, /Compare/),
+    'no picture reads': (t) => withoutReads(t, /^textureSample(?!Compare)/),
+    'no functions': (t) => withoutWork(t, every),
+    'no functions, no reads': (t) => withoutReads(withoutWork(t, every), every),
+    'no air': (t) => withoutWork(t, /^(throughAir|inMist|veilLight|horizonLight|hazeDepth)/),
+    'no sun': (t) => withoutWork(t, /^(sunShadow|sunSame|siteLight|bandLight|throughGlass|shadeFraction|getDirectionalLightInfo)/),
+    'no gloss': (t) => withoutWork(t, /^(RE_IndirectSpecular|getIBLRadiance|BRDF_GGX|RE_Direct|computeMultiscattering)/),
+    'no light around': (t) => withoutWork(t, /^(bounced|lightAround|plainBounce|plainSky|inRoom|roomHolds|softLight|getIBLIrradiance|RE_IndirectDiffuse)/),
+  }
+  window.partsLess = partsLess
+  // Other finishes for the same draws: one colour, or one colour that still takes all numbers handed on from the corners.
+  const kinds = new Map()
+  async function other(kind) {
+    if (kinds.has(kind)) return kinds.get(kind)
+    const made = new Map(), jobs = []
+    for (const [m, a] of flat(frame.passes[frame.main].steps)) if (m === 'setPipeline' && !made.has(a[0])) {
+      const way = pipes.get(a[0])?.d; made.set(a[0], null); if (!way?.fragment) continue
+      const code = codes.get(way.fragment.module) ?? ''
+      let text = '@fragment fn f()->@location(0) vec4f{return vec4f(.2,.2,.2,1.);}'
+      if (kind === 'handed') { const at = code.match(/@fragment\s*fn\s+\w+\s*\(([\s\S]*?)\)\s*->/); const some = at ? [...at[1].matchAll(/(@location\(\d+\)(?:\s*@interpolate\([^)]*\))?)\s*(\w+)\s*:\s*(vec([234])<f32>|vec([234])f|f32|i32|u32)/g)] : []
+        const sum = some.map(([, , n, , a, b]) => (a || b ? `dot(${n},vec${a || b}f(.01))` : `f32(${n})*.01`)).join('+') || '0.'
+        text = `@fragment fn f(${some.map(([, at, n, t]) => `${at} ${n}:${t}`).join(',')})->@location(0) vec4f{return vec4f(vec3f(${sum}),1.);}` }
+      const { constants, ...frag } = way.fragment
+      if (partsLess[kind]) { jobs.push(device.createRenderPipelineAsync({ ...way, fragment: { ...way.fragment, module: device.createShaderModule({ code: partsLess[kind](code) }) } }).then((p) => made.set(a[0], p), (e) => { made.set(a[0], a[0]); (window.refused ??= []).push(kind + ': ' + String(e.message).slice(0, 300)) })); continue }
+      jobs.push(device.createRenderPipelineAsync({ ...way, fragment: { ...frag, module: device.createShaderModule({ code: text }), entryPoint: 'f' } }).then((p) => made.set(a[0], p), (e) => (window.refused = (window.refused ?? []).concat(String(e.message).slice(0, 300)))))
+    }
+    await Promise.all(jobs); kinds.set(kind, made); return made
+  }
+  async function read(b, at, n) { const to = device.createBuffer({ size: n, usage: 9 }); const e = raw.enc.call(device); e.copyBufferToBuffer(b, at, to, 0, n); raw.sub.call(device.queue, [e.finish()]); await to.mapAsync(1); const out = new Uint32Array(to.getMappedRange().slice(0)); to.unmap(); to.destroy(); return out }
+  /** What each way of drawing in a pass draws, in triangles. */
+  async function drawn(i) {
+    const by = {}; let id
+    for (const [m, a] of flat(frame.passes[i].steps)) {
+      if (m === 'setPipeline') id = pipes.get(a[0])?.id
+      if (!/^draw/.test(m)) continue
+      const n = /Indirect/.test(m) ? (([v, c]) => v * c)(await read(a[0], a[1], 8)) : a[0] * (a[1] ?? 1)
+      const one = (by[id] ??= { draws: 0, triangles: 0, fromList: 0 }); one.draws++; one.triangles += Math.round(n / 3); one.fromList += /Indirect/.test(m) ? 1 : 0
+    }
+    return by
+  }
+  window.measure = async (say, short) => {
+    kinds.clear(); const f = frame, out = { names: f.names, main: f.main, bare: f.bare, mirror: f.mirror, sum: {} }
+    const put = async (name, how, what, many) => { const [ms, page] = await time(how, what, many); (out.sum[name] ??= []).push(+ms.toFixed(3)); out.page = +page.toFixed(2); return ms }
+    out.main_ = await drawn(f.main); out.bare_ = await drawn(f.bare)
+    const flatOnes = await other('flat'), handed = await other('handed')
+    out.refused = window.refused?.slice(0, 5)
+    const only = (i, h) => (p) => (p.i === i ? h : {})
+    const texts = {}; for (const [m, a] of flat(f.passes[f.main].steps)) if (m === 'setPipeline') { const w = pipes.get(a[0]); if (w && !texts[w.id]) { const c = codes.get(w.d.fragment?.module) ?? ''; texts[w.id] = [w.d.label ?? '', c.length, (codes.get(w.d.vertex.module) ?? '').length, [...c.matchAll(/\nfn (\w+?)_?vf?\w*\(/g)].map((x) => x[1]).filter((n, i, l) => l.indexOf(n) === i).slice(0, 60).join(' '), (c.match(/@location/g) ?? []).length] } }
+    out.texts = texts
+    const cuts = f.passes.filter((p, i) => i && (p.kind !== f.passes[i - 1].kind || p.kind === 'C' || flat(p.steps).length > 40 || / x4/.test(f.names[i]) || / x4/.test(f.names[i - 1])) && !/ m\d/.test(f.names[i])).map((p) => p.i)
+    for (let round = 0; round < (short ? 1 : 2); round++) {
+      await put('whole', plain)
+      await put('whole, one at a time', plain, {}, 1)
+      await put('all steps, nothing in them', () => ({ empty: true }))
+      // Computing steps that follow each other without a copy between them, as one step.
+      await put('whole, computing joined', plain, { joined: true })
+      // The river's mirror and what is chosen for it: all before the last boxes, if there is one.
+      const end = f.names.lastIndexOf('pieces: boxes'), wet = f.names.findIndex((n) => /^1024x384/.test(n))
+      if (wet >= 0 && end > wet) await put('whole, without the mirror', (p) => (p.i < end ? false : {}))
+      // The soft glow: the picture made smaller, again and again.
+      await put('whole, without the glow', (p) => (p.i > f.main + 1 && p.kind === 'D' && / rg11b10ufloat$/.test(f.names[p.i]) && !f.names[p.i].startsWith(f.names[f.names.length - 2].split(' ')[0]) ? false : {}))
+      await put('whole, once more', plain)
+      await put('main: one colour', only(f.main, { pipe: (p) => flatOnes.get(p) }))
+      await put('main: numbers handed on, one colour', only(f.main, { pipe: (p) => handed.get(p) }))
+      await put('main: eight rows', only(f.main, { strip: true }))
+      await put('main: left out', only(f.main, false))
+      await put('main: a quarter of the dots each way', only(f.main, { quarter: true }))
+      if (!short) for (const c of cuts) await put('up to ' + c + ' ' + f.names[c], plain, { before: c }, 16)
+      for (const [n, h] of Object.entries({ whole: {}, bundlesless: { less: new Set() }, 'eight rows': { strip: true }, 'one colour': { pipe: (p) => flatOnes.get(p) }, handed: { pipe: (p) => handed.get(p) }, 'one colour, eight rows': { pipe: (p) => flatOnes.get(p), strip: true }, 'handed, eight rows': { pipe: (p) => handed.get(p), strip: true }, 'quarter': { quarter: true }, 'one colour, quarter': { pipe: (p) => flatOnes.get(p), quarter: true }, nothing: { empty: true } })) await put('main alone: ' + n, () => h, { alone: f.main })
+      for (const [n, h] of Object.entries({ whole: {}, 'eight rows': { strip: true }, quarter: { quarter: true }, nothing: { empty: true } })) await put('bare alone: ' + n, () => h, { alone: f.bare })
+      say?.(round)
+    }
+    if (window.parts) for (let round = 0; round < 2; round++) for (const kind of ['', ...Object.keys(partsLess), 'flat']) { const made = kind ? await other(kind) : undefined; await put('main without: ' + (kind || 'nothing'), () => (made ? { pipe: (p) => made.get(p) } : {}), { alone: f.main }) }
+    out.refused = window.refused
+    if (short) return out
+    const all = await time(() => ({ less: new Set() }), { alone: f.main }), ids = Object.keys(out.main_).map(Number)
+    out.less = {}; for (const id of ids) out.less[id] = +(all[0] - (await time(() => ({ less: new Set([id]) }), { alone: f.main }, 16))[0]).toFixed(3)
+    out.only = {}; for (const id of ids) out.only[id] = +(await time(() => ({ only: new Set([id]) }), { alone: f.main }, 16))[0].toFixed(3)
+    return out
+  }
+})()
