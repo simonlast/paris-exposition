@@ -11,5 +11,9 @@ that picture took 140 ms.
 
 - Finishes asked for on the way through the fair are named in the later file, so the card makes them right behind the door and not in
   flight.
+- The first try at that named none in the built site. The page that writes the file begins with the shaders of the first
+  file, and such a page asks only for finishes whose words it knows already, which that file was to bring. Now those are remembered
+  and made once the words are there (`writeSmall`), the build stops if there are none, and the test writes its second file from a page
+  that begins with the first.
 
-Not timed on the Mac mini yet.
+On the Mac mini the lists written in one picture fell from 279 to at most 129. Not timed yet with the finishes made ahead.

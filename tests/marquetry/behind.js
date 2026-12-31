@@ -83,7 +83,11 @@ async function page(openWebGPU, kept, meanwhile, more) {
 export async function writeFiles(openWebGPU) {
   const files = []
   for (const small of [false, true]) {
-    const { over } = await page(openWebGPU, undefined, undefined, { worthCorners: small ? 0 : Infinity })
+    // As when the site is built: that for later comes from a page that begins with the first one.
+    const { over } = await page(openWebGPU, small ? JSON.parse(files[0]) : undefined, undefined, {
+      worthCorners: small ? 0 : Infinity,
+    })
+    if (small) await over.writeSmall()
     files.push(JSON.stringify(over.keep(small)))
   }
   return files

@@ -1659,6 +1659,8 @@ export async function glOver(
     /** How many triangles each group had when it was last drawn, until there are enough. */
     many: Map<number | Feed, number>
     texts: () => Code[] | undefined
+    /** Has it made, once its words are known. */
+    make?: () => void
     /** How many files of answers there were when it was asked for. The next may have what it lacked. */
     asked: number
   }
@@ -1685,33 +1687,38 @@ export async function glOver(
     if (!one) smalls.set(key, (one = { many: new Map(), texts: () => smallTexts(p, how), asked: -1 }))
     one.many.set(as, triangles)
     if ([...one.many.values()].reduce((sum, n) => sum + n, 0) < worthCorners) return one
-    // To work the words out takes a tenth of a second. The site has a file with those of all finishes.
     one.asked = answersAsked.files
-    if (known && !p.stages.has('small dots') && !smallNames(how).every((n) => isTold(wordsOf(p, n))))
-      return one
     // All as the usual one has it, so that both take the same numbers and pictures.
     const f = s.draw,
       as_ = picked ? ('taken' as const) : undefined,
       way = pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), as_)
     if (!way?.fragment) return one
     const { vertex, fragment } = way,
+      it = one,
       { texts } = one
-    one.asked = Infinity
-    one.many.clear()
-    makes.extra(
-      () => {
-        const both = texts()
-        if (!both) return
-        return {
-          ...way,
-          vertex: { ...vertex, module: both[0] },
-          fragment: { ...fragment, module: both[1], constants: {} },
-        }
-      },
-      (made) => {
-        one.made = made
-      },
-    )
+    one.make = () => {
+      it.make = undefined
+      it.asked = Infinity
+      it.many.clear()
+      makes.extra(
+        () => {
+          const both = texts()
+          if (!both) return
+          return {
+            ...way,
+            vertex: { ...vertex, module: both[0] },
+            fragment: { ...fragment, module: both[1], constants: {} },
+          }
+        },
+        (made) => {
+          it.made = made
+        },
+      )
+    }
+    // To work the words out takes a tenth of a second. The site has a file with those of all finishes, and
+    // whoever writes that file has them worked out at the end (`writeSmall`).
+    if (!known || p.stages.has('small dots') || smallNames(how).every((n) => isTold(wordsOf(p, n))))
+      one.make()
     return one
   }
   const vertexStage = (p: Program, cast: string[]) =>
@@ -4222,9 +4229,20 @@ export async function glOver(
     device,
     count,
     makes,
-    /** Puts all finishes for small triangles into words, for a file. Tells how many could be. */
-    /** Gives how many were written, and how many ways of drawing asked for one. The others were refused. */
-    writeSmall: () => [[...smalls.values()].filter(({ texts }) => texts()).length, smalls.size],
+    /**
+     * Puts all finishes for small triangles into words, for a file, and has those made that finish many. Gives
+     * how many were written, and how many ways of drawing asked for one. The others were refused.
+     */
+    async writeSmall() {
+      let written = 0
+      for (const one of smalls.values()) {
+        if (!one.texts()) continue
+        written++
+        one.make?.()
+      }
+      while (makes.owes()) await new Promise((done) => setTimeout(done))
+      return [written, smalls.size]
+    },
     stock,
     /** Ends when the card has made what it was asked for in advance. */
     prepared,

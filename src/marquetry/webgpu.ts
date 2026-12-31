@@ -107,10 +107,9 @@ export async function openWebGPU(
     translating: told,
     /**
      * What was drawn with so far, for a file that spares the next page the work. `small` says that the
-     * finishes for small triangles belong to it, which no first picture waits for.
+     * finishes for small triangles belong to it, which no first picture waits for. `writeSmall` finds them.
      */
     keep(small = false) {
-      if (small) over.writeSmall()
       const all = new Map(known)
       const names = new Map([...known].map(([name, wgsl]) => [wgsl, name]))
       const ahead = over.makes.ways((wgsl) => {

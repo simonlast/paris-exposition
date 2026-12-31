@@ -80,11 +80,12 @@ export async function handOver() {
     await show(...of)
   }
   console.info(`ways: ${many()} in all`)
-  while (over.makes.owes()) await drawn()
-  const [small, asked] = over.writeSmall()
+  const [small, asked] = await over.writeSmall()
   console.info(
     `ways: ${small} of ${asked} that may have one with a finish for small triangles, ${over.makes.told.extra} to be made ahead`,
   )
+  // They would be made while somebody moves then, and nothing else would tell.
+  if (!over.makes.told.extra) throw Error('No finish for small triangles is to be made ahead')
   // One that nobody can translate keeps its dots, which would only show in the time a picture takes.
   for (const text of over.wrong) if (text.includes('at the corners')) console.info('ways: ' + text)
   return JSON.stringify({ walk, all: over.keep(true) })
