@@ -378,6 +378,24 @@ test('With another list all is written down again, and nothing drawn the usual w
   assert.ok(usual < 20, `${usual} the usual way`)
 })
 
+test('What draws while something moves is written down before, not in the first moving picture', () => {
+  const { frame } = stage(640)
+  const looks = Array.from({ length: 640 }, (_, n) => n % 7)
+  const world = { view: [1, 2, 3], time: 0, looks }
+  for (let i = 0; i < 40; i++) {
+    const { wrong, written } = frame(world)
+    assert.equal(wrong, 0)
+    if (i > 3) assert.ok(written <= 60, `${written} written down at rest in picture ${i}`)
+  }
+  for (let i = 1; i < 20; i++) {
+    world.view = [i, 2 * i, 3]
+    world.time = i
+    const { wrong, written } = frame(world)
+    assert.equal(wrong, 0)
+    assert.ok(written <= 60, `${written} of 640 written down in moving picture ${i}`)
+  }
+})
+
 test('What gets other pictures in every frame does not have the others written down again', () => {
   const { frame } = stage(600)
   const looks = Array.from({ length: 600 }, (_, n) => n % 7)
