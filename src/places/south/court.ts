@@ -680,7 +680,8 @@ const flat = (points: [number, number][], h: number, tone: number) => {
 // Each runs from a gate to a corner, where it is cut slantwise: seen from inside there is
 // a gap beside the jar (A47122S), from outside the hedges close (A46166S, A46172S).
 // `at` places a point by its distance along the hedge and outward from its middle.
-function spindle(at: (along: number, out: number) => [number, number], seed: number) {
+// Those with the same `name` are planted alike, four of each hand.
+function spindle(at: (along: number, out: number) => [number, number], seed: number, name: string) {
   const roll = dice(seed),
     foot = yard.ground,
     h = 0.72,
@@ -749,7 +750,7 @@ function spindle(at: (along: number, out: number) => [number, number], seed: num
     const out = (roll() - 0.5) * d
     put(end(out), roll() * h, out, d / cut, 0, -slant / cut)
   }
-  grow('darkSprig', tufts)
+  grow('darkSprig', tufts, name)
 }
 // One side of the pool's rim, laid in small stones: rows of blue drops in white
 // outlines on pale ochre, grey and green, then a gilt line and a white band with a thin
@@ -1163,10 +1164,13 @@ function garden() {
         0xddd8d0,
       )
     }
+  for (const turn of [0, 90, 180, 270])
+    group(axis, 0, z, turn, () => {
+      for (const hand of both)
+        spindle((along, out) => [along, hand * (edge + out)], 11 + hand, `court hedge ${hand}`)
+    })
   for (const s of both) {
     for (const t of both) {
-      spindle((along, out) => [axis + s * along, z + t * (edge + out)], 11 + 2 * s + t)
-      spindle((along, out) => [axis + s * (edge + out), z + t * along], 31 + 2 * s + t)
       // Low planted kites between the pale stone paths.
       group(axis, level, z, s > 0 ? (t > 0 ? 180 : 90) : t > 0 ? 270 : 0, () => {
         // One kite and its mirror image across the diagonal channel. Outlines read off a

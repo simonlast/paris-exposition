@@ -1,3 +1,4 @@
+import { siteOf } from '../renderer/site.ts'
 import { atOnce } from '../marquetry/turns.ts'
 import { cutting } from '../renderer/cutting.ts'
 import * as T from 'three'
@@ -14,6 +15,9 @@ import type { Late } from '../renderer/late.ts'
 import type { ForPool } from '../renderer/around.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
 import { nearShape } from './nearShapes.ts'
+import { stretches, type Stretch } from './stretches.ts'
+import { tuftGLSL } from './tufts.ts'
+import { leavesLitText } from '../marquetry/storedViews.ts'
 import { needles } from './sprigs.ts'
 import { closeCity, leavesInGlass, placement, roughPlants } from '../kit/kit.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
@@ -2326,12 +2330,18 @@ const small = new Set<Species>([
   'sprig',
   'trailer',
 ])
-const sown: { species: Species; plants: Required<Seedling>[] }[] = []
+const sown: {
+  species: Species
+  plants: Required<Seedling>[]
+  /** Planted alike elsewhere too: what all of them are called, and where this one lies. */
+  alike?: { name: string; place: T.Matrix4 }
+}[] = []
 export const seedlings = (): readonly { species: Species; plants: readonly Required<Seedling>[] }[] =>
   sown
 
 // Place plants in the current group. They are drawn by plantBedding.
-export function grow(kind: Species, plants: Seedling[]) {
+// Those of one name are planted alike, each in its group, and drawn as one from far off (stretches.ts).
+export function grow(kind: Species, plants: Seedling[], name?: string) {
   if (!plants.length) return
   const place = placement(),
     e = place.elements
@@ -2339,6 +2349,7 @@ export function grow(kind: Species, plants: Seedling[]) {
   const p = new T.Vector3()
   sown.push({
     species: kind,
+    alike: name ? { name, place: place.clone() } : undefined,
     plants: plants.map(
       ({ x, y, z, size = 1, height = size, turn = 0, tilt = up, colour = 0xffffff, shade = 0 }) => {
         p.set(x, y, z).applyMatrix4(place)
@@ -2718,7 +2729,12 @@ function beddingMaterial(clock: { value: number }) {
     shader.uniforms.tussocks = { value: tussocks() }
     shader.uniforms.cityPlan = { value: groundPicture.value ?? tussocks() }
     shader.vertexShader =
-      `${opensGLSL}attribute vec4 tone, data, dim, seat; uniform float summerTime; uniform vec4 reached;
+      `${opensGLSL}attribute vec4 tone; uniform float summerTime; uniform vec4 reached;
+       #ifdef TUFTS
+${tuftGLSL}
+       #else
+       attribute vec4 data, dim, seat;
+       #endif
        varying vec3 vTone; varying vec4 vPlant; varying vec2 vStrand;\n` +
       '#define TUFT_LOD(s) 0.\nuniform sampler2D cityPlan;\n' +
       tussockGLSL +
@@ -2727,7 +2743,16 @@ function beddingMaterial(clock: { value: number }) {
       shader.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
-          `#include <beginnormal_vertex>
+          `#ifdef TUFTS
+        // The eye in the hedge's own space, from where this picture is taken.
+        float scaled=length(modelMatrix[0].xyz);
+        vec3 looker=transpose(mat3(modelMatrix))*(cameraPosition-modelMatrix[3].xyz)/(scaled*scaled);
+        vec4 middle=tuftAt(lies,face,looker);
+        vec3 objectNormal=normalize(face.xyz);
+        // Its leaves face either way, and the side towards the eye shows.
+        if(dot(objectNormal,looker-middle.xyz)<0.) objectNormal=-objectNormal;
+        #else
+        #include <beginnormal_vertex>
         vec4 tuft=vec4(.5,0.,0.,.5);
         float stand=1.,broad=1.,away=0.;
         vec2 grove=vec2(.79,1.);
@@ -2759,11 +2784,30 @@ function beddingMaterial(clock: { value: number }) {
           broad=stand*wide;
           // Tufts are lit as rounded heaps.
           objectNormal=normalize(vec3(0.,1.,0.)+vec3(tuft.y,0.,tuft.z)*mat3(instanceMatrix)*1.2);
-        }`,
+        }
+        #endif`,
         )
         .replace(
           '#include <begin_vertex>',
-          `#include <begin_vertex>
+          `#ifdef TUFTS
+        // How alike its leaves face goes along, and whether open or closed ones lie on top: by
+        // chance, and the less one or the other the more leaves it stands for.
+        float few=16./max(band.x,16.);
+        vStrand=vec2(face.w,.5+(fract(dot(middle.xyz,vec2(57.3,91.7).xyx))-.5)*sqrt(few));
+        // Its leaves lie before and behind it, so flecks of sun fall on it from a little aside.
+        vPlant=vec4(tone.w,0.,middle.w*2.*(fract(dot(middle.zxy,vec3(83.1,47.9,29.3)))-.5)*few,0.);
+        vTone=tone.rgb*tone.rgb;
+        vec3 transformed=middle.xyz;
+${siteOf('vec3 stands', 'transformed')}        float off=tuftEye.w*distance(tuftEye.xyz,stands);
+        if(off>=max(band.x,tuftFrom) && off<band.y) {
+          float turned=6.283*fract(dot(middle.xyz,vec3(71.7,31.3,113.1)))+2.0944*float(gl_VertexID%3);
+          vec2 to=middle.w*vec2(cos(turned),sin(turned));
+          vec3 across=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),
+            upward=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+          transformed+=transpose(mat3(modelMatrix))*(to.x*across+to.y*upward)/scaled;
+        }
+        #else
+        #include <begin_vertex>
         vStrand=vec2(0.,1.);
         // Light, kind of surface, and the place on the leaf.
         vPlant=vec4(data.x*(1.-.8*dim.x),low>.5 ? 4. : kind,2.*tone.w-1.,2.*data.w-1.);
@@ -2822,12 +2866,14 @@ function beddingMaterial(clock: { value: number }) {
         // corner decides for itself, so at a ragged edge one may go and the others stay: sent to a
         // common point, such blades were wedges a hand long. Left just under the turf they were thin
         // straws, and hung in the air over Moser's sunk garden.
-        if(stand<=0.) transformed-=vec3(.0024*normal.x,.3,.0024*normal.z);`,
+        if(stand<=0.) transformed-=vec3(.0024*normal.x,.3,.0024*normal.z);
+        #endif`,
         )
         .replace('#include <color_vertex>', '')
     // Most leaves are smaller than a dot (src/marquetry/corners.ts).
     shader.fragmentShader =
       '#define SMALL_AT_CORNERS\n#define SOFT_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
+      `#ifdef TUFTS\n#define TUFT_SIDE .03\n${leavesLitText}\n#else\n#define TUFT_SIDE (gl_FrontFacing?.04:.02)\n#endif\n` +
       dapple +
       veins +
       rootSun +
@@ -2854,6 +2900,7 @@ function beddingMaterial(clock: { value: number }) {
             tissue*=mix(.5,1.12,mix(drawn,.62,smoothstep(.5,1.6,thin)))*mix(.86,1.14,own);
           }
           vec4 net=vec4(0.);
+          #ifndef TUFTS
           if(blade>.5){
             net=leafVeins(vPlant.zw,vPlant.y>.5);
             #ifdef FINISH_AT_CORNERS
@@ -2898,8 +2945,14 @@ function beddingMaterial(clock: { value: number }) {
             float fold=vPlant.z*2.6, near=1.-smoothstep(.12,.5,fwidth(fold));
             net=vec4(0.,near,0.,cos(6.283*fold)*smoothstep(0.,.25,along));
           }
+          #endif
           // Undersides are paler and duller.
+          #ifdef TUFTS
+            // Of a tuft one half of the leaves shows them.
+            tissue=tissue*vec3(1.05,1.05,1.1)+.003;
+          #else
           if(!gl_FrontFacing) tissue=mix(tissue,vPlant.y>.5 ? tissue*vec3(1.2,1.15,1.35)+.012 : tissue*vec3(1.1,1.1,1.2)+.006,blade);
+          #endif
           // Real leaves in the sun return some red and blue with their green: about 3 parts
           // of red and 1.5 of blue to 4 of green for box and chestnut.
           float grey=dot(tissue,vec3(.35,.6,.05));
@@ -2924,6 +2977,12 @@ function beddingMaterial(clock: { value: number }) {
         .replace(
           '#include <normal_fragment_maps>',
           `#include <normal_fragment_maps>
+          #ifdef TUFTS
+            // The sky sees its leaves as they face on the whole, seen from here.
+            float alike=clamp(vStrand.x,.334,1.), rest=.5*(1.-alike);
+            vec3 tuftWay=normal, eyeward=normalize(vViewPosition);
+            normal=normalize(rest*eyeward+(alike-rest)*dot(tuftWay,eyeward)*tuftWay);
+          #endif
           if(abs(vPlant.y-3.)>.5 && abs(vPlant.y-3.)<1.5) normal*=faceDirection;
           if(net.y>.001){
             // The blade puffs up between sunken veins, and bark is cracked.
@@ -2953,10 +3012,36 @@ function beddingMaterial(clock: { value: number }) {
           #endif
           #if NUM_DIR_LIGHTS > 0
             vec2 rises=vec2(mix(.1,0.,kept),mix(.62,.4,kept));
-            float beam=mix(.12*(1.-kept),1.,smoothstep(rises.x,rises.y,open)+rootMore(open,rises));
+            #ifdef TUFTS
+              // Half of its leaves are more open than it is as a whole, and the others less.
+              vec2 opens2=min(vec2(1.),open*vec2(1.35,.42));
+              vec2 beams=mix(vec2(.12*(1.-kept)),vec2(1.),smoothstep(vec2(rises.x),vec2(rises.y),opens2));
+            #else
+              float beam=mix(.12*(1.-kept),1.,smoothstep(rises.x,rises.y,open)+rootMore(open,rises));
+            #endif
             float pixel=length(fwidth(vViewPosition));
-            if(blade>.5 && vPlant.y<.5 && directLight.color.g>.02) beam*=1.7*dapple(vViewPosition,directLight.direction,open,pixel);
-            float facing=dot(normal,directLight.direction);
+            #ifdef TUFTS
+              beams*=(vec2(.5)+.85*vec2(vStrand.y-.5,.5-vStrand.y));
+              float beam=beams.x+beams.y;
+              // Real leaves lie more or less aslant, and a dot takes in the more of one.
+              float slant=mix(.9,1.7,fract(vStrand.y*37.7));
+              vec3 leafAt=vViewPosition+vPlant.z*normalize(vViewPosition);
+              if(directLight.color.g>.02) beam=1.8*(beams.x*dapple(leafAt,directLight.direction,opens2.x,slant*pixel)
+                +beams.y*dapple(leafAt,directLight.direction,opens2.y,slant*pixel));
+            #else
+              if(blade>.5 && vPlant.y<.5 && directLight.color.g>.02) beam*=1.7*dapple(vViewPosition,directLight.direction,open,pixel);
+            #endif
+            #ifdef TUFTS
+              // Its leaves lie every way around the one it is given, and so do those that shine.
+              mat3 faces=mat3(rest,0.,0.,0.,rest,0.,0.,0.,rest)+(alike-rest)*mat3(tuftWay*tuftWay.x,tuftWay*tuftWay.y,tuftWay*tuftWay.z);
+              vec2 lit=lightOn(faces,directLight.direction,geometryViewDir);
+              reflectedLight.directDiffuse=BRDF_Lambert(diffuseColor.rgb)*directLight.color*lit.x;
+              reflectedLight.directSpecular=directLight.color*sheenOn(faces,directLight.direction,geometryViewDir,.45);
+              float before=lit.x, behind=lit.y;
+            #else
+              float facing=dot(normal,directLight.direction);
+              float before=max(0.,facing), behind=max(0.,-facing);
+            #endif
             float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
             // Light through a leaf is yellower than the leaf, but a red leaf stays
             // red and a cream one cream.
@@ -2966,9 +3051,9 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk)*(1.-.75*kept);
             // Wax and hairs scatter some of the sun before it meets any green, so lit
             // leaves are pale beside the shade between them (as in treeCrown.ts).
-            reflectedLight.directDiffuse+=(1.-kept)*blade*(1.-petal)*(gl_FrontFacing?.04:.02)*vec3(1.,1.,.94)*RECIPROCAL_PI*directLight.color*beam*max(0.,facing);
+            reflectedLight.directDiffuse+=(1.-kept)*blade*(1.-petal)*TUFT_SIDE*vec3(1.,1.,.94)*RECIPROCAL_PI*directLight.color*beam*before;
             passing=mix(passing,diffuseColor.rgb*mix(vec3(1.1,1.3,.6),vec3(.9),petal),kept);
-            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*mix(max(0.,-facing)*.66+.12+glow,max(0.,-facing)+.3*glow,kept);
+            reflectedLight.directDiffuse+=(1.-stalk)*passing*RECIPROCAL_PI*directLight.color*beam*mix(behind*.66+.12+glow,behind+.3*glow,kept);
           #endif
           float turf=1.-step(.5,abs(vPlant.y-4.));
           reflectedLight.directSpecular*=1.-.7*turf;
@@ -3307,6 +3392,7 @@ const always = (
   if (!small.has(kind)) mesh.layers.enable(leavesInGlass)
   scene.add(mesh)
   return {
+    mesh,
     /** Nothing of it is asked for from farther than this. */
     reach: full ? level.until + ahead : 0,
     show() {},
@@ -3338,11 +3424,20 @@ export const plantBedding = (scene: T.Scene, clock: { value: number }) => atOnce
 export function* bedding(scene: T.Scene, clock: { value: number }) {
   const material = beddingMaterial(clock)
   // By a number, as there are too many plants to write a name for each.
-  const plots = new Map<number, { kind: Species; form: number; plants: Required<Seedling>[] }>()
+  type Sown = (typeof sown)[number]
+  const plots = new Map<
+    number | string,
+    { kind: Species; form: number; plants: Required<Seedling>[]; alike?: Sown['alike'] }
+  >()
+  const hedges = stretches(scene, material)
   const cells = 2 ** 14,
     kinds = Object.keys(species)
   let count = 0
-  for (const { species: kind, plants } of sown) {
+  for (const { species: kind, plants, alike } of sown) {
+    if (alike && cutting) {
+      plots.set(`${kind} ${alike.name} ${plots.size}`, { kind, form: 0, plants, alike })
+      continue
+    }
     // Turf comes and goes with the visitor, so its plots are smaller.
     const wide = kind === 'box' || kind === 'dwarfBox' ? 8 : grasses.has(kind) ? 6 : 16
     const alone = singles.has(kind),
@@ -3461,7 +3556,7 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
     return { meshes, shades }
   }
   const turf: T.InstancedMesh[][] = []
-  for (const { kind, form, plants } of plots.values()) {
+  for (const { kind, form, plants, alike } of plots.values()) {
     yield
     const steps = ladder(kind)
     if (grasses.has(kind)) {
@@ -3528,6 +3623,27 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
       if (late) beds.push({ bed, ball, build: () => build(nearby[0]) })
       return bed
     })
+    if (alike) {
+      const { name, place } = alike
+      const stretch = (): Stretch => {
+        const back = place.clone().invert(),
+          places = new Float32Array(16 * plants.length)
+        for (let i = 0; i < plants.length; i++)
+          matrix
+            .fromArray(plot.matrices, 16 * i)
+            .premultiply(back)
+            .toArray(places, 16 * i)
+        const which = Uint8Array.from(plants, (_, i) => (forms > 1 ? i % forms : form))
+        return { kind, places, which, dim: Float32Array.from(shades, (v) => v / 255) }
+      }
+      hedges.add(
+        name,
+        place,
+        stretch,
+        near.map((plants) => (plants as { mesh: T.InstancedMesh }).mesh),
+        ball,
+      )
+    }
     const end = endOf(kind)
     drawn.push({ near, sketches, ball, end, due: 0, away: pieces ? undefined : away(kind, plants) })
   }
@@ -3573,6 +3689,7 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
   // Whether the lawns are laid out for a pool just now, and not for the visitor.
   let elsewhere = false
   const show = (eye: T.Vector3, zoom = 1, forPool?: ForPool) => {
+    if (!forPool) hedges.show(eye, zoom)
     // In pieces all but the lawns is right from anywhere, also the leaves within the visitor's reach.
     if (forPool && pieces) {
       // The visitor's image under the water is as far from every blade as the visitor is. Laying out
@@ -3640,5 +3757,6 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
       unmade = within.sort(eye, plants, gap < 1 ? 60 : Infinity) || !there
     }
   }
+  hedges.begin()
   return show
 }
