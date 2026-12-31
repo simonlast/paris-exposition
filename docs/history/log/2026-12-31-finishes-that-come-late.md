@@ -22,3 +22,6 @@ that picture took 140 ms.
   second late otherwise.
 
 On the Mac mini the lists written in one picture fell from 279 to at most 129. Not timed yet with the finishes made ahead.
+
+In the first 1.5 s after arriving at the Cour des Métiers the page still needed 4 ms more for a picture while lists were written. Two of
+the three lists of a part only find out which triangles show and know no finish, so they stay now, and a third is left to write.
