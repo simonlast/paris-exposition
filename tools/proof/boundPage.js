@@ -14,8 +14,9 @@
   wrap(GPUAdapter.prototype, 'requestDevice', (f) => async function (d) { const more = this.features.has('timestamp-query') && ![...(d?.requiredFeatures ?? [])].includes('timestamp-query'); if (more) d = { ...d, requiredFeatures: [...(d?.requiredFeatures ?? []), 'timestamp-query'] }; const x = await f.call(this, d); device ??= x; return x })
   wrap(GPUTexture.prototype, 'createView', (f) => function (d) { const v = f.call(this, d); views.set(v, { t: this, d }); return v })
   wrap(GPUCanvasContext.prototype, 'getCurrentTexture', (f) => function () { const t = f.call(this); shown.add(t); return t })
-  wrap(D, 'createBuffer', (f) => function (d) { const asRows = d.size === rowsSize && !ours && (d.usage & 128) && !(d.usage & 3); if (d.usage & 256 || asRows) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (asRows) rows = b; if (d.usage & 3) maps.add(b); return b })
+  wrap(D, 'createBuffer', (f) => function (d) { const asRows = d.size === rowsSize && !ours && (d.usage & 128) && !(d.usage & 3); if (d.usage & 256 || (d.usage & 128 && !(d.usage & 3))) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (asRows) rows = b; if (d.usage & 3) maps.add(b); return b })
   for (const C of [GPUBuffer, GPUTexture]) wrap(C.prototype, 'destroy', (f) => function () { if (on || frozen) return void doomed.push(() => f.call(this)); return f.call(this) })
+  const entriesOf = new WeakMap(); wrap(D, 'createBindGroup', (f) => function (d) { const g = f.call(this, d); entriesOf.set(g, d.entries); return g })
   wrap(D, 'createShaderModule', (f) => function (d) { const m = f.call(this, d); codes.set(m, d.code); return m })
   const keep = (p, d) => { pipes.set(p, { d, id: nPipe++ }); return p }
   wrap(D, 'createRenderPipeline', (f) => function (d) { return keep(f.call(this, d), d) })
@@ -40,6 +41,15 @@
     return size === undefined ? f.call(this, b, at, data, from) : f.call(this, b, at, data, from, size) })
   // The page's own pictures, held back while one is drawn again.
   const ask = window.requestAnimationFrame.bind(window), held = []
+  // While `mapLog` is a list, every picture of the page adds one: how long after the last it began, and each piece of the sun's map
+  // that was drawn in it (where in the map, and how many draws).
+  const tagged = new WeakMap(); let inThis = []
+  wrap(E, 'beginRenderPass', (f) => function (d) { const v = d.depthStencilAttachment?.view, t = views.get(v)?.t, p = f.call(this, d); if (window.mapLog && t?.width === (window.mapSize ?? 4096) && t.height === t.width) { const one = { at: null, draws: 0 }; tagged.set(p, one); inThis.push(one) } return p })
+  wrap(GPURenderPassEncoder.prototype, 'setScissorRect', (f) => function (...a) { const one = tagged.get(this); if (one) one.at = a.join(); return f.apply(this, a) })
+  for (const m of ['draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect']) wrap(GPURenderPassEncoder.prototype, m, (f) => function (...a) { const one = tagged.get(this); if (one) one.draws++; return f.apply(this, a) })
+  let lastTick = 0
+  const logs = (t) => { if (window.mapLog && inThis.length + (t - lastTick)) window.mapLog.push([+(t - lastTick).toFixed(1), ...inThis.map((x) => [x.at, x.draws])]); inThis = []; lastTick = t; ask(logs) }
+  ask(logs)
   // With `goSlow` the page's clock moves 16.7 ms a picture, so every visit takes the same way and keeps its n-th picture at the same spot.
   const real = performance.now.bind(performance); let slow = false, clock = 0, shift = 0, shared
   performance.now = () => (slow ? clock : real() + shift)
@@ -377,6 +387,46 @@
       if (window.tells) console.warn(name, ms)
     }
     clockSet.destroy(); to.destroy(); out.refused = window.refused; return out
+  }
+  /**
+   * How much of what the bare step draws shows at all, in blocks of two triangles, and why the rest is drawn although it is known what
+   * showed lately (src/marquetry/recalled.ts). Reads what the picture itself wrote, so nothing may be drawn again before.
+   */
+  window.seenAtAll = async () => {
+    const f = frame, i = f.names.findIndex((n) => n === 'shows: gather'), group = f.passes[i]?.steps.find(([m]) => m === 'setBindGroup')?.[1][1], at = Object.fromEntries((entriesOf.get(group) ?? []).map((e) => [e.binding, e.resource.buffer]))
+    if (!at[4]) return { wrong: 'no list found' }
+    const all = (b, most = Infinity) => read(b, 0, Math.min(b.size, most) & ~3)
+    const draws = await all(at[0]), begins = []; for (let g = 0; 5 * g + 4 < draws.length; g++) if (draws[5 * g] && draws[5 * g + 4]) begins.push([g, draws[5 * g + 2] / 6, draws[5 * g] / 6])
+    const end = Math.max(0, ...begins.map(([, b, n]) => b + n)), list = await all(at[4], 4 * end), bits = await all(at[2], 4 * Math.ceil(end / 16)), slots = list.reduce((n, e) => Math.max(n, e >>> 9), 0) + 1, seen = await all(at[8], 16 * slots), rows_ = await all(at[9])
+    // For each piece: blocks drawn and blocks that show.
+    const drawn_ = new Uint32Array(slots), shows = new Uint32Array(slots), of = new Int32Array(slots).fill(-1)
+    for (const [g, b, n] of begins) for (let e = b; e < b + n; e++) { const s = list[e] >>> 9; of[s] = g; drawn_[s]++; if ((bits[e >>> 4] >>> (2 * (e & 15))) & 3) shows[s]++ }
+    const make = () => ({}), sum = {}, groups = {}
+    const add = (to, why, s) => { const one = (to[why] ??= { pieces: 0, blocks: 0, show: 0 }); one.pieces++; one.blocks += drawn_[s]; one.show += shows[s] }
+    for (let s = 0; s < slots; s++) if (drawn_[s]) {
+      const w = seen[4 * s + 3], nth = (w >>> 12) & (2 ** 18 - 1), some = (w >>> 30) & 1, n = drawn_[s], every = nth ? rows_[22 * (nth - 1) + 5] : 0
+      const share = shows[s] / n, some_ = share === 0 ? 'nothing of it shows' : share < 0.1 ? 'under a tenth shows' : share < 0.4 ? 'under four tenths' : 'more shows'
+      const why = some ? 'only what showed lately' : nth ? `whole in its turn, once in ${every}` : n > 256 ? 'always whole: more than 256 blocks' : 'always whole: large, not of leaves, or at rest'
+      add(sum, why, s); add((groups[of[s]] ??= make()), why, s); add(sum, '  ' + why.split(',')[0].split(':').join('') + ' | ' + some_, s)
+    }
+    const large = Object.entries(groups).map(([g, w]) => [+g, Object.values(w).reduce((n, x) => n + x.blocks, 0), w]).sort((a, b) => b[1] - a[1]).slice(0, 8)
+    return { sum, groups: large, blocks: end, looks: begins.length }
+  }
+  /** What comes before the bare step, one by one: what each draws, by its ways, and what the picture costs without it and with it alone. */
+  window.befores = async () => {
+    const f = frame, n = f.names, out = { names: n, bare: f.bare, sum: {}, draws: {} }
+    const put = async (name, how, what) => { const [ms] = await time(how, what); (out.sum[name] ??= []).push(+ms.toFixed(3)); if (window.tells) console.warn(name, ms) }
+    for (const p of f.passes) if (p.i < f.bare && p.kind === 'D') {
+      const by = await drawn(p.i), at = flat(p.steps).filter(([m]) => m === 'setScissorRect').map(([, a]) => a.join()), texts = {}
+      for (const [m, a] of flat(p.steps)) if (m === 'setPipeline') { const w = pipes.get(a[0]); texts[w.id] ??= [w.d.label ?? '', (codes.get(w.d.vertex.module) ?? '').length, w.d.fragment ? (codes.get(w.d.fragment.module) ?? '').length : 0, /discard/.test(codes.get(w.d.fragment?.module) ?? '') ? 'leaves dots out' : ''].join(' ') }
+      for (const id in by) by[id].text = texts[id]
+      out.draws[p.i + ' ' + n[p.i]] = { at: [...new Set(at)], by }
+    }
+    for (let round = 0; round < (window.rounds ?? 3); round++) {
+      await put('whole', plain); await put('whole, nothing before the bare step', (p) => (p.i < f.bare ? false : {}))
+      for (const p of f.passes) if (p.i < f.bare) { await put(`without ${p.i} ${n[p.i]}`, (q) => (q.i === p.i ? false : {})); await put(`only ${p.i} ${n[p.i]}`, plain, { alone: p.i }) }
+    }
+    return out
   }
   /**
    * What each step round the main picture costs: the whole without it, the step alone, and all steps up to it.

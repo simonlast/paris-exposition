@@ -74,16 +74,29 @@ for (const [name, at, how, mirror] of places) {
     if (how === 'w') await page.keyboard.down('w')
     else { await page.mouse.move(wide / 2, high / 2); for (let i = 0; i < 40 && !(+(await page.evaluate(() => location.hash.split(',')[3])) > 30); i++) { await page.mouse.wheel(0, -160); await wait(120) } }
     if (how === 'w' && !steady) await wait(2500)
+    // How often is the sun's map drawn while one goes on, and how large a piece of it?
+    if (process.argv.includes('--map')) {
+      await page.evaluate(() => { goReal(); window.mapLog = [] }); await wait(+option('seconds', 12) * 1000)
+      const log = await page.evaluate(() => { const l = window.mapLog; window.mapLog = null; return l }); await page.keyboard.up('w')
+      for (const x of log) x.splice(1, Infinity, ...x.slice(1).filter(([, draws]) => draws))
+      const has = log.filter((x) => x.length > 1), sizes = {}
+      for (const [, ...pieces] of has) for (const [at] of pieces) { const size = at?.split(',').slice(2).join('x') ?? 'all'; sizes[size] = (sizes[size] ?? 0) + 1 }
+      const mean = (l) => (l.reduce((n, x) => n + x, 0) / Math.max(1, l.length)).toFixed(1)
+      // A picture that takes long shows in when the next but one begins.
+      const after = log.map((x, i) => [x.length > 1, Math.max(log[i + 1]?.[0] ?? 0, log[i + 2]?.[0] ?? 0)])
+      console.log(name, log.length, 'pictures,', has.length, 'with the map,', 'pieces by size', JSON.stringify(sizes), '| longest of the next two: with', mean(after.filter((x) => x[0]).map((x) => x[1])), 'without', mean(after.filter((x) => !x[0]).map((x) => x[1])))
+      writeFileSync(`${out}/map-${name}.json`, JSON.stringify(log)); await wait(slow * 1500); continue
+    }
     // The same picture of the same way in every visit: the 150th, or the first after it that fits.
     const got = await page.evaluate(([m, from]) => record(m, 400, from), [mirror ?? (process.argv.includes('--mirror') ? true : process.argv.includes('--dry') ? false : undefined), steady ? 150 : 0])
     if (how === 'w') await page.keyboard.up('w')
     if (!got) { console.log(name, 'no fitting picture'); continue }
-    console.log(name, error, await page.evaluate(() => location.hash), 'steps', got.names.length, got.names[got.main][0], 'mirror', got.mirror, 'tries', got.tried)
+    console.log(name, error, await page.evaluate(() => location.hash), '<- stood there when it was kept |', 'steps', got.names.length, got.names[got.main][0], 'mirror', got.mirror, 'tries', got.tried)
     if (process.argv.includes('--parts')) await page.evaluate(() => (window.parts = true))
-    const told = await page.evaluate((way) => (way === 'short' ? measure(undefined, true) : way === 'around' ? around() : way === 'main' ? mainParts() : way === 'waits' ? waits() : way === 'bare' ? bareParts() : bound()), process.argv.includes('--waits') ? 'waits' : process.argv.includes('--main') ? 'main' : process.argv.includes('--bare') ? 'bare' : process.argv.includes('--around') ? 'around' : process.argv.includes('--short') ? 'short' : '')
+    const told = await page.evaluate((way) => (way === 'short' ? measure(undefined, true) : way === 'around' ? around() : way === 'main' ? mainParts() : way === 'waits' ? waits() : way === 'seen' ? seenAtAll() : way === 'befores' ? befores() : way === 'bare' ? bareParts() : bound()), process.argv.includes('--befores') ? 'befores' : process.argv.includes('--seen') ? 'seen' : process.argv.includes('--waits') ? 'waits' : process.argv.includes('--main') ? 'main' : process.argv.includes('--bare') ? 'bare' : process.argv.includes('--around') ? 'around' : process.argv.includes('--short') ? 'short' : '')
     writeFileSync(`${out}/${name}${error && '-error' + error}.json`, JSON.stringify({ name, at: await page.evaluate(() => location.hash), error, ...told }))
     if (told.wrong) console.log('WRONG:', told.wrong)
-    for (const [k, v] of Object.entries(told.sum ?? {})) console.log(k.padEnd(50), v.map((x) => x.toFixed(2)).join('  '))
+    if (told.blocks) { console.log('stood at', await page.evaluate(() => location.hash), told.blocks, 'blocks'); for (const [k, v] of Object.entries(told.sum)) console.log(k.padEnd(75), JSON.stringify(v)) } else for (const [k, v] of Object.entries(told.sum ?? {})) console.log(k.padEnd(50), v.map((x) => x.toFixed(2)).join('  '))
     if (process.argv.includes('--direct')) console.log('direct: texts changed', await page.evaluate(() => window.direct ?? 0), '(has to be 1 or more)')
     if (told.refused) console.log('refused', told.refused.join('\n').slice(0, 600))
     
