@@ -14,11 +14,12 @@
   wrap(GPUAdapter.prototype, 'requestDevice', (f) => async function (d) { const more = this.features.has('timestamp-query') && ![...(d?.requiredFeatures ?? [])].includes('timestamp-query'); if (more) d = { ...d, requiredFeatures: [...(d?.requiredFeatures ?? []), 'timestamp-query'] }; const x = await f.call(this, d); device ??= x; return x })
   wrap(GPUTexture.prototype, 'createView', (f) => function (d) { const v = f.call(this, d); views.set(v, { t: this, d }); return v })
   wrap(GPUCanvasContext.prototype, 'getCurrentTexture', (f) => function () { const t = f.call(this); shown.add(t); return t })
-  wrap(D, 'createBuffer', (f) => function (d) { const asRows = d.size === rowsSize && !ours && (d.usage & 128) && !(d.usage & 3); if (d.usage & 256 || (d.usage & 128 && !(d.usage & 3))) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (asRows) rows = b; if (d.usage & 3) maps.add(b); return b })
+  wrap(D, 'createBuffer', (f) => function (d) { const asRows = d.size === rowsSize && !ours && (d.usage & 128) && !(d.usage & 3); if (d.usage & 256 || (d.usage & (128 | 64) && !(d.usage & 3))) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (asRows) rows = b; if (d.usage & 3) maps.add(b); return b })
   for (const C of [GPUBuffer, GPUTexture]) wrap(C.prototype, 'destroy', (f) => function () { if (on || frozen) return void doomed.push(() => f.call(this)); return f.call(this) })
   const layouts = new WeakMap(); for (const m of ['createBindGroupLayout', 'createPipelineLayout']) wrap(D, m, (f) => function (d) { const l = f.call(this, d); layouts.set(l, d); return l })
+  let looked; const codesOf = () => looked
   const entriesOf = new WeakMap(); wrap(D, 'createBindGroup', (f) => function (d) { const g = f.call(this, d); entriesOf.set(g, d.entries); return g })
-  wrap(D, 'createShaderModule', (f) => function (d) { const m = f.call(this, d); codes.set(m, d.code); return m })
+  wrap(D, 'createShaderModule', (f) => function (d) { const m = f.call(this, d); codes.set(m, d.code); if (d.code.includes('struct Look{') && d.code.includes('struct Piece{')) looked ??= d.code; return m })
   const keep = (p, d) => { pipes.set(p, { d, id: nPipe++ }); return p }
   wrap(D, 'createRenderPipeline', (f) => function (d) { return keep(f.call(this, d), d) })
   wrap(D, 'createRenderPipelineAsync', (f) => async function (d) { return keep(await f.call(this, d), d) })
@@ -398,9 +399,10 @@
     for (const [m, a] of flat(p.steps)) if (m === 'setPipeline' && !made.has(a[0])) {
       const way = pipes.get(a[0]).d, all = layouts.get(way.layout)?.bindGroupLayouts; if (!all) { refused.push('layout'); made.set(a[0], null); continue }
       let three = threes.get(all[3]); if (!three) threes.set(all[3], (three = device.createBindGroupLayout({ entries: [...layouts.get(all[3]).entries, { binding: 9, visibility: 2, buffer: { type: 'storage' } }] })))
+      const kind = /@location\(0\)\s*@interpolate\([^)]*\)\s*\w+\s*:\s*u32/.test(codes.get(way.vertex.module) ?? '') ? 'u32' : 'i32'
       const code = `@group(3) @binding(9) var<storage,read_write> covers:array<atomic<u32>>;
-@fragment fn f(@location(0) @interpolate(flat) i:i32,@builtin(front_facing) front:bool)->@location(0) vec4u{
-  let b=u32(i)/2u;let bit=select(2u,1u,front)<<(2u*(b&15u));
+@fragment fn f(@location(0) @interpolate(flat) i_:${kind},@builtin(front_facing) front:bool)->@location(0) vec4u{
+  let b=u32(i_)/2u;let bit=select(2u,1u,front)<<(2u*(b&15u));
   if(b<${blocks}u&&(atomicLoad(&covers[b>>4u])&bit)==0u){atomicOr(&covers[b>>4u],bit);}
   return vec4u(0u);
 }`
@@ -420,6 +422,87 @@
     pass.end(); raw.sub.call(device.queue, [e.finish()]); const got = await read(bits, 0, bits.size); bits.destroy(); if (refused.length) (window.refused ??= []).push(...refused); return got
   }
   /**
+   * Of every `step`-th block of the bare step: how long its longest edge is in dots, how wide its piece's ball, where it stands, and
+   * whether that piece is of the coarsest step of its shape. Leaves and flags are taken where they stand at rest.
+   */
+  window.groupsSeen = () => frame.passes.map((p, i) => frame.names[i] + ': ' + (p?.steps ?? []).filter(([m]) => m === 'setBindGroup').map(([, a]) => a[0] + '/' + (entriesOf.get(a[1])?.map((e) => e.binding).join(',') ?? 'unknown')).slice(0, 6).join(' ')).join('\n')
+  const sizeOfBare = () => { const { w, h } = sizeOf(frame.passes[frame.bare].d.colorAttachments.find(Boolean).view); return [w, h] }
+  async function sizes(step, blocks) {
+    const names = frame.names, group = (i) => frame.passes[i]?.steps.find(([m]) => m === 'setBindGroup')?.[1][1], res = (g) => Object.fromEntries(entriesOf.get(g).map((e) => [e.binding, e.resource]))
+    const at = names.indexOf('shows: gather'), all = frame.passes.slice(0, at).flatMap((p) => p?.steps.filter(([m]) => m === 'setBindGroup').map(([, a]) => a[1]) ?? []), chosen = all.findLast((g) => { const e = entriesOf.get(g); return e?.length > 11 && e.some((x) => x.binding === 12) && e.some((x) => x.binding === 9) }), a = res(chosen), b = res(group(names.indexOf('shows: gather'))), many = Math.ceil(blocks / step)
+    const wide = b[7].label, out = device.createBuffer({ size: 48 * many, usage: 128 | 4 }), how = device.createBuffer({ size: 16, usage: 64 | 8 }); device.queue.writeBuffer(how, 0, new Uint32Array([step, many, ...new Uint32Array(new Float32Array(sizeOfBare()).buffer)]))
+    const looks = codesOf('struct Look{'), look = looks?.match(/struct Look\{[^}]*\};?/)[0], copy = looks?.match(/struct Copy\{[^}]*\};?/)[0], piece = looks?.match(/struct Piece\{[^}]*\};?/)[0]
+    const code = `${look}
+${copy}
+${piece}
+struct How{step:u32,many:u32,a:f32,b:f32,};
+fn onto(t:vec3f)->vec3f{let v=look.view*vec4f(t,1.);let w=max(-v.z,1e-4);return vec3f(v.xy*look.lens.xy/w-look.lens.zw,w);}
+struct Told{at:vec3f,edge:f32,ndc:vec2f,ball:f32,far:f32,piece:u32,own:u32,copy:u32,size:u32,};
+@group(0) @binding(0) var<uniform> look:Look;
+@group(0) @binding(1) var<storage,read> copies:array<Copy>;
+@group(0) @binding(2) var<storage,read> pieces:array<Piece>;
+@group(0) @binding(3) var<storage,read> list:array<u32>;
+@group(0) @binding(4) var<storage,read> seen:array<vec4u>;
+@group(0) @binding(5) var slots:texture_2d<f32>;
+@group(0) @binding(6) var held:texture_2d<u32>;
+@group(0) @binding(7) var<uniform> how:How;
+@group(0) @binding(8) var<storage,read_write> told:array<Told>;
+fn word(at:u32)->vec4u{let w=textureDimensions(held).x;return textureLoad(held,vec2u(at%w,at/w),0);}
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3u){
+  if(g.x>=how.many){return;}
+  let entry=list[g.x*how.step];let slot=entry>>9u;let s=seen[slot];let c=copies[s.x];let p=pieces[s.y];
+  let there=textureLoad(slots,vec2u(slot&1023u,slot>>10u),0);let at=4u*u32(there.y);let texels=u32(there.z);let wide=p.size>>16u;let form=(c.group>>16u)&3u;
+  var ndc:array<vec3f,6>;var world:array<vec3f,6>;
+  for(var i=0u;i<6u;i++){
+    let k=min((entry&511u)*6u+i,(p.size&65535u)-1u);let corner=(word(at+texels+(k>>3u))[(k>>1u)&3u]>>(16u*(k&1u)))&65535u;
+    let w=word(at+corner*wide);var q=bitcast<vec3f>(w.xyz);
+    if(form>1u){q=vec3f(vec3i(vec3u(w.x<<16u,w.x,w.y<<16u))>>vec3u(16u));}
+    if(form>2u){q=max(q/32767.,vec3f(-1.));}
+    let v=vec4f(q,1.);let t=vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));world[i]=t;
+    ndc[i]=onto(t);
+  }
+  var edge=0.;for(var t=0u;t<2u;t++){for(var i=0u;i<3u;i++){edge=max(edge,length((ndc[3u*t+i].xy-ndc[3u*t+(i+1u)%3u].xy)*vec2f(how.a,how.b)*.5));}}
+  let b=vec4f(p.ball.xyz,1.);let far=distance(vec3f(dot(c.x,b),dot(c.y,b),dot(c.z,b)),look.eye);
+  told[g.x]=Told(world[0],edge,ndc[0].xy,p.ball.w*c.most/max(far,1e-3)*look.lens.y*how.b*.5,far,s.y,p.own,s.x,p.size&65535u);
+}`
+    const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module: device.createShaderModule({ code }) } })
+    const g = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [a[0], a[1], a[2], b[4], b[8], b[6], b[7], { buffer: how }, { buffer: out }].map((resource, binding) => ({ binding, resource })) })
+    const e = raw.enc.call(device), pass = e.beginComputePass(); pass.setPipeline(pipeline); pass.setBindGroup(0, g); pass.dispatchWorkgroups(Math.ceil(many / 64)); pass.end(); raw.sub.call(device.queue, [e.finish()])
+    const got = await read(out, 0, out.size); out.destroy(); how.destroy(); return got
+  }
+  /** The same finish without one of its functions: it hands back halves, or writes nothing. Nothing where there is no such function. */
+  window.without = (code, name) => {
+    const head = new RegExp('\\nfn ' + name + '\\([^)]*\\)\\s*(?:->\\s*([^{]+?))?\\s*\\{').exec(code); if (!head) return
+    let deep = 1, end = head.index + head[0].length; const from = end; while (deep && end < code.length) { const c = code[end++]; deep += c === '{' ? 1 : c === '}' ? -1 : 0 }
+    const type = head[1]?.trim(), gives = !type ? 'return;' : type === 'bool' ? 'return false;' : /^[iu]32$/.test(type) ? `return ${type}(0);` : /^(f32|vec[234](<f32>|f))$/.test(type) ? `return ${type}(.5);` : `return ${type}();`
+    const calm = 'diagnostic(off, derivative_uniformity);'; return (code.includes('derivative_uniformity') ? '' : calm + '\n') + code.slice(0, from) + gives + '}' + code.slice(end)
+  }
+  /**
+   * What each function of a finish costs in the main picture: all finishes that have a function called `mark` (at most the `most` with the
+   * most looks) are drawn without one of their functions after the other. What only that function calls is gone with it.
+   */
+  window.sumsOf = async (mark, most = 3) => {
+    kinds.clear(); const f = frame, at = f.main, out = { main: at, sum: {}, of: {} }
+    out.again = JSON.parse(await window.again()); if (Math.abs(out.again[1] / out.again[0] - 1) > 0.02) return { ...out, wrong: 'drawn again it draws another number of triangles' }
+    const asked = [], set = device.createQuerySet({ type: 'occlusion', count: 4096 }), back = device.createBuffer({ size: 32768, usage: 0x200 | 4 }), looks = {}
+    once(() => ({ seen: { set, of: (id) => (asked.length < 4096 ? asked.push(id) - 1 : -1) } }), { alone: at })
+    { const e = raw.enc.call(device); e.resolveQuerySet(set, 0, asked.length, back, 0); raw.sub.call(device.queue, [e.finish()]) }
+    const got = await read(back, 0, 8 * asked.length); asked.forEach((id, i) => { looks[id] = (looks[id] ?? 0) + got[2 * i] + 2 ** 32 * got[2 * i + 1] }); set.destroy(); back.destroy()
+    const textOf = (p) => codes.get(pipes.get(p)?.d.fragment?.module) ?? '', all = [...new Set(flat(f.passes[at].steps).filter(([m]) => m === 'setPipeline').map(([, a]) => a[0]))]
+    const mine = all.filter((p) => new RegExp('\\nfn ' + mark).test(textOf(p))).sort((a, b) => (looks[pipes.get(b).id] ?? 0) - (looks[pipes.get(a).id] ?? 0)).slice(0, most); if (!mine.length) return { ...out, wrong: 'no finish here has ' + mark }
+    for (const p of mine) out.of[pipes.get(p).id] = { looks: looks[pipes.get(p).id] ?? 0, long: textOf(p).length }
+    const names = [...new Set(mine.flatMap((p) => [...textOf(p).matchAll(/\nfn (\w+)\(/g)].map((x) => x[1])))].filter((n) => !/^(main|main_1|joined_main)/.test(n)), ways = new Map(), refused = (out.refused = [])
+    const make = async (text) => { const to = new Map(); await Promise.all(mine.map(async (p) => { const code = text(textOf(p)); if (!code) return; const way = pipes.get(p).d, own = code[0] === '@', { constants, ...frag } = way.fragment
+      await device.createRenderPipelineAsync({ ...way, fragment: { ...(own ? { ...frag, entryPoint: 'f' } : way.fragment), module: device.createShaderModule({ code }) } }).then((q) => to.set(p, q), (e) => refused.push(String(e.message).slice(0, 200))) })); return to }
+    ways.set('one colour', await make(() => '@fragment fn f()->@location(0) vec4f{return vec4f(.2,.2,.2,1.);}'))
+    for (const n of names) { const to = await make((c) => window.without(c, n)); if (to.size) ways.set(n.replace(/_u0028.*/, ''), to) }
+    out.made = ways.size; const put = async (name, how) => { const [ms] = await time(how, { alone: at }); (out.sum[name] ??= []).push(+ms.toFixed(3)); if (window.tells) console.warn(name, ms) }
+    for (let round = 0; round < (window.rounds ?? 3); round++) { let k = 0
+      for (const [name, to] of ways) { if (!(k++ % 12)) await put('as it is', plain); await put(name, () => ({ pipe: (p) => to.get(p) ?? p })) } }
+    // Those that win most come first.
+    const mid = (l) => [...l].sort((a, b) => a - b)[l.length >> 1], whole = mid(out.sum['as it is']); out.wins = Object.entries(out.sum).map(([n, l]) => [n, +(whole - mid(l)).toFixed(2)]).sort((a, b) => b[1] - a[1]); return out
+  }
+  /**
    * How much of what the bare step draws shows at all, in blocks of two triangles, and why the rest is drawn although it is known what
    * showed lately (src/marquetry/recalled.ts). Reads what the picture itself wrote, so nothing may be drawn again before.
    */
@@ -430,6 +513,14 @@
     const draws = await all(at[0]), begins = []; for (let g = 0; 5 * g + 4 < draws.length; g++) if (draws[5 * g] && draws[5 * g + 4]) begins.push([g, draws[5 * g + 2] / 6, draws[5 * g] / 6])
     const end = Math.max(0, ...begins.map(([, b, n]) => b + n)), list = await all(at[4], 4 * end), bits = await all(at[2], 4 * Math.ceil(end / 16)), slots = list.reduce((n, e) => Math.max(n, e >>> 9), 0) + 1, seen = await all(at[8], 16 * slots), rows_ = await all(at[9])
     const near = await touches(1, end), fine = await touches(0.5, end), fate = (e) => { const two = (b) => (b[e >>> 4] >>> (2 * (e & 15))) & 3, n = two(near), f = two(fine); return n & 1 ? 'hidden by others' : n ? 'only its back' : f ? 'falls between the dots' : 'outside or far smaller than a dot' }
+    const step = Math.max(1, Math.ceil(end / 6e4)), told = await sizes(step, end), told_ = new Float32Array(told.buffer), small = {}, kinds_ = {}
+    for (let k = 0; 12 * k < told.length; k++) {
+      const e = k * step, o = 12 * k, edge = told_[o + 3], [x, y] = [told_[o + 4], told_[o + 5]], ball = told_[o + 6], s = list[e] >>> 9, g = seen[4 * s + 3] & 2047
+      const size = edge < 0.25 ? 'edge under 1/4 dot' : edge < 0.5 ? 'under 1/2' : edge < 1 ? 'under 1' : edge < 2 ? 'under 2' : edge < 4 ? 'under 4' : edge < 16 ? 'under 16' : 'larger', out_ = Math.abs(x) > 1.02 || Math.abs(y) > 1.02
+      const did = (bits[e >>> 4] >>> (2 * (e & 15))) & 3 ? 'shows' : fate(e), at_ = size + (out_ ? ', OUTSIDE' : ''), one = (small[at_] ??= {}); one[did] = (one[did] ?? 0) + 1
+      const kind = (kinds_[g] ??= { sampled: 0, outside: 0, coarsest: 0, underHalf: 0, underHalfCoarsest: 0, edge: 0, ball: 0, far: 0, pieces: new Set(), copies: new Set(), places: [] }); kind.sampled++; kind.outside += +out_; kind.coarsest += +!told[o + 9]; if (edge < 0.5) { kind.underHalf++; kind.underHalfCoarsest += +!told[o + 9] } kind.edge += Math.min(edge, 64); kind.ball += ball; kind.far += told_[o + 7]; kind.pieces.add(told[o + 8]); kind.copies.add(told[o + 10]); if (kind.sampled % 97 === 1 && kind.places.length < 12) kind.places.push([...told_.slice(o, o + 3)].map((v) => +v.toFixed(1)))
+    }
+    const kinds2 = Object.entries(kinds_).sort((p, q) => q[1].sampled - p[1].sampled).slice(0, 16).map(([g, k]) => ({ group: +g, blocks: k.sampled * step, outside: +(k.outside / k.sampled).toFixed(2), ofCoarsestStep: +(k.coarsest / k.sampled).toFixed(2), edgeUnderHalf: +(k.underHalf / k.sampled).toFixed(2), ofThoseCoarsest: +(k.underHalfCoarsest / Math.max(1, k.underHalf)).toFixed(2), edge: +(k.edge / k.sampled).toFixed(2), ballInDots: +(k.ball / k.sampled).toFixed(1), far: Math.round(k.far / k.sampled), pieces: k.pieces.size, copies: k.copies.size, places: k.places }))
     const fates = {}, fatesOf = {}, whys = new Map()
     // For each piece: blocks drawn and blocks that show.
     const drawn_ = new Uint32Array(slots), shows = new Uint32Array(slots), of = new Int32Array(slots).fill(-1)
@@ -448,7 +539,7 @@
       add(sum, why, s); add((groups[of[s]] ??= make()), why, s); add(sum, '  ' + why.split(',')[0].split(':').join('') + ' | ' + some_, s)
     }
     const large = Object.entries(groups).map(([g, w]) => [+g, Object.values(w).reduce((n, x) => n + x.blocks, 0), w, whys.get(+g)]).sort((a, b) => b[1] - a[1]).slice(0, 12)
-    return { sum, fates, table, groups: large, blocks: end, looks: begins.length, refused: window.refused }
+    return { sum, fates, small, step, kinds: kinds2, table, groups: large, blocks: end, looks: begins.length, refused: window.refused }
   }
   /** What comes before the bare step, one by one: what each draws, by its ways, and what the picture costs without it and with it alone. */
   window.befores = async () => {

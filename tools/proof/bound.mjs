@@ -61,6 +61,13 @@ if (process.argv.includes('--places')) await page.addInitScript(() => {
     return make.call(this, d)
   }
 })
+// --wholeSun: the sun's map takes the pieces it chose whole, without looking at each of their triangles first (ask() in joined.ts).
+if (process.argv.includes('--wholeSun')) await page.route('**/assets/world-*.js', async (r) => {
+  const a = await r.fetch(), text = await a.text(), old = /(\w+)=\w+===\w+\.sun;(.{0,300}?\.uncut)\?void 0:/s
+  console.log('wholeSun: the page has the text', old.test(text) ? 'yes' : 'NO, stop here')
+  const headers = { ...a.headers() }; delete headers['content-encoding']; delete headers['content-length']
+  await r.fulfill({ status: 200, headers, body: text.replace(old, (_, sun, rest) => _.replace(/\?void 0:$/, '||' + sun + '?void 0:')) })
+})
 await page.addInitScript({ content: readFileSync(new URL('./boundPage.js', import.meta.url), 'utf8') })
 // Three finishes in a hundred were refused at the corners on 55.54: names that both stages have. Mended in corners.ts since.
 if (process.argv.includes('--corners')) await page.route('**/assets/webgpu-*.js', async (r) => {
@@ -102,10 +109,11 @@ for (const [name, at, how, mirror] of places) {
     if (!got) { console.log(name, 'no fitting picture'); continue }
     console.log(name, error, await page.evaluate(() => location.hash), '<- stood there when it was kept |', 'steps', got.names.length, got.names[got.main][0], 'mirror', got.mirror, 'tries', got.tried)
     if (process.argv.includes('--parts')) await page.evaluate(() => (window.parts = true))
-    const told = await page.evaluate((way) => (way === 'short' ? measure(undefined, true) : way === 'around' ? around() : way === 'main' ? mainParts() : way === 'waits' ? waits() : way === 'seen' ? seenAtAll() : way === 'befores' ? befores() : way === 'bare' ? bareParts() : bound()), process.argv.includes('--befores') ? 'befores' : process.argv.includes('--seen') ? 'seen' : process.argv.includes('--waits') ? 'waits' : process.argv.includes('--main') ? 'main' : process.argv.includes('--bare') ? 'bare' : process.argv.includes('--around') ? 'around' : process.argv.includes('--short') ? 'short' : '')
+    const told = await page.evaluate((way) => (way.startsWith('sums=') ? sumsOf(way.slice(5)) : way === 'short' ? measure(undefined, true) : way === 'around' ? around() : way === 'main' ? mainParts() : way === 'waits' ? waits() : way === 'seen' ? seenAtAll() : way === 'befores' ? befores() : way === 'bare' ? bareParts() : bound()), option('sums') ? 'sums=' + option('sums') : process.argv.includes('--befores') ? 'befores' : process.argv.includes('--seen') ? 'seen' : process.argv.includes('--waits') ? 'waits' : process.argv.includes('--main') ? 'main' : process.argv.includes('--bare') ? 'bare' : process.argv.includes('--around') ? 'around' : process.argv.includes('--short') ? 'short' : '')
     writeFileSync(`${out}/${name}${error && '-error' + error}.json`, JSON.stringify({ name, at: await page.evaluate(() => location.hash), error, ...told }))
     if (told.wrong) console.log('WRONG:', told.wrong)
-    if (told.blocks) { console.log('table', JSON.stringify(told.table), 'texts changed', await page.evaluate(() => window.rowsTexts ?? 0)); console.log('stood at', await page.evaluate(() => location.hash), told.blocks, 'blocks'); for (const [k, v] of Object.entries(told.sum)) console.log(k.padEnd(75), JSON.stringify(v)); for (const [k, v] of Object.entries(told.fates)) console.log('WHY NOT |', k.padEnd(50), JSON.stringify(v)) } else for (const [k, v] of Object.entries(told.sum ?? {})) console.log(k.padEnd(50), v.map((x) => x.toFixed(2)).join('  '))
+    if (told.wins) { console.log('finishes', JSON.stringify(told.of), 'as it is', JSON.stringify(told.sum['as it is'])); for (const [n, ms] of told.wins) if (Math.abs(ms) >= 0.08) console.log('WITHOUT', n.padEnd(40), ms, 'ms less') ; told.sum = {} }
+    if (told.blocks) { console.log('table', JSON.stringify(told.table), 'texts changed', await page.evaluate(() => window.rowsTexts ?? 0)); console.log('stood at', await page.evaluate(() => location.hash), told.blocks, 'blocks'); for (const [k, v] of Object.entries(told.sum)) console.log(k.padEnd(75), JSON.stringify(v)); for (const [k, v] of Object.entries(told.small)) console.log('SIZE (every ' + told.step + 'th) |', k.padEnd(32), JSON.stringify(v)); for (const k of told.kinds) console.log('KIND', JSON.stringify(k)); for (const [k, v] of Object.entries(told.fates)) console.log('WHY NOT |', k.padEnd(50), JSON.stringify(v)) } else for (const [k, v] of Object.entries(told.sum ?? {})) console.log(k.padEnd(50), v.map((x) => x.toFixed(2)).join('  '))
     if (process.argv.includes('--direct')) console.log('direct: texts changed', await page.evaluate(() => window.direct ?? 0), '(has to be 1 or more)')
     if (told.refused) console.log('refused', told.refused.join('\n').slice(0, 600))
     
