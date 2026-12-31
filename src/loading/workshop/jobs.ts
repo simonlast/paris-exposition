@@ -7,7 +7,7 @@ import { castForm, coursForms, keepCastings, type CoursForm } from '../../places
 import { castItaly, keepItaly, type ItalianPart } from '../../places/italy/index.ts'
 import { harvest, reliefTemplate } from '../../kit/kit.ts'
 import { lambert } from '../../places/lambert/lambert.ts'
-import { formName, keepTiers, tierShapes, tiersReady } from '../../renderer/tiers.ts'
+import { drawnOf, formName, keepTiers, tierShapes, tiersReady } from '../../renderer/tiers.ts'
 import { pomoneInside } from '../../places/pomone/pomoneHall.ts'
 import { onEsplanade } from '../../places/south/index.ts'
 import type { Relief, Result } from './result.ts'
@@ -106,7 +106,7 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
         },
   )) {
     if (!portable(shape)) continue
-    const tiers = size ? tierShapes(shape, size) : []
+    const tiers = size ? drawnOf(shape, tierShapes(shape, size)) : []
     reliefs.push({
       key,
       shape: packer.add(shape),

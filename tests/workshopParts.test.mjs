@@ -41,7 +41,7 @@ test('Castings, monuments and plants match shapes built in place', { timeout: 60
   }
 })
 
-test('large forms from a file of their own bring their tiers with the build', async (t) => {
+test('large forms from a file of their own bring what mirrors draw with the build, and no more', async (t) => {
   // One puts the fair together for the build, the other is a visitor's page.
   const [bench, ahead] = [await open(), await open()]
   t.after(() => Promise.all([bench.close(), ahead.close()]))
@@ -62,14 +62,16 @@ test('large forms from a file of their own bring their tiers with the build', as
   const own = form()
   const made = simplified(own, size)
   assert.ok(made.at(-1).index.count < own.index.count / 2)
-  for (const result of await unpackFile(await pack(collect(record).result))) receive(result)
+  const sent = collect(record).result
+  for (const result of await unpackFile(await pack(sent))) receive(result)
   const later = form()
   const brought = tierShapes(later, size)
-  assert.equal(brought[0], later)
-  for (const [i, g] of brought.entries()) {
-    assert.deepEqual([...g.index.array], [...made[i].index.array])
-    assert.deepEqual([...g.attributes.position.array], [...made[i].attributes.position.array])
-  }
+  // Only the last one is drawn. What nobody draws nobody cuts, and a visitor would wait for its numbers.
+  assert.ok(brought.slice(0, -1).every((g) => g === later))
+  assert.equal(sent.pack.shapes.length, 1)
+  const last = brought.at(-1)
+  assert.deepEqual([...last.index.array], [...made.at(-1).index.array])
+  assert.deepEqual([...last.attributes.position.array], [...made.at(-1).attributes.position.array])
   // What had its tiers already is not shipped twice.
   const { keepTiers } = await load(bench, 'renderer/tiers')
   const again = recordShapes(),

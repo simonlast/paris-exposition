@@ -180,11 +180,17 @@ export function formName({ name, index, attributes }: T.BufferGeometry, size: T.
 /** Hands over such tiers, with nothing where a tier is the shape itself. */
 export const tiersReady = (name: string, tiers: (T.BufferGeometry | undefined)[]) =>
   void ready.set(name, tiers)
+/**
+ * What a page gets of them: only the last step, for mirrors, is drawn. The steps on the way to it stand for
+ * the shape itself. Nobody cuts what is not drawn, so its numbers would come along for every visitor.
+ */
+export const drawnOf = (shape: T.BufferGeometry, shapes: T.BufferGeometry[]) =>
+  shapes.map((g, i) => (i === shapes.length - 1 ? g : shape))
 export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
   const known = kept.get(shape)
   // A turned instance can measure a hair off its size.
   if (known && known.size.distanceTo(size) < 1e-4) {
-    recordTiers(shape, size, known.shapes, true)
+    recordTiers(shape, size, drawnOf(shape, known.shapes), true)
     return known.shapes
   }
   const name = ready.size ? formName(shape, size) : undefined
@@ -198,7 +204,7 @@ export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
     const last = shapes[shapes.length - 1]
     shapes.push(simplify(last, cell, even) ?? last)
   }
-  recordTiers(shape, size, shapes)
+  recordTiers(shape, size, drawnOf(shape, shapes))
   return shapes
 }
 // Tiers made in advance, by the workshop or by a template that knows better
