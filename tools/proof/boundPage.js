@@ -11,7 +11,7 @@
   let device, on = false, frozen = false, seq = [], nPipe = 0
   const doomed = []
   const wrap = (o, m, make) => { const f = o[m]; if (f) o[m] = make(f) }
-  wrap(GPUAdapter.prototype, 'requestDevice', (f) => async function (d) { const x = await f.call(this, d); device ??= x; return x })
+  wrap(GPUAdapter.prototype, 'requestDevice', (f) => async function (d) { const more = this.features.has('timestamp-query') && ![...(d?.requiredFeatures ?? [])].includes('timestamp-query'); if (more) d = { ...d, requiredFeatures: [...(d?.requiredFeatures ?? []), 'timestamp-query'] }; const x = await f.call(this, d); device ??= x; return x })
   wrap(GPUTexture.prototype, 'createView', (f) => function (d) { const v = f.call(this, d); views.set(v, { t: this, d }); return v })
   wrap(GPUCanvasContext.prototype, 'getCurrentTexture', (f) => function () { const t = f.call(this); shown.add(t); return t })
   wrap(D, 'createBuffer', (f) => function (d) { const asRows = d.size === rowsSize && !ours && (d.usage & 128) && !(d.usage & 3); if (d.usage & 256 || asRows) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (asRows) rows = b; if (d.usage & 3) maps.add(b); return b })
@@ -80,6 +80,7 @@
   const swapped = (v, by = 1, samples = 0) => { const x = sizeOf(v); if (!shown.has(x.e.t) && by === 1 && (!samples || x.s === samples)) return v
     const k = x.e.t, key = by + ' ' + samples; let m = stand.get(k); if (!m) stand.set(k, (m = {}))
     return (m[key] ??= device.createTexture({ size: [Math.ceil(x.w / by), Math.ceil(x.h / by)], format: x.f, sampleCount: samples || x.s, usage: 16 }).createView()) }
+  let clockOf, clockSet
   function plays(p, how, encoder) {
     const by = how.quarter ? 4 : (how.by ?? 1), { samples } = how, quarter = by !== 1
     const d = { ...p.d }
@@ -89,6 +90,7 @@
     }
     if (how.into && p.kind === 'C') { for (const [m, a] of p.steps) how.into[m](...a); return }
     if (how.seen) d.occlusionQuerySet = how.seen.set
+    if (clockOf) { const n = clockOf(p); if (n >= 0) d.timestampWrites = { querySet: clockSet, beginningOfPassWriteIndex: n, endOfPassWriteIndex: n + 1 } }
     const pass = p.kind === 'D' ? encoder.beginRenderPass(d) : encoder.beginComputePass(d)
     if (how.empty) return void pass.end()
     const plain = !how.pipe && !how.strip && !quarter && !how.only && !how.less && !how.draws && !how.seen
@@ -105,15 +107,19 @@
     pass.end()
   }
   // `how(pass)` says how to draw it: false leaves it out. With `before`, only what comes before that pass. With `alone`, nothing else.
-  function once(how, { before = Infinity, alone, joined } = {}) {
+  function once(how, { before = Infinity, alone, joined, from = 0, keep: kept } = {}) {
     const q = device.queue
     if (alone !== undefined) { const e = raw.enc.call(device); for (const i of [alone].flat()) plays(frame.passes[i], how(frame.passes[i]) || {}, e); return raw.sub.call(q, [e.finish()]) }
-    rowsTo(true)
+    if (!kept) rowsTo(true)
+    // `from`: what comes before that pass has been given to the card already.
+    let begun = !from
     for (const s of frame.seq) {
+      if (!begun && !(s.kind !== 'W' && s.ops.some((o) => o.i >= from))) continue
       if (s.kind === 'W') { raw.wb.call(q, s.b, s.at, s.data); continue }
       const e = raw.enc.call(device); let stop = false, into
       for (const o of s.ops) { if (joined && o.kind === 'C' && !(o.i >= before)) { into ??= e.beginComputePass(); if (how(o) !== false) plays(o, { into }, e); continue }
         into?.end(); into = undefined
+        if (!begun) { if (!(o.i >= from)) continue; begun = true }
         if (o.kind === 'X') { e[o.m](...o.a); continue } if (o.i >= before) { stop = true; break } const h = how(o); if (h !== false) plays(o, h ?? {}, e) }
       into?.end(); raw.sub.call(q, [e.finish()]); if (stop) return
     }
@@ -326,6 +332,51 @@
       await put('main alone, once more', plain, { alone: at })
     }
     out.refused = window.refused; return out
+  }
+  /**
+   * What does the bare step wait for? Eight pictures right after each other, with the time at which every step begins and ends, as the
+   * card tells it, for the last five. A step's corners may begin while the dots of the one before are still being filled.
+   */
+  window.waits = async () => {
+    const f = frame, n = f.names, bare = f.bare, main = f.main, many = f.passes.length, row = window.row ?? 8, told = Math.min(5, row), out = { names: n, bare, main, sum: {}, rows: {} }
+    if (!device.features.has('timestamp-query')) return { ...out, wrong: 'this card tells no times' }
+    out.again = JSON.parse(await window.again()); if (Math.abs(out.again[1] / out.again[0] - 1) > 0.02) return { ...out, wrong: 'drawn again it draws another number of triangles' }
+    clockSet = device.createQuerySet({ type: 'timestamp', count: Math.min(4096, 2 * many * told) }); const size = 8 * 2 * many * told, to = device.createBuffer({ size, usage: 0x200 | 4 | 8 })
+    if (2 * many * told > 4096) return { ...out, wrong: 'too many steps' }
+    const small = n.findIndex((x, i) => i < bare && /^640x128/.test(x)), own = n.findLastIndex((x, i) => i < bare && !/^(pieces|shows|computing)/.test(x)), done_ = () => device.queue.onSubmittedWorkDone()
+    const less = (fits) => ({ how: (p) => (fits(p.i) ? false : {}) })
+    const ways = {
+      'as it is': {}, 'cut in two before it, no wait': { cut: true }, 'the card emptied before it': { cut: true, wait: true }, 'the card emptied before each picture': { empty: true },
+      'the card emptied before the main picture': { cut: main, wait: true },
+      'its lists from before, no choosing': less((i) => i > own && i < bare), 'nothing before it in its picture': less((i) => i < bare),
+      ...(small >= 0 ? { 'without the small water': less((i) => i === small) } : {}),
+      'without the main picture': less((i) => i === main), 'nothing after the main picture': less((i) => i > main), 'without it': less((i) => i === bare), 'only it': less((i) => i !== bare),
+      'without its dots, corners only': { how: (p) => (p.i === bare ? { by: 64 } : {}) },
+    }
+    const middle = (l) => l.sort((a, b) => a - b)[l.length >> 1]
+    for (let round = 0; round < (window.rounds ?? 3); round++) for (const [name, { how = plain, cut, wait, empty }] of Object.entries(ways)) {
+      once(how); await done_(); const t = real(); let held = 0
+      for (let k = 0; k < row; k++) {
+        const at = 2 * many * (k - (row - told)); clockOf = at >= 0 ? (p) => at + 2 * p.i : undefined
+        if (empty) await done_()
+        if (cut) { const where = cut === true ? bare : cut; once(how, { before: where }); if (wait) await done_(); once(how, { from: where, keep: true }) } else once(how)
+      }
+      clockOf = undefined; await done_(); const ms = (real() - t) / row
+      const e = raw.enc.call(device); e.clearBuffer(to); e.resolveQuerySet(clockSet, 0, 2 * many * told, to, 0); raw.sub.call(device.queue, [e.finish()])
+      const got = await read(to, 0, size), at = (i) => (got[2 * i] + 2 ** 32 * got[2 * i + 1]) / 1e6, base = Math.min(...Array.from({ length: 2 * many * told }, (_, i) => at(i)).filter((x) => x > 0))
+      const steps = Array.from({ length: told }, (_, k) => f.passes.map((p) => { if (how(p) === false) return null; const i = 2 * (many * k + p.i); return [+(at(i) - base).toFixed(2), +(at(i + 1) - base).toFixed(2)] }))
+      ;(out.rows[name] ??= []).push(steps)
+      const put = (what, v) => { if (Number.isFinite(v)) (out.sum[name + ': ' + what] ??= []).push(+v.toFixed(3)) }
+      put('a picture', ms)
+      const span = (i) => middle(steps.map((s) => s[i]).filter(Boolean).map(([a, b]) => b - a))
+      put('bare from begin to end', span(bare)); put('main from begin to end', span(main))
+      // How long nothing else was at work while it lasted.
+      put('bare by itself', middle(steps.map((s, k) => { if (!s[bare]) return NaN; const [a, b] = s[bare]; let free = b - a
+        const others = steps.flatMap((q, j) => q.map((x, i) => (x && !(j === k && i === bare) ? [Math.max(a, x[0]), Math.min(b, x[1])] : null))).filter((x) => x && x[1] > x[0]).sort((x, y) => x[0] - y[0]); let end = a
+        for (const [x, y] of others) { free -= Math.max(0, y - Math.max(x, end)); end = Math.max(end, y) } return free }).filter((x) => x === x)))
+      if (window.tells) console.warn(name, ms)
+    }
+    clockSet.destroy(); to.destroy(); out.refused = window.refused; return out
   }
   /**
    * What each step round the main picture costs: the whole without it, the step alone, and all steps up to it.
