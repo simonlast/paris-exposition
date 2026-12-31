@@ -1710,7 +1710,8 @@ export async function glOver(
       },
       (made) => {
         one.made = made
-        smallsMade++
+        // Draws that three.js makes by itself are asked for in each picture, so no list has to be written again.
+        if (!picked) smallsMade++
       },
     )
     return one
