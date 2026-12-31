@@ -14,7 +14,7 @@ The live version and the new one are opened in turns on the Mac mini: live, new,
 - **A slowed card.** The same again with some 40 ms for a picture, as on an older laptop.
 - **Only drawn pictures count.** One that is shifted is not a new picture.
 - **Memory at one moment.** A visit of its own weighs the page and the graphics card together, from loading to the last jump ([memory.mjs](../tools/gate/memory.mjs)). The goal is 10 GB; 55.85 took 16.
-- **Shapes beside each time.** A version is not faster if it draws fewer triangles.
+- **Shapes beside each time.** Fewer triangles are welcome only if the picture is as fine. The gate asks for a look at the pictures, moving and at rest, and `looked` in the file of runs says what it found. Pools with coarser leaves passed every number on 31 December and failed the look.
 
   node tools/gate/run.mjs <live url> <new url> <folder> # 14 minutes, both as built sites
   node tools/gate/verdict.mjs <folder>/runs.json
