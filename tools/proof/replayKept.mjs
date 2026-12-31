@@ -40,6 +40,16 @@ if (process.argv.includes('--direct')) await page.addInitScript(() => {
     return make.call(this, d)
   }
 })
+// --crowns=2: trees keep a half (4: a quarter, 1000: next to none) from 70 m on, and nearer trees go over to it from 30 m, of the leaves they have on live, and those grow to cover as much.
+// A bound for the time, whatever it looks like.
+const fewer = +option('crowns', 1)
+if (fewer !== 1) await page.route('**/assets/world-*.js', async (r) => {
+  const a = await r.fetch(), text = await a.text(), old = '[[70,1],[110,.21],[150,.125],[210,.073],[300,.038],[600,.0095]]'
+  const n = text.replace(old, () => JSON.stringify([[30, 1], [70, 1], [110, 0.21], [150, 0.125], [210, 0.073], [300, 0.038], [600, 0.0095]].map(([d, s], i) => [d, i ? s / fewer : s]))).replace(/return t\?\.0095:1;/, `return t?${0.0095 / fewer}:1;`)
+  console.log(text.split(old).length === 2 && n !== text ? `trees from 30 to 70 m on with one leaf for ${fewer}` : 'THE TABLE OF LEAVES IS NOT WHERE IT WAS, nothing changed')
+  const headers = { ...a.headers() }; delete headers['content-encoding']; delete headers['content-length']
+  await r.fulfill({ status: 200, headers, body: n })
+})
 // --few=2000: a finish gets its second program, for corners, from so many of its triangles in view on (25,000). --reach=0: also triangles that
 // go on for three dots are finished at their corners. That is a bound for the time only, as light and shade along them get lost.
 if (option('few', '')) await page.route('**/assets/webgpu-*.js', async (r) => {
