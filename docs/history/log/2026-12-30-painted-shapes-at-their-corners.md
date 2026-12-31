@@ -10,4 +10,6 @@ Tests: `tests/marquetry/corners.test.mjs`, and a painted row in `npm run test:re
 
 ## Slivers glowed
 
-The sides of the bricks in the garden court are 6 mm high. With four samples a dot such a sliver mostly misses the middle of the dots it touches, and there the card asked for its colour, guessed from outside the triangle. A corner a little darker than the next then gave white dashes in the shade, and a dotted line across Herbst's dark window. The colours of corners are now asked for where the triangle is covered (`centroid`). A test holds that.
+The sides of the bricks in the garden court are 6 mm high. With four samples a dot such a sliver mostly misses the middle of the dots it touches, and there the card asked for its colour, guessed from outside the triangle. A corner a little darker than the next then gave white dashes in the shade, and a dotted line across Herbst's dark window. The colours of corners are now asked for where the triangle is covered (`centroid`).
+
+The first try changed nothing on the Mac mini: glslang passes the word on, but naga leaves it out of the WGSL without saying so. `whereCovered` in `glsl.ts` puts it back in both stages, and a test reads the finished WGSL. So every finish that said `centroid` (the light kept for walls, gilding, the quay, Pomone) has it for the first time since WebGPU; WebGL always had it. The planting's `#pragma centroid` never did anything here and is taken out, so that beds stay as they are.
