@@ -50,7 +50,7 @@ async function loadBark(renderer: T.WebGLRenderer) {
  */
 export async function grownTrees(url = new URL('./trees.bin', import.meta.url).href, whole?: string) {
   const trees = await loadTrees(url)
-  if (probe?.chains) await growChains(trees)
+  if (probe?.chains ?? typeof Worker !== 'undefined') await growChains(trees)
   return { trees, limbs: growLimbs(trees, limbsOf, whole) }
 }
 

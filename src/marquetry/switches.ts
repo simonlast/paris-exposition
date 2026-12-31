@@ -61,7 +61,7 @@ export interface Switches {
   noRoomAhead?: boolean
   /** Gaps that cost time are filled right after a leap too, beside what the new place lacks. */
   gapsAtOnce?: boolean
-  /** Crowns of trees are one chain of steps each (crownChain.ts). Set before the page opens. */
+  /** false: crowns of trees as before, and not as one chain of steps each (crownChain.ts). Set before the page opens. */
   chains?: boolean
   /** How many workers read shapes. */
   readers?: number
