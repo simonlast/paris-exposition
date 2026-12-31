@@ -49,4 +49,7 @@ test('waiting for the step before is no work', () => {
   )
   const { all, main, finishing } = parts([one])
   assert.deepEqual([all, main, finishing], [11.5, 10, 1.5])
+  // One that ends within it takes nothing from it.
+  const within = parts([picture(['1799x1168 rg11b10ufloat x4', 0, 10], ['3024x1964 rgb10a2unorm', 4, 5])])
+  assert.deepEqual([within.all, within.main], [10, 10])
 })
