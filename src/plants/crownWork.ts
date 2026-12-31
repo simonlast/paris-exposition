@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { bunch } from './crownNumbers.ts'
+import { between, hiddenBelow, showing, type Openness } from './hiddenBoughs.ts'
 import { leafGrowth } from './neighbours.ts'
 
 // What has to be worked out about trees while somebody walks, and what nobody can see come a
@@ -8,6 +9,8 @@ import { leafGrowth } from './neighbours.ts'
 
 /** What is known of the trees of one form, all in plain lists. */
 export type FormFacts = {
+  /** Its number in trees.bin. */
+  form: number
   /** As in trees.bin, 20 bytes a leaf. */
   leaves: DataView
   count: number
@@ -23,7 +26,9 @@ export type FormFacts = {
   balls: Float32Array
   many: number
   thick: number
-  /** Up to which distance each level goes. */
+  /** How much of each bunch shows from around, once a worker has looked (hiddenBoughs.ts). */
+  open?: Openness
+  /** Up to which distance each level goes. The last one is for what hides. */
   levels: number[]
   /** For each tree its matrix, then habit, size and reach, its box, and the number of its block. */
   sites: Float64Array
@@ -166,7 +171,7 @@ export function crownWork(forms: FormFacts[]) {
    * is left takes ten times as long as the rest, so in `haste` they stay in.
    */
   function sort(form: number, row: number, eye: T.Vector3, zoom: number, haste = false): Sorted {
-    const { radius, top, base, balls, many, thick, levels, sites } = forms[form]
+    const { radius, top, base, balls, many, thick, levels, sites, open } = forms[form]
     const m = sites.subarray(siteLong * row, siteLong * (row + 1))
     const size = m[17],
       scale = m[18] / radius
@@ -176,6 +181,7 @@ export function crownWork(forms: FormFacts[]) {
     const bare = hasty ? undefined : goneOf(form, row)
     const from = new Uint16Array(levels.length + 1),
       level = new Uint8Array(many)
+    const ways = open && between(ex, ey - open.low, ez)
     const wide = 1.1 * radius,
       tall = 0.55 * (top - base),
       middle = 0.5 * (top + base)
@@ -204,6 +210,7 @@ export function crownWork(forms: FormFacts[]) {
       const distance = (Math.max(0, far - scale * balls[4 * b + 3] - 0.5) * zoom * behind) / size
       let i = 0
       while (distance > levels[i]) i++
+      if (ways && showing(open, ways, b) < hiddenBelow((far * zoom) / size)) i = levels.length - 1
       level[b] = i
       from[i + 1]++
     }
@@ -363,6 +370,8 @@ export function answer({ fit, sort, pick }: CrownWork, ask: CrownAsk): CrownAnsw
     fits: ask.fits.map(fit),
   }
 }
+/** What a worker finds out by itself, between two answers. */
+export type CrownNews = { form: number; open: Openness }
 export const listsOf = ({ picks, sorts, fits }: CrownAnswer) =>
   [
     ...picks.flatMap((p) => [p.leaves, p.balls]),
