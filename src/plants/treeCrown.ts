@@ -5,6 +5,8 @@ import type { PlantsFor } from '../renderer/around.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
 import { softUnit } from '../light/air.ts'
 import { crownLightGLSL, crownUniforms, litBlock, whenCrownsLit } from '../light/crowns.ts'
+import { chains } from './crownChain.ts'
+import { cornerText } from '../marquetry/clumps.ts'
 import { lightKept } from '../light/name.ts'
 import { onlyOnCard } from '../renderer/pictures.ts'
 import { staysIn } from '../renderer/joined.ts'
@@ -119,6 +121,12 @@ ${crownLightGLSL}
   attribute vec4 leaf;
   attribute vec4 beam;
 #endif
+#ifdef CHAIN
+  attribute vec4 clumpA;
+  attribute vec4 clumpB;
+  attribute vec2 clumpC;
+  ${cornerText}
+#endif
 ${growthGLSL}`
 // Bunches of one tree share its matrix, share of leaves and habit, one row of a
 // texture for each tree of a form. An instance only says which bunch it is.
@@ -164,7 +172,39 @@ const startNormal = `
     vec3 objectNormal=frame*(normal*vec3(droop,droop,1.))/even;
   #else
     vec3 objectNormal=normal;
+    #ifdef CHAIN
+      vec3 girths=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+      vec3 even=pow(girths.x*girths.y*girths.z,1./3.)/girths;
+      objectNormal=objectNormal/even;
+    #endif
   #endif
+`
+// Every step of a crown holds plain leaves or clumps of them (crownChain.ts).
+const chainPlace = `
+    vec3 bud=position;
+    vec3 transformed;
+    float left=1.;
+    if(clumpC.y>0.) {
+      left=leafGrowth(position,stand.y,stand.z);
+      mat3 turned=mat3(instanceMatrix[0].xyz/girths.x,instanceMatrix[1].xyz/girths.y,instanceMatrix[2].xyz/girths.z);
+      mat3 back=mat3(viewMatrix)*turned;
+      vec3 middle=bent(position);
+      vec3 eye4=(viewMatrix*(instanceMatrix*vec4(middle,1.))).xyz;
+      vec3 towards=isOrthographic?vec3(0.,0.,1.):normalize(-eye4);
+      vec3 right=normalize(vec3(1.,0.,0.)-towards*towards.x);
+      vec3 d3=towards*back, r3=right*back, u3=cross(d3,r3);
+      vec3 faces=normalize(normal);
+      int which=int(clumpB.w+.5);
+      // Seen from below it shows the undersides of its leaves.
+      if(dot(faces,d3)<0.) which=(3-which)%3;
+      vec3 out3=clumpCorner(which,vec3(0.),clumpA.xyz/(even*even),vec3(clumpA.w,clumpB.xy)/vec3(even.x*even.y,even.x*even.z,even.y*even.z),faces,vec3(clumpC.x*left,clumpB.z,clumpC.y),r3,u3,d3);
+      transformed=middle+even*out3;
+    } else {
+      // The foot of its stalk stays where it is.
+      bud=clumpA.xyz;
+      left=leafGrowth(bud,stand.y,stand.z);
+      transformed=bent(bud)+even*left*(position-bud);
+    }
 `
 const begin = `
   mat3 place=mat3(instanceMatrix);
@@ -203,6 +243,9 @@ const begin = `
     blade3+=stalkFoot*clamp(b0.w-size,-b0.w,b0.w);
     vec3 transformed=bent(bud)+even*(frame*blade3);
     vLeaf.z=seat.z/255.;
+  #elif defined(CHAIN)
+    ${chainPlace}
+    vLeaf.y=(255.*leaf.y-64.)/60.;
   #else
     vec3 transformed=bent(leftOf(position));
   #endif
@@ -228,6 +271,9 @@ const begin = `
   vExit=max(0.,(sqrt(max(0.,b3*b3-a3*(dot(inside,inside)-1.)))-b3)/a3)+1.5;
   #ifdef CROWN_LIT
     // The block knows the leaf by where it hangs before this tree is bent.
+    #ifdef CHAIN
+      float block=stand.w;
+    #endif
     vec4 around=crownLit(bud,block);
     vAround=around.rgb;
     vOuter=around.a;
@@ -443,6 +489,7 @@ function crownMaterial(
   round: number,
   pull?: Pull,
   buds = false,
+  chain?: number,
 ) {
   const material = new T.MeshStandardMaterial({ roughness: 0.5, side: T.DoubleSide })
   material.defines = {
@@ -451,10 +498,9 @@ function crownMaterial(
     CROWN_LIGHT: '.38',
     SUN_CLEAR: 'vExit',
     ...(buds && { BUDS: '' }),
-    ...(pull && {
-      PULL: '',
-      ...(lightKept && { CROWN_SUN: 'vOuter', CROWN_LIT: '' }),
-    }),
+    ...(pull && { PULL: '' }),
+    ...(chain !== undefined && { CHAIN: '' }),
+    ...((pull || chain !== undefined) && lightKept && { CROWN_SUN: 'vOuter', CROWN_LIT: '' }),
   }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
@@ -475,10 +521,14 @@ function crownMaterial(
       if (lightKept) Object.assign(shader.uniforms, crownUniforms(pull.form))
       shader.uniforms.stalkFoot = { value: pull.foot }
     }
+    if (chain !== undefined && lightKept) Object.assign(shader.uniforms, crownUniforms(chain))
     shader.uniforms.crownGrowth = crownGrowth
     shader.vertexShader =
       head +
-      (pull ? treeHabit.replace('attribute vec3', 'vec3') : treeHabit + leavesLeft) +
+      (pull
+        ? treeHabit.replace('attribute vec3', 'vec3')
+        : (chain === undefined ? treeHabit : treeHabit.replace('attribute vec3', 'attribute vec4')) +
+          leavesLeft) +
       shader.vertexShader
         .replace('#include <beginnormal_vertex>', startNormal)
         .replace('#include <begin_vertex>', begin)
@@ -498,7 +548,8 @@ function crownMaterial(
         .replace('#include <normal_fragment_maps>', bend)
         .replace('#include <lights_fragment_end>', light)
   }
-  material.customProgramCacheKey = () => 'tree-leaf' + (pull ? '-pull' : '')
+  material.customProgramCacheKey = () =>
+    'tree-leaf' + (pull ? '-pull' : '') + (chain === undefined ? '' : '-chain')
   return material
 }
 
@@ -974,6 +1025,34 @@ export function plantCrowns(
         slots: new Array<T.Matrix4 | undefined>(sites.length),
       }
     })
+    const chain = chains.get(form)
+    if (chain) {
+      const mesh = new T.InstancedMesh(
+        chain,
+        crownMaterial(clock, crown, 0, undefined, false, form),
+        sites.length,
+      )
+      chain.userData.bends = bendsAtMost
+      const stand = sites.flatMap(({ habit, block }) => [habit, block, tree.radius, 0])
+      const light = new T.InstancedBufferAttribute(new Float32Array(stand), 4)
+      mesh.geometry.setAttribute('stand', light)
+      whenCrownsLit(() => {
+        sites.forEach(
+          ({ matrix: { elements: m } }, i) => (light.array[4 * i + 3] = litBlock(m[12], m[14])),
+        )
+        light.needsUpdate = true
+      })
+      sites.forEach((site, i) => mesh.setMatrixAt(i, site.matrix))
+      for (const { leaves } of batches) leaves.layers.disableAll()
+      mesh.layers.set(closeCity)
+      mesh.layers.enable(leavesInGlass)
+      mesh.userData.customFinish = true
+      mesh.receiveShadow = true
+      mesh.renderOrder = 1
+      mesh.boundingSphere = extent.getBoundingSphere(new T.Sphere())
+      mesh.name = `Trees ${form} · leaves`
+      scene.add(mesh)
+    }
     // Leaves within arm's length, picked one by one, in every detail.
     const list = new T.DataTexture(
       new Float32Array(24 * (armTrees + Math.ceil(armLeaves / 24))),
