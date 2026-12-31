@@ -1,5 +1,5 @@
-// Whether far shapes are drawn rougher while the picture has fewer dots, and all is there in the
-// first picture that has all of them again.
+// Whether shapes stay the same while the picture has fewer dots, and all is there in the first picture
+// that has all of them again.
 //   npm run test:renderer -- fewerDots
 import { createServer } from 'vite'
 import { openBrowser } from './browser.mjs'
@@ -26,7 +26,7 @@ try {
     { wide: 1000, high: 650, few: [450, 292] },
   )
   const { wrong, missed, triangles } = got
-  failed ||= wrong > 0 || missed.some(Boolean) || !(triangles[0] < 0.7 * triangles[1])
+  failed ||= wrong > 0 || missed.some(Boolean) || Math.abs(triangles[0] / triangles[1] - 1) > 0.02
   console.log(failed ? 'WRONG' : 'right', JSON.stringify(got))
 } finally {
   await browser.close()
