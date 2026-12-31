@@ -11,6 +11,17 @@ import { onlyOnCard } from '../renderer/pictures.ts'
 import { staysIn } from '../renderer/joined.ts'
 import { formFor, forms as standIns } from '../renderer/standIns.ts'
 import { staticBatches } from '../renderer/staticBatches.ts'
+import {
+  cardBegin,
+  cardFragment,
+  cardGeometry,
+  cardPaint,
+  cardVarying,
+  crownViews,
+  enoughTrees,
+  type Views,
+} from './crownCards.ts'
+import { viewsText } from '../marquetry/storedViews.ts'
 import { dapple, roundWood, treeHabit } from './treeMaterial.ts'
 import {
   armLength,
@@ -131,6 +142,9 @@ int blade;
 `
 const treeStart = `
   int tree;
+  #ifdef CARD
+    tree=int(bunchAt);
+  #else
   if(picked>0){
     // A list of single leaves, each with its tree.
     int at=int(texelFetch(trees,ivec2((gl_InstanceID>>2)%6,picked+gl_InstanceID/24),0)[gl_InstanceID&3]);
@@ -143,13 +157,16 @@ const treeStart = `
     blade=(at&2047)*16+int(seat.x+.5);
     blade=int(texelFetch(blades,ivec2((blade>>2)%768,((at&2048)!=0?orderFrom:farFrom)+(blade>>2)/768),0)[blade&3]);
   }
+  #endif
   treeMatrix=mat4(texelFetch(trees,ivec2(0,tree),0),texelFetch(trees,ivec2(1,tree),0),texelFetch(trees,ivec2(2,tree),0),texelFetch(trees,ivec2(3,tree),0));
   vec4 traits=texelFetch(trees,ivec2(4,tree),0);
   share=traits.x;block=traits.z;
   stand=vec3(traits.yw,crown.y);
 `
 const startNormal = `
-  #ifdef PULL
+  #ifdef CARD
+    vec3 objectNormal=vec3(0.,1.,0.);
+  #elif defined(PULL)
     ivec2 cellAt=ivec2((blade&255)*3,blade>>8);
     vec4 b0=texelFetch(blades,cellAt,0), b1=texelFetch(blades,cellAt+ivec2(1,0),0), b2=texelFetch(blades,cellAt+ivec2(2,0),0);
     vec3 along=normalize(b1.xyz), sky=normalize(b2.xyz);
@@ -293,7 +310,9 @@ const paint = `
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.095,.035),.3*sharp*smoothstep(.93,1.,rib));
     } else diffuseColor.rgb=vec3(.108,.118,.06);
   }
+  #ifndef CARD
   if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.099,.112,.075),.55);
+  #endif
 `
 const bend = `
   // A mass of leaves too small to see reflects like the crown they form.
@@ -351,6 +370,12 @@ const light = `
     beamed*=1.-.6*roundness*kept;
     vec3 sunlight=directLight.color*beamed;
     float behind=max(0.,-dot(normal,directLight.direction));
+    #ifdef CARD
+      // Many leaves in one dot: what those facing either way send back and let through.
+      vec2 leaves2=mix(cSun,max(vec2(0.),vec2(1.,-1.)*dot(cCrown,directLight.direction)),roundness);
+      reflectedLight.directDiffuse=directLight.color*RECIPROCAL_PI*diffuseColor.rgb*leaves2.x;
+      behind=leaves2.y;
+    #endif
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
     sunlight*=mix(1.,shaded,.6);
     reflectedLight.directDiffuse*=beamed*mix(1.,shaded,.6);
@@ -428,6 +453,10 @@ type Pull = {
   /** How long the list of its clusters is. */
   listed: number
   foot: T.Vector3
+  /** One card stands for the whole tree. */
+  card?: boolean
+  /** What it is drawn from. */
+  views?: Record<'views0' | 'views1' | 'views2' | 'cardMiddle' | 'cardRadius', { value: unknown }>
 }
 // A crown drawn as one mesh: a leaf without room is drawn in to where it begins.
 const leavesLeft = `
@@ -454,6 +483,7 @@ function crownMaterial(
     ...(buds && { BUDS: '' }),
     ...(pull && {
       PULL: '',
+      ...(pull.card && { CARD: '' }),
       ...(lightKept && { CROWN_SUN: 'vOuter', CROWN_LIT: '' }),
     }),
   }
@@ -465,6 +495,7 @@ function crownMaterial(
     shader.uniforms.evergreen = { value: Math.max(0, crown.w) }
     shader.uniforms.droop = { value: crown.w < 0 ? 1 + crown.w : 1 }
     shader.uniforms.veins = { value: Number(pull?.veins ?? false) }
+    let parts = { paint, bend, light }
     if (pull) {
       shader.uniforms.blades = { value: pull.map }
       shader.uniforms.trees = { value: pull.trees }
@@ -483,6 +514,21 @@ function crownMaterial(
       shader.vertexShader
         .replace('#include <beginnormal_vertex>', startNormal)
         .replace('#include <begin_vertex>', begin)
+    if (pull?.card) {
+      Object.assign(shader.uniforms, pull.views)
+      shader.vertexShader = shader.vertexShader
+        .replace(begin, cardBegin)
+        .replace(
+          '#include <common>',
+          'uniform float cardMiddle, cardRadius;\n' + cardVarying + viewsText + '#include <common>',
+        )
+      const own = (text: string) =>
+        text
+          .replace(/\bvLeaf\b/g, 'cLeaf')
+          .replace(/\bvBeam\b/g, 'cBeam')
+          .replace(/\bvCrown\b/g, 'cCrown')
+      parts = { paint: cardPaint + own(paint), bend: own(bend), light: own(light) }
+    }
     if (pull)
       shader.vertexShader = shader.vertexShader.replace(
         'void main() {',
@@ -494,12 +540,14 @@ function crownMaterial(
     shader.fragmentShader =
       'uniform float fixedRoundness, veins, evergreen; float roundness, near; varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam; varying vec2 vFar;\n#ifdef CROWN_LIT\nvarying vec3 vAround;\n#endif\n' +
       dapple +
+      (pull?.card ? cardVarying + cardFragment : '') +
       shader.fragmentShader
-        .replace('#include <map_fragment>', paint)
-        .replace('#include <normal_fragment_maps>', bend)
-        .replace('#include <lights_fragment_end>', light)
+        .replace('#include <map_fragment>', parts.paint)
+        .replace('#include <normal_fragment_maps>', parts.bend)
+        .replace('#include <lights_fragment_end>', parts.light)
   }
-  material.customProgramCacheKey = () => 'tree-leaf' + (pull ? '-pull' : '')
+  material.customProgramCacheKey = () =>
+    'tree-leaf' + (pull ? '-pull' : '') + (pull?.card ? '-card' : '')
   return material
 }
 
@@ -795,7 +843,9 @@ const leap = 3,
   // From so many times the distance at which it is due, the next finer wood is asked for.
   soon = 1.5,
   // Trees that come so close are sorted before they are shown by clusters, from 70 m on.
-  sortedFrom = 80
+  sortedFrom = 80,
+  // From here on a dot of the views is no larger than one of the picture and a half.
+  cardFrom = 270
 type Left = { blocks: Growth['blocks']; of: Map<Planting, number> }
 export function plantCrowns(
   scene: T.Scene,
@@ -806,6 +856,8 @@ export function plantCrowns(
   matrixOf: (site: Planting) => T.Matrix4,
   /** What its neighbours leave of each tree. */
   { blocks, of: blockOf }: Left = { blocks: new Uint8Array(0), of: new Map() },
+  /** Draws the views that stand for trees far off. Without it they keep their leaves. */
+  renderer?: T.WebGLRenderer,
 ) {
   const all = rows.flat().filter((t) => !t.clipped && !t.fir)
   // Only a tree with others as tall on every side is out of sight. One that
@@ -1014,6 +1066,45 @@ export function plantCrowns(
     fine.boundingSphere = extent.getBoundingSphere(new T.Sphere())
     fine.name = `Trees ${form} · fine`
     scene.add(fine)
+    // Far off, one card for each tree.
+    const views = (['views0', 'views1', 'views2'] as const).map(() => ({ value: null as unknown }))
+    const [views0, views1, views2] = views
+    const cardMiddle = { value: 0 },
+      cardRadius = { value: 0 }
+    const card = new T.InstancedMesh(
+      cardGeometry(),
+      crownMaterial(clock, crown, 0, {
+        ...{ form, map, trees, leaves: count, listed: order.length, foot, veins: false, card: true },
+        views: { views0, views1, views2, cardMiddle, cardRadius },
+      }),
+      1,
+    )
+    card.material.alphaToCoverage = true
+    const cards = new T.InstancedBufferAttribute(new Float32Array(sites.length), 1)
+    cards.setUsage(T.DynamicDrawUsage)
+    card.geometry.setAttribute('bunchAt', cards)
+    card.instanceMatrix.meshPerAttribute = 1 << 22
+    card.layers.set(closeCity)
+    card.layers.enable(leavesInGlass)
+    card.userData.customFinish = true
+    card.receiveShadow = true
+    card.frustumCulled = false
+    card.count = 0
+    card.visible = false
+    card.boundingSphere = extent.getBoundingSphere(new T.Sphere())
+    card.name = `Trees ${form} · card`
+    const draw = (renderer: T.WebGLRenderer) => {
+      const droop = crown.w < 0 ? 1 + crown.w : 1
+      const made: Views = crownViews(renderer, map, count, shape('chip'), droop, tree)
+      made.sheets.forEach((sheet, i) => (views[i].value = sheet))
+      cardMiddle.value = made.low
+      cardRadius.value = made.radius
+    }
+    const onCards = sites.length >= enoughTrees && !!renderer
+    if (onCards) {
+      draw(renderer)
+      scene.add(card)
+    }
     const blocks = new Map<string, Site[]>()
     for (const site of sites) {
       const key = Math.floor(site.centre.x / 96) + ',' + Math.floor(site.centre.z / 96)
@@ -1055,6 +1146,8 @@ export function plantCrowns(
     const thick = airy ? 0.05 : 0.18
     return [
       {
+        // For trees far off, if this form has the views.
+        ...{ card: onCards ? card : undefined, cards },
         sites,
         batches,
         fine,
@@ -1411,6 +1504,7 @@ export function plantCrowns(
       const counts = batches.map(() => 0),
         moved = batches.map(() => false)
       for (const batch of batches) batch.parts = []
+      const far: number[] = []
       // How rough the wood of each level is now, and the nearest tree for which finer wood is due or soon
       // will be. That is the same for all trees of a picture, so nobody asks for each of them.
       const lacks = batches.map(({ stems }) => standIns.off(stems)),
@@ -1474,6 +1568,11 @@ export function plantCrowns(
         const i = crownLevels.findIndex(({ to }) => distance <= to)
         if (beside < 0) stem(i, distance)
         const share = Math.fround(crownShare(distance))
+        if (form.card && actual > cardFrom) {
+          near.delete(site)
+          far.push(n)
+          continue
+        }
         if (row[n * 24 + 16] !== share) {
           row[n * 24 + 16] = share
           trees.needsUpdate = true
@@ -1546,6 +1645,16 @@ export function plantCrowns(
           const [a, z] = [starts[i], starts[i + 1]]
           if (cut && a < z) batches[i].parts.push({ row: n, from: a, to: z, bunches, cut })
         }
+      }
+      if (form.card) {
+        const { cards, card } = form
+        const list = cards.array as Float32Array
+        if (far.length !== card.count || far.some((n, i) => list[i] !== n)) {
+          list.set(far)
+          cards.needsUpdate = true
+        }
+        card.count = far.length
+        card.visible = far.length > 0
       }
       for (const [i, { stems }] of batches.entries()) {
         if (due[i] < Infinity) standIns.wish(stems, due[i], 1)

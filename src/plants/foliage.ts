@@ -62,7 +62,7 @@ export async function foliageTexture(renderer: T.WebGLRenderer, growing = grownT
     growing,
   ])
   atlas.colorSpace = T.SRGBColorSpace
-  return { atlas, bark, slopes, plants, ...grown }
+  return { atlas, bark, slopes, plants, renderer, ...grown }
 }
 export type FoliageTextures = Awaited<ReturnType<typeof foliageTexture>>
 export type Planting = {
@@ -414,7 +414,7 @@ export const distantTree = ({ trees }: Pick<FoliageTextures, 'trees'>, form = 0)
 
 export function* grove(
   scene: T.Scene,
-  { atlas, bark, slopes, plants, trees: grown }: FoliageTextures,
+  { atlas, bark, slopes, plants, trees: grown, renderer }: FoliageTextures,
   trees: Planting[],
   decorate?: (
     scene: T.Scene,
@@ -487,6 +487,7 @@ export function* grove(
       blocks: left.blocks,
       of: new Map(free.map(({ tree }, i) => [tree, blockWithShare(left.of[i], left.share[i])])),
     },
+    renderer,
   )
   yield
 
