@@ -140,6 +140,7 @@ export async function crownChain(tree: Tree, form: number, foot: T.Vector3, droo
     clumpB = new Uint16Array(12 * all),
     clumpC = new Uint16Array(6 * all),
     middle = new Float32Array(4 * all)
+  const vertex = Uint32Array.from({ length: 3 * all }, (_, i) => i)
   const half = T.DataUtils.toHalfFloat
   let from = 0
   const rungs: Rung[] = []
@@ -159,6 +160,11 @@ export async function crownChain(tree: Tree, form: number, foot: T.Vector3, droo
       const at = Array.from(bud.subarray(leaf, leaf + 3), half)
       for (let j = 0; j < 3; j++) clumpA.set(at, 4 * (3 * (from + t) + j))
     }
+    // Triangles of a leaf share its vertices.
+    const { index } = shapes[r]
+    const first = index.map((v) => index.indexOf(v))
+    for (let k = 0; k < 3 * triangles; k++)
+      vertex[3 * from + k] = 3 * from + k - (k % index.length) + first[k % index.length]
     const next = shapes[r + 1]
     const { of: clump } = told[0]
     // A leaf goes over into the same leaf, and the simplest one into a clump.
@@ -227,6 +233,7 @@ export async function crownChain(tree: Tree, form: number, foot: T.Vector3, droo
     from += c.count
   }
   const g = new T.BufferGeometry()
+  g.setIndex(new T.BufferAttribute(vertex, 1))
   g.setAttribute('position', new T.BufferAttribute(position, 3))
   g.setAttribute('normal', new T.BufferAttribute(normal, 4, true))
   g.setAttribute('leaf', new T.BufferAttribute(leaf, 4, true))

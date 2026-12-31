@@ -19,9 +19,14 @@ const most = 85
 
 /**
  * The pieces of all steps. The first step is the shape itself, and each has a larger error than the one before.
+ * `corner` holds the three vertices of each triangle, which are its own if left out.
  * `middle` holds the middle of each triangle and how far it reaches from there however it is turned.
  */
-export function pieced(rungs: readonly Rung[], middle: Float32Array): Clusters {
+export function pieced(
+  rungs: readonly Rung[],
+  middle: Float32Array,
+  corner?: ArrayLike<number>,
+): Clusters {
   const index: number[] = [],
     first: number[] = [],
     count: number[] = [],
@@ -76,7 +81,11 @@ export function pieced(rungs: readonly Rung[], middle: Float32Array): Clusters {
     const piece = first.length
     first.push(index.length)
     count.push(3 * list.length)
-    for (const i of list) for (let k = 0; k < 3; k++) index.push(3 * (rungs[r].from + i) + k)
+    for (const i of list)
+      for (let k = 0; k < 3; k++) {
+        const at = 3 * (rungs[r].from + i) + k
+        index.push(corner ? corner[at] : at)
+      }
     const own = around(
       list.map((i) => Array.from(middle.subarray(4 * (rungs[r].from + i), 4 * (rungs[r].from + i) + 4))),
     )
@@ -115,10 +124,11 @@ export function pieced(rungs: readonly Rung[], middle: Float32Array): Clusters {
   }
 }
 
-/** The geometry that stands for such a shape. `g` has three corners for each triangle and no index. */
+/** The geometry that stands for such a shape. Triangles without an index have
+ * three vertices of their own. */
 export async function chained(g: T.BufferGeometry, rungs: readonly Rung[], middle: Float32Array) {
   await MeshoptEncoder.ready
-  const shape = pieced(rungs, middle)
+  const shape = pieced(rungs, middle, g.index?.array)
   const own = ofTheirOwn(shape)
   const { layout, data } = sheetOf(g)
   const stride = 16 * layout.texels
