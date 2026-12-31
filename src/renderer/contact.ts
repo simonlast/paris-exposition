@@ -21,11 +21,10 @@ import * as T from 'three'
 import { roomEye } from '../light/roomEyes.ts'
 import { softHere, softUnit } from '../light/air.ts'
 import { lightKept } from '../light/name.ts'
-import { freshness, squeezing, steadyPass } from './steady.ts'
+import { fewerDots, freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
 import { housed } from './shadow.ts'
-import { stretched } from './stretched.ts'
 import { risen, surroundings, surroundingsGLSL } from './surroundings.ts'
 
 // One invalid or extreme texel would spread through the glare mip chain as a
@@ -789,7 +788,6 @@ export function contactPass() {
   }
   const whole = new T.Vector4(0, 0, 1, 1)
   const steady = steadyPass(uniforms)
-  const larger = stretched()
   Object.assign(uniforms, steady.uniforms)
   let telling: ReturnType<typeof teller> | undefined, holding: ReturnType<typeof holder> | undefined
   const screen = new T.OrthographicCamera(),
@@ -851,7 +849,7 @@ export function contactPass() {
     const gl = renderer.getContext() as WebGL2RenderingContext
     probe?.begin('scene', gl)
     const { width: wide, height: high } = renderer.domElement
-    const fewer = larger.can(renderer) ? Math.min(1, across) : 1
+    const fewer = fewerDots(renderer) ? Math.min(1, across) : 1
     const width = Math.floor(wide * fewer),
       height = Math.floor(high * fewer)
     // Only the near-field contact pass samples the resolved depth.
@@ -953,8 +951,7 @@ export function contactPass() {
       uniforms.opened.value = next.texture
       eyes.reverse()
     }
-    uniforms.drawn.value =
-      width === wide && height === high ? target.texture : larger.lay(renderer, target, wide, high)
+    uniforms.drawn.value = target.texture
     uniforms.steady.value = steady.render(renderer, camera, wide, high, time, fewer)
     uniforms.crisp.value = steady.crisp()
     finish?.before(renderer, camera, time / 1000)

@@ -8,11 +8,23 @@
 //   npm run test:renderer -- small        tiny triangles finished at their corners look as before
 //   npm run test:renderer -- roofGlass    sun past the thin bars of a roof light falls without stairs
 //   npm run test:renderer -- between      a picture moved to where the eye is looks like one drawn there
+//   npm run test:renderer -- endSteps     a scene with fewer dots than the picture makes a sharp and steady one
 // Without a name the first two run. What follows the name is handed on.
 import { spawnSync } from 'node:child_process'
 
 const [name, ...more] = process.argv.slice(2)
-const all = ['motion', 'webgpu', 'hard', 'walkUp', 'fewerDots', 'small', 'scale', 'between', 'roofGlass']
+const all = [
+  'motion',
+  'webgpu',
+  'hard',
+  'walkUp',
+  'fewerDots',
+  'small',
+  'scale',
+  'between',
+  'roofGlass',
+  'endSteps',
+]
 if (name && !all.includes(name)) {
   console.error('Choose one of: ' + all.join(', '))
   process.exit(1)

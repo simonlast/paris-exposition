@@ -25,12 +25,67 @@ export const freshness = `
 `
 
 /**
+ * The scene was drawn with fewer dots than the picture has. Each of them holds four samples that lie apart, and
+ * these are what the larger picture is made of. They lie closer together than the dots they belong to, so what
+ * they saw apart stays apart: an edge is as fine as in a scene that was drawn that large. They never lie evenly
+ * round a place, so along a clean edge those farther off count too, or it would be dotted. Which way an edge
+ * runs is told by the mean of each dot. Few samples make a dot sharp and rough, and the pictures before this
+ * one smooth it. What lies around a dot is told by the same samples, so nothing has to be laid out before.
+ */
+const layingOut = `
+   uniform sampler2DMS samples;
+   // Where the four samples of a dot lie, as WebGPU has it.
+   const vec2 places[4]=vec2[4](vec2(.375,.125),vec2(.875,.375),vec2(.125,.625),vec2(.625,.875));
+   const ivec2 ways[5]=ivec2[5](ivec2(0),ivec2(1,0),ivec2(-1,0),ivec2(0,1),ivec2(0,-1));
+   // The colour, squeezed, and how near the nearest sample lies, from 1 down. The mean around it, and how far
+   // that spreads.
+   vec4 laidOut(out vec3 mean,out vec3 spread){
+    ivec2 last=textureSize(drawn,0)-1;vec2 size=vec2(last+1),p=st*size;ivec2 own=clamp(ivec2(p),ivec2(0),last);
+    // The slope of the light over five dots, and how much they differ.
+    vec2 lean=vec2(0.);float sum=0.,square=0.;
+    for(int k=0;k<5;k++){
+     float l=grey(texelFetch(drawn,clamp(own+ways[k],ivec2(0),last),0).rgb),lit=l/(1.+l);
+     lean+=lit*vec2(ways[k]);sum+=lit;square+=lit*lit;
+    }
+    float differ=square-sum*sum/5.;
+    // Plain sky or wall: the samples have nothing to add.
+    if(differ<1e-7){mean=squeeze(texelFetch(drawn,own,0).rgb);spread=vec3(0.);return vec4(mean,1.);}
+    // On a clean edge the slope tells most of it, among leaves next to nothing.
+    float clean=smoothstep(.5,.75,dot(lean,lean)/(2.*max(differ,1e-6)));
+    vec2 across=lean/max(length(lean),1e-6);
+    // How much less a sample counts for each way it is off.
+    float along=1./(.3+.5*clean),more=1./.3-along,best=9.;
+    ivec2 first=ivec2(floor(p-.5));
+    vec4 all=vec4(0.),around=vec4(0.);vec3 squares=vec3(0.);
+    for(int n=0;n<4;n++){
+     ivec2 one=first+ivec2(n&1,n>>1),at=clamp(one,ivec2(0),last);vec2 start=vec2(one)-p;
+     for(int k=0;k<4;k++){
+      vec2 off=start+places[k];float far=dot(off,across),apart=dot(off,off);
+      float near=max(0.,1.-apart*along-far*far*more),wide=max(0.,1.-1.2*apart);
+      best=min(best,apart);
+      if(near+wide<=0.)continue;
+      vec3 c=texelFetch(samples,at,k).rgb,s=squeeze(c);
+      all+=vec4(c,1.)*near*near;around+=vec4(s,1.)*wide;squares+=s*s*wide;
+     }
+    }
+    mean=around.rgb/max(around.a,1e-6);
+    spread=1.2*sqrt(max(vec3(0.),squares/max(around.a,1e-6)-mean*mean));
+    vec2 scale=full/size;
+    return vec4(squeeze(all.rgb/max(all.a,1e-6)),exp(-2.*best*scale.x*scale.x));
+   }
+`
+
+/**
  * Tells where in the picture something has just come that one would see change, for each tile (joined.ts).
  * There what was seen before passes over into it, instead of being taken for something that has moved.
  */
 export const comers: {
   ask?: (eye: T.PerspectiveCamera, time: number) => Uint8Array<ArrayBuffer> | undefined
 } = {}
+
+/** Whether a scene may have fewer dots than the picture. That takes the samples of each, which WebGL can't read. */
+export const fewerDots = (renderer: T.WebGLRenderer) =>
+  !!renderer.getContext().getExtension('MARQUETRY_card')
 
 /** A part of the picture in rectangles, which can be others in each picture. */
 function partOf(material: T.Material) {
@@ -94,6 +149,9 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     rest: { value: 0 },
     // Where the scene has fewer dots than the picture: the most that is taken from this frame.
     scarce: { value: 0 },
+    // The scene's own samples, and how large the picture is.
+    samples: { value: null as T.Texture | null },
+    full: { value: new T.Vector2() },
     // How many dots the scene lacked along each side for one it had, in what the picture still holds.
     lacked: { value: 0 },
     // Where something has just come, and how much of the time it has this picture takes. 0 if nothing has.
@@ -105,24 +163,35 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
   }
   // To pass over costs half a millisecond for a whole picture, and while one walks something comes nearly always,
   // but only here and there. So each program draws its own part of the picture, and nothing is drawn twice.
-  const [plain, passing] = [false, true].map(
-    (comes) =>
+  // And two more for a scene with fewer dots than the picture.
+  const [plain, passing, laid, laidPassing] = [
+    {},
+    { COMES: 1 },
+    { FEWER: 1 },
+    { FEWER: 1, COMES: 1 },
+  ].map(
+    (defines) =>
       new T.ShaderMaterial({
         uniforms,
-        defines: comes ? { COMES: 1 } : {},
+        defines,
         depthTest: false,
         depthWrite: false,
         vertexShader:
           'varying vec2 st;void main(){st=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
         fragmentShader: `varying vec2 st;uniform sampler2D drawn,past;uniform highp sampler2D calm;
-   uniform vec2 depth,pixels;uniform float fresh,gain,scarce;
+   uniform vec2 depth,pixels,full;uniform float fresh,gain,scarce;
    ${squeezing}
    ${freshness}
+#ifdef FEWER
+   const float keen=.62;
+   ${layingOut}
+#else
+   const float keen=.5;
+#endif
    // A sharp cubic in five reads. A plain one blurs a little more each frame, and even this one does. In
    // motion most of a dot comes this way, over and over, so there it is a little sharper still.
    vec4 seen(vec2 u,vec2 size){
     vec2 p=u*size,c=floor(p-.5)+.5,f=p-c;
-    float keen=scarce>0.?.62:.5;
     vec2 a=keen*f*(-1.+f*(2.-f)),b=1.+f*f*(keen-3.+(2.-keen)*f),d=f*(keen+f*(3.-2.*keen+(keen-2.)*f)),e=keen*f*f*(f-1.);
     vec2 w=b+d,m=(c+d/w)/size,l=(c-1.)/size,r=(c+2.)/size;
     vec4 middle=textureLod(past,m,0.);
@@ -133,8 +202,6 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
      +vec4(textureLod(past,vec2(m.x,r.y),0.).rgb,1.)*w.x*e.y;
     return vec4(max(vec3(0.),sum.rgb/sum.a),middle.a);
    }
-   // A picture that was laid out larger is squeezed already, and holds the roots.
-   vec3 light(vec3 c){return scarce>0.?c*c:squeeze(c);}
 #ifdef COMES
    uniform highp sampler2D arrived,stood;uniform highp mat4 forth;uniform bool walks;uniform float takes;
    ${farGLSL}
@@ -163,9 +230,12 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
 #endif
    void main(){
     // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
-    ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(drawn,0)-1;
-    vec4 dot_=texelFetch(drawn,at,0);
-    vec3 here=light(dot_.rgb),plain=scarce>0.?expand(here):dot_.rgb;
+#ifdef FEWER
+    vec3 mean,spread;vec4 dot_=laidOut(mean,spread);
+    vec3 here=dot_.rgb,plain=expand(here);
+#else
+    vec3 plain=texelFetch(drawn,ivec2(gl_FragCoord.xy),0).rgb,here=squeeze(plain);
+#endif
     vec4 told=textureLod(calm,st,0.);
     float dim=mix(told.x,1.,.7*smoothstep(.45,1.5,dot(plain*gain,vec3(.2126,.7152,.0722))))*told.y;
     if(fresh>.5){gl_FragColor=vec4(expand(here),dim);return;}
@@ -175,18 +245,24 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     vec2 u=was.xy;
     // With fewer dots than the screen has, a picture alone tells each dot too little. So it adds to what
     // the ones before have shown, at any speed, and the more the nearer its samples lie.
-    float part=scarce>0.?scarce*dot_.a:freshly((u-st)/pixels);
+#ifdef FEWER
+    float part=scarce*dot_.a;
+#else
+    float part=freshly((u-st)/pixels);
+#endif
     if(part>.99||was.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))){
      gl_FragColor=vec4(expand(here),dim);return;
     }
+#ifndef FEWER
     vec3 sum=here,square=here*here;
     // Four looks between the dots take in all nine.
     for(int k=0;k<4;k++){
-     vec3 c=light(textureLod(drawn,st+(vec2(k&1,k>>1)*1.5-.75)*pixels,0.).rgb);
+     vec3 c=squeeze(textureLod(drawn,st+(vec2(k&1,k>>1)*1.5-.75)*pixels,0.).rgb);
      sum+=c;square+=c*c;
     }
-    vec3 mean=sum/5.,spread=sqrt(max(vec3(0.),square/5.-mean*mean))*(scarce>0.?1.7:1.5);
-    vec4 kept=seen(u,vec2(last+1));
+    vec3 mean=sum/5.,spread=sqrt(max(vec3(0.),square/5.-mean*mean))*1.5;
+#endif
+    vec4 kept=seen(u,full);
     vec3 old=squeeze(kept.rgb);
     // What the surroundings do not show was hidden or has moved, or it is what stood here until now.
     // That goes over evenly, in the time that is left for it.
@@ -212,7 +288,10 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       }),
   )
   const [rest, some] = [partOf(plain), partOf(passing)]
-  const quad = new T.Group().add(rest.mesh, some.mesh)
+  // Both ways are made with the first picture after a cut, before one of them is needed.
+  const ahead = [partOf(laid), partOf(laidPassing)]
+  for (const { mesh } of ahead) mesh.renderOrder = -1
+  const quad = new T.Group().add(rest.mesh, some.mesh, ...ahead.map(({ mesh }) => mesh))
   // Matched to the same view drawn sixteen times finer.
   const sharpen = 0.7
   const screen = new T.OrthographicCamera()
@@ -249,6 +328,7 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       // The picture before keeps its size, and is read as it was when that changes. So what was seen
       // in motion goes over into the finer picture of whoever stops.
       if (now.width !== width || now.height !== height) now.setSize(width, height)
+      uniforms.full.value.set(width, height)
       view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       const size = across * width,
         scarce = across < 1,
@@ -296,6 +376,10 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       rest.lay(many ? [] : (parts?.[0] ?? allOfIt))
       // The first picture after a cut takes that one as well, so that it is made before anything comes.
       some.lay(many || (!known && comers.ask) ? allOfIt : (parts?.[1] ?? []))
+      rest.mesh.material = scarce ? laid : plain
+      some.mesh.material = scarce ? laidPassing : passing
+      for (const one of ahead) one.lay(!known && fewerDots(renderer) ? allOfIt : [])
+      uniforms.samples.value = shared.drawn.value
       renderer.setRenderTarget(now)
       renderer.render(quad, screen)
       // At rest the blend settles on the plain picture, which is sharp by itself.

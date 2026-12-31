@@ -339,6 +339,10 @@ function made(format: GPUTextureFormat) {
 const isDepth = (format: GPUTextureFormat) => made(format).depth
 /** A picture of whole numbers is only ever fetched dot by dot, so it needs no sampler, and there are few. */
 const wholeNumbers = (type: string) => /^[iu]sampler/.test(type)
+/** Reads the samples of a dot one by one. The page binds the picture that holds their mean. */
+const readsSamples = (type: string) => type === 'sampler2DMS'
+/** A picture that is read dot by dot, without a sampler. */
+const dotByDot = (type: string) => wholeNumbers(type) || readsSamples(type)
 const texelBytes = (format: GPUTextureFormat) =>
   /^(rg11|rgb)/.test(format) && !/^rgba/.test(format)
     ? 4
@@ -785,11 +789,6 @@ export async function glOver(
     return found
   }
 
-  // The squares of how far a sample reaches when a picture is laid out larger, in its own dots, and
-  // how much more along a clean edge. Few samples make a dot sharp and rough. Pictures before this one
-  // smooth it (renderer/steady.ts), so they may be few.
-  const samplesReach = 0.3,
-    alongEdges = 0.5
   // Small programs of our own: copying, halving, resolving and clearing.
   const helpers = new Map<string, GPURenderPipeline>()
   const whole = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
@@ -853,90 +852,6 @@ export async function glOver(
       }),
     )
     p.setViewport(b[0], b[1], b[2], b[3], 0, 1)
-    p.draw(3)
-    p.end()
-    doomed.push(uniform)
-    from.picture.used = to.picture.used = epoch
-  }
-  /**
-   * Lays a picture of several samples a dot out over a larger one, which WebGL can't. The samples
-   * lie closer together than the dots they belong to, so what they saw apart stays apart: an edge
-   * is as fine as in a picture that was drawn that large. The samples never lie evenly round a place, so
-   * along a clean edge those farther off count too, or it would be dotted. Which way an edge runs is
-   * told by the mean of each dot, which has to be there already. The last channel tells how near the
-   * nearest sample lies, from 1 down.
-   *
-   * A picture of ten bits holds the root of each colour, pressed below 1 by its brightness (`squeeze` in
-   * renderer/steady.ts), and rounds how near by chance, so that it is right on the whole.
-   */
-  function stretch(from: Side, mean: Side, to: Side, size: number[]) {
-    const format = to.picture.format
-    const lean = format === 'rgb10a2unorm'
-    const told = lean
-      ? `vec4f(sqrt(c/(1.+dot(c,vec3f(.2126,.7152,.0722)))),floor(a*3.+fract(52.9829189*fract(dot(i.p.xy,vec2f(.06711056,.00583715)))))/3.)`
-      : 'vec4f(c,a)'
-    const pipeline = helper(
-      `stretch ${format}`,
-      `@group(0) @binding(0) var t:texture_multisampled_2d<f32>;@group(0) @binding(1) var<uniform> r:vec4f;@group(0) @binding(2) var means:texture_2d<f32>;
-      // Where the four samples of a dot lie, as WebGPU has it.
-      const places=array(vec2f(.375,.125),vec2f(.875,.375),vec2f(.125,.625),vec2f(.625,.875));
-      fn tell(i:V,c:vec3f,a:f32)->vec4f{return ${told};}
-      @fragment fn f(i:V)->@location(0) vec4f{
-        let size=vec2f(textureDimensions(t));let p=i.p.xy*size/r.xy;
-        // The slope of the light over five dots, and how much they differ.
-        let last=vec2i(size)-1;let own=vec2i(p);
-        var lean=vec2f(0.);var sum=0.;var square=0.;
-        let ways=array(vec2i(0),vec2i(1,0),vec2i(-1,0),vec2i(0,1),vec2i(0,-1));
-        for(var k=0;k<5;k++){
-          let l=dot(textureLoad(means,clamp(own+ways[k],vec2i(0),last),0).rgb,vec3f(.2126,.7152,.0722));
-          let light=l/(1.+l);
-          lean+=light*vec2f(ways[k]);sum+=light;square+=light*light;
-        }
-        let differ=square-sum*sum/5.;
-        // Plain sky or wall: the samples have nothing to add.
-        if(differ<1e-7){return tell(i,textureLoad(means,clamp(own,vec2i(0),last),0).rgb,1.);}
-        // On a clean edge the slope tells most of it, among leaves next to nothing.
-        let clean=smoothstep(.5,.75,dot(lean,lean)/(2.*max(differ,1e-6)));
-        let across=lean/max(length(lean),1e-6);
-        // How much less a sample counts for each way it is off.
-        let along=1./(${samplesReach}+${alongEdges}*clean);
-        let more=1./${samplesReach}-along;
-        let first=vec2i(floor(p-.5));
-        var all=vec4f(0.);var best=9.;let scale=r.x/size.x;
-        for(var y=0;y<2;y++){for(var x=0;x<2;x++){
-          let one=first+vec2i(x,y);let from_=vec2f(one)-p;let at=clamp(one,vec2i(0),last);
-          for(var k=0;k<4;k++){
-            let off=from_+places[k];let far=dot(off,across);
-            let near=1.-dot(off,off)*along-far*far*more;best=min(best,dot(off,off));
-            if(near>0.){all+=vec4f(textureLoad(t,at,k).rgb,1.)*near*near;}
-          }
-        }}
-        return tell(i,all.rgb/max(all.a,1e-6),exp(-2.*best*scale*scale));
-      }`,
-      { fragment: { targets: [{ format }] } as Any },
-    )
-    const uniform = device.createBuffer({
-      size: 16,
-      usage: GPUBufferUsage.UNIFORM,
-      mappedAtCreation: true,
-    })
-    new Float32Array(uniform.getMappedRange()).set(size)
-    uniform.unmap()
-    const p = begin().beginRenderPass({
-      colorAttachments: [{ view: sideView(to), loadOp: 'clear', storeOp: 'store' }],
-    })
-    p.setPipeline(pipeline)
-    p.setBindGroup(
-      0,
-      device.createBindGroup({
-        layout: pipeline.getBindGroupLayout(0),
-        entries: [
-          { binding: 0, resource: sideView(from) },
-          { binding: 1, resource: { buffer: uniform } },
-          { binding: 2, resource: sideView(mean) },
-        ],
-      }),
-    )
     p.draw(3)
     p.end()
     doomed.push(uniform)
@@ -1431,6 +1346,8 @@ export async function glOver(
     mat3: C.FLOAT_MAT3,
     mat4: C.FLOAT_MAT4,
     sampler2D: C.SAMPLER_2D,
+    // To the page a picture like any other.
+    sampler2DMS: C.SAMPLER_2D,
     sampler3D: C.SAMPLER_3D,
     samplerCube: C.SAMPLER_CUBE,
     sampler2DShadow: C.SAMPLER_2D_SHADOW,
@@ -1482,7 +1399,7 @@ export async function glOver(
           return v && seen[i].has(v) ? stages | (1 << i) : stages
         }, 0)
       x.stages = usedBy(x.binding)
-      x.samples = wholeNumbers(x.type) ? 0 : usedBy(x.binding + 1)
+      x.samples = dotByDot(x.type) ? 0 : usedBy(x.binding + 1)
     }
     reflection.pictures = reflection.pictures.filter((x) => x.stages)
     const holes = /\b(discard|gl_FragDepth)\b/.test(stages[1])
@@ -2064,7 +1981,7 @@ export async function glOver(
       })
       p.views.set(key, view)
     }
-    const type = typeOf(p.format, shadow)
+    const type = p.samples > 1 ? 'unfilterable-float' : typeOf(p.format, shadow)
     const { gpu: sampler } = samplerOf(p, shadow, type !== 'float' && type !== 'depth')
     let read = p.known.find((r) => r.view === view && r.sampler === sampler)
     if (!read) p.known.push((read = { id: ++ids, view, sampler, type }))
@@ -2105,6 +2022,7 @@ export async function glOver(
     const t = units[p.units.get(name)!][kind]
     if (!t?.gpu) return blankOf(kind, type)
     const is = made(t.format)
+    if (readsSamples(type)) return t.meanOf?.gpu ? t.meanOf : blankOf(kind, type)
     return (shadow && !is.depth) || unsigned !== is.unsigned ? blankOf(kind, type) : t
   }
   function boundOf(p: Program): Bound {
@@ -2162,7 +2080,7 @@ export async function glOver(
       layout: layoutOf(p, how).group,
       entries: p.pictures!.flatMap(({ binding, type }, i) => [
         { binding, resource: reads[i].view },
-        ...(wholeNumbers(type) ? [] : [{ binding: binding + 1, resource: reads[i].sampler }]),
+        ...(dotByDot(type) ? [] : [{ binding: binding + 1, resource: reads[i].sampler }]),
       ]),
     })
   }
@@ -2705,9 +2623,10 @@ export async function glOver(
             texture: {
               sampleType: types[i] as GPUTextureSampleType,
               viewDimension: kindOfSampler(x.type),
+              multisampled: readsSamples(x.type),
             },
           },
-          ...(wholeNumbers(x.type)
+          ...(dotByDot(x.type)
             ? []
             : [
                 {
@@ -3997,9 +3916,9 @@ export async function glOver(
         if (from)
           for (const to of targetsOf(draw)) {
             if (!to) continue
-            const { mean } = from.picture
-            if (from.picture.samples > 1 && !same) mean && stretch(from, mean, to, [a1 - a0, b1 - b0])
-            else if (from.picture.samples > 1) {
+            if (from.picture.samples > 1) {
+              // WebGL has no larger or smaller mean either. A program may read the samples (`sampler2DMS`).
+              if (!same) continue
               if (made && made.picture === to.picture && !to.level) continue
               const p = begin().beginRenderPass({
                 colorAttachments: [

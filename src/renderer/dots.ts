@@ -7,7 +7,7 @@ const moving = { dots: 2.1e6, ratio: 1.5 }
 /**
  * The stages: where the card falls behind, as before, and where it has time to spare. In the first the
  * scene is drawn with six tenths of those. Each holds four samples that lie apart, and
- * the picture is made of these (stretched.ts), which looks finer than half the dots do.
+ * the picture is made of these (`layingOut` in steady.ts), which looks finer than half the dots do.
  */
 const more = [{ ...moving, drawn: 0.6 }, moving, { dots: 3.4e6, ratio: 2 }, { dots: 4.8e6, ratio: 2 }]
 /** Where it begins. */

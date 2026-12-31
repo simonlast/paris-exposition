@@ -5,7 +5,7 @@ import { tiles } from '../src/marquetry/arrivals.ts'
 import { comers, steadyPass } from '../src/renderer/steady.ts'
 
 test('What passes over into the picture is drawn only where something comes, and nothing twice', () => {
-  const pass = steadyPass({})
+  const pass = steadyPass({ drawn: { value: null } })
   const used = []
   // How much of the picture each program draws.
   const share = ({ geometry, visible }) => {
@@ -23,6 +23,7 @@ test('What passes over into the picture is drawn only where something comes, and
     return Math.round(1e4 * sum) / 1e4
   }
   const renderer = {
+    getContext: () => ({ getExtension: () => null }),
     setRenderTarget() {},
     render({ children }) {
       const of = (comes) => children.find(({ material }) => 'COMES' in material.defines === comes)
