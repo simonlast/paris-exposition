@@ -845,8 +845,9 @@ const leap = 3,
   soon = 1.5,
   // Trees that come so close are sorted before they are shown by clusters, from 70 m on.
   sortedFrom = 80,
-  // From here on a dot of the views is no larger than one of the picture and a half.
-  cardFrom = 270
+  // From so many times its own reach a tree is a card. A dot of the views is then as large as one and
+  // a half of the picture at most, on the Mac mini's screen.
+  cardFrom = 21
 type Left = { blocks: Growth['blocks']; of: Map<Planting, number> }
 export function plantCrowns(
   scene: T.Scene,
@@ -1148,7 +1149,7 @@ export function plantCrowns(
     return [
       {
         // For trees far off, if this form has the views.
-        ...{ card: onCards ? card : undefined, cards },
+        ...{ card: onCards ? card : undefined, cards, cardAt: cardFrom * cardRadius.value },
         sites,
         batches,
         fine,
@@ -1569,7 +1570,7 @@ export function plantCrowns(
         const i = crownLevels.findIndex(({ to }) => distance <= to)
         if (beside < 0) stem(i, distance)
         const share = Math.fround(crownShare(distance))
-        if (form.card && actual > cardFrom) {
+        if (form.card && actual > form.cardAt) {
           near.delete(site)
           far.push(n)
           continue

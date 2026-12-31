@@ -51,8 +51,8 @@ test('A tree far off is one card, one closer by its leaves, and every tree is on
     for (let n = 0; n < 180; n++) {
       const away = Math.abs(z + 10 * n)
       assert.ok(cards.has(n) !== leaves.has(n), `tree ${n} at ${away} m from ${z}`)
-      if (away < 260) assert.ok(leaves.has(n), `leaves at ${away} m`)
-      if (away > 290) assert.ok(cards.has(n), `card at ${away} m`)
+      if (away < 110) assert.ok(leaves.has(n), `leaves at ${away} m`)
+      if (away > 200) assert.ok(cards.has(n), `card at ${away} m`)
     }
   }
 })
