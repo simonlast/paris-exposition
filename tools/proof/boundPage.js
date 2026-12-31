@@ -14,7 +14,7 @@
   wrap(GPUAdapter.prototype, 'requestDevice', (f) => async function (d) { const x = await f.call(this, d); device ??= x; return x })
   wrap(GPUTexture.prototype, 'createView', (f) => function (d) { const v = f.call(this, d); views.set(v, { t: this, d }); return v })
   wrap(GPUCanvasContext.prototype, 'getCurrentTexture', (f) => function () { const t = f.call(this); shown.add(t); return t })
-  wrap(D, 'createBuffer', (f) => function (d) { const asRows = d.size === rowsSize && !ours; if (d.usage & 256 || asRows) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (asRows) rows = b; if (d.usage & 3) maps.add(b); return b })
+  wrap(D, 'createBuffer', (f) => function (d) { const asRows = d.size === rowsSize && !ours && (d.usage & 128) && !(d.usage & 3); if (d.usage & 256 || asRows) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (asRows) rows = b; if (d.usage & 3) maps.add(b); return b })
   for (const C of [GPUBuffer, GPUTexture]) wrap(C.prototype, 'destroy', (f) => function () { if (on || frozen) return void doomed.push(() => f.call(this)); return f.call(this) })
   wrap(D, 'createShaderModule', (f) => function (d) { const m = f.call(this, d); codes.set(m, d.code); return m })
   const keep = (p, d) => { pipes.set(p, { d, id: nPipe++ }); return p }
@@ -88,15 +88,16 @@
       if (d.depthStencilAttachment) d.depthStencilAttachment = { ...d.depthStencilAttachment, view: swapped(d.depthStencilAttachment.view, by, samples) }
     }
     if (how.into && p.kind === 'C') { for (const [m, a] of p.steps) how.into[m](...a); return }
+    if (how.seen) d.occlusionQuerySet = how.seen.set
     const pass = p.kind === 'D' ? encoder.beginRenderPass(d) : encoder.beginComputePass(d)
     if (how.empty) return void pass.end()
-    const plain = !how.pipe && !how.strip && !quarter && !how.only && !how.less && !how.draws
+    const plain = !how.pipe && !how.strip && !quarter && !how.only && !how.less && !how.draws && !how.seen
     let ok = true, area, id
     if (how.strip) { const a = d.colorAttachments[0] ?? d.depthStencilAttachment; const { w, h } = sizeOf(p.d.colorAttachments[0]?.view ?? a.view); area = [0, h >> 1, w, 8] ; pass.setScissorRect(...area) }
     for (const [m, a] of plain ? p.steps : flat(p.steps)) {
       if (m === 'reset') continue
       if (m === 'setPipeline') { id = pipes.get(a[0])?.id; const q = how.pipe ? how.pipe(a[0]) : a[0]; ok = !!q && (how.only === undefined || how.only.has(id)) && !how.less?.has(id); if (ok) pass.setPipeline(q); continue }
-      if (/^draw/.test(m)) { const q = ok && (how.draws ? how.draws.get(a) : [m, a]); if (q) pass[q[0]](...q[1]); continue }
+      if (/^draw/.test(m)) { const q = ok && (how.draws ? how.draws.get(a) : [m, a]); if (q) { const n = how.seen?.of(id); if (n >= 0) pass.beginOcclusionQuery(n); pass[q[0]](...q[1]); if (n >= 0) pass.endOcclusionQuery() } continue }
       if (m === 'setScissorRect' && (how.strip || quarter)) continue
       if (m === 'setViewport' && quarter) { pass.setViewport(...a.slice(0, 4).map((x) => x / by), a[4], a[5]); continue }
       pass[m](...a)
@@ -229,7 +230,7 @@
   }
   /** What the main picture and the bare step before it cost if light were worked out less often. */
   window.bound = async () => {
-    kinds.clear(); const f = frame, out = { names: f.names, main: f.main, bare: f.bare, again, sum: {} }
+    kinds.clear(); const f = frame, out = { names: f.names, main: f.main, bare: f.bare, sum: {} }
     const put = async (name, how, what) => { const [ms] = await time(how, what); (out.sum[name] ??= []).push(+ms.toFixed(3)) }
     const pipe = async (kind, at, samples) => { const made = await other(kind, at, samples); return { pipe: (p) => made.get(p), ...(samples ? { samples } : {}) } }
     out.main_ = await drawn(f.main); out.bare_ = await drawn(f.bare)
@@ -294,12 +295,45 @@
     return out
   }
   /**
+   * Where the time of the main picture goes, by its ways of drawing: how many triangles and looks (four a dot) each has, what the
+   * picture costs without it, with it in one colour, and why its triangles don't get their light at the corners.
+   */
+  window.mainParts = async () => {
+    kinds.clear(); const f = frame, at = f.main, out = { main: at, sum: {} }
+    out.again = JSON.parse(await window.again()); if (Math.abs(out.again[1] / out.again[0] - 1) > 0.02) return { ...out, wrong: 'drawn again it draws another number of triangles' }
+    const put = async (name, how, what, many) => { const [ms] = await time(how, what, many); (out.sum[name] ??= []).push(+ms.toFixed(3)); if (window.tells) console.warn(name, ms) }
+    out.dear = await dear(); const ways = await drawn(at)
+    // Each draw is asked by itself, as a finish comes back several times in one picture.
+    const asked = [], set = device.createQuerySet({ type: 'occlusion', count: 4096 }), back = device.createBuffer({ size: 32768, usage: 0x200 | 4 })
+    once(() => ({ seen: { set, of: (id) => (asked.length < 4096 ? asked.push(id) - 1 : -1) } }), { alone: at })
+    { const e = raw.enc.call(device); e.resolveQuerySet(set, 0, asked.length, back, 0); raw.sub.call(device.queue, [e.finish()]) }
+    const got = await read(back, 0, 8 * asked.length); asked.forEach((id, i) => { ways[id].looks = (ways[id].looks ?? 0) + got[2 * i] + 2 ** 32 * got[2 * i + 1] })
+    set.destroy(); back.destroy(); out.asked = asked.length; out.ways = ways
+    const fns = new Map(); for (const [m, a] of flat(f.passes[at].steps)) if (m === 'setPipeline') { const w = pipes.get(a[0]), code = codes.get(w.d.fragment?.module) ?? ''; if (!fns.has(w.id)) fns.set(w.id, [code.length, ...[...code.matchAll(/\nfn (\w+?)(?:_u0028\w*)?\(/g)].map((x) => x[1]).slice(-14)].join(' ')) }
+    for (const [id, w] of Object.entries(ways)) w.fns = fns.get(+id)
+    const flat_ = await other('flat', at), handed = await other('handed', at)
+    const total = Object.values(ways).reduce((n, w) => [n[0] + w.triangles, n[1] + w.looks], [0, 0]); out.total = total
+    // Those with a share of a hundredth of the triangles or the looks, the largest first.
+    const large = Object.entries(ways).map(([id, w]) => [+id, w, w.triangles / total[0] + w.looks / total[1]]).filter(([, , n]) => n > 0.02).sort((a, b) => b[2] - a[2]).slice(0, window.most ?? 14)
+    out.large = large.map(([id]) => id)
+    for (let round = 0; round < (window.rounds ?? 3); round++) {
+      await put('whole', plain); await put('main alone', plain, { alone: at })
+      await put('main alone, one colour', () => ({ pipe: (p) => flat_.get(p) }), { alone: at }); await put('main alone, handed on, one colour', () => ({ pipe: (p) => handed.get(p) }), { alone: at })
+      for (const [id] of large) {
+        await put(`without ${id}`, () => ({ less: new Set([id]) }), { alone: at }); await put(`one colour ${id}`, () => ({ pipe: (p) => (pipes.get(p)?.id === id ? flat_.get(p) : p) }), { alone: at })
+        await put(`only ${id}`, () => ({ only: new Set([id]) }), { alone: at })
+      }
+      await put('main alone, once more', plain, { alone: at })
+    }
+    out.refused = window.refused; return out
+  }
+  /**
    * What each step round the main picture costs: the whole without it, the step alone, and all steps up to it.
    * What a step writes stays from the picture that was kept, so leaving one out changes nothing for the others.
    */
   window.around = async () => {
     const again = JSON.parse(await window.again()); if (Math.abs(again[1] / again[0] - 1) > 0.02) return { again, wrong: 'drawn again it draws another number of triangles' }
-    kinds.clear(); const f = frame, n = f.names, out = { names: n, main: f.main, bare: f.bare, sum: {} }
+    kinds.clear(); const f = frame, n = f.names, out = { names: n, main: f.main, bare: f.bare, again, sum: {} }
     const put = async (name, how, what, many) => { const [ms] = await time(how, what, many); (out.sum[name] ??= []).push(+ms.toFixed(3)); if (window.tells) console.warn(name, ms) }
     // Before the last boxes of the eye come the mirrors with all that is chosen for them.
     const starts = n.findLastIndex((x, i) => i < f.main && /pieces: (boxes|measure)$/.test(x))
