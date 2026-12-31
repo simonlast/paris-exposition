@@ -187,6 +187,20 @@ if (process.send && process.argv[1] === here && process.argv[4]) {
 }
 
 const digest = (data) => createHash('sha256').update(data).digest('hex')
+// What only draws shapes and makes none. A change there leaves every file as it was, byte for byte.
+const draws = /^src\/marquetry\//
+/**
+ * The newest of the kept lists that fits, `now` being a file's mark. With `near` it may be one from before
+ * a change in what only draws: four and a half of the five minutes that a build for a trial takes go
+ * into making the same shapes again.
+ */
+export const fitting = (known, now, near) => {
+  const fits = (from, may) =>
+    Object.entries(from).every(([file, mark]) => (may && draws.test(file)) || now(file) === mark)
+  return known.find(({ from }) => fits(from)) ?? (near ? known.find(({ from }) => fits(from, true)) : undefined)
+}
+// The same word as in library.mjs. Never for a site.
+const near = process.env.LIBRARY === 'near' && !process.env.CI
 async function make(root, store) {
   const begun = Date.now()
   const server = await source(root)()
@@ -292,12 +306,12 @@ async function findShapes(root) {
     }
     return seen.get(file)
   }
-  let found = known.find(
+  const whole = known.filter(
     (k) =>
       k.tools === tools &&
-      [...k.made, ...(k.later ?? [])].every((m) => existsSync(join(store, m.file))) &&
-      Object.entries(k.from).every(([file, mark]) => now(file) === mark),
+      [...k.made, ...(k.later ?? [])].every((m) => existsSync(join(store, m.file))),
   )
+  let found = fitting(whole, now, near)
   if (!found) {
     found = { tools, ...(await make(root, store)) }
     const kept = [found, ...known].slice(0, 6)
