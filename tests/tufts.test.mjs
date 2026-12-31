@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { leavesOf, packed, reachOf, shown, standing, tufts } from '../src/plants/tufts.ts'
-import { stretches, tuftedFrom, cells, step } from '../src/plants/stretches.ts'
+import { apart, lots, stretches, tuftedFrom, cells, step } from '../src/plants/stretches.ts'
 
 const dice = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647
 // A heap of single leaves, two centimetres long, that face anywhere.
@@ -104,8 +104,21 @@ test('What the card gets says the same to half a percent', () => {
 
 test('Every place of a hedge is drawn from any distance, by plants or by tufts of one step', async () => {
   const scene = new T.Scene(),
-    plants = new T.InstancedMesh(new T.BufferGeometry(), undefined, 40)
-  for (let i = 0; i < 40; i++) plants.setMatrixAt(i, new T.Matrix4().setPosition(i / 5, 0, 0))
+    places = new Float32Array(16 * 40)
+  for (let i = 0; i < 40; i++) new T.Matrix4().setPosition(i / 5, 0, 0).toArray(places, 16 * i)
+  const own = lots(places)
+  assert.deepEqual(
+    own.flat().sort((a, b) => a - b),
+    [...Array(40).keys()],
+  )
+  const lay = () =>
+    own.map((lot) => {
+      const mesh = new T.InstancedMesh(new T.BufferGeometry(), undefined, lot.length)
+      lot.forEach((i, n) => mesh.setMatrixAt(n, new T.Matrix4().setPosition(i / 5, 0, 0)))
+      return mesh
+    })
+  const plants = lay(),
+    before = plants.map((m) => m.instanceMatrix.array.slice())
   const made = []
   const { Worker: had, dispatchEvent: told } = globalThis
   globalThis.Worker = class {
@@ -126,13 +139,12 @@ test('Every place of a hedge is drawn from any distance, by plants or by tufts o
       dim: [0],
     })
     const ball = new T.Sphere(new T.Vector3(4, 0, 0), 4.2)
-    all.add('hedge', new T.Matrix4(), stretch, [plants], ball)
-    all.add('hedge', new T.Matrix4(), stretch, [plants.clone()], ball)
+    all.add('hedge', new T.Matrix4(), stretch, plants, ball)
+    all.add('hedge', new T.Matrix4(), stretch, lay(), ball)
     const at = new T.Vector3(-9, 0, 0)
     all.begin()
     all.show(at, 1)
-    const on = () =>
-      Array.from({ length: 40 }, (_, i) => plants.instanceMatrix.array[16 * i] > 0 && 9 + i / 5)
+    const on = () => own.flatMap((lot, k) => lot.map((i) => plants[k].visible && 9 + i / 5))
     // Until the tufts are there every plant stays.
     assert.equal(on().filter(Boolean).length, 40)
     await new Promise((n) => setTimeout(n))
@@ -144,7 +156,7 @@ test('Every place of a hedge is drawn from any distance, by plants or by tufts o
     performance.now = now
     const stay = on().filter(Boolean)
     assert.ok(
-      Math.max(...stay) >= tuftedFrom && Math.max(...stay) < tuftedFrom + 0.7,
+      Math.max(...stay) >= tuftedFrom && Math.max(...stay) < tuftedFrom + 0.7 + apart,
       `${Math.max(...stay)}`,
     )
     const bands = scene.children.filter((m) => m.visible).map((m) => m.geometry.attributes.band.array)
@@ -161,6 +173,12 @@ test('Every place of a hedge is drawn from any distance, by plants or by tufts o
     // Back to it, and its leaves are there again.
     all.show(new T.Vector3(4, 0, 0), 1)
     assert.equal(on().filter(Boolean).length, 40)
+    // Their lists stay as they are: one that is filled again leaves the core's choice of pieces.
+    for (const [k, { instanceMatrix: m }] of plants.entries()) {
+      assert.equal(m.usage, T.StaticDrawUsage)
+      assert.equal(m.version, 0)
+      assert.deepEqual(m.array, before[k])
+    }
   } finally {
     globalThis.Worker = had
     globalThis.dispatchEvent = told

@@ -25,7 +25,27 @@ export const cells = Array.from({ length: 8 }, (_, k) => (tuftedFrom / looks) * 
 const beside = 0.4
 const sweep = 9 // metres a second at which it takes over once it has come
 
-type Plants = { mesh: T.InstancedMesh; full: Float32Array; on: Uint8Array }
+/**
+ * How wide the lots are in which its plants go, in metres. A lot is a mesh of its own that shows or
+ * not. A list of plants that is filled again would leave the core's choice of pieces (joined.ts).
+ */
+export const apart = 1.6
+/** The lots of plants, by their places, each a list of numbers. */
+export function lots(places: ArrayLike<number>, back = new T.Matrix4()): number[][] {
+  const found = new Map<string, number[]>(),
+    p = new T.Vector3()
+  for (let i = 0; i < places.length / 16; i++) {
+    p.set(places[16 * i + 12], places[16 * i + 13], places[16 * i + 14]).applyMatrix4(back)
+    const key = `${Math.floor(p.x / apart)} ${Math.floor(p.z / apart)}`
+    const lot = found.get(key)
+    if (lot) lot.push(i)
+    else found.set(key, [i])
+  }
+  return [...found.values()]
+}
+
+/** A lot of plants, and the box round their roots. */
+type Plants = { mesh: T.InstancedMesh; roots: T.Box3 }
 type Site = { of: string; place: T.Matrix4; plants: Plants[]; meshes: T.Mesh[]; ball: T.Sphere }
 
 export function stretches(scene: T.Scene, material: T.Material) {
@@ -33,6 +53,7 @@ export function stretches(scene: T.Scene, material: T.Material) {
   const sites: Site[] = []
   const eye = { value: new T.Vector4(0, 0, 0, 1) },
     edgeOf = { value: tuftedFrom }
+  const root = new T.Vector3()
   let begun = false,
     // It begins far off and comes nearer, so no hedge changes all at once.
     from = Infinity,
@@ -101,7 +122,7 @@ export function stretches(scene: T.Scene, material: T.Material) {
     for (const [name, stretch] of found) worker.postMessage({ name, stretch })
   }
   return {
-    /** A hedge like others of its name: the meshes of its plants, one for each form. */
+    /** A hedge like others of its name: the meshes of its plants, one or more for each lot. */
     add(
       of: string,
       place: T.Matrix4,
@@ -111,9 +132,10 @@ export function stretches(scene: T.Scene, material: T.Material) {
     ) {
       if (!found.has(of)) found.set(of, stretch())
       const plants = meshes.map((mesh) => {
-        mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-        const full = (mesh.instanceMatrix.array as Float32Array).slice()
-        return { mesh, full, on: new Uint8Array(mesh.count).fill(1) }
+        const roots = new T.Box3(),
+          { array } = mesh.instanceMatrix
+        for (let i = 0; i < mesh.count; i++) roots.expandByPoint(root.fromArray(array, 16 * i + 12))
+        return { mesh, roots }
       })
       sites.push({ of, place, plants, meshes: [], ball })
     },
@@ -141,21 +163,7 @@ export function stretches(scene: T.Scene, material: T.Material) {
             ends = k + 1 < meshes.length ? tuftedFrom * step ** (k + 1) : Infinity
           mesh.visible = far >= Math.max(begins, from) && near < ends
         }
-        for (const { mesh, full, on } of plants) {
-          let changed = false
-          const to = mesh.instanceMatrix.array as Float32Array
-          for (let i = 0; i < on.length; i++) {
-            const m = 16 * i
-            const d = Math.hypot(full[m + 12] - at.x, full[m + 13] - at.y, full[m + 14] - at.z)
-            const now = d < edge ? 1 : 0
-            if (now === on[i]) continue
-            on[i] = now
-            changed = true
-            // A copy without a size is not there.
-            for (let k = 0; k < 11; k++) to[m + k] = now ? full[m + k] : 0
-          }
-          if (changed) mesh.instanceMatrix.needsUpdate = true
-        }
+        for (const { mesh, roots } of plants) mesh.visible = roots.distanceToPoint(at) < edge
       }
     },
   }

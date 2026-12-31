@@ -15,7 +15,7 @@ import type { Late } from '../renderer/late.ts'
 import type { ForPool } from '../renderer/around.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
 import { nearShape } from './nearShapes.ts'
-import { stretches, type Stretch } from './stretches.ts'
+import { lots, stretches, type Stretch } from './stretches.ts'
 import { tuftGLSL } from './tufts.ts'
 import { leavesLitText } from '../marquetry/storedViews.ts'
 import { needles } from './sprigs.ts'
@@ -3582,8 +3582,13 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
     }
     const forms = mixed.has(kind) ? species[kind].forms : 1
     const nearby = steps.slice(0, -2)
-    const near = Array.from({ length: Math.min(forms, plants.length) }, (_, f) => {
-      const own = plants.map((_, i) => i).filter((i) => i % forms === f)
+    // Those of a hedge that tufts replace go by lots.
+    const parts = (alike ? lots(plot.matrices, alike.place.clone().invert()) : [plants.map((_, i) => i)])
+      .flatMap((lot) =>
+        Array.from({ length: forms }, (_, f) => ({ f, own: lot.filter((i) => i % forms === f) })),
+      )
+      .filter(({ own }) => own.length)
+    const near = parts.map(({ f, own }) => {
       const build = (level: Level) => {
         const mesh = field(kind, forms > 1 ? f : form, level, own.length)
         mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
