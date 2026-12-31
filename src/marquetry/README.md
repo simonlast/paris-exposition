@@ -57,7 +57,7 @@ An object that shows no triangle because it, or anything above it, is hidden cos
 
 What three.js draws as usual costs its full finish only where it shows, if it is solid, writes depth, has 20,000 triangles or more in one draw, and a `renderOrder` of 0 or less. That goes for any shader and any attributes. Such a draw is made together with the pieces, not when three.js comes to it.
 
-Leaves and grass: set `geometry.userData.massed = true` on a shape made of many small loose parts. From afar it then keeps fewer and larger ones, instead of thinning out.
+Leaves and grass: set `geometry.userData.massed = true` on a shape made of many small loose parts. From afar it then keeps fewer and larger ones, instead of thinning out. Its last steps were cut with too small an error, which `putRight` in `store.ts` makes good as it is taken in.
 
 What stands everywhere: a few shapes of which copies stand all over the scene, such as trees, can be there before anybody comes near. Say in `geometry.userData.everywhere` down to which error in metres their steps come early and stay: `{ outline, later }`. Those down to `outline` come first of all, so keep them few. With `share` it is at most that part of the largest error the shape has, for shapes of many small parts whose errors are small and yet all one sees.
 

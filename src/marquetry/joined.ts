@@ -691,11 +691,20 @@ type Place = {
   // Copies of it stand everywhere, so it is there and stays wherever one goes.
   everywhere?: Everywhere
 }
+// How wide a mass of leaves is, for the store.
+const massOf = ({ massed, cuts }: Place) => {
+  if (!massed) return
+  const { x, y, z } = cuts
+    .reduce((all, { box }) => all.union(box), new T.Box3())
+    .getSize(new T.Vector3())
+  return Math.max(x, y, z)
+}
 const longest = 3 * 2048
 // A shorter stretch of pieces left out costs less than another call.
 const gap = 512
-// How far off a piece may be drawn, in pixels of a window of the height that is asked for.
-const error = 0.5
+// How far off a piece may be drawn, in pixels of a window of the height that is asked for. It is the same
+// at rest and in motion, so nothing changes its shape as one stops or sets off.
+const error = 0.75
 // Cameras whose picture is not looked at as closely as the view itself, and how many times
 // larger an error may be there.
 export const softer = new WeakMap<T.Camera, number>()
@@ -2176,15 +2185,6 @@ export function* joining(
     const focal = (eye.projectionMatrix.elements[5] * Math.min(viewHeight, high)) / 2
     return ((probe?.error ?? error) * (softer.get(eye) ?? 1)) / focal
   }
-  // While somebody moves, the view may be drawn with fewer dots than the window has. Then half a dot
-  // of those is as far as anyone can see. What it needs goes by the full height all the same, so
-  // that nothing has to come once it has all its dots again.
-  function rougherFor(eye: T.Camera) {
-    const target = isEye(eye) && !probe?.error && renderer.getRenderTarget()
-    if (!target) return 1
-    const high = Math.min(viewHeight, renderer.getDrawingBufferSize(size).y)
-    return Math.max(1, high / Math.max(1, target.viewport.w))
-  }
   // What the present picture is made of. Shadows are drawn from the backs of things.
   const toPicture = new T.Matrix4()
   const size = new T.Vector2()
@@ -2232,7 +2232,6 @@ export function* joining(
       sides: planes,
       eye: [at[12], at[13], at[14]],
       slope: slopeFor(eye, texel),
-      rougher: rougherFor(eye),
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
       flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),
@@ -2818,7 +2817,8 @@ export function* joining(
         if (pause) await pause
         if (item.gone || !shown.has(group)) continue
         const { later, source } = ready
-        if (!found.has(place)) found.set(place, store!.add(later!(), source, place.everywhere))
+        if (!found.has(place))
+          found.set(place, store!.add(later!(), source, place.everywhere, massOf(place)))
         const shape = await found.get(place)!
         // Somebody may have taken it out meanwhile.
         if (item.gone || !shown.has(group)) continue
@@ -3092,7 +3092,7 @@ export function* joining(
                 wait(place, place.ready)
                 continue
               }
-              found.set(place, await store!.add(head, source, place.everywhere))
+              found.set(place, await store!.add(head, source, place.everywhere, massOf(place)))
               continue
             }
             const made = await shapes.get(place)
@@ -3104,7 +3104,7 @@ export function* joining(
               wait(place, { head, source, later })
               continue
             }
-            found.set(place, await store!.add(head, source, place.everywhere))
+            found.set(place, await store!.add(head, source, place.everywhere, massOf(place)))
           }
           const sheet = some[0].sheet!
           const then = function* () {

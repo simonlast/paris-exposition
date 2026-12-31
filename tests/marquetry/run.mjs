@@ -3,7 +3,7 @@
 //   npm run test:renderer -- webgpu       WebGPU draws what WebGL draws
 //   npm run test:renderer -- hard [name]  things added early, a full store, a lost card
 //   npm run test:renderer -- walkUp       fine ornament keeps its tone as one walks up to it
-//   npm run test:renderer -- fewerDots    fewer dots in motion, and all there on stopping
+//   npm run test:renderer -- fewerDots    fewer dots in motion, but the same shapes
 //   npm run test:renderer -- scale        a scene a thousand times larger is drawn from the same pieces
 //   npm run test:renderer -- small        tiny triangles finished at their corners look as before
 //   npm run test:renderer -- roofGlass    sun past the thin bars of a roof light falls without stairs
