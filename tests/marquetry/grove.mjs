@@ -1,5 +1,4 @@
 // Thirty trees whose crowns are drawn as today and as one chain of steps, side by side.
-// `Wood` behind a way lets wood be repeated and hidden too, which its place in the order forbids today.
 // `chain@1.5` lets shapes be 1.5 dots off, and `chainDots` lights every dot by itself.
 //   node tests/marquetry/grove.mjs [--gpu] [--ways=today,chain,chainDots] [--wide=1798] [--high=1167] [--back=0,20,60]
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -61,7 +60,6 @@ try {
             wide,
             high,
             back,
-            wood: way.includes('Wood'),
             slow: process.argv.includes('--slow'),
             ...(option('only') && { only: option('only').split(',').map(Number) }),
           },

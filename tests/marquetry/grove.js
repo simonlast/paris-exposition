@@ -19,7 +19,7 @@ const planting = (form) =>
     ...form,
   }))
 
-export async function open({ wide, high, back = 0, form = {}, only, slow, wood }) {
+export async function open({ wide, high, back = 0, form = {}, only, slow }) {
   const { trees } = await grownTrees()
   const scene = new T.Scene()
   scene.background = new T.Color(0x9fc4e0)
@@ -48,8 +48,8 @@ export async function open({ wide, high, back = 0, form = {}, only, slow, wood }
   )
   for (const one of scene.children)
     if (/ leaves$/.test(one.name)) console.log(one.name, one.count, whyApart(one) ?? 'joined')
-  // The shared way takes nothing that asks for a place in the order.
-  if (wood) for (const one of scene.children) if (/ wood$/.test(one.name)) one.renderOrder = 0
+  // As in the fair (src/renderer/joined.ts): what asks for a place in the order is never repeated.
+  for (const one of scene.children) one.renderOrder = 0
   const drawn = await stage(
     document.createElement('canvas'),
     { scene, camera, sun, moving: [], advance },
