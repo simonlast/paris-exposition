@@ -129,9 +129,9 @@ test('Each strip of a mirror on the way has the plants that stand in it, as larg
   const first = asked.slice(0, 4),
     strips = first.map(({ view }) => view)
   assert.equal(strips.length, 4)
-  // Leaves need be no finer than the dots of the mirror, and none are asked for outside its window.
+  // Its leaves are as fine as the eye's own, and none are asked for outside its window.
   for (const { view, window, coarser } of first) {
-    assert(coarser >= 1)
+    assert.equal(coarser, 1)
     for (const side of [0, 1])
       assert(window.planes[side].normal.distanceTo(view.planes[side].normal) < 1e-6)
     assert(opens(window, 2) < opens(view, 2))
