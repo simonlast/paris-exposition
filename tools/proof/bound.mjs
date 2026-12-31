@@ -52,6 +52,15 @@ if (option('reach', '') === '0') await page.addInitScript(() => {
   const make = GPUDevice.prototype.createShaderModule, old = '||reaches(at.xy,last)'
   GPUDevice.prototype.createShaderModule = function (d) { if (d.code.includes(old)) { window.reachless = true; d = { ...d, code: d.code.replace(old, '') } } return make.call(this, d) }
 })
+// --places: a place in the table of what showed lately is free again once its piece was not in the last picture (12 pictures before), and
+// a piece looks at 16 places for its own (4).
+if (process.argv.includes('--places')) await page.addInitScript(() => {
+  const make = GPUDevice.prototype.createShaderModule
+  GPUDevice.prototype.createShaderModule = function (d) {
+    if (d.code.includes('last+12u>=look.nth')) { window.rowsTexts = (window.rowsTexts ?? 0) + 1; d = { ...d, code: d.code.replace('last+12u>=look.nth', 'last+1u>=look.nth').replaceAll('k<4u;k++', 'k<16u;k++') } }
+    return make.call(this, d)
+  }
+})
 await page.addInitScript({ content: readFileSync(new URL('./boundPage.js', import.meta.url), 'utf8') })
 // Three finishes in a hundred were refused at the corners on 55.54: names that both stages have. Mended in corners.ts since.
 if (process.argv.includes('--corners')) await page.route('**/assets/webgpu-*.js', async (r) => {
@@ -96,7 +105,7 @@ for (const [name, at, how, mirror] of places) {
     const told = await page.evaluate((way) => (way === 'short' ? measure(undefined, true) : way === 'around' ? around() : way === 'main' ? mainParts() : way === 'waits' ? waits() : way === 'seen' ? seenAtAll() : way === 'befores' ? befores() : way === 'bare' ? bareParts() : bound()), process.argv.includes('--befores') ? 'befores' : process.argv.includes('--seen') ? 'seen' : process.argv.includes('--waits') ? 'waits' : process.argv.includes('--main') ? 'main' : process.argv.includes('--bare') ? 'bare' : process.argv.includes('--around') ? 'around' : process.argv.includes('--short') ? 'short' : '')
     writeFileSync(`${out}/${name}${error && '-error' + error}.json`, JSON.stringify({ name, at: await page.evaluate(() => location.hash), error, ...told }))
     if (told.wrong) console.log('WRONG:', told.wrong)
-    if (told.blocks) { console.log('stood at', await page.evaluate(() => location.hash), told.blocks, 'blocks'); for (const [k, v] of Object.entries(told.sum)) console.log(k.padEnd(75), JSON.stringify(v)); for (const [k, v] of Object.entries(told.fates)) console.log('WHY NOT |', k.padEnd(50), JSON.stringify(v)) } else for (const [k, v] of Object.entries(told.sum ?? {})) console.log(k.padEnd(50), v.map((x) => x.toFixed(2)).join('  '))
+    if (told.blocks) { console.log('table', JSON.stringify(told.table), 'texts changed', await page.evaluate(() => window.rowsTexts ?? 0)); console.log('stood at', await page.evaluate(() => location.hash), told.blocks, 'blocks'); for (const [k, v] of Object.entries(told.sum)) console.log(k.padEnd(75), JSON.stringify(v)); for (const [k, v] of Object.entries(told.fates)) console.log('WHY NOT |', k.padEnd(50), JSON.stringify(v)) } else for (const [k, v] of Object.entries(told.sum ?? {})) console.log(k.padEnd(50), v.map((x) => x.toFixed(2)).join('  '))
     if (process.argv.includes('--direct')) console.log('direct: texts changed', await page.evaluate(() => window.direct ?? 0), '(has to be 1 or more)')
     if (told.refused) console.log('refused', told.refused.join('\n').slice(0, 600))
     

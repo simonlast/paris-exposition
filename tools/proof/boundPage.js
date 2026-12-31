@@ -434,6 +434,9 @@
     // For each piece: blocks drawn and blocks that show.
     const drawn_ = new Uint32Array(slots), shows = new Uint32Array(slots), of = new Int32Array(slots).fill(-1)
     for (const [g, b, n] of begins) for (let e = b; e < b + n; e++) { const s = list[e] >>> 9; of[s] = g; drawn_[s]++; if ((bits[e >>> 4] >>> (2 * (e & 15))) & 3) shows[s]++; else { const l = (fatesOf[s] ??= {}), k = fate(e); l[k] = (l[k] ?? 0) + 1 } }
+    // How full the table of what showed lately is: looked at in this picture, and still held from the ones before (12 pictures).
+    let last = 0; for (let k = 0; k < rows_.length; k += 22) last = Math.max(last, rows_[k])
+    const table = { places: rows_.length / 22, now: 0, before: 0, held: 0, free: 0 }; for (let k = 0; k < rows_.length; k += 22) { const at = rows_[k]; table[at === 0 || at + 12 < last ? 'free' : at === last ? 'now' : at === last - 1 ? 'before' : 'held']++ }
     const make = () => ({}), sum = {}, groups = {}
     const add = (to, why, s) => { const one = (to[why] ??= { pieces: 0, blocks: 0, show: 0 }); one.pieces++; one.blocks += drawn_[s]; one.show += shows[s] }
     for (let s = 0; s < slots; s++) if (drawn_[s]) {
@@ -445,7 +448,7 @@
       add(sum, why, s); add((groups[of[s]] ??= make()), why, s); add(sum, '  ' + why.split(',')[0].split(':').join('') + ' | ' + some_, s)
     }
     const large = Object.entries(groups).map(([g, w]) => [+g, Object.values(w).reduce((n, x) => n + x.blocks, 0), w, whys.get(+g)]).sort((a, b) => b[1] - a[1]).slice(0, 12)
-    return { sum, fates, groups: large, blocks: end, looks: begins.length, refused: window.refused }
+    return { sum, fates, table, groups: large, blocks: end, looks: begins.length, refused: window.refused }
   }
   /** What comes before the bare step, one by one: what each draws, by its ways, and what the picture costs without it and with it alone. */
   window.befores = async () => {
