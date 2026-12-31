@@ -846,3 +846,41 @@ test('Just after a leap nothing goes until the card has told what is in view, an
   load()
   assert.ok(all(shapes[2]) && gone > 0)
 })
+
+test('A place left behind loses what was hardly missed before anything that leaves a hole', async () => {
+  const went = {}
+  for (const weighed of [false, true]) {
+    const store = storeOf(card(), 31, 1.5 * 2 ** 20, true)
+    const shapes = []
+    for (let i = 0; i < 3; i++) shapes.push(await store.add(head.slice(), inMemory))
+    // The slabs of a place came before its leaves. Without them it would be thirty times too rough.
+    const [slabs, leaves, elsewhere] = shapes
+    let heard = 0
+    const used = new Map()
+    store.reader = {
+      moved() {},
+      turned() {},
+      uses: () => false,
+      clock: () => 1e6 + 1000 * heard,
+      usedAt: (shape) => used.get(shape) ?? 0,
+      missed: (shape) => (weighed && shape === slabs ? 5 : 0),
+      heard: () => heard,
+      wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+    }
+    const some = (shape) => [...shape.here.keys()].slice(0, 24)
+    const there = (shape) => some(shape).filter((s) => shape.here[s]).length
+    const come = (shape) => {
+      used.set(shape, 1e6 + 1000 * heard)
+      store.bring((one) => (one === shape ? some(shape) : undefined))
+      for (let i = 0; i < 20; i++, heard++) store.load(4e6)
+    }
+    come(slabs)
+    come(leaves)
+    const before = [there(slabs), there(leaves)]
+    come(elsewhere)
+    went[weighed] = [before[0] - there(slabs), before[1] - there(leaves)]
+  }
+  assert.ok(went[false][0] > 0)
+  assert.equal(went[true][0], 0)
+  assert.ok(went[true][1] > 0)
+})
