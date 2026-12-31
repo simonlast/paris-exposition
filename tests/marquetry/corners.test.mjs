@@ -152,3 +152,13 @@ void main(){Ray ray;ray.color=vColor;laid=vec4(ray.color,1.);}`
   assert.match(first, /ray\.color=joinedIn_color/)
   assert.doesNotMatch(first, /\.joinedIn_/)
 })
+
+// Four samples a dot. Asked for at its middle, joints of paving a hair wide glowed white in the shade.
+test('A sliver has the colours of its corners also where it misses the middle of a dot', () => {
+  const [first, second] = both()
+  assert.match(first, /\bcentroid out vec4 colour_laid;/)
+  assert.match(second, /\bcentroid in vec4 colour_laid;/)
+  const { stages } = toVulkan(vertex, '#define SMALL_AT_CORNERS\n' + fragment, new Set(), false, 'small')
+  assert.match(stages[0], /\bcentroid out vec4 colour_laid;/)
+  assert.match(stages[1], /\bcentroid in vec4 colour_laid;/)
+})

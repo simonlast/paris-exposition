@@ -7,3 +7,7 @@ The texts of all 53 finishes of joined shapes that were in view on the live page
 `corners.ts` now gives parts of a kind their own names back. All 53 are written, and all are translated by glslang and naga, with 12 samplers at most in the first stage of those that may have one. The build says how many were refused (`ways: ... of ...`), as nobody would hear of it otherwise.
 
 Tests: `tests/marquetry/corners.test.mjs`, and a painted row in `npm run test:renderer -- small`: brightness 0.05 of 255 off, flicker as before. Times and looks in the fair: open, only the Mac mini can tell.
+
+## Slivers glowed
+
+The sides of the bricks in the garden court are 6 mm high. With four samples a dot such a sliver mostly misses the middle of the dots it touches, and there the card asked for its colour, guessed from outside the triangle. A corner a little darker than the next then gave white dashes in the shade, and a dotted line across Herbst's dark window. The colours of corners are now asked for where the triangle is covered (`centroid`). A test holds that.
