@@ -212,12 +212,12 @@ bool viewFind( sampler2D depths, float side, float dots, vec4 nodes, vec4 last, 
   vec3 here = at.x * r + at.y * u;
   float slope = max( 0.5, dot( vd, d ) );
   vec2 where; near = 0.0;
-  for ( int i = 0; i < 3; i ++ ) {
+  for ( int i = 0; i < 2; i ++ ) {
     vec3 q = here + near * d;
     where = vec2( dot( q, vr ), dot( q, vu ) );
     if ( max( abs( where.x ), abs( where.y ) ) > 1.0 - 1.0 / dots ) return false;
     where = ( node + 0.5 + 0.5 * where ) / side;
-    if ( i < 2 ) near += ( textureLod( depths, where, lod ).b * 2.0 - 1.0 - dot( q, vd ) ) / slope;
+    if ( i < 1 ) near += ( textureLod( depths, where, lod ).b * 2.0 - 1.0 - dot( q, vd ) ) / slope;
   }
   found = vec3( where, lod );
   return true;

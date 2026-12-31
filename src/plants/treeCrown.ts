@@ -16,6 +16,7 @@ import {
   cardFrom,
   cardFragment,
   cardGeometry,
+  cardHead,
   cardPaint,
   cardVarying,
   crownViews,
@@ -527,7 +528,11 @@ function crownMaterial(
         .replace(begin, cardBegin)
         .replace(
           '#include <common>',
-          'uniform float cardMiddle, cardRadius;\n' + cardVarying + viewsText + '#include <common>',
+          'uniform float cardMiddle, cardRadius;\n' +
+            cardVarying +
+            viewsText +
+            cardHead +
+            '#include <common>',
         )
       const own = (text: string) =>
         text
@@ -1665,6 +1670,8 @@ export function plantCrowns(
       if (form.card) {
         const { cards, card } = form
         const list = cards.array as Float32Array
+        // The nearest first, so that a card behind others costs little.
+        far.sort((a, b) => sites[a].shown - sites[b].shown)
         if (far.length !== card.count || far.some((n, i) => list[i] !== n)) {
           list.set(far)
           cards.needsUpdate = true

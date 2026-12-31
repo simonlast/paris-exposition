@@ -2,7 +2,7 @@ import * as T from 'three'
 import { directionOf, viewText, wayOf } from '../marquetry/storedViews.ts'
 import { crownCellsGLSL } from '../light/crowns.ts'
 import type { Shape } from './crownNumbers.ts'
-import { growthGLSL } from './neighbours.ts'
+import { letThroughGLSL } from './neighbours.ts'
 import { usual } from './opening.ts'
 
 // A tree so far off that no leaf can be told from the next is one card turned to the eye. It shows the
@@ -196,6 +196,22 @@ export function crownViews(
   return { sheets: out.textures, radius: reach, low }
 }
 
+/** Before the vertex of a card. */
+export const cardHead = `
+// How much the trees around leave of what one sees here, a gap here and a spray there. Through a gap
+// one sees the next leaves in: of six layers from the front of the crown to its back, each hides half.
+float cardGrows(vec3 from,vec3 d,float block){
+  if(block<1.) return 1.;
+  vec3 girth=vec3(crown.y,crown.z,crown.y);
+  vec3 p=(from-vec3(0.,crown.x,0.))/girth, along=d/girth;
+  float a=dot(along,along), b=dot(p,along), through=sqrt(max(.04*a,b*b-a*(dot(p,p)-1.))), open=1.;
+  for(int i=0;i<6;i++){
+    float grows=leafGrowth(from+d*(-b+(1.-(float(i)+.5)/3.)*through)/a,block,crown.y);
+    open*=1.-.5*grows*grows;
+  }
+  return (1.-open)/.984;
+}
+`
 /** In the vertex of a card: turns it to the eye. In place of the leaf's own words (treeCrown.ts). */
 export const cardBegin = `
   mat3 place=mat3(instanceMatrix);
@@ -204,18 +220,22 @@ export const cardBegin = `
   // Straight lines stay straight when a tree is drawn out, so the views fit slender trees as well.
   vec3 towards=normalize((cameraPosition-instanceMatrix[3].xyz)*place/stretch-heart), rightward, upward;
   viewWay(towards,rightward,upward);
-  vec3 lies=heart+cardRadius*(position.x*rightward+position.y*upward);
+  // No wider and higher than the crown looks from here, as every dot around it costs as much as one of it.
+  vec2 at2=position.xy*min(vec2(1.),(vec2(crown.y,crown.z*length(towards.xz)+crown.y*abs(towards.y))+.35)/cardRadius);
+  viewsOf(towards,${side}.,vNodes,vLast);
+  vec3 lies=heart+cardRadius*(at2.x*rightward+at2.y*upward);
   vec3 transformed=bent(lies);
   mat3 rigid=mat3(place[0]/sqrt(stretch.x),place[1]/sqrt(stretch.y),place[2]/sqrt(stretch.z));
-  vCard=vec4(position.xy,stand.y,.5*fract(habit*17.3)-.25*step(.0001,habit));
+  vCard=vec4(at2,stand.y,.5*fract(habit*17.3)-.25*step(.0001,habit));
   vTowards=towards;
-  vSunward=solarDirection*rigid;
+  vSunward=normalize(solarDirection*rigid);
   vec3 round3=lies-vec3(0.,crown.x-.35*crown.y,0.);
   vCrown=normalMatrix*(place*(round3/stretch));
   vDeep=normalMatrix*(place*(cardRadius*towards/stretch));
   vec3 ray=solarDirection*place;
   // Where the crown bulges towards the eye.
-  vec2 aside=position.xy*min(1.,1./max(.001,length(position.xy)));
+  vec2 aside=at2*min(1.,1./max(.001,length(at2)));
+  vGrows=cardGrows(lies,towards,stand.y);
   vec3 bulge=aside.x*rightward+aside.y*upward+sqrt(max(0.,1.-dot(aside,aside)))*towards;
   // The card stands before the wood it hides, out to the half of its crown. Moved along the line of
   // sight it looks as large as before.
@@ -237,7 +257,10 @@ export const cardBegin = `
 `
 export const cardVarying = `
 varying vec4 vCard;
-varying vec3 vTowards,vSunward,vDeep;
+varying vec3 vDeep;
+varying float vGrows;
+flat varying vec3 vTowards,vSunward;
+flat varying vec4 vNodes,vLast;
 #ifdef CROWN_LIT
 flat varying float vLitBlock;
 #endif
@@ -248,48 +271,35 @@ uniform highp sampler2D views0,views1,views2;
 uniform float cardMiddle, cardRadius;
 uniform vec2 cardTone;
 uniform vec4 crown;
+${letThroughGLSL}
 ${viewText}
-${growthGLSL}
 #ifdef CROWN_LIT
 ${crownCellsGLSL}
 vec3 cAround;
 #endif
 vec4 cLeaf; vec3 cCrown; float cBeam; vec2 cSun; float cSheen;
-// How much the trees around leave of what one sees here, a gap here and a spray there. Through a gap
-// one sees the next leaves in: of six layers from the front of the crown to its back, each hides half.
-float cardGrows(vec3 beside,vec3 d,float block){
-  if(block<1.) return 1.;
-  vec3 from=vec3(0.,cardMiddle,0.)+cardRadius*beside, girth=vec3(crown.y,crown.z,crown.y);
-  vec3 p=(from-vec3(0.,crown.x,0.))/girth, along=d/girth;
-  float a=dot(along,along), b=dot(p,along), through=sqrt(max(.04*a,b*b-a*(dot(p,p)-1.))), open=1.;
-  for(int i=0;i<6;i++){
-    float grows=leafGrowth(from+d*(-b+(1.-(float(i)+.5)/3.)*through)/a,block,crown.y);
-    open*=1.-.5*grows*grows;
-  }
-  return (1.-open)/.984;
-}
 `
 export const cardPaint = `
   {
-    vec3 d=normalize(vTowards), r, u, found; vec4 nodes, last; float close;
-    viewWay(d,r,u); viewsOf(d,${side}.,nodes,last);
-    if(!viewFind(views2,${side}.,${dots}.,nodes,last,vCard.xy,r,u,d,found,close)) discard;
-    vec4 a=textureLod(views0,found.xy,found.z), b=textureLod(views1,found.xy,found.z), c=textureLod(views2,found.xy,found.z);
-    // A twig stays or goes as a whole. Which one is told by how its leaves lie, one in three facing any
-    // way in the mean, so that a picture from afar keeps the mean as well.
-    float grows=cardGrows(vCard.x*r+vCard.y*u,d,vCard.z);
-    a.a*=clamp(grows+8.*grows*(1.-grows)*(b.x-.333),0.,1.);
+    vec3 d=vTowards, r, u, found; float close;
+    viewWay(d,r,u);
+    if(!viewFind(views2,${side}.,${dots}.,vNodes,vLast,vCard.xy,r,u,d,found,close)) discard;
+    vec4 a=textureLod(views0,found.xy,found.z);
     // Less than one of a dot's four samples.
     if(a.a<.125) discard;
+    vec4 b=textureLod(views1,found.xy,found.z), c=textureLod(views2,found.xy,found.z);
+    // A twig stays or goes as a whole. Which one is told by how its leaves lie, one in three facing any
+    // way in the mean, so that a picture from afar keeps the mean as well.
+    a.a*=clamp(vGrows+8.*vGrows*(1.-vGrows)*(b.x-.333),0.,1.);
+    if(a.a<.125) discard;
     diffuseColor.a=a.a;
-    vec3 sunward=normalize(vSunward);
+    vec3 sunward=vSunward;
     vec2 beside=normalize(sunward.xz);
     vec4 near4=max(vec4(0.),vec4(beside,-beside)); near4*=near4;
     cBeam=letThrough(dot(vec4(a.gb,c.g,c.a),near4),vCard.z);
     cLeaf=vec4(letThrough(a.r,vCard.z),0.,.5,cardTone.x+vCard.w);
     cCrown=normalize(vCrown+close*vDeep);
     #ifdef CROWN_LIT
-      // Leaves deep in the crown have the light of where they hang.
       cAround=vAround;
       if(vOuter>-1.5) cAround=crownCellsAt(vec3(0.,cardMiddle,0.)+cardRadius*(vCard.x*r+vCard.y*u+close*d),vLitBlock).rgb*12.-9.;
     #endif

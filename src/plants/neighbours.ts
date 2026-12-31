@@ -69,6 +69,8 @@ export function woodGrowth(radius: number, ...at: Parameters<typeof told>) {
   return Math.max(left, step(bough[0], bough[1], radius))
 }
 
+/** How much light or sky gets in where the trees around have thinned a crown. */
+export const letThroughGLSL = `float letThrough(float light,float block){ return block<1.?light:pow(max(light,1e-4),sqrt(fract(block))); }`
 /** The blocks as the card has them, side by side: so many in a row. */
 const abreast = 64
 export const crownGrowth = { value: new T.Data3DTexture(new Uint8Array([255]), 1, 1, 1) }
@@ -110,7 +112,7 @@ float growthAt(vec3 p,float block,float radius){
 }
 // Light that got past some leaves of a whole crown gets past fewer of them now. Most of a leaf's
 // shade comes from its own spray, which stays whole, so it is the root of the share that counts.
-float letThrough(float light,float block){ return block<1.?light:pow(max(light,1e-4),sqrt(fract(block))); }
+${letThroughGLSL}
 float leafGrowth(vec3 p,float block,float radius){
   if(block<1.) return 1.;
   float grows=growthAt(p,block,radius);
