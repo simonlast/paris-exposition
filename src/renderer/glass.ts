@@ -1,10 +1,8 @@
 import * as T from 'three'
 import { leavesInGlass, reflectedCity } from '../kit/kit.ts'
-import { reflectedGround } from '../ground/ground.ts'
 import { freely, type Allowance } from '../marquetry/allowance.ts'
 import { softer } from './joined.ts'
 import type { PlantsFor } from './around.ts'
-import { reflectedRow } from './detail.ts'
 import { oppositeGLSL, oppositePictures, type TakenStreet } from './opposite.ts'
 import { paneMasks } from './paneMask.ts'
 import { takePanes } from './panes.ts'
@@ -811,13 +809,7 @@ const clipped = new T.Matrix4(),
 const seenBy = ({ projectionMatrix, matrixWorldInverse }: T.Camera) =>
   sight.setFromProjectionMatrix(clipped.multiplyMatrices(projectionMatrix, matrixWorldInverse))
 // Beside what is on every layer. Plants are the same as the visitor sees, not a rough stand-in.
-export const seenInGlass = () => [
-  reflectedGround,
-  reflectedCity,
-  leavesInGlass,
-  reflectedRow(1),
-  reflectedRow(2),
-]
+export const seenInGlass = () => [reflectedCity, leavesInGlass]
 export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   const { street } = sheets
   const farOnes = glints(scene, sheets),

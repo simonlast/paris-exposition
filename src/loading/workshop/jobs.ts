@@ -7,7 +7,6 @@ import { castForm, coursForms, keepCastings, type CoursForm } from '../../places
 import { castItaly, keepItaly, type ItalianPart } from '../../places/italy/index.ts'
 import { harvest, reliefTemplate } from '../../kit/kit.ts'
 import { lambert } from '../../places/lambert/lambert.ts'
-import { formName, keepTiers, tierShapes, tiersReady } from '../../renderer/tiers.ts'
 import { pomoneInside } from '../../places/pomone/pomoneHall.ts'
 import { onEsplanade } from '../../places/south/index.ts'
 import type { Relief, Result } from './result.ts'
@@ -96,7 +95,7 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
     return order.get(key)! % shares === job.share
   }
   const reliefs: Relief[] = []
-  for (const { key, shape, size } of harvest(
+  for (const { key, shape } of harvest(
     mine,
     job.kind === 'lambert'
       ? lambert
@@ -106,13 +105,7 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
         },
   )) {
     if (!portable(shape)) continue
-    const tiers = size ? tierShapes(shape, size) : []
-    reliefs.push({
-      key,
-      shape: packer.add(shape),
-      size: size?.toArray(),
-      tiers: tiers.map((g) => packer.add(g)),
-    })
+    reliefs.push({ key, shape: packer.add(shape) })
   }
   // Some builders keep a part they use in several shapes, so send copies.
   return { result: { kind: job.kind, pack: packer.pack, reliefs }, transfer: [] }
@@ -120,7 +113,7 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
 
 // Everything else that a build made while it put the whole fair together, and which
 // shape of the scene each one is.
-export function collect({ made, reliefs, tiers }: Recorded) {
+export function collect({ made, reliefs }: Recorded) {
   const packer = new Packer()
   const stand: T.BufferGeometry[] = []
   const add = (g: T.BufferGeometry, own = g) => {
@@ -131,35 +124,17 @@ export function collect({ made, reliefs, tiers }: Recorded) {
   const list: Relief[] = []
   for (const [key, { shape, copy }] of reliefs) {
     if (!portable(copy)) continue
-    const found = tiers.find((t) => t.shape === shape)
-    list.push({
-      key,
-      shape: add(copy, shape),
-      size: found?.size.toArray(),
-      tiers: (found?.shapes ?? []).map((g) => add(g === shape ? copy : g, g)),
-    })
+    list.push({ key, shape: add(copy, shape) })
   }
   const own = [...made].map(([key, { shapes, stand, rest }]) => {
     if (!shapes.every(portable)) throw Error('Only plain shapes can be made in advance: ' + key)
     return { key, shapes: shapes.map((g, i) => add(g, stand[i])), rest }
   })
-  // The large shapes among all others come from files of their own, so only what was made of them.
-  const known = new Set([...reliefs.values()].map(({ shape }) => shape))
-  const simpler = new Map<string, number[]>()
-  for (const { shape, size, shapes, came } of tiers) {
-    const name = came || known.has(shape) ? undefined : formName(shape, size)
-    if (!name || simpler.has(name) || !shapes.every((g) => g === shape || portable(g))) continue
-    simpler.set(
-      name,
-      shapes.map((g) => (g === shape ? -1 : add(g))),
-    )
-  }
   const result = {
     kind: 'made',
     pack: packer.pack,
     reliefs: list,
     made: own,
-    tiers: [...simpler].map(([name, tiers]) => ({ name, tiers })),
   } satisfies Result
   return { result, stand }
 }
@@ -195,19 +170,6 @@ function give(result: Result, shapes: T.BufferGeometry[]) {
   if (result.kind === 'made') {
     for (const { key, shapes: own, rest } of result.made)
       keepMade(key, { shapes: own.map((i) => shapes[i]), rest })
-    for (const { name, tiers } of result.tiers ?? [])
-      tiersReady(
-        name,
-        tiers.map((i) => shapes[i]),
-      )
   }
-  for (const { key, shape, size, tiers } of result.reliefs) {
-    reliefTemplate(key, shapes[shape])
-    if (size)
-      keepTiers(
-        shapes[shape],
-        new T.Vector3().fromArray(size),
-        tiers.map((i) => shapes[i]),
-      )
-  }
+  for (const { key, shape } of result.reliefs) reliefTemplate(key, shapes[shape])
 }

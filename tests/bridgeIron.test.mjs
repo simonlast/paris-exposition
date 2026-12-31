@@ -125,7 +125,7 @@ test('AFGC · 15 separate steel ribs and 1:17 rise over 107 m', () => {
   assert.ok(Math.abs(archSoffit(0) - archSoffit(53.5) - 107 / 17) < 1e-6)
 })
 
-test('Only fully occluded iron leaves the street view. Mirrors retain the low-detail mesh.', () => {
+test('Only fully occluded iron leaves the street view. Mirrors show the same castings.', () => {
   const eye = new T.PerspectiveCamera()
   eye.layers.enable(closeCity)
   for (const sign of [-1, 1]) {
@@ -159,11 +159,11 @@ test('Only fully occluded iron leaves the street view. Mirrors retain the low-de
     // Turned balusters, round from every side.
     [closeCity, 140000],
     [underBridge, 104000],
-    [reflectedCity, 7600],
   ]) {
     const [left, right] = on(layer)
     assert.equal(left.geometry, right.geometry)
     assert.ok(left.geometry.index.count / 3 < limit)
+    assert.ok(left.layers.isEnabled(reflectedCity) && right.layers.isEnabled(reflectedCity))
     assert.ok(left.geometry.attributes.normal.array.every(Number.isFinite))
   }
 })
@@ -174,7 +174,7 @@ test('DELZA walk · lamp culling preserves every offscreen caster and reflection
   const rows = (layer) => scene.children.filter((m) => m.isInstancedMesh && m.layers.isEnabled(layer))
   // The metal stands still and is judged piece by piece. The page fills only the rows of glass.
   const eye = rows(closeCity).filter((m) => m.geometry.attributes.levelMix),
-    sun = rows(lampShadow),
+    sun = scene.children.filter((m) => m.isInstancedMesh && m.castShadow),
     mirror = rows(reflectedCity)
   const triangles = (meshes) => meshes.reduce((t, m) => t + (m.count * m.geometry.index.count) / 3, 0)
   const keys = (meshes) =>

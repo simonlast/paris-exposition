@@ -86,14 +86,11 @@ test('Rol 751 · finial and three visible side lanterns of the SW standard', () 
   const front = lower.filter(([x]) => x > 540 && x < 685)
   const frontTop = Math.min(...front.map(([, y]) => y))
   assert.ok(Math.abs(frontTop - 480) < 30)
-  // The southwest has independent geometry. Each reflection must use the
-  // light mesh of the corresponding casting, including the other three.
+  // The southwest has independent geometry. The water shows the very
+  // same lamps.
   for (const part of lamp.children) closed(part.geometry)
   assert.notEqual(lamp.children[1].geometry, lamps[0].children[1].geometry)
   const mirrors = scene.children.filter((o) => o.layers.isEnabled(reflectedCity))
-  const lightOf = (sw) =>
-    mirrors.find((o) => (o.position.x < 0 && o.position.z > 0) === sw).children[1].geometry
-  assert.notEqual(lightOf(true), lightOf(false))
   assert.equal(mirrors.length, 4)
   for (const mirror of mirrors) {
     const matching = lamps.find((o) => o.position.equals(mirror.position))
@@ -114,8 +111,6 @@ test('Rol 751 · finial and three visible side lanterns of the SW standard', () 
       }
       assert.ok(Math.abs(floor - 1.205) < 1e-5)
     }
-    assert.equal(mirror.children[1].geometry, lightOf(matching === lamp))
-    assert.ok(!mirror.children[1].layers.isEnabled(closeCity))
   }
 })
 
@@ -229,7 +224,7 @@ test('Rol 751 · the table follows the quay, with a recessed throat and two dist
     copies = []
   bridgeCandelabra(scene, copies)
   scene.updateMatrixWorld()
-  assert.equal(copies.length, 2)
+  assert.equal(copies.length, 1)
   const [table] = copies
   for (const copy of copies) {
     assert.equal(copy.geometry, table.geometry)
@@ -322,18 +317,15 @@ test('Principal lamps · no glazing bar projects through the groove above the ri
     }
 })
 
-test('Corner lamps share the glass at each density and retain the independent SW bronze', () => {
+test('Corner lamps share the glass and retain the independent SW bronze', () => {
   const scene = new T.Scene()
   bridgeCandelabra(scene)
-  for (const [layer, level] of [
-    [closeCity, 2],
-    [reflectedCity, 0],
-  ]) {
-    const lamps = scene.children.filter((o) => o.layers.isEnabled(layer))
+  {
+    const lamps = scene.children
     const sw = lamps.find((o) => o.position.x < 0 && o.position.z > 0)
     const [, metal, glass] = sw.children
     for (const lamp of lamps) assert.ok(lamp.children[2].geometry === glass.geometry)
-    const [, soloMetal, soloGlass] = standard(true, level, true).children
+    const [, soloMetal, soloGlass] = standard(true, 2, true).children
     for (const [assembled, solo] of [
       [metal, soloMetal],
       [glass, soloGlass],
@@ -386,19 +378,18 @@ test('Rol 751 · main globe lies between the eave, the belt and the basket lip',
 
 // A direct build and the scene assembled before a worker reply must use
 // identical slots. Do not silently regenerate a second copy of the glass.
-test('Every corner and its reflection retain the reserved density slots', () => {
-  const slots = Array.from({ length: 6 }, () => new T.BufferGeometry())
+test('Every corner lamp takes the reserved shapes, for the eye and the water', () => {
+  const slots = Array.from({ length: 3 }, () => new T.BufferGeometry())
   const scene = new T.Scene()
   bridgeCandelabra(scene, [], slots)
-  assert.equal(scene.children.length, 8)
-  assert.equal(scene.children.filter((o) => o.layers.isEnabled(closeCity)).length, 4)
+  assert.equal(scene.children.length, 4)
   for (const lamp of scene.children) {
     const sw = lamp.position.x < 0 && lamp.position.z > 0
-    const seen = lamp.layers.isEnabled(closeCity)
+    for (const layer of [closeCity, reflectedCity]) assert.ok(lamp.layers.isEnabled(layer))
     const [, metal, glass] = lamp.children
-    assert.ok(metal.geometry === slots[3 * Number(seen) + Number(sw)])
-    assert.ok(glass.geometry === slots[3 * Number(seen) + 2])
+    assert.ok(metal.geometry === slots[Number(sw)])
+    assert.ok(glass.geometry === slots[2])
     assert.equal(glass.material.transparent, true)
-    assert.equal(metal.castShadow, seen)
+    assert.equal(metal.castShadow, true)
   }
 })

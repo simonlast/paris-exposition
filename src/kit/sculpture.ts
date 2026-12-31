@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { closeCity, reflectedCity } from './kit.ts'
+import { closeCity, inMirrors } from './kit.ts'
 import { file } from '../loading/files.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
 import { rad } from '../world/model.ts'
@@ -400,6 +400,7 @@ function place(
     const mesh = new T.Mesh(g, m)
     mesh.receiveShadow = true
     mesh.layers.set(closeCity)
+    inMirrors(mesh)
     stand.add(mesh)
     return mesh
   }
@@ -423,13 +424,7 @@ function place(
   caster.scale.copy(stand.scale)
   caster.castShadow = true
   caster.layers.set(lampShadow)
-  const mirror = new T.Mesh(cast.far, farFinish)
-  mirror.position.copy(stand.position)
-  mirror.rotation.copy(stand.rotation)
-  mirror.scale.copy(stand.scale)
-  mirror.receiveShadow = true
-  mirror.layers.set(reflectedCity)
-  scene.add(stand, caster, mirror)
+  scene.add(stand, caster)
   return { site, full, first }
 }
 

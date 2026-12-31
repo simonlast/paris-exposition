@@ -35,7 +35,7 @@ import { lampShadow } from '../places/bridge/bridgeLights'
 import { sunOnly } from '../renderer/cast'
 import { fairBand, hazySun, housed, prepareCasterPrograms, streetShadows } from '../renderer/shadow'
 import { forms, good } from '../renderer/standIns'
-import { closeGround, reflectedGround } from '../ground/ground'
+import { closeGround } from '../ground/ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
 import { joinSeeThrough } from '../renderer/seeThrough.ts'
@@ -493,7 +493,7 @@ export async function world(
   joinSeeThrough(scene)
   scene.matrixWorldAutoUpdate = false
   await turn()
-  const selectAerialDetail = aerialDetail(scene)
+  const selectAerialDetail = aerialDetail(scene, cityShade)
   const {
     update: updateShadow,
     draw: drawShadow,
@@ -980,9 +980,6 @@ export async function world(
       if (riverFarFromDeck(eye)) reflection.layers.set(skyline)
       else {
         reflection.layers.set(0)
-        reflection.layers.enable(4)
-        reflection.layers.enable(5)
-        reflection.layers.enable(reflectedGround)
         reflection.layers.enable(reflectedCity)
         reflection.layers.enable(roughPlants)
       }

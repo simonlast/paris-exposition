@@ -11,9 +11,7 @@ import { keyCasting } from '../src/places/bridge/keyCasting.ts'
 const shape = keyCasting()
 const range = 0.68
 const data = readFileSync(new URL('../src/kit/gilding.bin', import.meta.url))
-const { main } = decodeGilding(
-  data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
-).nymphs
+const main = decodeGilding(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength)).nymphs
 // Expand into fresh floats. Applying a world transform to the normalized
 // Int16 position buffer itself would clamp every coordinate outside [-1,1].
 const figures = new T.BufferGeometry()

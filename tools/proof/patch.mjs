@@ -18,19 +18,6 @@ const rules = [
     for: 'reference',
     maybe: true,
   },
-  {
-    file: 'src/renderer/tiers.ts',
-    find: 'const height = 1300',
-    put: `$& * ${finer}`,
-    for: 'reference',
-    maybe: true,
-  },
-  {
-    file: 'src/renderer/detail.ts',
-    find: 'elements[5] * height * 0.5',
-    put: `$& * ${finer}`,
-    for: 'reference',
-  },
   { file: 'src/plants/foliage.ts', find: '0.12, 1.4)', put: `$& / ${finer}`, for: 'reference' },
   {
     file: 'src/plants/meadow.ts',

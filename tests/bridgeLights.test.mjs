@@ -12,8 +12,9 @@ test('DELZA · over 181 poses the glass of the lamps passes between its densitie
   const rows = (layer) => scene.children.filter((m) => m.isInstancedMesh && m.layers.isEnabled(layer))
   const eye = rows(closeCity).filter((m) => m.material.transparent),
     metal = rows(closeCity).filter((m) => !m.material.transparent),
+    [cast] = metal,
     sun = rows(lampShadow),
-    mirrors = rows(reflectedCity)
+    mirrors = rows(reflectedCity).filter((m) => m !== cast)
   const camera = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
   const frustum = new T.Frustum(),
     matrix = new T.Matrix4()
@@ -39,22 +40,18 @@ test('DELZA · over 181 poses the glass of the lamps passes between its densitie
     }
   }
   shape.expandByScalar(0.001)
-  // The metal of a row and its glass stand in the same places.
-  function pair(rows) {
-    const [metal, glass] = [false, true].map((t) => rows.filter((m) => m.material.transparent === t))
-    assert.equal(metal[0].instanceMatrix, glass[0].instanceMatrix)
-    assert.equal(metal[0].count, glass[0].count)
-    return metal
-  }
+  // Eye, river and sun have the metal in one. Its glass stands in the same places.
+  assert.ok(cast.castShadow && cast.layers.isEnabled(reflectedCity))
   const key = (mesh, i) => {
     mesh.getMatrixAt(i, matrix)
     return matrix.elements.join(',')
   }
-  const [mirror] = pair(mirrors)
-  const [caster] = pair(sun)
+  const [mirror] = mirrors,
+    [caster] = sun
+  assert.equal(cast.instanceMatrix, mirror.instanceMatrix)
   // One persistent, complete shadow model per site. Never select the sun
   // geometry from the position that happened to refresh the shadow cache.
-  assert.equal(sun.length, 2)
+  assert.equal(sun.length, 1)
   for (const mesh of sun) {
     assert.equal(mesh.instanceMatrix, mirror.instanceMatrix)
     assert.equal(mesh.instanceMatrix.version, 0)
@@ -112,7 +109,6 @@ test('DELZA · over 181 poses the glass of the lamps passes between its densitie
         assert.ok(expected[level].delete(id))
       }
     }
-    assert.equal(pair(sun)[0], caster)
     assert.equal(caster.count, shadows.size)
     assert.equal(caster.instanceMatrix.version, 0)
     verifyUpload(caster.instanceMatrix, caster.count)

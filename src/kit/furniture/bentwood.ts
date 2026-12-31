@@ -3,7 +3,7 @@
 // tables on crossed legs, wicker armchairs in blue and in cream, and laid tables.
 import * as T from 'three'
 import { fuse, painted, sheet, slab, type V3 } from '../southKit.ts'
-import { curve, rod, tiered } from './chairs.ts'
+import { curve, rod } from './chairs.ts'
 
 const mix = (a: number, b: number, t: number) => {
   const c = (s: number) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t) << s
@@ -23,11 +23,10 @@ const both = [-1, 1]
 const seatTop = 0.455
 
 // One in four backs has canes that fan out from the seat. The others stand upright.
-function caneForm(fan: boolean, seed: number, fine: boolean) {
+function caneForm(fan: boolean, seed: number) {
   const paint = cane(seed)
   const parts: T.BufferGeometry[] = []
-  const line = (points: V3[], r: number, n: number) =>
-    parts.push(rod(curve(points, fine ? n : Math.ceil(n / 4)), r, paint, fine ? 8 : 4))
+  const line = (points: V3[], r: number, n: number) => parts.push(rod(curve(points, n), r, paint, 8))
   // The hoop and the back legs are one bent cane.
   const lean = (y: number) => -0.185 - 0.2 * Math.max(0, y - seatTop) ** 1.15
   const half: V3[] = [
@@ -73,7 +72,7 @@ function caneForm(fan: boolean, seed: number, fine: boolean) {
     0.015,
     48,
   )
-  const n = fine ? 26 : 5
+  const n = 26
   for (const back of [false, true])
     parts.push(
       sheet(
@@ -84,7 +83,7 @@ function caneForm(fan: boolean, seed: number, fine: boolean) {
           const [p, q] = [2 * u - 1, 2 * v - 1]
           const m = Math.max(Math.abs(p), Math.abs(q)),
             [x, , z] = plan(Math.atan2(q, p), m)
-          const weave = fine ? 0.0016 * ((Math.round(u * n) + Math.round(v * n)) % 2) : 0
+          const weave = 0.0016 * ((Math.round(u * n) + Math.round(v * n)) % 2)
           return [x, seatTop + 0.004 - 0.01 * (1 - m) + weave - (back ? 0.006 : 0), z]
         },
         (x, _y, z) =>
@@ -129,10 +128,10 @@ function caneForm(fan: boolean, seed: number, fine: boolean) {
   )
   return fuse(...parts)
 }
-export const caneChair = (fan: boolean, seed = 1) => tiered((fine) => caneForm(fan, seed, fine))
+export const caneChair = (fan: boolean, seed = 1) => caneForm(fan, seed)
 
 // A folding table with a painted top. Its legs cross under the long sides.
-function crossedForm(fine: boolean) {
+function crossedForm() {
   const wood = 0xe9e7d8,
     edge = 0xd2d0be,
     iron = 0x8f9a86
@@ -147,7 +146,7 @@ function crossedForm(fine: boolean) {
         ((i + 0.5) / boards - 0.5) * d,
         w,
         0.022,
-        d / boards - (fine ? 0.004 : 0),
+        d / boards - 0.004,
         mix(wood, edge, 0.5 * roll(i + 3)),
       ),
     )
@@ -163,7 +162,7 @@ function crossedForm(fine: boolean) {
           ],
           0.013,
           (_x, y) => mix(y < 0.05 ? 0x9a9d8b : 0xe0decd, iron, 0.2),
-          fine ? 8 : 4,
+          8,
         ),
       )
     leg(-0.27, 0.23, s * 0.2)
@@ -175,18 +174,18 @@ function crossedForm(fine: boolean) {
         [new T.Vector3(x * 0.2, 0.11, -0.2), new T.Vector3(x * 0.2, 0.11, 0.2)],
         0.009,
         () => 0xb5b5a2,
-        fine ? 7 : 4,
+        7,
       ),
     )
   return fuse(...parts)
 }
-export const crossedTable = () => tiered(crossedForm)
+export const crossedTable = () => crossedForm()
 
 // Woven armchair. The arms run on into the back. Blue with a cream thread, or cream.
-function wickerForm(blue: boolean, fine: boolean) {
+function wickerForm(blue: boolean) {
   const [body, thread] = blue ? [0x46608f, 0xb9bdb8] : [0xe0d3b2, 0xa88b5c]
   const parts: T.BufferGeometry[] = []
-  const [nu, nv] = fine ? [84, 34] : [16, 5]
+  const [nu, nv] = [84, 34]
   // From the front of one arm round the back to the other.
   const rim = (u: number) => {
     const a = Math.abs(2 * u - 1)
@@ -216,7 +215,7 @@ function wickerForm(blue: boolean, fine: boolean) {
         nv,
         (u, v) => {
           const y = 0.2 + (rim(u) - 0.2) * v
-          const k = fine ? 0.0035 * weave(Math.round(u * nu), Math.round(v * nv)) : 0
+          const k = 0.0035 * weave(Math.round(u * nu), Math.round(v * nv))
           return round(u, y, inner ? k - 0.012 : k)
         },
         (x, y, z) => {
@@ -232,7 +231,7 @@ function wickerForm(blue: boolean, fine: boolean) {
       ),
     )
   const line = (points: V3[], r: number, n: number, colour = body) =>
-    parts.push(rod(curve(points, fine ? n : Math.ceil(n / 4)), r, () => colour, fine ? 7 : 4))
+    parts.push(rod(curve(points, n), r, () => colour, 7))
   // Plaited rims, the seat and its feet.
   line(
     Array.from({ length: 25 }, (_, i) => round(i / 24, rim(i / 24) + 0.004, -0.004)),
@@ -247,16 +246,14 @@ function wickerForm(blue: boolean, fine: boolean) {
   )
   for (const u of [0, 1])
     line([round(u, 0.2, -0.004), round(u, 0.42, -0.004), round(u, 0.655, -0.004)], 0.015, 8)
-  const m = fine ? 24 : 4
+  const m = 24
   parts.push(
     sheet(
       m,
       m,
       (u, v) => [
         (u - 0.5) * 0.49,
-        0.425 +
-          0.012 * Math.sin(Math.PI * u) +
-          (fine ? 0.002 * weave(Math.round(u * m), Math.round(v * m)) : 0),
+        0.425 + 0.012 * Math.sin(Math.PI * u) + 0.002 * weave(Math.round(u * m), Math.round(v * m)),
         (v - 0.5) * 0.46 - 0.0,
       ],
       (x, _y, z) => mix(body, thread, 0.15 + 0.3 * roll(Math.round(x * 60) + 7 * Math.round(z * 60))),
@@ -309,10 +306,10 @@ function wickerForm(blue: boolean, fine: boolean) {
   }
   return fuse(...parts)
 }
-export const wickerChair = (blue: boolean) => tiered((fine) => wickerForm(blue, fine))
+export const wickerChair = (blue: boolean) => wickerForm(blue)
 
 // A small table under a white cloth laid cornerwise, with a napkin folded to a point.
-function laidForm(places: number, fine: boolean) {
+function laidForm(places: number) {
   const parts: T.BufferGeometry[] = []
   const [r, top] = [0.33, 0.74]
   for (const a of both)
@@ -322,7 +319,7 @@ function laidForm(places: number, fine: boolean) {
           [new T.Vector3(a * 0.27, 0.01, b * 0.27), new T.Vector3(a * 0.26, top - 0.02, b * 0.26)],
           0.017,
           () => 0x8b6f4b,
-          fine ? 8 : 4,
+          8,
         ),
       )
   for (const s of both)
@@ -342,7 +339,7 @@ function laidForm(places: number, fine: boolean) {
     )
   parts.push(slab(0, top - 0.012, 0, 2 * r, 0.02, 2 * r, 0xa08863))
   // The cloth breaks at the edge of the table and falls in soft folds.
-  const n = fine ? 44 : 14
+  const n = 44
   const cloth = (u: number, v: number): V3 => {
     const [p, q] = [(2 * u - 1) * 0.6, (2 * v - 1) * 0.6]
     const [x, z] = [(p + q) * 0.7071, (p - q) * 0.7071]
@@ -376,7 +373,7 @@ function laidForm(places: number, fine: boolean) {
   for (let k = 0; k < places; k++) {
     const a = k * (6.283 / places) + 0.6,
       [x, z] = [0.17 * Math.sin(a), 0.17 * Math.cos(a)]
-    const m = fine ? 18 : 6
+    const m = 18
     for (const inside of [false, true])
       parts.push(
         sheet(
@@ -394,4 +391,4 @@ function laidForm(places: number, fine: boolean) {
   }
   return painted(fuse(...parts))
 }
-export const laidTable = (places: number) => tiered((fine) => laidForm(places, fine))
+export const laidTable = (places: number) => laidForm(places)

@@ -9,6 +9,7 @@ import { insidePomone } from '../src/places/pomone/pomone'
 import { parisLight } from '../src/light/parisLight'
 import { loadCity } from '../src/places/city/paris'
 import { loadSculpture, sculpture } from '../src/kit/sculpture'
+import { massesOf } from './light/masses.ts'
 
 // Average linear colour of a map, weighted by coverage. Cached per image.
 const means = new Map()
@@ -133,8 +134,8 @@ export function solid(scene) {
     if (!mat?.color || mat.transparent) return
     // The lining of a room with its own light has no shadows, but closes it.
     if (!m.castShadow && !m.receiveShadow && !m.userData.lining) return
-    // Coarse copies for the river and the window mirrors.
-    if (m.userData.mirrorOnly) return
+    // Rods too thin for the sun's map as well.
+    if (m.userData.tooThin) return
     // Copies of the city that only the sun sees.
     if (m.name.startsWith('Shade of ')) return
     // Cloth that lets the day through, such as the British cotton ceiling.
@@ -156,7 +157,7 @@ function copies(m, near) {
   const all = Array.from({ length: m.isInstancedMesh ? m.count : 1 }, (_, c) => c)
   if (!near) return all
   const [x, z, reach] = near
-  const g = m.userData.masses ?? m.geometry
+  const g = massesOf(m)
   g.computeBoundingSphere()
   const at = new T.Matrix4(),
     ball = new T.Sphere()
@@ -177,7 +178,7 @@ export async function exportScene(near) {
   const standing = new Map(meshes.map(([m]) => [m, copies(m, near)]))
   let total = 0
   for (const [m, which] of standing) {
-    const g = m.userData.masses ?? m.geometry
+    const g = massesOf(m)
     total += ((g.index ?? g.attributes.position).count / 3) * which.length
   }
   const positions = new Float32Array(total * 9)
@@ -197,7 +198,7 @@ export async function exportScene(near) {
     heart = new T.Vector3(),
     tint = new T.Color()
   for (const [m, mat] of meshes) {
-    const g = m.userData.masses ?? m.geometry
+    const g = massesOf(m)
     const pos = g.attributes.position,
       index = g.index,
       vc = mat.vertexColors ? g.attributes.color : null

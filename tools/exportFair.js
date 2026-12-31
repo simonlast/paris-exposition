@@ -12,7 +12,7 @@ import { crownGrowth } from '../src/plants/neighbours'
 function clear(scene) {
   const out = []
   scene.traverse((m) => {
-    if (!m.isMesh || !m.visible || !m.geometry.attributes.position || m.userData.mirrorOnly) return
+    if (!m.isMesh || !m.visible || !m.geometry.attributes.position || m.userData.tooThin) return
     const mat = Array.isArray(m.material) ? m.material[0] : m.material
     if (mat?.color && (mat.transparent || m.userData.sheer)) out.push([m, mat])
   })
