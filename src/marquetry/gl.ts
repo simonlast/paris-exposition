@@ -1663,7 +1663,6 @@ export async function glOver(
     asked: number
   }
   const smalls = new Map<string, Small>()
-  let smallsMade = 0
   /** Both stages, or nothing for a finish that needs its dots. */
   function smallTexts(p: Program, how: Kind_) {
     if (!p.parts) return
@@ -1710,8 +1709,6 @@ export async function glOver(
       },
       (made) => {
         one.made = made
-        // Draws that three.js makes by itself are asked for in each picture, so no list has to be written again.
-        if (!picked) smallsMade++
       },
     )
     return one
@@ -3411,9 +3408,6 @@ export async function glOver(
         fresh(list)
         // What was drawn with its numbers before must have them until it is done.
         if (list.epoch === epoch) submit()
-        // Written down again with the finishes that have come since for small triangles.
-        if (list.smallsMade !== smallsMade) list.renew()
-        list.smallsMade = smallsMade
         const bundles = list.play()
         list.epoch = epoch
         if (!bundles.length && !mine.length && !alone.length) return
