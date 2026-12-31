@@ -18,6 +18,7 @@ import {
   riverMirrorLasts,
   waterPart,
 } from '../src/renderer/riverCamera.ts'
+import { stripOf } from '../src/renderer/strips.ts'
 import { nearFrom } from '../src/app/near.ts'
 import { softer } from '../src/renderer/joined.ts'
 import { groundLevel } from '../src/ground/ground.ts'
@@ -440,11 +441,12 @@ test('Seine · a mirror drawn on the way serves a step and a small turn, and all
 })
 
 // Moves an eye and tells for each picture how much of a mirror was drawn: all of it, a part or none.
-function drawnOnTheWay(eye, pictures, move) {
+function drawnOnTheWay(eye, pictures, move, lives = Infinity) {
   const lasts = riverMirrorLasts(),
     ahead = riverMirrorAhead(),
     list = []
-  let next
+  let next,
+    since = 0
   for (let n = 0; n < pictures; n++) {
     move(eye, n)
     eye.updateMatrixWorld()
@@ -453,19 +455,21 @@ function drawnOnTheWay(eye, pictures, move) {
     let share = 0
     ahead.follow(eye)
     if (!next && lasts.serves(eye, from)) {
-      const of = ahead.begin(eye, from, lasts)
+      const of = ahead.begin(eye, from, lasts, n - since >= lives)
       if (of > 1) next = { part: 0, of }
     }
     if (next) {
       share = 1 / next.of
       if (++next.part === next.of) {
         next = undefined
+        since = n
         lasts.drawn(ahead.eye, mirrorScaleMoving)
       }
     }
     if (!lasts.serves(eye, from)) {
       next = undefined
       share += 1
+      since = n
       lasts.drawn(eye, mirrorScaleMoving)
       assert.ok(lasts.serves(eye, from))
     }
@@ -479,7 +483,7 @@ const turned = () => {
   return eye
 }
 
-test('Seine · whoever flies evenly gets the next mirror in parts, and never a whole one', () => {
+test('Seine · whoever flies evenly gets the next mirror in strips, and never a whole one', () => {
   const shares = drawnOnTheWay(turned(), 190, (eye, n) => {
     eye.position.set(0, 45, -300 + n)
     eye.rotation.set(-0.24, Math.PI, 0)
@@ -488,13 +492,66 @@ test('Seine · whoever flies evenly gets the next mirror in parts, and never a w
     shares.map((s, n) => (s >= 1 ? n : -1)).filter((n) => n >= 0),
     [0],
   )
-  assert.ok(Math.max(...shares.slice(1)) <= 0.5)
+  assert.ok(Math.max(...shares.slice(1)) <= 1 / 3)
   // This eye moves a metre in each picture.
   const drawn = [
     [1, 111],
     [111, 190],
-  ].map(([from, to]) => shares.slice(from, to).filter(Boolean).length / 2)
+  ].map(([from, to]) => shares.slice(from, to).reduce((a, b) => a + b, 0))
   assert.ok(drawn[0] <= 6 && drawn[1] <= 9, `${drawn} mirrors on 110 and 79 m`)
+})
+
+test('Seine · clouds and finer shapes come in strips too, at an even hand and an uneven one', () => {
+  let seed = 7
+  const any = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (const uneven of [0, 0.4, 0.9]) {
+    let z = -300
+    const shares = drawnOnTheWay(
+      turned(),
+      600,
+      (eye) => {
+        eye.position.set(0, 60, (z += 0.15 * (1 + uneven * (2 * any() - 1))))
+        eye.rotation.set(-0.24, Math.PI, 0)
+      },
+      60,
+    )
+    const whole = shares.slice(1).filter((s) => s >= 1).length
+    const all = shares.slice(1).reduce((a, b) => a + b, 0)
+    assert.equal(whole, 0)
+    assert.ok(all >= 7 && all <= 14, `${all} mirrors in ten seconds`)
+  }
+})
+
+test('Seine · a strip is that part of the whole mirror, dot for dot', () => {
+  const eye = turned(),
+    mirror = new T.PerspectiveCamera()
+  eye.position.set(20, 45, -200)
+  eye.rotation.set(-0.24, Math.PI + 0.3, 0)
+  eye.updateMatrixWorld()
+  assert.ok(reflectCamera(eye, mirror, mirrorScaleMoving, waterPart(eye, mirrorScaleMoving)))
+  const whole = mirror.projectionMatrix.clone(),
+    p = new T.Vector4(),
+    q = new T.Vector4()
+  let next = 0
+  for (let part = 0; part < 7; part++) {
+    mirror.projectionMatrix.copy(whole)
+    const { from, wide } = stripOf(mirror, 1024, { part, of: 7 })
+    assert.equal(from, next)
+    next += wide
+    for (const at of [
+      [3, 2, -50, 1],
+      [-40, 9, -300, 1],
+    ]) {
+      p.set(...at).applyMatrix4(whole)
+      q.set(...at).applyMatrix4(mirror.projectionMatrix)
+      const dot = (v, x, w) => x + ((v.x / v.w + 1) / 2) * w
+      assert.ok(Math.abs(dot(p, 0, 1024) - dot(q, from, wide)) < 1e-6)
+      for (const k of ['y', 'z', 'w']) assert.ok(Math.abs(p[k] - q[k]) < 1e-9)
+      const back = q.clone().applyMatrix4(mirror.projectionMatrixInverse)
+      assert.ok(Math.abs(back.x / back.w - at[0]) < 1e-4)
+    }
+  }
+  assert.equal(next, 1024)
 })
 
 test('Seine · from the air a mirror holds the water of the view and little more', () => {

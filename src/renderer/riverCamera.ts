@@ -183,16 +183,20 @@ function turnLeft(eye: T.PerspectiveCamera, scale: number) {
   return Math.atan(half / scale) - Math.atan(half / mirrorScale)
 }
 
-// Each part takes the page nearly as long as a whole mirror, as it goes through the scene again.
-// Two spare the card its longest pictures.
-const parts = 2
+// At most in so many strips. The card chooses what stands in each, so a strip costs little more than its
+// share, and no picture takes much longer than its neighbours.
+const strips = 8
+// So far from their mean, as a share of the larger one, steps of an even hand may be.
+const uneven = 0.75
+// So many pictures ahead at most, for an eye that hardly moves.
+const farthest = 20
 // How far ahead of its first picture a mirror is drawn, as a share of how far it may be from an eye.
 // The rest is for an eye that changes its pace.
 const lead = 0.75
 /**
  * A mirror drawn whole makes one picture in every few take much longer than its neighbours. Whoever
  * moves evenly is soon in a place that is known now. So the next mirror is drawn for a place on the
- * way ahead, in parts, just before the last one stops to serve. It then serves on the way to that
+ * way ahead, in strips, just before the last one stops to serve. It then serves on the way to that
  * place and on the way from it.
  */
 export function riverMirrorAhead() {
@@ -219,30 +223,52 @@ export function riverMirrorAhead() {
       now.subVectors(camera.position, last.place)
       const dx = x - last.x,
         dy = Math.atan2(Math.sin(y - last.y), Math.cos(y - last.y))
-      // The way is known once two steps in a row are nearly the same.
+      // The way is known once some steps in a row are much the same. A hand is never quite even, so what
+      // counts is their mean.
+      const [turn, mean] = [Math.hypot(dx, dy), Math.hypot(step.x, step.y)]
       const even =
-        now.distanceTo(step.place) <= 0.5 * Math.max(now.length(), step.place.length()) &&
-        Math.hypot(dx - step.x, dy - step.y) <= 0.001 + 0.5 * Math.hypot(dx, dy)
+        now.distanceTo(step.place) <= uneven * Math.max(now.length(), step.place.length()) &&
+        Math.hypot(dx - step.x, dy - step.y) <= 0.001 + uneven * Math.max(turn, mean)
       known = even ? known + 1 : 0
-      step.place.copy(now)
-      Object.assign(step, { x: dx, y: dy })
+      const share = Math.max(0.2, 1 / (known + 1))
+      step.place.lerp(now, share)
+      step.x += share * (dx - step.x)
+      step.y += share * (dy - step.y)
       last.place.copy(camera.position)
       Object.assign(last, { x, y })
     },
-    /** In how many parts the next mirror is drawn from this picture on, and one if none is due. */
-    begin(camera: T.PerspectiveCamera, from: number, lasts: ReturnType<typeof riverMirrorLasts>) {
-      if (known < 2 || camera.rotation.order !== 'YXZ') return 1
+    /**
+     * In how many strips the next mirror is drawn from this picture on, and one if none is due. `old`
+     * says that the last one is, although it still serves.
+     */
+    begin(
+      camera: T.PerspectiveCamera,
+      from: number,
+      lasts: ReturnType<typeof riverMirrorLasts>,
+      old = false,
+    ) {
+      if (camera.rotation.order !== 'YXZ') return 1
+      if (known < 2) {
+        // Nobody knows the way. One for here serves for a while.
+        if (old) later(camera, 0)
+        return old ? strips : 1
+      }
       // The share of its way that a mirror gives up in each picture.
       const far = step.place.length()
       const turns = Math.hypot(step.x, step.y) + (stepLeft(from) > nearly ? far / from : 0)
       const share = Math.max(far / stepLeft(from), turns / turnLeft(camera, mirrorScaleMoving))
-      // It has to serve while the next one is drawn, and the last one until it is there.
-      if (share > 1.2 || !lasts.serves(later(camera, parts - 2), from)) return 1
-      // It would be there too early. The water comes nearer, too.
-      const until = parts - 1
-      if (lasts.serves(later(camera, until), from - until * far)) return 1
-      later(camera, until + lead / Math.max(share, 1e-6))
-      return parts
+      if (share > 1.2) return 1
+      for (let of = strips; of > 1; of--) {
+        // The last one has to serve until the next one is there. The water comes nearer, too.
+        const until = of - 1
+        if (!lasts.serves(later(camera, until - 1), from - (until - 1) * far)) continue
+        // It would be there too early. One picture is to spare.
+        if (!old && of === strips && lasts.serves(later(camera, until + 1), from - (until + 1) * far))
+          return 1
+        later(camera, until + Math.min(farthest, lead / Math.max(share, 1e-6)))
+        return of
+      }
+      return 1
     },
   }
 }
