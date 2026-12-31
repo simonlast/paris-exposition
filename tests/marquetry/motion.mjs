@@ -95,6 +95,13 @@ try {
     if (crowded)
       (failed++,
         console.log(`WRONG  ${name} · ${Math.round(100 * crowded)} % of all triangles in one picture`))
+    const late = frames.filter((one) => one.late)
+    if (late.length)
+      (failed++,
+        console.log(
+          `WRONG  ${name} · ${Math.max(...late.map((one) => one.late)).toFixed(1)} times as many dots off as at rest, ` +
+            `in ${late.length} pictures from ${late[0].frame} on`,
+        ))
     const seconds = Math.round((Date.now() - from) / 1000)
     console.log(
       `${wrong.length ? 'WRONG' : 'right'}  ${name} · ${wrong.length} of ${frames.length} frames · ${seconds} s`,
