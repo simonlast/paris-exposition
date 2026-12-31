@@ -1,4 +1,5 @@
 // Thirty trees whose crowns are drawn as today and as one chain of steps, side by side.
+// `chain@1.5` lets shapes be 1.5 dots off, and `chainDots` lights every dot by itself.
 //   node tests/marquetry/grove.mjs [--gpu] [--ways=today,chain,chainDots] [--wide=1798] [--high=1167] [--back=0,20,60]
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
@@ -38,7 +39,11 @@ try {
       await page.goto(server.resolvedUrls.local[0] + 'grove.html?air=')
       const told = await page.evaluate(
         async ([way, given, onCard]) => {
-          window.renderProbe = { untimed: true, atDots: way.endsWith('Dots') }
+          window.renderProbe = {
+            untimed: true,
+            atDots: way.includes('Dots'),
+            ...(way.includes('@') && { error: Number(way.split('@')[1]) }),
+          }
           const drawn = await (
             await import('/tests/marquetry/grove.js')
           ).open({ ...given, chain: !way.startsWith('today') })
@@ -58,7 +63,7 @@ try {
             high,
             back,
             slow: process.argv.includes('--slow'),
-            ...(option('only') && { only: Number(option('only')) }),
+            ...(option('only') && { only: option('only').split(',').map(Number) }),
           },
           onCard,
         ],
@@ -71,8 +76,11 @@ try {
         told.pace.map((v) => v.toFixed(2) + ' ms').join(' '),
       )
       for (const text of told.wrong) console.log('refused: ' + text.slice(0, 600))
-      if (ways.length > 1 && way === ways[1] && pictures[ways[0]]) {
-        writeFileSync(`.test/grove/${back}.png`, sheet(pictures[ways[0]], pictures[way], wide, high))
+      if (way !== ways[0] && pictures[ways[0]]) {
+        writeFileSync(
+          `.test/grove/${back} ${way}.png`,
+          sheet(pictures[ways[0]], pictures[way], wide, high),
+        )
         const mean = (p) => {
           let sum = 0
           for (let i = 0; i < p.length; i += 4) sum += p[i] + p[i + 1] + p[i + 2]

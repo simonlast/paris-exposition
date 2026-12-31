@@ -49,7 +49,7 @@ export async function open({ chain, wide, high, back = 0, form = {}, only, slow 
     ]),
   )
   const all = planting(form)
-  const given = only === undefined ? all : [all[only]]
+  const given = only ? all.filter((_, i) => only.includes(i)) : all
   const advance = atOnce(
     grove(scene, { atlas: plain(), bark: plain(), slopes: plain(), plants, trees }, given),
   )
@@ -77,7 +77,7 @@ export async function open({ chain, wide, high, back = 0, form = {}, only, slow 
   }
   /** Draws until nothing more is on its way. */
   const settle = async (k) => {
-    for (let still = 0, n = 0; still < 4 && n < 60; n++) {
+    for (let still = 0, n = 0; still < 4 && n < 36; n++) {
       const from = joined.store().sent
       const began = performance.now()
       show(k)

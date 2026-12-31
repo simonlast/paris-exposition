@@ -8,12 +8,16 @@ import type { Tree } from './treeMesh.ts'
 // leaves (clumps.ts). The card draws whatever part of each step is right for the place of the eye, in
 // view as in a mirror.
 
-/** The leaves of each step, and how far off each looks: today's distances, at three quarters of a dot. */
-const leaves: { blade: Blade; whole?: boolean; error: number }[] = [
-  { blade: 'fan', whole: true, error: 0 },
-  { blade: 'hand', error: 0.019 },
-  { blade: 'chip', error: 0.03 },
-  { blade: 'pair', error: 0.05 },
+/**
+ * The leaves of each step, and how far off each looks, in metres. Measured, for a chestnut's leaf of 28 cm:
+ * how far the outline lies from that of a full leaf in the mean, over all ways it can be turned, and a third more.
+ * The simplest cover more than a full leaf does, so they are `size` times as large.
+ */
+const leaves: { blade: Blade; whole?: boolean; error: number; size: number }[] = [
+  { blade: 'fan', whole: true, error: 0, size: 1 },
+  { blade: 'hand', error: 0.0105, size: 0.98 },
+  { blade: 'chip', error: 0.0133, size: 0.985 },
+  { blade: 'pair', error: 0.0207, size: 0.91 },
 ]
 /** The smallest cell of clumps, and how many steps are left out between two that are kept. */
 const finest = 0.252,
@@ -32,7 +36,7 @@ export async function crownChain(tree: Tree, form: number, foot: T.Vector3, droo
     z = new T.Vector3(),
     at = new T.Vector3()
   /** Each triangle of the leaves of one step, corner by corner. */
-  function of(shape: (typeof shapes)[number]) {
+  function of(shape: (typeof shapes)[number], step: number) {
     const corners = shape.index.length,
       many = count * corners
     const position = new Float32Array(3 * many),
@@ -48,7 +52,7 @@ export async function crownChain(tree: Tree, form: number, foot: T.Vector3, droo
       y.set(byte(8), byte(9), byte(10)).normalize()
       z.set(byte(12), byte(13), byte(14)).normalize()
       x.crossVectors(y, z)
-      const size = data.getUint16(o + 6, true) / 10000
+      const size = (leaves[step].size * data.getUint16(o + 6, true)) / 10000
       // Some leaves are spread almost flat, others hang half closed, and each is turned a little on
       // its stalk.
       const rank = (i + 0.5) / count
