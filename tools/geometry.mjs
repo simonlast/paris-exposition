@@ -167,16 +167,19 @@ try {
   assert.ok(assembled.upload <= 3_500_000_000, 'District attribute uploads exceed 3500 MB')
   // What is made and dropped again while the scene is put together. It grows with the scene:
   // 377 MB beside 2,280 MB kept in release 35, 496 beside 2,378 in 36, in thousands of
-  // small pieces with no single large waste among them.
+  // small pieces with no single large waste among them. With one shape for each thing 686 beside 2,870:
+  // no more is made than before (3,555 MB in all, 3,562 before), but 118 MB of simpler steps are no longer
+  // kept. They only lead to the rough shape in the mirrors, and go with it.
   assert.ok(
-    intermediates > 0 && intermediates <= 600_000_000,
-    'Check geometry construction against the 600 MB intermediate budget',
+    intermediates > 0 && intermediates <= 700_000_000,
+    'Check geometry construction against the 700 MB intermediate budget',
   )
   assert.ok(iron.bytes > 0 && iron.allocated <= 10_000_000, 'Bridge iron exceeds 10 MB')
   // The street, gate and grounds of the places in their own build. 180.2 MB in release 37, whose
   // new gardens and round balusters are drawn once each.
   assert.ok(
-    district.bytes > 0 && district.bytes <= 200_000_000,
+    // By buffer: panels that are cut to some of their rows share one grid.
+    district.bytes > 0 && district.allocated <= 200_000_000,
     'Check for duplicate portal grids or instance data',
   )
   assert.ok(lamps.allocated <= 10000000, 'Lamp geometry exceeds 10 MB')
