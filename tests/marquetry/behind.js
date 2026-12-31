@@ -81,22 +81,35 @@ async function page(openWebGPU, kept, meanwhile, more) {
  * as that would hold up a picture, and then nobody has to.
  */
 export async function writeFiles(openWebGPU) {
-  const { over } = await page(openWebGPU, undefined, undefined, { worthCorners: Infinity })
-  return [false, true].map((small) => JSON.stringify(over.keep(small)))
+  const files = []
+  for (const small of [false, true]) {
+    const { over } = await page(openWebGPU, undefined, undefined, { worthCorners: small ? 0 : Infinity })
+    files.push(JSON.stringify(over.keep(small)))
+  }
+  return files
 }
 /** Has to be another page than the one that wrote the files, or it would know all that they say. */
 export async function drawLater(openWebGPU, [door, later]) {
   const url = URL.createObjectURL(new Blob([later]))
+  // How many the card has to make once somebody may move. Each of those can hold up a picture.
+  let late = 0
+  const { prototype } = GPUDevice,
+    make = prototype.createRenderPipelineAsync
   const { over, before, small } = await page(
     openWebGPU,
     JSON.parse(door),
     async (over) => {
       await over.makes.ahead(await readBeside(url, over.shaders), (name) => over.shaders.get(name))
       await over.makes.behind()
+      prototype.createRenderPipelineAsync = function (how) {
+        late++
+        return make.call(this, how)
+      }
     },
     { worthCorners: 0 },
   )
-  return { before, small: small(), made: over.makes.told.extra, translated: over.translating.made }
+  prototype.createRenderPipelineAsync = make
+  return { before, small: small(), made: over.makes.told.extra, translated: over.translating.made, late }
 }
 
 export async function drawBehind(openWebGPU) {

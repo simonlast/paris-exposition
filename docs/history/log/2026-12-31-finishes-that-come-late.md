@@ -9,4 +9,7 @@ that picture took 140 ms.
   (`refine` in `src/marquetry/again.ts`). The others keep their dots until then. The card is told in the same picture whose small
   triangles are drawn apart, so none goes missing. `tests/marquetry/again.test.mjs` holds both.
 
+- Finishes asked for on the way through the fair are named in the later file, so the card makes them right behind the door and not in
+  flight.
+
 Not timed on the Mac mini yet.

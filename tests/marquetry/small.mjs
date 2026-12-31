@@ -107,7 +107,7 @@ try {
   }
   const later = await inPage('drawLater', await inPage('writeFiles'))
   console.log('from a file behind the door: ' + JSON.stringify(later))
-  if (later.before || !later.small || later.translated) failed++
+  if (later.before || !later.small || later.translated || later.late) failed++
   for (const text of [...dots.wrong, ...corners.wrong])
     console.log('refused: ' + text.slice(0, 300), failed++)
   if (corners.small < 0.5 * corners.showing || dots.small) failed++
