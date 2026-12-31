@@ -166,12 +166,12 @@
   window.partsLess = partsLess
   // Other finishes for the same draws: one colour, or one colour that still takes all numbers handed on from the corners.
   const kinds = new Map()
-  async function other(kind) {
-    if (kinds.has(kind)) return kinds.get(kind)
+  async function other(kind, at = frame.main) {
+    const named = kind + (at === frame.main ? '' : ' ' + at); if (kinds.has(named)) return kinds.get(named)
     const made = new Map(), jobs = []
     // What finishes use at the dots, and so no way of placing a corner.
-    const usual = new Set(flat(frame.passes[frame.main].steps).filter(([m]) => m === 'setPipeline').flatMap(([, a]) => [...fnsOf(codes.get(pipes.get(a[0])?.d.fragment?.module) ?? '').keys()]))
-    for (const [m, a] of flat(frame.passes[frame.main].steps)) if (m === 'setPipeline' && !made.has(a[0])) {
+    const usual = new Set(flat(frame.passes[at].steps).filter(([m]) => m === 'setPipeline').flatMap(([, a]) => [...fnsOf(codes.get(pipes.get(a[0])?.d.fragment?.module) ?? '').keys()]))
+    for (const [m, a] of flat(frame.passes[at].steps)) if (m === 'setPipeline' && !made.has(a[0])) {
       const way = pipes.get(a[0])?.d; made.set(a[0], null); if (!way?.fragment) continue
       const code = codes.get(way.fragment.module) ?? ''
       let text = '@fragment fn f()->@location(0) vec4f{return vec4f(.2,.2,.2,1.);}'
@@ -182,7 +182,7 @@
       if (partsLess[kind]) { jobs.push(device.createRenderPipelineAsync({ ...way, ...(kept[kind] ? { vertex: { ...way.vertex, module: device.createShaderModule({ code: kept[kind](codes.get(way.vertex.module) ?? '', true, usual) }) } } : {}), fragment: { ...way.fragment, module: device.createShaderModule({ code: partsLess[kind](code) }) } }).then((p) => made.set(a[0], p), (e) => { made.set(a[0], a[0]); (window.refused ??= []).push(kind + ': ' + String(e.message).slice(0, 300)) })); continue }
       jobs.push(device.createRenderPipelineAsync({ ...way, fragment: { ...frag, module: device.createShaderModule({ code: text }), entryPoint: 'f' } }).then((p) => made.set(a[0], p), (e) => (window.refused = (window.refused ?? []).concat(String(e.message).slice(0, 300)))))
     }
-    await Promise.all(jobs); kinds.set(kind, made); return made
+    await Promise.all(jobs); kinds.set(named, made); return made
   }
   async function read(b, at, n) { const to = device.createBuffer({ size: n, usage: 9 }); const e = raw.enc.call(device); e.copyBufferToBuffer(b, at, to, 0, n); raw.sub.call(device.queue, [e.finish()]); await to.mapAsync(1); const out = new Uint32Array(to.getMappedRange().slice(0)); to.unmap(); to.destroy(); return out }
   /** What each way of drawing in a pass draws, in triangles. */
@@ -202,6 +202,23 @@
     for (const [m, a] of flat(p.steps)) { if (m === 'setPipeline') pipe = pipes.get(a[0]); if (/Indirect/.test(m)) ind++; else if (/^draw/.test(m)) { const code = codes.get(pipe?.d.fragment?.module) ?? ''; out.push([m === 'drawIndexed' ? 1 : 0, a[0], a[1] ?? 1, a[2] ?? 0, pipe?.id, pipe?.d.label ?? '', /\bdiscard\b|frag_depth/.test(code) ? 1 : 0, pipe?.d.fragment?.targets?.[0]?.blend ? 1 : 0, pipe?.d.primitive?.cullMode]) } }
     return { name: frame.names[k], main: k === frame.main, bare: k === frame.bare, listed: ind, out } })
 
+  // Every mirror of the picture: what it draws, by way of drawing, and what it costs alone, in one colour, with a quarter of the dots each
+  // way, and with the step before it that writes its corners.
+  window.mirrors_ = async () => {
+    const out = []
+    for (const p of frame.passes) {
+      const i = p.i; if (p.kind !== 'D' || i === frame.main || i === frame.bare || !/ x4$/.test(frame.names[i]) || /shows/.test(frame.names[i])) continue
+      const by = await drawn(i), sum = Object.values(by).reduce((a, b) => a + b.triangles, 0); if (sum < 1000) continue
+      const one = { i, name: frame.names[i], triangles: sum, by: Object.fromEntries(Object.entries(by).sort((a, b) => b[1].triangles - a[1].triangles).slice(0, 24)), ms: {} }
+      const names = {}; for (const [m, a] of flat(p.steps)) if (m === 'setPipeline') { const w = pipes.get(a[0]); if (w && one.by[w.id] && !names[w.id]) names[w.id] = [...(codes.get(w.d.fragment?.module) ?? '').matchAll(/\nfn (\w+?)(?:_u0028\w*)?\(/g)].map((x) => x[1]).slice(-24).join(' ') }
+      one.finishes = names
+      const flatOnes = await other('flat', i), handed = await other('handed', i), corners = frame.names.slice(0, i).lastIndexOf('pieces: corners')
+      const put = async (n, h, what = { alone: i }) => { (one.ms[n] ??= []).push(+(await time(h, what, 16))[0].toFixed(3)) }
+      for (let k = 0; k < 3; k++) { await put('whole', () => ({})); await put('one colour', () => ({ pipe: (q) => flatOnes.get(q) })); await put('numbers handed on', () => ({ pipe: (q) => handed.get(q) })); await put('quarter', () => ({ quarter: true })); await put('eight rows', () => ({ strip: true })); if (corners > 0) await put('its corners', () => ({}), { alone: corners }) }
+      out.push(one)
+    }
+    return out
+  }
   // What each kind of draw costs in the main picture and in the step before it that finds what shows: whole beside whole without them, in
   // turns, as a Mac changes the speed of its card by itself.
   window.kinds_ = async () => {
@@ -277,6 +294,7 @@
     if (window.parts) for (let round = 0; round < 2; round++) for (const kind of ['', ...Object.keys(partsLess), 'flat']) { const made = kind ? await other(kind) : undefined; await put('main without: ' + (kind || 'nothing'), () => (made ? { pipe: (p) => made.get(p) } : {}), { alone: f.main }) }
     out.refused = window.refused
     if (window.parts) out.kinds = await window.kinds_().catch((e) => String(e.stack ?? e))
+    out.mirrors = await window.mirrors_().catch((e) => String(e.stack ?? e))
     if (short) return out
     const all = await time(() => ({ less: new Set() }), { alone: f.main }), ids = Object.keys(out.main_).map(Number)
     out.less = {}; for (const id of ids) out.less[id] = +(all[0] - (await time(() => ({ less: new Set([id]) }), { alone: f.main }, 16))[0]).toFixed(3)
