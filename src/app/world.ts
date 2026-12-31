@@ -34,7 +34,6 @@ import { underBridge, visibleIron } from '../places/bridge/bridgeIron'
 import { lampShadow } from '../places/bridge/bridgeLights'
 import { sunOnly } from '../renderer/cast'
 import { fairBand, hazySun, housed, prepareCasterPrograms, streetShadows } from '../renderer/shadow'
-import { forms, good } from '../renderer/standIns'
 import { closeGround, reflectedGround } from '../ground/ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
@@ -581,8 +580,6 @@ export async function world(
   // The light of the walk that was traced ahead comes and goes around the visitor.
   const soft = airWalk(renderer)
   if (joined) {
-    forms.off = joined.offBy
-    forms.wish = (set, away, share) => joined.wish(set, away, share, good)
     // The new core: "new" cuts shapes while people walk, "ready" before the first view.
     for (const { items } of joined.groups)
       for (const { mesh } of items) for (const m of [mesh.material].flat()) kept?.leave(m)
@@ -1357,7 +1354,6 @@ export async function world(
     const mirroring = !probe?.withoutMirrors && (moved || relit || unsharp || again)
     const mirrored = mirroring && reflectWindows.plan(mirrors)
     const plantForVisitor = () => {
-      const rests = !moved && !relit && !again && !elsewhere
       elsewhere = false
       advanceTrees(seconds, camera.position, frustum, undefined, inner)
     }

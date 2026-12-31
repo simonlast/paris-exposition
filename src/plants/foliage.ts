@@ -15,7 +15,7 @@ import { growLimbs } from './limbs.ts'
 import { leafArea, speciesOf } from './crownNumbers.ts'
 import { blockWithShare, coverOf, growth, showGrowth } from './neighbours.ts'
 import { crowdingBeside } from './crowdingBeside.ts'
-import { distantCrown, limbsOf, plantCrowns } from './treeCrown.ts'
+import { limbsOf, plantCrowns } from './treeCrown.ts'
 
 // The scan stores tangent XY, relative colour and roughness in one UASTC
 // texture. Start the decoder alongside its data and release its worker
@@ -404,9 +404,6 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
   return material
 }
 
-export const distantTree = ({ trees }: Pick<FoliageTextures, 'trees'>, form = 0) =>
-  distantCrown(trees[form], form)
-
 export function* grove(
   scene: T.Scene,
   { atlas, bark, slopes, plants, trees: grown }: FoliageTextures,
@@ -511,7 +508,7 @@ export function* grove(
     else if (glass.viewer) showGardens(glass.viewer.place, zoom)
     else showGardens(eye, zoom, 'side')
     // Of the trees only the leaves within reach follow the visitor.
-    if (!mirror) reachLeaves(eye)
+    if (!mirror) reachLeaves(eye, zoom)
   }
   return Object.assign(advance, { material })
 }

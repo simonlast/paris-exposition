@@ -1,4 +1,5 @@
 import { owned } from '../marquetry/handed.ts'
+import { inLayers } from '../marquetry/layered.ts'
 import type * as T from 'three'
 import type { Answer, Order } from './limbs.worker.ts'
 import { readTrees, woodInLayers, type Limb, type Tree } from './treeMesh.ts'
@@ -69,8 +70,8 @@ export async function growLimbs(
 export function limbs(tree: Tree, wanted: Limb[], off: number[]) {
   const g = made.get(tree) ?? woodInLayers(tree, wanted)
   made.delete(tree)
-  g.userData.massed = {
-    layers: g.groups.map(({ start, count, materialIndex }) => [start, count, off[materialIndex!]]),
-  }
-  return g
+  return inLayers(
+    g,
+    g.groups.map(({ start, count, materialIndex }) => [start, count, off[materialIndex!]]),
+  )
 }

@@ -14,7 +14,7 @@ export type Shape = {
   along: number[]
   index: number[]
 }
-export type Blade = 'fine' | 'star' | 'fan' | 'hand' | 'chip' | 'pair' | 'plate'
+export type Blade = 'fine' | 'star' | 'fan' | 'hand' | 'chip' | 'pair'
 // Leaflets of one leaf in its own plane: y leaves the stalk, z faces the sky.
 // Root, direction, length and half width as a share of length. A horse
 // chestnut spreads seven from one point, widest beyond the middle. An elm
@@ -269,7 +269,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
         for (; k + 1 < rib.length; k++) face(rib[k], last, rib[k + 1])
       }
     }
-  } else if (!species && kind !== 'plate' && kind !== 'pair') {
+  } else if (!species && kind !== 'pair') {
     // Leaflets of a horse chestnut hang from the end of the stalk like the ribs
     // of a half-closed umbrella. Each is narrow at its root, broad past the
     // middle and blunt, with a short point, and is folded up from its midrib.
@@ -343,7 +343,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     }
   } else if (
     (species === 2 || species === 3) &&
-    (kind === 'hand' || kind === 'chip' || kind === 'pair' || kind === 'plate')
+    (kind === 'hand' || kind === 'chip' || kind === 'pair')
   ) {
     // One sliver along the sprig and one across it, for its reach both ways.
     s.index.push(
@@ -391,13 +391,6 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
         put(l * x - 0.5 * w * y, l * y + 0.5 * w * x, -0.3, 0.6 * x, 0.6 * y, 0.5),
       )
     }
-  } else if (kind === 'plate') {
-    // Two triangles bent over a crease, where a leaf is a few pixels.
-    const a = put(0, -0.34, 0, 0, -0.2, 0.5),
-      b = put(0.42, 0.2, -0.12, 0.5, 0, 0.5),
-      c = put(0.14, 0.56, -0.2, 0.1, 0.55, 0.5),
-      d = put(-0.36, 0.34, -0.12, -0.45, 0.1, 0.5)
-    s.index.push(a, b, c, a, c, d)
   } else {
     // Fewer leaflets spread wider to fill the same outline.
     const [many, wide, open] = {
@@ -631,27 +624,28 @@ export type CrownLevel = Level & { shape: Shape; swell: number }
 export function crownLevels(form: number, count: number): CrownLevel[] {
   const species = speciesOf(form)
   const levels: CrownLevel[] = []
-  let from = 0
-  const add = (shape: Shape, share: number) => {
-    const swell = swellOf(share)
+  const starts = [0, ...outlines.slice(0, -1).map(({ to }) => to)]
+  // A plainer leaf where it is due, and fewer of them, in the order of their distance: each level is
+  // further off than the last.
+  for (const from of [...starts, ...thinner].sort((a, b) => a - b)) {
+    const { blade, whole } = outlines.find(({ to }) => from < to)!
+    const shape = leafShape(blade, species, whole)
+    const corners = twoByTwo(Uint16Array.from(shape.index)).length
+    const share = crownShare(from),
+      swell = swellOf(share),
+      parts = Math.max(1, Math.round(count * share))
+    const last = levels.at(-1)
+    if (last && corners * parts >= last.corners * last.parts) continue
     levels.push({
       shape,
       swell,
-      corners: twoByTwo(Uint16Array.from(shape.index)).length,
+      corners,
       vertices: shape.rib.length,
-      parts: Math.max(1, Math.round(count * share)),
+      parts,
       reach: swell,
       error: offAt(from),
     })
   }
-  for (const { to, blade, whole } of outlines) {
-    const shape = leafShape(blade, species, whole)
-    const corners = twoByTwo(Uint16Array.from(shape.index)).length
-    if (!levels.length || corners < levels.at(-1)!.corners) add(shape, 1)
-    from = to
-  }
-  const { shape } = levels.at(-1)!
-  for (from of thinner) add(shape, crownShare(from))
   return levels
 }
 /** How far a leaf of unit size reaches from where its stalk begins, with its blade folded as far as the finish does. */

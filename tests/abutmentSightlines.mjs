@@ -211,7 +211,7 @@ function checkWestBank(meshes, ray, trees, plants) {
   for (const o of [...meshes, ...trees])
     if (
       o.isInstancedMesh &&
-      (o.name === 'Trees · mirror and shadow' ||
+      (/^Trees \d+ · wood$/.test(o.name) ||
         (o.geometry.hasAttribute('bend') && /Planter spray|Thin spray/.test(o.geometry.name)))
     ) {
       for (let i = 0; i < o.count; i++) {
@@ -726,7 +726,7 @@ export function checkAbutmentSightlines(scene, updateLamps, plants = []) {
   checkWestBank(
     meshes,
     ray,
-    scene.children.filter((o) => o.name === 'Trees · mirror and shadow'),
+    scene.children.filter((o) => /^Trees \d+ · wood$/.test(o.name)),
     plants,
   )
   // The 750 pair sits in front of the old SE wall ray. Retain the whole

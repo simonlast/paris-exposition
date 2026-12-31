@@ -7,6 +7,9 @@ import { onlyOnCard } from '../renderer/pictures.ts'
 import { staysIn } from '../renderer/joined.ts'
 import { ballPages } from '../marquetry/balls.ts'
 import { piecesOf } from '../marquetry/grown.ts'
+import { levelOf, plainly } from '../marquetry/plain.ts'
+import { cutting } from '../renderer/cutting.ts'
+import type { Layers } from '../marquetry/shape.ts'
 import { standIn } from '../marquetry/ready.ts'
 import type { Everywhere } from '../marquetry/store.ts'
 import { dapple, roundWood, treeHabit } from './treeMaterial.ts'
@@ -17,7 +20,6 @@ import { limbs as limbsFrom } from './limbs.ts'
 import type { Limb } from './treeMesh.ts'
 import type { Tree } from './treeMesh.ts'
 import {
-  crownGeometry,
   crownLevels,
   crownLists,
   crownNumbers,
@@ -28,8 +30,6 @@ import {
   type CrownLevel,
   offAt,
 } from './crownNumbers.ts'
-
-export { crownGeometry, crownShare, leafShape, speciesOf } from './crownNumbers.ts'
 
 // Crowns with every leaf modelled, grown by tools/plants/grow.mjs. Leaves are
 // opaque, so the front of a crown hides the rest at no cost, and no cutout or
@@ -147,20 +147,11 @@ varying vec3 vAround;
 ${crownLightGLSL}
 #endif
 `
-// For trees nobody comes near, whose leaves are told corner by corner.
-const plainLeaves = `
-${opensGLSL}uniform float summerTime;
-uniform vec4 crown;
-attribute vec4 leaf;
-attribute vec4 beam;
-${growthGLSL}${treeHabit}`
 const begin = `
   mat3 place=mat3(instanceMatrix);
   vec3 stretch=vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
   vLeaf=leaf;
-  #ifdef PIECES
-    vLeaf.z=mod(seat.y,64.)/63.;
-  #endif
+  vLeaf.z=mod(seat.y,64.)/63.;
   vLeaf.x=letThrough(vLeaf.x,stand.y);
   // Trees differ in vigour.
   vLeaf.w+=.5*fract(habit*17.3)-.25*step(.0001,habit);
@@ -209,8 +200,8 @@ const paint = `
   float order=17.*(vLeaf.z-.12*abs(vLeaf.y)-.05*vLeaf.y*vLeaf.y);
   order+=.42*step(0.,vLeaf.y)+.4*sin(8.7*vLeaf.z+41.*leafNo+1.3*sign(vLeaf.y))+.16*sin(29.*vLeaf.z+97.*leafNo);
   // Leaves too small to see blend into the round of the crown.
-  roundness=fixedRoundness>0.?fixedRoundness:clamp(.04+.13*log2(max(1.,vFar.x/12.)),.04,.6);
-  near=fixedRoundness>0.?0.:1.-smoothstep(12.,30.,vFar.x);
+  roundness=clamp(.04+.13*log2(max(1.,vFar.x/12.)),.04,.6);
+  near=1.-smoothstep(12.,30.,vFar.x);
   // A dusty, slightly olive upper face. Young leaves at the tips are lighter and
   // the rib is pale. Leaves of chestnut, lime and plane in August send back 1.1
   // to 1.5 times as much green as red, 1.0 to 1.3 under city dust (PROSPECT-D).
@@ -384,8 +375,7 @@ type Pull = {
   levels: CrownLevel[]
   foot: T.Vector3
 }
-/** The finish of a crown: in pieces with `pull`, or of a plain mesh for trees nobody comes near. */
-function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number, pull?: Pull) {
+function crownMaterial(clock: { value: number }, crown: T.Vector4, pull: Pull) {
   const material = new T.MeshStandardMaterial({ roughness: 0.5, side: T.DoubleSide })
   material.defines = {
     ...material.defines,
@@ -394,48 +384,32 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
     SUN_TAPS: 5,
     CROWN_LIGHT: '.38',
     SUN_CLEAR: 'vExit',
-    ...(pull && {
-      PIECES: '',
-      ...(pull.single && { SINGLE: '' }),
-      ...(lightKept && { CROWN_SUN: 'vOuter', CROWN_LIT: '' }),
-    }),
+    ...(pull.single && { SINGLE: '' }),
+    ...(lightKept && { CROWN_SUN: 'vOuter', CROWN_LIT: '' }),
   }
   material.onBeforeCompile = (shader) => {
-    if (pull) pulls(shader, clock, crown, pull)
-    else
-      Object.assign(shader.uniforms, {
-        summerTime: clock,
-        opening,
-        crownGrowth,
-        crown: { value: crown },
-      })
-    shader.uniforms.fixedRoundness = { value: round }
+    pulls(shader, clock, crown, pull)
     shader.uniforms.evergreen = { value: Math.max(0, crown.w) }
-    shader.uniforms.veins = { value: Number(pull?.veins ?? false) }
-    if (pull && lightKept) Object.assign(shader.uniforms, crownUniforms(pull.form))
+    shader.uniforms.veins = { value: Number(pull.veins) }
+    if (lightKept) Object.assign(shader.uniforms, crownUniforms(pull.form))
     shader.vertexShader =
-      (pull ? leaves : plainLeaves) +
+      leaves +
       varyings +
       shader.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
-          pull
-            ? leafAt + 'vec3 objectNormal=frame*(normal*vec3(droop,droop,1.))/even;'
-            : 'vec3 objectNormal=normal;',
+          leafAt + 'vec3 objectNormal=frame*(normal*vec3(droop,droop,1.))/even;',
         )
-        .replace(
-          '#include <begin_vertex>',
-          (pull ? leafBegin + nodding + leafEnd : 'vec3 transformed=bent(position);') + begin,
-        )
+        .replace('#include <begin_vertex>', leafBegin + nodding + leafEnd + begin)
     shader.fragmentShader =
-      'uniform float fixedRoundness, veins, evergreen; float roundness, near; varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam; varying vec2 vFar;\n#ifdef CROWN_LIT\nvarying vec3 vAround;\n#endif\n' +
+      'uniform float veins, evergreen; float roundness, near; varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam; varying vec2 vFar;\n#ifdef CROWN_LIT\nvarying vec3 vAround;\n#endif\n' +
       dapple +
       shader.fragmentShader
         .replace('#include <map_fragment>', paint)
         .replace('#include <normal_fragment_maps>', bend)
         .replace('#include <lights_fragment_end>', light)
   }
-  material.customProgramCacheKey = () => 'tree-leaf' + (pull ? '-pieces' : '')
+  material.customProgramCacheKey = () => 'tree-leaf'
   return material
 }
 function pulls(
@@ -511,16 +485,6 @@ const crownOf = (tree: Tree, form: number) =>
 // finds them there. In metres of error.
 const crownStays: Everywhere = { outline: 0.3, later: 0.15 }
 const woodStays: Everywhere = { outline: 0.5, later: 0.05 }
-
-// For belts of trees nobody walks up to: crown only, and no wind. Scale an
-// instance by treeScale(height). Instance matrices must be in world space,
-// because the sun's path reads them directly.
-export function distantCrown(tree: Tree, form: number, leaves = 240) {
-  return {
-    geometry: crownGeometry(tree, leaves, leafShape('plate', speciesOf(form)), 0.9),
-    material: crownMaterial({ value: 0 }, crownOf(tree, form), 0.55),
-  }
-}
 
 // Trees whose outline was fitted to a photograph keep the form as grown.
 export const habitOf = ({ x, z, exact, garden, lean, wall, clipped }: Planting) =>
@@ -624,14 +588,12 @@ export function plantCrowns(
       top: () => piecesOf(pieces, -1, write),
     })
     const box = reach.clone()
-    const shape = standIn(
-      {
-        lists: crownLists.map((list) => ({ ...list })),
-        box: [...box.min.toArray(), ...box.max.toArray()],
-        triangles: levels[0].corners * (tree.count / 3),
-      },
-      { head: pieces.head, source },
-    )
+    const about = {
+      lists: crownLists.map((list) => ({ ...list })),
+      box: [...box.min.toArray(), ...box.max.toArray()],
+      triangles: levels[0].corners * (tree.count / 3),
+    }
+    const shape = standIn(about, { head: pieces.head, source })
     shape.userData.everywhere = crownStays
     const wood = limbsFrom(tree, limbsOf(form), woodOff)
     wood.userData.everywhere = woodStays
@@ -654,7 +616,7 @@ export function plantCrowns(
         3,
       ),
     )
-    place(wood, bark, woodDepth, 'wood')
+    const limbs = place(wood, bark, woodDepth, 'wood')
     shape.setAttribute(
       'standing',
       new T.InstancedBufferAttribute(
@@ -664,12 +626,33 @@ export function plantCrowns(
     )
     const whole = place(
       shape,
-      crownMaterial(clock, crown, 0, pull),
+      crownMaterial(clock, crown, pull),
       crownShade(clock, crown, pull),
       'leaves',
     )
     // For the tools that trace the light (tools/exportFair.js, tools/exportBounce.js).
     Object.assign(whole.userData, { crown })
+    const plain = cutting
+      ? []
+      : [
+          plainly(
+            scene,
+            whole,
+            levels.map((one, k) => ({
+              error: one.error,
+              shape: () => levelOf(pieces, one, k, write, about),
+            })),
+          ),
+          plainly(
+            scene,
+            limbs,
+            (wood.userData.massed as Layers).layers.map(([from, count, error]) => ({
+              error,
+              shape: () => wood,
+              range: [from, count],
+            })),
+          ),
+        ]
 
     const fine = leafShape('fine', speciesOf(form))
     const single = singleLeaf(fine)
@@ -677,7 +660,7 @@ export function plantCrowns(
     balls.take(0, armLeaves)
     const near = new T.InstancedMesh(
       single,
-      crownMaterial(clock, crown, 0, { ...pull, single: true }),
+      crownMaterial(clock, crown, { ...pull, single: true }),
       armLeaves,
     )
     near.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -719,13 +702,14 @@ export function plantCrowns(
       balls.own.at.set(round, 4 * from)
       balls.touch(from, from + leaves.length)
     }
-    return [list]
+    return [{ list, plain }]
   })
-  return (eye: T.Vector3) => {
+  return (eye: T.Vector3, zoom: number) => {
+    for (const { plain } of forms) for (const follow of plain) follow(eye, (far) => offAt(far * zoom))
     // Also passes over a picture whose camera is not yet a number.
     if (!(visitor.distanceTo(eye) > 0.12)) return
     visitor.copy(eye)
-    for (const list of forms) list(eye)
+    for (const { list } of forms) list(eye)
   }
 }
 

@@ -188,7 +188,7 @@ const chance = (seed: number, k: number) => {
 /** Wood down to a thickness, whether it is coarse, and which rings of a limb stay. */
 export type Limb = [least: number, coarse: boolean, skip: number]
 /**
- * The wood of a tree as each of these has it, one behind the other in one shape. It is drawn with the first.
+ * The wood of a tree as each of these has it, one behind the other in one shape.
  * Its groups say where each begins, and `materialIndex` which one it is. One that is no plainer than the
  * last is left out.
  */
@@ -215,7 +215,6 @@ export function woodInLayers(tree: Pick<Tree, 'nodes'>, wanted: Limb[]) {
     vertex += one.attributes.position.count
   }
   g.setIndex(new T.BufferAttribute(index, 1))
-  g.setDrawRange(0, g.groups[0].count)
   g.boundingBox = some[0].boundingBox
   g.boundingSphere = some[0].boundingSphere
   return g

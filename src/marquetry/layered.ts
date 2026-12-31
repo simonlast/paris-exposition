@@ -1,3 +1,4 @@
+import type { BufferGeometry } from 'three'
 import type { Clusters } from './cut.ts'
 
 // A shape whose maker knows how it gets simpler. No rule finds out that a tree a hundred metres off is
@@ -12,6 +13,13 @@ export type Layer = [from: number, count: number, error: number]
 const most = 256
 /** A cell holds that much on the plainer of its two levels, if there is so much. */
 const full = 200
+
+/** Tells that a shape holds itself several times over. Whoever does not cut it draws the finest. */
+export function inLayers<G extends BufferGeometry>(shape: G, layers: Layer[]) {
+  shape.userData.massed = { layers }
+  shape.setDrawRange(layers[0][0], layers[0][1])
+  return shape
+}
 
 type Cell = { some: Uint32Array[]; parts: Cell[]; ball?: number[] }
 

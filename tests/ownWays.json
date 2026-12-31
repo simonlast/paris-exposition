@@ -5,7 +5,7 @@
     "src/plants/bedding.ts": 1,
     "src/plants/lawns.ts": 2,
     "src/plants/meadow.ts": 2,
-    "src/plants/treeCrown.ts": 5,
+    "src/plants/treeCrown.ts": 2,
     "src/renderer/finish/motes.ts": 1,
     "src/renderer/glass.ts": 1
   },
@@ -35,8 +35,7 @@
     "src/places/bridge/bridgeCandelabrum.ts": 1,
     "src/places/bridge/pylon.ts": 1,
     "src/places/city/city.ts": 1,
-    "src/plants/bedding.ts": 3,
-    "src/plants/treeCrown.ts": 2
+    "src/plants/bedding.ts": 3
   },
   "soft edges": {
     "src/places/bridge/shops/shopStock.ts": 3,

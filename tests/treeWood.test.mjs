@@ -20,11 +20,26 @@ test('trees whose wood nobody brings take it from the whole file', async () => {
       queueMicrotask(() => this.onerror())
     }
   }
-  const thick = [0.1, true, 4]
-  await growLimbs(trees, () => [thick], `data:application/gzip;base64,${packed.toString('base64')}`)
+  const [fine, thick] = [
+    [0.055, true, 3],
+    [0.1, true, 4],
+  ]
+  await growLimbs(
+    trees,
+    () => [fine, thick],
+    `data:application/gzip;base64,${packed.toString('base64')}`,
+  )
   for (const form of [0, 21, 29]) {
-    const [is, should] = [limbs(trees[form], thick), woodGeometry(whole[form], ...thick)]
-    assert.ok(is.index.count > 100)
-    assert.deepEqual(is.attributes.position.array, should.attributes.position.array)
+    const is = limbs(trees[form], [fine, thick], [0, 0.05])
+    const [first, second] = [fine, thick].map((how) => woodGeometry(whole[form], ...how))
+    assert.ok(first.index.count > 100)
+    // Drawn as it stands it is the finest. The plainer one lies behind it and says how far off it is.
+    assert.deepEqual([is.drawRange.start, is.drawRange.count], [0, first.index.count])
+    assert.deepEqual(is.userData.massed.layers, [
+      [0, first.index.count, 0],
+      [first.index.count, second.index.count, 0.05],
+    ])
+    const each = (g) => [...g.attributes.position.array]
+    assert.deepEqual(each(is), [...each(first), ...each(second)])
   }
 })
