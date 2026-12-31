@@ -127,18 +127,25 @@ export async function loadCrownLight(parts: CrownPart[] = [], rest?: Promise<unk
 /** A file with the light of some trees, and of how many. */
 export type CrownPart = { url: string; trees: number }
 
-/** For the vertex of a leaf: the light at `p`, in the space of tree number `block`, as logarithms. The
- * sun is -1 where only the maps know it, and -2 where there is no traced light at all. */
-export const crownLightGLSL = `
+/** What the block of a tree has at `p`, in the space of that tree. */
+export const crownCellsGLSL = `
 uniform highp sampler3D crownBlocks;
 uniform vec3 crownCells,crownLow,crownSize;
-uniform float walking,crownSun;
-vec4 crownLit(vec3 p,float block){
-  if(block<1.||walking<.5) return vec4(0.,0.,0.,-2.);
+vec4 crownCellsAt(vec3 p,float block){
   vec3 at=clamp((p-crownLow)/crownSize*crownCells,vec3(.5),crownCells-.5);
   float i=block-1.;
   at.yz+=vec2(floor(i/${abreast}.)*crownCells.y,mod(i,${abreast}.)*crownCells.z);
-  vec4 got=textureLod(crownBlocks,at.zyx/vec3(textureSize(crownBlocks,0)),0.);
+  return textureLod(crownBlocks,at.zyx/vec3(textureSize(crownBlocks,0)),0.);
+}
+`
+/** For the vertex of a leaf: the light at `p`, in the space of tree number `block`, as logarithms. The
+ * sun is -1 where only the maps know it, and -2 where there is no traced light at all. */
+export const crownLightGLSL = `
+${crownCellsGLSL}
+uniform float walking,crownSun;
+vec4 crownLit(vec3 p,float block){
+  if(block<1.||walking<.5) return vec4(0.,0.,0.,-2.);
+  vec4 got=crownCellsAt(p,block);
   return vec4(got.rgb*12.-9.,crownSun>0.?got.a:-1.);
 }
 `

@@ -25,6 +25,7 @@ Test what the change touches, once. The whole set runs when branches are joined 
 | `src/marquetry`                                         | `npm test -- marquetry`, `npm run test:renderer`, `npm run test:renderer -- hard`                     |
 | `src/renderer/glass.ts`                                 | `npm test -- glass`, `npm run test:mirrors`                                                           |
 | `src/renderer`, shaders                                 | `npm run test:renderer`, `node tools/pictures.mjs`, then pictures and times on the Mac mini           |
+| Trees far off, their cards                              | `node tests/farTrees.mjs`: each kind as card beside its leaves (2 min)                                |
 | Interface                                               | `npm run build && npm run test:browser -- --quick` (1 min), `-- --touch`, `-- --archive`, `-- --tour` |
 | Loading, files of the build                             | `npm run build && node tests/stale.mjs`: as somebody who still has the last release's files           |
 | The pictures one looks about in while the fair is built | `node tests/firstLook.mjs`: before their distances have come                                          |

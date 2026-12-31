@@ -711,6 +711,28 @@ function leafTexels({ leaves, count }: Tree, order: Uint16Array, far: Uint16Arra
   return data
 }
 
+/**
+ * How light the leaves of a tree are in the mean, from 0 to 1, as evergreens are far darker than others.
+ * And how many of those that one sees from beside the tree show their underside. A leaf counts by how far
+ * out it hangs.
+ */
+export function toneOf({ leaves, count }: Tree) {
+  let light = 0,
+    seen = 0,
+    under = 0
+  for (let i = 0; i < count; i++) {
+    const o = 20 * i,
+      open = leaves.getUint8(o + 11)
+    light += leaves.getUint8(o + 15)
+    seen += open
+    const outward =
+      leaves.getInt16(o, true) * leaves.getInt8(o + 12) +
+      leaves.getInt16(o + 4, true) * leaves.getInt8(o + 14)
+    if (outward < 0) under += open
+  }
+  return { light: light / count / 255, under: under / Math.max(1, seen) }
+}
+
 // The first leaves of a crown as one plain mesh, for mirrors and the sun.
 // With `buds` each corner knows where its leaf begins, so that it can go as a whole.
 export function crownGeometry(

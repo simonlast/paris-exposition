@@ -55,6 +55,7 @@ import {
   crownNumbers,
   leafShape,
   speciesOf,
+  toneOf,
   type Blade,
   type Shape,
 } from './crownNumbers.ts'
@@ -312,9 +313,8 @@ const paint = `
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.095,.035),.3*sharp*smoothstep(.93,1.,rib));
     } else diffuseColor.rgb=vec3(.108,.118,.06);
   }
-  #ifndef CARD
-  if(!gl_FrontFacing) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.099,.112,.075),.55);
-  #endif
+  // Undersides are paler.
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.099,.112,.075),UNDER);
 `
 const bend = `
   // A mass of leaves too small to see reflects like the crown they form.
@@ -340,6 +340,7 @@ const light = `
   #include <lights_fragment_end>
   // Deep inside, light still arrives through the leaves above, greener at
   // every pass, and from the pale ground below.
+  // A dot of a card (crownCards.ts) shows many leaves, so there every chance counts by its mean.
   float open=mix(mix(.32,.62,near),2.8,vLeaf.x);
   // Far off, the shade between the leaves is finer than the few that are drawn.
   float shaded=mix(1.,.5,smoothstep(20.,130.,vFar.x));
@@ -363,7 +364,7 @@ const light = `
       past=vOuter<0.?1.:clamp(vOuter,.02,1.);
     #endif
     float fleck=mix(.03*(1.-kept),1.,smoothstep(chance-.17,chance+.17,vBeam*past))/past;
-    float beamed=mix(fleck,mix(.03,1.,mix(smoothstep(0.,.42,vBeam),vBeam,kept)),smoothstep(35.,110.,vFar.x));
+    float beamed=mix(fleck,mix(.03,1.,mix(smoothstep(0.,.42,vBeam),vBeam,kept)),single?smoothstep(35.,110.,vFar.x):1.);
     float pixel=length(fwidth(vViewPosition));
     // Not worth working out in the shade or far off.
     if(near>.02 && vLeaf.y<1.5 && beamed*directLight.color.g>.02) beamed*=mix(1.,1.9*dapple(vViewPosition,directLight.direction,vBeam,pixel),near);
@@ -387,7 +388,7 @@ const light = `
     // is why sunlit boughs look pale beside the shade under them.
     reflectedLight.directDiffuse+=(1.-kept)*sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
     // Only a leaf the sun strikes directly passes light on.
-    vec3 passing=diffuseColor.rgb*vec3(1.2,1.35,.42)*(.55+.6*fract(sin(leafNo*577.3)*311.7));
+    vec3 passing=diffuseColor.rgb*vec3(1.2,1.35,.42)*(.55+.6*(single?fract(sin(leafNo*577.3)*311.7):.5));
     // The trace lets the sun through without this second look at how deep the leaf hangs.
     passing=mix(passing*beamed*(behind*.5+.05+.2*glow*behind),diffuseColor.rgb*vec3(1.12,1.26,.72)*behind,kept);
     reflectedLight.directDiffuse+=passing*RECIPROCAL_PI*sunlight;
@@ -405,7 +406,7 @@ const light = `
   // In traced light it is as bright from below as from above, for what falls on one side comes through
   // on the other. Without that a grove is black over one's head. Its leaves differ less, too: where some
   // were left darker than any in the trace, a crown against the light was black between its bright rims.
-  float apart=mix(mix(.5,1.45,smoothstep(-.5,.9,upward)),mix(.9,1.1,smoothstep(-.5,.9,upward)),kept)*mix(1.,.62+.76*fract(sin(leafNo*431.3)*613.1),1.-.6*kept)*mix(mix(.72,.9,kept),mix(1.2,1.1,kept),vLeaf.z);
+  float apart=mix(mix(.5,1.45,smoothstep(-.5,.9,upward)),mix(.9,1.1,smoothstep(-.5,.9,upward)),kept)*mix(1.,.62+.76*(single?fract(sin(leafNo*431.3)*613.1):.5),1.-.6*kept)*mix(mix(.72,.9,kept),mix(1.2,1.1,kept),vLeaf.z);
   // A leaf lets through nearly as much of the sky behind it as it sends back.
   reflectedLight.indirectDiffuse*=1.9*open*green*mix(1.,apart,near*step(vLeaf.y,1.5));
   #ifdef USE_ENVMAP
@@ -459,7 +460,10 @@ type Pull = {
   /** One card stands for the whole tree. */
   card?: boolean
   /** What it is drawn from. */
-  views?: Record<'views0' | 'views1' | 'views2' | 'cardMiddle' | 'cardRadius', { value: unknown }>
+  views?: Record<
+    'views0' | 'views1' | 'views2' | 'cardMiddle' | 'cardRadius' | 'cardTone',
+    { value: unknown }
+  >
 }
 // A crown drawn as one mesh: a leaf without room is drawn in to where it begins.
 const leavesLeft = `
@@ -530,6 +534,7 @@ function crownMaterial(
           .replace(/\bvLeaf\b/g, 'cLeaf')
           .replace(/\bvBeam\b/g, 'cBeam')
           .replace(/\bvCrown\b/g, 'cCrown')
+          .replace(/\bvAround\b/g, 'cAround')
       parts = { paint: cardPaint + own(paint), bend: own(bend), light: own(light) }
     }
     if (pull)
@@ -541,6 +546,9 @@ function crownMaterial(
     if (!shader.vertexShader.includes('vec3 objectNormal'))
       shader.vertexShader = shader.vertexShader.replace('mat3 place=', startNormal + 'mat3 place=')
     shader.fragmentShader =
+      (pull?.card
+        ? 'const bool single=false;\n#define UNDER .55*cardTone.y\n'
+        : 'const bool single=true;\n#define UNDER (gl_FrontFacing?0.:.55)\n') +
       'uniform float fixedRoundness, veins, evergreen; float roundness, near; varying vec4 vLeaf; varying vec3 vCrown; varying float vBeam; varying vec2 vFar;\n#ifdef CROWN_LIT\nvarying vec3 vAround;\n#endif\n' +
       dapple +
       (pull?.card ? cardVarying + cardFragment : '') +
@@ -1072,11 +1080,13 @@ export function plantCrowns(
     const [views0, views1, views2] = views
     const cardMiddle = { value: 0 },
       cardRadius = { value: 0 }
+    const { light: lightness, under } = toneOf(tree),
+      tone = new T.Vector2(lightness, under)
     const card = new T.InstancedMesh(
       cardGeometry(),
       crownMaterial(clock, crown, 0, {
         ...{ form, map, trees, leaves: count, listed: order.length, foot, veins: false, card: true },
-        views: { views0, views1, views2, cardMiddle, cardRadius },
+        views: { views0, views1, views2, cardMiddle, cardRadius, cardTone: { value: tone } },
       }),
       1,
     )
@@ -1148,7 +1158,11 @@ export function plantCrowns(
     return [
       {
         // For trees far off, if this form has the views.
-        ...{ card: onCards ? card : undefined, cards, cardAt: cardFrom(cardRadius.value) },
+        ...{
+          card: onCards ? card : undefined,
+          cards,
+          cardAt: cardFrom(cardRadius.value, crown.w === 1),
+        },
         sites,
         batches,
         fine,

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { directionOf, viewText, wayOf } from '../marquetry/storedViews.ts'
+import { crownCellsGLSL } from '../light/crowns.ts'
 import type { Shape } from './crownNumbers.ts'
 import { growthGLSL } from './neighbours.ts'
 import { usual } from './opening.ts'
@@ -16,8 +17,12 @@ const wide = side * dots
 export const enoughTrees = 60
 
 const rows = 1612 // of dots in the window of the Mac mini
-/** From where on a tree of this reach is a card: a dot of its views is one and a half of the picture's at most. */
-export const cardFrom = (reach: number) => ((2 * reach) / dots / 1.55) * (rows / 2 / usual)
+/**
+ * From where on a tree of this reach is a card: a dot of its views is one and a half of the picture's
+ * at most. The grain of conifers is finer, and with that they look like felt (blind judge, 31 December).
+ */
+export const cardFrom = (reach: number, conifer = false) =>
+  ((2 * reach) / dots / (conifer ? 1.1 : 1.55)) * (rows / 2 / usual)
 /**
  * How much smaller things look in this window than in that one. The window counts, and not how finely
  * a picture is drawn, as that changes when one stops.
@@ -212,6 +217,10 @@ export const cardBegin = `
   // Where the crown bulges towards the eye.
   vec2 aside=position.xy*min(1.,1./max(.001,length(position.xy)));
   vec3 bulge=aside.x*rightward+aside.y*upward+sqrt(max(0.,1.-dot(aside,aside)))*towards;
+  // The card stands before the wood it hides, out to the half of its crown. Moved along the line of
+  // sight it looks as large as before.
+  vec3 seen=(cameraPosition-instanceMatrix[3].xyz)*place/stretch-transformed;
+  transformed+=normalize(seen)*.5*crown.y*sqrt(max(0.,1.-dot(aside,aside)));
   vec3 bud=vec3(0.,crown.x,0.)+.8*bulge*vec3(crown.y,crown.z,crown.y);
   vec3 girth3=vec3(1.2*crown.y,1.1*crown.z,1.2*crown.y);
   vec3 inside=(bud-vec3(0.,crown.x,0.))/girth3, onward=ray/stretch/girth3;
@@ -221,6 +230,7 @@ export const cardBegin = `
     vec4 around=crownLit(bud,block);
     vAround=around.rgb;
     vOuter=around.a;
+    vLitBlock=block;
   #endif
   vFar.y=habit>0.?fract(habit*41.7):.5;
   vFar.x=distance(cameraPosition,(instanceMatrix*vec4(0.,crown.x,0.,1.)).xyz)*clamp(OPENS,.12,1.4)-crown.y*length(place[0]);
@@ -228,14 +238,22 @@ export const cardBegin = `
 export const cardVarying = `
 varying vec4 vCard;
 varying vec3 vTowards,vSunward,vDeep;
+#ifdef CROWN_LIT
+flat varying float vLitBlock;
+#endif
 `
 /** Before the finish: what the views have for this dot, under the names a leaf has it. */
 export const cardFragment = `
 uniform highp sampler2D views0,views1,views2;
 uniform float cardMiddle, cardRadius;
+uniform vec2 cardTone;
 uniform vec4 crown;
 ${viewText}
 ${growthGLSL}
+#ifdef CROWN_LIT
+${crownCellsGLSL}
+vec3 cAround;
+#endif
 vec4 cLeaf; vec3 cCrown; float cBeam; vec2 cSun; float cSheen;
 // How much the trees around leave of what one sees here, a gap here and a spray there. Through a gap
 // one sees the next leaves in: of six layers from the front of the crown to its back, each hides half.
@@ -268,8 +286,13 @@ export const cardPaint = `
     vec2 beside=normalize(sunward.xz);
     vec4 near4=max(vec4(0.),vec4(beside,-beside)); near4*=near4;
     cBeam=letThrough(dot(vec4(a.gb,c.g,c.a),near4),vCard.z);
-    cLeaf=vec4(letThrough(a.r,vCard.z),0.,.5,.5+vCard.w);
+    cLeaf=vec4(letThrough(a.r,vCard.z),0.,.5,cardTone.x+vCard.w);
     cCrown=normalize(vCrown+close*vDeep);
+    #ifdef CROWN_LIT
+      // Leaves deep in the crown have the light of where they hang.
+      cAround=vAround;
+      if(vOuter>-1.5) cAround=crownCellsAt(vec3(0.,cardMiddle,0.)+cardRadius*(vCard.x*r+vCard.y*u+close*d),vLitBlock).rgb*12.-9.;
+    #endif
     mat3 facing=facingOf(b,c.r);
     cSun=lightOn(facing,sunward,d);
     cSheen=sheenOn(facing,sunward,d,.5);
