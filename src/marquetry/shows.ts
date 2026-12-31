@@ -403,7 +403,8 @@ const numbering = (counts: boolean) =>
 }`
 // The corners of those of its triangles that show. Each says which copy and which vertex.
 const picking = (tells: boolean) => /* wgsl */ `
-// The number of its first triangle, triangles in a copy, copies, bits for the vertex; bytes for
+// The number of its first triangle, triangles in a copy, copies, bits for the vertex and above them whether
+// its small triangles are drawn apart, finished at their corners (corners.ts); bytes for
 // a corner in its own list or 0, where that list begins, where to write, and which draw it is.
 @group(0) @binding(0) var<uniform> its:array<vec4u,4>;
 @group(0) @binding(1) var<storage,read> bits:array<u32>;
@@ -417,8 +418,9 @@ ${
 @group(0) @binding(7) var<storage,read_write> lately:array<atomic<u32>>;${ballAt}`
     : ''
 }
-var<workgroup> kept:array<u32,${block / 32}>;
-var<workgroup> begin:vec2u;
+// First those that are drawn as always, then the small ones.
+var<workgroup> kept:array<u32,${block / 16}>;
+var<workgroup> begin:vec4u;
 fn corner(i:u32)->u32{
   let k=its[1].y+i;
   if(its[1].x==0u){return k;}
@@ -429,30 +431,38 @@ fn corner(i:u32)->u32{
   let first=at.x*${block}u;
   let many=its[0].y*its[0].z;
   if(k==0u){
-    var n=0u;
+    var n=vec2u(0u);
     for(var w=0u;w<${block / 32}u;w++){
-      let word=select(0u,bits[(its[0].x+first)/32u+w],first+32u*w<many);
-      kept[w]=word;n+=3u*countOneBits(word);
+      let at_=(its[0].x+first)/32u+w;
+      let word=select(0u,bits[at_],first+32u*w<many);
+      let small=select(0u,word&~bits[at_+arrayLength(&bits)/2u],its[0].w>255u);
+      kept[w]=word&~small;kept[w+${block / 32}u]=small;
+      n+=3u*vec2u(countOneBits(word&~small),countOneBits(small));
     }
-    begin=vec2u(n,0u);
-    if(n>0u){begin.y=its[1].z+atomicAdd(&draws[5u*its[1].w],n);}
+    begin=vec4u(n,0u,0u);
+    if(n.x>0u){begin.z=its[1].z+atomicAdd(&draws[5u*its[1].w],n.x);}
+    // The small ones fill the room of this draw from its end.
+    if(n.y>0u){
+      let g=5u*(its[1].w+${mostAlone}u);
+      atomicAdd(&draws[g],n.y);
+      begin.w=atomicSub(&draws[g+2u],n.y)-n.y;
+    }
   }
   let to=workgroupUniformLoad(&begin);
-  if(to.x==0u){return;}
-  for(var t=k;t<${block}u;t+=64u){
-    let word=kept[t>>5u];let bit=1u<<(t&31u);
+  for(var h=0u;h<2u;h++){if(to[h]==0u){continue;}let from_=h*${block / 32}u;for(var t=k;t<${block}u;t+=64u){
+    let word=kept[from_+(t>>5u)];let bit=1u<<(t&31u);
     if((word&bit)==0u){continue;}
     var n=countOneBits(word&(bit-1u));
-    for(var i=0u;i<(t>>5u);i++){n+=countOneBits(kept[i]);}
+    for(var i=0u;i<(t>>5u);i++){n+=countOneBits(kept[from_+i]);}
     let i=first+t;let one=i/its[0].y;let t3=3u*(i%its[0].y);
-    for(var c=0u;c<3u;c++){out[to.y+3u*n+c]=(one<<its[0].w)|corner(t3+c);}${
+    for(var c=0u;c<3u;c++){out[to[h+2u]+3u*n+c]=(one<<(its[0].w&255u))|corner(t3+c);}${
       tells
         ? `
     let row=2u*ballAt(one);let part=1u<<((i%its[0].y)/(its[3].w&65535u));
     if((atomicLoad(&lately[row])&part)==0u){atomicOr(&lately[row],part);}`
         : ''
     }
-  }
+  }}
 }`
 
 /** A draw that three.js makes by itself, of which only what shows is drawn in the end. */
@@ -465,6 +475,8 @@ export type Alone = {
   copies: number
   /** So many bits of a corner say which vertex it is. */
   shift: number
+  /** Whether its small triangles are drawn apart, finished at their corners. */
+  split?: boolean
   /** A ball around each copy in the world, if that is known: a centre and how far it reaches. */
   balls?: { gpu: GPUBuffer; by?: { gpu: GPUBuffer; first: number; step: number; bits: number } }
   /** The same corners in an order that lets triangles share them, see shared.ts. */
@@ -670,7 +682,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
   const parted = new Uint32Array(most / 32)
   // Those come twice, once for each go.
   const its = new Uint32Array(2 * 64 * mostAlone),
-    begins = new Uint32Array(5 * mostAlone),
+    begins = new Uint32Array(2 * 5 * mostAlone),
     goes = new Uint32Array(11 * mostAlone)
   const eyes = [0, 1].map(() => make(112, GPUBufferUsage.UNIFORM | COPY_DST))
   // Whether copies are looked at in this picture, and whether it is known how far one sees in it.
@@ -885,8 +897,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         !!last && !!look && Array.from(look.view).some((n, i) => Math.abs(n - last!.view[i]) > 1e-6)
       nth++
       goes.fill(0)
-      list.forEach(({ wide, first, triangles, copies, shift, balls, shared }, i) => {
-        const one = [name, triangles, copies, shift, wide, first, corners, i]
+      list.forEach(({ wide, first, triangles, copies, shift, split, balls, shared }, i) => {
+        const one = [name, triangles, copies, shift + (split ? 256 : 0), wide, first, corners, i]
         const looked = sifts && balls
         const { first: from = 0, step = 0, bits = 0 } = balls?.by ?? {}
         // How many triangles a part has, and above that how many vertices.
@@ -899,6 +911,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         for (const go of [i, i + mostAlone]) goes[5 * go] = 3 * (part ? part & 65535 : triangles)
         if (looked) room += 2 * drawn + copies
         begins.set([0, 1, corners, 0, 0], 5 * i)
+        begins.set([0, 1, corners + 3 * triangles * copies, 0, 0], 5 * (i + mostAlone))
         name += 32 * Math.ceil((triangles * copies) / 32)
         corners += 3 * triangles * copies
       })
@@ -908,7 +921,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         const its = make(2 * 256 * mostAlone, GPUBufferUsage.UNIFORM | COPY_DST)
         theirs = {
           its,
-          draws: make(20 * mostAlone, STORAGE | INDIRECT | COPY_DST),
+          draws: make(2 * 20 * mostAlone, STORAGE | INDIRECT | COPY_DST),
           out: make(4 * roomFor(corners), STORAGE | INDEX),
           group: device.createBindGroup({
             layout,
@@ -934,6 +947,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       if (sifts) device.queue.writeBuffer(theirs.its, 256 * mostAlone, its, 64 * mostAlone, many)
       if (sifts) device.queue.writeBuffer(theirs.args, 0, goes)
       device.queue.writeBuffer(theirs.draws, 0, begins, 0, 5 * list.length)
+      device.queue.writeBuffer(theirs.draws, 20 * mostAlone, begins, 5 * mostAlone, 5 * list.length)
     },
     /** What one of those needs to be drawn bare, and what it draws from in the end. */
     name(pass: GPURenderPassEncoder, i: number) {

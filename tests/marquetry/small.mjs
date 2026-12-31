@@ -26,22 +26,53 @@ const open = async () => {
   return page
 }
 /** With `small` triangles finished at their corners, or without. */
-const draw = async (small) => {
+const draw = async (small, alone) => {
   const page = await open()
   const told = await page.evaluate(
-    async ([small, moves]) => {
+    async ([small, moves, alone]) => {
       window.renderProbe = { untimed: true, listsFrom: 400000, pieces: 1024, packs: true }
-      const { draw, finishes } = await import('/tests/marquetry/small.js')
-      return { ...(await draw(moves, small)), names: Object.keys(finishes) }
+      const { draw, finishes, finer } = await import('/tests/marquetry/small.js')
+      return { ...(await draw(moves, small, alone)), names: Object.keys(finishes), finer }
     },
-    [small, moves],
+    [small, moves, alone],
   )
   await page.close()
   return { ...told, out: told.out.map((text) => Buffer.from(text, 'base64')) }
 }
 let failed = 0
+/** Row by row: how bright, how far off, and how much it flickers. */
+function compare(dots, corners, file, atCorners) {
+  const [a, b] = [dots.out[0], corners.out[0]]
+  writeFileSync(`.test/small/${file}.png`, sheet(a, b, 640, 400))
+  const wide = 640,
+    row = 400 / dots.names.length
+  dots.names.toReversed().forEach((name, n) => {
+    // Pictures stand on their heads.
+    const from = 4 * wide * Math.round(row * n),
+      to = 4 * wide * Math.round(row * (n + 1))
+    const each = (f) => {
+      let sum = 0
+      for (let i = from; i < to; i++) if (i % 4 < 3) sum += f(i)
+      return sum / (0.75 * (to - from))
+    }
+    const mean = each((i) => b[i] - a[i]),
+      off = Math.sqrt(each((i) => (b[i] - a[i]) ** 2))
+    const flicker = ({ out }) =>
+      out
+        .slice(2)
+        .reduce((s, p, k) => s + each((i) => Math.abs(p[i] - 2 * out[k + 1][i] + out[k][i])), 0) /
+      (out.length - 2)
+    console.log(
+      `${name}: brightness ${mean.toFixed(2)}, off by ${off.toFixed(2)}, flicker ${flicker(dots).toFixed(2)} to ${flicker(corners).toFixed(2)}`,
+    )
+    // The dots of a pattern as fine as the triangles are the hardest case.
+    if (Math.abs(mean) > 0.5 || off > (['checks', 'maps', 'rough'].includes(name) ? 9.5 : 4.5)) failed++
+    if (off > 0.1 !== atCorners(name)) failed++
+    if (moves > 2 && flicker(corners) > 1.15 * flicker(dots)) failed++
+  })
+}
 try {
-  const [dots, corners] = [await draw(false), await draw(true)]
+  const [dots, corners] = await Promise.all([draw(false), draw(true)])
   console.log(
     `${Math.round(corners.small)} of ${Math.round(corners.showing)} triangles finished at their corners`,
   )
@@ -65,33 +96,13 @@ try {
     console.log('refused: ' + text.slice(0, 300), failed++)
   if (corners.small < 0.5 * corners.showing || dots.small) failed++
   mkdirSync('.test/small', { recursive: true })
-  const [a, b] = [dots.out[0], corners.out[0]]
-  writeFileSync('.test/small/rows.png', sheet(a, b, 640, 400))
-  const wide = 640,
-    row = 400 / dots.names.length
-  dots.names.reverse().forEach((name, n) => {
-    // Pictures stand on their heads.
-    const from = 4 * wide * Math.round(row * n),
-      to = 4 * wide * Math.round(row * (n + 1))
-    const each = (f) => {
-      let sum = 0
-      for (let i = from; i < to; i++) if (i % 4 < 3) sum += f(i)
-      return sum / (0.75 * (to - from))
-    }
-    const mean = each((i) => b[i] - a[i]),
-      off = Math.sqrt(each((i) => (b[i] - a[i]) ** 2))
-    const flicker = ({ out }) =>
-      out
-        .slice(2)
-        .reduce((s, p, k) => s + each((i) => Math.abs(p[i] - 2 * out[k + 1][i] + out[k][i])), 0) /
-      (out.length - 2)
-    console.log(
-      `${name}: brightness ${mean.toFixed(2)}, off by ${off.toFixed(2)}, flicker ${flicker(dots).toFixed(2)} to ${flicker(corners).toFixed(2)}`,
-    )
-    // The dots of a pattern as fine as the triangles are the hardest case.
-    if (Math.abs(mean) > 0.5 || off > (name === 'checks' || name === 'maps' ? 9.5 : 4.5)) failed++
-    if (moves > 2 && flicker(corners) > 1.15 * flicker(dots)) failed++
-  })
+  compare(dots, corners, 'rows', () => true)
+  // The same finishes as draws that three.js makes by itself. Those that say so go by their corners, which
+  // shows in small differences, and no dot of the others changes.
+  const byThemselves = await Promise.all([draw(false, true), draw(true, true)])
+  for (const { wrong } of byThemselves)
+    for (const text of wrong) console.log('refused: ' + text.slice(0, 300), failed++)
+  compare(...byThemselves, 'alone', (name) => byThemselves[0].finer.includes(name))
 } finally {
   await browser.close()
   await server.close()

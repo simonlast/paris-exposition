@@ -54,9 +54,11 @@ export const finishes = {
 }
 /**
  * Pictures of the same scene, `moves` of them, each a little further on. With `small`, small triangles are
- * finished at their corners.
+ * finished at their corners. With `alone`, each finish is a draw with copies that three.js makes by itself,
+ * and those named in `finer` say that what they draw in small triangles is finer than a dot.
  */
-export async function draw(moves, small) {
+export const finer = ['stone', 'painted', 'leaf']
+export async function draw(moves, small, alone) {
   const canvas = document.createElement('canvas')
   const over = await openWebGPU(canvas, { show: false, worthCorners: small ? 0 : Infinity })
   const renderer = new T.WebGLRenderer({ canvas, context: over.gl })
@@ -82,9 +84,34 @@ export async function draw(moves, small) {
       3,
     ),
   )
-  Object.values(finishes).forEach((finish, row) => {
+  const apart = []
+  if (alone) {
+    // Something for the shared way, as it is what looks which triangles show.
+    const behind = new T.Mesh(knot, new T.MeshBasicMaterial({ color: 0x806050 }))
+    behind.scale.set(9, 6, 0.5)
+    behind.position.z = -4
+    scene.add(behind)
+  }
+  Object.entries(finishes).forEach(([name, finish], row) => {
     const { kind = T.MeshStandardMaterial, ...how } = finish()
     const material = new kind(how)
+    if (alone) {
+      if (finer.includes(name)) material.defines.SMALL_AT_CORNERS = ''
+      const copies = new T.InstancedMesh(knot, material, 9)
+      const at = new T.Object3D()
+      for (let i = 0; i < 9; i++) {
+        at.position.set(3 * (i - 4), 8.2 - 2.1 * row, 0)
+        at.rotation.set(i, 2 * i, 0)
+        // So that no row reaches into the next.
+        at.scale.setScalar(0.5)
+        at.updateMatrix()
+        copies.setMatrixAt(i, at.matrix)
+      }
+      copies.castShadow = copies.receiveShadow = true
+      copies.frustumCulled = false
+      apart.push(copies)
+      return
+    }
     for (let i = 0; i < 9; i++) {
       const mesh = new T.Mesh(knot, material)
       mesh.position.set(3 * (i - 4), 8.2 - 2.1 * row, 0)
@@ -97,6 +124,9 @@ export async function draw(moves, small) {
   scene.updateMatrixWorld(true)
   scene.matrixWorldAutoUpdate = false
   const joined = joinParts(renderer, scene, { fine: true })
+  // What comes later stays apart.
+  if (apart.length) scene.add(...apart)
+  scene.updateMatrixWorld(true)
   while (joined.send(48e6));
   await joined.refine((job) => cutShape(job))
   const hidden = () => false

@@ -1524,8 +1524,8 @@ export async function glOver(
       () => toVulkan(...textsOf(p), new Set(cast), false, 'numbered').stages[0],
     )
   // For corners that the card has picked from a draw with copies (shows.ts).
-  const takenStage = (p: Program, { layout, from }: Feed, picked = false) => {
-    const reads: Taken['reads'] = new Map(
+  const readsFrom = ({ layout, from }: Feed, picked: boolean): Taken['reads'] =>
+    new Map(
       layout.flatMap(({ arrayStride: stride, stepMode, attributes }, buffer) =>
         attributes.map(({ shaderLocation, offset, format }) => [
           shaderLocation,
@@ -1540,6 +1540,8 @@ export async function glOver(
         ]),
       ),
     )
+  const takenStage = (p: Program, feed: Feed, picked = false) => {
+    const reads = readsFrom(feed, picked)
     return extra(
       p,
       'taken ' + picked + JSON.stringify([...reads]),
@@ -1547,12 +1549,23 @@ export async function glOver(
     )
   }
   // Its small triangles, finished at their corners (corners.ts).
-  const smallNames = (cast: string[]) => ['small ' + cast, 'small dots'] as const
-  const smallStage = (p: Program, cast: string[], stage: 0 | 1) =>
+  // `reads` for corners that the card has picked from a draw with copies.
+  type Kind_ = { cast: string[]; reads?: Taken['reads'] }
+  const smallNames = ({ cast, reads }: Kind_) =>
+    ['small ' + (reads ? 'taken ' + JSON.stringify([...reads]) : cast), 'small dots'] as const
+  const smallStage = (p: Program, how: Kind_, stage: 0 | 1) =>
     extra(
       p,
-      smallNames(cast)[stage],
-      () => toVulkan(...textsOf(p), new Set(cast), false, 'small').stages[stage],
+      smallNames(how)[stage],
+      () =>
+        toVulkan(
+          ...textsOf(p),
+          new Set(how.reads ? [] : how.cast),
+          false,
+          'small',
+          true,
+          how.reads && { picked: true, reads: how.reads },
+        ).stages[stage],
     )
   /**
    * A finish for the small triangles that some groups draw with one way of drawing. It is a program more
@@ -1569,10 +1582,10 @@ export async function glOver(
   const smalls = new Map<string, Small>()
   let smallsMade = 0
   /** Both stages, or nothing for a finish that needs its dots. */
-  function smallTexts(p: Program, cast: string[]) {
+  function smallTexts(p: Program, how: Kind_) {
     if (!p.parts) return
     try {
-      return ([0, 1] as const).map((stage) => smallStage(p, cast, stage))
+      return ([0, 1] as const).map((stage) => smallStage(p, how, stage))
     } catch (e) {
       // It goes on at the dots, but words that nobody can translate are a fault.
       if (!(e instanceof KeepsDots)) once('A finish at the corners: ' + (e as Error).message)
@@ -1580,23 +1593,24 @@ export async function glOver(
     }
   }
   /** That of what was last made ready, for a group `as` of so many triangles. */
-  function smallOf(as: number, triangles: number): Small | undefined {
+  function smallOf(as: number, triangles: number, picked = false): Small | undefined {
     const p = s.program!
     if (!p.parts) return
-    const { cast } = feed,
-      key = pipelineOfWhat.join(' ')
+    const key = (picked ? 'taken ' : '') + pipelineOfWhat.join(' ')
     let one = smalls.get(key)
-    if (!one) smalls.set(key, (one = { many: new Map(), texts: () => smallTexts(p, cast), asked: -1 }))
-    if (one.asked >= answersAsked.files) return one
+    if (one && one.asked >= answersAsked.files) return one
+    const how = { cast: feed.cast, reads: picked ? readsFrom(feed, true) : undefined }
+    if (!one) smalls.set(key, (one = { many: new Map(), texts: () => smallTexts(p, how), asked: -1 }))
     one.many.set(as, triangles)
     if ([...one.many.values()].reduce((sum, n) => sum + n, 0) < worthCorners) return one
     // To work the words out takes a tenth of a second. The site has a file with those of all finishes.
     one.asked = answersAsked.files
-    if (known && !p.stages.has('small dots') && !smallNames(cast).every((n) => isTold(wordsOf(p, n))))
+    if (known && !p.stages.has('small dots') && !smallNames(how).every((n) => isTold(wordsOf(p, n))))
       return one
     // All as the usual one has it, so that both take the same numbers and pictures.
     const f = s.draw,
-      way = pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f))
+      as_ = picked ? ('taken' as const) : undefined,
+      way = pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), as_)
     if (!way?.fragment) return one
     const { vertex, fragment } = way,
       { texts } = one
@@ -2330,6 +2344,8 @@ export async function glOver(
     f: Frame
     bare: GPURenderPipeline
     whole: GPURenderPipeline
+    /** Its finish at the corners, for its small triangles. */
+    small?: GPURenderPipeline
     data: Uint8Array[]
     program: Program
     pictures: GPUBindGroup
@@ -2472,6 +2488,7 @@ export async function glOver(
       f: s.draw,
       bare,
       whole,
+      small: smallOf(list.length, all, true)?.made,
       data: p.data.map(({ b }) => b.slice()),
       program: p,
       pictures: boundOf(p).group,
@@ -3380,6 +3397,9 @@ export async function glOver(
               pass.setBindGroup(3, one.looked)
               pass.setIndexBuffer(out, 'uint32')
               pass.drawIndexedIndirect(draws, 20 * i)
+              if (!one.small) return
+              pass.setPipeline(one.small)
+              pass.drawIndexedIndirect(draws, 20 * (i + mostAlone))
               return
             }
             const { index, wide, first, triangles, copies, shared } = one.draw
@@ -3422,7 +3442,7 @@ export async function glOver(
           // Written down apart and handed over first. So the pass that is open can stay so: to
           // put away four samples a dot and take them up again moves a lot of memory.
           const encoder = device.createCommandEncoder()
-          shows.alone(alone.map(({ draw }) => draw))
+          shows.alone(alone.map(({ draw, small }) => ({ ...draw, split: !!small })))
           const pass = shows.begin(encoder, size, samplesOf(s.draw), turned(s.draw))
           frame(pass)
           const bare = bundles.flatMap(({ bare }) => bare ?? [])

@@ -503,7 +503,8 @@ function lookUp(
 
 /**
  * Said by a finish in whose small triangles all that is drawn counts as finer than a dot, as in blades of
- * grass. Any other finish of joined shapes reads its patterns and pictures there by how wide a dot is.
+ * grass. Any other finish of joined shapes reads its patterns and pictures there by how wide a dot is. A draw
+ * that three.js makes by itself knows no corner but its own, so without this word it keeps its dots.
  */
 const finelySmall = /^[ \t]*#define SMALL_AT_CORNERS\b.*$/m
 /** Whether small triangles may be finished at their corners, after `preprocess`. */
