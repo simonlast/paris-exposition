@@ -117,7 +117,7 @@ export async function openWebGPU(
         let name = names.get(wgsl)
         if (!name) all.set((name = nameOf(wgsl, 'wgsl')), wgsl)
         return name
-      })
+      }, small)
       return keep(all, ahead, learned())
     },
   })

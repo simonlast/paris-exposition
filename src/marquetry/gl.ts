@@ -1657,7 +1657,7 @@ export async function glOver(
   type Small = {
     made?: GPURenderPipeline
     /** How many triangles each group had when it was last drawn, until there are enough. */
-    many: Map<number, number>
+    many: Map<number | Feed, number>
     texts: () => Code[] | undefined
     /** How many files of answers there were when it was asked for. The next may have what it lacked. */
     asked: number
@@ -1676,7 +1676,7 @@ export async function glOver(
     }
   }
   /** That of what was last made ready, for a group `as` of so many triangles. */
-  function smallOf(as: number, triangles: number, picked = false): Small | undefined {
+  function smallOf(as: number | Feed, triangles: number, picked = false): Small | undefined {
     const p = s.program!
     if (!p.parts) return
     const key = (picked ? 'taken ' : '') + pipelineOfWhat.join(' ')
@@ -1698,6 +1698,7 @@ export async function glOver(
     const { vertex, fragment } = way,
       { texts } = one
     one.asked = Infinity
+    one.many.clear()
     makes.extra(
       () => {
         const both = texts()
@@ -2570,7 +2571,7 @@ export async function glOver(
       f: s.draw,
       bare,
       whole,
-      small: smallOf(list.length, all, true)?.made,
+      small: smallOf(feed, all, true)?.made,
       data: p.data.map(({ b }) => b.slice()),
       program: p,
       pictures: boundOf(p).group,
@@ -3411,7 +3412,7 @@ export async function glOver(
         // What was drawn with its numbers before must have them until it is done.
         if (list.epoch === epoch) submit()
         // Written down again with the finishes that have come since for small triangles.
-        if (list.smallsMade !== smallsMade) list.renew()
+        if (list.smallsMade !== smallsMade) list.gotSmall()
         list.smallsMade = smallsMade
         const bundles = list.play()
         list.epoch = epoch

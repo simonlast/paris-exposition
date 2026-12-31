@@ -83,6 +83,8 @@ type Kept = {
   asks: boolean
   /** In which frame it was last drawn the usual way. */
   noted: number
+  /** Whether it was written down with a finish for its small triangles. */
+  small?: boolean
   /**
    * What was found changed in this frame: which field, and where in `log` the value stands
    * that it had, followed by the one it has.
@@ -754,6 +756,14 @@ export function againOn(
       renewed: -1,
       /** How many finishes for small triangles there were when it was last played. */
       smallsMade: 0,
+      /** Some of those came since. Only what draws with one of them is written down again. */
+      gotSmall() {
+        for (const k of kept.values()) {
+          const has = !!k.drawn.small?.made
+          if (has && !k.small) anewWith(k.part)
+          k.small = has
+        }
+      },
       epoch: -1,
       get into(): GPURenderBundleEncoderDescriptor | undefined {
         for (const { drawn } of kept.values()) return drawn.into
@@ -915,6 +925,7 @@ export function againOn(
           waited: 0,
           watched: false,
           noted: frame,
+          small: !!drawn.small?.made,
           changed: [],
         }
         kept.set(n, one)
