@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { Planting } from './foliage.ts'
+import { sides, type Openness } from './hiddenBoughs.ts'
 import { closeCity, leavesInGlass, roughPlants } from '../kit/kit.ts'
 import type { PlantsFor } from '../renderer/around.ts'
 import { between, cutsOf } from '../renderer/windows.ts'
@@ -517,6 +518,8 @@ export const crownLevels = [
   { to: 50, blade: 'hand', wood: 0.02, coarse: true, skip: 2 },
   { to: 85, blade: 'chip', wood: 0.055, coarse: true, skip: 3 },
   { to: Infinity, blade: 'pair', wood: 0.1, coarse: true, skip: 4 },
+  // No tree is this far off. It is for the bunches that hide behind others (hiddenBoughs.ts).
+  { to: Infinity, blade: 'one', wood: 0.1, coarse: true, skip: 4 },
 ] as const
 // Share of the leaves drawn at each distance. The rest of the area goes into
 // larger leaves, so this sets how large a leaf looks: about 17 thousandths of
@@ -773,6 +776,8 @@ type Part = {
   ready?: number
   held?: number
   bunches?: Float32Array
+  /** Which of those far off, all up to `to` if it is not said. */
+  some?: Uint16Array
   /** The sides of the picture that cut through it. They leave out other bunches in every picture. */
   cut?: T.Plane[][]
   /** Where its bunches begin in the list. */
@@ -785,6 +790,7 @@ const alike = (a: Part, b: Part) =>
   a.ready === b.ready &&
   a.held === b.held &&
   a.bunches === b.bunches &&
+  a.some === b.some &&
   !a.cut?.length &&
   !b.cut?.length
 /** What a picture asks of the worker, and what the answers are for. */
@@ -1073,6 +1079,11 @@ export function plantCrowns(
         far,
         pages,
         thick,
+        /** Its number in trees.bin. */
+        form,
+        /** What hides in it, once the worker has looked. */
+        open: undefined as Openness | undefined,
+        sides: undefined as ReturnType<typeof sides> | undefined,
         near: new Map<Site, Near>(),
         /** The same for pools and windows that take their pictures, each from a place of its own. */
         mirrors: new Map<object | string, Map<Site, Near>>(),
@@ -1117,8 +1128,10 @@ export function plantCrowns(
     eye: new T.Vector3(Infinity, 0, 0),
     planes: new Float64Array(24),
   }
-  const from = new T.Vector3()
-  const facts = forms.map(({ sites, tree, order, far, balls, many, thick, layers, fine }): FormFacts => {
+  const from = new T.Vector3(),
+    back = new T.Matrix4()
+  const facts = forms.map((one): FormFacts => {
+    const { form, sites, tree, order, far, balls, many, thick, layers, fine } = one
     const { leaves, count, radius, top, base } = tree
     const list = new Float64Array(siteLong * sites.length)
     sites.forEach(({ matrix, habit, size, reach, box, block }, n) =>
@@ -1137,7 +1150,7 @@ export function plantCrowns(
     )
     const { position } = fine.geometry.attributes
     return {
-      ...{ leaves, count, radius, top, base, order, far, balls, many, thick },
+      ...{ form, leaves, count, radius, top, base, order, far, balls, many, thick },
       // Fewer leaves are larger ones, as the finish has it, and most so when a layer is new. So
       // its balls fit however near the tree comes.
       swells: Array.from(layers, (until, k): [number, number] => {
@@ -1163,6 +1176,16 @@ export function plantCrowns(
   let there = crownsBeside(
     facts,
     (answer) => (come = answer),
+    ({ form, open }) => {
+      const one = forms[form]
+      facts[form].open = one.open = open
+      one.sides = sides(open, one.many)
+      // Those that nobody walks past change as well.
+      for (const lists of [one.near, ...one.mirrors.values()])
+        for (const near of lists.values()) Object.assign(near, { hasty: true, waits: undefined })
+      one.rough = true
+      globalThis.dispatchEvent?.(new Event('picture'))
+    },
     () => {
       // What was asked for is worked out here instead.
       there = waiting = come = undefined
@@ -1523,7 +1546,21 @@ export function plantCrowns(
             if (site.far.ready < some) form.rough = true
           }
           const { ready, held } = site.far
-          if (cut) batches[i].parts.push({ row: n, from: 0, to: some, ready, held, cut })
+          if (!cut) continue
+          const part = { row: n, from: 0, to: some, ready, held, cut }
+          if (!form.sides) batches[i].parts.push(part)
+          else {
+            from.copy(eye).applyMatrix4(back.copy(matrix).invert())
+            // Fewer leaves are larger ones, so they look as if they were nearer.
+            const [shows, hides] = form.sides(
+              from.x,
+              from.y - form.open!.low,
+              from.z,
+              actual * zoom * share ** 0.46,
+            )
+            batches[i].parts.push({ ...part, some: shows })
+            batches[batches.length - 1].parts.push({ ...part, some: hides })
+          }
           continue
         }
         site.clusters.used = turn
@@ -1574,12 +1611,14 @@ export function plantCrowns(
         const begin = same < drawn.length ? drawn[same].at! : batch.sent
         let sent = begin
         for (const part of parts.slice(same)) {
-          const { row, from, to, bunches, cut } = part
+          const { row, from, to, bunches, some, cut } = part
           part.at = sent
           const start = pages.begins(bunches ? 2 * row + 1 : 2 * row)
           if (!bunches) {
             // A ball of no size has no leaves in it.
-            for (let b = 0; b < to; b++) {
+            for (let k = 0; k < (some?.length ?? to); k++) {
+              const b = some ? some[k] : k
+              if (b >= to) break
               const at = 4 * (start + b)
               if (stay[at + 3] && (!cut?.length || between(stay, at, cut))) list[sent++] = 4096 * row + b
             }

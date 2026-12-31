@@ -12,7 +12,7 @@ export type Shape = {
   along: number[]
   index: number[]
 }
-export type Blade = 'fine' | 'star' | 'fan' | 'hand' | 'chip' | 'pair' | 'plate'
+export type Blade = 'fine' | 'star' | 'fan' | 'hand' | 'chip' | 'pair' | 'one' | 'plate'
 // Leaflets of one leaf in its own plane: y leaves the stalk, z faces the sky.
 // Root, direction, length and half width as a share of length. A horse
 // chestnut spreads seven from one point, widest beyond the middle. An elm
@@ -163,6 +163,32 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     s.rib.push(rib)
     s.along.push(along)
     return s.rib.length - 1
+  }
+  if (kind === 'one') {
+    // One triangle for a leaf that hides among others, in the plane of the leaf across the street.
+    const chip = leafShape('chip', species)
+    if (species === 2 || species === 3) return chip
+    const mean = (list: number[], each: number, k: number) => {
+      let sum = 0
+      for (const i of chip.index) sum += list[each * i + k] / chip.index.length
+      return sum
+    }
+    const [y, z] = [mean(chip.position, 3, 1), mean(chip.position, 3, 2)]
+    let [slope, all] = [0, 0]
+    for (const i of chip.index) {
+      const up = chip.position[3 * i + 1] - y
+      slope += up * (chip.position[3 * i + 2] - z)
+      all += up * up
+    }
+    slope /= all
+    const [nx, ny, nz] = [0, 1, 2].map((k) => mean(chip.normal, 3, k))
+    const [rib, along] = [mean(chip.rib, 1, 0), mean(chip.along, 1, 0)]
+    // Broad at its end like the leaf of a chestnut, or pointed like that of an elm.
+    const way = (species ? 1 : -1) * Math.sqrt(leafArea[species] / 1.3 / Math.hypot(1, slope))
+    const corner = (x: number, up: number) =>
+      put(way * x, y + way * up, z + slope * way * up, nx / nz, ny / nz, rib, along)
+    s.index.push(corner(0, 1), corner(-0.87, -0.5), corner(0.87, -0.5))
+    return fitted(3)
   }
   if (species === 3 && (kind === 'fine' || kind === 'star')) {
     const near = kind === 'fine'
@@ -536,18 +562,18 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
           ]
           s.index.push(a, b, c, b, d, c)
         }
-      return fitted()
+      return fitted(blades)
     }
     const a = put(0.014, 0, 0, 0, 0, 2),
       b = put(-0.014, 0, 0, 0, 0, 2),
       c = put(0, -0.81, -0.335, 0, 0, 2)
     s.index.push(a, b, c)
   }
-  return fitted()
+  return fitted(blades)
 
   // Every shape covers the same area as the full leaf, about the same centre
   // and as far to each side, so a crown does not shift as you walk up to it.
-  function fitted() {
+  function fitted(blades: number) {
     const p = s.position
     const measure = () => {
       let area = 0
