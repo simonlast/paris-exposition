@@ -3109,12 +3109,14 @@ export const nursery = (Object.keys(species) as Species[]).flatMap((kind) =>
 // Every plant grows by itself, so several workers can share them. Dealt out in
 // turn, because the levels of one plant differ most in how long they take.
 // `fine` asks for those within arm's reach alone, or for the others.
-const dealt = (share: number, of: number, fine?: boolean) =>
+// In pieces only the finest of a plant is drawn, and Marquetry makes the simpler ones out of it.
+const dealt = (share: number, of: number, fine?: boolean, whole = cutting) =>
   nursery
+    .filter(({ kind, level }) => !whole || grasses.has(kind) || level.name === ladder(kind)[0].name)
     .filter(({ level }) => fine === undefined || fine === !!level.fine)
     .filter((_, i) => i % of === share)
 export const raisePlants = (share = 0, of = 1, fine?: boolean, whole?: boolean) =>
-  dealt(share, of, fine).map(({ kind, form, level }) => shape(kind, form, level, whole))
+  dealt(share, of, fine, whole).map(({ kind, form, level }) => shape(kind, form, level, whole))
 /** One plant as it is within arm's reach, for the worker that grows it again (nearShapes.ts). */
 export function raiseNear(kind: Species, form: number) {
   const level = ladder(kind).find(({ fine }) => fine)!
@@ -3304,7 +3306,9 @@ const always = (
   mesh.geometry.setAttribute('dim', new T.InstancedBufferAttribute(dim, 4, true))
   // As no leaf grows, only the wind carries it: .4 times .03 and .004 along each axis.
   mesh.geometry.userData.moves = 0.016
-  if (!small.has(kind)) mesh.layers.enable(leavesInGlass)
+  // Mirrors and the sun see the same plants. Clipped tiles lie on a core that already casts.
+  mesh.layers.set(0)
+  mesh.castShadow = kind !== 'box' && kind !== 'dwarfBox' && kind !== 'yew'
   scene.add(mesh)
   return {
     /** Nothing of it is asked for from farther than this. */
@@ -3470,15 +3474,23 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
       turf.push(meshes)
       continue
     }
-    const { meshes: sketches, shades } = raise(kind, form, plants, steps.slice(-2))
-    scene.add(...sketches)
-    // The sun and the mirrors only need the lightest plant. Clipped tiles lie
-    // on a core that already casts.
-    sketches[0].castShadow = kind !== 'box' && kind !== 'dwarfBox' && kind !== 'yew'
-    if (!small.has(kind)) sketches[1].layers.enable(roughPlants)
-    // Glass mirrors the plants themselves, which get simpler with their size in the mirror.
-    if (!small.has(kind) && !pieces) sketches[0].layers.enable(leavesInGlass)
-    sketches[0].layers.enable(lampShadow)
+    const { meshes: sketches, shades } = raise(
+      kind,
+      form,
+      plants,
+      pieces ? steps.slice(0, 1) : steps.slice(-2),
+    )
+    if (!pieces) {
+      scene.add(...sketches)
+      // The sun and the mirrors only need the lightest plant. Clipped tiles lie
+      // on a core that already casts.
+      sketches[0].castShadow = kind !== 'box' && kind !== 'dwarfBox' && kind !== 'yew'
+      sketches[0].layers.enable(lampShadow)
+      if (!small.has(kind)) {
+        sketches[0].layers.enable(leavesInGlass)
+        sketches[1].layers.enable(roughPlants)
+      }
+    }
     const ball = sketches[0].boundingSphere!
     const plot: Plot = {
       matrices: sketches[0].instanceMatrix.array as Float32Array,
@@ -3529,7 +3541,14 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
       return bed
     })
     const end = endOf(kind)
-    drawn.push({ near, sketches, ball, end, due: 0, away: pieces ? undefined : away(kind, plants) })
+    drawn.push({
+      near,
+      sketches: pieces ? [] : sketches,
+      ball,
+      end,
+      due: 0,
+      away: pieces ? undefined : away(kind, plants),
+    })
   }
   for (const group of aways.values()) {
     yield
@@ -3620,7 +3639,7 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
       // The sketches also serve the sun and the mirrors.
       for (const [i, mesh] of sketches.entries()) {
         mesh.visible = !away?.mesh!.visible
-        if (!pieces && !nearby && distance < remote === !i) mesh.layers.enable(closeCity)
+        if (!nearby && distance < remote === !i) mesh.layers.enable(closeCity)
         else mesh.layers.disable(closeCity)
       }
     }

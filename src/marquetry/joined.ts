@@ -445,7 +445,7 @@ function useOf(m: T.Material) {
         )
         .includes('gl_InstanceID'),
       // Without holes too.
-      solid: still && !m.alphaToCoverage && !/\bdiscard\b/.test(shader.fragmentShader),
+      solid: still && !m.transparent && !m.alphaToCoverage && !/\bdiscard\b/.test(shader.fragmentShader),
     }
     uses.set(m, use)
   }
@@ -460,7 +460,8 @@ export function whyApart(mesh: T.Mesh): string | undefined {
   if (Array.isArray(m)) return 'several finishes'
   if (!(m instanceof T.MeshStandardMaterial || m instanceof T.MeshBasicMaterial))
     return 'a finish of its own kind'
-  if (m.transparent) return 'see-through'
+  // What lies flat on something looks the same in any order.
+  if (m.transparent && !mesh.userData.anyOrder) return 'see-through'
   if (m.alphaTest > 0 || m.alphaHash) return 'cut out by a picture'
   if (!m.visible || !m.colorWrite) return 'without colour'
   // Such a finish covers part of a dot. Its shadow has holes, which pieces do not know.
