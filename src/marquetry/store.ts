@@ -253,6 +253,8 @@ export type Reader = {
   uses(shape: Shape, step: number): boolean
   /** When one did last, or when it came, by its `clock`. It may be needed again as the eye goes on or comes back. */
   usedAt?(shape: Shape, step: number): number
+  /** As how many doublings it was missed then without it (line.ts). */
+  missed?(shape: Shape, step: number): number
   /** The time in milliseconds of what it knows. */
   clock?(): number
   /** Whether the eye has leapt since, so that it can't tell yet what is in view. */
@@ -539,7 +541,8 @@ export function storeOf(
         idle.has(nameOf(shape, u)) &&
         !reader.uses(shape, u) &&
         !stays(reader, shape, u) &&
-        usedAt(shape, u) <= usedAt(shape, s)
+        usedAt(shape, u) <= usedAt(shape, s) &&
+        missed(shape, u) <= missed(shape, s)
       )
         going.push(nameOf(shape, u))
   }
@@ -558,11 +561,14 @@ export function storeOf(
     if (pressed > 1) return false
     const name = nameOf(shape, s)
     if (outlines.has(name) || (reader.round?.(shape, s) ?? 0) > (pressed ? plainly : 1)) return true
-    return !pressed && (kept.has(name) || usedAt(shape, s) > (reader.clock?.() ?? 0) - aMoment)
+    return !pressed && (kept.has(name) || usedAt(shape, s) > now() - aMoment)
   }
   const usedAt = (shape: Inner, s: number) => store.reader?.usedAt?.(shape, s) ?? -Infinity
-  /** Puts it in line by when it was used last. Whether that is later than where it stood. */
-  const wait = (shape: Inner, s: number) => idle.put(nameOf(shape, s), Math.max(0, usedAt(shape, s)))
+  const missed = (shape: Inner, s: number) => store.reader?.missed?.(shape, s) ?? 0
+  const now = () => store.reader?.clock?.() ?? 0
+  /** Puts it in line by when it was used last. Whether it stood elsewhere. */
+  const wait = (shape: Inner, s: number) =>
+    idle.put(nameOf(shape, s), Math.max(0, usedAt(shape, s)), missed(shape, s))
   /** Just after a leap nothing may go: what is in view now counts as unused until the card has told. */
   const unsure = () => !!store.reader?.unsure?.()
   /** Whether steps of so many bytes can come without anything going, if nothing may. */
@@ -578,7 +584,7 @@ export function storeOf(
     if (reader.heard() !== heard) {
       heard = reader.heard()
       going = []
-      queue = idle.walk()
+      queue = idle.walk(now())
       hard = Math.min(1, pressed)
       pressed = probe?.forgets ? 2 : 0
     }
@@ -599,13 +605,13 @@ export function storeOf(
           s = name % most
         if (reader.uses(shape, s) || stays(reader, shape, s)) {
           // It goes to the end.
-          idle.put(name, reader.clock?.() ?? 0)
+          idle.put(name, now(), missed(shape, s))
           // Somebody may have used it after it got in line.
         } else if (!wait(shape, s) && !stands(name)) return name
       }
       if (pressed >= may) return
       pressed++
-      queue = idle.walk()
+      queue = idle.walk(now())
     }
   }
   /**

@@ -57,6 +57,26 @@ test('What a mirror needed is remembered, but makes nothing coarser', () => {
   assert.equal(count(tables, { ...ask, got: new Float32Array(3), now: 1 + stays }, two).passes, 40)
 })
 
+test('How much a step was missed is kept from when it was last in use', () => {
+  const tables = [{ step: 0, bytes: [10, 20], under: [[], [0]] }]
+  const lists = [{ at: 0, many: 2, around: false }]
+  const told = (by, now, before) =>
+    count(
+      tables,
+      { lists, strain: 1, wide: 1, telling: false, got: Float32Array.from([0, by]), now },
+      before,
+    )
+  const near = told(9, 1)
+  // What it stands on would be missed as much.
+  assert.deepEqual([...near.missed], [3, 3])
+  // Whoever walks away sees it smaller, and it still counts as when they stood there.
+  const far = told(2, 1000, near)
+  assert.deepEqual([...far.missed], [3, 3])
+  assert.deepEqual([...told(0, 2000, far).missed], [3, 3])
+  // Seen again long after, only that counts.
+  assert.deepEqual([...told(2, 2000 + stays, told(0, 2000, far)).missed], [1, 1])
+})
+
 test('What was used stays as long however often the card answers, and a pause is no time', () => {
   // Sixty answers a second, two, and one after an hour in another tab.
   const after = (every, seconds) => {

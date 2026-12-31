@@ -1,3 +1,4 @@
+import { doublingOf } from './line.ts'
 import { notchBy, notches, notchOf, wideNotch } from './notches.ts'
 
 // Who needs which steps of all shapes, and how much room that takes. The card tells it for each
@@ -31,6 +32,8 @@ export type Counted = {
   surrounds: Float32Array<ArrayBuffer>
   /** When somebody needed each step last, or 0. */
   lately: Uint32Array<ArrayBuffer>
+  /** As how many doublings it was missed then (line.ts), at the most since it came into use. */
+  missed: Uint8Array<ArrayBuffer>
   /** The same for those whose needs yield alone. */
   passing: Uint32Array<ArrayBuffer>
   /** The bytes of what those needed in the last `stays`, and nobody else does now. */
@@ -56,7 +59,7 @@ export const tick = (clock: number, passed: number) =>
 export function count(
   tables: Table[],
   { got, lists, strain, wide: far, now, telling }: Question,
-  before?: Pick<Counted, 'lately' | 'passing'>,
+  before?: Pick<Counted, 'lately' | 'passing' | 'missed'>,
 ): Counted {
   const last = tables.at(-1)
   const all = last ? last.step + last.bytes.length : 0
@@ -64,10 +67,12 @@ export function count(
     surrounds = new Float32Array(all),
     lately = new Uint32Array(all),
     passing = new Uint32Array(all),
+    missed = new Uint8Array(all),
     yielding = new Float32Array(all)
   if (before) {
     lately.set(before.lately)
     passing.set(before.passing)
+    missed.set(before.missed)
   }
   let passes = 0
   const above = new Float64Array(notches + 1),
@@ -102,7 +107,12 @@ export function count(
         if (wide > surrounds[step + u]) surrounds[step + u] = wide
         if (soft > yielding[step + u]) yielding[step + u] = soft
       }
-      if (by > strain || wide > far || soft > strain) lately[step + s] = now
+      if (by > strain || wide > far || soft > strain) {
+        const is = doublingOf(Math.max(by, wide, soft)),
+          uses = lately[step + s] > Math.max(0, now - stays)
+        missed[step + s] = uses ? Math.max(missed[step + s], is) : is
+        lately[step + s] = now
+      }
       if (soft > strain) passing[step + s] = now
       if (passing[step + s] > Math.max(0, now - stays) && by <= strain && wide <= far) passes += bytes[s]
       if (by > 1) above[notchOf(by)] += bytes[s]
@@ -110,5 +120,5 @@ export function count(
       if (wide > 1 && by <= strain) around[notchBy(wide, wideNotch)] += bytes[s]
     }
   }
-  return { needed, surrounds, lately, passing, passes, above, around, views }
+  return { needed, surrounds, lately, missed, passing, passes, above, around, views }
 }

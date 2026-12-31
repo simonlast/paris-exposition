@@ -1031,6 +1031,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     surrounds = new Float32Array(1024),
     // The number of the last answer in which somebody needed it, and of the one it came after.
     lately = new Uint32Array(0),
+    missedAs = new Uint8Array(0),
     cameAt = new Uint32Array(1024)
   let frame = 1,
     groups = 0,
@@ -1204,6 +1205,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     usedAt(shape, s) {
       const one = known.get(shape)
       return one ? Math.max(lately[one.step + s] ?? 0, cameAt[one.step + s]) : 0
+    },
+    missed(shape, s) {
+      const one = known.get(shape)
+      return (one && missedAs[one.step + s]) || 0
     },
     clock: () => clock,
     // Not for ever, should the card never tell.
@@ -2657,6 +2662,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       needed.set(counted.needed)
       surrounds.set(counted.surrounds)
       lately = counted.lately
+      missedAs = counted.missed
       wants = { above: counted.above, around: counted.around, floor, passes: counted.passes }
       if (telling) askers = counted.views.map((view, i) => ({ called: told[i].called, ...view }))
       asOf = at
