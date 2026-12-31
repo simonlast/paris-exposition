@@ -14,7 +14,7 @@ import { armLeaves, reacher, swings, type Stand } from './armReach.ts'
 import { opening, opensGLSL } from './opening.ts'
 import { crownGrowth, growthGLSL, type Growth } from './neighbours.ts'
 import { limbs as limbsFrom } from './limbs.ts'
-import type { Limb } from './limbs.worker.ts'
+import type { Limb } from './treeMesh.ts'
 import type { Tree } from './treeMesh.ts'
 import {
   crownGeometry,
@@ -26,6 +26,7 @@ import {
   leafWriter,
   speciesOf,
   type CrownLevel,
+  offAt,
 } from './crownNumbers.ts'
 
 export { crownGeometry, crownShare, leafShape, speciesOf } from './crownNumbers.ts'
@@ -60,7 +61,6 @@ uniform vec3 armEye;
 uniform float leafCount;
 uniform float swells[16];
 uniform vec3 stalkFoot;
-attribute vec4 facing;
 attribute vec2 seat;
 // Habit, what its neighbours leave of it, which tree, and for a single leaf which one.
 attribute vec4 standing;
@@ -70,11 +70,13 @@ ${treeHabit.replace('attribute vec3 stand;', '')}
 `
 const leafAt = `
   stand=vec3(standing.xy,crown.y);
-  float levelAt=floor(seat.y/256.+.001);
+  // As leafRows (crownNumbers.ts) writes it.
+  float lastBit=step(32768.,seat.x), levelAt=floor(seat.y/8192.)+8.*lastBit, told=mod(seat.y,8192.);
+  float ribAt=floor(told/64.);
   #ifdef SINGLE
     int blade=int(standing.w+.5);
   #else
-    int blade=int(seat.x+.5);
+    int blade=int(seat.x-32768.*lastBit+.5);
   #endif
   ivec2 cellAt=ivec2((blade&255)*3,blade>>8);
   vec4 b0=texelFetch(blades,cellAt,0), b1=texelFetch(blades,cellAt+ivec2(1,0),0), b2=texelFetch(blades,cellAt+ivec2(2,0),0);
@@ -82,7 +84,7 @@ const leafAt = `
   float rank=(float(blade)+.5)/leafCount;
   int w1=int(b1.w), w2=int(b2.w);
   vec4 beam=vec4(w1>>16,w2&63,(w2>>6)&63,w2>>12)/63.;
-  vec4 leaf=vec4(float(w1&255)/255.,facing.w*2.,rank,float((w1>>8)&255)/255.);
+  vec4 leaf=vec4(float(w1&255)/255.,ribAt>126.5?2.:ribAt/63.-1.,rank,float((w1>>8)&255)/255.);
   mat3 frame=mat3(cross(along,sky),along,sky);
   // A slender tree has the same leaves as a broad one. Undo its proportions for
   // each blade, or the leaves of a narrow crown hang like those of a willow.
@@ -157,7 +159,7 @@ const begin = `
   vec3 stretch=vec3(dot(place[0],place[0]),dot(place[1],place[1]),dot(place[2],place[2]));
   vLeaf=leaf;
   #ifdef PIECES
-    vLeaf.z=(seat.y-256.*levelAt)/255.;
+    vLeaf.z=mod(seat.y,64.)/63.;
   #endif
   vLeaf.x=letThrough(vLeaf.x,stand.y);
   // Trees differ in vigour.
@@ -418,7 +420,7 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, round: number
         .replace(
           '#include <beginnormal_vertex>',
           pull
-            ? leafAt + 'vec3 objectNormal=frame*(facing.xyz*vec3(droop,droop,1.))/even;'
+            ? leafAt + 'vec3 objectNormal=frame*(normal*vec3(droop,droop,1.))/even;'
             : 'vec3 objectNormal=normal;',
         )
         .replace(
@@ -472,7 +474,23 @@ function crownShade(clock: { value: number }, crown: T.Vector4, pull: Pull) {
 // locust, a cedar, a yew, a young fir, a young poplar, the club's forked chestnut, a round
 // chestnut, the five that were traced from plates, the last of them an elm, and a tufted chestnut.
 /** The wood of a form with every twig. How much of it shows from afar the pieces tell. */
-export const limbsOf = (): Limb[] => [[0, false, 1]]
+// The finest wood that is drawn from so many metres on. Twigs show through a thin crown.
+const woods: [from: number, ...Limb][] = [
+  [0, 0, false, 1],
+  [7, 0.0066, false, 1],
+  [12, 0.0085, false, 2],
+  [20, 0.009, true, 2],
+  [32, 0.02, true, 2],
+  [50, 0.055, true, 3],
+  [85, 0.1, true, 4],
+  [250, 0.1, true, 12],
+]
+export const limbsOf = (form: number) =>
+  woods.map(([, least, coarse, skip]): Limb =>
+    sparse(form) ? [0.25 * least, coarse, 1] : [least, coarse, skip],
+  )
+const sparse = (form: number) => speciesOf(form) === 2
+const woodOff = woods.map(([from]) => offAt(from))
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1, 0]
 const clippedCone = 6
@@ -615,7 +633,7 @@ export function plantCrowns(
       { head: pieces.head, source },
     )
     shape.userData.everywhere = crownStays
-    const wood = limbsFrom(tree, limbsOf()[0])
+    const wood = limbsFrom(tree, limbsOf(form), woodOff)
     wood.userData.everywhere = woodStays
     const place = (g: T.BufferGeometry, material: T.Material, shade: T.Material, name: string) => {
       const mesh = new T.InstancedMesh(g, material, stands.length)
@@ -722,7 +740,7 @@ function singleLeaf(shape: ReturnType<typeof leafShape>) {
       (_, i) => rows[8 * Math.floor(i / (to - from)) + from + (i % (to - from))],
     )
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(shape.position), 3))
-  g.setAttribute('facing', new T.BufferAttribute(new Int8Array(some(4, 6).buffer), 4, true))
+  g.setAttribute('normal', new T.BufferAttribute(new Int8Array(some(4, 6).buffer), 4, true))
   g.setAttribute('seat', new T.BufferAttribute(some(6, 8), 2))
   g.setIndex(shape.index)
   const standing = new T.InstancedBufferAttribute(new Float32Array(4 * armLeaves), 4)

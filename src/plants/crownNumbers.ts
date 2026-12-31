@@ -621,7 +621,7 @@ const thinner = [78, 90, 110, 135, 170, 220, 300, 420, 600]
 /** How much larger the first leaves have to be to cover as much as all. */
 export const swellOf = (share: number) => share ** -0.46
 /** How far a shape may be off that is seen from so far: what the chooser takes for right (marquetry/chooser.ts). */
-const offAt = (distance: number) => (0.75 / 1354) * distance
+export const offAt = (distance: number) => (0.75 / 1354) * distance
 
 export type CrownLevel = Level & { shape: Shape; swell: number }
 /**
@@ -670,7 +670,7 @@ export function crownPieces({ leaves, count }: Tree, form: number): Grown {
  * which leaf it is, and how far along on which level. All else about a leaf is in a picture. */
 export const crownLists = [
   { name: 'position', kind: 'Uint16Array', size: 4, normalized: false, half: true },
-  { name: 'facing', kind: 'Int8Array', size: 4, normalized: true, half: false },
+  { name: 'normal', kind: 'Int8Array', size: 4, normalized: true, half: false },
   { name: 'seat', kind: 'Uint16Array', size: 2, normalized: false, half: false },
 ] as const
 /** The corners of a leaf as `crownLists` has them, but for which leaf it is. */
@@ -683,8 +683,11 @@ export function leafRows({ position, normal, rib, along }: Shape, level = 0) {
       words[8 * i + c] = T.DataUtils.toHalfFloat(position[3 * i + c])
       bytes[16 * i + 8 + c] = Math.round(127 * normal[3 * i + c])
     }
-    bytes[16 * i + 11] = Math.round(63.5 * rib[i])
-    words[8 * i + 7] = Math.round(255 * along[i]) + 256 * level
+    // How far along the leaf, how far from its midrib (127 for a stalk), and the level, of which the
+    // number of the leaf takes the last bit.
+    const off = rib[i] > 1 ? 127 : Math.round(63 * (rib[i] + 1))
+    words[8 * i + 6] = 32768 * (level >> 3)
+    words[8 * i + 7] = Math.round(63 * along[i]) + 64 * off + 8192 * (level & 7)
   }
   return words
 }
@@ -700,7 +703,7 @@ export function leafWriter(levels: CrownLevel[]): Writer {
     const out = new Uint16Array(buffer)
     parts.forEach((leaf, k) => {
       out.set(rows, 8 * n * k)
-      for (let i = 0; i < n; i++) out[8 * (n * k + i) + 6] = leaf
+      for (let i = 0; i < n; i++) out[8 * (n * k + i) + 6] += leaf
       for (let i = 0; i < index.length; i++) corner[index.length * k + i] = index[i] + n * k
     })
   }

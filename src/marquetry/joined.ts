@@ -26,7 +26,7 @@ import { layerOf, packUp } from './packed.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
 import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
-import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
+import { jobOf, layersOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
 import type { Known, Steps } from './first.ts'
 import { everywhereOf, offWithout, storeOf, type Everywhere, type Shape, type Source } from './store.ts'
@@ -928,7 +928,7 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
     told.add(place)
     place.bends ??= userData.bends
-    place.massed ||= !!userData.massed
+    place.massed ||= !!userData.massed && !layersOf(userData.massed)
     place.everywhere = everywhereOf(place.everywhere, userData.everywhere)
   }
   const geometry = new T.BufferGeometry()
