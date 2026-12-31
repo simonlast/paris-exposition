@@ -197,3 +197,10 @@ test('Memory is what all processes hold at one moment, not each one at its own h
   assert.equal(footprintOf(text, 3), undefined)
   assert.equal(footprintOf('', 0), undefined)
 })
+
+test('A hand first rises, as nobody who stands on the ground can go down', () => {
+  for (const events of [trackpad(), wheel()]) {
+    let high = 0
+    for (const [, by] of events) assert.ok((high += by) >= 0)
+  }
+})

@@ -26,14 +26,17 @@ export function mouse({ speed, ms = 6000, hz = 125, seed = 7 }) {
   return events
 }
 
-/** Two fingers on a trackpad: small steps sixty times a second that begin quickly and run out. */
+/**
+ * Two fingers on a trackpad: small steps sixty times a second that begin quickly and run out. It begins upwards, as
+ * the wheel does: who stands on the ground can't go down, and pictures at rest would count as late ones.
+ */
 export function trackpad({ strokes = 5, far = 60, seed = 7 } = {}) {
   const by = chance(seed)
   const events = []
   for (let n = 0, t = 0; n < strokes; n++, t += 250 + 150 * by())
     for (let left = far; left >= 1; left *= 0.88) {
       t += (1000 / 60) * (0.8 + 0.4 * by())
-      events.push([t, (n % 2 ? 1 : -1) * Math.round(left)])
+      events.push([t, (n % 2 ? -1 : 1) * Math.round(left)])
     }
   return events
 }
@@ -44,7 +47,7 @@ export function wheel({ notches = 24, seed = 7 } = {}) {
   const events = []
   for (let n = 0, t = 0; n < notches; n++) {
     t += n % 6 ? 35 + 50 * by() : 350
-    events.push([t, n < notches / 2 ? -100 : 100])
+    events.push([t, n < notches / 2 ? 100 : -100])
   }
   return events
 }
