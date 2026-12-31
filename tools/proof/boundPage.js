@@ -16,6 +16,7 @@
   wrap(GPUCanvasContext.prototype, 'getCurrentTexture', (f) => function () { const t = f.call(this); shown.add(t); return t })
   wrap(D, 'createBuffer', (f) => function (d) { const asRows = d.size === rowsSize && !ours && (d.usage & 128) && !(d.usage & 3); if (d.usage & 256 || (d.usage & 128 && !(d.usage & 3))) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (asRows) rows = b; if (d.usage & 3) maps.add(b); return b })
   for (const C of [GPUBuffer, GPUTexture]) wrap(C.prototype, 'destroy', (f) => function () { if (on || frozen) return void doomed.push(() => f.call(this)); return f.call(this) })
+  const layouts = new WeakMap(); for (const m of ['createBindGroupLayout', 'createPipelineLayout']) wrap(D, m, (f) => function (d) { const l = f.call(this, d); layouts.set(l, d); return l })
   const entriesOf = new WeakMap(); wrap(D, 'createBindGroup', (f) => function (d) { const g = f.call(this, d); entriesOf.set(g, d.entries); return g })
   wrap(D, 'createShaderModule', (f) => function (d) { const m = f.call(this, d); codes.set(m, d.code); return m })
   const keep = (p, d) => { pipes.set(p, { d, id: nPipe++ }); return p }
@@ -389,6 +390,36 @@
     clockSet.destroy(); to.destroy(); out.refused = window.refused; return out
   }
   /**
+   * Which blocks of the bare step touch a dot at all if nothing hides them, 1 with their front, 2 with their back: two bits a block.
+   * With `by` a half on a picture with twice the dots each way, so that what falls between the dots can be told from what lies outside.
+   */
+  async function touches(by, blocks) {
+    const p = frame.passes[frame.bare], bits = device.createBuffer({ size: 4 * Math.ceil(blocks / 16) + 64, usage: 128 | 4 }), made = new Map(), threes = new Map(), groups = new Map(), refused = []
+    for (const [m, a] of flat(p.steps)) if (m === 'setPipeline' && !made.has(a[0])) {
+      const way = pipes.get(a[0]).d, all = layouts.get(way.layout)?.bindGroupLayouts; if (!all) { refused.push('layout'); made.set(a[0], null); continue }
+      let three = threes.get(all[3]); if (!three) threes.set(all[3], (three = device.createBindGroupLayout({ entries: [...layouts.get(all[3]).entries, { binding: 9, visibility: 2, buffer: { type: 'storage' } }] })))
+      const code = `@group(3) @binding(9) var<storage,read_write> covers:array<atomic<u32>>;
+@fragment fn f(@location(0) @interpolate(flat) i:i32,@builtin(front_facing) front:bool)->@location(0) vec4u{
+  let b=u32(i)/2u;let bit=select(2u,1u,front)<<(2u*(b&15u));
+  if(b<${blocks}u&&(atomicLoad(&covers[b>>4u])&bit)==0u){atomicOr(&covers[b>>4u],bit);}
+  return vec4u(0u);
+}`
+      try { made.set(a[0], await device.createRenderPipelineAsync({ ...way, layout: device.createPipelineLayout({ bindGroupLayouts: [all[0], all[1], all[2], three] }), primitive: { ...way.primitive, cullMode: 'none' }, depthStencil: { ...way.depthStencil, depthCompare: 'always', depthWriteEnabled: false }, fragment: { module: device.createShaderModule({ code }), entryPoint: 'f', targets: way.fragment.targets } })) } catch (e) { made.set(a[0], null); refused.push(String(e.message).slice(0, 300)) }
+    }
+    const d = { ...p.d, colorAttachments: p.d.colorAttachments.map((c) => c && { ...c, view: swapped(c.view, by) }) }; if (d.depthStencilAttachment) d.depthStencilAttachment = { ...d.depthStencilAttachment, view: swapped(d.depthStencilAttachment.view, by) }
+    const e = raw.enc.call(device), pass = e.beginRenderPass(d); let ok = false, now
+    for (const [m, a] of flat(p.steps)) {
+      if (m === 'reset') continue
+      if (m === 'setPipeline') { const q = made.get(a[0]); now = layouts.get(pipes.get(a[0]).d.layout)?.bindGroupLayouts[3]; ok = !!q; if (q) pass.setPipeline(q); continue }
+      if (m === 'setBindGroup' && a[0] === 3) { let g = groups.get(a[1]); if (!g) groups.set(a[1], (g = device.createBindGroup({ layout: threes.get(now) ?? [...threes.values()][0], entries: [...entriesOf.get(a[1]), { binding: 9, resource: { buffer: bits } }] }))); pass.setBindGroup(3, g, ...a.slice(2)); continue }
+      if (m === 'setViewport') { pass.setViewport(...a.slice(0, 4).map((x) => x / by), a[4], a[5]); continue }
+      if (m === 'setScissorRect') { pass.setScissorRect(...a.map((x) => Math.floor(x / by))); continue }
+      if (/^draw/.test(m)) { if (ok) pass[m](...a); continue }
+      pass[m](...a)
+    }
+    pass.end(); raw.sub.call(device.queue, [e.finish()]); const got = await read(bits, 0, bits.size); bits.destroy(); if (refused.length) (window.refused ??= []).push(...refused); return got
+  }
+  /**
    * How much of what the bare step draws shows at all, in blocks of two triangles, and why the rest is drawn although it is known what
    * showed lately (src/marquetry/recalled.ts). Reads what the picture itself wrote, so nothing may be drawn again before.
    */
@@ -398,19 +429,23 @@
     const all = (b, most = Infinity) => read(b, 0, Math.min(b.size, most) & ~3)
     const draws = await all(at[0]), begins = []; for (let g = 0; 5 * g + 4 < draws.length; g++) if (draws[5 * g] && draws[5 * g + 4]) begins.push([g, draws[5 * g + 2] / 6, draws[5 * g] / 6])
     const end = Math.max(0, ...begins.map(([, b, n]) => b + n)), list = await all(at[4], 4 * end), bits = await all(at[2], 4 * Math.ceil(end / 16)), slots = list.reduce((n, e) => Math.max(n, e >>> 9), 0) + 1, seen = await all(at[8], 16 * slots), rows_ = await all(at[9])
+    const near = await touches(1, end), fine = await touches(0.5, end), fate = (e) => { const two = (b) => (b[e >>> 4] >>> (2 * (e & 15))) & 3, n = two(near), f = two(fine); return n & 1 ? 'hidden by others' : n ? 'only its back' : f ? 'falls between the dots' : 'outside or far smaller than a dot' }
+    const fates = {}, fatesOf = {}, whys = new Map()
     // For each piece: blocks drawn and blocks that show.
     const drawn_ = new Uint32Array(slots), shows = new Uint32Array(slots), of = new Int32Array(slots).fill(-1)
-    for (const [g, b, n] of begins) for (let e = b; e < b + n; e++) { const s = list[e] >>> 9; of[s] = g; drawn_[s]++; if ((bits[e >>> 4] >>> (2 * (e & 15))) & 3) shows[s]++ }
+    for (const [g, b, n] of begins) for (let e = b; e < b + n; e++) { const s = list[e] >>> 9; of[s] = g; drawn_[s]++; if ((bits[e >>> 4] >>> (2 * (e & 15))) & 3) shows[s]++; else { const l = (fatesOf[s] ??= {}), k = fate(e); l[k] = (l[k] ?? 0) + 1 } }
     const make = () => ({}), sum = {}, groups = {}
     const add = (to, why, s) => { const one = (to[why] ??= { pieces: 0, blocks: 0, show: 0 }); one.pieces++; one.blocks += drawn_[s]; one.show += shows[s] }
     for (let s = 0; s < slots; s++) if (drawn_[s]) {
       const w = seen[4 * s + 3], nth = (w >>> 12) & (2 ** 18 - 1), some = (w >>> 30) & 1, n = drawn_[s], every = nth ? rows_[22 * (nth - 1) + 5] : 0
       const share = shows[s] / n, some_ = share === 0 ? 'nothing of it shows' : share < 0.1 ? 'under a tenth shows' : share < 0.4 ? 'under four tenths' : 'more shows'
       const why = some ? 'only what showed lately' : nth ? `whole in its turn, once in ${every}` : n > 256 ? 'always whole: more than 256 blocks' : 'always whole: large, not of leaves, or at rest'
+      const to = (fates[why.split(',')[0]] ??= {}); to.shows = (to.shows ?? 0) + shows[s]; for (const k in fatesOf[s]) to[k] = (to[k] ?? 0) + fatesOf[s][k]
+      const its = (whys.get(of[s]) ?? whys.set(of[s], {}).get(of[s])); its.shows = (its.shows ?? 0) + shows[s]; for (const k in fatesOf[s]) its[k] = (its[k] ?? 0) + fatesOf[s][k]
       add(sum, why, s); add((groups[of[s]] ??= make()), why, s); add(sum, '  ' + why.split(',')[0].split(':').join('') + ' | ' + some_, s)
     }
-    const large = Object.entries(groups).map(([g, w]) => [+g, Object.values(w).reduce((n, x) => n + x.blocks, 0), w]).sort((a, b) => b[1] - a[1]).slice(0, 8)
-    return { sum, groups: large, blocks: end, looks: begins.length }
+    const large = Object.entries(groups).map(([g, w]) => [+g, Object.values(w).reduce((n, x) => n + x.blocks, 0), w, whys.get(+g)]).sort((a, b) => b[1] - a[1]).slice(0, 12)
+    return { sum, fates, groups: large, blocks: end, looks: begins.length, refused: window.refused }
   }
   /** What comes before the bare step, one by one: what each draws, by its ways, and what the picture costs without it and with it alone. */
   window.befores = async () => {
