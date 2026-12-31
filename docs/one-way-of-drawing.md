@@ -35,7 +35,7 @@ Live 55.85, walking, 1,798 by 1,167 dots, on the Mac mini. 5.6 million triangles
 | Depth of what showed before             | 3.6      | 2.1 with 1.5 million triangles. A sixteenth of the dots saves nothing |
 | What hides what, and the second go      | 1.5      | 1.4                                                                   |
 | Lists of the single triangles that show | 1.3      | 0.3: with few triangles whole pieces can be drawn                     |
-| Finishing                               | 8.1      | 5.5, estimated. Triangles alone take 2.2, light 5.8                   |
+| Finishing                               | 7.7      | 5.5, estimated. Triangles alone take 2.2, light 5.8                   |
 | Steadying, sharpening, glow, last step  | 3.8      | 2.8 if the three steps at full size become one                        |
 | **All**                                 | **19.8** | **about 13**                                                          |
 
