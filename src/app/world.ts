@@ -843,7 +843,7 @@ export async function world(
       elsewhere = true
       // Glass is judged by the visitor's own view, and a pool by one of its own.
       const own = typeof mirror === 'object' && mirror.viewer ? inner : 1
-      advanceTrees(seconds, eye, all, undefined, undefined, mirror, own)
+      advanceTrees(seconds, eye, all, mirror, own)
     }
   /** What asks whether something may come in this picture. All but `pictures` draw a part of the fair. */
   const laterOf = (name: string, draws = true) => joined?.allowance.of(name, draws) ?? freely
@@ -1359,7 +1359,7 @@ export async function world(
     const plantForVisitor = () => {
       const rests = !moved && !relit && !again && !elsewhere
       elsewhere = false
-      advanceTrees(seconds, camera.position, frustum, hidden, rests, undefined, inner)
+      advanceTrees(seconds, camera.position, frustum, undefined, inner)
     }
     if (!mirrored) plantForVisitor()
     if (moved || relit || again) {
