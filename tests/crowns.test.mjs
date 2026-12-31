@@ -296,3 +296,57 @@ test('What the wood lacks is asked once for each level, however many trees there
   assert.ok(asked[0].questions > 0)
   assert.deepEqual(asked[0], asked[1])
 })
+
+test('Strips of a mirror have together the leaves of the whole, and each only its own', () => {
+  const grove = Array.from({ length: 48 }, (_, i) => ({
+    x: 9 * (i % 12) - 50,
+    z: -20 - 14 * Math.floor(i / 12),
+    height: 9 + (i % 3) * 2,
+    width: 1,
+    angle: 1.18 * i,
+  }))
+  const planted = plot(grove)
+  const lens = new T.PerspectiveCamera(55, 1.5, 0.45, 2500)
+  lens.position.set(0, 1.62, 0)
+  lens.updateMatrixWorld()
+  const seen = new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
+  const view = new T.Frustum().setFromProjectionMatrix(seen)
+  const across = 4,
+    along = 6
+  const windowAt = (i, k) =>
+    new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4()
+        .makeScale(across, along, 1)
+        .setPosition(across - 1 - 2 * i, along - 1 - 2 * k, 0)
+        .multiply(seen),
+    )
+  const put = (windows, coarser = 1) => {
+    planted.advance(0, lens.position, view, undefined, false, { of: 'mirror', coarser, windows })
+    return new Set(lists(planted).levels.keys())
+  }
+  // The balls of a tree come a few at a time. Until then all of it stands for each of its bunches.
+  for (let n = 0; n < 200; n++) planted.advance(0, lens.position, view, undefined, false, 'mirror')
+  const whole = put([view])
+  const together = new Set()
+  let sum = 0
+  for (let i = 0; i < across; i++)
+    for (let k = 0; k < along; k++) {
+      const strip = put([windowAt(i, k)])
+      for (const bunch of strip) together.add(bunch)
+      sum += strip.size
+    }
+  assert.deepEqual(
+    [...whole].filter((bunch) => !together.has(bunch)),
+    [],
+  )
+  assert.deepEqual(
+    [...together].filter((bunch) => !whole.has(bunch)),
+    [],
+  )
+  assert.ok(sum < 3 * whole.size, `${sum} for ${whole.size}`)
+  // Two panes in one picture have what stands in either.
+  const panes = put([windowAt(0, 3), windowAt(3, 3)])
+  assert.deepEqual(panes, new Set([...put([windowAt(0, 3)]), ...put([windowAt(3, 3)])]))
+  // Coarser dots need fewer leaves, or simpler ones.
+  assert.ok(put([view], 2).size <= whole.size)
+})

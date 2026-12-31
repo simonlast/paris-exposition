@@ -1164,6 +1164,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
         of: s,
         coarser,
         viewer: { place: eye.position, view: frustum },
+        windows: small ? undefined : looks,
       })
       renderStatic(renderer, scene, mirror)
       s.held.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)

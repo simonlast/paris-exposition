@@ -2,6 +2,7 @@ import * as T from 'three'
 import type { Planting } from './foliage.ts'
 import { closeCity, leavesInGlass, roughPlants } from '../kit/kit.ts'
 import type { PlantsFor } from '../renderer/around.ts'
+import { between, cutsOf } from '../renderer/windows.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
 import { softUnit } from '../light/air.ts'
 import { crownLightGLSL, crownUniforms, litBlock, whenCrownsLit } from '../light/crowns.ts'
@@ -771,7 +772,7 @@ type Part = {
   held?: number
   bunches?: Float32Array
   /** The sides of the picture that cut through it. They leave out other bunches in every picture. */
-  cut?: T.Plane[]
+  cut?: T.Plane[][]
   /** Where its bunches begin in the list. */
   at?: number
 }
@@ -1342,13 +1343,14 @@ export function plantCrowns(
     mirror?: PlantsFor,
   ) => {
     const alone = !mirror
+    const windows = typeof mirror === 'object' ? mirror.windows : undefined
     if (alone) {
       visitor.copy(eye)
       pictures++
     }
     late = false
     takeIn()
-    let still = seen.eye.equals(eye)
+    let still = !windows && seen.eye.equals(eye)
     const other = seen.by !== mirror
     seen.by = mirror
     seen.eye.copy(eye)
@@ -1476,6 +1478,9 @@ export function plantCrowns(
           row[n * 24 + 16] = share
           trees.needsUpdate = true
         }
+        // Of a crown close by, a part lies outside the picture. A mirror is often so narrow that it shows
+        // only a few branches of a tree far off as well.
+        const cut = actual > 12 && !windows ? [] : cutsOf(box, windows ?? [frustum])
         const own = n * 24 + 20,
           long = arm.reach.get(site) ?? 0
         if (
@@ -1516,7 +1521,7 @@ export function plantCrowns(
             if (site.far.ready < some) form.rough = true
           }
           const { ready, held } = site.far
-          batches[i].parts.push({ row: n, from: 0, to: some, ready, held })
+          if (cut) batches[i].parts.push({ row: n, from: 0, to: some, ready, held, cut })
           continue
         }
         site.clusters.used = turn
@@ -1536,20 +1541,10 @@ export function plantCrowns(
           measuring = false
           form.rough = true
         }
-        // Of a crown close by, a part lies outside the picture.
-        const cut =
-          actual > 12
-            ? []
-            : frustum.planes.filter(({ normal, constant }) => {
-                const x = normal.x > 0 ? box.min.x : box.max.x,
-                  y = normal.y > 0 ? box.min.y : box.max.y,
-                  z = normal.z > 0 ? box.min.z : box.max.z
-                return normal.x * x + normal.y * y + normal.z * z + constant < 0
-              })
         const { bunches, from: starts } = kept!
         for (let i = 0; i < batches.length; i++) {
           const [a, z] = [starts[i], starts[i + 1]]
-          if (a < z) batches[i].parts.push({ row: n, from: a, to: z, bunches, cut })
+          if (cut && a < z) batches[i].parts.push({ row: n, from: a, to: z, bunches, cut })
         }
       }
       for (const [i, { stems }] of batches.entries()) {
@@ -1582,7 +1577,10 @@ export function plantCrowns(
           const start = pages.begins(bunches ? 2 * row + 1 : 2 * row)
           if (!bunches) {
             // A ball of no size has no leaves in it.
-            for (let b = 0; b < to; b++) if (stay[4 * (start + b) + 3]) list[sent++] = 4096 * row + b
+            for (let b = 0; b < to; b++) {
+              const at = 4 * (start + b)
+              if (stay[at + 3] && (!cut?.length || between(stay, at, cut))) list[sent++] = 4096 * row + b
+            }
             continue
           }
           if (!cut?.length) {
@@ -1592,12 +1590,7 @@ export function plantCrowns(
           }
           for (let k = from; k < to; k++) {
             const b = 4 * (start + (bunches[k] & 2047))
-            const seen = cut.every(
-              ({ normal, constant }) =>
-                normal.x * stay[b] + normal.y * stay[b + 1] + normal.z * stay[b + 2] + constant >
-                -stay[b + 3],
-            )
-            if (seen) list[sent++] = bunches[k]
+            if (between(stay, b, cut)) list[sent++] = bunches[k]
           }
         }
         batch.sent = sent
