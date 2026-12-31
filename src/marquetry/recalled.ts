@@ -40,6 +40,28 @@ export const past = 0.1
  */
 const large = 64
 
+/**
+ * When what showed is remembered, and when it is forgotten. Other dots meet other triangles, so what
+ * showed in a picture of another size tells little. But whoever stops gets a picture with all its dots
+ * and mostly goes on from there with fewer again. That picture is drawn whole and leaves the memory
+ * alone, so setting off costs no more than being on the way.
+ */
+export function memoryOf() {
+  let size = '',
+    view: number[] = []
+  return {
+    /** For a picture of this size and view: whether to recall at all, and whether to forget first. */
+    next(now: string, to: ArrayLike<number>) {
+      const stands = view.length === to.length && view.every((n, i) => n === to[i])
+      if (stands && now !== size) return { recalls: false, forgets: false }
+      const forgets = now !== size
+      size = now
+      view = Array.from(to)
+      return { recalls: true, forgets }
+    },
+  }
+}
+
 /** Where the list of what is chosen says which place a piece has, and that only some is drawn. */
 export const placeOf = { from: 12, mask: (2 * many - 1) << 12, some: 1 << 30 }
 

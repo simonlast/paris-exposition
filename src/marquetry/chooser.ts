@@ -9,7 +9,7 @@ import { probe } from './switches.ts'
 import { blockBits, blockOf, inOneGo, mostBlocks, pastOf, seesPast } from './shows.ts'
 import { onePass } from './onePass.ts'
 import { servesOf, type Sight } from './serves.ts'
-import { inTurn, placeOf, recalling, rowsFor, rowWords } from './recalled.ts'
+import { inTurn, memoryOf, placeOf, recalling, rowsFor, rowWords } from './recalled.ts'
 import { listHead, looking, measuring, range, rangeBytes, rangesOf } from './ranges.ts'
 import { countingApart } from './counting.ts'
 import { stays } from './needs.ts'
@@ -1453,8 +1453,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     // What of each piece showed lately, once it draws in two goes. And how often it chose.
     let rows = make(4 * rowWords, STORAGE)
     let nth = 0
-    // For which size of the picture that is.
-    let rowsSize = ''
+    const memory = memoryOf()
     let seen: GPUBuffer | undefined,
       out: GPUBuffer | undefined,
       // The one that is written down in what is repeated, while there is none.
@@ -1709,11 +1708,10 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
             rows = make(rowsFor.bytes, STORAGE | COPY_DST)
             bound = ''
           }
-          // Other dots meet other triangles, so what showed in a picture of another size tells little.
-          const size = String(to.picture?.size)
-          if (size !== rowsSize) encoder.clearBuffer(rows)
-          rowsSize = size
-          whole.set([1, half, how.turns ?? 0, ++nth], 148)
+          const { recalls, forgets } = memory.next(String(to.picture?.size), to.hide!.view)
+          if (forgets) encoder.clearBuffer(rows)
+          // Pictures that recall nothing don't count, or all would seem long ago.
+          whole.set([1, half, recalls ? (how.turns ?? 0) : 0, recalls ? ++nth : nth], 148)
           words[152] = how.moved ?? 0
         }
         const chunksFor = how.twice ? left! : work!
