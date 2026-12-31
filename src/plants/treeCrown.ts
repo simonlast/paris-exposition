@@ -10,7 +10,7 @@ import { lightKept } from '../light/name.ts'
 import { onlyOnCard } from '../renderer/pictures.ts'
 import { staysIn } from '../renderer/joined.ts'
 import { formFor, forms as standIns } from '../renderer/standIns.ts'
-import { staticBatches } from '../renderer/staticBatches.ts'
+import { standsStill } from '../renderer/staticBatches.ts'
 import { dapple, roundWood, treeHabit } from './treeMaterial.ts'
 import {
   armLength,
@@ -1022,7 +1022,6 @@ export function plantCrowns(
       if (!blocks.has(key)) blocks.set(key, [])
       blocks.get(key)!.push(site)
     }
-    const bounds = staticBatches()
     const plain = crownMaterial(clock, crown, 0.5, undefined, true)
     for (const group of blocks.values())
       for (const [g, m, layers] of [
@@ -1050,7 +1049,7 @@ export function plantCrowns(
         mesh.receiveShadow = true
         mesh.renderOrder = 1
         mesh.name = 'Trees · mirror and shadow'
-        bounds(mesh)
+        standsStill(mesh)
         scene.add(mesh)
       }
     // A thin crown hides little of what is behind it.

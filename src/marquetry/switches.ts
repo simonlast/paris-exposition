@@ -34,8 +34,6 @@ export interface Switches {
   anew?: boolean
   // Hears of every shape whose numbers joining needs, as it has no pieces.
   whole?: (g: import('three').BufferGeometry) => void
-  // Hears of every simpler version that is never drawn, as the first ones come in pieces.
-  spare?: (g: import('three').BufferGeometry, firsts: import('three').BufferGeometry[]) => void
   // Draw all copies bare that stand in balls (`staysIn`), also hidden ones. Can change any time.
   unsifted?: boolean
   // Go through every pair of a copy and a chunk for each picture (ranges.ts). Can change any time.

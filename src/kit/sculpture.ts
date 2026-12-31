@@ -363,7 +363,7 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
   return m
 }
 
-type Late = { site: Site; lod: T.LOD; near: T.Mesh; far: T.Mesh }
+type Late = { site: Site; full: T.Mesh; first?: T.Mesh }
 // Returns the statues that still wait for their full shape.
 export function sculpture(scene: T.Scene, stock: Stock) {
   const plain = new Map<Stuff, T.Material>()
@@ -391,52 +391,46 @@ function place(
   farFinish: T.Material,
 ): Late {
   const unit = cast.far.userData.unit * (site.scale ?? 1)
-  const lod = new T.LOD()
-  lod.name = site.name
-  lod.position.set(site.x, site.y, site.z)
-  lod.rotation.y = site.facing * rad
-  lod.scale.set((site.mirrored ? -unit : unit) * (site.wide ?? 1), unit, unit)
-  lod.layers.set(closeCity)
-  const level = (g: T.BufferGeometry, m: T.Material) => {
+  const stand = new T.Group()
+  stand.name = site.name
+  stand.position.set(site.x, site.y, site.z)
+  stand.rotation.y = site.facing * rad
+  stand.scale.set((site.mirrored ? -unit : unit) * (site.wide ?? 1), unit, unit)
+  const model = (g: T.BufferGeometry, m: T.Material) => {
     const mesh = new T.Mesh(g, m)
     mesh.receiveShadow = true
     mesh.layers.set(closeCity)
+    stand.add(mesh)
     return mesh
   }
-  const far = level(cast.far, farFinish)
-  if (!cast.far.boundingSphere) cast.far.computeBoundingSphere()
-  let near: T.Mesh
+  let full: T.Mesh, first: T.Mesh | undefined
   if (cast.late) {
-    // Its finish is set up with all others. Until its shape comes it borrows the
-    // light one, is not a level yet and is never drawn.
+    // Until its maps have come a statue shows its plain stone. Where its shape is still to come too it borrows the
+    // light one. Its finish is set up with all others.
     const g = new T.BufferGeometry()
     for (const [name, a] of Object.entries(cast.far.attributes)) g.setAttribute(name, a)
     g.setIndex(cast.far.index)
-    near = level(cast.late === 'maps' ? cast.near : g, nearFinish)
-    near.visible = false
-    near.userData.late = true
-    if (cast.late === 'shape') movesAlone(near)
-    lod.add(near)
-    lod.addLevel(far, 0, 0.08)
-  } else {
-    near = level(cast.near, nearFinish)
-    lod.addLevel(near, 0, 0.08)
-    lod.addLevel(far, reachOf(site), 0.08)
-  }
+    full = model(cast.late === 'maps' ? cast.near : g, nearFinish)
+    full.visible = false
+    full.userData.late = true
+    if (cast.late === 'shape') movesAlone(full)
+    first = model(cast.late === 'maps' ? cast.near : cast.far, farFinish)
+    if (!first.geometry.boundingSphere) first.geometry.computeBoundingSphere()
+  } else full = model(cast.near, nearFinish)
   const caster = new T.Mesh(cast.core, farFinish)
-  caster.position.copy(lod.position)
-  caster.rotation.copy(lod.rotation)
-  caster.scale.copy(lod.scale)
+  caster.position.copy(stand.position)
+  caster.rotation.copy(stand.rotation)
+  caster.scale.copy(stand.scale)
   caster.castShadow = true
   caster.layers.set(lampShadow)
   const mirror = new T.Mesh(cast.far, farFinish)
-  mirror.position.copy(lod.position)
-  mirror.rotation.copy(lod.rotation)
-  mirror.scale.copy(lod.scale)
+  mirror.position.copy(stand.position)
+  mirror.rotation.copy(stand.rotation)
+  mirror.scale.copy(stand.scale)
   mirror.receiveShadow = true
   mirror.layers.set(reflectedCity)
-  scene.add(lod, caster, mirror)
-  return { site, lod, near, far }
+  scene.add(stand, caster, mirror)
+  return { site, full, first }
 }
 
 // The full statues, for the queue of late shapes. `prepare` has the shader ready, and
@@ -466,26 +460,23 @@ export function lateStatues(
       await sendTurn()
       renderer.initTexture(to)
     }
-    for (const { site, near } of waiting) {
+    for (const { site, full } of waiting) {
       // One that has its shape was joined with all others.
       if (site.cast !== name || !cast.near) continue
-      near.geometry = cast.near
-      kept?.look(near)
-      await prepare(near)
+      full.geometry = cast.near
+      kept?.look(full)
+      await prepare(full)
     }
   }
   const once = new Map([...stock.keys()].map((name) => [name, () => bring(name)]))
-  return waiting.map(({ site, lod, near, far }) => ({
-    balls: [far.geometry.boundingSphere!.clone().applyMatrix4(far.matrixWorld)],
+  return waiting.map(({ site, full, first }) => ({
+    balls: [first!.geometry.boundingSphere!.clone().applyMatrix4(first!.matrixWorld)],
     reach: reachOf(site),
     patience: 2,
     ready: once.get(site.cast)!,
     show() {
-      lod.levels.find(({ object }) => object === far)!.distance = reachOf(site)
-      // The set only has to choose it. One that was joined left the scene, as others draw it,
-      // and `addLevel` would put it back.
-      if (near.parent) lod.addLevel(near, 0, 0.08)
-      else lod.levels.unshift({ object: near, distance: 0, hysteresis: 0.08 })
+      full.visible = true
+      first!.visible = false
     },
   }))
 }

@@ -17,6 +17,22 @@ export function startsAgain(now = Date.now(), keeps?: Keeps) {
   }
 }
 
+/** What can fall: the browser has no WebGPU, it gives no card, the scene can't be made, or the card is lost. */
+export type Fall = 'no WebGPU' | 'no card' | 'no scene' | 'card lost'
+const says: Record<Fall, string> = {
+  'no WebGPU': 'The exhibition needs WebGPU. Please open it in a current Chrome, Edge or Safari.',
+  'no card': "The graphics card didn't start.",
+  'no scene': "The exhibition couldn't be opened.",
+  // The browser refuses the card to a page that lost it twice, for two minutes or until somebody presses its button.
+  'card lost':
+    "The graphics card stopped twice. Please wait two minutes, or use the browser's reload button.",
+}
+/** What to tell the visitor after a fall, or nothing where the page starts again by itself. */
+export function afterFall(what: Fall, now = Date.now(), keeps?: Keeps) {
+  // No second try brings a browser WebGPU.
+  return what !== 'no WebGPU' && startsAgain(now, keeps) ? undefined : says[what]
+}
+
 /** Where the card has stopped in the last hour, the page asks for as little of it as on a small computer. */
 export function treadsLightly(now = Date.now(), keeps?: Keeps, computer: object = navigator) {
   try {

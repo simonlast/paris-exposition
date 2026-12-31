@@ -1683,13 +1683,13 @@ export function crossLanterns() {
   return assemble(b.geometry(), g.geometry())
 }
 
-// Principal lamps share their glass, but the southwest bronze carries
-// a different casting. Keep one triplet per density in ascending order.
+// Principal lamps share their glass, but the southwest bronze carries a different casting.
+// The river mirrors the light castings, the visitor sees the full ones: three buffers of each.
 // The worker transfers only these buffers, never Three objects.
-export const pedestalLayerCount = 9
+export const pedestalLayerCount = 6
 export function castPedestals() {
   const heads = new Map<Detail, Head>()
-  return ([0, 1, 2] as const).flatMap((level) => {
+  return ([0, 2] as const).flatMap((level) => {
     const [regular, lenses] = castStandard(true, level, false, heads)
     const [southwest] = castStandard(true, level, true, heads)
     return [regular, southwest, lenses]
@@ -1697,42 +1697,32 @@ export function castPedestals() {
 }
 
 export function bridgeCandelabra(scene: T.Scene, capitalMeshes: T.Mesh[] = [], lamps = castPedestals()) {
-  // The table is static. Only the bronze and glass change density.
-  function levels(sw: boolean) {
+  function castings(sw: boolean) {
     const table = plinth(sw)
-    return ([2, 1, 0] as const).map((k) =>
-      assemble(lamps[3 * k + (sw ? 1 : 0)], lamps[3 * k + 2], table.clone()),
+    const [light, full] = [0, 3].map((first) =>
+      assemble(lamps[first + (sw ? 1 : 0)], lamps[first + 2], table.clone()),
     )
+    return { light, full }
   }
-  const templates = levels(false)
+  const regular = castings(false)
   for (const { x, z } of candelabraSeats) {
-    const lod = new T.LOD()
     const sw = x < 0 && z > 0
-    // Place the casting, preserving its surveyed local measurement frame.
-    // The surveyed SW upper cluster is 19 cm west of the inferred square centre.
-    // The best Rol fit puts the casting 15.4 cm west, within 4 cm of that cluster.
-    lod.position.set(x - (sw ? 0.154 : 0), elevation, z)
-    lod.scale.setScalar(scale)
-    if (sw) lod.rotation.y = southwestYaw
-    lod.layers.set(closeCity)
-    const local = sw ? levels(true) : templates
-    local.forEach((g, i) => {
-      const copy = g.clone()
-      copy.traverse((o) => o.layers.set(closeCity))
-      lod.addLevel(copy, [0, 23, 47][i], 0.06)
-    })
-    const reflection = local[2].clone()
-    reflection.position.copy(lod.position)
-    reflection.quaternion.copy(lod.quaternion)
-    reflection.scale.copy(lod.scale)
-    reflection.traverse((o) => {
-      o.layers.set(reflectedCity)
-      o.castShadow = false
-    })
-    if (sw) {
-      capitalMeshes.push(reflection.children[0] as T.Mesh)
-      for (const { object } of lod.levels) capitalMeshes.push(object.children[0] as T.Mesh)
+    const { light, full } = sw ? castings(true) : regular
+    for (const model of [full, light]) {
+      const lamp = model.clone()
+      // Place the casting, preserving its surveyed local measurement frame.
+      // The surveyed SW upper cluster is 19 cm west of the inferred square centre.
+      // The best Rol fit puts the casting 15.4 cm west, within 4 cm of that cluster.
+      lamp.position.set(x - (sw ? 0.154 : 0), elevation, z)
+      lamp.scale.setScalar(scale)
+      if (sw) lamp.rotation.y = southwestYaw
+      lamp.traverse((o) => {
+        if (model === full) return o.layers.set(closeCity)
+        o.layers.set(reflectedCity)
+        o.castShadow = false
+      })
+      if (sw) capitalMeshes.push(lamp.children[0] as T.Mesh)
+      scene.add(lamp)
     }
-    scene.add(lod, reflection)
   }
 }

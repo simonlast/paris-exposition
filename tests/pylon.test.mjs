@@ -124,7 +124,7 @@ test('A45534 · walking and flight approaches agree with the two sides of the no
   }
 })
 
-test('Five packed castings, one transfer and shared attributes for both levels and mirror', async (t) => {
+test('Five packed castings, one transfer and shared attributes for the casting and its mirror', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async (url) => {
     assert.equal(url.href, file.href)
     return new Response(binary)
@@ -178,29 +178,29 @@ test('Five packed castings, one transfer and shared attributes for both levels a
   assert.ok(far.index.count <= 5800 * 3)
   assert.equal(near.attributes.position, far.attributes.position)
   assert.equal(near.attributes.normal, far.attributes.normal)
-  const objects = scene.children.filter((o) => o.isLOD && o.position.y > 0)
-  assert.equal(objects.length, 1)
-  const [casting] = objects
+  const casting = scene.children.find(war)
   assert.ok(casting.position.x < 0 && casting.position.z > 0)
   const reflected = scene.children.filter((o) => o.geometry === far)
   assert.equal(reflected.length, 1)
   assert.deepEqual(reflected[0].matrixWorld, casting.matrixWorld)
   assert.ok(reflected[0].layers.isEnabled(reflectedCity) && !reflected[0].layers.isEnabled(closeCity))
-  for (const [i, { object }] of casting.levels.entries()) {
-    assert.equal(object.geometry, i ? far : near)
-    assert.ok(object.castShadow && object.receiveShadow && object.layers.isEnabled(closeCity))
+  assert.ok(casting.castShadow && casting.receiveShadow && casting.layers.isEnabled(closeCity))
+  assert.equal(casting.geometry, near)
+  for (const object of [casting, reflected[0]]) {
     assert.ok(object.geometry.index.array.every((k) => k < near.attributes.position.count))
   }
 })
 
-test('SW · all twenty rim points touch the raised seat in both levels and register in Léon', () => {
-  const casting = scene.children.find((o) => o.isLOD && o.position.y > 0)
+const war = (o) => o.name === 'La Renommée de la Guerre'
+test('SW · all twenty rim points touch the raised seat, in the mirror too, and register in Léon', () => {
+  const casting = scene.children.find(war)
   const tower = pairs[pylons.findIndex((p) => p.x < 0 && p.z > 0)]
   const camera = plate('A73764X')
   const centre = casting.position.clone().project(camera)
   assert.ok(Math.abs((centre.x + 1) * 1280 - 2034) < 2)
   assert.ok(Math.abs((1 - centre.y) * 949.5 - 521) < 2)
-  for (const [i, { object: mesh }] of casting.levels.entries()) {
+  const mirrored = scene.children.find((o) => o.geometry === gilding.southwest.reduced)
+  for (const [i, mesh] of [casting, mirrored].entries()) {
     const {
       index,
       attributes: { position },
@@ -230,7 +230,7 @@ test('SW · all twenty rim points touch the raised seat in both levels and regis
 })
 
 test('SW · the installed mesh retains the measured one-way IGN return residuals', () => {
-  const casting = scene.children.find((o) => o.isLOD && o.position.y > 0)
+  const casting = scene.children.find(war)
   const vertices = gilding.southwest.main.attributes.position
   const world = Array.from({ length: vertices.count }, (_, i) =>
     new T.Vector3().fromBufferAttribute(vertices, i).applyMatrix4(casting.matrixWorld),

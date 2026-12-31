@@ -2,8 +2,9 @@ import * as T from 'three'
 import { projectPoint } from './camera.ts'
 import { pose } from './metrics.ts'
 import checks from '../../../research/measurements/checks.json' with { type: 'json' }
-import { bridgeCandelabra } from '../../places/bridge/bridgeCandelabrum.ts'
+import { bridgeCandelabra, standard } from '../../places/bridge/bridgeCandelabrum.ts'
 import { matches } from '../matches.ts'
+import { reflectedCity } from '../../kit/kit.ts'
 import { projectMesh } from './projection.ts'
 export const plate = matches.find((m) => m.id === '751')!
 export const crop = { width: 8470, height: 6167, x: 6710, y: 2010, w: 600, h: 590 }
@@ -11,14 +12,14 @@ export function casting() {
   const scene = new T.Scene()
   bridgeCandelabra(scene)
   const lamp = scene.children.find(
-    (o) => o instanceof T.LOD && o.position.x < 0 && o.position.z > 0,
-  ) as T.LOD
-  const eye = new T.PerspectiveCamera()
-  eye.position.set(plate.x, plate.eye, plate.z)
-  eye.updateMatrixWorld()
+    (o) => !o.layers.isEnabled(reflectedCity) && o.position.x < 0 && o.position.z > 0,
+  )!
+  // The reviewers judged the middle casting, which is still made for the shadows of the smaller lamps.
+  const judged = standard(true, 1, true)
+  judged.applyMatrix4(lamp.matrix.compose(lamp.position, lamp.quaternion, lamp.scale))
+  scene.add(judged)
   scene.updateMatrixWorld()
-  lamp.update(eye)
-  const metal = lamp.levels[lamp.getCurrentLevel()].object.children[1] as T.Mesh
+  const metal = judged.children[1] as T.Mesh
   const projection = projectMesh(metal, plate, crop)
   // Compare the same marked cross-sections in additional calibrated cameras.
   // The camera matrices already include the study-to-model height transform.

@@ -71,7 +71,7 @@ Set `CHROME=/opt/pw-browsers/chromium`. The first run takes some six minutes, th
 | `node tests/marquetry/keptBlocks.mjs`               | Pictures packed on one visit come packed on the next (1 min)                                          |
 | `python3 tools/light/leaks.py --check`              | Stored light that leaks through walls                                                                 |
 
-Tests of the old renderer, such as `tests/performance.mjs`, `motion.mjs`, `river.mjs`, `reflections.mjs`, `canopy.mjs` and `showcase.mjs`, draw the way before Marquetry. No command runs them, and they go when it goes.
+**Pages without Marquetry:** a page under development, and a build without `MARQUETRY=1`, draw everything whole with three.js on WebGL. This is for machines without a graphics card. No visitor gets it, so it needs no speed and shows nothing of how the site draws. Add `?gpu&core=new` for the visitor's way.
 
 **The page rests while nobody looks at it.** One that Playwright drives goes on. Any other that is measured behind another window needs `?awake` before the `#` of its address.
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { hasVersions, joinParts, movesAlone } from '../../src/marquetry/joined.ts'
+import { joinParts, movesAlone } from '../../src/marquetry/joined.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
 import { storeOf } from '../../src/marquetry/store.ts'
@@ -76,40 +76,4 @@ test('a shape that is taken out gives back its room in the store', async () => {
     assert.equal(store.used, 0)
     assert.equal(store.waits(), false)
   }
-})
-test('the simpler versions of what comes in pieces are not looked for', () => {
-  const [full, coarse] = [new T.SphereGeometry(1, 40, 30), new T.SphereGeometry(1, 20, 15)]
-  const corners = (g) => g.index.count
-  const asked = (knows, also) => {
-    const all = scene()
-    const mesh = new T.InstancedMesh(full, stone, 2)
-    for (const i of [0, 1]) mesh.setMatrixAt(i, new T.Matrix4().makeTranslation(3 * i, 0, 0))
-    hasVersions(mesh, { shapes: [full, coarse], cells: [0, 0.1] })
-    all.add(mesh)
-    // Elsewhere the simple one is all there is.
-    if (also)
-      all.add(new T.Mesh(coarse, new T.MeshStandardMaterial({ color: 'red', side: T.DoubleSide })))
-    all.updateMatrixWorld()
-    const jobs = []
-    const find = (job) => {
-      if (job.count < 600) return
-      jobs.push(job.count)
-      return knows(job.count) ? { head: new Uint32Array(0), source: async () => {} } : undefined
-    }
-    const joined = joinParts(card(), all, { fine: true, find })
-    const items = joined.groups.flatMap(({ items }) => items)
-    return { jobs, ready: items.filter(({ whole }) => whole.ready).length, items }
-  }
-  const alone = asked(() => true)
-  assert.deepEqual(alone.jobs, [corners(full)])
-  assert.equal(alone.ready, 1)
-  // Whoever draws the simple one still gets it, and not the full one in its place.
-  const both = asked(() => true, true)
-  assert.deepEqual(both.jobs, [corners(full), corners(coarse)])
-  assert.equal(new Set(both.items.map(({ whole }) => whole)).size, both.items.length)
-  // A shape that stays whole needs all its versions.
-  const whole = asked(() => false)
-  assert.deepEqual(whole.jobs.sort(), [corners(full), corners(coarse)].sort())
-  const { versions } = whole.items.find(({ versions }) => versions)
-  assert.deepEqual([...versions.counts], [corners(full), corners(coarse)])
 })

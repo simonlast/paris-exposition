@@ -6,11 +6,12 @@ import { ordinaryScale } from '../src/world/bridgeLamps.ts'
 import { closeCity, reflectedCity } from '../src/kit/kit.ts'
 import { groundHeight, rad } from '../src/world/model.ts'
 
-test('DELZA · the 181 poses pair the same lamp samples both ways and keep every caster', () => {
+test('DELZA · over 181 poses the glass of the lamps passes between its densities, metal and casters stay whole', () => {
   const scene = new T.Scene()
   const update = bridgeLights(scene)
   const rows = (layer) => scene.children.filter((m) => m.isInstancedMesh && m.layers.isEnabled(layer))
-  const eye = rows(closeCity),
+  const eye = rows(closeCity).filter((m) => m.material.transparent),
+    metal = rows(closeCity).filter((m) => !m.material.transparent),
     sun = rows(lampShadow),
     mirrors = rows(reflectedCity)
   const camera = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
@@ -18,9 +19,15 @@ test('DELZA · the 181 poses pair the same lamp samples both ways and keep every
     matrix = new T.Matrix4()
   camera.rotation.x = 14 * rad
 
-  // The eye and the river share a program with a sample mask. The river never
-  // uses it, and the sun has none.
+  // The metal has its finest shape alone, everywhere. The glass of the eye and the river share a program
+  // with a sample mask. The river never uses it, and the sun has none.
+  assert.equal(metal.length, 1)
+  assert.equal(metal[0].count, 28)
   const shape = new T.Box3()
+  for (const { geometry } of metal) {
+    geometry.computeBoundingBox()
+    shape.union(geometry.boundingBox)
+  }
   for (const mesh of [...eye, ...sun, ...mirrors]) {
     const shader = { ...T.ShaderLib.standard, uniforms: {} }
     mesh.material.onBeforeCompile(shader, null)
@@ -32,16 +39,11 @@ test('DELZA · the 181 poses pair the same lamp samples both ways and keep every
     }
   }
   shape.expandByScalar(0.001)
+  // The metal of a row and its glass stand in the same places.
   function pair(rows) {
-    const metal = rows.filter((m) => !m.material.transparent)
-    for (const m of metal) {
-      const g = rows.find((r) => r.material.transparent && r.instanceMatrix === m.instanceMatrix)
-      assert.ok(g)
-      assert.equal(g.count, m.count)
-      assert.equal(g.visible, m.count > 0)
-      assert.equal(m.visible, m.count > 0)
-      if (rows === eye) assert.equal(g.geometry.attributes.levelMix, m.geometry.attributes.levelMix)
-    }
+    const [metal, glass] = [false, true].map((t) => rows.filter((m) => m.material.transparent === t))
+    assert.equal(metal[0].instanceMatrix, glass[0].instanceMatrix)
+    assert.equal(metal[0].count, glass[0].count)
     return metal
   }
   const key = (mesh, i) => {
@@ -56,10 +58,7 @@ test('DELZA · the 181 poses pair the same lamp samples both ways and keep every
   for (const mesh of sun) {
     assert.equal(mesh.instanceMatrix, mirror.instanceMatrix)
     assert.equal(mesh.instanceMatrix.version, 0)
-    assert.equal(
-      mesh.geometry,
-      eye.filter((m) => m.material.transparent === mesh.material.transparent)[1].geometry,
-    )
+    if (mesh.material.transparent) assert.equal(mesh.geometry, eye[1].geometry)
   }
   const sites = Array.from({ length: mirror.count }, (_, i) => {
     const id = key(mirror, i)
@@ -99,7 +98,8 @@ test('DELZA · the 181 poses pair the same lamp samples both ways and keep every
         expected[near - 1].set(id, -cut)
       } else expected[cut >= 1 ? near : near - 1].set(id, 0)
     }
-    for (const [level, mesh] of pair(eye).entries()) {
+    for (const [level, mesh] of eye.entries()) {
+      assert.equal(mesh.visible, mesh.count > 0)
       const mask = mesh.geometry.attributes.levelMix
       assert.equal(mesh.count, expected[level].size)
       if (mesh.count) {

@@ -1,7 +1,6 @@
 import '../geometry/measures.ts'
 import { leaveCloth, loadCloth } from '../kit/flags/cloth.ts'
-import { aerialDetail, eyeDetail } from '../renderer/detail.ts'
-import { keepFinest } from '../renderer/finest.ts'
+import { aerialDetail } from '../renderer/detail.ts'
 import { drawingAlike } from '../renderer/alike.ts'
 import { eyeCover } from '../renderer/cover.ts'
 import { eyeOccluders, renderStatic, type Turn } from '../renderer/staticBatches.ts'
@@ -445,7 +444,7 @@ export async function world(
   probe?.end()
   // The bridge needs nothing from the workshop. What the pavilions need comes meanwhile.
   const built = await inTurns(promenade(scene, finishes, gilding, iron.layers, iron.lamps))
-  const { updateLamps, selectStreet, landing, capitalMeshes } = built
+  const { updateLamps, landing, capitalMeshes } = built
   probe?.begin('light data')
   const [visibility] = await fair
   const passageSun = passageLight(landing, capitalMeshes)
@@ -490,12 +489,10 @@ export async function world(
   // A moving scene node must update its own branch before the first pass.
   leaveCity()
   leaveCloth()
-  if (cutting) keepFinest(scene)
   scene.updateMatrixWorld(true)
   joinSeeThrough(scene)
   scene.matrixWorldAutoUpdate = false
   await turn()
-  const selectEyeDetail = eyeDetail(scene, closeCity)
   const selectAerialDetail = aerialDetail(scene)
   const {
     update: updateShadow,
@@ -1158,7 +1155,6 @@ export async function world(
         kept?.step(camera, canvas.height, performance.now(), !!lens && !shown),
       )
     late.step()
-    selectEyeDetail(camera, !!lens)
     selectAerialDetail(v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = 'walk'
@@ -1371,7 +1367,6 @@ export async function world(
       updateLamps(camera.position, frustum)
       probe?.begin('street mirrors', gl)
       water.material.uniforms.indirect.value = true
-      selectStreet(renderer, camera, !!lens)
       probe?.end()
       probe?.begin('windows', gl)
       for (const pane of Object.values(finishes.probes))
@@ -1967,7 +1962,6 @@ export async function world(
     // fair takes minutes and more memory than there is.
     camera.position.set(0, 1.7, 0)
     camera.updateMatrixWorld()
-    selectEyeDetail(camera, false)
     selectAerialDetail(1.7)
     sun.position.copy(sun.target.position).addScaledVector(walkLight.sun, 270)
     joined?.travel()

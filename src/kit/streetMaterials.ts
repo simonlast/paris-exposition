@@ -103,7 +103,6 @@ import { sevresMarble } from '../places/south/sevresMarble.ts'
 import { mirrorStreet, polishScans } from '../places/south/galleryPolish.ts'
 import { viewTarget } from '../renderer/viewTarget.ts'
 import { bentGlass } from '../renderer/glass.ts'
-import { cutting } from '../renderer/cutting'
 import { reflectedRow } from '../renderer/detail'
 import {
   deck,
@@ -503,40 +502,16 @@ export async function streetMaterials(
   }
   relief.vertexColors = true
   relief.shadowSide = T.DoubleSide
-  // Blend the geometry and lighting of the carved surfaces before the
-  // index change. A zero target marks shared vertices. Reflections
-  // reuse only these. The shadow pass retains the original depth mesh.
-  // How dark a hollow is. Shapes in pieces bring the simpler ones their own.
-  const hollow = cutting ? 'color.x' : 'mix(color.x,target.w,weight)'
+  // The tone of a grid says how dark a hollow is.
   const fold = relief.clone()
   fold.customProgramCacheKey = () => 'carved-grid'
   fold.onBeforeCompile = (s) => {
     stoneFinish(s)
     s.uniforms.charted.value = true
-    if (cutting) {
-      s.vertexShader = s.vertexShader.replace(
-        '#include <color_vertex>',
-        `vColor=vec4(instanceColor*${hollow},1.);`,
-      )
-      return
-    }
-    s.vertexShader =
-      'attribute float handoff;attribute vec2 collapse;attribute vec4 target;\n' +
-      s.vertexShader
-        .replace(
-          '#include <uv_vertex>',
-          `
-        float weight=step(.001,target.w)*handoff;
-        vec2 shift=collapse*weight;
-        #include <uv_vertex>`,
-        )
-        .replace('sheet=uv*span.xy;', 'sheet=(uv+vec2(0.,shift.x))*span.xy;')
-        .replace('#include <color_vertex>', `vColor=vec4(instanceColor*${hollow},1.);`)
-        .replace(
-          '#include <beginnormal_vertex>',
-          '#include <beginnormal_vertex>\nobjectNormal=mix(objectNormal,target.xyz,weight);',
-        )
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.yz+=shift;')
+    s.vertexShader = s.vertexShader.replace(
+      '#include <color_vertex>',
+      'vColor=vec4(instanceColor*color.x,1.);',
+    )
   }
   // The casts keep their tool marks in maps finer than their grids. `chart`
   // finds the place on the map, right and down, from the point on the wall.
@@ -561,11 +536,11 @@ export async function streetMaterials(
           '#include <begin_vertex>',
           `#include <begin_vertex>
         castChart=${chart};
-        castCover=${cover ? hollow : '1.'};
+        castCover=${cover ? 'color.x' : '1.'};
         mat3 castFrame=mat3(modelViewMatrix)*mat3(instanceMatrix);
         castX=normalize(castFrame[0]);castY=normalize(castFrame[1]);castZ=normalize(castFrame[2]);`,
         )
-      if (cover) s.vertexShader = s.vertexShader.replace('instanceColor*' + hollow, 'instanceColor')
+      if (cover) s.vertexShader = s.vertexShader.replace('instanceColor*color.x', 'instanceColor')
       s.fragmentShader =
         'uniform sampler2D carved,creases;varying vec2 castChart;varying vec3 castX,castY,castZ;varying float castCover;\n' +
         s.fragmentShader

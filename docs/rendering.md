@@ -35,7 +35,7 @@ About half the triangles of a street view stood behind walls. [cover.ts](../src/
 
 - A plain `box` part of the kit with at least 5 m² of wall hides things without further work. Transparent and alpha tested materials do not. A surface shader must not cut holes in such a box.
 - Fixed meshes and batches are tested whole, so keep a batch compact. One that spans the site is never hidden.
-- Things that stand in great numbers belong in a [Crowd](../src/renderer/crowd.ts), which chooses among small clusters, as the city's trees do.
+- Things that stand in great numbers are one `InstancedMesh`. Marquetry chooses among the copies, for the visitor, each mirror and the sun.
 - A mesh whose vertex shader moves it by more than 0.3 m must set `frustumCulled = false`, or it may vanish early.
 - A whole building or rockery gone from the page while its shapes exist: look for a corner that is no number. One is enough to spoil the boundary of the mesh. `Form.tri` leaves such faces out since 27 December 2026.
 - A hole in `Form.slab` that reaches past the outline isn't cut, and what stands in it is buried (Indochina's southern beast).
@@ -47,16 +47,16 @@ On a Mac every separate object costs 10 to 20 µs and a piece of a joined object
 
 A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and receives shadow like its neighbours, and has no draw hooks. Some things need a word from the builder:
 
-| What the mesh does                                     | What to do                                                                                                             |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Swaps its shape with distance                          | `hasVersions(mesh, { shapes, cells })`, finest first, with the largest thing each leaves out in metres. Or use `T.LOD` |
-| Draws fewer triangles with distance                    | `thinsBy(mesh, share)`                                                                                                 |
-| Is filled again as the visitor walks                   | Give `instanceMatrix` dynamic usage and set `boundingSphere`                                                           |
-| Hangs from something that moves                        | `movesAlone(group)`                                                                                                    |
-| Needs to know who looks at it                          | `whenSeen(mesh, tell)`                                                                                                 |
-| Carries a number for each copy                         | One instanced attribute of up to four parts                                                                            |
-| Shows, hides or changes layers                         | Nothing. The mesh object still decides                                                                                 |
-| Changes its own transform, vertices or triangles later | Not possible. Give it a draw hook, so that it stays apart                                                              |
+| What the mesh does                                     | What to do                                                   |
+| ------------------------------------------------------ | ------------------------------------------------------------ |
+| Should be simpler from afar                            | Nothing. The chooser takes a coarser step of the same shape  |
+| Draws fewer triangles with distance                    | `thinsBy(mesh, share)`                                       |
+| Is filled again as the visitor walks                   | Give `instanceMatrix` dynamic usage and set `boundingSphere` |
+| Hangs from something that moves                        | `movesAlone(group)`                                          |
+| Needs to know who looks at it                          | `whenSeen(mesh, tell)`                                       |
+| Carries a number for each copy                         | One instanced attribute of up to four parts                  |
+| Shows, hides or changes layers                         | Nothing. The mesh object still decides                       |
+| Changes its own transform, vertices or triangles later | Not possible. Give it a draw hook, so that it stays apart    |
 
 - After the join a mesh is no longer in the scene. `scene.traverse` does not find it. `joinedIn(scene).groups` lists the parts.
 - To draw the whole scene with one finish, use `renderWith()` instead of `overrideMaterial`.

@@ -51,6 +51,7 @@ function frame() {
 | The same, added with `add`                                            | Whole, at full detail                                                                                                            |
 | An `InstancedMesh` whose `instanceMatrix` is not static               | In pieces, filled again whenever it or its `count` changes. It needs a `boundingSphere` that holds everywhere it will ever reach |
 | A mesh with an attribute named in `changesAlways`                     | By three.js as usual                                                                                                             |
+| See-through, with `mesh.userData.anyOrder = true`                     | In pieces, after all that is solid. For what lies flat on something, as its order doesn't matter                                 |
 | Glass, cut-out pictures, skinned and morphing shapes, other materials | By three.js as usual                                                                                                             |
 
 An object that shows no triangle because it, or anything above it, is hidden costs nothing. To take one out for good, call `joined.remove(object)`: its meshes are three.js's again, and its room is free. Taking it out of the scene alone does not stop it from being drawn.
@@ -96,7 +97,7 @@ A Mac's card keeps the room for the triangles of its fullest pass for good. So s
 - Draw things from `add` in pieces.
 - Draw what bends, such as a walking person, in pieces. What moves as a whole works.
 
-A few marks have to be set before joining: `movesAlone(object)`, `hasVersions(mesh, versions)` for a mesh that changes its shape with distance, `whenLooking(mesh, tell)` to hear which camera looks, `trimsOnly(hook)` for a hook that only leaves out what cannot be seen, and `runsOn(name)` for an instanced attribute that counts on with the corners.
+A few marks have to be set before joining: `movesAlone(object)`, `whenLooking(mesh, tell)` to hear which camera looks, `trimsOnly(hook)` for a hook that only leaves out what cannot be seen, and `runsOn(name)` for an instanced attribute that counts on with the corners.
 
 ## Files
 

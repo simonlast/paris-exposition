@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { simplify, Tiers } from '../src/renderer/tiers.ts'
+import { simplify, standForms } from '../src/renderer/tiers.ts'
 import { post } from '../src/places/south/avenueLamps.ts'
 
 // A shape as the workshop packs it.
@@ -65,14 +65,15 @@ test('a shape with loose normals and colours keeps them when it is made simpler'
 test('The sun sees the whole lamp post, not a reduced copy with torn faces', () => {
   const scene = new T.Scene(),
     shape = post()
-  const tiers = new Tiers(3)
-  tiers.pool(scene, shape, new T.MeshStandardMaterial(), [new T.Matrix4()], [new T.Color()], 30, 4)
+  const layers = { eye: 3, sun: 30, mirror: 4 }
+  standForms(scene, shape, new T.MeshStandardMaterial(), [new T.Matrix4()], [new T.Color()], layers)
   const [cast, ...more] = scene.children.filter((o) => o.castShadow)
   assert.equal(more.length, 0)
   // Every edge of the post itself has a face on both sides, so none may be missing here.
   const { index, attributes } = cast.geometry
   assert.equal(index.count, shape.index.count)
-  const key = (v) => [0, 1, 2].map((k) => Math.round(attributes.position.getComponent(v, k) * 1e4)).join()
+  const key = (v) =>
+    [0, 1, 2].map((k) => Math.round(attributes.position.getComponent(v, k) * 1e4)).join()
   const ends = new Map()
   for (let i = 0; i < index.count; i += 3)
     for (let k = 0; k < 3; k++) {

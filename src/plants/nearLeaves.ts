@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { closeCity } from '../kit/kit.ts'
 import { pairs, sprigged } from './sprigs.ts'
 import { Kind } from './weave.ts'
 
@@ -147,7 +146,6 @@ export class NearLeaves {
     this.mesh.frustumCulled = false
     this.mesh.receiveShadow = true
     this.mesh.userData.customFinish = true
-    this.mesh.layers.set(closeCity)
     this.mesh.name = 'Bedding · within reach'
     this.mesh.visible = false
     scene.add(this.mesh)

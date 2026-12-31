@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
 import { Cover, eyeCover } from '../src/renderer/cover.ts'
-import { Crowd } from '../src/renderer/crowd.ts'
 
 const eye = (y = 1.7, z = 10) => {
   const camera = new T.PerspectiveCamera(55, 1.5, 0.05, 4000)
@@ -113,45 +112,6 @@ test('nothing hidden can be reached by a ray from the eye', () => {
     }
   }
   assert(hidden > 30)
-})
-
-test('a crowd draws exactly the clusters in sight', () => {
-  const scene = walls([
-    [
-      [0, 2, 0],
-      [8, 6, 0.5],
-    ],
-  ])
-  const sites = [
-    [0, -10, 'behind'],
-    [12, -10, 'beside'],
-    [0.5, -10, 'behind'],
-    [0, 30, 'back'],
-    [12.5, -10, 'beside'],
-  ]
-  const crowd = new Crowd(
-    8,
-    sites.map((s) => s[2]),
-  )
-  crowd.part(
-    new T.BoxGeometry(),
-    new T.MeshStandardMaterial(),
-    (i) => new T.Matrix4().setPosition(sites[i][0], 1.7, sites[i][1]),
-    'trees',
-  )
-  scene.add(crowd)
-  const camera = eye()
-  crowd.update(camera)
-  const [mesh] = crowd.children
-  const xs = Array.from({ length: mesh.count }, (_, i) => mesh.instanceMatrix.array[i * 16 + 12])
-  assert.deepEqual(xs, [12, 12.5])
-  // Turned round, only the tree at the back.
-  camera.rotation.y = Math.PI
-  camera.updateMatrixWorld()
-  crowd.update(camera)
-  assert.equal(mesh.count, 1)
-  assert.equal(mesh.instanceMatrix.array[14], 30)
-  assert.equal(eyeCover(scene, camera), eyeCover(scene, camera))
 })
 
 // A wall 8 m wide and 6 m high of two triangles, seen from the side of `z`.

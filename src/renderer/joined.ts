@@ -6,10 +6,9 @@ import { sunOnly } from './cast.ts'
 
 export * from '../marquetry/joined.ts'
 
-// The height of a view in pixels when versions are chosen.
+// The height of a view in pixels when steps are chosen.
 export const viewHeight = 1300
-// How trees and lamps pass from one form to the next.
-changesAlways('handoff')
+// How the glass of lamps passes from one form to the next.
 changesAlways('levelMix')
 // The shade that is kept for every corner of the bridge front.
 runsOn('lightOffset')

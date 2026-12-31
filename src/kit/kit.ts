@@ -1,7 +1,7 @@
 import { atOnce } from '../marquetry/turns.ts'
 import { loftLight, pressedGlass } from '../places/south/laliqueGlass.ts'
-import { staticBatches } from '../renderer/staticBatches.ts'
-import { Tiers } from '../renderer/tiers.ts'
+import { standsStill } from '../renderer/staticBatches.ts'
+import { standForms } from '../renderer/tiers.ts'
 import * as T from 'three'
 import { houseWindow } from '../renderer/houseGlass.ts'
 import { pondWater } from '../places/south/pondWater.ts'
@@ -489,8 +489,7 @@ export const closeCity = 8,
 const distantOval = new T.SphereGeometry(0.5, 7, 5)
 export const flush = (scene: T.Scene, ground: T.Material) => atOnce(flushing(scene, ground))
 export function* flushing(scene: T.Scene, ground: T.Material) {
-  const bounds = staticBatches()
-  // Painted forms are pooled over the whole ground and drawn by distance.
+  // Painted forms are pooled over the whole ground and stand in one set each.
   // Forms with a chart or a name of their own are finished in district.ts.
   const pools = new Map<T.BufferGeometry, Bin>()
   for (const [id, bin] of bins) {
@@ -503,55 +502,55 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
     } else pools.set(g, bin)
     bins.delete(id)
   }
-  if (pools.size) {
-    const tiers = new Tiers(closeCity)
-    for (const { shape, matrix, colors } of pools.values()) {
-      yield
-      if (shape.name.startsWith('glazed-water') && !shape.name.includes('leaves'))
-        for (const place of matrix) addWater(shape, place, shape.name.includes('pillar'))
-      const material =
-        shape.name === 'glazed lacquer'
-          ? lacquered
-          : shape.name.startsWith('glazed-water')
-            ? pond
-            : shape.name.startsWith('glazed window')
-              ? paintedWindow
-              : shape.name === 'glazed floor'
-                ? roomStone
-                : shape.name === 'glazed press'
-                  ? pressed
-                  : shape.name === 'satin'
-                    ? satin
-                    : shape.name.startsWith('glazed')
-                      ? paintedGlass
-                      : shape.name.startsWith('cast')
-                        ? paintedMetal
-                        : shape.name.startsWith('jointed')
-                          ? paintedJoints
-                          : shape.name.startsWith('coursed')
-                            ? paintedCourses
-                            : shape.name === 'lit ceiling'
-                              ? paintedLoft
-                              : shape.name === 'lit both'
-                                ? paintedBoth
-                                : ['lit net', 'lit high net'].includes(shape.name)
-                                  ? paintedNet
-                                  : shape.name === 'lit crystal'
-                                    ? paintedLustre
-                                    : ['lit shades', 'lit pleats'].includes(shape.name)
-                                      ? paintedLamp
-                                      : shape.name.startsWith('lit')
-                                        ? paintedLight
-                                        : shape.name.startsWith('indoors glasslit')
-                                          ? glasslit
-                                          : ['indoors walls', 'indoors ceiling'].includes(shape.name)
-                                            ? roomPlaster
-                                            : shape.name.startsWith('indoors')
-                                              ? paintedRoom
-                                              : paint
-      tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
-    }
-    scene.add(tiers)
+  for (const { shape, matrix, colors } of pools.values()) {
+    yield
+    if (shape.name.startsWith('glazed-water') && !shape.name.includes('leaves'))
+      for (const place of matrix) addWater(shape, place, shape.name.includes('pillar'))
+    const material =
+      shape.name === 'glazed lacquer'
+        ? lacquered
+        : shape.name.startsWith('glazed-water')
+          ? pond
+          : shape.name.startsWith('glazed window')
+            ? paintedWindow
+            : shape.name === 'glazed floor'
+              ? roomStone
+              : shape.name === 'glazed press'
+                ? pressed
+                : shape.name === 'satin'
+                  ? satin
+                  : shape.name.startsWith('glazed')
+                    ? paintedGlass
+                    : shape.name.startsWith('cast')
+                      ? paintedMetal
+                      : shape.name.startsWith('jointed')
+                        ? paintedJoints
+                        : shape.name.startsWith('coursed')
+                          ? paintedCourses
+                          : shape.name === 'lit ceiling'
+                            ? paintedLoft
+                            : shape.name === 'lit both'
+                              ? paintedBoth
+                              : ['lit net', 'lit high net'].includes(shape.name)
+                                ? paintedNet
+                                : shape.name === 'lit crystal'
+                                  ? paintedLustre
+                                  : ['lit shades', 'lit pleats'].includes(shape.name)
+                                    ? paintedLamp
+                                    : shape.name.startsWith('lit')
+                                      ? paintedLight
+                                      : shape.name.startsWith('indoors glasslit')
+                                        ? glasslit
+                                        : ['indoors walls', 'indoors ceiling'].includes(shape.name)
+                                          ? roomPlaster
+                                          : shape.name.startsWith('indoors')
+                                            ? paintedRoom
+                                            : paint
+    standForms(scene, shape, material, matrix, colors, {
+      eye: closeCity,
+      sun: lampShadow,
+      mirror: reflectedCity,
+    })
   }
   for (const bin of bins.values()) {
     yield
@@ -566,7 +565,7 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
       if (!own.has(bin.finish) && !bin.ground)
         mesh.instanceColor!.setX(i, tag(color.r, bin.finishes[i], bin.shape instanceof T.BoxGeometry))
     })
-    bounds(mesh)
+    standsStill(mesh)
     mesh.castShadow = true
     mesh.receiveShadow = true
     // Cloth behind a window, which shades nothing and lets the day through.
@@ -578,7 +577,7 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
       small.receiveShadow = true
       mesh.layers.set(closeCity)
       small.layers.set(reflectedCity)
-      bounds(small)
+      standsStill(small)
       scene.add(small)
     }
     scene.add(mesh)

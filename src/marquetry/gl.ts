@@ -18,7 +18,7 @@ import {
   type Names,
   type Shows,
 } from './shows.ts'
-import { noWebGPU } from './support.ts'
+import { noCard, noWebGPU } from './support.ts'
 import { KeepsDots, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { partIn, sharedCorners } from './shared.ts'
@@ -369,10 +369,10 @@ export async function glOver(
     worthCorners?: number
   } = {},
 ) {
-  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
   // Lists of numbers lie in a block as src/marquetry/glsl.ts counts on.
-  if (!adapter || !navigator.gpu.wgslLanguageFeatures.has('uniform_buffer_standard_layout'))
-    throw Error(noWebGPU)
+  if (!navigator.gpu?.wgslLanguageFeatures.has('uniform_buffer_standard_layout')) throw Error(noWebGPU)
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })
+  if (!adapter) throw Error(noCard)
   const features = (
     [
       'float32-filterable',
@@ -402,7 +402,7 @@ export async function glOver(
   const device = await adapter
     .requestDevice({ requiredFeatures: features, requiredLimits: limits })
     .catch((cause) => {
-      throw Error(noWebGPU, { cause })
+      throw Error(noCard, { cause })
     })
   const way = patient(device)
   const { queue } = device

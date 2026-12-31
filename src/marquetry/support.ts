@@ -1,5 +1,7 @@
 /** What opening a canvas fails with where a browser cannot draw this way. */
 export const noWebGPU = 'This browser has no WebGPU'
+/** And where it can, but gives no card just now. */
+export const noCard = 'The browser gives no card'
 
 /**
  * Ends once the browser gives a card, or has given none for eight seconds. Where what speaks to the

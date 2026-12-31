@@ -11,7 +11,7 @@ import { solid } from '../../kit/signs/solid.ts'
 import type { Form } from '../../kit/signs/pen.ts'
 import { within, closeCity } from '../../kit/kit.ts'
 import { places, pomoneFront, rad } from '../../world/model.ts'
-import { staticBatches } from '../../renderer/staticBatches.ts'
+import { standsStill } from '../../renderer/staticBatches.ts'
 import { houseWindow } from '../../renderer/houseGlass.ts'
 import type { Finishes } from '../../kit/streetMaterials.ts'
 import gate1925 from './pomoneGate.json' with { type: 'json' }
@@ -2387,7 +2387,6 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       [0, 0.5],
       [0, -0.5],
     ].some(([x, z]) => insidePomone(at.set(x, 0, z).applyMatrix4(m)))
-  const bounds = staticBatches()
   const color = new T.Color()
   for (const [mat, list] of bins)
     for (const [g, b] of list) {
@@ -2432,7 +2431,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       // returns should receive shadow without darkening neighbouring tiles.
       mesh.receiveShadow = true
       mesh.castShadow = g !== tileShape
-      bounds(mesh)
+      standsStill(mesh)
       hall.add(mesh)
     }
   scene.add(hall)

@@ -33,7 +33,7 @@ export const mark = (g) => {
 }
 
 /** Where every shape of the scene stands, how large, and what thins it out. */
-export function placesIn(scene, shareOf, cells) {
+export function placesIn(scene, shareOf) {
   const found = new Map()
   const m = new T.Matrix4()
   const use = (g, matrix, share, fixed = true) => {
@@ -43,7 +43,6 @@ export function placesIn(scene, shareOf, cells) {
       scale: 0,
       shares: new Set(),
       fixed: true,
-      versions: undefined,
     }
     found.set(g, place)
     place.balls.push(g.boundingSphere.clone().applyMatrix4(matrix))
@@ -54,19 +53,7 @@ export function placesIn(scene, shareOf, cells) {
   }
   scene.updateMatrixWorld(true)
   scene.traverse((o) => {
-    // Sets that come in versions: the finest may come later, as the others are there.
-    for (const { meshes, matrix } of o.forms ?? []) {
-      const shapes = [...new Set(meshes.map(({ geometry }) => geometry))]
-      for (const [k, g] of shapes.entries())
-        for (let i = 0; i < matrix.length; i += 16)
-          use(g, m.fromArray(matrix, i)).versions = [
-            k,
-            shapes,
-            cells[meshes.findIndex((o) => o.geometry === shapes[1])],
-          ]
-    }
-    if (!o.isMesh || !o.geometry?.attributes.position || (o.parent?.forms && o.parent.forms.length))
-      return
+    if (!o.isMesh || !o.geometry?.attributes.position) return
     const share = shareOf(o)
     if (!o.isInstancedMesh) return void use(o.geometry, o.matrixWorld, share)
     const still = o.instanceMatrix.usage === T.StaticDrawUsage
@@ -168,13 +155,7 @@ async function lightOf(g, place, begin, simplify) {
   if (!g.boundingBox) g.computeBoundingBox()
   if (!g.boundingSphere) g.computeBoundingSphere()
   const away = Math.min(...place.balls.map((b) => Math.max(0, b.center.distanceTo(begin) - b.radius)))
-  const { versions, shares } = place
-  if (versions) {
-    const [k, shapes, cell] = versions
-    // Only the finest waits. The next one is there anyway.
-    if (k || !shapes[1]) return
-    return { same: shapes[1], error: cell / 2, far: 0 }
-  }
+  const { shares } = place
   const index = g.index?.array ?? Uint32Array.from({ length: count }, (_, i) => i)
   const [share] = shares
   if (share) {

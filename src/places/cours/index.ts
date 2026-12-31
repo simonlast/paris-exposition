@@ -1,7 +1,6 @@
 // For the plants in src/plants/coursBeds.ts.
 export { concordeBays, concordeTubs } from './concorde.ts'
 export { czechSite } from './plan.ts'
-import { cutting } from '../../renderer/cutting.ts'
 import { flowers, horticulture } from '../albert/horticulture.ts'
 import { insulatedBeds, insulatedHouse } from '../albert/insulated.ts'
 import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
@@ -191,7 +190,7 @@ import {
   stretchNailing,
   tall as tallLamp,
 } from '../gates/fence.ts'
-import { copies, fenceRuns, nailForms, nailReach, stretch, type FenceRun } from '../gates/fencePlan.ts'
+import { copies, fenceRuns, nailForms, type FenceRun } from '../gates/fencePlan.ts'
 import { palaceWall } from '../gates/gardenWall.ts'
 import { porteMaubourg } from '../gates/maubourg.ts'
 import { porteVictor } from '../gates/victor.ts'
@@ -205,7 +204,6 @@ import { porteGrenelle } from '../gates/grenelle.ts'
 import {
   archFrames,
   archPapers,
-  goodsReach,
   jouetForms,
   jouetFrames,
   lawnBlades,
@@ -494,11 +492,6 @@ export function castForm(name: CoursForm): Casting[] {
     return { finish, geometry, matrix }
   })
 }
-// Among the wares stand shelves and panels of up to ten metres, which everybody would see come.
-// In pieces they cost little from afar, so they stay. The rest is cups, glasses and leaves.
-const waresReach = (finish: Finish) =>
-  !cutting ? 26 : ['wood', 'plaster', 'cloth', 'stucco'].includes(finish) ? 0 : 80
-const nailNames = new Set<string>(nailForms.map(({ name }) => name))
 const cast = new Map<CoursForm, Casting[]>()
 export const keepCastings = (name: CoursForm, castings: Casting[]) => cast.set(name, castings)
 
@@ -552,23 +545,8 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
       if (panes[name]?.includes(finish)) mesh.userData.sheer = true
       if (finish === 'leaf') thin(mesh)
       mesh.userData.shopGlass = finish === 'pane'
-      const reach =
-        goodsReach[name] ??
-        (name === 'Élégance leaves' ? 24 : undefined) ??
-        (name === 'Autriche wares' || name === 'Autriche show wares' ? waresReach(finish) : undefined) ??
-        (nailNames.has(name) ? nailReach : 0)
-      if (!reach) {
-        if (finish === 'pane') drawTogether(mesh)
-        scene.add(mesh)
-        continue
-      }
-      const lod = new T.LOD()
-      lod.applyMatrix4(mesh.matrix)
-      mesh.position.set(0, 0, 0)
-      mesh.quaternion.identity()
-      mesh.scale.set(1, 1, 1)
-      lod.addLevel(mesh, 0).addLevel(new T.Object3D(), reach, 0.05)
-      scene.add(lod)
+      if (finish === 'pane') drawTogether(mesh)
+      scene.add(mesh)
     }
   }
   add('Poland', frames.poland)
@@ -693,15 +671,8 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
           .setPosition(x, 0, z)
           .scale(new T.Vector3(scale, 1, 1))
           .multiply(matrix)
-        if (name === 'Fence stretch') {
-          mesh.applyMatrix4(at)
-          scene.add(mesh)
-          return
-        }
-        const lod = new T.LOD()
-        lod.applyMatrix4(at)
-        lod.addLevel(mesh, 0).addLevel(new T.Object3D(), stretch / 2 + 10, 0.05)
-        scene.add(lod)
+        mesh.applyMatrix4(at)
+        scene.add(mesh)
       })
   for (const { name, run } of nailForms) add(name as CoursForm, streetFrames[run]())
   for (const [name, frame] of Object.entries(jouetFrames)) add(name as CoursForm, frame())

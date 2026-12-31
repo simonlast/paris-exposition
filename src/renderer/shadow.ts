@@ -540,7 +540,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
       }
       if (tile || !asks) {
         renderer.shadowMap.needsUpdate = true
-        castShadows(renderer, scene, above)
+        castShadows(renderer, scene)
         // Where nothing is drawn, nothing may be asked for either: a map that is kept goes on
         // asking for the shapes it was last chosen with, and those of the whole fair are most
         // of what there is.
@@ -1356,7 +1356,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     }
     begun = true
     renderer.shadowMap.needsUpdate = true
-    castShadows(renderer, scene, eye)
+    castShadows(renderer, scene)
     // Where nothing here is on the sun's own layer, three fills the map with the next picture.
     const drawn = !renderer.shadowMap.needsUpdate
     if (drawn) steps?.(map.scissor, tilt)
