@@ -2,7 +2,6 @@
 import * as T from 'three'
 import { stage } from '/examples/marquetry/stage.ts'
 import { grove, grownTrees } from '/src/plants/foliage.ts'
-import { chains, crownChain } from '/src/plants/crownChain.ts'
 import { whyApart } from '/src/marquetry/joined.ts'
 import { atOnce } from '/src/marquetry/turns.ts'
 import { closeCity } from '/src/kit/kit.ts'
@@ -20,16 +19,8 @@ const planting = (form) =>
     ...form,
   }))
 
-export async function open({ chain, wide, high, back = 0, form = {}, only, slow }) {
+export async function open({ wide, high, back = 0, form = {}, only, slow }) {
   const { trees } = await grownTrees()
-  let told
-  if (chain)
-    for (const form of chain === true ? [0, 1] : chain) {
-      const foot = new T.Vector3(0, -0.8, -0.33)
-      const { geometry, steps } = await crownChain(trees[form], form, foot)
-      told = steps
-      chains.set(form, geometry)
-    }
   const scene = new T.Scene()
   scene.background = new T.Color(0x9fc4e0)
   const camera = new T.PerspectiveCamera(50, wide / high, 0.1, 500)
@@ -99,7 +90,6 @@ export async function open({ chain, wide, high, back = 0, form = {}, only, slow 
     }
   }
   return {
-    steps: told,
     wrong: () => [...over.wrong],
     counts: () => joined.told(),
     /** The picture from the place of step `k`. */

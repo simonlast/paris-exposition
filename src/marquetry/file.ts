@@ -224,6 +224,8 @@ function headOf(it: Omit<Pieces, 'from' | 'top'>): Uint32Array<ArrayBuffer> {
 /** Read a head. */
 // (Whatever stands below this line changes no file, see tools/pieces.mjs.)
 export type { Encoder }
+/** Writes the head of a shape whose pieces are made when they are asked for (chained.ts). */
+export const writeHead = headOf
 /** How a head begins: how many pieces and steps it has, and where the lists of them start. */
 export const startOf = (head: Uint32Array) => ({
   many: head[0],

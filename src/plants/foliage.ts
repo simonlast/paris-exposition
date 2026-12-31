@@ -13,6 +13,8 @@ import { barkMaterial } from './treeMaterial.ts'
 import { dug, plantGardens, topiary } from './gardens.ts'
 import { opens } from './opening.ts'
 import { treeFeet } from './treeFeet.ts'
+import { growChains } from './crownChains.ts'
+import { probe } from '../marquetry/switches.ts'
 import { growLimbs } from './limbs.ts'
 import { leafArea, speciesOf } from './crownNumbers.ts'
 import { blockWithShare, coverOf, growth, showGrowth } from './neighbours.ts'
@@ -48,6 +50,7 @@ async function loadBark(renderer: T.WebGLRenderer) {
  */
 export async function grownTrees(url = new URL('./trees.bin', import.meta.url).href, whole?: string) {
   const trees = await loadTrees(url)
+  if (probe?.chains) await growChains(trees)
   return { trees, limbs: growLimbs(trees, limbsOf, whole) }
 }
 

@@ -41,17 +41,15 @@ try {
         async ([way, given, onCard]) => {
           window.renderProbe = {
             untimed: true,
+            chains: !way.startsWith('today'),
             atDots: way.includes('Dots'),
             ...(way.includes('@') && { error: Number(way.split('@')[1]) }),
           }
-          const drawn = await (
-            await import('/tests/marquetry/grove.js')
-          ).open({ ...given, chain: !way.startsWith('today') })
+          const drawn = await (await import('/tests/marquetry/grove.js')).open(given)
           const picture = await drawn.picture(0)
           return {
             picture,
             counts: drawn.counts(),
-            steps: drawn.steps,
             wrong: drawn.wrong(),
             pace: onCard ? [await drawn.pace(240), await drawn.pace(240)] : [],
           }

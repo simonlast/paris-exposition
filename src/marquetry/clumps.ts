@@ -10,6 +10,7 @@ export type Leaves = {
   sky: ArrayLike<number> // how much of the sky a corner sees
   index: ArrayLike<number>
   part?: ArrayLike<number> // a number a triangle: petals and leaves never share a clump
+  whole?: number // so many triangles in a row are one leaf, which goes to one clump
 }
 export type Clumps = {
   cell: number // width of a cell, in the unit of the shape
@@ -110,7 +111,7 @@ export function shown({ position: p, index }: Pick<Leaves, 'position' | 'index'>
 
 // The steps of clumps above leaves, from cells of `finest` on, until `last` clumps are left.
 export function clumps(leaves: Leaves, finest: number, last = 1, see = shown(leaves)): Clumps[] {
-  const { position: p, normal: n, colour, sky, index, part } = leaves
+  const { position: p, normal: n, colour, sky, index, part, whole = 1 } = leaves
   const many = index.length / 3
   // Middle, area and the products of what every triangle says, summed up step by step.
   const wide = 24
@@ -127,6 +128,7 @@ export function clumps(leaves: Leaves, finest: number, last = 1, see = shown(lea
   const keyOf = (x: number, y: number, z: number, kind: number) => ((x * side + y) * side + z) * 4 + kind
   const first = new Float64Array(many)
   const sums = new Float64Array(many * wide)
+  let cell = [0, 0, 0]
   for (let t = 0; t < many; t++) {
     const q = [0, 1, 2].map((k) => 3 * index[3 * t + k])
     const m = [0, 1, 2].map((k) => (p[q[0] + k] + p[q[1] + k] + p[q[2] + k]) / 3)
@@ -139,7 +141,12 @@ export function clumps(leaves: Leaves, finest: number, last = 1, see = shown(lea
     const [x, y, z] = face.map((v) => v / long)
     const often = see[t] + least
     const w = area * often
-    const cell = low.map((l, k) => Math.floor((along(k, m[0], m[1], m[2]) - l) / finest))
+    if (t % whole === 0) {
+      const at = [0, 0, 0]
+      for (let c = 3 * t; c < 3 * (t + whole); c++)
+        for (let k = 0; k < 3; k++) at[k] += p[3 * index[c] + k] / (3 * whole)
+      cell = low.map((l, k) => Math.floor((along(k, at[0], at[1], at[2]) - l) / finest))
+    }
     first[t] = keyOf(cell[0], cell[1], cell[2], part ? part[t] : 0)
     const s = wide * t
     sums[s] = area

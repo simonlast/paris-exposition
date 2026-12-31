@@ -18,6 +18,8 @@ import { foremost } from './wishes.ts'
 export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
   /** Reads whole steps somewhere else, such as in a worker, and hands them over for good. */
   steps?: ((s: number, by?: number) => Promise<Piece[] | Parcel>) & Pick<Source, 'cut'>
+  /** Whether `steps` gives the simplest pieces too, as step -1. There are no bytes then. */
+  made?: boolean
   /** Reads pieces from the file of a place (drawn.ts). */
   cut?: (cut: Cut, by?: number) => Promise<Piece[] | Parcel>
   /** Where the shape lies in a library, if it came from one. */
@@ -182,7 +184,7 @@ export function readied(pieces: Pieces, source: Source, readerOf = reader()): Sh
     under,
     number: 0,
     // The simplest are at hand from the start.
-    read: apart ? (s, by) => (s < 0 ? near(s) : apart(s, by)) : near,
+    read: apart ? (s, by) => (s < 0 && !source.made ? near(s) : apart(s, by)) : near,
     here: new Uint8Array(steps),
     state: new Uint8Array(steps),
     above: new Uint32Array(steps),

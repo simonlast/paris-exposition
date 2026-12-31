@@ -5,7 +5,7 @@ import type { PlantsFor } from '../renderer/around.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
 import { softUnit } from '../light/air.ts'
 import { crownLightGLSL, crownUniforms, litBlock, whenCrownsLit } from '../light/crowns.ts'
-import { chains } from './crownChain.ts'
+import { chains } from './crownChains.ts'
 import { cornerText } from '../marquetry/clumps.ts'
 import { lightKept } from '../light/name.ts'
 import { onlyOnCard } from '../renderer/pictures.ts'
@@ -45,6 +45,8 @@ import {
   speciesOf,
   type Blade,
   type Shape,
+  flatter,
+  stalkOf,
 } from './crownNumbers.ts'
 
 export { crownGeometry, leafShape, speciesOf }
@@ -610,9 +612,6 @@ export const limbsOf = (form: number) => [
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1, 0]
 const clippedCone = 6
-// Below nought: how much flatter than usual the leaves of a form spread. The level tiers of the
-// tufted chestnut (A45409S), and the open hands of the young ones before Provence (A46192S).
-const flatter: Record<number, number> = { 16: -0.45, 17: -0.45, 18: -0.45, 19: -0.45 }
 const leafy = (form: number) => speciesOf(form) < 2 || speciesOf(form) === 4
 const crownOf = (tree: Tree, form: number) =>
   new T.Vector4(
@@ -955,13 +954,7 @@ export function plantCrowns(
       sites.forEach(({ matrix: { elements: m } }, i) => (row[24 * i + 18] = litBlock(m[12], m[14])))
       trees.needsUpdate = true
     })
-    // Where the stalk of a leaf of unit size begins.
-    const foot = new T.Vector3(
-      ...([
-        [0, -0.8, -0.33],
-        [0, -0.55, 0.13],
-      ][speciesOf(form) === 4 ? 1 : speciesOf(form)] ?? [0, 0, 0]),
-    )
+    const foot = stalkOf(form)
     const limbs = new Map<number, T.BufferGeometry>()
     const extent = new T.Box3()
     for (const site of sites) extent.union(site.box)
@@ -1046,6 +1039,7 @@ export function plantCrowns(
       for (const { leaves } of batches) leaves.layers.disableAll()
       mesh.layers.set(closeCity)
       mesh.layers.enable(leavesInGlass)
+      mesh.layers.enable(roughPlants)
       mesh.userData.customFinish = true
       mesh.receiveShadow = true
       mesh.renderOrder = 1
@@ -1091,6 +1085,7 @@ export function plantCrowns(
     fine.visible = false
     fine.boundingSphere = extent.getBoundingSphere(new T.Sphere())
     fine.name = `Trees ${form} · fine`
+    if (chain) fine.layers.disableAll()
     scene.add(fine)
     const blocks = new Map<string, Site[]>()
     for (const site of sites) {
@@ -1106,6 +1101,8 @@ export function plantCrowns(
         [mirrored, plain, [roughPlants]],
         [flecks, plain, [lampShadow]],
       ] as const) {
+        // The same chain stands in mirrors.
+        if (chain && g === mirrored) continue
         const shown = g === mirrored ? group.filter((site) => site.hidden < 5) : group
         if (!shown.length) continue
         const mesh = new T.InstancedMesh(shell(g, shadowsStay), m, shown.length)

@@ -845,3 +845,15 @@ export type PackedCrown = ReturnType<typeof packCrown>
 export function keepCrown(tree: Tree, { mirrored, flecks, ...rest }: PackedCrown) {
   made.set(tree, { ...rest, mirrored: shapeFrom(mirrored), flecks: shapeFrom(flecks) })
 }
+
+// Below nought: how much flatter than usual the leaves of a form spread. The level tiers of the
+// tufted chestnut (A45409S), and the open hands of the young ones before Provence (A46192S).
+export const flatter: Record<number, number> = { 16: -0.45, 17: -0.45, 18: -0.45, 19: -0.45 }
+/** Where the stalk of a leaf of unit size begins. */
+export const stalkOf = (form: number) =>
+  new T.Vector3(
+    ...([
+      [0, -0.8, -0.33],
+      [0, -0.55, 0.13],
+    ][speciesOf(form) === 4 ? 1 : speciesOf(form)] ?? [0, 0, 0]),
+  )
