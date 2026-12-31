@@ -527,11 +527,11 @@ fn word(at:u32)->vec4u{let w=textureDimensions(held).x;return textureLoad(held,v
     for (const [g, b, n] of begins) for (let e = b; e < b + n; e++) { const s = list[e] >>> 9; of[s] = g; drawn_[s]++; if ((bits[e >>> 4] >>> (2 * (e & 15))) & 3) shows[s]++; else { const l = (fatesOf[s] ??= {}), k = fate(e); l[k] = (l[k] ?? 0) + 1 } }
     // How full the table of what showed lately is: looked at in this picture, and still held from the ones before (12 pictures).
     let last = 0; for (let k = 0; k < rows_.length; k += 22) last = Math.max(last, rows_[k])
-    const table = { places: rows_.length / 22, now: 0, before: 0, held: 0, free: 0 }; for (let k = 0; k < rows_.length; k += 22) { const at = rows_[k]; table[at === 0 || at + 12 < last ? 'free' : at === last ? 'now' : at === last - 1 ? 'before' : 'held']++ }
+    const table = { places: rows_.length / 22, now: 0, before: 0, held: 0, free: 0 }; for (let k = 0; k < rows_.length; k += 22) { const at = rows_[k]; table[at === 0 || at + (rows_.length / 22 > 131072 ? 1 : 12) < last ? 'free' : at === last ? 'now' : at === last - 1 ? 'before' : 'held']++ }
     const make = () => ({}), sum = {}, groups = {}
     const add = (to, why, s) => { const one = (to[why] ??= { pieces: 0, blocks: 0, show: 0 }); one.pieces++; one.blocks += drawn_[s]; one.show += shows[s] }
     for (let s = 0; s < slots; s++) if (drawn_[s]) {
-      const w = seen[4 * s + 3], nth = (w >>> 12) & (2 ** 18 - 1), some = (w >>> 30) & 1, n = drawn_[s], every = nth ? rows_[22 * (nth - 1) + 5] : 0
+      const w = seen[4 * s + 3], wide_ = rows_.length / 22 > 131072 ? 19 : 18, nth = (w >>> 12) & (2 ** wide_ - 1), some = (w >>> (12 + wide_)) & 1, n = drawn_[s], every = nth ? rows_[22 * (nth - 1) + 5] : 0
       const share = shows[s] / n, some_ = share === 0 ? 'nothing of it shows' : share < 0.1 ? 'under a tenth shows' : share < 0.4 ? 'under four tenths' : 'more shows'
       const why = some ? 'only what showed lately' : nth ? `whole in its turn, once in ${every}` : n > 256 ? 'always whole: more than 256 blocks' : 'always whole: large, not of leaves, or at rest'
       const to = (fates[why.split(',')[0]] ??= {}); to.shows = (to.shows ?? 0) + shows[s]; for (const k in fatesOf[s]) to[k] = (to[k] ?? 0) + fatesOf[s][k]

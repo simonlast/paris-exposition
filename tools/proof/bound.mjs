@@ -85,7 +85,9 @@ for (const [name, at, how, mirror] of places) {
   for (const error of errors) {
     await page.evaluate((e) => { if (e) renderProbe.error = e; else delete renderProbe.error }, +error)
     await page.evaluate((h) => (location.hash = h), `#0,${at},explore`); await wait(slow * 12000)
-    const steady = !software && how === 'w'
+    // --rest: the ninth picture after one stopped, which has all its dots.
+    const rest = process.argv.includes('--rest') && how === 'w'
+    const steady = !software && how === 'w' && !rest
     if (steady) await page.evaluate(() => goSlow())
     if (how === 'w') await page.keyboard.down('w')
     else { await page.mouse.move(wide / 2, high / 2); for (let i = 0; i < 40 && !(+(await page.evaluate(() => location.hash.split(',')[3])) > 30); i++) { await page.mouse.wheel(0, -160); await wait(120) } }
@@ -103,8 +105,9 @@ for (const [name, at, how, mirror] of places) {
       console.log(name, log.length, 'pictures,', has.length, 'with the map,', 'pieces by size', JSON.stringify(sizes), '| longest of the next two: with', mean(after.filter((x) => x[0]).map((x) => x[1])), 'without', mean(after.filter((x) => !x[0]).map((x) => x[1])))
       writeFileSync(`${out}/map-${name}.json`, JSON.stringify(log)); await wait(slow * 1500); continue
     }
+    if (rest) await page.keyboard.up('w')
     // The same picture of the same way in every visit: the 150th, or the first after it that fits.
-    const got = await page.evaluate(([m, from]) => record(m, 400, from), [mirror ?? (process.argv.includes('--mirror') ? true : process.argv.includes('--dry') ? false : undefined), steady ? 150 : 0])
+    const got = await page.evaluate(([m, from]) => record(m, 400, from), [mirror ?? (process.argv.includes('--mirror') ? true : process.argv.includes('--dry') ? false : undefined), rest ? 9 : steady ? 150 : 0])
     if (how === 'w') await page.keyboard.up('w')
     if (!got) { console.log(name, 'no fitting picture'); continue }
     console.log(name, error, await page.evaluate(() => location.hash), '<- stood there when it was kept |', 'steps', got.names.length, got.names[got.main][0], 'mirror', got.mirror, 'tries', got.tried)
