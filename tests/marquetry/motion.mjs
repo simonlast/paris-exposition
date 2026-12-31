@@ -91,6 +91,26 @@ try {
     if (!Array.isArray(frames)) continue
     const wrong = frames.filter(({ largest }) => largest > most)
     if (wrong.length) failed++
+    const crowded = Math.max(...frames.map((one) => one.crowded || 0))
+    if (crowded)
+      (failed++,
+        console.log(`WRONG  ${name} · ${Math.round(100 * crowded)} % of all triangles in one picture`))
+    const again = Math.max(...frames.map((one) => one.again || 0))
+    if (again)
+      (failed++, console.log(`WRONG  ${name} · ${again} bytes sent again of what had been seen before`))
+    const lost = frames.filter((one) => one.lost)
+    if (lost.length)
+      (failed++,
+        console.log(
+          `WRONG  ${name} · what was there went again: ${Math.max(...lost.map((one) => one.lost)).toFixed(1)} times as many dots off, in ${lost.length} pictures from ${lost[0].frame} on`,
+        ))
+    const late = frames.filter((one) => one.late)
+    if (late.length)
+      (failed++,
+        console.log(
+          `WRONG  ${name} · ${Math.max(...late.map((one) => one.late)).toFixed(1)} times as many dots off as at rest, ` +
+            `in ${late.length} pictures from ${late[0].frame} on`,
+        ))
     const seconds = Math.round((Date.now() - from) / 1000)
     console.log(
       `${wrong.length ? 'WRONG' : 'right'}  ${name} · ${wrong.length} of ${frames.length} frames · ${seconds} s`,

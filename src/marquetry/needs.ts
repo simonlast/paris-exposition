@@ -20,6 +20,8 @@ export type Question = {
   strain: number
   /** The same for what only stands around the views. */
   wide: number
+  /** The time of this answer, see `tick`. */
+  now: number
   /** Whether to tell the views apart. */
   telling: boolean
 }
@@ -27,11 +29,11 @@ export type Counted = {
   /** The most by which a step is missed in view, and of those only around the eye. */
   needed: Float32Array<ArrayBuffer>
   surrounds: Float32Array<ArrayBuffer>
-  /** The last answer in which somebody needed each step, or 0. */
+  /** When somebody needed each step last, or 0. */
   lately: Uint32Array<ArrayBuffer>
   /** The same for those whose needs yield alone. */
   passing: Uint32Array<ArrayBuffer>
-  /** The bytes of what those needed in the last `stays` answers, and nobody else does now. */
+  /** The bytes of what those needed in the last `stays`, and nobody else does now. */
   passes: number
   /** The bytes of all steps by how much they are missed, in notches. */
   above: Float64Array
@@ -41,17 +43,20 @@ export type Counted = {
 }
 
 /**
- * For how many answers of the card what a view needed goes after what nobody did. They come a few
- * times a second.
+ * For so long, in milliseconds of `clock`, what a view needed goes after what nobody did. How often the
+ * card answers depends on whether the eye moves and on what is in view, so answers are no measure of time.
  */
-export const stays = 16
+export const stays = 8000
 
-/** `before` is what the last answer gave, and `now` the number of this one. */
+/** The time of the next answer. A long pause counts as a short one: nobody looked meanwhile. */
+export const tick = (clock: number, passed: number) =>
+  clock + Math.max(1, Math.min(stays / 16, Math.round(passed)))
+
+/** `before` is what the last answer gave. */
 export function count(
   tables: Table[],
-  { got, lists, strain, wide: far, telling }: Question,
+  { got, lists, strain, wide: far, now, telling }: Question,
   before?: Pick<Counted, 'lately' | 'passing'>,
-  now = 1,
 ): Counted {
   const last = tables.at(-1)
   const all = last ? last.step + last.bytes.length : 0
