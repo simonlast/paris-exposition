@@ -28,8 +28,8 @@ import type { Shape, Store, Wants } from './store.ts'
 
 /** Pieces that are looked at together. */
 const chunk = 64
-// How many runs of pieces (runs.ts) a view may ask for, and twice as many chunks of a single piece. Of the fair's
-// 4.4 million chunks no place asks for more than some 60,000 runs and 170,000 single pieces.
+// How many runs of pieces (runs.ts) a view may ask for, and twice as many chunks of a single piece. In a scene
+// of 4.4 million chunks no view was found to ask for more than 60,000 runs and 170,000 single pieces.
 const mostRuns = 1 << 20
 const slotsWide = 1024
 /** What can be missed in one look. The rest is asked for next time. */
