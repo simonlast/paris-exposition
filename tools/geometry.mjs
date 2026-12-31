@@ -121,9 +121,11 @@ try {
   )
   assert.deepEqual(dull, [], 'Panes without a reflection')
   // A ray entering the transom from the west cannot come back to this row.
-  const { reflectedRow } = await mod('renderer/detail')
+  const { reflectedCity } = await mod('kit/kit')
   scene.updateMatrixWorld()
-  const western = scene.children.filter((o) => o.isMesh && o.layers.isEnabled(reflectedRow(2)))
+  const western = scene.children.filter(
+    (o) => o.isMesh && o.layers.isEnabled(2) && o.layers.isEnabled(reflectedCity),
+  )
   assert.ok(western.length > 0)
   for (const mesh of western)
     assert.ok(new T.Box3().setFromObject(mesh).max.x < 0, 'Reflected western row crossed the axis')
