@@ -78,6 +78,10 @@ Draws that are repeated hold each number together with all that have the same va
 
 For a camera nobody has drawn with before, all draws of the scene would have to be written down, which is the longest single piece of work there is. So its view begins with a copy of what another view knows that is drawn into the same kind of picture (`copy` in `again.ts`). To the copy it is as if the camera had leapt. It watches the same draws for changing numbers, as finding them goes through every number there is. The first of its kind has nothing to copy, so a scene draws one of a few dots before anybody looks and says that its camera is done with (`ended` in `joined.ts`). It also begins with as much room as the other one needed, or it would soon find out that it has too little and write everything down again.
 
+## How much a picture may draw
+
+A Mac's card keeps the room for the triangles of its fullest pass for good. So shapes made of many small loose parts (`massed`) are never all drawn in one picture: those that showed lately are, and each piece whole once in eight pictures, also at rest (`recalled.ts`). After a jump they begin four times rougher and get their full detail one part of the copies after the other, within eight pictures (`eased` in `chooser.ts`). To divide the pass saves nothing.
+
 ## When things go wrong
 
 | Case                                         | What happens                                                                                                                                                                                  |

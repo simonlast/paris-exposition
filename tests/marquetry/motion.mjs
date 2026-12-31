@@ -91,6 +91,10 @@ try {
     if (!Array.isArray(frames)) continue
     const wrong = frames.filter(({ largest }) => largest > most)
     if (wrong.length) failed++
+    const crowded = Math.max(...frames.map((one) => one.crowded || 0))
+    if (crowded)
+      (failed++,
+        console.log(`WRONG  ${name} · ${Math.round(100 * crowded)} % of all triangles in one picture`))
     const seconds = Math.round((Date.now() - from) / 1000)
     console.log(
       `${wrong.length ? 'WRONG' : 'right'}  ${name} · ${wrong.length} of ${frames.length} frames · ${seconds} s`,
