@@ -172,10 +172,14 @@ function clumped(leaves: T.BufferGeometry, whole: number, dots: number) {
     whole,
   }
   const see = shown(spread, dots)
-  // What a leaf tells the finish is more than a colour, so it takes two goes.
-  const of = (from: ArrayLike<number>, places: number[], sky: number) =>
-    clumps({ ...spread, colour: each(from, places, 1), sky: each(from, [sky], 1) }, finest, 1, see)
-  return [of(leaf.array, [0, 3, 0], 0), of(beam.array, [0, 1, 2], 3)]
+  // How open it hangs and its tone, then how much sun it has from four sides.
+  const colour = new Float32Array(6 * vertices)
+  for (let i = 0; i < vertices; i++) {
+    colour[6 * i] = leaf.array[4 * i]
+    colour[6 * i + 1] = leaf.array[4 * i + 3]
+    for (let k = 0; k < 4; k++) colour[6 * i + 2 + k] = beam.array[4 * i + k]
+  }
+  return clumps({ ...spread, colour, sky: new Float32Array(vertices) }, finest, 1, see)
 }
 
 const sides = [
@@ -191,7 +195,7 @@ export function crownChain(tree: Tree, form: number, dots = 900) {
   const simplest = steps.length - 1
   const everyone = Uint32Array.from({ length: count }, (_, i) => i)
   const whole = steps[simplest].index.length / 3
-  const [told, lit] = clumped(leaves.make(simplest, everyone), whole, dots)
+  const told = clumped(leaves.make(simplest, everyone), whole, dots)
   const kept = told.map((_, i) => i).filter((i) => i % between === 0)
   const rungs: Rung[] = steps.map(({ index, rib }, step) => ({
     things: count,
@@ -223,8 +227,7 @@ export function crownChain(tree: Tree, form: number, dots = 900) {
     rungs.push({ things: c.count, triangles: 1, vertices: 3, error: c.error, middle, parent })
   })
   function make(step: number, things: ArrayLike<number>) {
-    const c = told[kept[step]],
-      l = lit[kept[step]]
+    const c = told[kept[step]]
     const all = lists(3 * things.length)
     for (let n = 0; n < things.length; n++) {
       const k = things[n]
@@ -236,10 +239,9 @@ export function crownChain(tree: Tree, form: number, dots = 900) {
         for (let w = 0; w < 3; w++) {
           all.position[3 * q + w] = c.middle[3 * k + w]
           all.normal[4 * q + w] = Math.round(up * c.normal[3 * k + w])
-          all.beam[4 * q + w] = Math.round(l.colour[3 * k + w])
         }
-        all.beam[4 * q + 3] = Math.round(l.sky[k])
-        all.leaf.set([Math.round(c.colour[3 * k]), 94, 128, Math.round(c.colour[3 * k + 1])], 4 * q)
+        for (let w = 0; w < 4; w++) all.beam[4 * q + w] = Math.round(c.colour[6 * k + 2 + w])
+        all.leaf.set([Math.round(c.colour[6 * k]), 94, 128, Math.round(c.colour[6 * k + 1])], 4 * q)
         all.clumpA.set([half(s[0]), half(s[1]), half(s[2]), half(s[3])], 4 * q)
         all.clumpB.set([half(s[4]), half(s[5]), half(c.flat[k]), half(j)], 4 * q)
         all.clumpC.set([half(c.leaf[k]), half(c.cell)], 2 * q)

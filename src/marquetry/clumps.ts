@@ -6,7 +6,7 @@
 export type Leaves = {
   position: ArrayLike<number>
   normal: ArrayLike<number>
-  colour: ArrayLike<number> // three numbers a corner, linear
+  colour: ArrayLike<number> // linear, three numbers a corner, or as many as the finish wants
   sky: ArrayLike<number> // how much of the sky a corner sees
   index: ArrayLike<number>
   part?: ArrayLike<number> // a number a triangle: petals and leaves never share a clump
@@ -114,7 +114,9 @@ export function clumps(leaves: Leaves, finest: number, last = 1, see = shown(lea
   const { position: p, normal: n, colour, sky, index, part, whole = 1 } = leaves
   const many = index.length / 3
   // Middle, area and the products of what every triangle says, summed up step by step.
-  const wide = 24
+  const vertices = p.length / 3
+  const tones = colour.length / vertices
+  const wide = 20 + tones
   type Sums = { key: Float64Array; at: Float64Array; count: number }
   const along = (k: number, x: number, y: number, z: number) =>
     askew[k][0] * x + askew[k][1] * y + askew[k][2] * z
@@ -152,15 +154,18 @@ export function clumps(leaves: Leaves, finest: number, last = 1, see = shown(lea
     sums[s] = area
     sums[s + 1] = w
     sums[s + 2] = w * often
-    sums[s + 22] = area * area
+    sums[s + 18] = area * area
     for (let k = 0; k < 3; k++) {
       sums[s + 3 + k] = w * m[k]
-      sums[s + 18 + k] = (w * (colour[q[0] + k] + colour[q[1] + k] + colour[q[2] + k])) / 3
       const [i, j, l] = [p[q[k]], p[q[k] + 1], p[q[k] + 2]]
       ;[i * i, j * j, l * l, i * j, i * l, j * l].forEach((v, o) => (sums[s + 6 + o] += (w * v) / 3))
     }
     ;[x * x, y * y, z * z, x * y, x * z, y * z].forEach((v, o) => (sums[s + 12 + o] = w * v))
-    sums[s + 21] = (w * (sky[q[0] / 3] + sky[q[1] / 3] + sky[q[2] / 3])) / 3
+    for (let c = 0; c < tones; c++) {
+      const at = (corner: number) => colour[(q[corner] / 3) * tones + c]
+      sums[s + 20 + c] = (w * (at(0) + at(1) + at(2))) / 3
+    }
+    sums[s + 19] = (w * (sky[q[0] / 3] + sky[q[1] / 3] + sky[q[2] / 3])) / 3
   }
   const together = (key: Float64Array, from: Float64Array, count: number) => {
     const order = new Uint32Array(count).map((_, i) => i).sort((a, b) => key[a] - key[b])
@@ -225,7 +230,7 @@ function told(
     leaf: new Float32Array(count),
     normal: new Float32Array(3 * count),
     flat: new Float32Array(count),
-    colour: new Float32Array(3 * count),
+    colour: new Float32Array((wide - 20) * count),
     sky: new Float32Array(count),
     parent: new Int32Array(count).fill(-1),
   }
@@ -246,7 +251,7 @@ function told(
     // What lies hidden behind the others of its cell counts for less. A few leaves cover each
     // other less often than many of the same area do, and a single one never.
     const leaf = (w * w) / s[2]
-    const few = (s[0] * s[0]) / s[22]
+    const few = (s[0] * s[0]) / s[18]
     const room =
       0.9 *
       4 *
@@ -264,8 +269,8 @@ function told(
     }
     out.normal.set(y, 3 * i)
     out.flat[i] = long
-    out.colour.set([s[18] / w, s[19] / w, s[20] / w], 3 * i)
-    out.sky[i] = s[21] / w
+    for (let c = 0; c < wide - 20; c++) out.colour[(wide - 20) * i + c] = s[20 + c] / w
+    out.sky[i] = s[19] / w
   }
   return out
 }
