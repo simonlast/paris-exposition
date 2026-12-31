@@ -3,6 +3,7 @@
 // "same logic as macOS". If so they follow the FULLEST single pass, not all passes together, and go after some seconds of quiet.
 //   node tiles.mjs alone     an empty page draws more and more small triangles, in one pass and in several (about 2 min)
 //   node tiles.mjs live      the live page at the door, the court and Moser: pieces beside the triangles of its fullest passes (about 1.5 min)
+//   ERROR=2 node tiles.mjs live   the same with shapes off by up to so many dots (0.5), at rest and in motion
 //   Without a window, so a locked screen is no hindrance. CHROME=... the browser.
 import { spawn, execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -118,6 +119,7 @@ try {
   if (live) {
     let source = counting
     if (!mac && existsSync('tools/pretend.js')) source = readFileSync('tools/pretend.js', 'utf8').split('// Nor does anyone')[0] + ';' + counting + `;for (const name of ['writeTexture','copyExternalImageToTexture']) GPUQueue.prototype[name]=()=>{};window.renderProbe={queued:0,unseen:true,begin(){},end(){},frame(){},present(){},mark(){}}`
+    if (process.env.ERROR) source += `;window.renderProbe = { begin() {}, end() {}, frame() {}, present() {}, mark() {}, ...window.renderProbe, error: ${+process.env.ERROR} }`
     await page('Page.addScriptToEvaluateOnNewDocument', { source })
     await page('Page.navigate', { url: site + '#0,0,-190,1.62,180,0,0' })
     const watch = async (name, seconds, until) => {
