@@ -1,4 +1,4 @@
-import type { CrownAnswer, CrownAsk, FormFacts } from './crownWork.ts'
+import type { CrownAnswer, CrownAsk, CrownNews, FormFacts } from './crownWork.ts'
 
 /** A copy that holds nothing but this, as a message takes along the whole buffer. */
 const tight = <A extends Uint16Array | Float32Array>(list: A) => list.slice() as A
@@ -9,11 +9,13 @@ const tight = <A extends Uint16Array | Float32Array>(list: A) => list.slice() as
 export function crownsBeside(
   forms: FormFacts[],
   told: (answer: CrownAnswer) => void,
+  found: (news: CrownNews) => void,
   lost: () => void,
 ): ((ask: CrownAsk) => void) | undefined {
   if (typeof Worker === 'undefined') return
   const worker = new Worker(new URL('./crowns.worker.ts', import.meta.url), { type: 'module' })
-  worker.onmessage = ({ data }: MessageEvent<CrownAnswer>) => told(data)
+  worker.onmessage = ({ data }: MessageEvent<CrownAnswer | CrownNews>) =>
+    'open' in data ? found(data) : told(data)
   worker.onerror = () => {
     worker.terminate()
     lost()
