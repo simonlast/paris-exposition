@@ -41,6 +41,10 @@ About half the triangles of a street view stood behind walls. [cover.ts](../src/
 - A hole in `Form.slab` that reaches past the outline isn't cut, and what stands in it is buried (Indochina's southern beast).
 - To check, draw the same view with `Cover.prototype.hidden` returning false. Single pixels may differ in hairline seams between walls, where the full scene leaks through.
 
+## The river's mirror
+
+Whoever moves gets the river's mirror from a place on the way ahead, in up to eight upright strips, one in each picture ([strips.ts](../src/renderer/strips.ts), [evidence](history/log/2026-12-31-the-river-in-strips.md)). A strip is a lens of its own on the same picture, so the card leaves out what stands beside it. Clouds and finer shapes come the same way. Only after a leap, a change of light or a turn too fast to foresee is the mirror drawn at once.
+
 ## Joined drawing
 
 On a Mac every separate object costs 10 to 20 µs and a piece of a joined object about 1 µs, so the number of objects decides more than the number of triangles. [joined.ts](../src/marquetry/joined.ts) therefore takes all fixed parts apart after the scene is built and puts those with one finish into one object. Before each pass it chooses the pieces in view, and one call draws them. Places and colours are in a texture, which costs nothing measurable. Builders do not need to do anything: make meshes as usual, and share finishes.
