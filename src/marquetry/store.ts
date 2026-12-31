@@ -1,6 +1,8 @@
 import type * as T from 'three'
 import { drawnOf, needs, type Cut, type Lot } from './drawn.ts'
 import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
+import type { Clusters } from './cut.ts'
+import { chosen } from './measure.ts'
 import { roomIn } from './room.ts'
 import { isParcel, type Layer, type Parcel } from './packed.ts'
 import { notch, notches, wideNotch } from './notches.ts'
@@ -85,13 +87,27 @@ export const everywhereOf = (a?: Everywhere, b?: Everywhere): Everywhere | undef
       }
     : (a ?? b)
 // A mass this many times as wide as the error of a step was too small to have that step judged by its
-// picture (`small` in measure.ts), and what was only reckoned is told too small by this much. Such a step
-// makes one or two triangles of a whole plant, which then cover up to twice as much as its leaves.
+// picture (`small` in measure.ts). Of 186 such steps of 41 kinds of plants those with more triangles than this
+// are as good as any other. With fewer they cover up to twice as much as the leaves, so what was only
+// reckoned is told too small by this much.
 const unseen = 48
+const tooFew = 100
 const toldTooSmall = 1.5
-/** The steps of a mass that is `wide` metres across, with those errors put right. */
-export const putRight = (steps: Float32Array, wide: number) =>
-  steps.map((v, i) => (i % 5 === 4 && v * unseen > wide ? v * toldTooSmall : v))
+/** The errors of the steps of a mass that is `wide` metres across, with those put right. */
+export function putRight(
+  shape: Pick<Pieces, 'step' | 'steps' | 'begin' | 'from' | 'count'>,
+  wide: number,
+) {
+  const { steps, count } = shape
+  const doubted = [...new Set(steps.filter((v, i) => i % 5 === 4 && v * unseen > wide))].sort(
+    (a, b) => b - a,
+  )
+  const triangles = (v: number) => chosen(shape as Clusters, v).reduce((sum, i) => sum + count[i] / 3, 0)
+  // The larger the error the fewer they are.
+  const fine = doubted.findIndex((v) => triangles(v) >= tooFew)
+  const wrong = new Set(fine < 0 ? doubted : doubted.slice(0, fine))
+  return steps.map((v, i) => (i % 5 === 4 && wrong.has(v) ? v * toldTooSmall : v))
+}
 const most = 1 << 20
 // How many steps may be on their way, so that what is missed most is never behind the rest.
 const atOnce = 512
@@ -1021,7 +1037,7 @@ export function storeOf(
     wide?: number,
   ) {
     const pieces = readPieces(head)
-    if (wide) pieces.steps = putRight(pieces.steps, wide)
+    if (wide) pieces.steps = putRight(pieces, wide)
     const shape = readied(pieces, source, readerOf) as Inner
     shape.everywhere = everywhere
     shape.number = shapes.push(shape) - 1
