@@ -15,5 +15,7 @@ that picture took 140 ms.
   file, and such a page asks only for finishes whose words it knows already, which that file was to bring. Now those are remembered
   and made once the words are there (`writeSmall`), the build stops if there are none, and the test writes its second file from a page
   that begins with the first.
+- The second try named 3 of about 22. Nothing is drawn while the file is written, so the card counts no triangles there, and 25,000 were
+  asked for. Now the file names all 64. A visitor's page still takes one up only where it finishes 25,000.
 
 On the Mac mini the lists written in one picture fell from 279 to at most 129. Not timed yet with the finishes made ahead.

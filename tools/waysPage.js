@@ -31,7 +31,8 @@ const stands = 80
 
 export async function handOver() {
   const none = () => {}
-  const probe = { begin: none, end: none, frame: none, present: none, unseen: true }
+  // Nothing is drawn here, so the card counts no triangles, and no finish would seem to have enough of them.
+  const probe = { begin: none, end: none, frame: none, present: none, unseen: true, worthCorners: 0 }
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
   const draw = await world(document.querySelector('#view'), undefined, undefined, entrance)

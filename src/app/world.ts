@@ -140,7 +140,7 @@ async function openCard(canvas: HTMLCanvasElement) {
     shaders ? again(() => fetch(shaders).then((r) => r.json())) : undefined,
   ])
   await cardThere()
-  return openWebGPU(canvas, { show: !probe?.unseen, kept })
+  return openWebGPU(canvas, { show: !probe?.unseen, kept, worthCorners: probe?.worthCorners })
 }
 
 // What is first needed farther on in the fair, or only by photographs. They would wait for up to a
