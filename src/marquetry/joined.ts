@@ -691,6 +691,14 @@ type Place = {
   // Copies of it stand everywhere, so it is there and stays wherever one goes.
   everywhere?: Everywhere
 }
+// How wide a mass of leaves is, for the store.
+const massOf = ({ massed, cuts }: Place) => {
+  if (!massed) return
+  const { x, y, z } = cuts
+    .reduce((all, { box }) => all.union(box), new T.Box3())
+    .getSize(new T.Vector3())
+  return Math.max(x, y, z)
+}
 const longest = 3 * 2048
 // A shorter stretch of pieces left out costs less than another call.
 const gap = 512
@@ -2809,7 +2817,8 @@ export function* joining(
         if (pause) await pause
         if (item.gone || !shown.has(group)) continue
         const { later, source } = ready
-        if (!found.has(place)) found.set(place, store!.add(later!(), source, place.everywhere))
+        if (!found.has(place))
+          found.set(place, store!.add(later!(), source, place.everywhere, massOf(place)))
         const shape = await found.get(place)!
         // Somebody may have taken it out meanwhile.
         if (item.gone || !shown.has(group)) continue
@@ -3083,7 +3092,7 @@ export function* joining(
                 wait(place, place.ready)
                 continue
               }
-              found.set(place, await store!.add(head, source, place.everywhere))
+              found.set(place, await store!.add(head, source, place.everywhere, massOf(place)))
               continue
             }
             const made = await shapes.get(place)
@@ -3095,7 +3104,7 @@ export function* joining(
               wait(place, { head, source, later })
               continue
             }
-            found.set(place, await store!.add(head, source, place.everywhere))
+            found.set(place, await store!.add(head, source, place.everywhere, massOf(place)))
           }
           const sheet = some[0].sheet!
           const then = function* () {
