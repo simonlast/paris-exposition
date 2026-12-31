@@ -80,7 +80,7 @@ for (const [name, at, how, mirror] of places) {
     if (!got) { console.log(name, 'no fitting picture'); continue }
     console.log(name, error, await page.evaluate(() => location.hash), 'steps', got.names.length, got.names[got.main][0], 'mirror', got.mirror, 'tries', got.tried)
     if (process.argv.includes('--parts')) await page.evaluate(() => (window.parts = true))
-    const told = await page.evaluate((way) => (way === 'short' ? measure(undefined, true) : way === 'around' ? around() : bound()), process.argv.includes('--around') ? 'around' : process.argv.includes('--short') ? 'short' : '')
+    const told = await page.evaluate((way) => (way === 'short' ? measure(undefined, true) : way === 'around' ? around() : way === 'bare' ? bareParts() : bound()), process.argv.includes('--bare') ? 'bare' : process.argv.includes('--around') ? 'around' : process.argv.includes('--short') ? 'short' : '')
     writeFileSync(`${out}/${name}${error && '-error' + error}.json`, JSON.stringify({ name, at: await page.evaluate(() => location.hash), error, ...told }))
     for (const [k, v] of Object.entries(told.sum)) console.log(k.padEnd(50), v.map((x) => x.toFixed(2)).join('  '))
     if (process.argv.includes('--direct')) console.log('direct: texts changed', await page.evaluate(() => window.direct ?? 0), '(has to be 1 or more)')

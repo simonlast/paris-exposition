@@ -85,13 +85,13 @@
     if (how.into && p.kind === 'C') { for (const [m, a] of p.steps) how.into[m](...a); return }
     const pass = p.kind === 'D' ? encoder.beginRenderPass(d) : encoder.beginComputePass(d)
     if (how.empty) return void pass.end()
-    const plain = !how.pipe && !how.strip && !quarter && !how.only && !how.less
+    const plain = !how.pipe && !how.strip && !quarter && !how.only && !how.less && !how.draws
     let ok = true, area, id
     if (how.strip) { const a = d.colorAttachments[0] ?? d.depthStencilAttachment; const { w, h } = sizeOf(p.d.colorAttachments[0]?.view ?? a.view); area = [0, h >> 1, w, 8] ; pass.setScissorRect(...area) }
     for (const [m, a] of plain ? p.steps : flat(p.steps)) {
       if (m === 'reset') continue
       if (m === 'setPipeline') { id = pipes.get(a[0])?.id; const q = how.pipe ? how.pipe(a[0]) : a[0]; ok = !!q && (how.only === undefined || how.only.has(id)) && !how.less?.has(id); if (ok) pass.setPipeline(q); continue }
-      if (/^draw/.test(m)) { if (ok) pass[m](...a); continue }
+      if (/^draw/.test(m)) { const q = ok && (how.draws ? how.draws.get(a) : [m, a]); if (q) pass[q[0]](...q[1]); continue }
       if (m === 'setScissorRect' && (how.strip || quarter)) continue
       if (m === 'setViewport' && quarter) { pass.setViewport(...a.slice(0, 4).map((x) => x / by), a[4], a[5]); continue }
       pass[m](...a)
@@ -244,6 +244,37 @@
     }
     // How many triangles each way left out, as its program was refused.
     out.refused = window.refused; return out
+  }
+  /**
+   * What the bare step costs before it draws anything, by the triangle, and by the way of drawing. `part` of the triangles of
+   * each draw come from a list of our own, with the first of its corners.
+   */
+  window.bareParts = async () => {
+    kinds.clear(); const f = frame, at = f.bare, out = { bare: at, names: f.names, ways: {}, sum: {} }
+    const put = async (name, how, what, many) => { const [ms] = await time(how, what, many); (out.sum[name] ??= []).push(+ms.toFixed(3)); if (window.tells) console.warn(name, ms) }
+    const all = [], corners = new Map(); let id, w
+    for (const [m, a] of flat(f.passes[at].steps)) {
+      if (m === 'setPipeline') w = pipes.get(a[0]), id = w?.id
+      if (!/^draw/.test(m)) continue
+      const wide = /Indexed/.test(m) ? 5 : 4, args = /Indirect/.test(m) ? [...(await read(a[0], a[1], 4 * wide))] : [a[0], a[1] ?? 1, a[2] ?? 0, a[3] ?? 0, ...(wide === 5 ? [a[4] ?? 0] : [])]
+      all.push({ id, m, a, args, wide })
+      const one = (out.ways[id] ??= { draws: 0, empty: 0, triangles: 0, copies: 0, type: w.d.primitive?.topology ?? '', cull: w.d.primitive?.cullMode ?? '', buffers: (w.d.vertex.buffers ?? []).map((b) => b && b.arrayStride + ' ' + b.stepMode), vertex: (codes.get(w.d.vertex.module) ?? '').length, reads: [...(codes.get(w.d.vertex.module) ?? '').matchAll(/texture(Load|Sample)\w*\(/g)].length, drops: /discard/.test(codes.get(w.d.fragment?.module) ?? '') })
+      one.draws++; one.empty += +!(args[0] * args[1]); one.triangles += Math.round((args[0] * args[1]) / 3); one.copies += args[1]
+    }
+    const some = (part) => {
+      const numbers = new Uint32Array(5 * all.length); all.forEach(({ args }, i) => { numbers.set(args, 5 * i); numbers[5 * i] = 3 * Math.floor((args[0] / 3) * part) })
+      const b = device.createBuffer({ size: numbers.byteLength, usage: 256 | 8 }); device.queue.writeBuffer(b, 0, numbers)
+      return { draws: new Map(all.map(({ a, wide }, i) => [a, [wide === 5 ? 'drawIndexedIndirect' : 'drawIndirect', [b, 20 * i]]])) }
+    }
+    const full = { draws: new Map(all.map(({ m, a, args }) => [a, args[0] * args[1] ? [m, a] : undefined])) }
+    const ways = { 'as it is': {}, 'from a list of our own': some(1), 'half of the triangles': some(0.5), 'a quarter of the triangles': some(0.25), 'no triangles': some(0), 'empty draws left out': full, 'nothing in it': { empty: true } }
+    for (let round = 0; round < (window.rounds ?? 3); round++) {
+      for (const [n, h] of Object.entries(ways)) { await put('bare alone: ' + n, () => h, { alone: at }); /* Fewer triangles by our own list confuse the steps that follow, so those are only timed alone. */ if (/as it is|left out/.test(n)) await put('whole, bare: ' + n, (p) => (p.i === at ? h : {})) }
+      for (const [id, { triangles }] of Object.entries(out.ways)) if (triangles > 2e4) {
+        await put(`only way ${id}, ${triangles} triangles`, () => ({ only: new Set([+id]) }), { alone: at }); await put(`without way ${id}`, () => ({ less: new Set([+id]) }), { alone: at })
+      }
+    }
+    return out
   }
   /**
    * What each step round the main picture costs: the whole without it, the step alone, and all steps up to it.
