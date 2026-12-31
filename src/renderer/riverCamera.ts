@@ -160,10 +160,11 @@ export function riverMirrorLasts() {
       lens.copy(eye.projectionMatrix)
       turn = turnLeft(eye, scale)
     },
-    /** `from` is how far off the nearest water in the view is, or less. */
-    serves: (eye: T.PerspectiveCamera, from = 0) =>
-      way.angleTo(eye.quaternion) + leans(place.distanceTo(eye.position), from) < turn &&
-      place.distanceTo(eye.position) < stepLeft(from) &&
+    /** `from` is how far off the nearest water in the view is, or less. `late` allows so many times as much. */
+    serves: (eye: T.PerspectiveCamera, from = 0, late = 1) =>
+      way.angleTo(eye.quaternion) + leans(place.distanceTo(eye.position), from) <
+        Math.min(late, guard) * turn &&
+      place.distanceTo(eye.position) < late * stepLeft(from) &&
       sameLens(lens.elements, eye.projectionMatrix.elements),
   }
 }
@@ -190,6 +191,13 @@ const strips = 8
 const uneven = 0.75
 // So many pictures ahead at most, for an eye that hardly moves.
 const farthest = 20
+/**
+ * While one moves the next mirror may come late, up to this many times as far on. A hand that hurries a
+ * little would otherwise pay for most of the strips and then for a whole mirror as well.
+ */
+export const lateMirror = 2
+// A turn that goes farther would show the edge of the mirror's picture, even without a ripple.
+const guard = 1.35
 // How far ahead of its first picture a mirror is drawn, as a share of how far it may be from an eye.
 // The rest is for an eye that changes its pace.
 const lead = 0.75
@@ -257,11 +265,11 @@ export function riverMirrorAhead() {
       const far = step.place.length()
       const turns = Math.hypot(step.x, step.y) + (stepLeft(from) > nearly ? far / from : 0)
       const share = Math.max(far / stepLeft(from), turns / turnLeft(camera, mirrorScaleMoving))
-      if (share > 1.2) return 1
+      if (share > 1.2 * lateMirror) return 1
       for (let of = strips; of > 1; of--) {
         // The last one has to serve until the next one is there. The water comes nearer, too.
         const until = of - 1
-        if (!lasts.serves(later(camera, until - 1), from - (until - 1) * far)) continue
+        if (!lasts.serves(later(camera, until - 1), from - (until - 1) * far, lateMirror)) continue
         // It would be there too early. One picture is to spare.
         if (!old && of === strips && lasts.serves(later(camera, until + 1), from - (until + 1) * far))
           return 1

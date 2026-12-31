@@ -12,3 +12,5 @@ Now, while one moves:
 `npm run test:renderer -- strips` draws a view at once and in six strips: colour, smaller copies and depth are the same but for 4 numbers in a million, and no strip draws more than 41 % of the triangles where most stand in the middle.
 
 Not timed on the card yet. Passes that run once for each strip cost a little six or eight times over, so all strips together take longer than the mirror did.
+
+The first version made flying worse on the Mac mini (pictures over 34 ms with the wheel from 11 and 14 % to 20 and 23 %). In 185 pictures the last strip and a whole mirror came together: a hand that hurries reached the end of the old mirror just before the new one was there, and paid twice. Now the next mirror may come late while one moves, up to twice as far on, but never so far that its edge would show. With an uneven wheel in the test whole mirrors fell from 41 to 18 and all work on mirrors from 86 to 53.

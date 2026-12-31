@@ -56,6 +56,7 @@ import {
   riverBehindDeck,
   riverFarFromDeck,
   riverMirrorAhead,
+  lateMirror,
   riverMirrorLasts,
   waterPart,
   mirrorScale,
@@ -1387,7 +1388,7 @@ export async function world(
     water.material.uniforms.indirect.value = hides
     riverAhead.follow(camera)
     const waterFrom = reflects && !hides ? riverFrom(frustum, camera.position) : 0
-    const mirrorServes = () => !moved || riverLasts.serves(camera, waterFrom)
+    const mirrorServes = () => !moved || riverLasts.serves(camera, waterFrom, lateMirror)
     // While one moves clouds and finer shapes may wait a little for a mirror that is drawn in strips.
     const mirrorOld = again || Math.abs(seconds - mirrorTime) >= (moved ? 1 : 0.5)
     const mirrorStale = relit || unmirrored || (!moved && mirrorOld)

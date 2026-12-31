@@ -16,6 +16,7 @@ import {
   riverFrom,
   riverMirrorAhead,
   riverMirrorLasts,
+  lateMirror,
   waterPart,
 } from '../src/renderer/riverCamera.ts'
 import { stripOf } from '../src/renderer/strips.ts'
@@ -454,7 +455,7 @@ function drawnOnTheWay(eye, pictures, move, lives = Infinity) {
     const from = riverFrom(new T.Frustum().setFromProjectionMatrix(matrix), eye.position)
     let share = 0
     ahead.follow(eye)
-    if (!next && lasts.serves(eye, from)) {
+    if (!next && lasts.serves(eye, from, lateMirror)) {
       const of = ahead.begin(eye, from, lasts, n - since >= lives)
       if (of > 1) next = { part: 0, of }
     }
@@ -466,7 +467,7 @@ function drawnOnTheWay(eye, pictures, move, lives = Infinity) {
         lasts.drawn(ahead.eye, mirrorScaleMoving)
       }
     }
-    if (!lasts.serves(eye, from)) {
+    if (!lasts.serves(eye, from, lateMirror)) {
       next = undefined
       share += 1
       since = n
@@ -661,4 +662,50 @@ test('Seine · what the river gives back faintly may be mirrored more coarsely',
   assert.ok(above <= 8)
   // Low over the water it gives back nearly all.
   assert.ok(coarser(waterLevel + 1.5, 0, 0) < 1.3)
+})
+
+test('Seine · a hand that moves in fits and starts never pays for strips and a whole mirror', () => {
+  let seed = 11
+  const any = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (const [name, push] of [
+    // Now nothing, now two steps in one picture.
+    ['trackpad', (n) => (n % 60 < 40 ? Math.floor(3 * any()) * 0.5 * Math.exp(-(n % 60) / 25) : 0)],
+    ['wheel', (n) => 2.2 * Math.exp(-(n % 24) / 7) * (0.5 + any())],
+  ]) {
+    const shares = drawnOnTheWay(turned(), 480, (eye, n) => {
+      if (!n) eye.position.set(0, 45, -300)
+      else eye.position.z += push(n)
+      eye.rotation.set(-0.24 + 0.004 * Math.sin(n / 9), Math.PI + 0.02 * Math.sin(n / 40), 0)
+    })
+    const whole = shares.slice(1).filter((s) => s >= 1).length
+    // 41 whole ones and 86 mirrors' worth of work with the wheel, before one could come late.
+    const all = shares.reduce((a, b) => a + b, 0)
+    assert.ok(whole <= 20 && all <= 55, `${name}: ${whole} whole ones, ${all} mirrors`)
+  }
+})
+
+test('Seine · a mirror that comes late still fills the view', () => {
+  const lasts = riverMirrorLasts(),
+    eye = turned()
+  const p = new T.Vector3()
+  for (const fov of [35, 55, 70]) {
+    eye.fov = fov
+    eye.updateProjectionMatrix()
+    eye.rotation.set(-0.24, 0, 0)
+    eye.updateMatrixWorld()
+    lasts.drawn(eye, mirrorScaleMoving)
+    const from = eye.clone()
+    let turn = 0
+    while (lasts.serves(eye, 100, lateMirror)) {
+      eye.rotation.y = turn += 0.002
+      eye.updateMatrixWorld()
+    }
+    eye.rotation.y -= 0.002
+    eye.updateMatrixWorld()
+    // The edge of the view, half way up, in the picture of the mirror.
+    p.set(1, 0, 0.5).unproject(eye).project(from)
+    const q = Math.abs(p.x)
+    p.set(-1, 0, 0.5).unproject(eye).project(from)
+    assert.ok(Math.max(q, Math.abs(p.x)) * mirrorScaleMoving <= 1, `${fov}: ${q} ${p.x}`)
+  }
 })
