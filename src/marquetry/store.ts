@@ -84,6 +84,14 @@ export const everywhereOf = (a?: Everywhere, b?: Everywhere): Everywhere | undef
         shade: a.shade || b.shade,
       }
     : (a ?? b)
+// A mass this many times as wide as the error of a step was too small to have that step judged by its
+// picture (`small` in measure.ts), and what was only reckoned is told too small by this much. Such a step
+// makes one or two triangles of a whole plant, which then cover up to twice as much as its leaves.
+const unseen = 48
+const toldTooSmall = 1.5
+/** The steps of a mass that is `wide` metres across, with those errors put right. */
+export const putRight = (steps: Float32Array, wide: number) =>
+  steps.map((v, i) => (i % 5 === 4 && v * unseen > wide ? v * toldTooSmall : v))
 const most = 1 << 20
 // How many steps may be on their way, so that what is missed most is never behind the rest.
 const atOnce = 512
@@ -1002,9 +1010,19 @@ export function storeOf(
     once.add(name)
   }
 
-  /** Take a shape in. Its simplest pieces are sent at once. */
-  async function add(head: Uint32Array<ArrayBuffer>, source: Source, everywhere?: Everywhere) {
-    const shape = readied(readPieces(head), source, readerOf) as Inner
+  /**
+   * Take a shape in. Its simplest pieces are sent at once. A mass of leaves says how `wide` it is in
+   * metres (`putRight`).
+   */
+  async function add(
+    head: Uint32Array<ArrayBuffer>,
+    source: Source,
+    everywhere?: Everywhere,
+    wide?: number,
+  ) {
+    const pieces = readPieces(head)
+    if (wide) pieces.steps = putRight(pieces.steps, wide)
+    const shape = readied(pieces, source, readerOf) as Inner
     shape.everywhere = everywhere
     shape.number = shapes.push(shape) - 1
     worst = undefined
