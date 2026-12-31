@@ -2,6 +2,7 @@ import * as T from 'three'
 import { directionOf, viewText, wayOf } from '../marquetry/storedViews.ts'
 import type { Shape } from './crownNumbers.ts'
 import { growthGLSL } from './neighbours.ts'
+import { usual } from './opening.ts'
 
 // A tree so far off that no leaf can be told from the next is one card turned to the eye. It shows the
 // crown as it was drawn once, on the visitor's own graphics card, from 64 directions
@@ -13,6 +14,16 @@ const side = 8, // directions along an edge of the sheet
 const wide = side * dots
 /** Forms that fewer trees have keep their leaves: the sheets of one form take 9 MB. */
 export const enoughTrees = 60
+
+const rows = 1612 // of dots in the window of the Mac mini
+/** From where on a tree of this reach is a card: a dot of its views is one and a half of the picture's at most. */
+export const cardFrom = (reach: number) => ((2 * reach) / dots / 1.55) * (rows / 2 / usual)
+/**
+ * How much smaller things look in this window than in that one. The window counts, and not how finely
+ * a picture is drawn, as that changes when one stops.
+ */
+export const windowScale = () =>
+  typeof innerHeight === 'number' ? rows / (innerHeight * Math.min(devicePixelRatio, 2) || rows) : 1
 
 export type Views = { sheets: T.Texture[]; radius: number; low: number }
 

@@ -1,6 +1,6 @@
 # Far things as cards with stored views
 
-31 December 2026. Not used by the fair yet: only the builder, its text for the card and its tests.
+31 December 2026. The builder, its text for the card and its tests. The fair's [far trees](2026-12-31-far-trees.md) use the text, and draw their views on the visitor's card.
 
 - **What.** `src/marquetry/storedViews.ts` turns any far shape into a card of two triangles that faces the eye. It stores colour, cover, facing, sky and depth from many directions over the upper half. The light is worked out when it is drawn.
 - **Why.** Clumps still need about one triangle a dot. A chestnut takes 1,750 triangles today at 300 m and 5,800 at 150 m. One card at 300 m was judged far nearer to every leaf drawn, walking past and flying over. At 150 m it is noticed.

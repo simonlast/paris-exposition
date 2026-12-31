@@ -65,3 +65,20 @@ test('A form of few trees and a page that can draw no views keep the leaves', ()
     assert.equal(leaves.size, trees.length)
   }
 })
+test('In a window with twice as many dots a tree keeps its leaves twice as far', () => {
+  const trees = row(180)
+  const { scene, advance } = plot(trees, nothing)
+  Object.assign(globalThis, { innerHeight: 1612, devicePixelRatio: 2 })
+  try {
+    for (let i = 0; i < 3; i++) advance(i, eye, look(30))
+    const { cards, leaves } = shown(scene, trees)
+    for (let n = 0; n < 180; n++) {
+      const away = 30 + 10 * n
+      if (away < 220) assert.ok(leaves.has(n) && !cards.has(n), `leaves at ${away} m`)
+      if (away > 400) assert.ok(cards.has(n) && !leaves.has(n), `card at ${away} m`)
+    }
+  } finally {
+    delete globalThis.innerHeight
+    delete globalThis.devicePixelRatio
+  }
+})

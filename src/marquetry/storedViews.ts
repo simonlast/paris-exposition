@@ -1,4 +1,5 @@
-import type { Leaves } from './clumps.ts'
+/** Leaves, or any triangles: three numbers a corner, linear colours, and how much of the sky a corner sees. */
+type Leaves = Record<'position' | 'normal' | 'colour' | 'sky' | 'index', ArrayLike<number>>
 // Anything far off, drawn as one card with stored views. A card turns to the eye and shows what
 // the shape looks like from there: colour, cover, facing, sky and depth of each dot, stored from
 // many directions over the upper half. The light is worked out when it is drawn. Depth moves

@@ -13,12 +13,14 @@ import { formFor, forms as standIns } from '../renderer/standIns.ts'
 import { staticBatches } from '../renderer/staticBatches.ts'
 import {
   cardBegin,
+  cardFrom,
   cardFragment,
   cardGeometry,
   cardPaint,
   cardVarying,
   crownViews,
   enoughTrees,
+  windowScale,
   type Views,
 } from './crownCards.ts'
 import { viewsText } from '../marquetry/storedViews.ts'
@@ -844,10 +846,7 @@ const leap = 3,
   // From so many times the distance at which it is due, the next finer wood is asked for.
   soon = 1.5,
   // Trees that come so close are sorted before they are shown by clusters, from 70 m on.
-  sortedFrom = 80,
-  // From so many times its own reach a tree is a card. A dot of the views is then as large as one and
-  // a half of the picture at most, on the Mac mini's screen.
-  cardFrom = 21
+  sortedFrom = 80
 type Left = { blocks: Growth['blocks']; of: Map<Planting, number> }
 export function plantCrowns(
   scene: T.Scene,
@@ -1149,7 +1148,7 @@ export function plantCrowns(
     return [
       {
         // For trees far off, if this form has the views.
-        ...{ card: onCards ? card : undefined, cards, cardAt: cardFrom * cardRadius.value },
+        ...{ card: onCards ? card : undefined, cards, cardAt: cardFrom(cardRadius.value) },
         sites,
         batches,
         fine,
@@ -1438,6 +1437,7 @@ export function plantCrowns(
     mirror?: PlantsFor,
   ) => {
     const alone = !mirror
+    const smaller = windowScale()
     const windows = typeof mirror === 'object' ? mirror.windows : undefined
     if (alone) {
       visitor.copy(eye)
@@ -1570,7 +1570,7 @@ export function plantCrowns(
         const i = crownLevels.findIndex(({ to }) => distance <= to)
         if (beside < 0) stem(i, distance)
         const share = Math.fround(crownShare(distance))
-        if (form.card && actual > form.cardAt) {
+        if (form.card && actual * smaller > form.cardAt) {
           near.delete(site)
           far.push(n)
           continue
