@@ -186,6 +186,9 @@ export function atCorners(vertex: string, fragment: string, wise = false): [stri
     : wise
       ? 'dot(normalize(vNormal),normalize(vViewPosition))>=-.15'
       : 'dot(vNormal,vViewPosition)>=0.'
+  // Asked for at the middle of a dot that it covers only beside that, a sliver's colour would be guessed from
+  // outside it, and one side a little darker than the other makes it glow. So it is asked where it is covered.
+  const laid = 'centroid '
   first = first.replace(/\bvoid\s+main\s*\(\s*(?:void)?\s*\)/, 'void corner_main()')
   second = second.replace(/\bvoid\s+main(?:_dot)?\s*\(\s*(?:void)?\s*\)/, 'void dot_main()')
   return [
@@ -193,7 +196,7 @@ export function atCorners(vertex: string, fragment: string, wise = false): [stri
 ${view ? 'uniform vec4 dotView;' : ''}
 ${helpers}
 ${second}
-${outs.map(({ name }) => `out vec4 ${name}_laid;`).join('\n')}
+${outs.map(({ name }) => `${laid}out vec4 ${name}_laid;`).join('\n')}
 void main(){
   corner_main();
   vec3 place_=gl_Position.xyz/gl_Position.w;
@@ -203,7 +206,7 @@ void main(){
   dot_main();
   ${outs.map(({ name }) => `${name}_laid=${name};`).join('')}
 }`,
-    `${outs.map(({ name, at }) => `in vec4 ${name}_laid;\nlayout(location=${at}) out vec4 ${name};`).join('\n')}
+    `${outs.map(({ name, at }) => `${laid}in vec4 ${name}_laid;\nlayout(location=${at}) out vec4 ${name};`).join('\n')}
 void main(){${outs.map(({ name }) => `${name}=${name}_laid;`).join('')}}`,
   ]
 }
