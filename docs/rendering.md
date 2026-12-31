@@ -31,7 +31,7 @@ Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then dr
 
 ## What walls hide
 
-About half the triangles of a street view stood behind walls. [cover.ts](../src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun.
+About half the triangles of a street view stood behind walls. [cover.ts](../src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun. A mirror is often a narrow strip or a few panes: it tells its windows ([windows.ts](../src/renderer/windows.ts)), and bunches of leaves that stand in none of them are left out.
 
 - A plain `box` part of the kit with at least 5 m² of wall hides things without further work. Transparent and alpha tested materials do not. A surface shader must not cut holes in such a box.
 - Fixed meshes and batches are tested whole, so keep a batch compact. One that spans the site is never hidden.

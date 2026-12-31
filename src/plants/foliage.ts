@@ -5,7 +5,7 @@ import { again } from '../loading/arrive.ts'
 import { file } from '../loading/files.ts'
 import { closeCity, reflectedCity } from '../kit/kit.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
-import type { PlantsFor } from '../renderer/around.ts'
+import type { ForPool, PlantsFor } from '../renderer/around.ts'
 import { staticBatches } from '../renderer/staticBatches.ts'
 import { plantTextures } from './plantAtlas.ts'
 import { loadTrees } from './trees.ts'
@@ -516,8 +516,9 @@ export function* grove(
     if (Math.abs(now - zoom) > 1e-6) zoom = now
     const by = zoom * (glass?.coarser ?? 1)
     // Beds in glass are those that the viewer has, so they are laid out once for both.
-    if (typeof mirror !== 'object') showGardens(eye, zoom, mirror)
-    else if (mirror.viewer) showGardens(mirror.viewer.place, zoom)
+    const kind = glass ? glass.of : mirror
+    if (!glass || typeof kind === 'string') showGardens(eye, zoom, kind as ForPool | undefined)
+    else if (glass.viewer) showGardens(glass.viewer.place, zoom)
     else showGardens(eye, zoom, 'side')
     view.copy(frustum)
     if (eye.y >= served.up) for (const side of view.planes) side.constant += served.wider * eye.y
@@ -525,6 +526,7 @@ export function* grove(
     const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
       const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
       if (!view.intersectsBox(box) || hidden?.(box)) return -1
+      if (glass?.windows && !glass.windows.some((w) => w.intersectsBox(box))) return -1
       return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * by
     }
     // Trees around the visitor that only a turn of the head keeps out of the picture.

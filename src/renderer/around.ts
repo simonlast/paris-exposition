@@ -621,11 +621,18 @@ function sightOf(lens: T.PerspectiveCamera) {
 /** Which of a pool's pictures plants are put out for. */
 export type ForPool = 'side' | 'mirror'
 /**
- * The mirror that plants are put out for: a pool's, or that of glass, by the thing that keeps its
- * picture (`of`), how many times coarser it may be than what the eye sees, and whoever looks into it now.
+ * The mirror that plants are put out for: by the thing that keeps its picture or the kind of a pool's
+ * (`of`), how many times coarser it may be than what the eye sees, whoever looks into it now, and the
+ * windows through which it shows anything, if it is narrower than the view that is told with it.
  */
 export type PlantsFor =
-  ForPool | { of: object; coarser: number; viewer?: { place: T.Vector3; view: T.Frustum } }
+  | ForPool
+  | {
+      of: object | ForPool
+      coarser: number
+      viewer?: { place: T.Vector3; view: T.Frustum }
+      windows?: readonly T.Frustum[]
+    }
 export type AroundUpdate = {
   renderer: T.WebGLRenderer
   scene: T.Scene
@@ -650,7 +657,7 @@ export type AroundUpdate = {
    * Puts out all plants, seen from this point, and keeps what is ready for the visitor. A side of
    * the surroundings is seen from the pool, a mirror from the visitor's own image under the water.
    */
-  plant: (eye: T.Vector3, frustum: T.Frustum, forPool: ForPool) => void
+  plant: (eye: T.Vector3, frustum: T.Frustum, forPool: PlantsFor) => void
 }
 /** `taken` are the pictures taken ahead, and `side` the dots of a side while one is drawn. */
 export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sideDots) {
@@ -935,6 +942,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     target: T.WebGLRenderTarget,
     { pool, part, w, h, y }: Mirror,
   ) {
+    const viewRows = (2 * h) / (part.max.y - part.min.y)
     // The water in the mirrors must not read the picture that is being drawn.
     const { around, mirrorShown } = aroundUniforms,
       was = [around.value, mirrorShown.value] as const,
@@ -950,7 +958,11 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     clip.multiplyMatrices(glass.projectionMatrix, glass.matrixWorldInverse)
     const { planes } = strait.setFromProjectionMatrix(clip)
     for (const side of [0, 1]) sight.planes[side].copy(planes[side])
-    plant(glass.position, sight, 'mirror')
+    plant(glass.position, sight, {
+      of: 'mirror',
+      coarser: Math.max(1, renderer.domElement.height / viewRows),
+      windows: [strait],
+    })
     target.viewport.set(0, y, w, h)
     target.scissor.copy(target.viewport)
     renderer.setRenderTarget(target)
