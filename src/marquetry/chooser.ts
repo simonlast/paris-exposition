@@ -1470,7 +1470,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       solids: GPUBindGroup | undefined,
       bound = ''
     // Groups that have been drawn bare are written in blocks, as nobody else reads their
-    // corners. For each group how often that was so without a break, or -1 where it was not.
+    // corners. For each group 1 if the last draw was, or -1 where it was not. Once is enough: after that
+    // draw it is repeated as it was noted, whole, until its next turn. While that was asked for twice,
+    // a scene of 800 groups drew nearly everything whole for the first 60 pictures.
     const bares = new Int8Array(most),
       ways = new Float64Array(most),
       blocks = new Uint32Array(most / 32)
@@ -1554,7 +1556,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         const drawn = card.drawIndirect(out!, draws, 20 * group, kept || undefined, inBlocks, triangles)
         // It may wait for its program.
         if (!kept || drawn === undefined || bares[group] < 0) return
-        bares[group] = drawn ? Math.min(2, bares[group] + 1) : -1
+        bares[group] = drawn ? 1 : -1
       },
       /** Take down which groups are written in blocks from now on. Tells whether that changed. */
       block(way?: Look['way']) {
@@ -1566,7 +1568,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           // as twenty draws. What is only repeated is drawn as it was, whatever its finish says now.
           if (
             way &&
-            (!again || again.due(g) || ((blocks[g >> 5] & (1 << (g & 31))) === 0) === bares[g] > 1)
+            (!again || again.due(g) || ((blocks[g >> 5] & (1 << (g & 31))) === 0) === bares[g] > 0)
           ) {
             const now = way(g)
             if (ways[g] !== now) bares[g] = 0
@@ -1574,7 +1576,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           }
           const bit = 1 << (g & 31)
           const is = (blocks[g >> 5] & bit) !== 0
-          if (is === (!!way && bares[g] > 1)) continue
+          if (is === (!!way && bares[g] > 0)) continue
           blocks[g >> 5] ^= bit
           changed = true
           // What is written down for it draws from the list as it was.
