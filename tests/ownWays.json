@@ -1,0 +1,77 @@
+{
+  "levels of its own (LOD, Tiers, Crowd)": {
+    "src/kit/gilding.ts": 1,
+    "src/kit/kit.ts": 1,
+    "src/kit/sculpture.ts": 1,
+    "src/places/bridge/bridgeCandelabrum.ts": 1,
+    "src/places/city/greenery.ts": 1,
+    "src/places/city/index.ts": 1,
+    "src/places/cours/index.ts": 2,
+    "src/places/galerie/gallery.ts": 1,
+    "src/plants/treeFeet.ts": 1
+  },
+  "copies chosen by the page": {
+    "src/places/bridge/bridgeLights.ts": 2,
+    "src/plants/bedding.ts": 1,
+    "src/plants/lawns.ts": 2,
+    "src/plants/meadow.ts": 2,
+    "src/plants/treeCrown.ts": 5,
+    "src/renderer/crowd.ts": 1,
+    "src/renderer/finish/motes.ts": 1,
+    "src/renderer/glass.ts": 1,
+    "src/renderer/staticBatches.ts": 2,
+    "src/renderer/tiers.ts": 2
+  },
+  "does something of its own when drawn": {
+    "src/kit/wire.ts": 1,
+    "src/places/cours/index.ts": 1,
+    "src/places/galerie/threads.ts": 1,
+    "src/places/pomone/pomone.ts": 2,
+    "src/places/vitrail/gallery.ts": 1,
+    "src/plants/foliage.ts": 1,
+    "src/renderer/glimpse.ts": 1,
+    "src/renderer/groundRows.ts": 1,
+    "src/renderer/jets.ts": 1,
+    "src/renderer/shadow.ts": 1,
+    "src/renderer/staticBatches.ts": 2
+  },
+  "draws a part of a shape": {
+    "src/kit/flags/index.ts": 1,
+    "src/places/cours/index.ts": 1,
+    "src/renderer/alike.ts": 1,
+    "src/renderer/detail.ts": 3,
+    "src/renderer/groundRows.ts": 2,
+    "src/renderer/steady.ts": 1
+  },
+  "a second shape for mirrors or shadows": {
+    "src/app/world.ts": 5,
+    "src/kit/gilding.ts": 1,
+    "src/kit/kit.ts": 1,
+    "src/kit/sculpture.ts": 2,
+    "src/kit/streetMaterials.ts": 5,
+    "src/places/bridge/bridgeCandelabrum.ts": 1,
+    "src/places/bridge/pylon.ts": 1,
+    "src/places/city/city.ts": 1,
+    "src/places/city/greenery.ts": 1,
+    "src/plants/bedding.ts": 4,
+    "src/plants/treeCrown.ts": 2
+  },
+  "soft edges": {
+    "src/places/bridge/shops/shopStock.ts": 3,
+    "src/places/city/frontMaterial.ts": 1,
+    "src/plants/foliage.ts": 1,
+    "src/renderer/canopy.ts": 1
+  },
+  "cut out by a picture": {
+    "src/places/pomone/pomone.ts": 1,
+    "src/plants/foliage.ts": 1
+  },
+  "other quality while moving": {
+    "src/app/world.ts": 7,
+    "src/renderer/around.ts": 2,
+    "src/renderer/glass.ts": 7,
+    "src/renderer/packAway.ts": 1,
+    "src/renderer/pictures.ts": 1,
+    "src/renderer/riverCamera.ts": 2
+  }
+}

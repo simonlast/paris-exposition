@@ -454,29 +454,30 @@ function useOf(m: T.Material) {
 
 const refilled = (mesh: T.Mesh) => several(mesh) && mesh.instanceMatrix.usage !== T.StaticDrawUsage
 
-function eligible(mesh: T.Object3D): mesh is T.Mesh {
-  if (!(mesh instanceof T.Mesh)) return false
+/** Why a mesh can't be drawn in pieces and has to be drawn by itself, or nothing if it can. */
+export function whyApart(mesh: T.Mesh): string | undefined {
   const { material: m, geometry: g } = mesh
-  if (Array.isArray(m) || !(m instanceof T.MeshStandardMaterial || m instanceof T.MeshBasicMaterial))
-    return false
-  if (m.transparent || m.alphaTest > 0 || m.alphaHash || !m.visible || !m.colorWrite) return false
+  if (Array.isArray(m)) return 'several finishes'
+  if (!(m instanceof T.MeshStandardMaterial || m instanceof T.MeshBasicMaterial))
+    return 'a finish of its own kind'
+  if (m.transparent) return 'see-through'
+  if (m.alphaTest > 0 || m.alphaHash) return 'cut out by a picture'
+  if (!m.visible || !m.colorWrite) return 'without colour'
   // Such a finish covers part of a dot. Its shadow has holes, which pieces do not know.
-  if (m.alphaToCoverage && mesh.castShadow) return false
-  if (
-    !(mesh.frustumCulled || refilled(mesh) || watching.has(mesh)) ||
-    mesh.morphTargetInfluences ||
-    mesh instanceof T.SkinnedMesh
-  )
-    return false
-  if (Object.keys(g.attributes).some((k) => lively.has(k))) return false
+  if (m.alphaToCoverage && mesh.castShadow) return 'soft edges that cast a shadow'
+  if (!(mesh.frustumCulled || refilled(mesh) || watching.has(mesh))) return 'never out of view'
+  if (mesh.morphTargetInfluences || mesh instanceof T.SkinnedMesh) return 'bends'
+  if (Object.keys(g.attributes).some((k) => lively.has(k))) return 'sways'
   let moves = false
   mesh.traverseAncestors((o) => void (moves ||= moving.has(o)))
-  if (moving.has(mesh) || (moves && several(mesh))) return false
+  if (moving.has(mesh) || (moves && several(mesh))) return 'moves'
   if (several(mesh)) {
-    if (useOf(m).counts) return false
+    if (useOf(m).counts) return 'counts its copies'
     // A set that is filled again as the visitor walks says how far it reaches.
-    if (refilled(mesh) ? !(mesh as T.InstancedMesh).boundingSphere : !mesh.count) return false
-    if (!mesh.matrixWorld.equals(identity) && (refilled(mesh) || !useOf(m).movable)) return false
+    if (refilled(mesh) ? !(mesh as T.InstancedMesh).boundingSphere : !mesh.count)
+      return 'filled again without a reach'
+    if (!mesh.matrixWorld.equals(identity) && (refilled(mesh) || !useOf(m).movable))
+      return 'copies under a place of their own'
   }
   const hooks = [mesh.onBeforeRender, mesh.onAfterRender, mesh.onBeforeShadow, mesh.onAfterShadow]
   if (
@@ -487,19 +488,20 @@ function eligible(mesh: T.Object3D): mesh is T.Mesh {
         Object.values(plainHooks).includes(h),
     )
   )
-    return false
-  if (g instanceof T.InstancedBufferGeometry || !g.attributes.position) return false
+    return 'does something of its own when drawn'
+  if (g instanceof T.InstancedBufferGeometry || !g.attributes.position) return 'a shape of its own kind'
   const numbers = Object.values(g.attributes)
   const owned = numbers.filter((a) => a instanceof T.InstancedBufferAttribute).length
-  if (owned > 1) return false
-  return numbers.every(
+  const plain = numbers.every(
     (a) =>
       a instanceof T.BufferAttribute &&
       (a instanceof T.InstancedBufferAttribute
         ? a.itemSize <= 4 && a.meshPerAttribute === 1
         : a.usage === T.StaticDrawUsage),
   )
+  return owned > 1 || !plain ? 'numbers of its own kind' : undefined
 }
+const eligible = (mesh: T.Object3D): mesh is T.Mesh => mesh instanceof T.Mesh && !whyApart(mesh)
 // What each copy of a mesh carries, as plain numbers.
 // The numbers of an attribute as the card reads them. Three's own way, one call
 // for each number, takes seconds for a large scene.
@@ -2930,6 +2932,23 @@ export function* joining(
      * its meshes back to three.js. Works as long as shapes are kept (`more`).
      */
     remove,
+    /**
+     * What is not drawn the shared way, and why: what three.js still draws by itself, and what is
+     * joined but has no levels, so that it is as dear from afar as near by.
+     */
+    *apart(): Generator<{ mesh: T.Mesh; why: string }> {
+      for (const mesh of allIn(scene))
+        if (
+          mesh instanceof T.Mesh &&
+          !joint.has(mesh) &&
+          mesh !== player &&
+          mesh !== opener &&
+          mesh.layers.mask
+        )
+          yield { mesh, why: whyApart(mesh) ?? 'not handed over' }
+      for (const { mesh, views, items } of groups)
+        if (!views && items.length) yield { mesh, why: 'without levels' }
+    },
     /** Give the whole scene back, so that it can be joined again, on another card if need be. */
     end() {
       remove(scene)
