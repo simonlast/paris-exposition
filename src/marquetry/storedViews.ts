@@ -172,7 +172,7 @@ function spread({ side, dots, colour, facing, rest }: Views, left: number, foot:
 
 // For the card, `viewsText` where its corners are placed and `viewText` for its dots. `viewsOf` picks the three stored directions round the eye's, once a card;
 // `viewAt` reads one dot of it, `viewFind` only says where, for sheets of one's own: `at` runs from -1 to 1 across the card. False where it is empty.
-// The sheets need their mipmaps, and `dots` a number that halves four times. `lightOn` gives the sun.
+// The sheets need their mipmaps, and `dots` a number that halves four times. `lightOn` gives the sun, `sheenOn` its gloss.
 export const viewsText = /* glsl */ `
 vec3 viewDirection( vec2 node, float side ) {
   vec2 s = 2.0 * node / ( side - 1.0 ) - 1.0;
@@ -242,4 +242,16 @@ vec2 lightOn( mat3 facing, vec3 l, vec3 v ) {
   float all = 0.93 * sqrt( max( 0.0, dot( l, facing * l ) ) );
   float more = dot( l, facing * v ) / sqrt( max( 1e-4, dot( v, facing * v ) ) );
   return max( vec2( 0.0 ), 0.5 * vec2( all + more, all - more ) );
+}
+// The sheen of l on them, as a share of that light: leaves that lie every way spread it, as the grains
+// of a rough surface do (Heitz and others, The SGGX microflake distribution, 2015). "rough" is that of one leaf, 0 to 1.
+float sheenOn( mat3 facing, vec3 l, vec3 v, float rough ) {
+  vec3 h = normalize( l + v );
+  float own = max( 1e-3, rough * rough * rough * rough );
+  mat3 S = facing + mat3( own, 0.0, 0.0, 0.0, own, 0.0, 0.0, 0.0, own );
+  vec3 a = cross( S[1], S[2] ), b = cross( S[2], S[0] ), c = cross( S[0], S[1] );
+  float size = max( 1e-9, dot( S[0], a ) ), across = dot( h, h.x * a + h.y * b + h.z * c );
+  float spread = size * sqrt( size ) / max( 1e-12, 3.141593 * across * across );
+  float f = 1.0 - max( 0.0, dot( v, h ) );
+  return ( 0.04 + 0.96 * f * f * f * f * f ) * spread / ( 4.0 * sqrt( dot( v, S * v ) ) );
 }`

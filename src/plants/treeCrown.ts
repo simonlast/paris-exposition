@@ -375,6 +375,7 @@ const light = `
       vec2 leaves2=mix(cSun,max(vec2(0.),vec2(1.,-1.)*dot(cCrown,directLight.direction)),roundness);
       reflectedLight.directDiffuse=directLight.color*RECIPROCAL_PI*diffuseColor.rgb*leaves2.x;
       behind=leaves2.y;
+      reflectedLight.directSpecular=directLight.color*cSheen;
     #endif
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
     sunlight*=mix(1.,shaded,.6);

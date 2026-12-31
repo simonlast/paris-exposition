@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { directionOf, viewText, wayOf } from '../marquetry/storedViews.ts'
 import type { Shape } from './crownNumbers.ts'
+import { growthGLSL } from './neighbours.ts'
 
 // A tree so far off that no leaf can be told from the next is one card turned to the eye. It shows the
 // crown as it was drawn once, on the visitor's own graphics card, from 64 directions
@@ -220,9 +221,24 @@ varying vec3 vTowards,vSunward,vDeep;
 /** Before the finish: what the views have for this dot, under the names a leaf has it. */
 export const cardFragment = `
 uniform highp sampler2D views0,views1,views2;
+uniform float cardMiddle, cardRadius;
+uniform vec4 crown;
 ${viewText}
-float cardThrough(float light,float block){ return block<1.?light:pow(max(light,1e-4),sqrt(fract(block))); }
-vec4 cLeaf; vec3 cCrown; float cBeam; vec2 cSun;
+${growthGLSL}
+vec4 cLeaf; vec3 cCrown; float cBeam; vec2 cSun; float cSheen;
+// How much the trees around leave of what one sees here, a gap here and a spray there. Through a gap
+// one sees the next leaves in: of six layers from the front of the crown to its back, each hides half.
+float cardGrows(vec3 beside,vec3 d,float block){
+  if(block<1.) return 1.;
+  vec3 from=vec3(0.,cardMiddle,0.)+cardRadius*beside, girth=vec3(crown.y,crown.z,crown.y);
+  vec3 p=(from-vec3(0.,crown.x,0.))/girth, along=d/girth;
+  float a=dot(along,along), b=dot(p,along), through=sqrt(max(.04*a,b*b-a*(dot(p,p)-1.))), open=1.;
+  for(int i=0;i<6;i++){
+    float grows=leafGrowth(from+d*(-b+(1.-(float(i)+.5)/3.)*through)/a,block,crown.y);
+    open*=1.-.5*grows*grows;
+  }
+  return (1.-open)/.984;
+}
 `
 export const cardPaint = `
   {
@@ -230,15 +246,21 @@ export const cardPaint = `
     viewWay(d,r,u); viewsOf(d,${side}.,nodes,last);
     if(!viewFind(views2,${side}.,${dots}.,nodes,last,vCard.xy,r,u,d,found,close)) discard;
     vec4 a=textureLod(views0,found.xy,found.z), b=textureLod(views1,found.xy,found.z), c=textureLod(views2,found.xy,found.z);
+    // A twig stays or goes as a whole. Which one is told by how its leaves lie, one in three facing any
+    // way in the mean, so that a picture from afar keeps the mean as well.
+    float grows=cardGrows(vCard.x*r+vCard.y*u,d,vCard.z);
+    a.a*=clamp(grows+8.*grows*(1.-grows)*(b.x-.333),0.,1.);
     // Less than one of a dot's four samples.
     if(a.a<.125) discard;
     diffuseColor.a=a.a;
     vec3 sunward=normalize(vSunward);
     vec2 beside=normalize(sunward.xz);
     vec4 near4=max(vec4(0.),vec4(beside,-beside)); near4*=near4;
-    cBeam=cardThrough(dot(vec4(a.gb,c.g,c.a),near4),vCard.z);
-    cLeaf=vec4(cardThrough(a.r,vCard.z),0.,.5,.5+vCard.w);
+    cBeam=letThrough(dot(vec4(a.gb,c.g,c.a),near4),vCard.z);
+    cLeaf=vec4(letThrough(a.r,vCard.z),0.,.5,.5+vCard.w);
     cCrown=normalize(vCrown+close*vDeep);
-    cSun=lightOn(facingOf(b,c.r),sunward,d);
+    mat3 facing=facingOf(b,c.r);
+    cSun=lightOn(facing,sunward,d);
+    cSheen=sheenOn(facing,sunward,d,.5);
   }
 `
