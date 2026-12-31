@@ -30,6 +30,8 @@ export interface Switches {
   uncut?: boolean
   // How far off shapes in the sun's shadow may be, as a share of its texel (0.2).
   flat?: number
+  /** Also draw the lists of groups that can't lie in the picture, which are all empty. */
+  empties?: boolean
   // Make every draw anew instead of repeating those that were written down.
   anew?: boolean
   // Hears of every shape whose numbers joining needs, as it has no pieces.

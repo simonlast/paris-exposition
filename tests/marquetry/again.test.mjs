@@ -132,7 +132,7 @@ function stage(count, rare = () => false, mirrored = () => false) {
       }
       const usual = shown.size
       let wrong = 0
-      for (const { full: draws } of list.play())
+      for (const { full: draws } of list.play(world.there))
         for (const { n, args, buffer, at, index } of draws) {
           assert.equal(index, own.index ?? world.list, `${n} draws from a list that is gone`)
           assert.equal(args, own.args, `${n} goes by the counts of another camera`)
@@ -145,8 +145,8 @@ function stage(count, rare = () => false, mirrored = () => false) {
           else if (n % 3) (is.push(buffer.words[b]), should.push(world.time))
           wrong += is.join() !== should.join()
         }
-      if (!world.away) assert.equal(shown.size, count, 'every one is drawn')
-      return { usual, wrong, written }
+      if (!world.away && !world.there) assert.equal(shown.size, count, 'every one is drawn')
+      return { usual, wrong, written, shown }
     },
   }
 }
@@ -470,4 +470,39 @@ test('A camera that ends in the middle of a picture leaves its numbers until tha
   for (let i = 0; i < 5; i++) frame({ ...world, time: i })
   list.end()
   for (const buffer of filled) assert.ok(dropped.includes(buffer))
+})
+
+test('What cannot lie in the picture is not drawn, and is there again as soon as it can', () => {
+  const count = 600
+  const { frame, list } = stage(count)
+  let at = 0
+  // The eye turns past them, and a hundred are in view.
+  const there = (n) => (n - at + count) % count < 100
+  const world = () => ({ view: [at, 0, 0], looks, time: 7, list: 'corners', there })
+  const looks = Array.from({ length: count }, (_, n) => n)
+  const turn = () => {
+    at = (at + 2) % count
+    return frame(world())
+  }
+  for (let i = 0; i < 90; i++) turn()
+  let most = 0,
+    idle = 0
+  for (let i = 0; i < 300; i++) {
+    const { wrong, written, shown } = turn()
+    assert.equal(wrong, 0)
+    for (let n = 0; n < count; n++) if (there(n)) assert.ok(shown.has(n), `${n} is missing`)
+    most = Math.max(most, written)
+    idle = Math.max(idle, shown.size - 100)
+  }
+  // Two come into view with each picture, so few are written down again, and few are drawn for nothing.
+  assert.ok(most < 20, `${most} written down again in one picture`)
+  assert.ok(idle < 160, `${idle} drawn for nothing`)
+  // At rest nothing is, but for those whose turn it is.
+  for (let i = 0; i < 150; i++) frame(world())
+  for (let i = 0; i < 80; i++) {
+    const { written, shown } = frame(world())
+    assert.ok(shown.size <= 100 + count / 60, `${shown.size} drawn at rest`)
+    assert.equal(written, 0)
+  }
+  assert.ok(list.told.left > 450)
 })

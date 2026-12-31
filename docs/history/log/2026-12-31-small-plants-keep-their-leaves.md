@@ -9,4 +9,4 @@ Every step of 80 kinds of plants was drawn at the distance where it comes in, fr
 
 The cause: under 24 dots a shape was not judged by its picture, and its steps were let in at half their error. `putRight` in `store.ts` multiplies those errors by 1.5 as a mass of leaves is taken in, so the last steps come in exactly where they did at 0.5 of a dot. No file is cut again, and all steps before them keep their gain.
 
-Open: between about 600 triangles and 5 such a plant has no step at all. The next cut should make some, judge small shapes at many places between the dots, and then `putRight` goes.
+Open: such a plant has steps between about 600 triangles and 5, but their errors lie so close together that they hardly get a distance of their own. The next cut should judge small shapes at many places between the dots, and then `putRight` goes.

@@ -150,7 +150,7 @@ export type Card = {
   fresh(list: Repeats): void
   /** Whether a list was written down for the kind of picture that is drawn into now. */
   fits(list: Repeats): boolean
-  repeat(list: Repeats, shows?: Shows): void
+  repeat(list: Repeats, shows?: Shows, there?: (n: number) => boolean): void
   /** From now on draws that cost much wait for the next `repeat`, which draws what shows. */
   catches(shows: Shows): void
   /** The next draw stays in these balls, one for each copy. */
@@ -3320,8 +3320,8 @@ export async function glOver(
         if (s.draw === (on ? ground : sheet)) s.draw = on ? sheet : ground
         return on
       },
-      /** Make all draws of such a list that were not made the usual way. */
-      repeat(list: Repeats, shows?: Shows) {
+      /** Make all draws of such a list that were not made the usual way, of those that are `there`. */
+      repeat(list: Repeats, shows?: Shows, there?: (n: number) => boolean) {
         const mine = late.filter((x) => x.shows === shows)
         late = late.filter((x) => x.shows !== shows)
         const alone = catching && catching.shows === shows ? catching.list : []
@@ -3332,9 +3332,9 @@ export async function glOver(
         // Written down again with the finishes that have come since for small triangles.
         if (list.smallsMade !== smallsMade) list.renew()
         list.smallsMade = smallsMade
-        const bundles = list.play()
+        const bundles = list.play(there)
         list.epoch = epoch
-        if (!bundles.length && !mine.length && !alone.length) return
+        if (!list.told.repeated && !mine.length && !alone.length) return
         const { into } = list
         const pictures = list.pictures()
         for (const f of cleared)
@@ -3470,10 +3470,10 @@ export async function glOver(
         const pass = openPass(s.draw)
         ask(pass)
         frame(pass)
-        if (bundles.length) pass.executeBundles(bundles.map(({ full }) => full))
+        if (bundles.length) pass.executeBundles(bundles.map(({ full }) => full!))
         single(pass, false)
         singly(pass, false)
-        count.draws += list.told.repeated + mine.length
+        count.draws += list.told.repeated - list.told.left + mine.length
         set = {}
       },
     } satisfies Card,

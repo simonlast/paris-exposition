@@ -156,13 +156,15 @@ const spread = /* wgsl */ `
 }`
 export const spreading = { code: spread }
 
-type Bundles = { full: GPURenderBundle; bare?: GPURenderBundle; second?: GPURenderBundle }
+type Bundles = { full?: GPURenderBundle; bare?: GPURenderBundle; second?: GPURenderBundle }
 /** The numbers on the card, what draws with them, and what they still lack. */
 type Side = {
   buffer?: GPUBuffer
   /** Programs may share a layout, but each has blocks of its own size. */
   groups: Map<Drawn['program'], GPUBindGroup>
   bundles: (Bundles | undefined)[]
+  /** What stands in its bundles. */
+  inside: Set<Kept>
   /** What the card takes to write what many hold together. */
   writes?: GPUBindGroup
   /** Whether all numbers are others, those of which draws, and what is held together. */
@@ -275,6 +277,7 @@ export function againOn(
     const sides = [0, 1].map((): Side => ({
       groups: new Map(),
       bundles: [],
+      inside: new Set(),
       moved: true,
       touched: new Set(),
       turned: false,
@@ -289,7 +292,7 @@ export function againOn(
     /** Places among the numbers that nobody has any more. */
     const empty = new Map<Drawn['program'], number[][]>(from?.empty)
     /** `searched` is how often it was found out whom to watch, which goes through every number of all. */
-    const told = { repeated: 0, usual: 0, own: 0, watched: 0, made: 0, searched: 0 }
+    const told = { repeated: 0, left: 0, usual: 0, own: 0, watched: 0, made: 0, searched: 0 }
     const repeated = (k: Kept) => k.ripe && !k.own && !k.watched && !k.asked
     function join(k: Kept) {
       k.holds = k.fields.map(({ id, stage, words }) => {
@@ -927,44 +930,61 @@ export function againOn(
       *smalls() {
         for (const { drawn } of kept.values()) if (drawn.bare && drawn.small?.made) yield drawn.offset
       },
-      /** What repeats all that was not drawn the usual way. */
-      play(): Bundles[] {
+      /**
+       * What repeats all that was not drawn the usual way. Of all lists the card alone knows how much is in them,
+       * and one that turns out empty costs as much as another. So what isn't `there`, as nothing of it can lie in
+       * the picture, is not written down: when it comes into view, the few that share its part are written anew.
+       */
+      play(there?: (n: number) => boolean): Bundles[] {
         carry()
         if (!whole) {
           if (!listed) lay()
           send()
         }
-        const { bundles } = side
+        const { bundles, inside } = side
         // How many are in each part, and which, where it has to be written down again.
         const many = new Int32Array(parts)
         const anew = new Map<number, Kept[]>()
-        told.repeated = told.own = told.watched = 0
-        for (const k of kept.values()) {
+        const those: Kept[] = []
+        told.repeated = told.own = told.watched = told.left = 0
+        // What went out of view stays written down until its part has a turn of its own, for either side.
+        const tidy = (frame >> 1) % parts
+        for (const [n, k] of kept) {
           if (k.own) told.own++
           if (k.watched) told.watched++
           const { part } = k
           if (!repeated(k)) continue
           if (!whole && part !== turn) told.repeated++
+          if (whole || part === turn) continue
           many[part]++
-          if (bundles[part] || part === turn) continue
-          const some = anew.get(part)
-          if (some) some.push(k)
-          else anew.set(part, [k])
+          const shown = !there || there(n)
+          if (shown) those.push(k)
+          else told.left++
+          if (shown ? !inside.has(k) : part === tidy && inside.has(k)) bundles[part] = undefined
         }
         const play: Bundles[] = []
         if (whole) return play
+        for (const k of those) {
+          if (bundles[k.part]) continue
+          const some = anew.get(k.part)
+          if (some) some.push(k)
+          else anew.set(k.part, [k])
+        }
+        if (anew.size || many.some((n, part) => n && !bundles[part]))
+          for (const k of inside) if (!bundles[k.part]) inside.delete(k)
         for (let part = 0; part < parts; part++) {
           if (part === turn || !many[part]) continue
           if (!bundles[part]) {
-            const some = anew.get(part)!
+            const some = anew.get(part) ?? []
+            for (const k of some) inside.add(k)
             const able = shows ? some.filter(({ drawn }) => drawn.bare) : []
             bundles[part] = {
-              full: bundleOf(some),
+              full: some.length ? bundleOf(some) : undefined,
               bare: able.length ? bundleOf(able, true) : undefined,
               second: able.length ? bundleOf(able, true, true) : undefined,
             }
           }
-          play.push(bundles[part]!)
+          if (bundles[part]!.full) play.push(bundles[part]!)
         }
         return play
       },

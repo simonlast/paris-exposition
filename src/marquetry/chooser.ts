@@ -11,6 +11,7 @@ import { onePass } from './onePass.ts'
 import { servesOf, type Sight } from './serves.ts'
 import { inTurn, placeOf, recalling, rowsFor, rowWords } from './recalled.ts'
 import { listHead, looking, measuring, range, rangeBytes, rangesOf } from './ranges.ts'
+import { reachOf } from './reach.ts'
 import { countingApart } from './counting.ts'
 import { stays } from './needs.ts'
 import { notches } from './notches.ts'
@@ -1147,6 +1148,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     .createTexture({ size: [1, 1], format: 'rgba32uint', usage: GPUTextureUsage.TEXTURE_BINDING })
     .createView()
   const begins: number[] = []
+  const reach = reachOf()
   const solid: boolean[] = []
   const facing: ('both' | 'front' | 'mirrored')[] = []
 
@@ -2641,7 +2643,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     // Nothing comes any more once the card is lost.
     card.after(() => learn().catch(() => {}))
   }
+  /** The ball that holds all of a shape. */
+  const ballOf = ({ chunks, many }: Known) =>
+    around(
+      shapes.real() as Float32Array,
+      12,
+      Array.from({ length: many }, (_, n) => chunks + n),
+    )
   return {
+    /** Whether anything of a group can lie between the first four sides of a view. */
+    inView: reach.inView,
     /**
      * Have copies drawn together from now on. Tells the number of the group. If it is
      * `opaque` it may hide others: nothing shines through it, its shader leaves every
@@ -2679,13 +2690,16 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         sizes = new Float32Array(many)
       let i = 0
       some.forEach(({ moves, data, from, step, many, base, massed, item, travels }, k) => {
-        const one = about[k]
+        const one = about[k],
+          ball = ballOf(one)
         const place: Stand = travels
           ? { from: at + i, step: 1, many, most: 0, travels }
           : { from, step, many, most: 0 }
         one.stands.push(place)
         const far = still?.moves ? Math.ceil((moves ?? 0) * carries) : 0
         const how = !still?.moves ? all : far > 0 && far < 4096 ? (all & 3) | (far << 4) : 0
+        const further = (still?.moves && moves) || 0
+        if (travels) reach.travels({ at: at + i, many, ball, further })
         if (!one.how && how) {
           one.how = how & 3
           one.shape.place.forEach((at, i) => at >= 0 && toBox.push([one, i]))
@@ -2701,6 +2715,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           place.most = Math.max(place.most, size)
           for (let k = 0; k < 12; k++) real[n + k] = data[row + k]
           real[n + 12] = size
+          reach.stands(group, { ball, further }, real, n)
           real[n + 13] = base < 0 ? base - (c * step) / 4 : base + (c * step) / 4
           whole[n + 14] = first
           whole[n + 15] = second
@@ -2755,6 +2770,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         if (moved) {
           copies.change(block, first + i, 1)
           ranges.moved(first + i)
+          reach.moved(group, first + i, real, to)
           if (!was !== !most || far > leap * metre) stale++
         }
         moved = false
