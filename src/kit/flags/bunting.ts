@@ -49,11 +49,13 @@ export const designNames = Object.keys(designs) as DesignName[]
 
 // One finish for every flag of the fair: wool bunting, sewn in strips, thin
 // enough that the sun shines through it. The points move in the vertex shader.
-/** So many flags of a kind at most. */
-export const most = 256
-/** `beats` has two numbers for each flag: the moment of its recording, and its size. */
+/**
+ * `beats` has two numbers for each flag of the fair, the moment of its recording and its size. Flags of all kinds
+ * share the one list, so that all that changes from picture to picture is the same for each draw and none has to be made anew.
+ */
 export function buntingMaterial(kind: Kind, beats: { value: Float32Array }) {
   const { moves, seen, rest } = recording(kind)
+  const many = beats.value.length / 2
   const material = new T.MeshStandardMaterial({ roughness: 0.92, side: T.DoubleSide })
   const rows = designNames.map((k) => designs[k] as Design)
   const dyes = rows.flatMap((d) => d.dyes.map((c) => new T.Color(c)))
@@ -84,7 +86,7 @@ export function buntingMaterial(kind: Kind, beats: { value: Float32Array }) {
     shader.vertexShader =
       `uniform highp sampler3D moves, seen; uniform highp sampler2D rest;
       uniform vec3 net, coarse;
-      uniform vec2 beats[${most}];
+      uniform vec2 beats[${many}];
       attribute vec4 sewn;
       varying vec2 cloth; varying vec4 vSewn, vOpen;
       ivec4 moments; vec4 share;
@@ -264,6 +266,6 @@ export function buntingMaterial(kind: Kind, beats: { value: Float32Array }) {
         )
   }
   material.addEventListener('dispose', () => [moves, seen, rest].forEach((t) => t.dispose()))
-  material.customProgramCacheKey = () => 'bunting-' + designNames.length
+  material.customProgramCacheKey = () => 'bunting-' + designNames.length + '-' + many
   return material
 }

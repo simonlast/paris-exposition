@@ -685,6 +685,11 @@ const eachLong = 2
 export const softer = new WeakMap<T.Camera, number>()
 /** How many times as wide as for others a thing may be that is left out in a camera's picture, if it isn't 1. */
 export const sparser = new WeakMap<T.Camera, number>()
+/**
+ * Two planes for a camera whose picture is only looked at through an opening, such as water between its banks:
+ * what lies behind one of them can't show. They take the place of its near and far side.
+ */
+export const openings = new WeakMap<T.Camera, [T.Plane, T.Plane]>()
 // Cameras of the sun whose map is drawn a part at a time. Each part is drawn until it has all
 // that it lacks, and then lets go of its shapes. See `partOf`.
 export const byParts = new WeakSet<T.Camera>()
@@ -1946,7 +1951,9 @@ export function* joining(
     clip = new T.Matrix4()
   function look(camera: T.Camera) {
     clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    return frustum.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth)
+    frustum.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth)
+    openings.get(camera)?.forEach((side, i) => frustum.planes[4 + i].copy(side))
+    return frustum
   }
   // Copy a set into the table again if it has changed.
   function refill(to: NonNullable<Item['refill']>) {

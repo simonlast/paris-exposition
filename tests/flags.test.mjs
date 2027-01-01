@@ -123,7 +123,18 @@ test('Flags · a comparison always shows the same cloth, and the clock moves it'
   assert.notDeepEqual(poses(scene), still)
   wave(0)
   assert.deepEqual(poses(scene), still)
-  // One program for all of them.
+  // One program and one list for all of them: only what is the same for all draws is repeated with them. Each flag
+  // has a place of its own in it.
+  const lists = scene.children.map((m) => m.userData.beats)
+  assert.equal(new Set(lists).size, 1)
+  assert.equal(lists[0].value.length, 2 * 3)
+  const mine = scene.children.flatMap(({ geometry }) =>
+    Array.from(
+      { length: geometry.attributes.sewn.count },
+      (_, i) => geometry.attributes.sewn.getW(i) >> 1,
+    ),
+  )
+  assert.deepEqual(mine.sort(), [0, 1, 2])
   assert.equal(new Set(scene.children.map((m) => m.material.customProgramCacheKey())).size, 1)
 })
 

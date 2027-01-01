@@ -24,3 +24,10 @@ coarser don't help with what stands at its coarsest already. So it leaves out wh
 (`sparse`), and far trees have plainer steps. By count, at 30 m over the entrance: 3.6 million before, 1.3 after.
 The card's rule doesn't reach what three.js draws one by one, so `renderStatic` leaves small things out there by
 the same measure, and the still waters of the fair, whose backs the mirrored eye would see (`userData.facesUp`).
+
+Water gives back only what the mirrored eye sees through it, and it lies between its banks. So nothing counts
+that is under the plane through that eye and the farthest water in view, or over the one through the nearest
+(`betweenBanks`, handed on as `openings`). From 30 m up that is most of what stands behind the houses on a bank.
+It loses nothing. Counted with the crowns as they were before calm-9: .9 million triangles for 2.8 at 30 m,
+.5 for 2.5 at 60 m. See-through panes are left
+out there too (`seenThrough`): four draws of them took a third of the mirror's colour.

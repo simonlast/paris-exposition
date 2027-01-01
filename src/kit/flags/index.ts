@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { cutting } from '../../renderer/cutting.ts'
 import { moment, windBearing } from './breeze.ts'
-import { buntingMaterial, designNames, most, type DesignName } from './bunting.ts'
+import { buntingMaterial, designNames, type DesignName } from './bunting.ts'
 import { clothKind, type Kind } from './cloth.ts'
 import { net } from './net.ts'
 
@@ -76,18 +76,14 @@ export function hoistFlags(scene: T.Scene) {
   const all = flags.splice(0)
   // Without the pack, as in the unit tests, the poles stay bare.
   const names = [...new Set(all.map((f) => f.kind))].filter((k) => clothKind(k))
-  const sets: {
-    kind: Kind
-    mine: Flag[]
-    beats: { value: Float32Array }
-  }[] = []
+  const beats = { value: new Float32Array(2 * Math.max(1, all.length)) }
+  const places = new Map(all.map((flag, i) => [flag, i]))
+  const sets: { kind: Kind; mine: Flag[] }[] = []
   for (const name of names) {
     const kind = clothKind(name)!
     const mine = all.filter((f) => f.kind === name)
-    if (mine.length > most) throw Error(`More than ${most} flags of one kind: ${name}`)
     const { shape, whole } = net(kind)
     const geometry = cutting ? shape : whole()
-    const beats = { value: new Float32Array(2 * most) }
     const mesh = new T.InstancedMesh(geometry, buntingMaterial(kind, beats), mine.length)
     mesh.name = 'Flags ' + name
     mesh.userData.customFinish = true
@@ -112,7 +108,7 @@ export function hoistFlags(scene: T.Scene) {
           designNames.indexOf(f.design),
           f.sheet[0] * f.size,
           f.sheet[1] * f.size,
-          2 * i + Number(f.tape),
+          2 * places.get(f)! + Number(f.tape),
         ],
         4 * i,
       )
@@ -122,13 +118,17 @@ export function hoistFlags(scene: T.Scene) {
     mesh.boundingSphere = reach.getBoundingSphere(new T.Sphere())
     geometry.setAttribute('sewn', new T.InstancedBufferAttribute(sewn, 4))
     scene.add(mesh)
-    sets.push({ kind, mine, beats })
+    sets.push({ kind, mine })
   }
   return (seconds: number) => {
-    for (const { kind, mine, beats } of sets)
-      mine.forEach(({ begin, size, at }, i) => {
+    for (const { kind, mine } of sets)
+      mine.forEach((flag, i) => {
+        const { begin, size, at } = flag
         const t = moment(seconds, begin, size, at.x, at.z, i)
-        beats.value.set([T.MathUtils.euclideanModulo(t * kind.fps, kind.count), size], 2 * i)
+        beats.value.set(
+          [T.MathUtils.euclideanModulo(t * kind.fps, kind.count), size],
+          2 * places.get(flag)!,
+        )
       })
   }
 }

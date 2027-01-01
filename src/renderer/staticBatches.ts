@@ -7,7 +7,7 @@ import { onLayers } from './onLayers.ts'
 import { paneMasks } from './paneMask.ts'
 import { shutAway } from './rooms.ts'
 import type { shopOccluders } from './occluders.ts'
-import { isWatched, joinedIn, softer, sparser, type Hidden } from './joined.ts'
+import { isWatched, joinedIn, openings, softer, sparser, type Hidden } from './joined.ts'
 import { calm } from './calm.ts'
 
 // The eight corners of an affine instance box repeat each endpoint four
@@ -230,6 +230,13 @@ export function tooSmall(
   if (mesh.userData.facesUp && eye.y < bounds.min.y) return true
   return bounds.getSize(extent).length() < least * bounds.distanceToPoint(eye)
 }
+/**
+ * Panes and the like, which such a mirror leaves out too: in the river they cost a third of its colour for
+ * 7,000 triangles, and behind them lies the dark that they would show. The sky and its clouds stay.
+ */
+export const seenThrough = ({ material, renderOrder }: T.Mesh) =>
+  renderOrder < 100 &&
+  (Array.isArray(material) ? material.some((m) => m.transparent) : material.transparent)
 /** How small that is for a camera, or nothing if it leaves out nothing. */
 function leastFor(renderer: T.WebGLRenderer, camera: T.Camera) {
   if (!calm || !sparser.has(camera)) return 0
@@ -264,6 +271,8 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
     if (!casting) {
       projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       view.setFromProjectionMatrix(projection, camera.coordinateSystem, camera.reversedDepth)
+      const [beyond] = openings.get(camera) ?? []
+      if (beyond) view.planes[4].copy(beyond)
       const visible = paneMasks.get(camera)
       const water = riverMirrors.has(camera)
       // The same opaque linings that trim shop interiors can hide a
@@ -291,7 +300,9 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
           const { mesh } = item
           if (!mesh.visible || !mesh.layers.test(camera.layers) || joined?.draws(mesh)) continue
           boxOf(item)
-          if (!tooSmall(item, stood, least) || isWatched(mesh)) continue
+          if (isWatched(mesh)) continue
+          if (!seenThrough(mesh) && !tooSmall(item, stood, least) && view.intersectsBox(item.bounds))
+            continue
           restore.push(mesh)
           mesh.visible = false
         }
@@ -307,6 +318,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
           (walls && backing && walls.hiddenCast(backing.footprint)) ||
           (walls && walls.hidden(box)) ||
           cover?.hidden(box) ||
+          (least && mesh instanceof T.Mesh && seenThrough(mesh)) ||
           (water && deckHidesBox(camera.position, box)) ||
           (visible && !visible(box))
         )

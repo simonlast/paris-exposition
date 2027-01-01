@@ -10,7 +10,7 @@ import {
   waterPlane,
 } from '../archive/surveys/bridgeSurvey.ts'
 import { calm } from './calm.ts'
-import { softer, sparser } from './joined.ts'
+import { openings, softer, sparser } from './joined.ts'
 export { waterLevel }
 // Leave a guard band, so wide that a picture lasts for some of the way. Ripples look beyond the visible
 // frustum and need this much of it.
@@ -103,6 +103,8 @@ export function waterPart(eye: T.PerspectiveCamera): Part {
   return { x: across.middle, y: 0 - along.middle, w: across.share, h: along.share }
 }
 
+const wider = new T.Matrix4(),
+  seen = new T.Frustum()
 // Reflection across a horizontal plane negates pitch, roll and the
 // vertical principal point, including any plate crop.
 export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCamera, part = whole) {
@@ -135,6 +137,16 @@ export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCam
   m[10] = clip.z + 1
   m[14] = clip.w
   inv.copy(proj).invert()
+  if (calm) {
+    // As wide as the mirror, which holds more than the view.
+    wider.copy(eye.projectionMatrix)
+    wider.elements[0] *= mirrorScale
+    wider.elements[5] *= mirrorScale
+    seen.setFromProjectionMatrix(wider.multiply(eye.matrixWorldInverse))
+    const sides = betweenBanks(eye.position, seen, openings.get(mirror))
+    if (sides) openings.set(mirror, sides)
+    else openings.delete(mirror)
+  }
   return true
 }
 
@@ -313,6 +325,42 @@ export function riverThroughStreet({ x, y, z }: T.Vector3, view?: T.Frustum) {
     .filter(({ box }) => !view || view.intersectsBox(box))
     .flatMap(({ shapes }) => shapes)
     .map((corners) => corners.map(([u, v]) => [x + (u - x) * t, z + (v - z) * t]))
+}
+// Ripples look up what water a little farther off mirrors.
+const astray = 6
+/**
+ * What the river can mirror for an eye: whatever it gives back is seen from the mirrored eye through water
+ * between the banks. So it lies above the plane through that eye and the farthest water in the view, and under
+ * the one through the nearest. From 30 m up that leaves out nearly all that stands behind the houses of a bank.
+ */
+export function betweenBanks(
+  { x, y, z }: T.Vector3,
+  view: T.Frustum,
+  into: [T.Plane, T.Plane] = [new T.Plane(), new T.Plane()],
+) {
+  const { gradient } = waterPlane
+  let near = Infinity,
+    far = -Infinity
+  for (const { box, shapes } of sheets) {
+    if (!view.intersectsBox(box)) continue
+    for (const shape of shapes)
+      for (const [u, v] of shape) {
+        near = Math.min(near, v + gradient * u - astray)
+        far = Math.max(far, v + gradient * u + astray)
+      }
+  }
+  if (far < near) return
+  const high = y - waterLevel,
+    mirrored = 2 * waterLevel - y,
+    at = z + gradient * x
+  ;[far, near].forEach((bank, i) => {
+    const way = i ? -1 : 1
+    const { normal } = into[i]
+    normal.set(-high * gradient, bank - at, -high).multiplyScalar(way)
+    into[i].constant = way * (high * at - mirrored * (bank - at))
+    into[i].normalize()
+  })
+  return into
 }
 /**
  * Whether the street hides all water in the view. Only if the sight of each part of the river goes through
