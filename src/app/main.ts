@@ -8,6 +8,7 @@ import { keepAsking } from '../loading/pictures'
 import { archive } from '../archive/archive'
 import { noCard, noWebGPU } from '../marquetry/support.ts'
 import { probe } from '../renderer/profiling.ts'
+import { calm as calmFair } from '../renderer/calm.ts'
 import { calmPace } from './calm.ts'
 import { inTime, waiting } from './ahead.ts'
 import { attention, staysAwake } from './attention.ts'
@@ -676,7 +677,7 @@ function frame(time: number, late = false) {
     widen(dt)
     const motion = !matched && moves()
     if (dirty) settling = matched ? 0 : 8
-    const news = dirty || settling > 0 || (motion && calm.due(time - renderTime))
+    const news = dirty || settling > 0 || (motion && (!!calmFair || calm.due(time - renderTime)))
     // Where the card takes several turns for a picture, the last one goes along with the eye meanwhile.
     if (every) {
       if (news || draw.turning()) {

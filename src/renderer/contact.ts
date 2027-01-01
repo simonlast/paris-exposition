@@ -21,6 +21,7 @@ import * as T from 'three'
 import { roomEye } from '../light/roomEyes.ts'
 import { softHere, softUnit } from '../light/air.ts'
 import { lightKept } from '../light/name.ts'
+import { calm as calmFair } from './calm.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
@@ -397,6 +398,8 @@ export function contactPass() {
     magFilter: T.NearestFilter,
     depthBuffer: false,
   })
+  const bareShade = new T.DataTexture(new Uint8Array([255, 0]), 1, 1, T.RGFormat)
+  bareShade.needsUpdate = true
   // That of the last picture tells what stood where (steady.ts).
   const calm = [0, 1].map(
     () =>
@@ -439,7 +442,7 @@ export function contactPass() {
     opened: { value: eyes[0].texture },
     // Seconds since the last frame. Below zero the eye settles at once.
     lapse: { value: -1 },
-    shade: { value: shade.texture },
+    shade: { value: shade.texture as T.Texture },
     calm: { value: calm[0].texture },
     veil: { value: veil.texture },
     coarse: { value: coarse.texture },
@@ -769,6 +772,8 @@ export function contactPass() {
   iris.frustumCulled = false
   const stood = new T.Vector3(),
     faced = new T.Quaternion()
+  // What set the eye last.
+  const settledBy = new T.Vector2(-1, -1)
   let then = 0,
     dazzled = false
   // Only the iris takes time. A jump to another place starts it afresh.
@@ -890,7 +895,10 @@ export function contactPass() {
       return
     }
     probe?.begin('contact', gl)
-    if (strength > 0) {
+    // Without it nothing stands close to anything, which each dot sees at its first look.
+    const cornered = strength > 0 && calmFair?.corners !== 0
+    uniforms.shade.value = cornered ? shade.texture : bareShade
+    if (cornered) {
       coarse.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
       renderer.setRenderTarget(coarse)
       renderer.render(reduce, screen)
@@ -922,19 +930,27 @@ export function contactPass() {
     const { share, opened } = roomEye(camera.position)
     uniforms.indoors.value = share
     // An eye that follows less stays nearer to what suits a street half in the sun.
-    const holds = finish && uniforms.looked.value.x > 0 ? (1 - finish.adapts) * (1 - share) : 0
+    // In the calm fair it follows nothing, so the place alone sets it.
+    const follows = calmFair ? 0 : (finish?.adapts ?? 1)
+    const holds = uniforms.looked.value.x > 0 ? (1 - follows) * (1 - share) : 0
     const fixed = share + holds
     const street = sunnyEye / uniforms.looked.value.x
     iris.material.uniforms.settled.value.set(
       holds ? 2 ** ((share * Math.log2(opened) + holds * Math.log2(street)) / fixed) : opened,
       fixed,
     )
-    if (opens !== 'stays') {
-      if (uniforms.looked.value.x > 0 && uniforms.walk.value > 0) {
+    // Where the place alone sets the eye, it is only asked again when that changes.
+    const { settled } = iris.material.uniforms
+    const same = !!calmFair && fixed === 1 && !probe?.light && settledBy.equals(settled.value)
+    settledBy.copy(settled.value)
+    const asks = opens !== 'stays' && !same
+    if (asks) {
+      if (fixed < 1 && uniforms.looked.value.x > 0 && uniforms.walk.value > 0) {
         showOf(spotted.geometry, seenOf(part))
         renderer.setRenderTarget(spots)
         renderer.render(spotted, screen)
       }
+      if (calmFair) uniforms.lapse.value = -1
       renderer.setRenderTarget(next)
       renderer.render(iris, screen)
     }
@@ -948,7 +964,7 @@ export function contactPass() {
         renderer.setRenderTarget(target)
         renderer.render(holding, screen)
       }
-    if (opens === 'stays') uniforms.opened.value = last.texture
+    if (!asks) uniforms.opened.value = last.texture
     else {
       uniforms.opened.value = next.texture
       eyes.reverse()
