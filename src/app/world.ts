@@ -424,6 +424,7 @@ export async function world(
   camera.layers.enable(3)
   camera.layers.enable(closeGround)
   camera.layers.enable(closeCity)
+  camera.layers.enable(underBridge)
 
   const skyLight = new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94)
   scene.add(skyLight)
