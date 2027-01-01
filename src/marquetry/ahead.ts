@@ -42,6 +42,7 @@ const loosely = 'diagnostic(off,derivative_uniformity);\n'
 // For so many milliseconds it counts that something was lacking in a picture.
 const lately = 200
 
+type Pace = (lacks: boolean) => number
 // How many are made at once behind the door, unless somebody says otherwise.
 const few = 4
 
@@ -124,7 +125,7 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
     }
     busy = false
   }
-  let makeRest = async (_pace: () => number) => {},
+  let makeRest = async (_pace: Pace) => {},
     behind: Promise<void> | undefined
 
   function group(text: GPUBindGroupLayoutDescriptor) {
@@ -304,12 +305,12 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
         const from = performance.now() - lately
         return rest.some(({ waits: { shows } }) => shows && shows.many && shows.at >= from)
       }
-      const several = async (i: number, from: number, pace: () => number) => {
+      const several = async (i: number, from: number, pace: Pace) => {
         for (;;) {
           // One at first, then one more at a time, or the page would stand still for all their texts
           // in the very picture in which one begins to walk.
           const early = () => performance.now() < from + i * 150
-          while (rest.length && (early() || i >= Math.max(pace(), lacked() ? few : 0)))
+          while (rest.length && (early() || i >= pace(lacked())))
             await new Promise((done) => setTimeout(done, 50))
           const one = next()
           if (!one) return
@@ -329,9 +330,9 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
      * Has those made that the door didn't wait for, and ends when they are. Nobody else does, so
      * call it once `ahead` has ended and the first view stands. Earlier they would only hold
      * that up. `then` hears when all have come that pictures go without from now on. `pace` says at any time
-     * how many may be made at once. While a picture goes without one of them it is at least `few`.
+     * how many may be made at once, and hears whether a picture goes without one of them.
      */
-    behind(then = () => {}, pace = () => few) {
+    behind(then = () => {}, pace: Pace = () => few) {
       came = then
       open = asked.size > 0
       return (behind ??= makeRest(pace))

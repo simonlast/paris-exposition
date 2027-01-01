@@ -280,8 +280,9 @@ test('Behind the door as many are made at once as the page has room for, and mor
   })
   const names = Array.from({ length: 12 }, (_, i) => 'way ' + i)
   await makes.ahead({ layouts: [{ entries: [] }], ways: names.map(told), door: 0 }, (n) => n)
-  let pace = 1
-  const behind = makes.behind(undefined, () => pace)
+  let pace = 1,
+    more = 4
+  const behind = makes.behind(undefined, (lacks) => (lacks ? Math.max(pace, more) : pace))
   const later = () => new Promise((done) => setTimeout(done, 700))
   await later()
   assert.equal(open.length, 1, 'whoever moves is held up by one at most')
@@ -292,6 +293,9 @@ test('Behind the door as many are made at once as the page has room for, and mor
   await new Promise((done) => setTimeout(done, 120))
   assert.equal(open.length, 2)
   assert.equal(open[1].label, 'way 9', 'that one comes next')
+  more = 1
+  await later()
+  assert.equal(open.length, 2, 'or one by one all the same')
   pace = 8
   await later()
   await later()
