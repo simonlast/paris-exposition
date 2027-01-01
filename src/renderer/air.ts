@@ -3,11 +3,12 @@ import { dotGrain, grainGLSL } from './grain.ts'
 import { waterLevel, skew, drift, railOffset } from '../archive/surveys/bridgeSurvey.ts'
 import { halfSpan } from '../places/bridge/bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
-import { bounceLight, bounceUniforms } from './bounce.ts'
+import { bounceLight, bounceUniforms, plainReflection } from './bounce.ts'
 import { hasRoom } from './blend.ts'
 import { airLightGLSL, airUniforms } from '../light/air.ts'
 import { airName } from '../light/name.ts'
 import { plainly } from './plainLight.ts'
+import { calm as calmFair } from './calm.ts'
 import { floorGLSL, floorUniforms, noFloorGLSL } from './floor.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
@@ -241,6 +242,7 @@ export function airLight() {
               ? '#define BOUNCE\n' +
                 bounceUniforms +
                 bounceLight +
+                (plainly && calmFair?.polish ? plainReflection : '') +
                 (airName ? airLightGLSL() : '') +
                 (floor ? floorGLSL : noFloorGLSL)
               : '') +

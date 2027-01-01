@@ -51,6 +51,7 @@ import {
   riverFarFromDeck,
   riverMirrorAhead,
   riverMirrorLasts,
+  riseToRiver,
   waterPart,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
@@ -776,6 +777,8 @@ export async function world(
   let mirrorTime = -Infinity
   const riverLasts = riverMirrorLasts()
   const riverAhead = riverMirrorAhead()
+  // Whether the river's mirror was ever drawn.
+  let riverMet = false
   // How much of the river's next mirror is drawn.
   let nextMirror: Turn | undefined
   // Whether a mirror was drawn before its shapes were there.
@@ -1400,7 +1403,8 @@ export async function world(
         }
       }
       reflect(mirrored)
-      for (let n = 1; n < goes && unsharp; n++) reflect(reflectWindows.plan({ ...mirrors, anew: false }))
+      for (let n = 1; n < goes && unsharp && !calmFair; n++)
+        reflect(reflectWindows.plan({ ...mirrors, anew: false }))
       water.material.uniforms.indirect.value = false
       probe?.end()
     }
@@ -1441,6 +1445,15 @@ export async function world(
           showRiverMirror(camera)
         }
       }
+    }
+    if (calmFair && reflects) riverMet = true
+    // Its first picture takes the page three times as long as any other, and comes just as somebody rises.
+    // So one that nobody sees is drawn behind the door.
+    else if (calmFair?.ready && doorShut && !riverMet && !joined?.landing()) {
+      riverMet = true
+      const above = camera.clone()
+      riseToRiver(above)
+      if (aimRiverMirror(riverPictures[0], above)) drawRiverMirror(riverPictures[0], above)
     }
     unmirrored = hides
     if (!lens && !calmFair) riverGlimpse.watch(camera)

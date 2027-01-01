@@ -691,6 +691,11 @@ export const softer = new WeakMap<T.Camera, number>()
 /** How many times as wide as for others a thing may be that is left out in a camera's picture, if it isn't 1. */
 export const sparser = new WeakMap<T.Camera, number>()
 /**
+ * Cameras that will draw again, though they may pause for long. What they draw with stays ready, or it would all
+ * be set up again in the one picture in which they come back.
+ */
+export const lasting = new WeakSet<T.Camera>()
+/**
  * Two planes for a camera whose picture is only looked at through an opening, such as water between its banks:
  * what lies behind one of them can't show. They take the place of its near and far side.
  */
@@ -1360,6 +1365,7 @@ export function* joining(
         .find(({ again }) => card!.fits(again))
       // With one finish for all nothing is written down.
       if (from && !scene.overrideMaterial) seen.learn(from)
+      if (lasting.has(camera)) seen.lasts()
       others.set(camera, (one = { seen, used: 0 }))
     }
     one.used = frames
@@ -1385,7 +1391,8 @@ export function* joining(
    * picture was made of is kept for it, and it would crowd out what the eye needs.
    */
   function forgetOld() {
-    for (const [camera, { used }] of [...(views?.others ?? [])]) if (frames - used > 200) letGo(camera)
+    for (const [camera, { used }] of [...(views?.others ?? [])])
+      if (frames - used > 200 && !lasting.has(camera)) letGo(camera)
   }
   // The groups whose pieces the card chooses, in the order in which it knows them, and what
   // is in them.

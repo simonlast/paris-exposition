@@ -10,7 +10,7 @@ import {
   waterPlane,
 } from '../archive/surveys/bridgeSurvey.ts'
 import { calm } from './calm.ts'
-import { openings, softer, sparser } from './joined.ts'
+import { lasting, openings, softer, sparser } from './joined.ts'
 export { waterLevel }
 // Leave a guard band, so wide that a picture lasts for some of the way. Ripples look beyond the visible
 // frustum and need this much of it.
@@ -109,8 +109,11 @@ const wider = new T.Matrix4(),
 // vertical principal point, including any plate crop.
 export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCamera, part = whole) {
   riverMirrors.add(mirror)
-  softer.set(mirror, Math.min(8, Math.max(calm?.rough ?? 1, 1 / strengthOf(eye))))
-  if (calm) sparser.set(mirror, calm.sparse)
+  softer.set(mirror, Math.min(8, Math.max(calm?.river ?? 1, 1 / strengthOf(eye))))
+  if (calm) {
+    sparser.set(mirror, calm.sparse)
+    if (calm.ready) lasting.add(mirror)
+  }
   mirror.copy(eye)
   mirror.position.y = 2 * waterLevel - eye.position.y
   mirror.rotation.x *= -1
@@ -285,6 +288,16 @@ const reaches = Array.from({ length: 22 }, (_, i) => {
 const waters = [...reaches, southeast, ...northeast]
 // Whether any of the river lies within the view, whatever stands before it.
 export const riverInView = (view: T.Frustum) => waters.some((box) => view.intersectsBox(box))
+const nearest = new T.Vector3()
+/** Turns an eye to the nearest water from so far up that it sees it over whatever stands between. */
+export function riseToRiver(eye: T.PerspectiveCamera, high = 30) {
+  eye.position.y = Math.max(eye.position.y, high)
+  const [box] = [...waters].sort(
+    (a, b) => a.distanceToPoint(eye.position) - b.distanceToPoint(eye.position),
+  )
+  eye.lookAt(box.clampPoint(eye.position, nearest))
+  eye.updateMatrixWorld()
+}
 /** No water in the view is nearer than this. */
 export const riverFrom = (view: T.Frustum, eye: T.Vector3) =>
   Math.min(...waters.filter((box) => view.intersectsBox(box)).map((box) => box.distanceToPoint(eye)))
