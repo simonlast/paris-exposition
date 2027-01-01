@@ -61,7 +61,7 @@ export function* promenade(
   probe?.mark?.('bridge')
   yield
   const capitalMeshes: T.Mesh[] = []
-  const updateLamps = bridgeLights(scene, capitalMeshes, lamps)
+  bridgeLights(scene, capitalMeshes, lamps)
   probe?.mark?.('lamps')
   yield
   const first = scene.children.length
@@ -75,7 +75,7 @@ export function* promenade(
   probe?.mark?.('arcades')
   yield
   probe?.end()
-  return { updateLamps, landing, capitalMeshes, first }
+  return { landing, capitalMeshes, first }
 }
 
 // The offline sky integrator needs the same seeded construction order as a walk.
@@ -130,7 +130,7 @@ export function* pavilions(
   yield
   const advanceGrove = yield* landscape(scene, leaves, finishes.bank, finishes.border)
   function advanceTrees(seconds: number, eye: T.Vector3, frustum: T.Frustum, inner?: number) {
-    wave(seconds, eye)
+    wave(seconds)
     advanceGrove(seconds, eye, frustum, inner)
   }
   probe?.mark?.('landscape')

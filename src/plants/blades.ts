@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { grow } from '../marquetry/grown.ts'
 import { twoByTwo } from '../marquetry/pairs.ts'
-import { grownShape } from '../marquetry/plain.ts'
+import { grownShape, plainOff } from '../marquetry/plain.ts'
 import { aboutOf } from '../marquetry/ready.ts'
 import { sheetOf } from '../marquetry/sheet.ts'
 
@@ -18,8 +18,6 @@ export const gone = 40
 // A level has the blades that may stand from one of these distances on. The last has a single one, as
 // there is no level without anything.
 const steps = [0, 2.6, 3, 3.5, 4, 10, 13, 17, 22, 28, 34, gone]
-/** What the chooser takes for right from so far (slopeFor in marquetry/joined.ts), for the lens of a walk. */
-export const plainOff = (away: number) => (0.75 / 1249) * away
 
 /** Where a tile lies in a shape of many, in its own units, and how many quarters it is turned. */
 export type Tile = { x: number; z: number; quarters: number }

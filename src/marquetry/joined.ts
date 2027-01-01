@@ -179,9 +179,6 @@ export const movesAlone = (object: T.Object3D) => void moving.add(object)
 // adds the number of the corner to it.
 const running = new Set<string | undefined>()
 export const runsOn = (name: string) => void running.add(name)
-// Lists that say anew in every frame how a mesh is drawn. Such a mesh is left alone.
-const lively = new Set<string>()
-export const changesAlways = (name: string) => void lively.add(name)
 // Numbers of their own that change from frame to frame.
 const moves = (o: T.Object3D | null): boolean => !!o && (moving.has(o) || moves(o.parent))
 
@@ -439,7 +436,6 @@ export function whyApart(mesh: T.Mesh): string | undefined {
   if (m.alphaToCoverage && mesh.castShadow) return 'soft edges that cast a shadow'
   if (!(mesh.frustumCulled || refilled(mesh) || watching.has(mesh))) return 'never out of view'
   if (mesh.morphTargetInfluences || mesh instanceof T.SkinnedMesh) return 'bends'
-  if (Object.keys(g.attributes).some((k) => lively.has(k))) return 'sways'
   let moves = false
   mesh.traverseAncestors((o) => void (moves ||= moving.has(o)))
   if (moving.has(mesh) || (moves && several(mesh))) return 'moves'

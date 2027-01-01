@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
 import { grow, plantBedding, raisePlants } from '../src/plants/bedding.ts'
-import { bladesOf, gone, plainOff, standing, standingGLSL } from '../src/plants/blades.ts'
+import { plainOff } from '../src/marquetry/plain.ts'
+import { bladesOf, gone, standing, standingGLSL } from '../src/plants/blades.ts'
 
 // A lawn on a slope of tiles that differ in size, turn, height and colour, and uncut grass beside it.
 const tile = (i, j) => ({

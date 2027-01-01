@@ -16,12 +16,33 @@ export const rules = {
   'copies chosen by the page': /(?<!part)\.count = /g,
   'does something of its own when drawn': /\.onBefore(Render|Shadow) = /g,
   'draws a part of a shape': /\.setDrawRange\(/g,
-  'a second shape for mirrors or shadows':
-    /\.layers\.(set|enable)\((reflected\w+(\(\w*\))?|roughPlants|leavesInGlass|lampShadow|mirrorLayer|sunLayer)\)/g,
+  'a second shape for mirrors or shadows': /\.layers\.set\(reflected\w+(\(\w*\))?\)/g,
   'put away by the page': /\.layers\.(disable\(|mask = 0\b)/g,
-  'soft edges': /alphaToCoverage(: | = )true/g,
   'cut out by a picture': /alphaTest: /g,
   'other quality while moving': /\bmirrorScaleMoving\b|\bstill \? /g,
+}
+
+// What has the same text but chooses no level: the page would draw the same things without it.
+export const noLevel = {
+  'src/renderer/steady.ts': [
+    'draws a part of a shape',
+    'the rectangles of the picture that a last step goes over',
+  ],
+  'src/renderer/alike.ts': [
+    'draws a part of a shape',
+    'a copy without colours takes over what the shape says',
+  ],
+  'src/renderer/finish/motes.ts': [
+    'copies chosen by the page',
+    'how much dust is in the air, set in the look',
+  ],
+  'src/renderer/staticBatches.ts': ['put away by the page', 'one picture drawn over several frames'],
+  'src/renderer/packAway.ts': ['other quality while moving', 'how fast the next place is unpacked'],
+  'src/places/pomone/pomone.ts': [
+    'cut out by a picture',
+    'five flat sheets of two triangles behind a door',
+  ],
+  'src/renderer/pictures.ts': ['other quality while moving', 'how fast pictures go to the card'],
 }
 
 /** How often each rule's text stands in each file. `files` are pairs of a name and its text. */
@@ -31,6 +52,7 @@ export function count(files) {
     found[name] = {}
     for (const [file, text] of files) {
       const code = text.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')
+      if (noLevel[file]?.[0] === name) continue
       const many = [...code.matchAll(pattern)].length
       if (many) found[name][file] = many
     }
@@ -82,4 +104,8 @@ test('a new place is found, comments are not', () => {
   const after = count([['a.ts', 'mesh.count = 3\nconst l = new T.LOD()']])
   assert.deepEqual(compare(after, before).more, ['a.ts: levels of its own (LOD, Tiers, Crowd), 1 for 0'])
   assert.equal(compare(before, after).gone.length, 1)
+})
+test('what chooses no level is still there', () => {
+  for (const [file, [name]] of Object.entries(noLevel))
+    assert.ok([...files.find(([f]) => f === file)[1].matchAll(rules[name])].length, file)
 })

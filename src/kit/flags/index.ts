@@ -1,8 +1,9 @@
 import * as T from 'three'
-import { movesAlone } from '../../renderer/joined.ts'
+import { cutting } from '../../renderer/cutting.ts'
 import { moment, windBearing } from './breeze.ts'
-import { buntingMaterial, designNames, type DesignName } from './bunting.ts'
-import { clothKind, net, type Kind } from './cloth.ts'
+import { buntingMaterial, designNames, most, type DesignName } from './bunting.ts'
+import { clothKind, type Kind } from './cloth.ts'
+import { net } from './net.ts'
 
 // Flags are put up by the code of their building, through fly(), and drawn
 // together here once all of them stand. See crafts/flags.md.
@@ -77,16 +78,17 @@ export function hoistFlags(scene: T.Scene) {
   const names = [...new Set(all.map((f) => f.kind))].filter((k) => clothKind(k))
   const sets: {
     kind: Kind
-    mesh: T.InstancedMesh
     mine: Flag[]
-    beat: T.InstancedBufferAttribute
-    ranges: [number, number][]
+    beats: { value: Float32Array }
   }[] = []
   for (const name of names) {
     const kind = clothKind(name)!
     const mine = all.filter((f) => f.kind === name)
-    const { geometry, ranges } = net(kind)
-    const mesh = new T.InstancedMesh(geometry, buntingMaterial(kind), mine.length)
+    if (mine.length > most) throw Error(`More than ${most} flags of one kind: ${name}`)
+    const { shape, whole } = net(kind)
+    const geometry = cutting ? shape : whole()
+    const beats = { value: new Float32Array(2 * most) }
+    const mesh = new T.InstancedMesh(geometry, buntingMaterial(kind, beats), mine.length)
     mesh.name = 'Flags ' + name
     mesh.userData.customFinish = true
     mesh.castShadow = mesh.receiveShadow = true
@@ -105,7 +107,12 @@ export function hoistFlags(scene: T.Scene) {
       mesh.setMatrixAt(i, m)
       reach.union(own.clone().applyMatrix4(m))
       sewn.set(
-        [designNames.indexOf(f.design), f.sheet[0] * f.size, f.sheet[1] * f.size, Number(f.tape)],
+        [
+          designNames.indexOf(f.design),
+          f.sheet[0] * f.size,
+          f.sheet[1] * f.size,
+          2 * i + Number(f.tape),
+        ],
         4 * i,
       )
     })
@@ -113,26 +120,14 @@ export function hoistFlags(scene: T.Scene) {
     mesh.boundingBox = reach
     mesh.boundingSphere = reach.getBoundingSphere(new T.Sphere())
     geometry.setAttribute('sewn', new T.InstancedBufferAttribute(sewn, 4))
-    // The moment of its recording, and its size.
-    const beat = new T.InstancedBufferAttribute(new Float32Array(2 * mine.length), 2)
-    beat.setUsage(T.DynamicDrawUsage)
-    geometry.setAttribute('beat', beat)
-    movesAlone(mesh)
     scene.add(mesh)
-    sets.push({ kind, mesh, mine, beat, ranges })
+    sets.push({ kind, mine, beats })
   }
-  const near = new T.Vector3()
-  return (seconds: number, eye?: T.Vector3) => {
-    for (const { kind, mesh, mine, beat, ranges } of sets) {
-      let closest = Infinity
-      mine.forEach((f, i) => {
-        const t = moment(seconds, f.begin, f.size, f.at.x, f.at.z, i)
-        beat.setXY(i, T.MathUtils.euclideanModulo(t * kind.fps, kind.count), f.size)
-        if (eye) closest = Math.min(closest, near.copy(f.at).distanceTo(eye) / f.size)
+  return (seconds: number) => {
+    for (const { kind, mine, beats } of sets)
+      mine.forEach(({ begin, size, at }, i) => {
+        const t = moment(seconds, begin, size, at.x, at.z, i)
+        beats.value.set([T.MathUtils.euclideanModulo(t * kind.fps, kind.count), size], 2 * i)
       })
-      beat.needsUpdate = true
-      const [first, count] = ranges[eye ? (closest < 45 ? 0 : closest < 140 ? 1 : 2) : 0]
-      mesh.geometry.setDrawRange(first, count)
-    }
   }
 }

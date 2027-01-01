@@ -24,15 +24,7 @@ const server = await createServer({
 const mod = (file) => server.ssrLoadModule('/src/' + file + '.ts')
 const tracker = trackGeometry()
 try {
-  const {
-    scene: full,
-    finishes: m,
-    forms,
-    beds,
-    plants,
-    updateLamps,
-    advanceTrees,
-  } = await assemble(mod)
+  const { scene: full, finishes: m, forms, beds, plants, advanceTrees } = await assemble(mod)
   const { street } = await mod('places/bridge/street')
   const { pylon } = await mod('places/bridge/pylon')
   const { quay } = await mod('places/quays/quay')
@@ -62,7 +54,7 @@ try {
   const known = write ? solid.text : await readFile(solids, 'utf8')
   const moved = lawnsApart(solid.text, known) + lawnsApart(solid.text, known, 1)
   assert.ok(moved < 10, `${moved.toFixed()} m² beside solid things changed. Run node tools/lawns.mjs`)
-  checkAbutmentSightlines(full, updateLamps, plants)
+  checkAbutmentSightlines(full, plants)
   checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
   checkPalais(full)
   checkStandardSeats(full)

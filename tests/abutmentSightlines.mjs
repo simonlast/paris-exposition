@@ -392,15 +392,9 @@ function checkWestBank(meshes, ray, trees, plants) {
 
 // Test the full district. Terrain, supporting blocks and lamp batches are
 // absent from a portal-only measurement and can eclipse a correct silhouette.
-export function checkAbutmentSightlines(scene, updateLamps, plants = []) {
+export function checkAbutmentSightlines(scene, plants = []) {
   const camera = lens('751')
   scene.updateMatrixWorld()
-  updateLamps(
-    camera.position,
-    new T.Frustum().setFromProjectionMatrix(
-      new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
-    ),
-  )
   const ray = new T.Raycaster()
   for (const layer of [1, 2, 3, 6, 8]) ray.layers.enable(layer)
   const meshes = []

@@ -24,7 +24,7 @@ import {
   station,
   transverse,
 } from '../src/archive/surveys/bridgeSurvey.ts'
-import { bridgeLights, lampShadow } from '../src/places/bridge/bridgeLights.ts'
+import { bridgeLights } from '../src/places/bridge/bridgeLights.ts'
 
 const scene = new T.Scene()
 bridgeIron(scene)
@@ -154,56 +154,6 @@ test('Mirrors show the same castings as the street', () => {
     assert.ok(left.layers.isEnabled(reflectedCity) && right.layers.isEnabled(reflectedCity))
     assert.ok(left.geometry.attributes.normal.array.every(Number.isFinite))
   }
-})
-
-test('DELZA walk · lamp culling preserves every offscreen caster and reflection', () => {
-  const scene = new T.Scene(),
-    update = bridgeLights(scene)
-  const rows = (layer) => scene.children.filter((m) => m.isInstancedMesh && m.layers.isEnabled(layer))
-  // The metal stands still and is judged piece by piece. The page fills only the rows of glass.
-  const eye = rows(closeCity).filter((m) => m.geometry.attributes.levelMix),
-    sun = scene.children.filter((m) => m.isInstancedMesh && m.castShadow),
-    mirror = rows(reflectedCity)
-  const triangles = (meshes) => meshes.reduce((t, m) => t + (m.count * m.geometry.index.count) / 3, 0)
-  const keys = (meshes) =>
-    meshes
-      .flatMap((m) =>
-        Array.from(
-          { length: m.count },
-          (_, i) =>
-            m.geometry.id + ' ' + m.instanceMatrix.array.slice(16 * i + 12, 16 * i + 15).join(','),
-        ),
-      )
-      .sort()
-  const fixed = keys(mirror)
-  assert.equal(fixed.length, 56)
-  const camera = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
-  const frustum = new T.Frustum(),
-    matrix = new T.Matrix4()
-  const submit = () => {
-    camera.updateMatrixWorld()
-    frustum.setFromProjectionMatrix(
-      matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
-    )
-    update(camera.position, frustum)
-  }
-  camera.rotation.x = (14 * Math.PI) / 180
-  for (let i = 0; i <= 180; i++) {
-    const z = 5.75 - i / 16
-    camera.position.set(11.25, groundHeight(11.25, z) + 1.72, z)
-    submit()
-    assert.equal(
-      sun.reduce((sum, m) => sum + m.count, 0),
-      56,
-    )
-    assert.ok(triangles(eye) > 0)
-  }
-  const all = keys(sun)
-  camera.rotation.set(Math.PI / 2, 0, 0)
-  submit()
-  assert.equal(triangles(eye), 0)
-  assert.deepEqual(keys(sun), all)
-  assert.deepEqual(keys(mirror), fixed)
 })
 
 test('Outer flanges follow the variable rib section and run into both abutments', () => {

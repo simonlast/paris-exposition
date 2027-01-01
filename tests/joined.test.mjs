@@ -189,7 +189,7 @@ test('a large plant that stands alone is drawn whole once it has its place', () 
   assert.equal(plant.place.elements[12], 3)
 })
 
-test('meshes with hooks of their own, glass and numbers that change stay apart', () => {
+test('meshes with hooks of their own and glass stay apart', () => {
   const scene = new T.Scene()
   const mesh = (change) => {
     const m = new T.Mesh(new T.BoxGeometry(), finish())
@@ -197,16 +197,12 @@ test('meshes with hooks of their own, glass and numbers that change stay apart',
     scene.add(m)
     return m
   }
-  const kept = [
-    mesh((m) => (m.onBeforeRender = () => {})),
-    mesh((m) => (m.material.transparent = true)),
-    mesh((m) => m.geometry.setAttribute('levelMix', m.geometry.attributes.normal)),
-  ]
+  const kept = [mesh((m) => (m.onBeforeRender = () => {})), mesh((m) => (m.material.transparent = true))]
   scene.updateMatrixWorld()
   joinParts(card(), scene)
   assert.deepEqual(
     kept.map((m) => m.parent),
-    [scene, scene, scene],
+    [scene, scene],
   )
 })
 

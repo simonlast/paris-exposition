@@ -29,7 +29,6 @@ import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
 import { foliageTexture, grownTrees, standing } from '../plants/foliage'
 import { underBridge } from '../places/bridge/bridgeIron'
-import { lampShadow } from '../places/bridge/bridgeLights'
 import { sunOnly } from '../renderer/cast'
 import { fairBand, hazySun, housed, prepareCasterPrograms, streetShadows } from '../renderer/shadow'
 import { closeGround } from '../ground/ground'
@@ -434,12 +433,11 @@ export async function world(
   sun.shadow.camera.layers.enable(2)
   sun.shadow.camera.layers.enable(closeCity)
   sun.shadow.camera.layers.enable(underBridge)
-  sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
   probe?.end()
   // The bridge needs nothing from the workshop. What the pavilions need comes meanwhile.
   const built = await inTurns(promenade(scene, finishes, gilding, iron.layers, iron.lamps))
-  const { updateLamps, landing, capitalMeshes } = built
+  const { landing, capitalMeshes } = built
   probe?.begin('light data')
   const [visibility] = await fair
   const passageSun = passageLight(landing, capitalMeshes)
@@ -1322,7 +1320,6 @@ export async function world(
     const mirrored = mirroring && reflectWindows.plan(mirrors)
     if (moved || relit || again) {
       previousHeight = canvas.height
-      updateLamps(camera.position, frustum)
       probe?.begin('street mirrors', gl)
       water.material.uniforms.indirect.value = true
       probe?.end()
