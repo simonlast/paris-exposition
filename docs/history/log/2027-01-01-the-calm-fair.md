@@ -88,3 +88,7 @@ Seen on the Mac mini, Simon's spot was mended, and some things were left. The se
   every sixth picture within 40 m, half as large as before, and fades in.
 - The short light forgot the matt half of the sky's light. Where light was traced ahead nobody sees it, but DELZA's
   front, which has its own, stood in the dark.
+
+Only the window that stands largest before the eye has a mirror of its own, from 7 % of the view on. With three, and
+from 2 % on, each drew the street once more: 3.9 ms of the card's time in the flight to the bridge and 5.4 on landing,
+and 81 of 100 turns of the screen brought a new picture where 92 had.
