@@ -18,16 +18,13 @@ Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then dr
 - [blend.ts](../src/marquetry/blend.ts) lets joined finishes share a program even when their code differs. It lays the shaders beside each other statement by statement and puts what only some of them say behind a switch. Builders write `onBeforeCompile` as before. A finish keeps a program of its own when it is see-through, `BackSide`, flat-shaded or physical, when its vertex layout differs, when it drops pixels and the others do not, when more than 160 statements differ, or when one name means two things in two finishes.
 - Data that steps every few instances belongs in a texture, as in [treeCrown.ts](../src/plants/treeCrown.ts). Each step rate is a layout of its own.
 
-## A picture for every turn of the screen
+## One dial
 
-**Off since 30 December, evening:** Simon saw looking around and rising jitter. Every picture is drawn, unless a trial sets `renderProbe.every` to 0, 2 or 3 ([why](history/log/2026-12-30-only-drawn-pictures.md)). With it the card gets two or three turns of the screen for a picture, and the newest one is moved to where the eye is at each turn ([why and what it is worth](history/log/2026-12-30-a-picture-for-every-turn.md)).
+[quality.ts](../src/renderer/quality.ts) has all numbers that say how much a picture shows: how far off shapes may be, how fine shadows are, how many dots a picture and its mirrors have, how large pictures on surfaces are. One dial turns all of them. `?quality=.5` or `?quality=2` in the address tries another place of it, and `?quality=1,dots:2e6` one number alone.
 
-- `src/marquetry/patient.ts` holds back what goes to the card and lets it go in parts. The answers wait as well, and so does what is destroyed.
-- `src/marquetry/between.ts` keeps the last two pictures with their depth and shows them for another projection. What one lacks the other has, as long as the eye is between the two.
-- `src/marquetry/beats.ts` says what each turn does. First comes what one sees, then the card's next part.
-- `src/app/moved.ts` foresees by the clock where the eye will be in the last turn that shows a picture, has a little more drawn beyond each edge, and lets the eye no farther than was drawn.
-- A new way of drawing that reads an answer from the card gets it one or two pictures later there. Don't count in turns of the screen.
-- Moved pictures are never told as drawn ones, in no log and no measurement.
+- Lower means coarser, never missing, late, or different from one picture to the next. What breaks at a low setting is a fault of its system.
+- Nothing that draws asks whether one moves. A picture is a function of the place, made of itself alone.
+- New numbers of this kind go there and nowhere else.
 
 ## What walls hide
 

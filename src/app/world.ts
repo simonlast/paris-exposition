@@ -27,10 +27,8 @@ import treesURL, { whole as wholeTrees } from 'virtual:trees'
 import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
 import { foliageTexture, grownTrees, standing } from '../plants/foliage'
-import { underBridge } from '../places/bridge/bridgeIron'
 import { sunOnly } from '../renderer/cast'
 import { fairBand, prepareCasterPrograms, streetShadows } from '../renderer/shadow'
-import { closeGround } from '../ground/ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
 import { joinSeeThrough } from '../renderer/seeThrough.ts'
@@ -62,6 +60,7 @@ import { dialled, plainDials, type Dials } from '../light/dials.ts'
 import type { FinishLook } from '../renderer/finish/look.ts'
 import { entrance } from './flight.ts'
 import { nearFrom } from './near.ts'
+import { seen } from './seen.ts'
 import { daylight } from '../light/daylight'
 import { probe } from '../renderer/profiling'
 import shelterURL from '../baked/shelter.bin?url'
@@ -103,6 +102,7 @@ import { contactPass, heldSky } from '../renderer/contact'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
+import { underBridge } from '../places/bridge/bridgeIron'
 import { closeCity, reflectedCity } from '../kit/kit'
 import { skyline } from '../places/city/index'
 import { byWebGPU, core, cutting } from '../renderer/cutting'
@@ -370,11 +370,7 @@ export async function world(
   for (const mesh of scene.children) if (mesh.renderOrder === 100) mesh.layers.enable(skyline)
   scene.environmentIntensity = 0.83
   finishes.pleats.envMap = finishes.gold.envMap = scene.environment
-  camera.layers.enable(1)
-  camera.layers.enable(2)
-  camera.layers.enable(3)
-  camera.layers.enable(closeGround)
-  camera.layers.enable(closeCity)
+  for (const layer of seen) camera.layers.enable(layer)
 
   const skyLight = new T.HemisphereLight(0xd0e4ff, 0xffdec4, 0.94)
   scene.add(skyLight)

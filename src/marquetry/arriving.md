@@ -22,17 +22,6 @@ What must hold, how it works, and where it does not hold yet. Whoever changes `s
 
 So within one shape the first rule holds by itself: what is on screen stays until the finer step can be drawn. It breaks where the page changes to **another shape**, because the card then starts from the simplest pieces of that one.
 
-## What comes late dissolves in
-
-A finer step replaces the coarser pieces in one picture, and that would show as a flash. So the picture before passes over into the new one, evenly, within a third of a second. Nothing is drawn twice.
-
-- The chooser tells which steps have come since the last choice and how rough each copy was without them (`arrived`). What was off by less than two dots, or is out of view, isn't told.
-- `arrivals.ts` lays their balls over the picture in 64 x 40 tiles, each with the time it has left.
-- `steady.ts` holds what each dot showed before, followed back through the depth, and normally throws away what no longer fits. In those tiles it lets it fade. What still stands elsewhere, such as a post that one walks past, is told by its depth and thrown away as ever.
-- Light and shadow have no place of their own. They fade the same way over the whole picture, but only while the eye rests.
-
-It hides that a thing changes, never that it is missing: the four rules hold without it.
-
 ## Another shape for another distance
 
 Avoid it. A shape in pieces gets simpler by itself. Where it can't be avoided, the old shape stays until the new one can be drawn to within about 3 dots, and the new one is asked for some metres ahead.

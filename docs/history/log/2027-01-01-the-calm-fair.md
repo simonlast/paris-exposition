@@ -1,5 +1,7 @@
 # The calm fair
 
+_It is what everybody gets since 1 January 2027, 22:50 UTC, and its numbers are in `src/renderer/quality.ts` ([one dial](2027-01-02-one-dial.md))._
+
 1 January 2027. Simon wants a fair that is smooth and has no bugs first, and may show less for it. `?calm` in the address, or the page calm.html, opens it. The usual fair is as it was.
 
 - **One picture for each place.** It asks nowhere whether one moves. 1.2 million dots always, no larger sheet laid out from fewer, and each picture is made of itself alone. In a small scene 1.6 in a hundred dots changed by more than 12 levels after stopping while earlier pictures were taken in, and 1 in 10,000 without.

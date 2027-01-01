@@ -943,7 +943,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       for (const p of panes)
         if (span([p], from) * size > glimpse) street.want(p.spot, p.box.getCenter(middle), from, frame)
     }
-    // What a picture takes in beyond the window's edges makes no window look smaller (src/app/moved.ts).
+    // What a picture takes in beyond the window's edges makes no window look smaller.
     const size = (eye.projectionMatrix.elements[5] * counted * 0.5) / (softer.get(eye) ?? 1)
     const glint = farOnes(from, size)
     const shared = middling(from, size)
