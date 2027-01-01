@@ -455,7 +455,11 @@ async function exercise(mobile, part = 'all') {
       const low = await pose()
       assert.deepEqual([low.x, low.z, low.y, low.yaw], [-103, 10, -6.1, 92])
     }
-    await page.evaluate(() => (location.hash = '#0,0,590,620,0,-62,1,-1,explore'))
+    // A link leads there even when the place one left was just about to be written into the address.
+    await page.evaluate(() => {
+      location.hash = '#0,0,590,620,0,-62,1,-1,explore'
+      dispatchEvent(new Event('pagehide'))
+    })
     await rest(onMap, 'the view from the top')
     await page.waitForFunction(
       () => document.getElementById('title').textContent === 'The whole exhibition',
