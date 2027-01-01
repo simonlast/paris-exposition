@@ -3,9 +3,6 @@
 
 /** From so many metres on nothing of a place was in the picture before. */
 const leap = 20
-/** So many milliseconds it stays at most, whatever is missing by then. */
-const longest = 600
-
 type Place = { x: number; y: number; z: number }
 export const isLeap = (from: Place | undefined, to: Place) =>
   !!from && Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) >= leap
@@ -13,8 +10,8 @@ export const isLeap = (from: Place | undefined, to: Place) =>
 /** Where the last picture is copied to, and how it goes away. */
 export type Over = { take(then: (is: boolean) => void): void; go(): void; drop(): void }
 
-/** `over` stands before the scene. */
-export function lastPicture(over: Over, now = () => performance.now()) {
+/** `over` stands before the scene, `longest` milliseconds at most, whatever is missing by then. */
+export function lastPicture(over: Over, longest: number, now = () => performance.now()) {
   let since: number | undefined
   let late: ReturnType<typeof setTimeout> | undefined
   const end = (how: 'go' | 'drop') => {

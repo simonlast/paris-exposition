@@ -139,7 +139,8 @@ async function openCard(canvas: HTMLCanvasElement) {
   // In the calm fair the door waits for all ways of drawing (`ways` in calm.ts).
   if (calmFair?.ways && kept?.ahead) kept.ahead.door = undefined
   await cardThere()
-  return openWebGPU(canvas, { show: !probe?.unseen, kept, worthCorners: probe?.worthCorners })
+  const small = calmFair?.small !== 0
+  return openWebGPU(canvas, { show: !probe?.unseen, kept, small, worthCorners: probe?.worthCorners })
 }
 
 // What is first needed farther on in the fair, or only by photographs. They would wait for up to a
@@ -1780,7 +1781,7 @@ export async function world(
     waited = what
   }
   // In the calm fair nobody sees how a place comes together after a jump.
-  const stays = calmFair?.cover ? lastPicture(overScene(canvas)) : undefined
+  const stays = calmFair?.cover ? lastPicture(overScene(canvas), calmFair.cover) : undefined
   if (stays) stillLast = stays.holds
   let coveredFor: string | undefined
   const placeLacks = () => {

@@ -122,6 +122,8 @@ const still = 0,
 
 // A few draws are in each, so that few have their turn in a frame.
 const quiet = 64
+/** A part may hold so many draws more than the mean for the sake of those drawn in the same way. */
+const together = 4
 // What gets other pictures is written down again each time, with all that is in its part. A
 // picture that sharpens does so in every frame for a while, so whatever shows it moves to these.
 // What gets another one only now and then stays, or these few parts would soon hold half of all.
@@ -744,6 +746,7 @@ export function againOn(
       for (const { touched } of sides) touched.delete(k)
       if (k.changed.length) found.splice(found.indexOf(k), 1)
       kept.delete(n)
+      crowd = undefined
       const { program } = k.drawn
       const places = empty.get(program)
       if (places) places.push(k.at)
@@ -756,6 +759,27 @@ export function againOn(
       anewWith(k.part)
       anewWith(to)
       k.part = to
+      crowd = undefined
+    }
+    // How many draws each part has, and where the next one goes that is drawn in this way.
+    let crowd: number[] | undefined
+    const homes = new WeakMap<GPURenderPipeline, number>()
+    /**
+     * Draws of one way stand in one part, as far as that stays small. To change the way costs the browser more
+     * than a draw, and between two parts nothing stays as it was.
+     */
+    function partFor({ pipeline }: Drawn) {
+      if (!crowd) {
+        crowd = Array(parts).fill(0) as number[]
+        for (const { part } of kept.values()) crowd[part]++
+      }
+      let at = homes.get(pipeline)
+      if (at === undefined || crowd[at] >= kept.size / quiet + together) {
+        at = 0
+        for (let i = 1; i < quiet; i++) if (crowd[i] < crowd[at]) at = i
+        homes.set(pipeline, at)
+      }
+      return at
     }
     /**
      * Has those written down again whose finish for small triangles has come since. One finish serves
@@ -810,7 +834,7 @@ export function againOn(
             if (k.stirred === frame - 1 && k.stirred - k.before <= often) move(k, quiet + (n % restless))
           } else if ((k.part === turn || !side.bundles[k.part]) && frame - k.stirred > settled)
             // Its part is written down again anyway.
-            move(k, n % quiet)
+            move(k, partFor(k.drawn))
           const before = repeated(k)
           // It is tried again soon, as others may have the same value by then, and later each time.
           if (k.own && !--k.own) watching = false
@@ -935,7 +959,7 @@ export function againOn(
         program.data.forEach(({ i }, stage) => numbers.set(i, at[stage]))
         const one: Kept = {
           drawn,
-          part: n % quiet,
+          part: partFor(drawn),
           stirred: -1,
           before: -rest,
           fields: fieldsOf(program),
@@ -952,6 +976,7 @@ export function againOn(
           small: false,
         }
         kept.set(n, one)
+        if (crowd) crowd[one.part]++
         // Only its own numbers are new. All of them are some megabytes in a large scene.
         touch(one)
         anewWith(one.part)
@@ -1093,10 +1118,14 @@ export function againOn(
       const to = device.createRenderBundleEncoder(
         bare ? shows!.into(some[0].drawn.into.sampleCount) : some[0].drawn.into,
       )
-      some.sort((a, b) => (a.drawn.pipeline.label < b.drawn.pipeline.label ? -1 : 1))
+      // What draws alike comes together, and of that what reads the same pictures.
+      const by = (wayOf: (one: Kept) => GPURenderPipeline) => (a: Kept, b: Kept) =>
+        turnOf(wayOf(a)) - turnOf(wayOf(b)) || turnOf(a.drawn.pictures) - turnOf(b.drawn.pictures)
+      some.sort(by(({ drawn }) => (bare ? drawn.bare! : drawn.pipeline)))
       let [pipeline, pictures, index]: [Drawn['pipeline']?, GPUBindGroup?, GPUBuffer?] = []
       to.setBindGroup(2, some[0].drawn.list, [0])
-      for (const { drawn, at, small } of some) {
+      // Readies all that a draw needs, as far as the last one has it otherwise.
+      const ready = ({ drawn, at }: Kept, how: GPURenderPipeline) => {
         const { program } = drawn
         let group = side.groups.get(program)
         if (!group)
@@ -1110,7 +1139,6 @@ export function againOn(
               })),
             })),
           )
-        const how = bare ? drawn.bare! : drawn.pipeline
         if (pipeline !== how) to.setPipeline((pipeline = how))
         to.setBindGroup(
           0,
@@ -1119,6 +1147,10 @@ export function againOn(
         )
         if (pictures !== drawn.pictures) to.setBindGroup(1, (pictures = drawn.pictures))
         drawn.vertices.forEach(({ gpu, offset }, i) => to.setVertexBuffer(i, gpu, offset))
+      }
+      for (const one of some) {
+        const { drawn } = one
+        ready(one, bare ? drawn.bare! : drawn.pipeline)
         if (bare) {
           shows!.draw(to, drawn.offset, second)
           continue
@@ -1126,13 +1158,29 @@ export function againOn(
         const from = shows && drawn.bare ? shows.to : { index: drawn.index, draws: drawn.args }
         if (index !== from.index) to.setIndexBuffer((index = from.index), 'uint32')
         to.drawIndexedIndirect(from.draws, drawn.offset)
-        if (!shows || !small) continue
-        to.setPipeline((pipeline = drawn.small!.made!))
-        to.drawIndexedIndirect(from.draws, shows.small(drawn.offset))
+      }
+      if (bare || !shows) return to.finish()
+      // Small triangles have another finish. Each right behind the rest of its draw, the way of drawing would
+      // change twice for every one of them. What shows is known by now, so their order is free.
+      const small = some.filter((one) => one.small)
+      const wayOf = ({ drawn }: Kept) => drawn.small!.made!
+      small.sort(by(wayOf))
+      for (const one of small) {
+        ready(one, wayOf(one))
+        if (index !== shows.to.index) to.setIndexBuffer((index = shows.to.index), 'uint32')
+        to.drawIndexedIndirect(shows.to.draws, shows.small(one.drawn.offset))
       }
       return to.finish()
     }
     return list
   }
+}
+/** A number for each thing that draws can have in common, so that they can be put in order by it. */
+const turns = new WeakMap<object, number>()
+let seen = 0
+function turnOf(thing: object) {
+  let turn = turns.get(thing)
+  if (turn === undefined) turns.set(thing, (turn = ++seen))
+  return turn
 }
 export type Repeats = ReturnType<ReturnType<typeof againOn>>

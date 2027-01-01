@@ -28,6 +28,11 @@ const usual = {
   /** Whether all surfaces are lit in the short way (plainLight.ts), 1 or 0. */
   plain: 1,
   /**
+   * Whether tiny triangles have programs of their own, which light them at their corners, 1 or 0. They are a third
+   * of all ways to lay colour on, but without them the card takes .6 to 1.2 ms longer for a picture, short light or not.
+   */
+  small: 1,
+  /**
    * All that anybody in the fair (`within`) needs of what is so many metres away or more comes in the first half
    * minute and stays: 1.6 GB, 330 MB on the line. Whoever rises or flies finds it there, and only what is closer
    * still comes.
@@ -38,8 +43,11 @@ const usual = {
    * gate and on the first steps from there anyway (tools/firstPage.js), and the rest take 7 s more on a first visit.
    */
   ways: 0,
-  /** Whether the last picture stays before a place one has jumped to until that is whole, 1 or 0. */
-  cover: 1,
+  /**
+   * So many milliseconds the last picture stays at most before a place one has jumped to, until that is whole. 0 is
+   * not at all. Places seen before take .05 to .45 s, first visits more than .6, and what shows then is in shreds.
+   */
+  cover: 1500,
   /** Every picture takes in so many bytes of shapes, whether one moves or stands. */
   each: 1.5e6,
   /** So many bytes of what lies on the card are kept in the page as well. */

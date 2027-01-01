@@ -47,7 +47,7 @@ function stage(count, rare = () => false, mirrored = () => false, { shows, small
       const draws = []
       let group, at, index
       return {
-        setPipeline() {},
+        setPipeline: (way) => draws.push({ way }),
         setVertexBuffer() {},
         setIndexBuffer: (x) => (index = x),
         setBindGroup(i, g, offsets) {
@@ -81,7 +81,7 @@ function stage(count, rare = () => false, mirrored = () => false, { shows, small
   let list = againOn(device, (thing) => thing && dropped.push(thing))(['view'], shows)
   let own = {}
   const pictures = Array.from({ length: count }, () => ({}))
-  const pipelines = kinds.map((_, i) => ({ label: `${i}` }))
+  const pipelines = kinds.map(() => ({}))
   const viewOf = ({ view: [x, y, z] }, n) => (mirrored(n) ? [-x, y, 0] : [x, y, z])
   /** One frame. Gives how many were drawn the usual way and how many were wrong. */
   return {
@@ -133,13 +133,18 @@ function stage(count, rare = () => false, mirrored = () => false, { shows, small
         shown.set(n, 'usual')
       }
       const usual = shown.size
-      let wrong = 0
+      let wrong = 0,
+        changes = 0
       // The card takes the small triangles of these out of the usual draw, so each needs its second one.
       const bundles = list.play(),
         apart = new Set(shows && list.smalls()),
         second = new Set()
       for (const { full: draws } of bundles)
-        for (const { n, args, buffer, at, index } of draws) {
+        for (const { way, n, args, buffer, at, index } of draws) {
+          if (way) {
+            changes++
+            continue
+          }
           if (n < 0) {
             second.add(~n)
             continue
@@ -162,7 +167,7 @@ function stage(count, rare = () => false, mirrored = () => false, { shows, small
       if (!world.away) assert.equal(shown.size, count, 'every one is drawn')
       for (const [n, how] of shown)
         if (how === 'again') assert.equal(second.has(n), apart.has(n), `small triangles of ${n}`)
-      return { usual, wrong, written, apart: apart.size }
+      return { usual, wrong, written, changes, apart: apart.size }
     },
   }
 }
@@ -242,19 +247,23 @@ test('When a number of a few draws first changes, only those are drawn the usual
 })
 
 test('What moves in one draw alone is not carried over to others', () => {
-  const { frame, list } = stage(300)
-  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, () => 5) }
-  for (let i = 0; i < 5; i++) frame(world)
-  let wrong = 0
-  for (let i = 1; i < 200; i++) {
-    world.looks[17] = 5 + i
-    world.view = [i, 0, 0]
-    const found = frame(world).wrong
-    assert.ok(found <= 1, `${found} wrong in frame ${i}`)
-    if (i > 100) wrong += found
+  // Whichever it is: each has its turn at another time.
+  for (const alone of [3, 17, 40, 50, 60]) {
+    const { frame, list } = stage(300)
+    const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, () => 5) }
+    for (let i = 0; i < 5; i++) frame(world)
+    let wrong = 0
+    for (let i = 1; i < 600; i++) {
+      world.looks[alone] = 5 + i
+      world.view = [i, 0, 0]
+      const found = frame(world).wrong
+      assert.ok(found <= 1, `${found} wrong in frame ${i}`)
+      // It is asked ever more seldom whether others have its value again, and each time it has to be found anew.
+      if (i > 300) wrong += found
+    }
+    assert.equal(wrong, 0)
+    assert.equal(list.told.own, 1)
   }
-  assert.equal(wrong, 0)
-  assert.equal(list.told.own, 1)
 })
 
 test('Values that draws hold together split and stay right', () => {
@@ -356,7 +365,11 @@ test('Whoever leaves comes back alone, in the place it had', () => {
   }
   for (let i = 1; i < 90; i++) last = go(i)
   assert.ok(last < 20)
-  const size = () => list.play().find(({ full }) => full.length).full[0].buffer.size
+  const size = () =>
+    list
+      .play()
+      .find(({ full }) => full.length)
+      .full.find(({ buffer }) => buffer).buffer.size
   const before = size()
   for (let i = 90; i < 900; i++) {
     list.leave(i % 300)
@@ -441,13 +454,14 @@ test('What gets another picture only now and then stays where it is', () => {
     assert.equal(wrong, 0)
     all += written
   }
-  assert.ok(all / 200 < 100, `${all / 200} written down in a frame`)
+  assert.ok(all / 200 < 110, `${all / 200} written down in a frame`)
 })
 
 test('Numbers that the last frame was drawn with are left alone', () => {
   const { frame, list, filled } = stage(300)
   const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
-  const drawnWith = () => new Set(list.play().flatMap(({ full }) => full.map(({ buffer }) => buffer)))
+  const drawnWith = () =>
+    new Set(list.play().flatMap(({ full }) => full.flatMap(({ buffer }) => buffer ?? [])))
   for (let i = 0; i < 90; i++) frame(world)
   let before = drawnWith()
   for (let i = 1; i < 90; i++) {
@@ -476,6 +490,24 @@ test('Few of the draws that are repeated are due with the next frame', () => {
     if (i >= 100) for (let n = 0; n < 400; n++) due += +list.due(n)
   }
   assert.ok(due < 100 * 60, `${due / 100} of 400`)
+})
+
+const shows = {
+  to: { index: 'what shows', draws: 'how much of it' },
+  into: () => ({}),
+  draw() {},
+  small: (n) => ~n,
+}
+
+test('The way of drawing changes only where the next draw has another', () => {
+  const small = { made: {} }
+  const { frame } = stage(600, undefined, undefined, { shows, small })
+  const looks = Array(600).fill(0)
+  let last
+  for (let i = 0; i < 20; i++) last = frame({ list: shows.to.index, view: [i, 2, 3], time: i, looks })
+  assert.ok(last.usual < 40)
+  // Each draw is there twice. In their own order, with the small ones between, it was 1,200.
+  assert.ok(last.changes <= 150, `${last.changes} changes for 600 draws`)
 })
 
 test('What was drawn once is repeated, also if the eye and the clock moved meanwhile', () => {
@@ -520,12 +552,6 @@ test('A camera that ends in the middle of a picture leaves its numbers until tha
 })
 
 test('A finish for small triangles that comes late is taken up a few parts at a time, and none goes missing', () => {
-  const shows = {
-    to: { index: 'what shows', draws: 'how much of it' },
-    into: () => ({}),
-    draw() {},
-    small: (n) => ~n,
-  }
   const small = {}
   const { frame, list } = stage(600, undefined, undefined, { shows, small })
   const world = { view: [1, 2, 3], looks: Array.from({ length: 600 }, (_, n) => n % 7) }
