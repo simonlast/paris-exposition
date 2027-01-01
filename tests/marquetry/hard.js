@@ -336,6 +336,9 @@ export const cases = {
       const whole = it.joined?.told().triangles
       delete window.renderProbe.turns
       if (Math.max(...drawn) > 1.2 * whole) throw Error(`${drawn} triangles of ${whole}`)
+      // Whoever sets off gets fewer dots. What is known of the leaves stays true.
+      if (by === 1 && Math.max(...drawn) > 1.2 * before)
+        throw Error(`${drawn} triangles after ${before}: all was forgotten`)
       await it.rest()
       told[name] = { before, drawn, whole }
     }
@@ -479,13 +482,20 @@ export const cases = {
   // but the first begins with the draws that another one knows. To draw all of them the usual way for
   // each would make one late picture after another.
   async 'mirrors one after another'(plain, told) {
-    const rooms = []
-    let room = 0
+    const rooms = [],
+      bytes = []
+    let room = 0,
+      made = 0
     if (!plain) {
       const make = GPUDevice.prototype.createTexture
       GPUDevice.prototype.createTexture = function (what) {
         if (what.format === 'rgba32float' && what.usage & GPUTextureUsage.STORAGE_BINDING) room++
         return make.call(this, what)
+      }
+      const { createBuffer } = GPUDevice.prototype
+      GPUDevice.prototype.createBuffer = function (what) {
+        if (what.usage & GPUBufferUsage.INDEX && what.usage & GPUBufferUsage.STORAGE) made += what.size
+        return createBuffer.call(this, what)
       }
     }
     const it = await open(plain, { trees: 12, grass: 2000, houses: 8 })
@@ -526,8 +536,8 @@ export const cases = {
       eye.rotation.y = 0.4 * k
       let most = 0,
         first = 0,
-        made = 0
-      room = 0
+        written = 0
+      room = made = 0
       for (let n = 0; n < (plain ? 1 : 8); n++) {
         renderer.setRenderTarget(target)
         renderer.clear()
@@ -536,21 +546,24 @@ export const cases = {
         joined?.done()
         renderer.setRenderTarget(null)
         const { usual = 0, repeated = 0, ...now } = joined?.repeats(eye) ?? {}
-        made = now.made
-        if (!n) first = made
+        written = now.made
+        if (!n) first = written
         most = Math.max(most, usual / (usual + repeated))
         await it.turn()
       }
       usual.push(+most.toFixed(2))
-      anew.push(made - first)
+      anew.push(written - first)
       rooms.push(room)
+      bytes.push(made)
       if (k !== 3 && k !== 19) continue
       const picture = new Uint8Array(4 * wide * high)
       await renderer.readRenderTargetPixelsAsync(target, 0, 0, wide, high, picture)
       pictures['mirror ' + k] = Array.from(picture)
     }
     if (joined) {
-      Object.assign(told, { usual, anew, rooms })
+      Object.assign(told, { usual, anew, rooms, bytes })
+      // Twelve are known at a time. From then on each gets the lists of the one that was let go.
+      if (Math.max(...rooms.slice(13), ...bytes.slice(13))) throw Error(`Lists are made anew: ${bytes}`)
       if (rooms.slice(1).some((n) => n > 1)) throw Error('Room is made twice for one mirror: ' + rooms)
       if (usual.some((share) => share > 0.6)) throw Error('All drawn the usual way: ' + usual)
       // The first one finds out how much room it takes, and all others together write less anew.
