@@ -4,6 +4,7 @@ import { roundTheEye } from './roundTheEye.ts'
 import { allowanceOf } from './allowance.ts'
 import { renewals } from './renewals.ts'
 import { budgetOf } from './budget.ts'
+import { gapsWait, waiting, weightOf } from './ranks.ts'
 import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
 import { cornered, dull, probe } from './switches.ts'
@@ -2215,16 +2216,11 @@ export function* joining(
       lax: shade && 1,
       rougher: shade && shadeRough && shadeRough / shade,
       passing: !!texel && byParts.has(camera),
-      // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
-      // may need more than that: a shadow that is a little coarse shows less than a leaf that is. But while
-      // something stands before both, neither shows, and whoever asks last holds up the whole.
-      weight:
-        by !== views!.eye &&
-        !probe?.sameRank &&
-        !(sun && covered) &&
-        (unseen || unfinished() || (sun && leaps()))
-          ? (texel ? 1 : 0.5) * waits()
-          : 1,
+      weight: weightOf(
+        by === views!.eye ? 'eye' : texel ? 'sun' : 'mirror',
+        !probe?.sameRank && (unseen || unfinished() || (sun && leaps())),
+        waits(),
+      ),
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -2274,9 +2270,7 @@ export function* joining(
     const since = frames - landed
     return since < 20 || (since < 600 && rough > 0.01 * seen)
   }
-  // How much less than the eye's own picture all else counts until that is there: next to nothing. With
-  // a quarter, a new place had three times as many bytes sent before its picture was whole.
-  const waits = () => (probe?.mixed ? 1 / 4 : 1 / 64)
+  const waits = () => (probe?.mixed ? 1 / 4 : waiting)
   // The same for what throws a shadow into that picture, unless another map has the shade meanwhile.
   const shades = 1 / 4
   let shadeHeld = false
@@ -2300,8 +2294,6 @@ export function* joining(
   let eager = 1
   // More triangles than are chosen anywhere once all shapes are whole: 7 million on the ground, 10 from the air.
   const tooMany = 12e6
-  // So many pictures after a leap a new place has first claim to the line and the card.
-  const settles = 60
   // The last picture of which much was too rough.
   let roughAt = -Infinity
   // What somebody who goes on like this sees in a second, as sharp as it has to be then. It is asked for now,
@@ -3024,7 +3016,8 @@ export function* joining(
             const { rough = 0, seen = 0, triangles = 0 } = views?.eye.told ?? {}
             // Gaps cost time, but what a new place lacks shows, and that has the line for itself first.
             if (store) {
-              store.arriving = !probe?.gapsAtOnce && frames - landed <= settles && unfinished()
+              store.arriving =
+                !!views && !probe?.gapsAtOnce && gapsWait(unfinished(), frames - landed, covered)
               store.burdened = triangles > (store.burdened ? 0.85 : 1) * tooMany && !store.arriving
             }
             const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)
