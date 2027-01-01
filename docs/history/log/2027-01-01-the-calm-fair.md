@@ -59,3 +59,32 @@ sooner than there is room, as tried before this, nothing was won: the card had i
 A million dots and a river without what is under six dots was tried for an hour and taken back: 95.3 for 94.8 % of
 the screen's turns is not worth a softer picture. Simon, on the page with 1.2: smooth, but it looks bad. So what
 time there is goes into looks now.
+
+Simon saw upright bars and blurring in the reflections. Four things were wrong, each found by the picture beside
+the full light and by leaving one thing out at a time:
+
+- Windows showed a small picture of the street, taken from elsewhere. The three that stand largest before the eye
+  now have a true mirror, drawn for every picture, and share 300,000 dots (`panes`, 0 as before). Smaller ones keep
+  the street and fade over, also where the third and fourth change places.
+- The bars were polished black columns. They took the sky for open all the way down. What is smoother than .55 now
+  asks the traced light what stands on the side it mirrors (`polish`, 0 as before). In the gallery that looks like
+  the full light.
+- Carvings in the shade were flat, all statues of the fair: the light traced ahead was laid over the picture each
+  one has of its own hollows. One factor, no switch, as it reads nothing new.
+- The river's mirror took shapes three times too rough, so posts were missing (`river`, 3 as before).
+
+The river's mirror keeps what it draws with, however long no water is in view. Set up anew it took the page 45 to
+75 ms in one picture, just as somebody rose; in a container later rises fell to 22 ms. It was drawn once behind the
+door as well, for the first rise, but on the Mac mini that won nothing and cost half a second. Taken out.
+
+Seen on the Mac mini, Simon's spot was mended, and some things were left. The second round:
+
+- A clear window got its own mirror only from 7 % of the view on, as in the full fair all smaller ones get theirs
+  when one stops. Here it begins at 2 %. The three are chosen by what they fill within the view, one that fills less
+  than an eighth of the largest gets none, and all share 200,000 dots.
+- Shapes in panes and pools are as exact as in the view (`rough` 1 for 3): a hedge was a bush of leaves as large as
+  hands. In return a pane leaves out what is under one of its dots, as the river does.
+- Bent glass (DELZA, Weil) has a picture all round its middle, which the calm fair never took. Now a side comes
+  every sixth picture within 40 m, half as large as before, and fades in.
+- The short light forgot the matt half of the sky's light. Where light was traced ahead nobody sees it, but DELZA's
+  front, which has its own, stood in the dark.

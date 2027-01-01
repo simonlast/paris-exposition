@@ -32,8 +32,9 @@ test('a map of the sun that is kept stays fine, however rough other shadows may 
 })
 test('while a new place comes the eye is first, what throws shade into its picture second, and all else waits', () => {
   for (const who of ['eye', 'goal', 'first']) assert.equal(turnFor(who, 1), firstly)
-  for (const who of ['cast', 'sun']) assert.equal(turnFor(who, 50), then)
-  for (const who of ['mirror', 'around', 'ahead', 'outline', 'gaps'])
+  assert.equal(turnFor('cast', 50), then)
+  // Most of what the sun sees throws its shade where nobody looks.
+  for (const who of ['sun', 'mirror', 'around', 'ahead', 'outline', 'gaps'])
     assert.equal(turnFor(who, 0.9 * foremost), last)
   // But for what is so plainly wrong where somebody goes that everything waits for it.
   assert.equal(turnFor('outline', foremost + 40), firstly)

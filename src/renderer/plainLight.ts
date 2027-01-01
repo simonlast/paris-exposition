@@ -27,6 +27,10 @@ void plainMirror(const in vec3 radiance,const in vec3 irradiance,const in vec3 c
   vec3 back=material.specularColorBlended;
   back+=max(vec3(1.-material.roughness)-back,vec3(0.))*rim2*rim2*rim;
   reflectedLight.indirectSpecular+=radiance*back;
+  #ifndef CROWN_LIGHT
+    // The matt half of the same sky. It is all the shade has where no light was traced ahead. Crowns were set without it.
+    reflectedLight.indirectDiffuse+=.96*irradiance*BRDF_Lambert(material.diffuseContribution);
+  #endif
 }
 `
 if (plainly) T.ShaderChunk.lights_physical_pars_fragment += equations

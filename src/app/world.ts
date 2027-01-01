@@ -1308,9 +1308,11 @@ export async function world(
       const lacks = circle.moves() && (joined.shadeLacks() || joined.shadeUntold())
       const stands = shadeStands()
       // Whoever walks has all outlines long since. Only behind the door and after a leap some are missing.
+      // After a leap only what throws its shade into the picture counts, as all else comes later.
       const crude =
-        (fresh || circle.moves() || doorShut || joined.landing()) &&
-        joined.shapeless(x, y, z, doorShut && stands)
+        joined.shadeCrude() ??
+        ((fresh || circle.moves() || doorShut || joined.landing()) &&
+          joined.shapeless(x, y, z, doorShut && stands))
       // Under the last picture the sun asks beside the eye, or its shade would come once that has gone.
       const covered = stillLast()
       joined.covered(covered)
@@ -1400,7 +1402,8 @@ export async function world(
         }
       }
       reflect(mirrored)
-      for (let n = 1; n < goes && unsharp; n++) reflect(reflectWindows.plan({ ...mirrors, anew: false }))
+      for (let n = 1; n < goes && unsharp && !calmFair; n++)
+        reflect(reflectWindows.plan({ ...mirrors, anew: false }))
       water.material.uniforms.indirect.value = false
       probe?.end()
     }

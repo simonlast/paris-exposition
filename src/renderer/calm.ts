@@ -44,6 +44,11 @@ const usual = {
   /** Whether all surfaces are lit in the short way (plainLight.ts), 1 or 0. */
   plain: 1,
   /**
+   * From this roughness down a surface asks what stands on the side it mirrors, 0 for none: three looks at the traced
+   * light. Without it dark polished columns mirrored open sky all the way down, in pale upright bars.
+   */
+  polish: 0.55,
+  /**
    * Whether tiny triangles have programs of their own, which light them at their corners, 1 or 0. They are a third
    * of all ways to lay colour on, but without them the card takes .6 to 1.2 ms longer for a picture, short light or not.
    */
@@ -73,10 +78,18 @@ const usual = {
    * just this eye, so their mirrors never lag, jump or tear.
    */
   mirrors: 448,
-  /** How many times as far off as in the view a shape may be in them, in dots of their own. */
-  rough: 3,
+  /** So many dots all shop windows and signs that have a mirror of their own share in a picture, 0 for none. */
+  panes: 2e5,
   /**
-   * How many times as wide something may be that the river's mirror leaves out: what is under three of its dots.
+   * How many times as far off as in the view a shape may be in them, in dots of their own, which are larger already.
+   * At 3 a low hedge in a shop window was a bush with leaves as large as hands.
+   */
+  rough: 1,
+  /** The same for the river. At 3 posts of the bridge were missing in it, and a bank ended in a hard upright edge. */
+  river: 1,
+  /**
+   * How many times as wide something may be that the mirrors of the river and the windows leave out: what is under
+   * one of their dots. The river's had three times as rough shapes once, and then it was three dots.
    * It sees all that stands behind the banks as well, and sent three times the triangles of the view itself.
    */
   sparse: 2.5,

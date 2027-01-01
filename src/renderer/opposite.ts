@@ -110,7 +110,10 @@ const plainWay = `    vec3 from=at-seat.xyz+.6*ray;
       close+=1./oppositeAway(at,corner)+1./oppositeAway(at,beside);
     }
     float s=max(24./close,1.5*off+.01);
-    vec3 way=from+ray*(sqrt(max(0.,b*b-off*off+s*s))-b);`
+    vec3 way=from+ray*(sqrt(max(0.,b*b-off*off+s*s))-b);
+    // What lies above and below the picture isn't known. Its last row would be drawn out into upright bars.
+    float along=dot(way.xz,vec2(aside.y,-aside.x));
+    known*=1.-smoothstep(.8,1.,abs(way.y)/(max(1e-4,along)*${f(rise)}));`
 
 export const oppositeGLSL = `uniform sampler2D opposite;uniform highp sampler2D oppositeSpots;
   // Where a point seen from the seat lies in the picture, in dots, and whether it does.

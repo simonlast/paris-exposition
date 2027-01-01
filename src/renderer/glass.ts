@@ -2,7 +2,7 @@ import * as T from 'three'
 import { reflectedCity } from '../kit/kit.ts'
 import { freely, type Allowance } from '../marquetry/allowance.ts'
 import { calm as calmFair } from './calm.ts'
-import { softer } from './joined.ts'
+import { softer, sparser } from './joined.ts'
 import { oppositeGLSL, oppositePictures, type TakenStreet } from './opposite.ts'
 import { paneMasks } from './paneMask.ts'
 import { takePanes } from './panes.ts'
@@ -84,7 +84,8 @@ const glimpse = 20
 // street taken from its bay, which moves rightly with whoever walks by. Each fold of a bay window
 // stands in a plane of its own. When they took turns for a mirror, each had an old one, and what was
 // missing in it came from the street: smudges at L'Acropole that changed at every turn.
-const own = [0.07 * counted ** 2, 0.12 * counted ** 2]
+// In the calm fair nobody waits for a mirror until one rests, so there it begins much smaller.
+const own = (calmFair ? [0.02, 0.04] : [0.07, 0.12]).map((share) => share * counted ** 2)
 // How wide of the same, from which a clear pane that keeps to the picture of its bay gets a true mirror once
 // the visitor stands still. It fades in over what is there already, softer, in the same place, and
 // out again at the next step.
@@ -496,12 +497,9 @@ function streetOnly(scene: T.Scene, sheets: Sheets) {
     (s, size, away, eye) => {
       const across = (s.widest * size) / Math.max(away, 1e-3)
       if (across < least) return
-      // The calm fair has no other mirrors than these.
-      if (
-        !calmFair &&
-        (across > (s.coat ? ownCoat[0] : atRest) || (!s.coat && fills(s, eye, size) > own[0]))
-      )
-        return
+      // In the calm fair nothing waits until one rests.
+      const before = s.coat ? ownCoat[0] : calmFair ? Infinity : atRest
+      if (calmFair?.panes !== 0 && (across > before || (!s.coat && fills(s, eye, size) > own[0]))) return
       return T.MathUtils.smoothstep(across, least, full)
     },
     street,
@@ -913,8 +911,10 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     must: boolean
     /** It is large and silvered, and what it holds only lags behind the eye. */
     turn: boolean
-    /** How far its picture is off, in pixels or so. */
+    /** How far its picture is off, in pixels or so. In the calm fair how large it stands before the eye. */
     wrong: number
+    /** How much it shows of its own mirror, above 1 if nothing else. */
+    trust: number
     parts: T.Box2[]
     panes: Pane[]
   }
@@ -984,6 +984,30 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
         ? T.MathUtils.smoothstep(across, ownCoat[0], ownCoat[1])
         : T.MathUtils.smoothstep(fills(s, from, size), own[0], own[1])
       if (most < 1) ask(panes)
+      if (calmFair) {
+        trust.value = s.trust = 0
+        // What was drawn for another eye tears, so each is drawn for every picture or not at all.
+        if (most)
+          jobs.push({
+            ...{
+              s,
+              small: false,
+              box: part,
+              pixels: w * h,
+              turn: false,
+              must: true,
+              parts,
+              panes: drawn,
+            },
+            // Within the view, or one that stands mostly behind the eye would take another's place.
+            wrong: Math.min(
+              s.coat ? across ** 2 : fills(s, from, size),
+              w * h * (counted / height) ** 2,
+            ),
+            trust: most === 1 ? 2 : most,
+          })
+        continue
+      }
       // Such a pane shows its own mirror only from the very place where it was drawn.
       const resting = !s.coat && !most && across > atRest
       // So there is something left to do for when the visitor stops.
@@ -1050,9 +1074,26 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
         turn: !rests && silver && kept && panes.every((p) => s.shows.has(p)),
         must: !small || (!fresh && across > plain),
         wrong: fresh ? parted + 20 * turned + (s.stale ? 1 : 0) + (whole ? 0 : 100) : 1e3,
+        trust: 2,
         parts,
         panes: drawn,
       })
+    }
+    if (calmFair) {
+      // The largest as seen from here, wherever one looks. The others show the street.
+      // One that is hardly larger than the first of those fades over to it, so nothing jumps as they change places.
+      jobs.sort((a, b) => b.wrong - a.wrong)
+      // Beside a large one a small one is not looked at, and each costs the whole street once more.
+      const next = Math.max(jobs[atOnce]?.wrong ?? 0, (jobs[0]?.wrong ?? 0) / 8)
+      for (const job of jobs) {
+        const lead = T.MathUtils.smoothstep(job.wrong, next, 1.5 * next)
+        if (lead < 1) job.trust = Math.min(1, job.trust) * lead
+        if (job.trust < 1) ask(job.panes)
+      }
+      due = jobs.slice(0, atOnce).filter((job) => job.trust > 0)
+      street.ask(light, from, frame)
+      left = street.settle(light) || street.coming()
+      return due.length > 0
     }
     const byNeed = (a: Job, b: Job) => b.wrong * b.pixels ** 0.5 - a.wrong * a.pixels ** 0.5
     const waiting = jobs.filter((j) => !j.must).sort(byNeed)
@@ -1107,7 +1148,10 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   // Draws them, and tells whether another frame would still sharpen something.
   function reflect({ renderer, scene, eye, frustum, light }: WindowUpdate) {
     const { width, height } = renderer.domElement
-    for (const { s, small, box, pixels, parts, panes } of due) {
+    // A few large ones together take no more in the calm fair than one.
+    const most = calmFair ? calmFair.panes : 1.9e6,
+      all = due.reduce((sum, { pixels }) => sum + pixels, 0)
+    for (const { s, small, box, pixels, parts, panes, trust } of due) {
       behind(eye, s.normal, s.offset, mirror)
       // Between two windows of a row stands a wall. Skip what only it could show. A small one
       // is drawn whole, so that a window which comes from behind something finds its part.
@@ -1122,7 +1166,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       if (small) paneMasks.delete(mirror)
       else paneMasks.set(mirror, (b) => looks.some((f) => f.intersectsBox(b)))
       narrow(mirror, box, s.normal, s.offset)
-      const scale = Math.min(1, Math.sqrt(1.9e6 / pixels))
+      const scale = Math.min(1, Math.sqrt(most / (calmFair ? all : pixels)))
       const w = Math.max(8, Math.min(2048, Math.ceil(((box.max.x - box.min.x) * width * scale) / 2))),
         h = Math.max(8, Math.min(2048, Math.ceil(((box.max.y - box.min.y) * height * scale) / 2)))
       const t = target(s, w, h)
@@ -1131,7 +1175,9 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       renderer.setRenderTarget(t)
       const from = image.setFromMatrixPosition(eye.matrixWorld)
       const coarser = coarserIn(panes, s.normal, s.offset, from)
-      softer.set(mirror, coarser)
+      // How faint it is allows less where all shapes are that much rougher already.
+      if (calmFair) sparser.set(mirror, calmFair.sparse)
+      softer.set(mirror, calmFair ? Math.max(calmFair.rough, coarser / calmFair.error) : coarser)
       renderStatic(renderer, scene, mirror)
       s.held.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
       const u = s.material.uniforms
@@ -1139,7 +1185,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       u.reflection.value = t.texture
       u.depths.value = t.depthTexture
       u.part.value.set(w / t.width, h / t.height, 0.5 / t.width, 0.5 / t.height)
-      if (!small) u.trust.value = 2
+      if (!small) u.trust.value = trust
       s.light = light
       s.stale = false
       s.eye.copy(eye.matrixWorld)
@@ -1208,7 +1254,7 @@ export function bentGlass(
   { x, z, ground, opposite }: { x: number; z: number; ground: number; opposite: number },
   surface: T.Texture,
   daylight: T.Color,
-  size = 1536,
+  size = calmFair ? 768 : 1536,
 ) {
   // three cannot smooth edges on the side of a cube. Draw each side on a flat
   // target like any other view, then copy it across.
@@ -1252,8 +1298,7 @@ void main(){${bend}
     whole = false
   function prepare({ renderer, scene, eye, frustum, light: now, hidden }: WindowUpdate) {
     const seen = (material.visible = frustum.intersectsSphere(bounds) && !hidden?.(extent))
-    // It shows plain daylight then.
-    if (calmFair) return
+    if (calmFair?.panes === 0) return
     near = eye.position.distanceTo(camera.position) < 40
     // Each side is a drawing of the whole fair, for whoever comes near or looks from afar.
     near ||= seen
@@ -1276,7 +1321,7 @@ void main(){${bend}
     // A side every few frames on the way there, so that nobody waits for it. The
     // first picture of all is drawn while the page loads, so take all six.
     const first = !frame++ && seen
-    if (face < 6 && (first || (near && frame % 3 === 0))) {
+    if (face < 6 && (first || (near && frame % (calmFair ? 6 : 3) === 0))) {
       const flat = new T.WebGLRenderTarget(size, size, samples)
       for (const last = first ? 6 : face + 1; face < last; face++) {
         renderer.setRenderTarget(flat)
@@ -1291,7 +1336,10 @@ void main(){${bend}
       flat.dispose()
     }
     whole ||= face === 6
-    material.uniforms.shown.value = whole ? 1 : 0
+    const { shown } = material.uniforms
+    // In the calm fair it comes softly where somebody already looks.
+    const soft = calmFair && seen && !first ? shown.value + 1 / 30 : 1
+    shown.value = whole ? Math.min(1, soft) : 0
   }
   // Something new stands in the fair.
   const renew = () => void (stale = true)

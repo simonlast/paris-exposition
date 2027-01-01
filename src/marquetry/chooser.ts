@@ -2331,6 +2331,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         // It has room now and is about to be chosen for, so it doesn't count as idle.
         lastFrame = frame
       },
+      /** It keeps its room on the card, however long it draws nothing. */
+      lasts: () => void idle.delete(giveBack),
       /** What another camera can begin with. */
       knows: (likely?: string[]): Learnt => ({
         again: (lists.again ??= card.repeats(likely, lists.shows)),
