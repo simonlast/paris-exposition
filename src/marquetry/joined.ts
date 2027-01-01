@@ -2127,7 +2127,9 @@ export function* joining(
   // The size of an error that can just be seen, as a share of its distance. A mirror has fewer
   // dots than the window.
   function slopeFor(eye: T.Camera, texel = 0) {
-    const high = texel || isEye(eye) ? viewHeight : (renderer.getRenderTarget()?.height ?? viewHeight)
+    // Of its target it may fill only a part.
+    const high =
+      texel || isEye(eye) ? viewHeight : (renderer.getRenderTarget()?.viewport.w ?? viewHeight)
     const focal = (eye.projectionMatrix.elements[5] * Math.min(viewHeight, high)) / 2
     return ((probe?.error ?? error) * (softer.get(eye) ?? 1)) / focal
   }
