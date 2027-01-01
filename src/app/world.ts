@@ -1245,6 +1245,10 @@ export async function world(
           doorShut ? Infinity : 1,
         )
     }
+    if (!lens) seconds = time * 0.001
+    if (moved || relit) frustum.setFromProjectionMatrix(projection)
+    // Before any map of the sun, or that has every leaf on a page that chooses no pieces.
+    advanceTrees(seconds, camera.position, frustum, inner)
     // The large map gets its shapes a part at a time, once the view has its own.
     if (!lens) shaded = false
     siteWaits = !shaded && stepSite(renderer, scene, camera.position, joined?.partOf, !rough())
@@ -1291,10 +1295,8 @@ export async function world(
     sky.held.value = heldSky() * domeLight
     sky.blue.value = heldSky(walkBlue) * dials.skyBlue
     const tone = air.uniforms.skyHeld.value.copy(airTone).multiplyScalar(heldSky(walkAir))
-    if (!lens) seconds = time * 0.001
     sky.advance(seconds)
     water.material.uniforms.clock.value = seconds
-    if (moved || relit) frustum.setFromProjectionMatrix(projection)
     // Now and then the water stirs. A comparison shows it at rest.
     waterUniforms.breeze.value = seconds
     const walls = eyeOccluders(scene, camera, frustum),
@@ -1325,7 +1327,6 @@ export async function world(
     }
     const mirroring = !probe?.withoutMirrors && (moved || relit || unsharp || again)
     const mirrored = mirroring && reflectWindows.plan(mirrors)
-    advanceTrees(seconds, camera.position, frustum, inner)
     if (moved || relit || again) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)

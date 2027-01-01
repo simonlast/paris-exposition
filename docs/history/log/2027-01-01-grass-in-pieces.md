@@ -13,6 +13,7 @@
 **Beds.** They were in pieces already, but pages without WebGPU still had the older way beside it: five levels, two sketches for mirrors and the sun, a mesh from the air, and plants that came late. Those pages now use `plain.ts` like trees do. With that no mirror lays plants out again, so the call for it in `around.ts` and `glass.ts` is gone, and so are the layers `leavesInGlass` and `roughPlants`. Windows and the river now show grass as well.
 
 **Pages without WebGPU.** Our photographs draw there. With trees in pieces a first picture took over eight minutes for 43 seconds before, as each mirror and the sun drew every leaf of the nearest trees. They have a plainer one now (`plain.ts`).
+Two more causes were found there. The first map of the sun came before `advanceTrees`, so it had every leaf of every tree: 11.7 billion triangles. Trees are laid out first now, and nothing is drawn before the eye is known. And what mirrors and the sun draw was never left out when they couldn't see it, so it is now put together by squares of 40 m. The first picture of A47096S has 182 million.
 
 **Traps.**
 

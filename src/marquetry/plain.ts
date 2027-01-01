@@ -16,6 +16,9 @@ export type PlainLevel = {
   /** Numbers that its copies have there instead of their own, by the name of the list and their place in it. */
   says?: Record<string, Record<number, number>>
 }
+// What others draw is put together by squares of so many metres, so that a mirror leaves out what it doesn't
+// see, and the sun what it doesn't light.
+const square = 40
 /** How far a shape may be off that is seen from so far. */
 export type Off = (distance: number) => number
 
@@ -26,11 +29,13 @@ export type Off = (distance: number) => number
 export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainLevel[]) {
   // What the eye sees, and what all others do: mirrors, the sun and the sky. Those have one a good deal
   // plainer, or each of them would draw every leaf beside the visitor.
-  const made: (T.InstancedMesh | undefined)[][] = [[], []]
+  const made = new Map<string, T.InstancedMesh>()
   const from = new T.Vector3(),
     at = new T.Vector3()
-  // Nobody else draws it.
+  // Nobody else draws it, and before the eye is known neither does this, or a map of the sun that comes
+  // first has every leaf of the fair.
   movesAlone(mesh)
+  mesh.visible = false
   const instanced = Object.entries(mesh.geometry.attributes).filter(
     ([, a]) => a instanceof T.InstancedBufferAttribute,
   ) as [string, T.InstancedBufferAttribute][]
@@ -44,9 +49,20 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
   })
   // Three sorts by it, and the page may no longer have the corners to find it.
   if (!mesh.boundingSphere) mesh.computeBoundingSphere()
-  const meshOf = (k: number, others: number) => {
-    const known = made[others][k]
+  const squares = new Map<string, T.Sphere & { many: number }>()
+  const squareOf = balls.map(({ center, radius }) => {
+    const key = [center.x, center.z].map((v) => Math.floor(v / square)).join()
+    const own = squares.get(key)
+    if (own) own.union(ball.set(center, radius)).many++
+    else squares.set(key, Object.assign(new T.Sphere(center.clone(), radius), { many: 1 }))
+    return key
+  })
+  /** `where` is the square whose copies it has for others. Without it, it has the eye's. */
+  const meshOf = (k: number, where = '') => {
+    const known = made.get(k + ' ' + where)
     if (known) return known
+    const others = !!where,
+      most = squares.get(where)?.many ?? balls.length
     const whole = levels[k].shape(),
       g = new T.BufferGeometry()
     for (const [name, list] of Object.entries(whole.attributes))
@@ -54,21 +70,23 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
     for (const [name, { array, itemSize }] of instanced)
       g.setAttribute(
         name,
-        new T.InstancedBufferAttribute(array.slice(), itemSize).setUsage(T.DynamicDrawUsage),
+        new T.InstancedBufferAttribute(array.slice(0, most * itemSize), itemSize).setUsage(
+          T.DynamicDrawUsage,
+        ),
       )
     g.setIndex(whole.index)
     g.setDrawRange(...(levels[k].range ?? [0, Infinity]))
-    const one = new T.InstancedMesh(g, mesh.material, balls.length)
+    const one = new T.InstancedMesh(g, mesh.material, most)
     one.instanceMatrix.setUsage(T.DynamicDrawUsage)
     if (mesh.instanceColor)
-      one.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * balls.length), 3).setUsage(
+      one.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * most), 3).setUsage(
         T.DynamicDrawUsage,
       )
     one.customDepthMaterial = mesh.customDepthMaterial
-    one.castShadow = mesh.castShadow && !!others
+    one.castShadow = mesh.castShadow && others
     one.receiveShadow = mesh.receiveShadow
-    one.frustumCulled = false
-    one.boundingSphere = mesh.boundingSphere
+    one.frustumCulled = others
+    one.boundingSphere = squares.get(where) ?? mesh.boundingSphere
     Object.assign(one.userData, mesh.userData, { copies: 0 })
     one.name = `${mesh.name} · plain ${k}${others ? ' for others' : ''}`
     one.count = 0
@@ -79,7 +97,8 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
     }
     if (others) one.onBeforeShadow = () => void (one.count = one.userData.copies)
     scene.add(one)
-    return (made[others][k] = one)
+    made.set(k + ' ' + where, one)
+    return one
   }
   const levelFor = (most: number, scale: number) => {
     let k = levels.length - 1
@@ -88,7 +107,6 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
   }
   let before = ''
   return (eye: T.Vector3, view: T.Frustum, off: Off) => {
-    mesh.visible = false
     from.copy(eye)
     const taken = balls.map(({ center, radius, scale }) => {
       const away = center.distanceTo(eye)
@@ -102,12 +120,12 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
     const now = taken.join()
     if (now === before) return
     before = now
-    for (const one of made.flat()) if (one) one.userData.copies = 0
+    for (const one of made.values()) one.userData.copies = 0
     taken.forEach((own, i) => {
       mesh.getMatrixAt(i, matrix)
       own.forEach((k, others) => {
         if (k < 0) return
-        const one = meshOf(k, others),
+        const one = meshOf(k, others ? squareOf[i] : ''),
           to = one.userData.copies++
         one.setMatrixAt(to, matrix)
         if (mesh.instanceColor) mesh.getColorAt(i, colour)
@@ -118,8 +136,7 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
               levels[k].says?.[name]?.[c] ?? array[itemSize * i + c]
       })
     })
-    for (const one of made.flat()) {
-      if (!one) continue
+    for (const one of made.values()) {
       one.count = one.userData.copies
       one.visible = one.count > 0
       one.instanceMatrix.needsUpdate = true
