@@ -623,7 +623,15 @@ let turn = 0
 function next() {
   // Whoever asks, there is one picture under way at a time.
   cancelAnimationFrame(turn)
-  turn = requestAnimationFrame((time) => frame(time))
+  turn = requestAnimationFrame((time) => {
+    try {
+      frame(time)
+    } catch (error) {
+      // It is told as ever, but one picture that fails is not the last.
+      next()
+      throw error
+    }
+  })
 }
 /** `late` if it is called once more for the same turn of the screen, as the card had no room before. */
 function frame(time: number, late = false) {

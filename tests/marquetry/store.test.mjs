@@ -846,3 +846,42 @@ test('Just after a leap nothing goes until the card has told what is in view, an
   load()
   assert.ok(all(shapes[2]) && gone > 0)
 })
+
+test('What waits for room after a leap is still whole when the room comes, however much came since', async () => {
+  const layer = { waits: () => false, add() {}, send() {}, pack: packUp }
+  // Hardly anything stays in memory, so whatever comes pushes out the rest.
+  const store = storeOf(card(), 31, 1.5 * 2 ** 20, true, layer, 0.94, 1, 3e5)
+  const shapes = []
+  for (let i = 0; i < 4; i++) shapes.push(await store.add(head.slice(), inMemory))
+  let heard = 0,
+    unsure = false
+  store.reader = {
+    moved() {},
+    turned() {},
+    uses: () => false,
+    clock: () => 1e6 + 1000 * heard,
+    usedAt: () => 0,
+    unsure: () => unsure,
+    heard: () => heard,
+    wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+  }
+  const some = (shape) => [...shape.here.keys()].slice(0, 24)
+  const go = (to) => {
+    store.bring((one) => (one === shapes[to] ? some(shapes[to]) : undefined))
+    for (let i = 0; i < 20; i++) {
+      if (!unsure) store.makeRoom()
+      store.load(4e6)
+    }
+  }
+  let k = 0
+  for (let round = 0; round < 40; round++) {
+    unsure = round % 2 === 0
+    heard++
+    go(k++ % 4)
+  }
+  unsure = false
+  heard++
+  // Where there was no room for a moment whoever looks asks again.
+  for (let i = 0; i < 3; i++) go(0)
+  assert.ok(some(shapes[0]).every((s) => shapes[0].here[s]))
+})
