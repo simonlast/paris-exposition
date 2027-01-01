@@ -263,6 +263,17 @@ export const cases = {
   },
   // At rest a picture gets all the dots of the screen, and fewer again once one moves.
   async 'more dots at rest'(plain, told) {
+    const pixels = []
+    if (!plain) {
+      const make = GPUDevice.prototype.createTexture
+      GPUDevice.prototype.createTexture = function (what) {
+        const [w, h] = what.size
+        const drawn = what.usage & GPUTextureUsage.RENDER_ATTACHMENT
+        if (drawn && w * h > 0.5 * wide * high) pixels[pixels.length - 1] += w * h
+        return make.call(this, what)
+      }
+      pixels.push(0)
+    }
     const it = await open(plain)
     await it.ready
     const { camera } = it.world
@@ -273,11 +284,13 @@ export const cases = {
       ['at rest', 1.6, 0],
       ['moving again', 1, 1],
       ['at rest again', 1.6, 1],
+      ['moving once more', 1, 0],
     ]) {
       look(camera, x, 9, 0)
       it.draw()
       await it.turn()
       const before = it.joined?.told().triangles
+      pixels.push(0)
       it.size(wide * by, high * by)
       const drawn = []
       for (let k = 0; k < 3; k++) {
@@ -299,6 +312,10 @@ export const cases = {
       await it.rest()
       told[name] = { before, drawn, whole }
     }
+    told.pixels = pixels
+    // Each size has been there by then, and the card has room for both.
+    if (pixels[3] || pixels[4])
+      throw Error(`Pictures are made anew for a size that was there: ${pixels}`)
     return pictures
   },
   // Half of all shapes are gaps at first. Those who have them already must not notice, and once
