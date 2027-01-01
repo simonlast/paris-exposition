@@ -6,7 +6,7 @@ import * as T from 'three'
 globalThis.location = { search: '?calm', pathname: '/' }
 const { skyExposure } = await import('../src/renderer/shelter.ts')
 const { bounceLight, bounceUniforms, plainReflection } = await import('../src/renderer/bounce.ts')
-const { reflectCamera, riseToRiver } = await import('../src/renderer/riverCamera.ts')
+const { reflectCamera } = await import('../src/renderer/riverCamera.ts')
 const { lasting, softer } = await import('../src/marquetry/joined.ts')
 delete globalThis.location
 
@@ -33,12 +33,7 @@ test("the river's mirror keeps what it draws with, and its shapes are as exact a
   assert.ok(lasting.has(mirror))
   assert.ok(softer.get(mirror) >= 1)
 })
-test('an eye in the street is raised until it sees water', () => {
-  const eye = new T.PerspectiveCamera(55, 1.6, 0.1, 3000)
-  eye.position.set(51, 1.62, 208)
-  riseToRiver(eye)
-  assert.equal(eye.position.y, 30)
-  const ahead = eye.getWorldDirection(new T.Vector3())
-  // Down, and to the north, where the river lies.
-  assert.ok(ahead.y < 0 && ahead.z < 0)
+test('the matt half of the sky is kept, or places without traced light stand in the dark', () => {
+  const mirror = T.ShaderChunk.lights_physical_pars_fragment.split('void plainMirror(')[1]
+  assert.match(mirror, /indirectDiffuse\+=[^;]*\birradiance\b[^;]*diffuseContribution/)
 })

@@ -2,7 +2,7 @@ import * as T from 'three'
 import { reflectedCity } from '../kit/kit.ts'
 import { freely, type Allowance } from '../marquetry/allowance.ts'
 import { calm as calmFair } from './calm.ts'
-import { softer } from './joined.ts'
+import { softer, sparser } from './joined.ts'
 import { oppositeGLSL, oppositePictures, type TakenStreet } from './opposite.ts'
 import { paneMasks } from './paneMask.ts'
 import { takePanes } from './panes.ts'
@@ -84,7 +84,8 @@ const glimpse = 20
 // street taken from its bay, which moves rightly with whoever walks by. Each fold of a bay window
 // stands in a plane of its own. When they took turns for a mirror, each had an old one, and what was
 // missing in it came from the street: smudges at L'Acropole that changed at every turn.
-const own = [0.07 * counted ** 2, 0.12 * counted ** 2]
+// In the calm fair nobody waits for a mirror until one rests, so there it begins much smaller.
+const own = (calmFair ? [0.02, 0.04] : [0.07, 0.12]).map((share) => share * counted ** 2)
 // How wide of the same, from which a clear pane that keeps to the picture of its bay gets a true mirror once
 // the visitor stands still. It fades in over what is there already, softer, in the same place, and
 // out again at the next step.
@@ -998,7 +999,11 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
               parts,
               panes: drawn,
             },
-            wrong: s.coat ? across ** 2 : fills(s, from, size),
+            // Within the view, or one that stands mostly behind the eye would take another's place.
+            wrong: Math.min(
+              s.coat ? across ** 2 : fills(s, from, size),
+              w * h * (counted / height) ** 2,
+            ),
             trust: most === 1 ? 2 : most,
           })
         continue
@@ -1078,7 +1083,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       // The largest as seen from here, wherever one looks. The others show the street.
       // One that is hardly larger than the first of those fades over to it, so nothing jumps as they change places.
       jobs.sort((a, b) => b.wrong - a.wrong)
-      const next = jobs[atOnce]?.wrong ?? 0
+      // Beside a large one a small one is not looked at, and each costs the whole street once more.
+      const next = Math.max(jobs[atOnce]?.wrong ?? 0, (jobs[0]?.wrong ?? 0) / 8)
       for (const job of jobs) {
         const lead = T.MathUtils.smoothstep(job.wrong, next, 1.5 * next)
         if (lead < 1) job.trust = Math.min(1, job.trust) * lead
@@ -1169,7 +1175,9 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       renderer.setRenderTarget(t)
       const from = image.setFromMatrixPosition(eye.matrixWorld)
       const coarser = coarserIn(panes, s.normal, s.offset, from)
-      softer.set(mirror, Math.max(coarser, calmFair?.rough ?? 1))
+      // How faint it is allows less where all shapes are that much rougher already.
+      if (calmFair) sparser.set(mirror, calmFair.sparse)
+      softer.set(mirror, calmFair ? Math.max(calmFair.rough, coarser / calmFair.error) : coarser)
       renderStatic(renderer, scene, mirror)
       s.held.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
       const u = s.material.uniforms
@@ -1246,7 +1254,7 @@ export function bentGlass(
   { x, z, ground, opposite }: { x: number; z: number; ground: number; opposite: number },
   surface: T.Texture,
   daylight: T.Color,
-  size = 1536,
+  size = calmFair ? 768 : 1536,
 ) {
   // three cannot smooth edges on the side of a cube. Draw each side on a flat
   // target like any other view, then copy it across.
@@ -1290,8 +1298,7 @@ void main(){${bend}
     whole = false
   function prepare({ renderer, scene, eye, frustum, light: now, hidden }: WindowUpdate) {
     const seen = (material.visible = frustum.intersectsSphere(bounds) && !hidden?.(extent))
-    // It shows plain daylight then.
-    if (calmFair) return
+    if (calmFair?.panes === 0) return
     near = eye.position.distanceTo(camera.position) < 40
     // Each side is a drawing of the whole fair, for whoever comes near or looks from afar.
     near ||= seen
@@ -1314,7 +1321,7 @@ void main(){${bend}
     // A side every few frames on the way there, so that nobody waits for it. The
     // first picture of all is drawn while the page loads, so take all six.
     const first = !frame++ && seen
-    if (face < 6 && (first || (near && frame % 3 === 0))) {
+    if (face < 6 && (first || (near && frame % (calmFair ? 6 : 3) === 0))) {
       const flat = new T.WebGLRenderTarget(size, size, samples)
       for (const last = first ? 6 : face + 1; face < last; face++) {
         renderer.setRenderTarget(flat)
@@ -1329,7 +1336,10 @@ void main(){${bend}
       flat.dispose()
     }
     whole ||= face === 6
-    material.uniforms.shown.value = whole ? 1 : 0
+    const { shown } = material.uniforms
+    // In the calm fair it comes softly where somebody already looks.
+    const soft = calmFair && seen && !first ? shown.value + 1 / 30 : 1
+    shown.value = whole ? Math.min(1, soft) : 0
   }
   // Something new stands in the fair.
   const renew = () => void (stale = true)
