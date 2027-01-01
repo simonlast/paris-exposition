@@ -32,7 +32,7 @@ test('On a page without WebGPU each plant of a bed is drawn once, with as many l
     show(eye, 1, all)
     for (const kind of kinds) {
       const found = scene.children
-        .filter((m) => m.isInstancedMesh && m.visible && m.name.startsWith(`Bedding · ${kind}`))
+        .filter((m) => m.visible && m.name.startsWith(`Bedding · ${kind}`) && !/others/.test(m.name))
         .flatMap((m) =>
           Array.from({ length: m.count }, (_, i) => {
             m.getMatrixAt(i, matrix)

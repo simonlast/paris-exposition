@@ -24,14 +24,19 @@ export type Off = (distance: number) => number
  * where the eye is. `scene` gets a mesh for each level that somebody needs.
  */
 export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainLevel[]) {
-  const made: (T.InstancedMesh | undefined)[] = []
+  // What the eye sees, and what all others do: mirrors, the sun and the sky. Those have one a good deal
+  // plainer, or each of them would draw every leaf beside the visitor.
+  const made: (T.InstancedMesh | undefined)[][] = [[], []]
+  const from = new T.Vector3(),
+    at = new T.Vector3()
   // Nobody else draws it.
   movesAlone(mesh)
-  const own = Object.entries(mesh.geometry.attributes).filter(
+  const instanced = Object.entries(mesh.geometry.attributes).filter(
     ([, a]) => a instanceof T.InstancedBufferAttribute,
   ) as [string, T.InstancedBufferAttribute][]
   const matrix = new T.Matrix4(),
-    ball = new T.Sphere()
+    ball = new T.Sphere(),
+    colour = new T.Color()
   const balls = Array.from({ length: mesh.count }, (_, i) => {
     mesh.getMatrixAt(i, matrix)
     const { center, radius } = ball.copy(mesh.geometry.boundingSphere!).applyMatrix4(matrix)
@@ -39,63 +44,84 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
   })
   // Three sorts by it, and the page may no longer have the corners to find it.
   if (!mesh.boundingSphere) mesh.computeBoundingSphere()
-  const meshOf = (k: number) => {
-    if (made[k]) return made[k]
-    const from = levels[k].shape(),
+  const meshOf = (k: number, others: number) => {
+    const known = made[others][k]
+    if (known) return known
+    const whole = levels[k].shape(),
       g = new T.BufferGeometry()
-    for (const [name, list] of Object.entries(from.attributes))
+    for (const [name, list] of Object.entries(whole.attributes))
       if (!(list instanceof T.InstancedBufferAttribute)) g.setAttribute(name, list)
-    for (const [name, { array, itemSize }] of own)
+    for (const [name, { array, itemSize }] of instanced)
       g.setAttribute(
         name,
         new T.InstancedBufferAttribute(array.slice(), itemSize).setUsage(T.DynamicDrawUsage),
       )
-    g.setIndex(from.index)
+    g.setIndex(whole.index)
     g.setDrawRange(...(levels[k].range ?? [0, Infinity]))
     const one = new T.InstancedMesh(g, mesh.material, balls.length)
     one.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    if (mesh.instanceColor) one.instanceColor = mesh.instanceColor.clone().setUsage(T.DynamicDrawUsage)
     one.customDepthMaterial = mesh.customDepthMaterial
-    one.castShadow = mesh.castShadow
+    one.castShadow = mesh.castShadow && !!others
     one.receiveShadow = mesh.receiveShadow
     one.frustumCulled = false
     one.boundingSphere = mesh.boundingSphere
-    Object.assign(one.userData, mesh.userData)
-    one.name = `${mesh.name} · plain ${k}`
+    Object.assign(one.userData, mesh.userData, { copies: 0 })
+    one.name = `${mesh.name} · plain ${k}${others ? ' for others' : ''}`
     one.count = 0
+    // A picture of others has none of the eye's copies, and the other way round.
+    one.onBeforeRender = (_renderer, _scene, camera) => {
+      const isEye = at.setFromMatrixPosition(camera.matrixWorld).distanceToSquared(from) < 1e-6
+      one.count = isEye === !others ? one.userData.copies : 0
+    }
+    if (others) one.onBeforeShadow = () => void (one.count = one.userData.copies)
     scene.add(one)
-    return (made[k] = one)
+    return (made[others][k] = one)
+  }
+  const levelFor = (most: number, scale: number) => {
+    let k = levels.length - 1
+    while (k && levels[k].error * scale > most) k--
+    return k
   }
   let before = ''
-  /** What is out of `view` only throws shadows and is seen in mirrors, so it is drawn as from much further off. */
   return (eye: T.Vector3, view: T.Frustum, off: Off) => {
     mesh.visible = false
+    from.copy(eye)
     const taken = balls.map(({ center, radius, scale }) => {
-      const seen = view.intersectsSphere(ball.set(center, radius))
-      const most = off((seen ? 1 : 6) * Math.max(0, center.distanceTo(eye) - radius))
-      let k = levels.length - 1
-      while (k && levels[k].error * scale > most) k--
-      return k
+      const away = center.distanceTo(eye)
+      return [
+        view.intersectsSphere(ball.set(center, radius))
+          ? levelFor(off(Math.max(0, away - radius)), scale)
+          : -1,
+        levelFor(off(6 * away), scale),
+      ]
     })
     const now = taken.join()
     if (now === before) return
     before = now
-    for (const one of made) if (one) one.count = 0
-    taken.forEach((k, i) => {
-      const one = meshOf(k),
-        at = one.count
+    for (const one of made.flat()) if (one) one.userData.copies = 0
+    taken.forEach((own, i) => {
       mesh.getMatrixAt(i, matrix)
-      one.setMatrixAt(at, matrix)
-      for (const [name, { array, itemSize }] of own)
-        for (let c = 0; c < itemSize; c++)
-          one.geometry.attributes[name].array[itemSize * at + c] =
-            levels[k].says?.[name]?.[c] ?? array[itemSize * i + c]
-      one.count = at + 1
+      own.forEach((k, others) => {
+        if (k < 0) return
+        const one = meshOf(k, others),
+          to = one.userData.copies++
+        one.setMatrixAt(to, matrix)
+        if (mesh.instanceColor) mesh.getColorAt(i, colour)
+        if (one.instanceColor) one.setColorAt(to, colour)
+        for (const [name, { array, itemSize }] of instanced)
+          for (let c = 0; c < itemSize; c++)
+            one.geometry.attributes[name].array[itemSize * to + c] =
+              levels[k].says?.[name]?.[c] ?? array[itemSize * i + c]
+      })
     })
-    for (const one of made) {
+    for (const one of made.flat()) {
       if (!one) continue
+      one.count = one.userData.copies
       one.visible = one.count > 0
       one.instanceMatrix.needsUpdate = true
-      for (const [name] of own) one.geometry.attributes[name].needsUpdate = true
+      if (one.instanceColor) one.instanceColor.needsUpdate = true
+      for (const [name] of instanced) one.geometry.attributes[name].needsUpdate = true
     }
   }
 }

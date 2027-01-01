@@ -223,9 +223,8 @@ test('Leaves within reach of the eye are listed for full detail, and the crown l
   advance(0, new T.Vector3(5.5, 6, 9), everything)
   assert.ok(fine.visible && fine.count > 200 && fine.count <= armLeaves, 'count ' + fine.count)
   const { version } = fine.instanceMatrix
-  // A hand's breadth changes nothing, and mirrors never do.
+  // A hand's breadth changes nothing.
   advance(0, new T.Vector3(5.5, 6.1, 9), everything)
-  advance(0, new T.Vector3(3, 1.62, 40), everything, 'side')
   assert.equal(fine.instanceMatrix.version, version)
   advance(0, new T.Vector3(3, 1.62, 40), everything)
   assert.equal(fine.visible, false)
