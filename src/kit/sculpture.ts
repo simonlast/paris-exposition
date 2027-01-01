@@ -5,6 +5,7 @@ import { rad } from '../world/model.ts'
 import { movesAlone } from '../renderer/joined.ts'
 import type { Late as LateShape } from '../renderer/late.ts'
 import { Pictures, sendTurn, takeOver } from '../renderer/pictures.ts'
+import { fineRough } from '../renderer/calm.ts'
 import { probe } from '../renderer/profiling.ts'
 import { broughtShapes, expectsShapes, handShapes } from '../loading/workshop/arrivals.ts'
 import { unzip } from '../loading/workshop/stored.ts'
@@ -43,6 +44,7 @@ export function decodeCast(data: ArrayBuffer, name = 'sculpture'): Cast {
       ),
     )
     g.userData.unit = unit
+    g.userData.rough = fineRough
     return g
   }
   const near = shape(count, faces, true),
@@ -394,6 +396,7 @@ function place(
     const g = new T.BufferGeometry()
     for (const [name, a] of Object.entries(cast.far.attributes)) g.setAttribute(name, a)
     g.setIndex(cast.far.index)
+    g.userData.rough = fineRough
     full = model(cast.late === 'maps' ? cast.near : g, nearFinish)
     full.visible = false
     full.userData.late = true

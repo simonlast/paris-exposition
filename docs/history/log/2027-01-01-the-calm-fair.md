@@ -47,3 +47,10 @@ Repeated draws were meant to stand sorted by their program, but the names they w
 programs came to be made ahead, so the program changed some 1,060 times a picture. Now draws of one program share
 a part (`partFor` in again.ts), stand next to each other there, and the second draws for tiny triangles come behind
 all others. In the test 600 draws change it at most 150 times, 1,200 before.
+
+Where the card is the slow one, a picture was finished 36 ms after the page had begun it, and some 13 of those it
+lay ready and waited. Now the calm fair begins it just early enough to lie ready 4 ms before its turn, by what the
+last five took the card and the page (`until` in ahead.ts, `renderProbe.ready`, below 0 as before). If one comes
+late, 6 ms more are kept in hand at once, and bit by bit less again. A card that keeps up with the screen is left
+alone. Played by a made-up clock with a card of 18.5 ms and a page of 5: 28 ms and not 37 at the same pace. Begun
+sooner than there is room, as tried before this, nothing was won: the card had its work in time already.

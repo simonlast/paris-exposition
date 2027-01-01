@@ -4,7 +4,7 @@ import { twoByTwo } from '../marquetry/pairs.ts'
 import { grownShape, plainOff } from '../marquetry/plain.ts'
 import { aboutOf } from '../marquetry/ready.ts'
 import { sheetOf } from '../marquetry/sheet.ts'
-import { leavesRough } from '../renderer/calm.ts'
+import { fineRough } from '../renderer/calm.ts'
 
 // Grass that brings its own levels (marquetry/grown.ts). The shader lets blades down one after the other
 // as they get farther away, in the order of their rank, while the others broaden to keep the same cover.
@@ -120,7 +120,7 @@ export function bladesOf(tile: T.BufferGeometry, places: Tile[] = [{ x: 0, z: 0,
   )
   // The blades that stand 4 m away are always there, so a lawn that one comes to is never bare.
   all.shape.userData.everywhere = { later: 0.99 * plainOff(4) }
-  all.shape.userData.rough = leavesRough
+  all.shape.userData.rough = fineRough
   return all
 }
 /** As a turn about the vertical has it. */

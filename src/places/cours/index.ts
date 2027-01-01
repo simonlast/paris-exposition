@@ -210,7 +210,7 @@ import {
   villageFrame,
 } from '../jouet/index.ts'
 import { Form, type Finish } from './form.ts'
-import { leavesRough } from '../../renderer/calm.ts'
+import { fineRough } from '../../renderer/calm.ts'
 
 const rad = Math.PI / 180
 const find = (ref: string) => places.find((p) => p.ref === ref)!
@@ -529,7 +529,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
         mesh.userData.sheer = true
       if (panes[name]?.includes(finish)) mesh.userData.sheer = true
       // Loose leaves: from afar a few larger ones stand for many.
-      if (finish === 'leaf') Object.assign(mesh.geometry.userData, { massed: true, rough: leavesRough })
+      if (finish === 'leaf') Object.assign(mesh.geometry.userData, { massed: true, rough: fineRough })
       mesh.userData.shopGlass = finish === 'pane'
       if (finish === 'pane') drawTogether(mesh)
       scene.add(mesh)

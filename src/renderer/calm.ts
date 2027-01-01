@@ -13,8 +13,12 @@ const usual = {
   error: 3,
   /** The same for thin lines, such as strokes of letters. From 2 on they have gaps. */
   lines: 1.5,
-  /** The same for leaves, flowers and grass. At 3 they are large splinters and crowns look torn, where walls do not. */
-  leaves: 1.5,
+  /**
+   * The same for plants, with their trunks and boughs, for carvings, and for walls with rows of narrow slots and
+   * reeds. At 3 leaves are large splinters, thin boughs go and thick ones end in mid-air, and of a row of slots some
+   * are there and some are not. Plain walls show none of that.
+   */
+  fine: 1.5,
   /**
    * The same for all shadows but those of lines, in dots of the map, which are 23 mm wide. They are never finer
    * either, or a place would look other on the way back. At 2 a jump to Moser's garden asks for 27 MB more.
@@ -103,5 +107,5 @@ export function calmFrom(search: string, path = ''): typeof usual | undefined {
 }
 export const calm =
   typeof location === 'undefined' ? undefined : calmFrom(location.search, location.pathname)
-/** How many times as far off as all else leaves, flowers and grass may be (`rough` in a geometry's `userData`). */
-export const leavesRough = calm ? calm.leaves / calm.error : 1
+/** How many times as far off as all else what is fine may be (`rough` in a geometry's `userData`). */
+export const fineRough = calm ? calm.fine / calm.error : 1
