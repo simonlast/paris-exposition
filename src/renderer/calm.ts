@@ -11,6 +11,8 @@ const usual = {
    * have gaps. The first part of a place's file has what 3 needs, and the views ask for what else they miss.
    */
   error: 2,
+  /** The same for a shadow, in dots of its map. It is never finer either, or a place would look other on the way back. */
+  shade: 2,
   /** What is less than so many of those dots wide is left out. */
   least: 0.4,
   /** No picture is longer than so many dots, from the start and for good. */

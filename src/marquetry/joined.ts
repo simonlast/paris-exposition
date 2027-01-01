@@ -815,6 +815,11 @@ export type Options = {
   height?: number
   /** How many of those dots a shape may be off (0.75). It never changes. */
   error?: number
+  /**
+   * How many dots of its map a shape may be off in a shadow, whatever is there. Then a shadow is the same
+   * whoever came by before. Without it the finest is taken that is there, up to a fifth of a dot.
+   */
+  shade?: number
   /** What is less than so many of them wide is left out (0). */
   least?: number
   /** At most so many bytes on the card for shapes, where it would have room for more. */
@@ -1254,6 +1259,7 @@ export function* joining(
     find,
     height: viewHeight = 1300,
     error = usual,
+    shade,
     least: thinnest = 0,
     room = Infinity,
     stays,
@@ -2175,7 +2181,8 @@ export function* joining(
       thinnest: thinnest / error,
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
-      flat: (probe?.flat ?? (0.2 * error) / usual) * texel * (softer.get(camera) ?? 1),
+      flat: (probe?.flat ?? shade ?? (0.2 * error) / usual) * texel * (softer.get(camera) ?? 1),
+      lax: shade && 1,
       passing: !!texel && byParts.has(camera),
       // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
       // may need more than that: a shadow that is a little coarse shows less than a leaf that is.
