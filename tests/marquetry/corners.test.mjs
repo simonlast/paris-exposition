@@ -104,6 +104,20 @@ test('Any lit finish of joined shapes can be laid on at the corners, where it kn
   assert.match(first, /turnX_/)
   assert.doesNotMatch(first, /textureLod\(/)
 })
+test('The height of a grain tilts nothing at a corner, but how fine a pattern is stays known', () => {
+  const grainy = lit.replace(
+    'Light mine',
+    `float grain=sin(vMapUv.x);vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
+vec3 over=dFdx(grain)*cross(py,normal)+dFdy(grain)*cross(normal,px);vec2 both=vec2(dFdx(grain),dFdy(grain));
+float fine=length(vec2(dFdx(grain),dFdy(grain)))+fwidth(grain);normal+=over*fine*both.x;Light mine`,
+  )
+  const [first] = smallOf(grainy).stages
+  // Names may get a suffix on the way.
+  const calls = (name) => [...first.matchAll(RegExp(`\\b${name}[XY]_\\(\\s*grain`, 'g'))].length
+  assert.equal(calls('tilt'), 4)
+  assert.equal(calls('step'), 4)
+  assert.match(first, /float tiltX_\(float v,\s*vec3 by\)\s*\{\s*return 0\.;/)
+})
 test('What only bears the name of a part of something is not read', () => {
   // `color` is a part of the light, and nobody reads the one that arrives.
   assert.deepEqual(smallOf(lit).reflection.attributes, toVulkan(joined, lit).reflection.attributes)
