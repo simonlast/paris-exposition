@@ -600,6 +600,7 @@ const pictures = inTime(
   },
   () => probe?.ready ?? (calmFair ? 4 : -1),
 )
+if (probe) probe.hand = pictures.told
 // For the log: whether this picture had to wait for the card, and when the one before was begun. Only
 // pictures that follow each other tell how fast they come.
 let held = false,

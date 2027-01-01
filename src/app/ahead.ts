@@ -39,8 +39,8 @@ export function inTime(
     held = false,
     // Since when that one has been ready.
     lies: number | undefined
-  /** From now on more is kept in hand, and bit by bit less again. */
-  const late = () => void (wary = Math.min(20, wary + 6))
+  /** From now on more is kept in hand, and with each picture less again. */
+  const late = () => void (wary = Math.min(12, wary + 4))
   const ranked = (list: number[]) => [...list].sort((a, b) => a - b)
   /** Until when the next picture can wait, or 0. */
   function until() {
@@ -60,6 +60,8 @@ export function inTime(
     timer = setTimeout(() => (next ?? soon)?.(), Math.max(0, when - performance.now()))
   }
   return {
+    /** For timing: what is kept in hand beyond `ready`, and how long the next picture still has to wait. */
+    told: () => ({ wary, waits: Math.max(0, until() - performance.now()), card, page }),
     /** Whether the next picture has to wait. `time` is that of the frame. */
     full(time: number) {
       const waits = under <= most() && until() > performance.now()
@@ -98,11 +100,10 @@ export function inTime(
         card = [...card, long].slice(-some)
         done = turned = now
         under--
+        // By a share and with every picture, or a few late ones a second would keep it at its most.
+        wary *= 0.98
         // The page hears of it only once its own work is done. So the next one came late if it has just come.
-        if (under && lies !== undefined) {
-          if (now - lies < 1) late()
-          else wary = Math.max(0, wary - 0.05)
-        }
+        if (under && lies !== undefined && now - lies < 1) late()
         lies = undefined
         if (under <= most()) goes()
       }
