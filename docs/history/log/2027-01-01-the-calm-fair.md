@@ -35,3 +35,8 @@ out there too (`seenThrough`): four draws of them took a third of the mirror's c
 Of 201 ways to lay colour on, 65 lit tiny triangles at their corners. They were made for the full fair's light,
 and each is one more way at the door and one more draw for every group of its finish. The short light goes without
 (`small`).
+
+Each camera's choice went to the card in two pieces of its own, so a picture with the river in it took some five,
+and between two of them the card may stand still until the browser has read the next. What a camera sees is now
+copied over in its turn and not written at once, so a picture is one piece unless shapes arrive in it. Whatever is
+written while something before still needs the old numbers hands that over first, as before.

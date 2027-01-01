@@ -269,6 +269,18 @@ export async function drawPieces(canvas, context, read, wait) {
     }
     pictures[name] = Array.from(await read(wide, high))
     if (place === places[0]) {
+      // Between two pieces of a picture the card may stand still, however many cameras see something of it.
+      const card = renderer.getContext().getExtension('MARQUETRY_card')
+      if (card) {
+        const from = card.epoch()
+        camera.position.x = x + 0.2
+        camera.updateMatrixWorld()
+        draw()
+        await wait()
+        const pieces = card.epoch() - from
+        console.info(`a picture goes to the card in ${pieces}`)
+        if (pieces > 1) console.error('A picture goes to the card in several pieces')
+      }
       let off = 0
       for (let i = 0; i < plain.length; i += 4)
         if ([0, 1, 2].some((k) => Math.abs(plain[i + k] - pictures[name][i + k]) > 24)) off++
