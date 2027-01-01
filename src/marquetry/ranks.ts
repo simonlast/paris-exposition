@@ -32,14 +32,15 @@ export const firstly = 0,
   last = 2
 /**
  * In what turn somebody may ask while a new place comes. What the eye misses there, or is known to miss,
- * is first. What throws shade into its picture fills the time in which the eye lacks nothing that is not on
- * its way. All else waits, however much it is missed: on a line of 100 Mbit/s the store of the whole scene
- * took so much of it that the picture was whole after 7.6 s instead of 3.
+ * is first. What throws shade into its picture ('cast') fills the time in which the eye lacks nothing that is
+ * not on its way, and comes right behind it. All else waits, however much it is missed, also what the sun sees
+ * besides, which is most of it. On a line of 100 Mbit/s the store of the whole scene took so much that the picture
+ * was whole after 7.6 s instead of 3, and its shade after 9.
  */
 export const turnFor = (who: string, by: number) =>
   by >= foremost || who === 'eye' || who === 'goal' || who === 'first' || who === 'view'
     ? firstly
-    : who === 'cast' || who === 'sun'
+    : who === 'cast'
       ? then
       : last
 /** How many steps of those who are second may be on their way at once meanwhile. */

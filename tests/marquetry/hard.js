@@ -858,6 +858,48 @@ export const cases = {
     }
     return pictures
   },
+  // After a leap what throws shade into the picture comes right behind the picture, and what throws it elsewhere
+  // only then. Once the first has come the shade in the picture is as it will be.
+  async 'the shade after a leap'(plain, told) {
+    const it = await open(plain, {}, undefined, spread())
+    await it.ready
+    const { camera } = it.world
+    look(camera, 0, 9, 0)
+    await it.rest()
+    const { joined, renderer } = it
+    // The map holds the whole valley, so the sun had all it needs. Now it needs finer shapes everywhere.
+    if (!plain) window.renderProbe.flat = 0.02
+    // Part of the valley lies behind whoever stands here.
+    look(camera, there[0], there[1], there[2] + 0.4)
+    renderer.shadowMap.needsUpdate = true
+    if (plain) await it.rest()
+    else {
+      const store = joined.store()
+      store.counts = {}
+      let whole = 0,
+        pictures = 0
+      for (; pictures < 900 && whole < 3; pictures++) {
+        joined.alone()
+        if (joined.recast()) renderer.shadowMap.needsUpdate = true
+        it.draw()
+        await it.turn()
+        const { rough, seen } = joined.told()
+        whole = pictures > 2 && rough <= 0.01 * seen && !joined.shadeLacks() ? whole + 1 : 0
+      }
+      const sent = (who) => store.counts[who]?.sent ?? 0
+      told.before = { pictures, ...structuredClone(store.counts) }
+      if (whole < 3 || !sent('cast') || sent('sun'))
+        throw Error('The shade came in the wrong order: ' + JSON.stringify(told))
+    }
+    const early = await it.picture()
+    if (!plain) {
+      for (let k = 0; k < 60; k++) (joined.alone(), it.draw(), await it.turn())
+      await it.rest()
+      told.after = { sun: joined.store().counts.sun?.sent ?? 0 }
+      if (!told.after.sun) throw Error('All the sun sees is in the picture: ' + JSON.stringify(told))
+    }
+    return { 'as soon as it is whole': early, 'at rest': await it.picture() }
+  },
   // With a full store the sun's map is drawn ever more seldom while one goes on. A leap ends that: the new
   // place shows the shadows of the little that was there until its map is drawn again.
   async 'a leap after a long walk with too little memory'(plain, told) {

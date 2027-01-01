@@ -388,6 +388,11 @@ export function storeOf(
     aside?: boolean
   }
   let asked: Asked[] = []
+  // A view doesn't ask for what somebody else misses more. But while a new place comes, what others want hangs, so
+  // whoever has a turn must be heard all the same: the eye missed what the store of the whole scene had begun to
+  // ask for, and saw it only once all may come again.
+  const waitsFor = ({ shape, step, by, turn }: Asked) =>
+    store.reader?.waits?.(shape, step, alone && turn !== firstly ? 0 : by)
   // These and the ones that are being read, by name.
   const pending = new Map<number, Asked>()
   const want = (wish: Omit<Asked, 'at' | 'guess' | 'turn'>) => {
@@ -396,7 +401,7 @@ export function storeOf(
     if (one.turn === firstly) told = true
     asked.push(one)
     pending.set(nameOf(one.shape, one.step), one)
-    store.reader?.waits?.(one.shape, one.step, one.by)
+    waitsFor(one)
   }
   // Whether whoever set out for the place of a list is there.
   let arrived = true
@@ -1204,12 +1209,12 @@ export function storeOf(
       one.guess &&= guesses.has(who)
       const turn = turnFor(who, by)
       const sooner = turn < one.turn
-      if (sooner) one.turn = turn
+      if (sooner) [one.turn, one.who] = [turn, who]
       if (turn === firstly) told = true
       if (by <= 1.001 * one.by && !(alone && sooner)) return
       one.by = Math.max(one.by, by)
       by = one.by
-      store.reader?.waits?.(shape, step, by)
+      waitsFor(one)
       if (one.reads) void Promise.resolve(shape.read(step, by)).catch(() => {})
       askUnder(shape as Inner, step, by, who)
       return
@@ -1378,7 +1383,7 @@ export function storeOf(
     for (const one of asked)
       if (one.who === 'first') {
         one.by /= first
-        store.reader?.waits?.(one.shape, one.step, one.by)
+        waitsFor(one)
       }
   }
   /** Nobody is on the way anywhere any more. What still waits for that is asked for by whoever sees it. */
@@ -1595,13 +1600,16 @@ export function storeOf(
       if (elsewhere)
         for (const one of pending.values()) if (one.who !== 'first' && one.by < foremost) one.turn = last
       for (const one of pending.values())
-        if (one.reads && one.turn !== firstly && !one.aside) {
+        if (one.turn !== firstly) {
+          waitsFor(one)
+          if (!one.reads || one.aside) continue
           one.aside = true
           aside++
           void Promise.resolve(one.shape.read(one.step, 0)).catch(() => {})
         }
       return
     }
+    for (const one of pending.values()) if (one.turn !== firstly) waitsFor(one)
     for (const one of asked) if (one.turn !== firstly) [one.call, one.at] = [calls, performance.now()]
   }
   /** Reads a step that was asked for, or takes it in if it is at hand. False if there is no room. */
@@ -1623,7 +1631,7 @@ export function storeOf(
           (pieces) => {
             lost.delete(name)
             if (pending.get(name) === one) pending.delete(name)
-            came.push({ shape, step, by: one.by, pieces, who, turn: one.turn })
+            came.push({ shape, step, by: one.by, pieces, who: one.who, turn: one.turn })
           },
           (error) => {
             // It was called off for a new place, and waits its turn again.
