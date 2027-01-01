@@ -971,6 +971,37 @@ test('While a new place comes nothing is read but for the eye, and the rest goes
   assert.deepEqual(names(), ['0 0', '2 0', '4 0'])
 })
 
+test('While a new place comes the eye is heard about what others had asked for, however much they miss it', async () => {
+  const { store, shapes, rest, names } = await onALine()
+  const waits = new Map()
+  const reader = {
+    moved() {},
+    turned() {},
+    uses: () => true,
+    usedAt: () => 0,
+    clock: () => 0,
+    unsure: () => false,
+    heard: () => 0,
+    wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+  }
+  store.reader = { ...reader, waits: (shape, step, by) => waits.set(shape, by) }
+  store.ask(shapes[0], 0, 90, 'outline')
+  store.ask(shapes[1], 0, 3, 'eye')
+  assert.deepEqual([...waits.values()], [90, 3])
+  // What the eye missed before the leap is missed no more either.
+  store.only(true, true)
+  assert.deepEqual([...waits.values()], [0, 0])
+  store.ask(shapes[2], 0, 90, 'outline')
+  assert.equal(waits.get(shapes[2]), 0)
+  store.ask(shapes[0], 0, 2, 'eye')
+  assert.ok(waits.get(shapes[0]) >= 2)
+  await rest()
+  store.load(1e9)
+  assert.deepEqual(names(), ['0 0'])
+  store.only(false)
+  assert.equal(waits.get(shapes[2]), 90)
+})
+
 test('What the page writes itself waits for no line, and a picture takes in no more of it than it may', async () => {
   const { store, shapes, rest } = await onALine()
   const slow = shapes.slice(0, 6),

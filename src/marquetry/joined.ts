@@ -3464,6 +3464,14 @@ export function* joining(
       (views.cast
         ? castLacks()
         : store!.brings('sun') || views.sun.told.came > 0 || shadows.since(frames) < 10),
+    /**
+     * Whether a shadow in the picture would still be that of a block after a leap. Nothing where nobody has just
+     * leapt: then whatever stands close by has to have its outline (`shapeless`).
+     */
+    shadeCrude() {
+      const told = justLanded() ? views?.cast?.told : undefined
+      return told && told.rough > 0.01 * told.seen
+    },
     /** Whether shadows lacked something that has come since. */
     recast() {
       const told = views?.sun.told
