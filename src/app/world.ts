@@ -120,6 +120,7 @@ import { streetMaterials } from '../kit/streetMaterials'
 import { cityShade, closeCity, reflectedCity, roughPlants } from '../kit/kit'
 import { skyline } from '../places/city/index'
 import { byWebGPU, core, cutting } from '../renderer/cutting'
+import { aside } from './aside.ts'
 import { cardThere } from '../marquetry/support.ts'
 import { sunCircle } from '../renderer/sunCircle'
 import { shadeFromFiles, shadeNear } from '../renderer/farShade'
@@ -144,8 +145,14 @@ async function openCard(canvas: HTMLCanvasElement) {
 
 // What is first needed farther on in the fair, or only by photographs. They would wait for up to a
 // hundred programs, made one after the other while the page stands still. So the card makes them
-// once the visitor walks, a few at a time. `waits` tells whether somebody waits for a photograph.
-async function prepareLater(over: Awaited<ReturnType<typeof openCard>>, waits: () => boolean, most = 4) {
+// once the visitor walks, a few at a time. `waits` tells whether somebody waits for a photograph, `moves`
+// whether they are on their way.
+async function prepareLater(
+  over: Awaited<ReturnType<typeof openCard>>,
+  waits: () => boolean,
+  moves: () => boolean,
+  most = 4,
+) {
   if (!laterShaders) return
   const { readBeside } = await import('../marquetry/keptBeside.ts')
   const ways = await again(() => readBeside(laterShaders, over.shaders))
@@ -154,14 +161,9 @@ async function prepareLater(over: Awaited<ReturnType<typeof openCard>>, waits: (
   const make = (some: typeof all) =>
     over.makes.ahead({ layouts, ways: some }, (name) => over.shaders.get(name), most)
   await make(all.slice(0, door))
-  // Those only save time, so nobody waits for them, and they hold nobody up.
-  const besides = async () => {
-    for (let i = door; i < all.length; i += 4) {
-      while (waits()) await new Promise((done) => setTimeout(done, 100))
-      await make(all.slice(i, i + 4))
-    }
-  }
-  void besides().catch((e) => console.warn(e))
+  // Those only save time, so nobody waits for them. Made while somebody walks they held pictures up for
+  // 150 ms, time and again in the first ten seconds.
+  void aside(all.slice(door), 4, make, () => waits() || moves()).catch((e) => console.warn(e))
 }
 
 // Tell whoever times the opening when something it waits for has come.
@@ -891,6 +893,7 @@ export async function world(
   let previousHeight = 0
   // When the view last changed.
   let movedAt = 0
+  const moves = () => performance.now() - movedAt < 500
   // While the pictures of the way in still fade before it, nobody sees what the scene lacks behind them.
   let shows: (() => void) | undefined
   // Pictures of what was made after the first look stay small as long, so that the line is free for shapes.
@@ -1496,7 +1499,7 @@ export async function world(
           if (over)
             void risen
               .then(() => behindTheDoor(over))
-              .then(() => prepareLater(over, () => !shown))
+              .then(() => prepareLater(over, () => !shown, moves))
               .catch((e) => console.warn(e))
               .then(() => hurried)
               .finally(() => {
@@ -1815,7 +1818,7 @@ export async function world(
     lastPart = part
     if (lens && unprepared) {
       if (over && !hurried)
-        hurried = risen.then(() => prepareLater(over, () => !shown, 12)).catch(() => {})
+        hurried = risen.then(() => prepareLater(over, () => !shown, moves, 12)).catch(() => {})
       waitsFor('ways to draw')
       hush(besides)
       since = performance.now()
