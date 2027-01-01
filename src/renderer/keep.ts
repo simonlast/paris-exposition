@@ -1115,7 +1115,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6, lasting = 
     short = false
     for (const kept of ready) {
       // Half a size more than needed, and five metres ahead.
-      const needed = levelAgain(kept, eyes, focal * Math.SQRT2, 5)
+      // One that has all its dots for good is never looked at again.
+      const needed = lasting && !kept.level ? 0 : levelAgain(kept, eyes, focal * Math.SQRT2, 5)
       const level = lasting ? 0 : needed
       bytes += sizeOf(kept, kept.level)
       short ||= needed < kept.level
