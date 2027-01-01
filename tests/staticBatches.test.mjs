@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { renderStatic, standsStill } from '../src/renderer/staticBatches.ts'
+import { renderStatic, standsStill, tooSmall } from '../src/renderer/staticBatches.ts'
 import { paneMasks } from '../src/renderer/paneMask.ts'
 
 test('The box of a set that stands still holds every corner of its copies, with half a centimetre to spare', () => {
@@ -34,4 +34,19 @@ test('The box of a set that stands still holds every corner of its copies, with 
   )
   assert.deepEqual(seen, expected.expandByScalar(0.005))
   assert.ok(mesh.visible)
+})
+
+test('A mirror leaves out what is smaller than a share of its distance, and water seen from below', () => {
+  const mesh = new T.Mesh(),
+    bounds = new T.Box3(new T.Vector3(-1, 0, -1), new T.Vector3(1, 1, 1))
+  const from = (z, y = 0.5) => tooSmall({ mesh, bounds }, new T.Vector3(0, y, z), 0.01)
+  // It is 3 m from corner to corner, so the limit is 300 m from its side.
+  assert.equal(from(300), false)
+  assert.equal(from(302), true)
+  assert.equal(from(-302), true)
+  assert.equal(from(0), false, 'Whoever stands in it sees it')
+  mesh.userData.facesUp = true
+  assert.equal(from(10, -5), true)
+  assert.equal(from(10, 5), false)
+  assert.equal(tooSmall({ mesh, bounds: new T.Box3() }, new T.Vector3(), 0.01), false, 'Of unknown size')
 })

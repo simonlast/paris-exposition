@@ -7,7 +7,8 @@ import { onLayers } from './onLayers.ts'
 import { paneMasks } from './paneMask.ts'
 import { shutAway } from './rooms.ts'
 import type { shopOccluders } from './occluders.ts'
-import { isWatched, joinedIn, type Hidden } from './joined.ts'
+import { isWatched, joinedIn, softer, sparser, type Hidden } from './joined.ts'
+import { calm } from './calm.ts'
 
 // The eight corners of an affine instance box repeat each endpoint four
 // times. Each row reaches its lower bound at the corner chosen by the
@@ -194,18 +195,48 @@ function still(scene: T.Scene) {
   standing.set(scene, list)
   return list
 }
-// Whether nothing of it can show. Something placed again is measured again.
-function unseen(item: Standing, frustum: T.Frustum, cover: Cover, eye: T.Vector3) {
+// Something placed again is measured again.
+function boxOf(item: Standing) {
   const { mesh, bounds } = item
   const version = mesh instanceof T.InstancedMesh ? mesh.instanceMatrix.version : 0
   if (item.placed !== version) {
     enclose(item)
     item.placed = version
   }
+  return bounds
+}
+// Whether nothing of it can show.
+function unseen(item: Standing, frustum: T.Frustum, cover: Cover, eye: T.Vector3) {
+  const { mesh } = item,
+    bounds = boxOf(item)
   return (
     !bounds.isEmpty() &&
     (!frustum.intersectsBox(bounds) || shutAway(mesh, eye, bounds) || cover.hidden(bounds))
   )
+}
+
+const extent = new T.Vector3()
+/**
+ * What a mirror leaves out of all that isn't chosen by the card, by the same rule as there (`sparser`): what
+ * is smaller than `least`, a share of its distance. And what is flat and only shows from above
+ * (`userData.facesUp`), if its eye is below.
+ */
+export function tooSmall(
+  { mesh, bounds }: Pick<Standing, 'mesh' | 'bounds'>,
+  eye: T.Vector3,
+  least: number,
+) {
+  if (bounds.isEmpty()) return false
+  if (mesh.userData.facesUp && eye.y < bounds.min.y) return true
+  return bounds.getSize(extent).length() < least * bounds.distanceToPoint(eye)
+}
+/** How small that is for a camera, or nothing if it leaves out nothing. */
+function leastFor(renderer: T.WebGLRenderer, camera: T.Camera) {
+  if (!calm || !sparser.has(camera)) return 0
+  const rows = renderer.getRenderTarget()?.viewport.w
+  if (!rows) return 0
+  const dots = calm.least * (softer.get(camera) ?? 1) * sparser.get(camera)!
+  return (2 * dots) / (camera.projectionMatrix.elements[5] * rows)
 }
 
 // A picture that several frames share: which part of the things this one draws. What is
@@ -253,6 +284,18 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
           mesh.visible = false
         }
       }
+      const least = leastFor(renderer, camera)
+      if (least) {
+        stood.setFromMatrixPosition(camera.matrixWorld)
+        for (const item of still(scene)) {
+          const { mesh } = item
+          if (!mesh.visible || !mesh.layers.test(camera.layers) || joined?.draws(mesh)) continue
+          boxOf(item)
+          if (!tooSmall(item, stood, least) || isWatched(mesh)) continue
+          restore.push(mesh)
+          mesh.visible = false
+        }
+      }
       // Both rows render their opaque supports in the river. Use the
       // reflected near plane on the water, never the eye's clipping plane.
       const backings = walls || (water && camera.layers.isEnabled(4) && camera.layers.isEnabled(5))
@@ -278,7 +321,11 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
           mesh.visible = false
           continue
         }
-        if (!view.intersectsBox(bounds) || hidden(bounds, mesh)) {
+        if (
+          !view.intersectsBox(bounds) ||
+          hidden(bounds, mesh) ||
+          (least && tooSmall({ mesh, bounds }, stood, least))
+        ) {
           restore.push(mesh)
           mesh.visible = false
         }
