@@ -179,6 +179,7 @@ const thrifty =
  * keeps only what it needs where it is.
  */
 function roomForPictures() {
+  if (calmFair) return calmFair.pictures
   const { deviceMemory = 8 } = navigator as { deviceMemory?: number }
   return deviceMemory > 8 ? 1.5e9 : undefined
 }
@@ -266,7 +267,7 @@ export async function world(
     const first = unzipBeside(pieces[0])
     // Some places have a file with all that is drawn there.
     const place = fromTheGate ? firstView : opening && nearest(knownPlaces, opening)?.[5]
-    const apart = readingApart(pieces, first, byWebGPU && !probe?.lists)
+    const apart = readingApart(pieces, first, byWebGPU && !probe?.lists, !!calmFair)
     // Whoever comes back to where they stood last has a list of their own. The site has some for
     // where others often come.
     const go = async (place: string): Promise<Known> => {

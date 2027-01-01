@@ -1,4 +1,4 @@
-import { firstRound, readDrawn, type ComingDrawn, type Cut } from './drawn.ts'
+import { firstOf, firstRound, readDrawn, type ComingDrawn, type Cut } from './drawn.ts'
 import { readPieces, type Piece } from './file.ts'
 import { fetcher, unpackSmall } from './files.ts'
 import type { Known, Steps } from './first.ts'
@@ -33,7 +33,7 @@ export type Ask =
   /** Places that somebody may go to next. */
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
-  | { place: string; of: number; later?: boolean }
+  | { place: string; of: number; later?: boolean; rough?: boolean }
   /**
    * A file like those has the outlines of the whole scene, and goes by the number 0. What is furthest
    * off without comes at once, the rest with `true`.
@@ -304,26 +304,29 @@ async function outline(file: string) {
     onLine--
   }
 }
-async function goTo(place: string, of: number, later = false) {
+async function goTo(place: string, of: number, later = false, rough = false) {
   goal?.stop.abort()
   const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
   onLine++
   try {
     const { signal } = mine.stop
     await rush
-    const line = later ? inTwo(picture, released, lasting()) : lasting()
+    const line = later || rough ? inTwo(picture, released, lasting()) : lasting()
     const file = atOnce(await wholeFile(place, await store, { signal, priority: 'high' }, line))
     const { where } = await library!
     const all = await readDrawn(file, where, unpackSmall)
     if (goal !== mine) return
     mine.coming = all
-    post({ steps: new Map(), drawn: all.drawn, of })
     const last = firstRound(all.drawn)
-    if (last >= 0 && all.ends(last) > picture) release()
+    const ends = rough && last >= 0
+    post({ steps: new Map(), drawn: ends ? firstOf(all.drawn) : all.drawn, of })
+    if (last < 0 || all.ends(last) > picture) release()
     // The parts come in their order.
     if (last >= 0) await all.part(last)
     post({ complete: of })
-    await all.whole
+    // The rest is for a finer picture than is ever shown.
+    if (ends) mine.stop.abort()
+    else await all.whole
     mine.whole = true
   } catch (error) {
     // Its shapes come block by block.
@@ -368,7 +371,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     )
     return
   }
-  if ('place' in data) return void goTo(data.place, data.of, data.later)
+  if ('place' in data) return void goTo(data.place, data.of, data.later, data.rough)
   if ('looks' in data) return looks()
   if ('pause' in data) return pause(data.pause)
   if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))

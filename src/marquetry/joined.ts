@@ -668,7 +668,7 @@ const longest = 3 * 2048
 const gap = 512
 // How far off a piece may be drawn, in pixels of a window of the height that is asked for. It is the same
 // at rest and in motion, so nothing changes its shape as one stops or sets off.
-const error = 0.75
+const usual = 0.75
 // Cameras whose picture is not looked at as closely as the view itself, and how many times
 // larger an error may be there.
 export const softer = new WeakMap<T.Camera, number>()
@@ -809,6 +809,12 @@ export type Options = {
   find?: Find
   /** The height in dots that detail is chosen for, however large the window is. */
   height?: number
+  /** How many of those dots a shape may be off (0.75). It never changes. */
+  error?: number
+  /** What is less than so many of them wide is left out (0). */
+  least?: number
+  /** At most so many bytes on the card for shapes, where it would have room for more. */
+  room?: number
   /** Which camera is the visitor's own, not that of a mirror. The first one if not told. */
   isEye?: (camera: T.Camera) => boolean
   /**
@@ -1234,6 +1240,9 @@ export function* joining(
     more = false,
     find,
     height: viewHeight = 1300,
+    error = usual,
+    least: thinnest = 0,
+    room = Infinity,
     isEye: eyes,
     metre = 1,
     sunLayer,
@@ -2147,9 +2156,10 @@ export function* joining(
       sides: planes,
       eye: [at[12], at[13], at[14]],
       slope: slopeFor(eye, texel),
+      thinnest: thinnest / error,
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
-      flat: (probe?.flat ?? 0.2) * texel * (softer.get(camera) ?? 1),
+      flat: (probe?.flat ?? (0.2 * error) / usual) * texel * (softer.get(camera) ?? 1),
       passing: !!texel && byParts.has(camera),
       // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
       // may need more than that: a shadow that is a little coarse shows less than a leaf that is.
@@ -2938,7 +2948,7 @@ export function* joining(
     async refine(cut: Cutter, together = false, later = 0) {
       atOnce = together
       const fixed = standing()
-      const most = probe?.room ?? roomFor(!!card)
+      const most = Math.min(probe?.room ?? roomFor(!!card), room)
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
       store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share, metre)

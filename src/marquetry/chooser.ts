@@ -107,6 +107,8 @@ export interface Still {
 }
 /** What a view needs. */
 export type Look = {
+  /** How many times as wide as an error that can just be seen anything has to be, or it is left out. */
+  thinnest?: number
   /** The six sides of the view: x, y, z, constant. */
   sides: ArrayLike<number>
   eye: ArrayLike<number>
@@ -299,7 +301,7 @@ const standing =
   'fn stands(c:Copy,p:vec3f)->vec3f{let v=vec4f(p,1.);return vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));}'
 const chunked = 'struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};'
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,thin:f32,};
 // Whether a group is written in blocks, see blockOf in shows.ts.
 fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 ${copied}
@@ -401,6 +403,8 @@ fn consider(id:u32){
   if(look.around==0u&&outside(at,some.ball.w*c.most)){return;}
   // Small things hide next to nothing.
   if(look.solid>0u&&some.ball.w*c.most<${smallest}*distance(at,look.eye)){return;}
+  // And this is all there is of something too thin to be seen, in the form it has from furthest away.
+  if(some.error>=1e19&&look.flat<=0.&&2.*some.ball.w*c.most<look.thin*look.slope*distance(at,look.eye)){return;}
   // All of these are finer than anyone can see from here.
   if(some.error<1e19&&over(c,some.reach,some.error)*look.near<=1.){return;}
   if(look.go>0u){
@@ -1724,6 +1728,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           whole.set([1, half, how.turns ?? 0, ++nth], 148)
           words[152] = how.moved ?? 0
         }
+        words[153] = to.thinnest ?? 0
         const chunksFor = how.twice ? left! : work!
         device.queue.writeBuffer(look, 0, words)
         const held = card.textureOf(store.texture())

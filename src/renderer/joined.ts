@@ -2,6 +2,7 @@
 import type * as T from 'three'
 import { joining, runsOn, type Find } from '../marquetry/joined.ts'
 import { atOnce } from '../marquetry/turns.ts'
+import { calm } from './calm.ts'
 import { sunOnly } from './cast.ts'
 
 export * from '../marquetry/joined.ts'
@@ -27,6 +28,9 @@ export const joinInTurns = (
     more,
     find,
     height: viewHeight,
+    error: calm?.error,
+    least: calm?.least,
+    room: calm?.shapes,
     isEye: (camera) => camera.layers.isEnabled(3),
     sunLayer: sunOnly,
   })

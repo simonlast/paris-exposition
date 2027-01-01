@@ -130,6 +130,15 @@ export function firstRound(drawn: Drawn) {
   return last
 }
 
+/** Only what the first picture needs, for a scene that never shows more than that. */
+export const firstOf = (drawn: Drawn): Drawn =>
+  new Map(
+    [...drawn].flatMap(([where, lots]) => {
+      const some = lots.flatMap((lot, n) => (needs(lots, n) ? [{ ...lot, round: 0 }] : []))
+      return some.length ? [[where, some] as const] : []
+    }),
+  )
+
 /** Such a file while it still comes. */
 export type ComingDrawn = Pick<Coming, 'whole' | 'part' | 'ends'> & { drawn: Drawn }
 /** Reads it as it comes. `whereOf` knows the shapes of the library at hand. */

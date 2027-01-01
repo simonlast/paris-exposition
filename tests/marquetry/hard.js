@@ -12,9 +12,9 @@ const wide = 480,
 const wait = () => new Promise((next) => setTimeout(next))
 
 export { open as openForTest }
-async function open(plain, size = {}, canvas = document.createElement('canvas'), again, cut) {
+async function open(plain, size = {}, canvas = document.createElement('canvas'), again, cut, join) {
   const world = again ?? valley({ trees: 30, grass: 800, houses: 3, walkers: 60, ...size })
-  const shown = await stage(canvas, world, { plain, show: false, cut: cut ?? ((job) => cutShape(job)) })
+  const shown = await stage(canvas, world, { plain, show: false, join, cut: cut ?? ((job) => cutShape(job)) })
   shown.size(wide, high)
   const { joined, renderer } = shown
   // The card has drawn it and told what it lacks, or the next frame knows nothing new.

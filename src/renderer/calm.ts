@@ -5,8 +5,18 @@ const usual = {
   /** So many dots at most, and so many to one of the page. */
   dots: 1.6e6,
   ratio: 1.5,
-  /** How far off a shape may be, in dots of the picture: for the eye, and for what mirrors and sun see. */
-  error: 2,
+  /**
+   * How far off a shape may be, in dots of a picture of 1,300 lines. Four times what the full fair allows, which is
+   * what the first part of a place's file has: so that part is all that is fetched for a place, and nothing after it.
+   */
+  error: 3,
+  /** What is less than so many of those dots wide is left out. */
+  least: 0.4,
+  /** No picture is longer than so many dots, from the start and for good. */
+  picture: 1024,
+  /** So many bytes on the card for shapes, and for pictures before those far away get smaller. */
+  shapes: 2 ** 30,
+  pictures: 7e8,
   /** How dark the sky's light gets in corners, from 0 to 1. At 0 nobody works it out. */
   corners: 1,
   /** Whether a picture takes in what the ones before have shown, 1 or 0. */
