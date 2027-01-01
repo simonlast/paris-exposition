@@ -47,6 +47,7 @@ const recorder = () => {
     state: { bindTexture() {}, unbindTexture() {} },
     getContext: () => ({ copyTexSubImage2D() {} }),
     setRenderTarget: (t) => (target = t),
+    getCurrentViewport() {},
     render: (_, camera) => drawn.push({ target, camera: camera.clone() }),
   }
 }

@@ -154,6 +154,7 @@ test('The shop can hide a fixed city batch only in the eye that sees the opaque 
       {
         shadowMap: { needsUpdate: shadow, autoUpdate: false },
         getRenderTarget: () => null,
+        getCurrentViewport() {},
         setRenderTarget() {},
         render() {
           assert.equal(mesh.visible, visible)

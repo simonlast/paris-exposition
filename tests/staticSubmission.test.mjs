@@ -22,6 +22,7 @@ test('Independent eyes restore fixed batches after skipped, failed or shadow sub
   const renderer = {
     shadowMap: { needsUpdate: false, autoUpdate: false },
     getRenderTarget: () => null,
+    getCurrentViewport() {},
     setRenderTarget() {},
     render() {
       result = states()
@@ -89,6 +90,7 @@ test('Large and small sets use the same depth convention for both clip planes', 
       renderStatic(
         {
           shadowMap: { needsUpdate: false, autoUpdate: false },
+          getCurrentViewport() {},
           render() {
             assert.deepEqual(
               scene.children.map((m) => m.visible),
@@ -115,6 +117,7 @@ test('Rigid return trims the long sphere only for an unchanged eye pass', () => 
     const renderer = {
       shadowMap: { needsUpdate, autoUpdate: false },
       getRenderTarget: () => null,
+      getCurrentViewport() {},
       setRenderTarget() {},
       render() {
         assert.equal(mesh.visible, visible)

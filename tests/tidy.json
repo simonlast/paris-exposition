@@ -143,7 +143,6 @@
   "src/kit/kit.ts > src/places/south/pondWater.ts",
   "src/kit/kit.ts > src/places/city/quayStone.ts",
   "src/kit/paintings.ts > src/places/south/galleryPolish.ts",
-  "src/kit/sculpture.ts > src/places/bridge/bridgeLights.ts",
   "src/kit/sculptureSites.ts > src/places/city/concordePlan.ts",
   "src/kit/sculptureSites.ts > src/places/clichy/clichySites.ts",
   "src/kit/sculptureSites.ts > src/places/cours/alpesPlan.ts",

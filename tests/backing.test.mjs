@@ -25,6 +25,7 @@ function fixture(angle = 0) {
     const renderer = {
       shadowMap: { needsUpdate: shadow, autoUpdate: false },
       getRenderTarget: () => null,
+      getCurrentViewport() {},
       setRenderTarget() {},
       render() {
         drawn = face.visible
@@ -80,6 +81,7 @@ test('river relief rejection needs a complete backing above the reflected near p
         {
           shadowMap: { needsUpdate: shadow, autoUpdate: false },
           getRenderTarget: () => null,
+          getCurrentViewport() {},
           setRenderTarget() {},
           render() {
             drawn = source.visible

@@ -167,6 +167,7 @@ function checkOpposite(scene, panels, supports, walls, covered, renderStatic) {
     view.setFromProjectionMatrix(clip.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse))
     const renderer = {
       shadowMap: { needsUpdate: false, autoUpdate: false },
+      getCurrentViewport() {},
       render() {
         const drawn = walls.filter(
           (o) => o.visible && o.layers.test(eye.layers) && view.intersectsObject(o),
