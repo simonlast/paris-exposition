@@ -13,10 +13,10 @@ test('the calm fair is only there when asked for, and its numbers can stand in t
   const plain = calmFrom('?v=1&calm')
   assert.deepEqual(calmFrom('?v=1', '/paris-exposition/calm.html'), plain)
   assert.ok(plain.dots > 1e6)
-  assert.deepEqual(calmFrom('?calm=dots:1.2e6,corners:0,unknown:3,error:'), {
+  assert.deepEqual(calmFrom('?calm=dots:1.1e6,corners:1,unknown:3,error:'), {
     ...plain,
-    dots: 1.2e6,
-    corners: 0,
+    dots: 1.1e6,
+    corners: 1,
   })
 })
 

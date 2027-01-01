@@ -1395,7 +1395,7 @@ export async function world(
       renderer,
       scene,
       camera,
-      calmFair?.corners ?? 1,
+      1,
       !lens ? 'eases' : crop && metered === lens.id ? 'stays' : 'at once',
       air.uniforms.solarDirection.value,
       1 - air.uniforms.cloudCover.value,
