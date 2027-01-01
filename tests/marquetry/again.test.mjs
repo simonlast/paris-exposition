@@ -382,7 +382,7 @@ test('What draws while something moves is written down before, not in the first 
   const { frame } = stage(640)
   const looks = Array.from({ length: 640 }, (_, n) => n % 7)
   const world = { view: [1, 2, 3], time: 0, looks }
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 45; i++) {
     const { wrong, written } = frame(world)
     assert.equal(wrong, 0)
     if (i > 3) assert.ok(written <= 60, `${written} written down at rest in picture ${i}`)
@@ -393,6 +393,19 @@ test('What draws while something moves is written down before, not in the first 
     const { wrong, written } = frame(world)
     assert.equal(wrong, 0)
     assert.ok(written <= 60, `${written} of 640 written down in moving picture ${i}`)
+  }
+})
+
+test('A mirror that lives for a few pictures writes nothing down for later', () => {
+  const { frame, copy } = stage(640)
+  const looks = Array.from({ length: 640 }, (_, n) => n % 7)
+  const world = { view: [1, 2, 3], time: 0, looks }
+  for (let i = 0; i < 40; i++) frame(world)
+  copy()
+  for (let i = 0; i < 8; i++) {
+    const { wrong, written } = frame(world)
+    assert.equal(wrong, 0)
+    if (i > 3) assert.equal(written, 0, `picture ${i}`)
   }
 })
 
