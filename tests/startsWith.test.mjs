@@ -45,8 +45,6 @@ for (const name of [
   'fine.worker-12345678.js',
   'glslang-12345678.wasm',
   'naga_bg-12345678.wasm',
-  'basis_transcoder-12345678.wasm',
-  'basis_transcoder-12345678.js',
 ])
   bundle['assets/' + name] = { type: 'asset', fileName: 'assets/' + name }
 const built = 'cloth laliqueCeiling delza-daylight architecture'.split(' ')
@@ -65,7 +63,7 @@ test('the page names all that an ordinary visit runs, and nothing else', () => {
     'assets/dm-sans-latin-wght-normal-12345678.woff2',
     'assets/cormorant-garamond-latin-wght-normal-12345678.woff2',
   ])
-  assert.equal(next.length, 16)
+  assert.equal(next.length, 14)
   assert.ok(!next.some((name) => /fine|study/.test(name)))
   const shaders = { type: 'asset', fileName: 'assets/shaders-82026d45ba06-12345678.json' }
   assert.ok(startOf({ ...bundle, shaders }).first.includes(shaders.fileName))

@@ -16,7 +16,7 @@ export const helpers = [
     (name) => name + '.worker',
   ),
   ...['library', 'steps', 'beside', 'keptBlocks'].map((name) => name + '.worker'),
-  ...['glslang', 'naga_bg', 'basis_transcoder'],
+  ...['glslang', 'naga_bg'],
 ]
 
 /** Lists of numbers that the scene is built from, and pictures for its finishes: in the build, and in public/. */
