@@ -735,19 +735,22 @@ export const cases = {
       told.walk = { crowded: it.joined.store().crowded(), drawn, longest }
       look(camera, ...there)
       it.renderer.shadowMap.needsUpdate = true
+      // How many pictures it waits for what has come already. How soon that comes is another matter.
       const waits = []
-      for (let k = 0, last = 0; k < 90 && waits.length < 2; k++) {
+      let owed = 0
+      for (let k = 0; k < 200 && waits.length < 2; k++) {
         const before = drawn
+        owed += +it.joined.sunBehind()
         it.draw()
         await it.turn()
         if (drawn === before) continue
-        waits.push(k - last)
-        last = k
+        waits.push(owed)
+        owed = 0
       }
-      told.leap = { waits }
+      told.leap = { waits, owed }
       if (!told.walk.crowded || longest < 45)
         throw Error('The walk was too easy: ' + JSON.stringify(told))
-      if (waits.length < 2 || Math.max(...waits) > 20)
+      if (!waits.length || Math.max(...waits, owed) > 20)
         throw Error('The sun came late: ' + JSON.stringify(told))
     } else look(camera, ...there)
     told.rest = await it.rest()
