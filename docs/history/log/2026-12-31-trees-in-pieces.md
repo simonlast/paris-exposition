@@ -23,6 +23,6 @@
 
 - The list of directions in a geometry has to be called `normal`. With another name three.js lit each leaf flat, and far trees went dark.
 - Levels have to get further off one after the other. Plainer leaves and fewer leaves are two ladders, so they are put in one order.
-- A page without WebGPU has nobody to choose pieces, so `plain.ts` gives each tree one level by its distance there. Only we see such pages.
+- A page without WebGPU has nobody to choose pieces, so `plain.ts` gives each tree one level by its distance there. Only we see such pages. The sun and the mirrors have a plainer one than the eye, or each of them drew every leaf of the nearest trees and a first picture took eight minutes.
 
 **Not measured here:** frame times, which only the Mac mini can tell. `shape.ts` has changed, so all shapes are cut anew, and the shaders of trees have changed, so the pack of programs is made anew.
