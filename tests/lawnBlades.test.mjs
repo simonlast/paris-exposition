@@ -44,9 +44,9 @@ test('Each tile of a lawn stands once, for everybody, and who walks changes noth
     lawns.reduce((sum, { count }) => sum + count, 0),
     plants.length,
   )
-  const versions = () => lawns.map((m) => [m.count, m.visible, m.instanceMatrix.version])
+  const versions = () => lawns.map((m) => [m.count, m.instanceMatrix.version])
   const before = versions()
-  for (const forPool of ['side', 'mirror']) show(new T.Vector3(6, 1.6, 6), 1, forPool)
+  for (const x of [6, 9]) show(new T.Vector3(x, 1.6, 6))
   assert.deepEqual(versions(), before)
 })
 

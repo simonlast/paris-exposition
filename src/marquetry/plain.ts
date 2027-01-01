@@ -60,7 +60,10 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
     g.setDrawRange(...(levels[k].range ?? [0, Infinity]))
     const one = new T.InstancedMesh(g, mesh.material, balls.length)
     one.instanceMatrix.setUsage(T.DynamicDrawUsage)
-    if (mesh.instanceColor) one.instanceColor = mesh.instanceColor.clone().setUsage(T.DynamicDrawUsage)
+    if (mesh.instanceColor)
+      one.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * balls.length), 3).setUsage(
+        T.DynamicDrawUsage,
+      )
     one.customDepthMaterial = mesh.customDepthMaterial
     one.castShadow = mesh.castShadow && !!others
     one.receiveShadow = mesh.receiveShadow

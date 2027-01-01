@@ -1,4 +1,4 @@
-# Lawns and meadow are drawn like everything else
+# Lawns, meadow and beds are drawn like everything else
 
 1 January 2027
 
@@ -9,6 +9,10 @@
 **How.** The shader has always let blades down one by one with the distance, in the order of their rank, while the others broaden. So a level is the same tile without the blades that are down by then, and what one sees does not change with it. There are twelve, from all 3,400 blades underfoot to a single one beyond 40 m, where all have sunk into the turf.
 
 **The gardens beyond the plots** had single tiles that followed the visitor. As copies that stand still they would be 350,000. So there 121 tiles are one shape of 6 m, standing on each green cell, and its blades are still picked by rank.
+
+**Beds.** They were in pieces already, but pages without WebGPU still had the older way beside it: five levels, two sketches for mirrors and the sun, a mesh from the air, and plants that came late. Those pages now use `plain.ts` like trees do. With that no mirror lays plants out again, so the call for it in `around.ts` and `glass.ts` is gone, and so are the layers `leavesInGlass` and `roughPlants`. Windows and the river now show grass as well.
+
+**Pages without WebGPU.** Our photographs draw there. With trees in pieces a first picture took over eight minutes for 43 seconds before, as each mirror and the sun drew every leaf of the nearest trees. They have a plainer one now (`plain.ts`).
 
 **Traps.**
 
