@@ -462,10 +462,7 @@ const tiered = ({ finish, shape: g }: Bin) =>
   finish === base && g.hasAttribute('color') && !g.hasAttribute('uv') && !!g.index
 export const closeCity = 8,
   // Also seen in the mirrors of river, pools and glass.
-  reflectedCity = 9,
-  // Houses and trees of the city as the sun sees them: always whole, whatever
-  // the eye has put away.
-  cityShade = 23
+  reflectedCity = 9
 /** The mirrors show this very shape. Each eye takes the step that it needs. */
 export const inMirrors = (mesh: T.Object3D) => mesh.layers.enable(reflectedCity)
 export const flush = (scene: T.Scene, ground: T.Material) => atOnce(flushing(scene, ground))

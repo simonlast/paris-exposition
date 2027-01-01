@@ -26,12 +26,17 @@ export type Job =
   | { kind: 'cours'; name: CoursForm }
   | { kind: 'monuments' }
   | { kind: 'italy' }
-  | { kind: 'plants'; share: number; fine: boolean; whole?: boolean }
+  | { kind: 'plants'; share: number; fine: boolean; whole: boolean }
   | { kind: 'lambert' }
 
 // Longest first, so that the workers finish together.
 export const jobs: Job[] = [
-  ...Array.from({ length: beds }, (_, share): Job => ({ kind: 'plants', share, fine: false })),
+  ...Array.from({ length: beds }, (_, share): Job => ({
+    kind: 'plants',
+    share,
+    fine: false,
+    whole: cutting,
+  })),
   ...Array.from({ length: shares }, (_, share): Job => ({ kind: 'esplanade', share })),
   { kind: 'cours', name: 'Sweden' },
   { kind: 'cours', name: 'Poland' },
@@ -66,7 +71,7 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
   if (job.kind === 'plants') {
     for (const g of raisePlants(job.share, beds, job.fine, job.whole)) packer.add(g)
     return {
-      result: { kind: 'plants', share: job.share, fine: job.fine, pack: packer.pack },
+      result: { ...job, pack: packer.pack },
       transfer: packer.buffers(),
     }
   }
@@ -148,7 +153,7 @@ export function receive(result: Result, whole?: Whole) {
 function give(result: Result, shapes: T.BufferGeometry[]) {
   if (result.kind === 'late') return
   if (result.kind === 'monuments') return skyline.forEach((name, i) => keepMonument(name, shapes[i]))
-  if (result.kind === 'plants') return keepPlants(shapes, result.share, beds, result.fine)
+  if (result.kind === 'plants') return keepPlants(shapes, result.share, beds, result.fine, result.whole)
   if (result.kind === 'italy')
     return keepItaly(
       result.castings.map(({ part, finish, matrix }, i) => ({

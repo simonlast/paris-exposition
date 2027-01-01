@@ -1,5 +1,6 @@
 import { castShadows } from './cast.ts'
 import * as T from 'three'
+import { tellSize } from './pictureSize.ts'
 import { deckHidesBox, riverMirrors } from './riverCamera.ts'
 import { eyeCover, type Cover } from './cover.ts'
 import { onLayers } from './onLayers.ts'
@@ -293,6 +294,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
         mesh.layers.mask = 0
       })
     }
+    tellSize(renderer)
     joined?.prepare(camera, hidden, casting)
     // What casts may be on any layer.
     if (!casting && !scene.matrixWorldAutoUpdate) scene.children = onLayers(scene, camera.layers)

@@ -1088,6 +1088,13 @@ export function showcase(
    }`,
   })
   const metals: T.MeshStandardMaterial[] = []
+  // The street as it was taken here, for other glass beside this one. None while it is being taken,
+  // so that no picture draws from itself, and none where this glass is out of sight.
+  const street = { map: { value: null as T.CubeTexture | null }, on: { value: false } }
+  function share() {
+    street.on.value = material.visible
+    street.map.value = material.visible ? material.uniforms.env.value : null
+  }
   let captured = ''
   function walking(cube: T.CubeTexture, layout: ProbeLayout) {
     captured = 'walk'
@@ -1106,9 +1113,13 @@ export function showcase(
     frustum: T.Frustum,
     lighting: string,
   ) {
-    const visible =
+    material.visible =
       camera.position.distanceToSquared(eye.position) < 32 * 32 && frustum.intersectsSphere(bounds)
-    material.visible = visible
+    look(renderer, scene, lighting)
+    share()
+  }
+  function look(renderer: T.WebGLRenderer, scene: T.Scene, lighting: string) {
+    const { visible } = material
     // The shop metal can still be seen through a distant opening after
     // the glass retires. A previous photograph's cube has a different sun.
     if (!visible && lighting !== 'walk') {
@@ -1125,6 +1136,8 @@ export function showcase(
     // Capture only the incident street light. Never feed the result back
     // into its own cube capture when the archive changes the sun.
     for (const mat of metals) mat.visible = false
+    street.on.value = false
+    street.map.value = null
     try {
       camera.update(renderer, scene)
     } finally {
@@ -1134,7 +1147,7 @@ export function showcase(
     captured = lighting
   }
   const bounds = receiver ?? new T.Sphere(camera.position, 3.1)
-  return { material, prepare, metals, walking, target }
+  return { material, prepare, metals, walking, street }
 }
 
 // A fine longitudinal grain follows the changing circumference of the folds.

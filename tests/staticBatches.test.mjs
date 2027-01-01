@@ -27,7 +27,11 @@ test('The box of a set that stands still holds every corner of its copies, with 
     seen = box.clone()
     return false
   })
-  renderStatic({ shadowMap: {}, render: () => assert.ok(!mesh.visible) }, scene, camera)
+  renderStatic(
+    { shadowMap: {}, getCurrentViewport() {}, render: () => assert.ok(!mesh.visible) },
+    scene,
+    camera,
+  )
   assert.deepEqual(seen, expected.expandByScalar(0.005))
   assert.ok(mesh.visible)
 })

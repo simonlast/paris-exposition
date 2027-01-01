@@ -916,8 +916,8 @@ function box(w: Weave, tiny = false) {
 export const ballRadius = 0.185
 function ball(w: Weave) {
   // Against the sunlit deck beside it a ball is a sixth as bright, olive more than green (A45420S).
-  const dark: Rgb = [0.1, 0.125, 0.06],
-    fresh: Rgb = [0.36, 0.4, 0.2]
+  const dark: Rgb = [0.05, 0.065, 0.025],
+    fresh: Rgb = [0.17, 0.2, 0.075]
   // Old leaves lie flat round the heart and close it.
   const inner = 60
   w.rank = -1
@@ -963,7 +963,7 @@ function ball(w: Weave) {
       0.019 + 0.007 * w.rnd(),
       0.0125,
       mix(dark, fresh, (1 - deep) * (0.35 + 0.65 * w.rnd()) * (0.65 + 0.35 * level)),
-      (1 - 0.45 * deep) * (0.75 + 0.25 * level),
+      (1 - 0.5 * deep) * (0.8 + 0.2 * level),
       0.02,
     )
   }
@@ -2639,7 +2639,6 @@ const rootSun = `
 
 function beddingMaterial(clock: { value: number }) {
   const m = new T.MeshStandardMaterial({ roughness: 0.58, side: T.DoubleSide })
-  // Planting stays when small things go, seen from the air: see `aerialDetail`.
   m.name = 'Garden'
   // A leaf hides the grain of a few samples. Fifteen looks at the sun's map stand for up to sixty.
   m.defines = { ...m.defines, SUN_TAPS: 12, SUN_STEP: '0.' }
@@ -3060,8 +3059,15 @@ export function raiseNear(kind: Species, form: number) {
   shapes.delete(key)
   return grown
 }
-export const keepPlants = (grown: T.BufferGeometry[], share = 0, of = 1, fine?: boolean) =>
-  dealt(share, of, fine).forEach(({ kind, form, level }, i) =>
+/** Takes what `raisePlants` grew when asked the same, here or in a worker, which can't tell how this page draws. */
+export const keepPlants = (
+  grown: T.BufferGeometry[],
+  share = 0,
+  of = 1,
+  fine?: boolean,
+  whole?: boolean,
+) =>
+  dealt(share, of, fine, whole).forEach(({ kind, form, level }, i) =>
     shapes.set(kind + form + level.name, grown[i]),
   )
 

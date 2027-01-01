@@ -14,6 +14,7 @@ const renderer = {
   info: { render: { frame: 0 } },
   getContext: () => ({ clearBufferfv() {}, getExtension: () => null }),
   getRenderTarget: () => null,
+  getCurrentViewport() {},
   setRenderTarget() {},
   render() {},
   clear() {},

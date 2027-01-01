@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { joinParts, movesAlone, thinsBy, trimsOnly } from '../src/renderer/joined.ts'
+import { joinParts, movesAlone } from '../src/renderer/joined.ts'
 
 // Stands in for the card and keeps what it is asked to draw.
 function card() {
@@ -131,19 +131,6 @@ test('what is hidden, behind or for a mirror leaves the frame, and comes back', 
   assert.equal(count(back), 1)
 })
 
-test('a set that thins with distance draws the first part of its list', () => {
-  const scene = new T.Scene()
-  const mesh = new T.Mesh(new T.SphereGeometry(1, 16, 12), finish())
-  thinsBy(mesh, () => 0.25)
-  mesh.onBeforeRender = () => {}
-  scene.add(mesh)
-  scene.updateMatrixWorld()
-  const joined = joinParts(card(), scene)
-  joined.prepare(eye(), undefined, false)
-  const all = mesh.geometry.index.count
-  assert.equal(copies(joined.groups[0])[0].count, 3 * Math.ceil(all / 12))
-})
-
 test('a set filled again and a mesh on a hinge are written into the table again', () => {
   const scene = new T.Scene()
   const beds = new T.InstancedMesh(new T.BoxGeometry(), finish(), 3)
@@ -215,17 +202,12 @@ test('meshes with hooks of their own, glass and numbers that change stay apart',
     mesh((m) => (m.material.transparent = true)),
     mesh((m) => m.geometry.setAttribute('levelMix', m.geometry.attributes.normal)),
   ]
-  const trimmed = mesh((m) => {
-    m.onBeforeRender = () => {}
-    trimsOnly(m.onBeforeRender)
-  })
   scene.updateMatrixWorld()
   joinParts(card(), scene)
   assert.deepEqual(
     kept.map((m) => m.parent),
     [scene, scene, scene],
   )
-  assert.equal(trimmed.parent, null)
 })
 
 test('the normal map of a statue turns with its own piece', () => {

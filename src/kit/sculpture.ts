@@ -1,7 +1,6 @@
 import * as T from 'three'
 import { closeCity, inMirrors } from './kit.ts'
 import { file } from '../loading/files.ts'
-import { lampShadow } from '../places/bridge/bridgeLights.ts'
 import { rad } from '../world/model.ts'
 import { movesAlone } from '../renderer/joined.ts'
 import type { Late as LateShape } from '../renderer/late.ts'
@@ -15,7 +14,7 @@ import { arrive } from '../loading/arrive.ts'
 
 // Statues rebuilt from photographs or scans by tools/sculpture. Each one is a
 // reduced shape, with the carving it lost held in an object-space normal map.
-export type Cast = { near: T.BufferGeometry; far: T.BufferGeometry; core: T.BufferGeometry }
+export type Cast = { near: T.BufferGeometry; far: T.BufferGeometry }
 
 export function decodeCast(data: ArrayBuffer, name = 'sculpture'): Cast {
   const view = new DataView(data)
@@ -49,24 +48,7 @@ export function decodeCast(data: ArrayBuffer, name = 'sculpture'): Cast {
   const near = shape(count, faces, true),
     far = shape(farCount, farFaces, false)
   if (at !== data.byteLength) throw Error('Trailing bytes in ' + name)
-  return { near, far, core: core(far) }
-}
-
-// The body a statue casts its shadow with, a little inside its skin. With the
-// skin itself, rounded forms shade themselves in a fine weave.
-function core(skin: T.BufferGeometry) {
-  const g = skin.clone()
-  const p = g.attributes.position,
-    n = g.attributes.normal,
-    inward = 0.012 / skin.userData.unit
-  for (let i = 0; i < p.count; i++)
-    p.setXYZ(
-      i,
-      p.getX(i) - n.getX(i) * inward,
-      p.getY(i) - n.getY(i) * inward,
-      p.getZ(i) - n.getZ(i) * inward,
-    )
-  return g
+  return { near, far }
 }
 
 // `colour` is the photograph's own evened colour, for painted and glazed ware.
@@ -109,7 +91,7 @@ const key = 'statues'
 function handOn(stock: Stock) {
   if (!probe?.unpacked) return
   const casts = [...stock]
-  const shapes = casts.flatMap(([, { near, far, core }]) => [near, far, core])
+  const shapes = casts.map(([, { near }]) => near)
   const rest: Units = casts.map(([name, { near }]) => ({ name, unit: near.userData.unit }))
   handShapes({ shapes, rest }, key)
 }
@@ -118,9 +100,10 @@ async function fromWorkshop() {
   if (!shapes || !rest) return
   return new Map(
     rest.map(({ name, unit }, i) => {
-      const [near, far, core] = shapes.slice(3 * i, 3 * i + 3)
-      for (const g of [near, far, core]) g.userData.unit = unit
-      return [name, { near, far, core }]
+      const near = shapes[i]
+      near.userData.unit = unit
+      // It comes in pieces and gets simpler by itself.
+      return [name, { near, far: near }]
     }),
   )
 }
@@ -398,7 +381,7 @@ function place(
   stand.scale.set((site.mirrored ? -unit : unit) * (site.wide ?? 1), unit, unit)
   const model = (g: T.BufferGeometry, m: T.Material) => {
     const mesh = new T.Mesh(g, m)
-    mesh.receiveShadow = true
+    mesh.castShadow = mesh.receiveShadow = true
     mesh.layers.set(closeCity)
     inMirrors(mesh)
     stand.add(mesh)
@@ -418,13 +401,7 @@ function place(
     first = model(cast.late === 'maps' ? cast.near : cast.far, farFinish)
     if (!first.geometry.boundingSphere) first.geometry.computeBoundingSphere()
   } else full = model(cast.near, nearFinish)
-  const caster = new T.Mesh(cast.core, farFinish)
-  caster.position.copy(stand.position)
-  caster.rotation.copy(stand.rotation)
-  caster.scale.copy(stand.scale)
-  caster.castShadow = true
-  caster.layers.set(lampShadow)
-  scene.add(stand, caster)
+  scene.add(stand)
   return { site, full, first }
 }
 

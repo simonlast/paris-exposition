@@ -17,7 +17,8 @@ export const rules = {
   'does something of its own when drawn': /\.onBefore(Render|Shadow) = /g,
   'draws a part of a shape': /\.setDrawRange\(/g,
   'a second shape for mirrors or shadows':
-    /\.layers\.(set|enable)\((reflected\w+(\(\w*\))?|roughPlants|leavesInGlass|cityShade|lampShadow|mirrorLayer|sunLayer)\)/g,
+    /\.layers\.(set|enable)\((reflected\w+(\(\w*\))?|roughPlants|leavesInGlass|lampShadow|mirrorLayer|sunLayer)\)/g,
+  'put away by the page': /\.layers\.(disable\(|mask = 0\b)/g,
   'soft edges': /alphaToCoverage(: | = )true/g,
   'cut out by a picture': /alphaTest: /g,
   'other quality while moving': /\bmirrorScaleMoving\b|\bstill \? /g,

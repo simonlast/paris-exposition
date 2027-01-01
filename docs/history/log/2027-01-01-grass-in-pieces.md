@@ -22,3 +22,6 @@ Two more causes were found there. The first map of the sun came before `advanceT
 - `stirred` in `shape.ts` has no user any more. Taking it out cuts every shape again, so it goes with the next change there.
 
 **Not measured here:** frame times, which only the Mac mini can tell.
+
+Finished plants went to the page in another order than a worker had made them in, as a worker can't tell
+that the page cuts: the turf got a flower's shape. A job for plants and its result now say `whole`.

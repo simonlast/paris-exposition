@@ -2,7 +2,7 @@ import { nearLine, stretchGLSL } from '../../ground/nearLine.ts'
 import { courtGround, courtPaving } from './invalidesCourt.ts'
 import * as T from 'three'
 import { walks } from '../outer/clubPlan.ts'
-import { cityShade, closeCity } from '../../kit/kit.ts'
+import { closeCity } from '../../kit/kit.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { upstreamStreet } from '../../archive/surveys/bridgeSurvey.ts'
 import { tramTrack } from './concordePlan.ts'
@@ -349,11 +349,8 @@ export function city(scene: T.Scene) {
   for (const part of plan.houses) {
     const mesh = add(geometry(part.shape), material, 'Paris houses')
     mesh.scale.setScalar(0.1)
-    mesh.userData.fromAir = part.court
     if (!part.mirrored) mesh.layers.set(closeCity)
-    // Its shade stays when the house itself is put away.
     mesh.castShadow = true
-    mesh.layers.enable(cityShade)
   }
   const stone = frontMaterial(),
     iron = railMaterial()

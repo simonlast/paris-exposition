@@ -2417,25 +2417,7 @@ function spandrels({
   }
 }
 
-// A camera well inside the footway cannot see the outside web. All its
-// vertices are below the iron datum by >= 0.10 m and |x| <= 20.65 m
-// in casting space. The scaled outermost tip reaches u=21.03. A ray from
-// 3.5 m above the iron datum reaches u=20.30 at most 0.274 m above the
-// chord. The 0.365 m solid sill covers this, including the small deviation
-// of the piecewise pavement below the chord.
-// Only the eye omits this layer. Light and reflected cameras remain stable.
 export const underBridge = 10
-export function visibleIron(camera: T.Camera) {
-  const { x, y, z } = camera.position
-  const b = station(x, z)
-  const h = y - road(b)
-  // Walking 2.1 m over the datum at u=16 gives a smaller rise than
-  // the original bound: −0.10 + 2.20 × (21.03−20.30)/(21.03−16) < 0.22.
-  const limit = h <= 2.1 ? 16 : 14
-  if (Math.abs(transverse(x, z)) <= limit && Math.abs(b) <= 50 && h > 0 && h <= 3.5)
-    camera.layers.disable(underBridge)
-  else camera.layers.enable(underBridge)
-}
 
 export const castingLayers = [
   ['rail', closeCity],
