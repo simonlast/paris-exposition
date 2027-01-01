@@ -1204,7 +1204,7 @@ export function storeOf(
       one.guess &&= guesses.has(who)
       const turn = turnFor(who, by)
       const sooner = turn < one.turn
-      if (sooner) one.turn = turn
+      if (sooner) [one.turn, one.who] = [turn, who]
       if (turn === firstly) told = true
       if (by <= 1.001 * one.by && !(alone && sooner)) return
       one.by = Math.max(one.by, by)
@@ -1623,7 +1623,7 @@ export function storeOf(
           (pieces) => {
             lost.delete(name)
             if (pending.get(name) === one) pending.delete(name)
-            came.push({ shape, step, by: one.by, pieces, who, turn: one.turn })
+            came.push({ shape, step, by: one.by, pieces, who: one.who, turn: one.turn })
           },
           (error) => {
             // It was called off for a new place, and waits its turn again.
