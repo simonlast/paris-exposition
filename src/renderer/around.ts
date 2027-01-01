@@ -25,7 +25,7 @@ import { viewTarget } from './viewTarget.ts'
 
 // Pools held at once, the nearest first. In Moser's garden three lie close together.
 const slots = 3
-// True mirrors held at once for a photograph. Moser's garden has a basin at each end of its canal.
+// True mirrors shown at once. Moser's garden has a basin at each end of its canal.
 const mirrors = 4
 const wide = 4096,
   high = 1024,
@@ -640,8 +640,6 @@ export type AroundUpdate = {
   frustum: T.Frustum
   /** Changes with the sun. */
   light: string
-  /** A photograph. Every pool in it gets a true mirror, at once. */
-  still: boolean
   /** Whether a wall between hides a box from the eye. */
   hidden: (box: T.Box3) => boolean
   /** Other work is still under way. Begin nothing new. */
@@ -863,8 +861,6 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     begun = undefined
   }
 
-  // The mirrors of a photograph, one above the other in one picture.
-  let still: T.WebGLRenderTarget | undefined
   const glass = new T.PerspectiveCamera()
   glass.matrixAutoUpdate = glass.matrixWorldAutoUpdate = false
   for (const layer of [1, 2, closeGround, closeCity]) glass.layers.enable(layer)
@@ -873,8 +869,6 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     rows.fill(undefined)
     aroundUniforms.mirrorPart.value.forEach((part) => part.set(0, 0, 0, 0))
     aroundUniforms.mirrorShown.value = 0
-    still?.dispose()
-    still = undefined
   }
   type Size = { w: number; h: number; y: number }
   type Mirror = Size & { pool: Water; part: T.Box2 }
@@ -918,13 +912,13 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     width: aspect * sheetNow.rows,
     height: sheetNow.rows,
   })
-  const mirrorTarget = (jobs: Size[], deep: boolean) => {
+  const mirrorTarget = (jobs: Size[]) => {
     const across = Math.max(...jobs.map((j) => j.w)),
       along = jobs.reduce((sum, j) => sum + j.h, 0)
     const target = new T.WebGLRenderTarget(across, along, {
       ...viewTarget,
-      resolveDepthBuffer: deep,
-      depthTexture: deep ? new T.DepthTexture(across, along, T.FloatType) : null,
+      resolveDepthBuffer: true,
+      depthTexture: new T.DepthTexture(across, along, T.FloatType),
     })
     target.scissorTest = true
     return target
@@ -983,26 +977,6 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     )
     aroundUniforms.mirrorLevel.value[i] = pool.level
   }
-  // A photograph gets all of them at once, and uses the picture as it is.
-  function drawMirrors(update: AroundUpdate, pools: Water[]) {
-    const jobs = layMirrors(update, pools, update.renderer.domElement)
-    dropMirrors()
-    if (!jobs.length) return
-    const target = (still = mirrorTarget(jobs, false))
-    jobs.forEach((job, i) => {
-      drawMirror(update, target, job)
-      placeMirror(job.pool, glass, i)
-      aroundUniforms.mirrorPart.value[i].set(
-        0,
-        job.y / target.height,
-        job.w / target.width,
-        job.h / target.height,
-      )
-    })
-    aroundUniforms.mirrorShown.value = 1
-    aroundUniforms.mirrorNow.value = target.texture
-  }
-
   // Whose mirrors lie in each row, how the scene falls into them and which part of the store they fill,
   // where the eye stood for them, and whether it was on the way.
   type Row = {
@@ -1131,7 +1105,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     if (strip) {
       if (++coming!.since < pace || !(poor || allowance.may())) return
       coming!.since = 0
-      strip.target = mirrorTarget([strip], true)
+      strip.target = mirrorTarget([strip])
       allowance.run(() => drawMirror({ ...update, eye }, strip.target!, strip))
       strip.back = glass.projectionMatrixInverse.clone()
       if (strips.some(({ target }) => !target)) return
@@ -1274,7 +1248,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     if (copies || rows.some(Boolean)) return
     copies = true
     const none = [{ w: 2, h: 2, y: 0 }],
-      target = mirrorTarget(none, true),
+      target = mirrorTarget(none),
       [pool] = all,
       eye = new T.PerspectiveCamera(60, 1, 0.1, 1000)
     eye.position.copy(pool.spot).y += 5
@@ -1565,27 +1539,9 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       const from = eye.position
       const wanted = all
         .map((pool) => ({ pool, away: distance(pool, from) }))
-        .filter(
-          ({ pool, away }) =>
-            away < (update.still ? 90 : call) &&
-            // A photograph needs no picture of a pool out of sight or of a few pixels.
-            (!update.still ||
-              (frustum.intersectsBox(pool.box) && fills(pool, eye) > 1e-3 && !hidden(pool.box))),
-        )
+        .filter(({ away }) => away < call)
         .sort((p, q) => p.away - q.away)
-        .slice(0, update.still ? mirrors : slots)
-      if (update.still) {
-        rested = 0
-        drawMirrors(
-          update,
-          wanted.map((w) => w.pool),
-        )
-        return false
-      }
-      if (still) {
-        dropMirrors()
-        aroundUniforms.around.value = store?.texture ?? null
-      }
+        .slice(0, slots)
       half = false
       const resting = !update.busy && trueMirrors(update, wanted)
       // One thing at a time.

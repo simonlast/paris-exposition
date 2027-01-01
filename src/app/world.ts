@@ -835,6 +835,8 @@ export async function world(
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
   let poolsLeft = true
+  // In how many goes mirrors are drawn for one picture, as long as something is left to do for them.
+  let goes = 1
   // Whether the plants are set out for a mirror just now, and not for the visitor.
   let elsewhere = false
   const plantFor =
@@ -847,23 +849,17 @@ export async function world(
     }
   /** What asks whether something may come in this picture. All but `pictures` draw a part of the fair. */
   const laterOf = (name: string, draws = true) => joined?.allowance.of(name, draws) ?? freely
-  const stepPools = (
-    light: string,
-    still: boolean,
-    seconds: number,
-    hidden: (box: T.Box3) => boolean,
-  ) => {
+  const stepPools = (light: string, seconds: number, hidden: (box: T.Box3) => boolean) => {
     return aroundPools.step({
       renderer,
       scene,
       eye: camera,
       frustum,
       light,
-      still,
       busy: making,
       landing: joined?.landing(),
       hidden,
-      allowance: still ? undefined : laterOf('pools'),
+      allowance: laterOf('pools'),
       plant: plantFor(seconds),
     })
   }
@@ -1047,9 +1043,8 @@ export async function world(
     card!.textureOf(
       (renderer.properties.get(picture) as { __webglTexture: WebGLTexture }).__webglTexture,
     )
-  // `rested`: a tool draws what whoever stands still soon sees, with the true mirrors of the pools.
   const draw = (
-    v: View & { rested?: boolean },
+    v: View,
     time: number,
     lens?: Match,
     crop?: Crop,
@@ -1311,7 +1306,7 @@ export async function world(
     updateShadow(v, lens?.fov ?? fov)
     drawShadow(renderer, camera, recast, moved && !lens ? laterOf('shade') : undefined)
     // Shapes that were on their way when a mirror was drawn.
-    const again = (mirrorsWait = !!joined?.mirrorsLate(!!lens))
+    const again = (mirrorsWait = !!joined?.mirrorsLate())
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
     air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
     sky.held.value = heldSky() * domeLight
@@ -1330,7 +1325,7 @@ export async function world(
     if (!probe?.withoutMirrors && (moved || relit || poolsLeft)) {
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
-      poolsLeft = stepPools(light, !!lens || !!v.rested, seconds, hidden)
+      for (let n = 0; n < goes && (!n || poolsLeft); n++) poolsLeft = stepPools(light, seconds, hidden)
       // Asked for once this frame is over, or it would be taken as drawn already.
       if (aroundPools.waiting()) queueMicrotask(() => window.dispatchEvent(new Event('picture')))
       water.material.uniforms.indirect.value = false
@@ -1342,13 +1337,12 @@ export async function world(
       eye: camera,
       frustum,
       light,
-      still: !!lens,
       anew: again,
       opening: arriving,
       landing: joined?.landing(),
       hidden,
       plant: plantFor(seconds, inner),
-      allowance: lens ? undefined : laterOf('windows'),
+      allowance: laterOf('windows'),
     }
     // Windows have the leaves put out for each of their pictures, so the visitor's come after them.
     const mirroring = !probe?.withoutMirrors && (moved || relit || unsharp || again)
@@ -1375,13 +1369,15 @@ export async function world(
     if (mirroring) {
       probe?.begin('shop windows', gl)
       water.material.uniforms.indirect.value = true
-      unsharp = mirrored
-        ? laterOf('windows').run(() => reflectWindows(mirrors))
-        : reflectWindows(mirrors)
-      for (const pane of Object.values(finishes.bent)) {
-        pane.prepare(mirrors)
-        unsharp ||= pane.unfinished()
+      const reflect = (draws: boolean) => {
+        unsharp = draws ? laterOf('windows').run(() => reflectWindows(mirrors)) : reflectWindows(mirrors)
+        for (const pane of Object.values(finishes.bent)) {
+          pane.prepare(mirrors)
+          unsharp ||= pane.unfinished()
+        }
       }
+      reflect(mirrored)
+      for (let n = 1; n < goes && unsharp; n++) reflect(reflectWindows.plan({ ...mirrors, anew: false }))
       water.material.uniforms.indirect.value = false
       if (mirrored || elsewhere) plantForVisitor()
       probe?.end()
@@ -1499,7 +1495,6 @@ export async function world(
                 probe?.mark?.('photographs can be drawn')
                 window.dispatchEvent(new Event('picture'))
               })
-          // A still view is drawn once, so ask for its small mirrors.
           window.dispatchEvent(new Event('picture'))
         })
     prepareRest = undefined
@@ -1995,6 +1990,8 @@ export async function world(
       return mover && every > 1 && !probe?.walkPixels ? every : undefined
     },
     step,
+    /** From now on each picture waits for all of its mirrors, for tools that draw only a few. */
+    mirrorsAtOnce: () => void (goes = 400),
     /** Whether something is still on its way to the screen. */
     turning: () => turned && mover!.owes(),
     /** Each picture is shown as it was drawn again. */
