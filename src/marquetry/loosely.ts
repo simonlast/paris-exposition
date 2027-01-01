@@ -8,3 +8,10 @@ export function loosely(corner: Uint16Array): Uint16Array<ArrayBuffer> {
   const last = corner[corner.length - 1]
   return Uint16Array.from((corner.length / 3) % 2 ? [...corner, last, last, last] : corner)
 }
+
+/**
+ * `pairOrder` (pairs.ts) for lists of loose triangles (`userData.loose` of a shape), where hardly any two share an edge. Each
+ * triangle has its own corners there and follows right behind the one before. Two by two, every second
+ * one would be empty. Lists laid two by two are right in this order too, but work out six corners for two.
+ */
+export const looseOrder = [0, 1, 2, 3, 4, 5]
