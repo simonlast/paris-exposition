@@ -208,9 +208,10 @@ export const stuffs = {
   // nearly as pale as the plaster, the ground only a darker grey (A47920): the wash in their
   // tone maps and the shade do the rest, or the figures get a black outline.
   gatePanel: {
-    colour: 0xc6c9ca,
-    bloom: 0xcfd2d4,
-    hollow: 0xa3a5a4,
+    // Browner than the towers on every plate (A46137S, A47920).
+    colour: 0xcac2b2,
+    bloom: 0xddd6c6,
+    hollow: 0xaaa08c,
     ground: [0.008, 0.045],
     roughness: 0.62,
     metalness: 0.15,

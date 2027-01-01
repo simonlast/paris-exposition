@@ -9,9 +9,9 @@ import { antinEnd } from './palaisPlan.ts'
 // "Architecture et sculpture" of about 1900 show it, and A45626S one of its bays in
 // 1925. The steps of the plan come from IGN's outline, heights from the plates by
 // the order, which runs on from the front on the avenue.
-const stone = 0xb1ada2,
-  pale = 0xbcb8ac,
-  shade = 0x949086,
+const stone = 0x8c8371,
+  pale = 0x988f7c,
+  shade = 0x746d5e,
   joint = 0x7d7a71,
   glass = 0x2a2f33,
   wood = 0xa9a698

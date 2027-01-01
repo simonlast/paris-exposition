@@ -666,8 +666,10 @@ ${slabs}
             float even_=.5+.5*smoothstep(-142.,-129.,south_y);
             g=settBed(at,atX,atY,clamp(dusted+.7*rim,0.,1.),court?vec3(.155,.022,0.):vec3(.215,0.,gate?1.-.8*veil:0.),gate?even_:0.);
             g.tilt=g.tilt*turn;
-            // Where no dust has blown over it, the granite before Italy is a mid grey (A45523S, A47919S).
-            if(gate) g.colour*=mix(.82,1.,max(veil,rim));
+            // Where no dust has blown over it, the granite is a dark, even grey: beside the stone of
+            // Italy in the sun it has .37 of its light in A47919S and .4 to .55 in A45523S, and
+            // beside the towers of the gate .27 in A47920.
+            if(gate) g.colour*=mix(.42,.75,max(.7*veil,rim));
             if(court) g.colour*=mix(1.,1.45,smoothstep(.25,.6,g.height));
             // The avenue by the Pont des Invalides was a dark town street, trodden
             // paler beside the kerbs (air photographs of 24 May 1925).

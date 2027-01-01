@@ -385,6 +385,17 @@ export function deck(x: number, z: number) {
   const blend = Math.max(0, Math.min(1, (Math.abs(x) - 14.5) / 5))
   return Math.max(0, railWalk(z + blend * (station(x, z) - z)) - 0.174)
 }
+// Behind the shops the old pavement of the bridge ran on a step lower, and fell from the rail to
+// the kerb of 1925. A45530 shows that kerb 12 cm high, half a metre before the piers, with every
+// lamp's shadow broken on it. On the western side it is inferred.
+export const oldWalk = { kerb: 15.45, drop: 0.12, rail: 19.4, end: 50, fade: 56 }
+export function walkFall(x: number, z: number) {
+  const { kerb, drop, rail, end, fade } = oldWalk
+  const a = Math.abs(x)
+  if (a <= kerb || a >= rail) return 0
+  const t = Math.max(0, Math.min(1, (fade - Math.abs(z)) / (fade - end)))
+  return (-drop * t * t * (3 - 2 * t) * (rail - a)) / (rail - kerb)
+}
 export const deckSlope = (z: number) => (deck(0, z - 1) - deck(0, z + 1)) / 2
 
 // Shared by the built stair, walking surface and collision boundaries.
@@ -837,7 +848,7 @@ export function groundHeight(x: number, z: number) {
     ),
   )
   const curb = Math.max(0, Math.min(1, (Math.abs(x) - 6.28) / 0.2))
-  return edge * (deck(x, z) + 0.044 + 0.13 * curb)
+  return edge * (deck(x, z) + 0.044 + 0.13 * curb + walkFall(x, z))
 }
 export function inside(p: Place | (typeof pylons)[number], x: number, z: number, pad = 0.45) {
   const a = p.rot * rad,

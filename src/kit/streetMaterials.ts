@@ -396,8 +396,9 @@ export async function streetMaterials(
        // The dust left the wall yellower than either plate: red over blue 1.35 beside the
        // road, against 1.22 in A45530 and 1.11 in A47154.
        // The walk's sun has since grown less warm by a sixth, and grey is not what stood there:
-       // Simon asked for a lighter sandstone. In A45530 it is 1.37 in shade and 1.71 in sun.
-       diffuseColor.rgb*=vec3(.742,.738,.745)*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
+       // Simon asked for a lighter sandstone. In A45530 it is 1.37 in shade and 1.71 in sun, and
+       // on 1 January the walk had 1.45 and 1.54, so judges called the walls grey.
+       diffuseColor.rgb*=vec3(.765,.738,.69)*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
        // Coats dried unevenly over metres. Anything a hand to a forearm wide stays faint: the
        // beam over the sign in A45530 strays by 1 % of its tone at every size from 4 to 30 cm.
        // Twice that looked like leather, and soot in patches like stains.

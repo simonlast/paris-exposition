@@ -30,11 +30,11 @@ const staff = 0xe2e5e7,
 // six tenths of what the frame round them does in A47920, half in A46137S.
 const screen = new Color(silver).multiply(new Color(0.46, 0.45, 0.425)).getHex()
 // Inside the openings A47920 is a warm dusty brown, a quarter as bright as the ribs, never black.
-// Light that is kept by the surfaces comes out far too low between such narrow ribs.
+// At twice this the whole screen had .38 of the light of the towers beside it, for .18 on the plate.
 const dusty = new Color(1, 0.93, 0.82)
 const shaded = new Color(screen)
   .multiply(dusty)
-  .multiplyScalar(lightKept ? 1.45 : sidesLight)
+  .multiplyScalar(lightKept ? 0.7 : 0.6 * sidesLight)
   .getHex()
 const { inner, pitch, run } = honourGate
 

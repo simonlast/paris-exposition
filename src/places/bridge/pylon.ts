@@ -558,8 +558,10 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
         float smut=.55*wash+.45*texture2D(map,vMapUv*.11+.37).g;
         float ledge=smoothstep(14.2,14.9,pierHeight+1.6*(smut-.5))*(1.-smoothstep(17.40,17.47,pierHeight))
           *mix(.55,1.,smoothstep(16.5,16.75,pierHeight));
+        // The rings at the foot of the columns and the hollows of their necks hold it too.
+        float ring=(1.-smoothstep(.70,.90,vColor.r))*(smoothstep(13.9,14.3,pierHeight)+1.-smoothstep(5.7,5.9,pierHeight));
         float dry=vSoot*smoothstep(4.9,8.5,pierHeight+3.*(smut-.5));
-        float soot=max(ledge,.2*dry)*(1.-smoothstep(.35,.8,pierOut.y))*(.72+.5*smut);
+        float soot=max(max(ledge,.55*ring),.3*dry)*(1.-smoothstep(.35,.8,pierOut.y))*(.72+.5*smut);
         diffuseColor.rgb*=1.-min(.80,.82*soot)*vec3(1.,.99,.95);
       #endif
     `,

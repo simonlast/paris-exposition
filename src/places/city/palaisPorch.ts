@@ -28,7 +28,7 @@ export const terrace = 0.9
 const back = -47.5,
   bay = 11.63
 const bronze = 0x2c2a22,
-  dim = 0x817e75,
+  dim = 0x67614f,
   glass = 0x23282b
 
 export function porch(m: Mass) {
@@ -175,7 +175,7 @@ export function porch(m: Mass) {
         [b, deck + 0.1, d],
         [b, deck + 0.1, c],
         [a, deck + 0.1, c],
-        0xadaa9e,
+        0x8a8270,
         Finish.lead,
       )
     // From here on x runs along the front, north positive, and z is the depth.
@@ -611,7 +611,7 @@ function bayOfStand(m: Mass) {
 // stand a carriage way climbs from the forecourt to the terrace.
 function steps(m: Mass) {
   const edge = -32.5,
-    paving = 0xb1ada2
+    paving = 0x968f80
   m.box(0, -0.6, (edge + back) / 2, 40, terrace + 0.6, edge - back, paving)
   for (let i = 1; i < 6; i++)
     m.box(0, -0.6, edge + 0.3 + (i - 1) * 0.58, 34.4, terrace + 0.6 - i * 0.15, 0.6, paving)
@@ -628,7 +628,7 @@ function steps(m: Mass) {
       [p[1], up(p[1]), edge],
       [p[1], up(p[1]), stand - 0.8],
       [p[0], up(p[0]), stand - 0.8],
-      0xadaa9e,
+      0x8a8270,
     )
     for (const [z, grow] of [
       [edge + 0.24, 1],
@@ -661,7 +661,7 @@ function stands(m: Mass, s: number) {
   m.box(-40.4, y, z, 6.2, 0.35, 8.3, pale)
   m.box(-40.3, y + 0.35, z, 5.8, lift(28.4) - y - 0.35, 6.8, stone)
   m.box(-40.3, lift(28.4), z, 6.9, 0.45, 7.5, pale)
-  m.at(-40.3, lift(28.4) + 0.45, z, -90, () => place(m, muses(), 0x7d7a70, Finish.stone))
+  m.at(-40.3, lift(28.4) + 0.45, z, -90, () => place(m, muses(), 0x5f5a4e, Finish.stone))
   // An oval shield on the front, its cornice bowed over it, and leaf bands on
   // the slopes at either side (plate 51).
   m.at(-37.3, 0, z, -90, () => {
@@ -698,7 +698,7 @@ function stands(m: Mass, s: number) {
   for (const e of [-1, 1]) {
     m.box(-39.2, deck, z + e * 5.9, 2.1, 1.9, 2.1, stone)
     m.box(-39.2, deck + 1.9, z + e * 5.9, 2.4, 0.42, 2.4, pale)
-    m.at(-39.2, deck + 2.32, z + e * 5.9, -90, () => m.figure(e, 0, 0, 4.6, 0xadaa9e))
+    m.at(-39.2, deck + 2.32, z + e * 5.9, -90, () => m.figure(e, 0, 0, 4.6, 0x8a8270))
   }
   // The low zinc roofs that run back from the stand to the glass.
   m.box(-47.4, deck, z, 7.6, 1.2, 5.6, stone)

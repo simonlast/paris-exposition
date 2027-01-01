@@ -16,12 +16,12 @@ import { chariot, place } from './sculpture.ts'
 
 // Soot had greyed the stone by 1925 (A46137S).
 // The ribs were painted pale, far paler than the glass (A47920).
-const rib = 0xa3a39b,
-  painted = 0xbab7ab,
+const rib = 0x85847a,
+  painted = 0xa29e90,
   // The strip between the two ribs of a pair, nearer to the glass than to the paint.
-  plate = 0x72726b,
+  plate = 0x5a5a53,
   bronze = 0x59645d,
-  glazing = 0x8f938f
+  glazing = 0x71746f
 
 // Retain the measured roof section from A73765X, A45530 and the IGN survey.
 const section: [number, number][] = [
@@ -230,7 +230,7 @@ function west(m: Mass) {
     m.roof(-161, 19, z - s * 14.8, 51.6, 3.4, 14, 2, glazing, Finish.glassRoof)
   }
   // Great hall between the rotunda and the nave.
-  m.box(-178.3, 17.2, -268.8, 20, 8.8, 60, 0xa5a297, Finish.stone)
+  m.box(-178.3, 17.2, -268.8, 20, 8.8, 60, 0x827a69, Finish.stone)
   m.at(-178.3, 0, -268.8, 90, () => {
     m.roof(0, 25.9, 0, 62, 5, 21.6, 8.5, zinc, Finish.lead)
     m.roof(0, 27.4, 0, 52, 3.8, 14.4, 5.4, glazing, Finish.glassRoof)
@@ -451,7 +451,7 @@ function glass(m: Mass) {
 // piers and consoles stand on the diagonals: A47920 looks straight at one, and
 // A73765X sees the sky between two.
 function lantern(m: Mass) {
-  const lead = 0x98978b
+  const lead = 0x77756a
   const turned = (profile: [number, number][], color = lead, finish = Finish.lead) =>
     m.turned(0, 0, profile, 40, color, finish)
   // A strip of metal bent along a line of [distance from the middle, height].
@@ -503,7 +503,7 @@ function lantern(m: Mass) {
     [4.6, 47.35],
     [4.25, 47.5],
   ])
-  turned(skirt, 0x55595a, Finish.glassRoof)
+  turned(skirt, 0x424645, Finish.glassRoof)
   for (let k = 0; k < 16; k++)
     m.at(0, 0, 0, k * 22.5, () => {
       const pier = k % 4 === 2

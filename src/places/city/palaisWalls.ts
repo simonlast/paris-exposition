@@ -25,11 +25,13 @@ export type { Point }
 export { arc, middle, outline, porchEdge }
 export type Profile = [out: number, y: number][]
 
-export const stone = 0xb1ada2,
-  pale = 0xbcb8ac,
-  shade = 0xa5a297,
-  shaded = 0x949086,
-  zinc = 0x63645f
+// Twenty-five years of coal smoke. In A46137S the sunlit stone has a third of the light of the
+// gate's plaster, in A47920 a quarter, and it is brown: twice as much red as blue.
+export const stone = 0x8c8371,
+  pale = 0x988f7c,
+  shade = 0x827a69,
+  shaded = 0x746d5e,
+  zinc = 0x555650
 
 // The avenue lies 1.6 m below the deck of the bridge and is drawn level with
 // it. Fronts rise with the street, and the lift is gone at the ridge, which is

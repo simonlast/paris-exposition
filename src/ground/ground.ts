@@ -6,7 +6,7 @@ import { clipGroundRows } from '../renderer/groundRows.ts'
 import * as T from 'three'
 import { border } from './border.ts'
 import { looseGround } from './loose.ts'
-import { centralAt, galleryAt, sideCenterAt } from '../world/model.ts'
+import { centralAt, galleryAt, oldWalk, sideCenterAt, walkFall } from '../world/model.ts'
 import portals from '../places/bridge/shops/portals.json' with { type: 'json' }
 import type { Finishes } from '../kit/streetMaterials'
 
@@ -66,6 +66,8 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
   const footway = x !== 0
   if (!layouts.has(reflected)) layouts.set(reflected, reflected ? grid(24, 105) : grid(64, 560))
   const { cols, rows, index, uv } = layouts.get(reflected)!
+  // The pair of columns that stands under the kerb at the back of the shops.
+  const step = footway ? Math.round((oldWalk.kerb - Math.abs(x) + w / 2) / (w / cols)) : -9
   const geo = Object.assign(new T.BufferGeometry(), {
     parameters: { width: w, height: 140, widthSegments: cols, heightSegments: rows },
   })
@@ -79,24 +81,37 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
   for (let i = 0; i < position.count; i++) {
     // Place a longitudinal row exactly under the leading edge of each stone.
     const col = i % (cols + 1)
+    const out = x > 0 ? col : cols - col
+    const atKerb = out === step || out === step + 1
     const u =
         !footway && col === 1
           ? -front
           : !footway && col === cols - 1
             ? front
-            : x + Math.fround(col * dx - w / 2),
+            : out === step
+              ? Math.sign(x) * (oldWalk.kerb - 0.01)
+              : out === step + 1
+                ? Math.sign(x) * (oldWalk.kerb + 0.001)
+                : x + Math.fround(col * dx - w / 2),
       z = Math.fround(Math.floor(i / (cols + 1)) * dz - 70)
     const blend = Math.max(0, Math.min(1, (Math.abs(u) - 15) / 4.87))
     const b = station(u, z)
     const apron = T.MathUtils.smoothstep(Math.abs(b), 55.6, 57.9)
     const railX = u + drift * b + Math.sign(u) * 0.36
-    const edgeX = T.MathUtils.lerp(u, T.MathUtils.lerp(railX, u + Math.sign(u) * 3.53, apron), blend)
+    const edgeX = atKerb
+      ? u
+      : T.MathUtils.lerp(u, T.MathUtils.lerp(railX, u + Math.sign(u) * 3.53, apron), blend)
     // Tuck both ends under the ground of the banks, or a dark hair shows at the seam.
     const tuck = reflected || Math.abs(z) < 69.999 ? 0 : 1
     position.setXYZ(
       i,
       edgeX,
-      deck(edgeX, z) + groundLevel(u, z, footway) - 0.004 * tuck,
+      deck(edgeX, z) +
+        groundLevel(u, z, footway) +
+        (footway ? walkFall(u, z) : 0) -
+        // Just under the top of the kerbstones.
+        (out === step || out === step - 1 ? 0.006 : 0) -
+        0.004 * tuck,
       z + 0.12 * Math.sign(z) * tuck,
     )
     const ax = Math.abs(u),
@@ -145,6 +160,11 @@ export function kerbstone() {
 }
 
 function kerbs(scene: T.Scene, deck: Deck, mat: T.MeshStandardMaterial) {
+  // The row along the street, then the one behind the shops, which faces the rail.
+  row(scene, deck, mat, kerbX, 1)
+  row(scene, deck, mat, oldWalk.kerb - width / 2, -1)
+}
+function row(scene: T.Scene, deck: Deck, mat: T.MeshStandardMaterial, x: number, faces: number) {
   const stones = new T.InstancedMesh(kerbstone(), mat, 280)
   const o = new T.Object3D()
   let i = 0
@@ -153,8 +173,8 @@ function kerbs(scene: T.Scene, deck: Deck, mat: T.MeshStandardMaterial) {
     for (let j = 0; j < 140; j++) {
       const end = j === 139 ? 70 : j - 69 + 0.117 * Math.sin(83 * j + side)
       const z = (start + end) / 2
-      o.position.set(kerbX * side, deck(0, z) + 0.0017 * Math.sin(17 * z), z)
-      o.rotation.set((deck(0, z - 1) - deck(0, z + 1)) / 2, side < 0 ? Math.PI : 0, 0)
+      o.position.set(x * side, deck(0, z) + 0.0017 * Math.sin(17 * z), z)
+      o.rotation.set((deck(0, z - 1) - deck(0, z + 1)) / 2, side * faces < 0 ? Math.PI : 0, 0)
       o.scale.z = end - start
       o.updateMatrix()
       stones.setMatrixAt(i, o.matrix)

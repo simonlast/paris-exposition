@@ -89,7 +89,7 @@ const street: Record<StreetFinish, Patch> = {
     float swept=texture2D(weather,vPlan.yx*vec2(.09,.13)+.61).r-.18;
     float veins=texture2D(weather,vPlan*vec2(.41,.61)+.3).r;
     float pit=smoothstep(.62,.82,texture2D(weather,vec2(vPlan.x*1.1+tone,vPlan.y*6.3)).r)*wide;
-    vec3 c=diffuseColor.rgb*(1.09+.02*(tone-.5)+.5*fine+sand+.3*broad-.2*(cloud-.15)-.28*swept)*vec3(.6,.607,.605);
+    vec3 c=diffuseColor.rgb*(1.09+.02*(tone-.5)+.5*fine+sand+.3*broad-.4*(cloud-.15)-.45*swept)*vec3(.6,.607,.605);
     c*=mix(vec3(1.),vec3(1.03,1.,.95),clamp(3.*(swept-.17),-1.,1.));
     c*=mix(vec3(1.01,1.,.985),vec3(.94,.945,.955),smoothstep(.2,.6,veins));
     // Where the finish has lifted, thin crooked rims stand in patches between smooth stretches,
@@ -97,8 +97,8 @@ const street: Record<StreetFinish, Patch> = {
     float rim=.045+.9*fwidth(veins),off=(veins-.2)/rim;
     float scar=(1.-smoothstep(0.,1.,abs(off)))*.42-.15*smoothstep(0.,1.,off)*(1.-smoothstep(1.,3.,off));
     // The panels below the band are almost plain.
-    c*=1.-scar*.045/rim*mix(.3,1.,smoothstep(7.,9.,vSite.y))*smoothstep(.06,.14,cloud)*step(abs(vUp),.5);
-    c*=1.-.16*pit;c*=1.-.07*joint;
+    c*=1.-scar*.07/rim*mix(.3,1.,smoothstep(7.,9.,vSite.y))*smoothstep(.06,.14,cloud)*step(abs(vUp),.5);
+    c*=1.-.26*pit;c*=1.-.07*joint;
     c*=tooled(vPlan,1.);diffuseColor.rgb=aged(c,1.);`,
   },
   // Fine white stone of the mouldings, joined every metre and a half.
@@ -112,7 +112,7 @@ const street: Record<StreetFinish, Patch> = {
     float vein=texture2D(weather,vPlan*vec2(.17,.31)+.2).r-.35;
     float stain=texture2D(weather,vSite.xy*.31+vSite.z*.31).r-.35;
     // In full sun the trim of A47919S is a tone below white and mottled like the piers.
-    vec3 c=diffuseColor.rgb*(1.+1.5*fine+.8*broad-.42*vein-.42*stain)*vec3(.715,.71,.7);
+    vec3 c=diffuseColor.rgb*(1.+1.5*fine+.8*broad-.5*vein-.62*stain)*vec3(.715,.71,.7);
     c*=1.-.28*joint;
     c*=tooled(vPlan,.25);diffuseColor.rgb=aged(c,.55);`,
   },

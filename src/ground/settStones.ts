@@ -63,20 +63,21 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut,float patchy){
   vec2 afar=vec2(.5);
   if(seen<1.&&still>0.) afar=settsAfar(bent,dot(dx,dx)>dot(dy,dy)?dx:dy,cut.x,share);
   // Inside the gate it was grey granite (A46338S), under a thin, even film of dust.
-  bare=mix(bare,vec3(.186,.19,.193)*mix(1.,.72+.56*hue,seen),cut.z);
-  pale=mix(pale,vec3(.196,.2,.203)*mix(1.,.78+.44*hue,seen),cut.z);
+  bare=mix(bare,vec3(.186,.19,.193)*mix(1.,.84+.32*hue,seen),cut.z);
+  pale=mix(pale,vec3(.196,.2,.203)*mix(1.,.86+.28*hue,seen),cut.z);
   g.colour=mix(bare,pale,lies)*mix(1.,mix(.72,.42,cut.z)+mix(.28,.58,cut.z)*grain,.85);
   // Granite came from more than one quarry: some stones are warmer, some bluer.
   g.colour*=mix(vec3(1.),vec3(.98+.04*own,1.,1.02-.04*own),cut.z*seen);
-  g.colour*=1.+(.5+.7*cut.z)*(afar.x-.5)*(1.-seen)*still;
+  g.colour*=1.+.5*(afar.x-.5)*(1.-seen)*still;
   if(cut.z>0.){
     // Patches are worn or dusted paler. The wear runs across the stones, and each takes it a
     // little differently. A45523S shows three to one between them in June, stone by stone at
     // the edges. Copied, even at two to one, two blind judges took it for camouflage beside
-    // the even ground of A47919S, so this keeps a third of that.
+    // the even ground of A47919S, so this keeps a sixth of that. Judges
+    // of 1 January still saw a checkerboard at a third.
     float chance=dice1(stone+87.);
     float worn=mix(share,clamp(share+.3*(chance-.5),0.,1.),seen);
-    worn=mix(worn,mix(share,afar.y,.9),(1.-seen)*still)*(.7+.3*grain)*.85;
+    worn=mix(worn,mix(share,afar.y,.9),(1.-seen)*still)*(.7+.3*grain)*.45;
     g.colour=mix(g.colour,vec3(.252,.254,.251)*mix(1.,(.8+.4*hue)*(.55+.45*grain),seen),cut.z*worn);
   }
   // Too far to tell one stone from the next, a street still looks uneven.
@@ -90,7 +91,7 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut,float patchy){
   float crown=1.-smoothstep(-.05,-.004,rim);
   g.colour*=mix(1.,mix(.84+.2*crown,.84+.18*crown,cut.z),seen);
   // Full sun on the film flattens tones to about their square root, so the paint differs more.
-  g.colour*=mix(1.,clamp(pow(dot(g.colour,vec3(.33))/.2,.9),.35,1.35),smoothstep(.65,1.,cut.z));
+  g.colour*=mix(1.,clamp(pow(dot(g.colour,vec3(.33))/.2,.5),.5,1.2),smoothstep(.65,1.,cut.z));
   // Inside the gate dust has filled many joints level with the stones, whole runs of them.
   float level=cut.z*smoothstep(.28,.58,.6*texture(wearMap,at*.23+.7).b+.4*texture(wearMap,at.yx*.9+.1).b);
   dirt=mix(dirt*mix(1.,.68,cut.z),vec3(.15,.15,.143),.6*level);

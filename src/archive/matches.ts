@@ -61,7 +61,7 @@ export const matches: Match[] = [
     aspect: 2560 / 1900,
     fov: 37.43524855,
     shift: 0.25819103,
-    eye: 1.45398144,
+    eye: 1.47868144,
   },
   {
     stop: 1,

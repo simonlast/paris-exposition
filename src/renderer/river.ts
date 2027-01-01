@@ -162,7 +162,7 @@ void main(){
   // give a grey, slightly olive river with no blue of its own.
   float incident=max(dot(n,solarDirection),.0);
   float sunFlux=mix(lit,openSky,.48)*incident*(1.-.76*cloudCover);
-  vec3 body=vec3(.080,.086,.069)*openSky+vec3(.137,.127,.085)*sunFlux;
+  vec3 body=vec3(.052,.059,.046)*openSky+vec3(.080,.079,.053)*sunFlux;
   // Silt gathers in threads along the current.
   float silt=texture2D(slopes,(lane-vec2(.44*clock,0.))/vec2(970.,137.)).g-.5;
   body*=(.70+.30*bank)*(1.+.55*silt);
