@@ -13,6 +13,8 @@ export type PlainLevel = {
   shape: () => T.BufferGeometry
   /** Which corners of it, if not all. */
   range?: [from: number, count: number]
+  /** Numbers that its copies have there instead of their own, by the name of the list and their place in it. */
+  says?: Record<string, Record<number, number>>
 }
 /** How far a shape may be off that is seen from so far. */
 export type Off = (distance: number) => number
@@ -35,6 +37,8 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
     const { center, radius } = ball.copy(mesh.geometry.boundingSphere!).applyMatrix4(matrix)
     return { center: center.clone(), radius, scale: matrix.getMaxScaleOnAxis() }
   })
+  // Three sorts by it, and the page may no longer have the corners to find it.
+  if (!mesh.boundingSphere) mesh.computeBoundingSphere()
   const meshOf = (k: number) => {
     if (made[k]) return made[k]
     const from = levels[k].shape(),
@@ -54,6 +58,7 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
     one.castShadow = mesh.castShadow
     one.receiveShadow = mesh.receiveShadow
     one.frustumCulled = false
+    one.boundingSphere = mesh.boundingSphere
     Object.assign(one.userData, mesh.userData)
     one.name = `${mesh.name} · plain ${k}`
     one.count = 0
@@ -82,7 +87,8 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
       one.setMatrixAt(at, matrix)
       for (const [name, { array, itemSize }] of own)
         for (let c = 0; c < itemSize; c++)
-          one.geometry.attributes[name].array[itemSize * at + c] = array[itemSize * i + c]
+          one.geometry.attributes[name].array[itemSize * at + c] =
+            levels[k].says?.[name]?.[c] ?? array[itemSize * i + c]
       one.count = at + 1
     })
     for (const one of made) {

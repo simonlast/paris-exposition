@@ -5,7 +5,6 @@ import { hangSigns } from '../kit/signs/relief.ts'
 import { placeSigns } from '../kit/signs/places.ts'
 import type { Gilding } from '../kit/gilding.ts'
 import type { FoliageTextures } from '../plants/foliage.ts'
-import type { PlantsFor } from '../renderer/around.ts'
 import { britishLamp } from './britain/lamp.ts'
 import { delicesFinish } from './quays/delices.ts'
 import { carnationFinish } from '../plants/carnations.ts'
@@ -130,15 +129,9 @@ export function* pavilions(
   probe?.mark?.('furniture')
   yield
   const advanceGrove = yield* landscape(scene, leaves, finishes.bank, finishes.border)
-  function advanceTrees(
-    seconds: number,
-    eye: T.Vector3,
-    frustum: T.Frustum,
-    mirror?: PlantsFor,
-    inner?: number,
-  ) {
+  function advanceTrees(seconds: number, eye: T.Vector3, frustum: T.Frustum, inner?: number) {
     wave(seconds, eye)
-    advanceGrove(seconds, eye, frustum, mirror, inner)
+    advanceGrove(seconds, eye, frustum, inner)
   }
   probe?.mark?.('landscape')
   yield

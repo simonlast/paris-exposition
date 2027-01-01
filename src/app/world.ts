@@ -10,7 +10,6 @@ import { beginIron } from '../loading/ironTask'
 import { beginBeforehand } from '../loading/beforehand/index.ts'
 import { expectShapes } from '../loading/workshop/arrivals.ts'
 import { openWorkshop } from '../loading/workshop/index.ts'
-import { finishFinePlants, lateBeds, openWithoutFinePlants } from '../plants/bedding.ts'
 import { loadForms } from '../places/architectureForms'
 import { pavilions, promenade } from '../places/district'
 import { passageLight } from '../places/quays/quay'
@@ -39,7 +38,7 @@ import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
 import { joinSeeThrough } from '../renderer/seeThrough.ts'
 import { glimpse } from '../renderer/glimpse'
-import { poolPictures, type PlantsFor } from '../renderer/around.ts'
+import { poolPictures } from '../renderer/around.ts'
 import { poolsFrom } from '../renderer/poolFiles.ts'
 import { waterUniforms } from '../renderer/water.ts'
 import { fairJets, runningWater } from '../renderer/jets.ts'
@@ -116,7 +115,7 @@ import { comers } from '../renderer/steady'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
-import { cityShade, closeCity, reflectedCity, roughPlants } from '../kit/kit'
+import { cityShade, closeCity, reflectedCity } from '../kit/kit'
 import { skyline } from '../places/city/index'
 import { byWebGPU, core, cutting } from '../renderer/cutting'
 import { cardThere } from '../marquetry/support.ts'
@@ -219,7 +218,6 @@ export async function world(
   const fromTheGate =
     !!opening && (['x', 'y', 'z', 'yaw', 'pitch'] as const).every((k) => opening[k] === entrance[k])
   if (opening) {
-    openWithoutFinePlants()
     openSmall(smallPictures.url, smallPictures.places, smallPictures.more, fromTheGate)
   }
   // Building can't begin without what is in `begins`. Beside it comes only what is small or takes
@@ -752,13 +750,7 @@ export async function world(
     opening &&
     (async () => {
       allLate = true
-      const plants = async () => {
-        await workshop.grow()
-        await finishFinePlants()
-        late.add(...inTurn(lateBeds(prepare)))
-        await late.start()
-      }
-      await Promise.all([setStatues(), plants()])
+      await setStatues()
       complete = true
       window.dispatchEvent(new Event('picture'))
     })
@@ -832,16 +824,6 @@ export async function world(
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
   let poolsLeft = true
-  // Whether the plants are set out for a mirror just now, and not for the visitor.
-  let elsewhere = false
-  const plantFor =
-    (seconds: number, inner = 1) =>
-    (eye: T.Vector3, all: T.Frustum, mirror: PlantsFor = 'side') => {
-      elsewhere = true
-      // Glass is judged by the visitor's own view, and a pool by one of its own.
-      const own = typeof mirror === 'object' && mirror.viewer ? inner : 1
-      advanceTrees(seconds, eye, all, mirror, own)
-    }
   /** What asks whether something may come in this picture. All but `pictures` draw a part of the fair. */
   const laterOf = (name: string, draws = true) => joined?.allowance.of(name, draws) ?? freely
   const stepPools = (
@@ -861,24 +843,22 @@ export async function world(
       landing: joined?.landing(),
       hidden,
       allowance: still ? undefined : laterOf('pools'),
-      plant: plantFor(seconds),
     })
   }
   if (probe) {
-    const plant = plantFor(0)
     probe.mirrors = {
       pools: aroundPools.pools,
       windows: reflectWindows.spots,
       renderer,
       takeWindow(half) {
         water.material.uniforms.indirect.value = true
-        const picture = reflectWindows.take(renderer, plant, half)
+        const picture = reflectWindows.take(renderer, half)
         water.material.uniforms.indirect.value = false
         return picture
       },
       async takePool(pool, rest) {
         water.material.uniforms.indirect.value = true
-        const picture = await aroundPools.take({ renderer, scene, plant }, pool, rest)
+        const picture = await aroundPools.take({ renderer, scene }, pool, rest)
         water.material.uniforms.indirect.value = false
         return picture
       },
@@ -981,7 +961,6 @@ export async function world(
         reflection.layers.enable(5)
         reflection.layers.enable(reflectedGround)
         reflection.layers.enable(reflectedCity)
-        reflection.layers.enable(roughPlants)
       }
     }
     const clears = renderer.autoClear
@@ -1347,17 +1326,11 @@ export async function world(
       opening: arriving,
       landing: joined?.landing(),
       hidden,
-      plant: plantFor(seconds, inner),
       allowance: lens ? undefined : laterOf('windows'),
     }
-    // Windows have the leaves put out for each of their pictures, so the visitor's come after them.
     const mirroring = !probe?.withoutMirrors && (moved || relit || unsharp || again)
     const mirrored = mirroring && reflectWindows.plan(mirrors)
-    const plantForVisitor = () => {
-      elsewhere = false
-      advanceTrees(seconds, camera.position, frustum, undefined, inner)
-    }
-    if (!mirrored) plantForVisitor()
+    advanceTrees(seconds, camera.position, frustum, inner)
     if (moved || relit || again) {
       previousHeight = canvas.height
       updateLamps(camera.position, frustum)
@@ -1382,7 +1355,6 @@ export async function world(
         unsharp ||= pane.unfinished()
       }
       water.material.uniforms.indirect.value = false
-      if (mirrored || elsewhere) plantForVisitor()
       probe?.end()
     }
     // The sky moves about a pixel per second in the reflection. Refresh it

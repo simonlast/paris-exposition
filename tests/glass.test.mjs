@@ -5,7 +5,6 @@ import { behind, coarserIn, shopWindows, windowMirrors, silver } from '../src/re
 import { oppositePictures } from '../src/renderer/opposite.ts'
 
 // Nothing grows here.
-const plant = () => {}
 const plane = new T.PlaneGeometry()
 const silvered = plane.clone()
 silver(silvered, { middle: 0.65, grey: 0.75, gentle: 0.4, blur: 0.004 })
@@ -51,7 +50,7 @@ const recorder = () => {
   }
 }
 
-// What the scene does in a frame: choose the windows, set out the trees, then draw.
+// What the scene does in a frame: choose the windows, then draw.
 const drawnBy = (mirrors) => (update) => {
   mirrors.plan(update)
   return mirrors(update)
@@ -101,7 +100,7 @@ test('Large windows are redrawn at once, small ones in turn, hidden ones never',
   const renderer = recorder()
   const update = drawnBy(windowMirrors(scene, sheets))
   const frame = (options) =>
-    update({ renderer, scene, eye, frustum, plant, light: 'walk', still: false, ...options })
+    update({ renderer, scene, eye, frustum, light: 'walk', still: false, ...options })
   const more = frame({})
   assert.ok(renderer.drawn[0].target.width >= 256)
   assert.ok(more)
@@ -127,7 +126,7 @@ test('Many large windows that come into view at once are drawn three a frame, an
   const large = () => sheets.filter((s) => s.material.uniforms.trust.value === 2)
   const frame = () => {
     renderer.drawn.length = 0
-    const more = update({ renderer, scene, eye, frustum, plant, light: 'walk', still: false })
+    const more = update({ renderer, scene, eye, frustum, light: 'walk', still: false })
     return [renderer.drawn.length, more]
   }
   assert.deepEqual(frame(), [3, true])
@@ -151,7 +150,6 @@ test('An eye that only turns keeps what a window shows, until it rests', () => {
       scene,
       eye,
       frustum,
-      plant,
       light: 'walk',
       still: false,
       ...options,
@@ -184,7 +182,6 @@ test('Whoever walks past far silvered windows sees them drawn again only now and
       scene,
       eye,
       frustum: look(eye, [eye.position.x, 1.7, 80]),
-      plant,
       light: 'walk',
       still: false,
     })
@@ -204,7 +201,7 @@ test('Whoever walks past far silvered windows sees them drawn again only now and
   const walk = drawnBy(windowMirrors(clear.scene, clear.sheets))
   const step = () =>
     walk({
-      ...{ renderer, eye, scene: clear.scene, plant, light: 'walk', still: false },
+      ...{ renderer, eye, scene: clear.scene, light: 'walk', still: false },
       frustum: look(eye, [eye.position.x, 1.7, 80]),
     })
   while (step());
@@ -230,7 +227,7 @@ test('A window at the edge of the screen is not drawn in every frame of a turn',
     renderer.drawn.length = 0
     const a = 0.5 * Math.min(1, i / 40)
     const frustum = look(eye, [7 * Math.tan(a), 1.7, 4])
-    const more = update({ renderer, scene, eye, frustum, plant, light: 'walk', still: false })
+    const more = update({ renderer, scene, eye, frustum, light: 'walk', still: false })
     if (i <= 40) drawn += renderer.drawn.length
     else assert.deepEqual([renderer.drawn.length, more], [i === 41 ? 1 : 0, false], `at rest, ${i}`)
   }
@@ -249,7 +246,7 @@ test('Small windows far away are left alone while what they show stays put', () 
     let more
     for (let i = 0; i < n; i++) {
       const frustum = look(eye, at(i))
-      more = update({ renderer, scene, eye, frustum, plant, light: 'walk', still: false })
+      more = update({ renderer, scene, eye, frustum, light: 'walk', still: false })
     }
     assert.equal(more, false)
     return renderer.drawn.length
@@ -288,7 +285,7 @@ test('Small windows wait while the scene opens', () => {
   const renderer = recorder()
   const update = drawnBy(windowMirrors(scene, sheets))
   const frame = (opening) =>
-    update({ renderer, scene, eye, frustum, plant, light: 'walk', still: false, opening })
+    update({ renderer, scene, eye, frustum, light: 'walk', still: false, opening })
   assert.ok(frame(true))
   assert.equal(renderer.drawn.length, 1)
   // Nothing may be left waiting after the last frame that is drawn.
@@ -342,7 +339,7 @@ test('Windows too far away to mirror anything are drawn together, and each windo
   const frame = (z, x, options) => {
     eye.position.set(20, 30, z)
     const frustum = look(eye, [x, 0, 60])
-    update({ renderer, scene, eye, frustum, plant, light: 'walk', still: false, ...options })
+    update({ renderer, scene, eye, frustum, light: 'walk', still: false, ...options })
     const drawn = scene.children.filter((m) => m.visible && m.material.visible && m.count)
     const places = drawn.flatMap((mesh) =>
       Array.from({ length: mesh.count }, (_, i) => {
@@ -396,7 +393,7 @@ test('Windows long out of sight give their pictures back, and draw again when se
   const visit = (i) => {
     eye.position.set(40 * i, 1.6, 2 - 2 * i)
     const frustum = look(eye, [40 * i, 2, -3 - 2 * i])
-    const update = { renderer, scene, eye, frustum, plant, light: 'noon', still: true }
+    const update = { renderer, scene, eye, frustum, light: 'noon', still: true }
     mirrors.plan(update)
     mirrors(update)
   }
@@ -414,26 +411,29 @@ test('Windows long out of sight give their pictures back, and draw again when se
   assert.ok(front(0).target && renderer.drawn.length > before)
 })
 
-test('A window asks for what stands behind the visitor, and not for the rest', () => {
+test('A window shows what stands behind the visitor, and not the rest', () => {
   const { scene, sheets } = street([0, 1.7, 4, 3, 3, Math.PI])
   const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
   eye.position.set(0, 1.7, 0)
   const frustum = look(eye, [0, 1.7, 10])
   const mirrors = windowMirrors(scene, sheets),
-    update = { renderer: recorder(), scene, eye, frustum, plant, light: 'walk' }
-  const asked = []
-  update.plant = (eye, view, mirror) => asked.push([eye.clone(), view.clone(), mirror])
+    renderer = recorder(),
+    update = { renderer, scene, eye, frustum, light: 'walk' }
   assert.ok(mirrors.plan(update))
   mirrors(update)
-  assert.equal(asked.length, 1)
-  const [[image, view]] = asked
+  assert.equal(renderer.drawn.length, 1)
+  const [{ camera }] = renderer.drawn
+  const view = new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    ),
+    image = new T.Vector3().setFromMatrixPosition(camera.matrixWorld)
   const box = (x, z) => new T.Box3().setFromCenterAndSize(new T.Vector3(x, 2, z), new T.Vector3(2, 4, 2))
   assert.ok(view.intersectsBox(box(0, -20)))
   assert.ok(!view.intersectsBox(box(40, -5)))
   assert.ok(!view.intersectsBox(box(0, 20)))
   // From the visitor's image behind the glass, so that a leaf is as fine as its size in the mirror.
   assert.ok(image.distanceTo(new T.Vector3(0, 1.7, 8)) < 0.01, image.toArray().join())
-  // At rest no window is drawn anew, so nothing is put out for it.
+  // At rest no window is drawn anew, so nothing is asked for it.
   assert.ok(!mirrors.plan(update))
 })
 
@@ -453,7 +453,6 @@ test('While the picture after a leap is still rough, each window gets one mirror
     scene,
     eye,
     frustum: look(eye, [11, 2, 7]),
-    plant,
     light: 'walk',
     still: false,
   }
@@ -501,7 +500,7 @@ test('Narrow panes that stand aslant keep to the picture of their bay, and sharp
     stood = x
     eye.position.set(x, 1.62, 0)
     const frustum = look(eye, [x, 1.62, -9])
-    if (asked) more = step({ renderer, scene, eye, frustum, plant, light: 'day', still: false })
+    if (asked) more = step({ renderer, scene, eye, frustum, light: 'day', still: false })
     const trusts = sheets.map((s) => s.material.uniforms.trust.value)
     // The street of each bay is drawn once here, as there are no files.
     const own = renderer.drawn.slice(before).filter((d) => sheets.some((s) => s.target === d.target))
@@ -541,7 +540,7 @@ test('A window mirrors the same with few dots in motion and with all of them at 
     const [moving, resting] = [1248, 1964].map((height) => {
       renderer.domElement = { width: Math.round(1.54 * height), height }
       for (let i = 0; i < 30; i++)
-        drawnBy(mirrors)({ renderer, scene, eye, frustum, plant, light: 'day', still: false })
+        drawnBy(mirrors)({ renderer, scene, eye, frustum, light: 'day', still: false })
       return sheets.map((s) => (s.material.visible ? s.material.uniforms.trust.value : 0))
     })
     assert.deepEqual(moving, resting, `${away} m away`)
@@ -560,7 +559,7 @@ test('In flight a clear window keeps its mirror for longer than a silvered one',
     for (let i = 0; i < 160; i++) {
       eye.position.set(6, 12, 40 - 0.2 * Math.max(0, i - 80))
       const frustum = look(eye, [0, 4, 0])
-      update({ renderer, scene, eye, frustum, plant, light: 'walk', still: false })
+      update({ renderer, scene, eye, frustum, light: 'walk', still: false })
       if (i === 80) renderer.drawn.length = 0
     }
     return renderer.drawn.length

@@ -4,7 +4,6 @@ import * as T from 'three'
 import { again } from '../loading/arrive.ts'
 import { file } from '../loading/files.ts'
 import { closeCity } from '../kit/kit.ts'
-import type { ForPool, PlantsFor } from '../renderer/around.ts'
 import { plantTextures } from './plantAtlas.ts'
 import { loadTrees } from './trees.ts'
 import { barkMaterial } from './treeMaterial.ts'
@@ -487,28 +486,20 @@ export function* grove(
     seconds: number,
     eye: T.Vector3,
     frustum: T.Frustum,
-    /** The mirror this is for, so that all goes back to the visitor soon. */
-    mirror?: PlantsFor,
     /** How much of the view's height the window shows. The rest makes nothing look smaller. */
     inner = 1,
   ) => {
     clock.value = seconds
     // Judge distance by apparent size, so a long lens or an enlarged
     // plate gets the detail its magnification shows.
-    const glass = typeof mirror === 'object' ? mirror : undefined
-    // A mirror in glass is cut to its panes, so its own width says nothing.
-    const [, , under, over] = (glass?.viewer?.view ?? frustum).planes
+    const [, , under, over] = frustum.planes
     const now = opens(under, over, inner)
     // It comes from two slanted planes, so it differs by a hair whenever the eye turns, and
     // then every bed was looked at again.
     if (Math.abs(now - zoom) > 1e-6) zoom = now
-    // Beds in glass are those that the viewer has, so they are laid out once for both.
-    const kind = glass ? glass.of : mirror
-    if (!glass || typeof kind === 'string') showGardens(eye, zoom, kind as ForPool | undefined, frustum)
-    else if (glass.viewer) showGardens(glass.viewer.place, zoom)
-    else showGardens(eye, zoom, 'side')
-    // Of the trees only the leaves within reach follow the visitor.
-    if (!mirror) reachLeaves(eye, frustum, zoom)
+    // In pieces only the leaves within reach follow the visitor. All else is right from anywhere.
+    showGardens(eye, zoom, frustum)
+    reachLeaves(eye, frustum, zoom)
   }
   return Object.assign(advance, { material })
 }

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { plainly } from '../marquetry/plain.ts'
 import { cutting } from '../renderer/cutting.ts'
-import { bladesOf, plainOff } from './blades.ts'
+import { bladesOf } from './blades.ts'
 
 // The lawns that are laid by hand, plot by plot. Each form of grass is one tile that brings its own levels
 // (blades.ts), and stands wherever a lawn has one.
@@ -17,7 +17,7 @@ export function lawns(scene: T.Scene, plots: T.InstancedMesh[]) {
     if (!forms.has(form)) forms.set(form, [])
     forms.get(form)!.push(plot)
   }
-  const follow = [...forms.values()].map((own) => {
+  return [...forms.values()].map((own) => {
     const [like] = own
     // Nobody draws the tile itself, but its numbers are read.
     ;(scene.userData.later ??= []).push(like.geometry)
@@ -43,13 +43,9 @@ export function lawns(scene: T.Scene, plots: T.InstancedMesh[]) {
     mesh.instanceColor = all((plot) => plot.instanceColor!)
     mesh.receiveShadow = like.receiveShadow
     mesh.userData = like.userData
-    mesh.layers.mask = like.layers.mask
     mesh.name = like.name
     mesh.computeBoundingSphere()
     scene.add(mesh)
     return cutting ? undefined : plainly(scene, mesh, plain)
   })
-  return (eye: T.Vector3, view: T.Frustum) => {
-    for (const one of follow) one?.(eye, view, plainOff)
-  }
 }

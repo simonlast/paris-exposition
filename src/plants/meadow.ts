@@ -4,7 +4,7 @@ import { groundPicture } from '../places/city/groundPicture.ts'
 import { inMoserFloor } from '../places/outer/moserPlan.ts'
 import { cutting } from '../renderer/cutting.ts'
 import { inValley } from '../world/sunkenGarden.ts'
-import { bladesOf, plainOff } from './blades.ts'
+import { bladesOf } from './blades.ts'
 
 // Grass of the gardens beside the two palaces, and of the lawns behind them, ten hectares in all. The
 // city's ground picture says where it grows. A cell of many small tiles is one shape that brings its own
@@ -107,11 +107,8 @@ export function meadow(scene: T.Scene, tiles: T.InstancedMesh) {
   shape.setAttribute('dim', new T.InstancedBufferAttribute(dim, 4, true))
   mesh.receiveShadow = tiles.receiveShadow
   mesh.userData = tiles.userData
-  mesh.layers.mask = tiles.layers.mask
   mesh.name = tiles.name + ' of the gardens'
   mesh.computeBoundingSphere()
   scene.add(mesh)
-  if (cutting) return () => {}
-  const follow = plainly(scene, mesh, plain)
-  return (eye: T.Vector3, view: T.Frustum) => follow(eye, view, plainOff)
+  return cutting ? undefined : plainly(scene, mesh, plain)
 }

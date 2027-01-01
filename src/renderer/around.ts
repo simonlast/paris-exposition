@@ -618,21 +618,6 @@ function sightOf(lens: T.PerspectiveCamera) {
   return sight
 }
 
-/** Which of a pool's pictures plants are put out for. */
-export type ForPool = 'side' | 'mirror'
-/**
- * The mirror that plants are put out for: by the thing that keeps its picture or the kind of a pool's
- * (`of`), how many times coarser it may be than what the eye sees, whoever looks into it now, and the
- * windows through which it shows anything, if it is narrower than the view that is told with it.
- */
-export type PlantsFor =
-  | ForPool
-  | {
-      of: object | ForPool
-      coarser: number
-      viewer?: { place: T.Vector3; view: T.Frustum }
-      windows?: readonly T.Frustum[]
-    }
 export type AroundUpdate = {
   renderer: T.WebGLRenderer
   scene: T.Scene
@@ -653,11 +638,6 @@ export type AroundUpdate = {
   landing?: boolean
   /** What is asked before something is drawn that could come later. Without it, all may come. */
   allowance?: Allowance
-  /**
-   * Puts out all plants, seen from this point, and keeps what is ready for the visitor. A side of
-   * the surroundings is seen from the pool, a mirror from the visitor's own image under the water.
-   */
-  plant: (eye: T.Vector3, frustum: T.Frustum, forPool: PlantsFor) => void
 }
 /** `taken` are the pictures taken ahead, and `side` the dots of a side while one is drawn. */
 export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sideDots) {
@@ -769,7 +749,6 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     renderer: T.WebGLRenderer,
     scene: T.Scene,
     slot: number,
-    plant: AroundUpdate['plant'],
     turn: number,
     part: number,
   ) {
@@ -793,7 +772,6 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     lens.near = start
     lens.updateProjectionMatrix()
     lens.updateMatrixWorld()
-    plant(seat, sightOf(lens), 'side')
     const clears = renderer.autoClear
     renderer.setRenderTarget(flat)
     renderer.autoClear = !part
@@ -938,7 +916,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   }
   // Draws the mirror of one pool, or a strip of it.
   function drawMirror(
-    { renderer, scene, eye, plant }: Pick<AroundUpdate, 'renderer' | 'scene' | 'eye' | 'plant'>,
+    { renderer, scene, eye }: Pick<AroundUpdate, 'renderer' | 'scene' | 'eye'>,
     target: T.WebGLRenderTarget,
     { pool, part, w, h, y }: Mirror,
   ) {
@@ -949,16 +927,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     around.value = null
     mirrorShown.value = 0
     behind(eye, above, pool.level, glass)
-    clip.multiplyMatrices(glass.projectionMatrix, glass.matrixWorldInverse)
-    sight.setFromProjectionMatrix(clip)
     aimAt(eye, pool, part)
-    // Leaves are millions of triangles, so a strip has only those of the trees that stand in it. How
-    // large they look goes by the upper and the lower edge of the whole view, so those stay.
-    clip.multiplyMatrices(glass.projectionMatrix, glass.matrixWorldInverse)
-    const { planes } = strait.setFromProjectionMatrix(clip)
-    for (const side of [0, 1]) sight.planes[side].copy(planes[side])
-    // With leaves for its own fewer rows, single ones stood out in Moser's pool, also at rest.
-    plant(glass.position, sight, { of: 'mirror', coarser: 1, windows: [strait] })
     target.viewport.set(0, y, w, h)
     target.scissor.copy(target.viewport)
     renderer.setRenderTarget(target)
@@ -1282,7 +1251,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     eye.updateMatrixWorld()
     const part = new T.Box2(new T.Vector2(-1, -1), new T.Vector2(1, 1))
     // The leaves are put out for the visitor, and few dots show none.
-    drawMirror({ renderer, scene, eye, plant() {} }, target, { ...none[0], pool, part })
+    drawMirror({ renderer, scene, eye }, target, { ...none[0], pool, part })
     joinedIn(scene)?.ended(glass)
     copyMirrors(renderer, 0, none, [{ ...none[0], job: 0, x: 0, target }])
     drop(target)
@@ -1533,7 +1502,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
      * the texture returned. `finish` lets a slow card end what it was given, part by part.
      */
     async take(
-      { renderer, scene, plant }: Pick<AroundUpdate, 'renderer' | 'scene' | 'plant'>,
+      { renderer, scene }: Pick<AroundUpdate, 'renderer' | 'scene'>,
       pool: Water,
       finish?: () => Promise<void>,
     ) {
@@ -1543,7 +1512,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       }
       for (let turn = 0; turn < sides; turn++)
         for (let part = 0; part < parts; part++) {
-          drawSide(renderer, scene, 0, plant, turn, part)
+          drawSide(renderer, scene, 0, turn, part)
           await finish?.()
         }
       drawMap(renderer, 0)
@@ -1559,7 +1528,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     },
     // Returns whether a pool near the eye still waits for its picture.
     step(update: AroundUpdate) {
-      const { renderer, scene, eye, frustum, light, hidden, plant, allowance = freely } = update,
+      const { renderer, scene, eye, frustum, light, hidden, allowance = freely } = update,
         busy = update.busy || !!update.landing
       frame++
       const from = eye.position
@@ -1631,7 +1600,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
             const turn = Math.floor(own.parts / parts)
             // Another pool's side was drawn in between.
             if (begun?.own !== own || begun.turn !== turn) own.parts = turn * parts
-            allowance.run(() => drawSide(renderer, scene, slot, plant, turn, own.parts % parts))
+            allowance.run(() => drawSide(renderer, scene, slot, turn, own.parts % parts))
             if (++own.parts === whole) drawMap(renderer, slot)
           }
           return true
