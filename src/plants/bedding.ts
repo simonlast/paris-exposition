@@ -72,7 +72,7 @@ import { dapple } from './treeMaterial.ts'
 import { flowerTrail, jointGrass, rhododendron, roundleaf, waterSwords } from './moserPlants.ts'
 import { archedSwords, lowBamboo, overhangingLaurel, spottedLaurel } from './rockPlants.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
-import { fineRough } from '../renderer/calm.ts'
+import { fineRough } from '../renderer/quality.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
 // The plates show what sprays on cards cannot: small separate leaves on

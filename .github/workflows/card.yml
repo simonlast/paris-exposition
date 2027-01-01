@@ -50,9 +50,6 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
         run: npm run test:renderer -- hard --gpu "$ONLY"
-      - name: What comes late
-        if: success() || failure()
-        run: npm run test:dissolve
       - name: A card that fails
         if: success() || failure()
         run: npm run test:fallen

@@ -49,7 +49,7 @@ import {
   waterPart,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
-import { calm as calmFair } from '../renderer/calm.ts'
+import { quality } from '../renderer/quality.ts'
 import { isLeap, lastPicture } from './lastPicture.ts'
 import { overScene } from './overScene.ts'
 import { ratioFor } from '../renderer/dots.ts'
@@ -87,7 +87,6 @@ import { freely } from '../marquetry/allowance.ts'
 import { depthReader } from '../marquetry/depthPictures'
 import { markOf, openLibrary } from '../marquetry/library'
 import { readingApart } from '../marquetry/reading'
-import type { Ready } from '../marquetry/ready'
 import { cutters, type Cutter, type Job } from '../marquetry/shape'
 import { again, unzip } from '../loading/arrive.ts'
 import { unzipBeside } from '../loading/beside.ts'
@@ -126,11 +125,14 @@ async function openCard(canvas: HTMLCanvasElement) {
     import('../marquetry/webgpu.ts'),
     shaders ? again(() => fetch(shaders).then((r) => r.json())) : undefined,
   ])
-  // In the calm fair the door waits for all ways of drawing (`ways` in calm.ts).
-
+  // The door waits for all ways of drawing.
   await cardThere()
-  const small = true
-  return openWebGPU(canvas, { show: !probe?.unseen, kept, small, worthCorners: probe?.worthCorners })
+  return openWebGPU(canvas, {
+    show: !probe?.unseen,
+    kept,
+    small: true,
+    worthCorners: probe?.worthCorners,
+  })
 }
 
 // What is first needed farther on in the fair, or only by photographs. They would wait for up to a
@@ -498,7 +500,7 @@ export async function world(
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
-  const kept = opening && keepPictures(renderer, calmFair.pictures, true)
+  const kept = opening && keepPictures(renderer, quality.pictures, true)
   probe?.begin('pictures')
   await turn()
   if (kept) await inTurns(kept.looking(scene))
@@ -643,7 +645,7 @@ export async function world(
   // Every picture is on the card. From now on they shrink there.
   const packing =
     opening && over && !probe?.spread
-      ? packAway(over.pack, over.idle, undefined, calmFair.unpacked, calmFair.rests)
+      ? packAway(over.pack, over.idle, undefined, quality.unpacked, quality.rests)
       : undefined
   renderer.setRenderTarget(null)
   // What the first view does without. While somebody waits for a photograph only what is close enough
@@ -895,7 +897,7 @@ export async function world(
     const part = waterPart(camera)
     if (!reflectCamera(camera, reflection, part)) return
     probe?.begin('river', gl)
-    target.setSize(Math.round(1.6 * calmFair.mirrors), calmFair.mirrors >> 1)
+    target.setSize(Math.round(1.6 * quality.mirrors), quality.mirrors >> 1)
     if (riverFarFromDeck(camera)) reflection.layers.set(skyline)
     else {
       reflection.layers.set(0)
@@ -1303,7 +1305,7 @@ export async function world(
   // At the gate they were 15 of 100 triangles, and at that very limit the door waited up to 0.7 s for a few
   // small ones. Before the card has told anything all count as rough, so it doesn't open unasked.
   const touched = () => fromTheGate && !!firstView && stands && filled
-  // In the calm fair nothing may sharpen behind the open door. There the file has no last touch, and what else is
+  // Nothing may sharpen behind the open door. The file has no last touch there, and what else is
   // missing are mostly leaves, which the page writes in a moment. Both may hold the door for so long at the most.
   const calmly = 3000
   let passable: number | undefined
@@ -1396,11 +1398,9 @@ export async function world(
     // on the disk of this machine, nobody who flies there waits for the line.
     // The outlines come before that.
     outlined = Promise.race([outlined, new Promise<void>((done) => setTimeout(done, 8000))]).then(
-      async () => {
-        await seesAll()
-      },
+      seesAll,
     )
-    // In the calm fair all of it goes to the card instead and stays there (`stays`).
+    // All of that goes to the card and stays there (`stays`).
   }
   // Its colours take a third of a second. Whoever jumps meanwhile goes before all that comes then.
   // The relief of the ground is a third of the picture for whoever has just come in, so it waits only for the
@@ -1490,10 +1490,8 @@ export async function world(
     if (what !== waited) probe?.mark?.(what ? 'photograph waits: ' + what : 'photograph shows')
     waited = what
   }
-  // In the calm fair nobody sees how a place comes together after a jump.
-  const stays = calmFair.cover
-    ? lastPicture(overScene(canvas, calmFair.cover), calmFair.cover)
-    : undefined
+  // Nobody sees how a place comes together after a jump.
+  const stays = quality.cover ? lastPicture(overScene(canvas, quality.cover), quality.cover) : undefined
   if (stays) stillLast = stays.holds
   let coveredFor: string | undefined
   const placeLacks = () => {

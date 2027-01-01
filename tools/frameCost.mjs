@@ -81,8 +81,8 @@ function installSwitches() {
   // Answers that shaders give at once when their work is switched off. The light
   // and the picture then look wrong, but the same pixels are covered.
   const parts = [
-    ['sun shadows', /float sunShadow\([^)]*\)\s*\{/, 'return 1.;'],
-    ['wide shadow of the site', /float siteLight\([^)]*\)\s*\{/, 'return 1.;'],
+    ['sun shadows', /float plainSun\([^)]*\)\s*\{/, 'return 1.;'],
+    ['wide shadow of the site', /float plainSite\([^)]*\)\s*\{/, 'return 1.;'],
     [
       'bounced light',
       /vec4 indirectLight\([^)]*\)\s*\{/,

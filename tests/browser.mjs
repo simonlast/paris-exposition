@@ -72,19 +72,8 @@ const draw = (view, time, lens, crop, fov) => {
   paint.clearRect(0, 0, 9999, 9999)
   Promise.resolve().then(() => { paint.fillStyle = '#9ab'; paint.fillRect(0, 0, 9999, 9999) })
   window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
-const world = async (canvas, place) => (markers = place, Object.assign(draw, { expect() {}, push() {}, still() {},
-  // As the renderer has it where the card takes several turns for a picture (src/app/moved.ts).
-  turns: () => window.every, turning: () => window.part > 0,
-  step(view, time, now, fov, every, news, full, handed) {
-    window.steps.push([view.x, view.z])
-    if (full) return window.fulls++, false
-    const drew = news && !window.part
-    window.part = drew ? every - 1 : Math.max(0, (window.part ?? 0) - 1)
-    if (drew) window.drawn++
-    setTimeout(() => handed(drew))
-    return drew
-  },
-  part: () => 1, idle: () => new Promise((done) => setTimeout(done, window.busy ?? 0)), pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => window.sharp !== false, finished: () => window.whole !== false, resting: () => true, calm: () => true, tune: async (look) => { window.tuned = look }, rests: () => undefined })); Object.assign(world, { world })
+const world = async (canvas, place) => (markers = place, Object.assign(draw, { expect() {},
+  idle: () => new Promise((done) => setTimeout(done, window.busy ?? 0)), pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => window.sharp !== false, finished: () => window.whole !== false, resting: () => true, calm: () => true, tune: async (look) => { window.tuned = look }, rests: () => undefined })); Object.assign(world, { world })
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await r.fulfill({ contentType: 'text/javascript', body })
   })
@@ -449,7 +438,10 @@ async function exercise(mobile, part = 'all') {
     const high = 30
     const fall = high + groundHeight(from.x, from.z) - groundHeight(m.x, m.z) - 1.55
     const pitch = (-Math.atan2(fall, from.z - m.z) * 180) / Math.PI
-    await page.evaluate((h) => (location.hash = h), `#0,${from.x},${from.z},${high},0,${pitch},1,-1,explore`)
+    await page.evaluate(
+      (h) => (location.hash = h),
+      `#0,${from.x},${from.z},${high},0,${pitch},1,-1,explore`,
+    )
     await rest((p) => p.y === high, 'above the bridge')
     await page.waitForTimeout(700)
     const size = page.viewportSize()
@@ -975,65 +967,6 @@ async function lookAway() {
   await page.close()
   console.log('pausing passed')
 }
-/** Where the card takes two turns of the screen for a picture, each turn shows where one is by then. */
-async function between() {
-  const page = await browser.newPage({ viewport: { width: 900, height: 600 } })
-  await standIn(page)
-  page.on('pageerror', (e) => errors.push(e.message))
-  await page.addInitScript(() => ((window.steps = []), (window.fulls = 0)))
-  await page.goto(url + '#0,0.4,-220,1.62,180,6,0,-1,explore')
-  await page.waitForSelector('#poster.gone', { state: 'attached' })
-  await page.evaluate(() => (window.every = 2))
-  await page.keyboard.down('w')
-  await page.waitForTimeout(300)
-  const [steps, drawn] = await page.evaluate(async () => {
-    const [from, before] = [window.steps.length, window.drawn]
-    for (let i = 0; i < 40; i++) await new Promise((next) => requestAnimationFrame(next))
-    return [window.steps.slice(from), window.drawn - before]
-  })
-  // The card is behind. Then no new part goes to it, but what one sees goes on.
-  const slow = await page.evaluate(async () => {
-    window.busy = 60
-    const [from, fulls] = [window.steps.length, window.fulls]
-    for (let i = 0; i < 40; i++) await new Promise((next) => requestAnimationFrame(next))
-    window.busy = 0
-    return { turns: window.steps.length - from, fulls: window.fulls - fulls }
-  })
-  await page.keyboard.up('w')
-  assert.ok(slow.fulls > 5, `it was behind in ${slow.fulls} turns`)
-  assert.ok(slow.turns >= 38, `something new at each of 40 turns, not ${slow.turns}`)
-  assert.ok(steps.length >= 38, `something new at each of 40 turns, not ${steps.length}`)
-  assert.ok(Math.abs(drawn - steps.length / 2) <= 2, `half of ${steps.length} are drawn, not ${drawn}`)
-  const stood = steps.filter(([x, z], i) => i && x === steps[i - 1][0] && z === steps[i - 1][1])
-  assert.ok(stood.length <= 2, `${stood.length} turns showed no step`)
-  // For whoever stands still, leaves and fountains go on evenly, as fast as while one walks and in no slower steps.
-  await page.waitForTimeout(1500)
-  const stirred = await page.evaluate(async () => {
-    const before = window.drawn
-    for (let i = 0; i < 60; i++) await new Promise((next) => requestAnimationFrame(next))
-    return window.drawn - before
-  })
-  assert.ok(
-    stirred >= 17 && stirred <= 21,
-    `standing, a third of 60 turns brings a picture, not ${stirred}`,
-  )
-  // Who wants no motion gets none, and nothing is left on its way.
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.waitForTimeout(500)
-  const now = () => page.evaluate(() => [window.drawn, window.part])
-  const rested = await now()
-  await page.waitForTimeout(300)
-  assert.deepEqual(await now(), [rested[0], 0])
-  await page.emulateMedia({ reducedMotion: null })
-  // And it goes on the usual way.
-  await page.evaluate(() => (window.every = undefined))
-  await page.keyboard.down('w')
-  await page.waitForTimeout(300)
-  await page.keyboard.up('w')
-  assert.ok((await page.evaluate(() => window.drawn)) > rested[0] + 5)
-  await page.close()
-  console.log('pictures moved in between passed')
-}
 try {
   console.log('Checking', url)
   const options = process.argv.slice(2).filter((x) => !['--live', '--quick'].includes(x))
@@ -1049,10 +982,7 @@ try {
   if (!suite || suite === '--touch') runs.push([true])
   // Its pages differ on a phone, so this part runs on both.
   if (part === 'notes') runs.push([true, part])
-  if (quick && !suite) {
-    await lookAway()
-    await between()
-  }
+  if (quick && !suite) await lookAway()
   if (quick) await Promise.all(runs.map((r) => exercise(...r)))
   else for (const r of runs) await exercise(...r)
   assert.deepEqual(errors, [])

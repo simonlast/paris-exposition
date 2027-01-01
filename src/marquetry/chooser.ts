@@ -1,6 +1,5 @@
 import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
-import { missed, type Copies } from './arrivals.ts'
 import { stretchOf, type Bends, type Stood } from './aim.ts'
 import { own } from './lists.ts'
 import { programsOn, type Program } from './programs.ts'
@@ -85,14 +84,6 @@ export const coarse = 4
 const leap = 0.1
 // And an eye that goes further than this stands somewhere else, where the last answer knows of nothing.
 const elsewhere = 20
-
-// A step that was missed more than so many times over changes what one sees as it comes (`arrived`).
-const plainly = 2
-// Nothing one looks at stands closer to the eye, in metres. Many balls are all round it, however little they change.
-const closest = 0.5
-// After a leap thousands come at once. So many are told, and so many copies are looked at.
-const mostLanded = 4096
-const mostLooks = 20000
 
 // A shader may carry a vertex so many parts of a unit, up to 4,095 of them.
 const carries = 1000
@@ -938,7 +929,6 @@ const farthest = (kind: string) => /* wgsl */ `
   textureStore(after,at.xy,vec4f(far,0.,0.,0.));
 }`
 
-type Stand = Copies & { travels?: boolean }
 type Known = {
   shape: Shape
   piece: number
@@ -952,8 +942,6 @@ type Known = {
   /** The logarithm of each chunk's error, and which tiles of pairs have copies of it (ranges.ts). */
   fine: Float32Array
   tiles: Set<number>
-  /** Where its copies stand, in the table they were given in. Those that travel: in the list of copies. */
-  stands: Stand[]
 }
 
 /** Its programs, by what they do, for `programsOn`. */
@@ -1171,8 +1159,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   let stale = 0
   // Views that want to know when something they missed has come.
   const waiting = new Set<(step: number) => void>()
-  // Steps that have come since `arrived` was last asked.
-  let landed: { one: Known; s: number; at: number }[] = []
   store.reader = {
     moved(shape, i) {
       const one = known.get(shape)
@@ -1196,7 +1182,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       steps.change(one.step + s)
       // What has just come is not the first to go.
       if (state < 2 || was >= 2) return
-      if (landed.length < mostLanded) landed.push({ one, s, at: frame })
       since[one.step + s] = frame
       cameAt[one.step + s] = clock
     },
@@ -1389,7 +1374,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       how: 0,
       fine: new Float32Array(chunksIn(shape)),
       tiles: new Set(),
-      stands: [],
     }
     places.add(many)
     one.chunks = shapes.add(one.many)
@@ -2730,10 +2714,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       some.forEach(({ moves, data, from, step, many, base, massed, rough, item, travels }, k) => {
         const one = about[k]
         if (massed && !still?.closed) loose = true
-        const place: Stand = travels
-          ? { from: at + i, step: 1, many, most: 0, travels }
-          : { from, step, many, most: 0 }
-        one.stands.push(place)
         const far = still?.moves ? Math.ceil((moves ?? 0) * carries) : 0
         const how = !still?.moves ? all : far > 0 && far < 4096 ? (all & 3) | (far << 4) : 0
         if (!one.how && how) {
@@ -2752,7 +2732,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           const n = 16 * i,
             row = from + c * step
           const size = stretchOf(data, row)
-          place.most = Math.max(place.most, size)
           for (let k = 0; k < 12; k++) real[n + k] = data[row + k]
           real[n + 12] = size
           real[n + 13] = base < 0 ? base - (c * step) / 4 : base + (c * step) / 4
@@ -2816,40 +2795,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       }
     },
     view,
-    /**
-     * Tells the ball of each step that has come since this was last asked, for all copies that were more
-     * than `plainly` times too rough without it for an eye there. `table` is the one they were given in,
-     * as it is by now. What came after the choice `chosen` shows only with the next one, and is told then.
-     */
-    arrived(
-      chosen: number,
-      table: ArrayLike<number>,
-      eye: ArrayLike<number>,
-      slope: number,
-      tell: (x: number, y: number, z: number, reach: number) => void,
-    ) {
-      let looks = mostLooks
-      const now = landed.filter(({ at }) => at < chosen)
-      landed = landed.filter(({ at }) => at >= chosen)
-      for (const { one, s } of now) {
-        const { step, stands } = one
-        const at = 8 * (step + s)
-        const ball = steps.real().subarray(at, at + 5)
-        for (const place of stands) {
-          if (looks <= 0) return
-          looks -= place.many
-          const block = place.travels ? copies.holds(place.from) : undefined
-          if (!place.travels) missed(ball, table, place, eye, plainly * slope, tell, closest * metre)
-          else if (block) {
-            const from = 16 * (place.from - block.at)
-            let most = 0
-            for (let i = 0; i < place.many; i++) most = Math.max(most, block.real[from + 16 * i + 12])
-            const now = { ...place, from, step: 16, most, sized: true }
-            missed(ball, block.real, now, eye, plainly * slope, tell, closest * metre)
-          }
-        }
-      }
-    },
     /** Something was taken out, so nothing that was chosen before may be drawn. */
     lost: () => void stale++,
     /**

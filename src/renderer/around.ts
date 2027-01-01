@@ -2,7 +2,7 @@ import * as T from 'three'
 import { closeGround } from '../ground/ground.ts'
 import { closeCity } from '../kit/kit.ts'
 import { freely, type Allowance } from '../marquetry/allowance.ts'
-import { calm as calmFair } from './calm.ts'
+import { quality } from './quality.ts'
 import { softer } from './joined.ts'
 import { joinedIn } from './joined.ts'
 import { behind, covers, narrow as cutTo, spread } from './glass.ts'
@@ -49,7 +49,7 @@ const calm = { wide: 2048, high: 1024, rows: 2 }
 // the card writes and reads all of it for every picture, however little of it is used. It grows at once
 // and shrinks after so many pictures in which half of it would do.
 const sheetNow = { wide: 2048, high: 1408, rows: 1000, step: 128, shrinks: 120 }
-// The mirrors of the calm fair, all in one.
+// The mirrors of the view, all in one.
 const freshSize = { wide: 1536, high: 896 }
 const storeHigh = slots * tall + calm.rows * calm.high
 // The picture runs from a little below the horizon to straight up. Its rows lie closest
@@ -1151,7 +1151,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     const jobs = layMirrors(update, pools.slice(0, mirrors), dots(eye))
     if (!jobs.length) return
     // Never more than there is room for.
-    const share = calmFair.mirrors / sheetNow.rows,
+    const share = quality.mirrors / sheetNow.rows,
       fit = Math.min(share, sheetNow.high / jobs.reduce((sum, { h }) => sum + h, 0))
     for (const job of jobs)
       Object.assign(job, {
@@ -1337,7 +1337,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   let rested = 0,
     lit = ''
   /**
-   * In the calm fair every picture draws the mirrors that it shows, for just this eye. So none is ever old, moved or
+   * Every picture draws the mirrors that it shows, for just this eye. So none is ever old, moved or
    * half joined with another one. They have fewer dots for that, and always as many.
    */
   let fresh: T.WebGLRenderTarget | undefined
@@ -1347,7 +1347,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     const jobs = layMirrors(update, pools.slice(0, mirrors), dots(eye))
     dropMirrors()
     if (!jobs.length) return
-    const share = calmFair.mirrors / sheetNow.rows,
+    const share = quality.mirrors / sheetNow.rows,
       fit = Math.min(
         share,
         freshSize.high / jobs.reduce((sum, { h }) => sum + h, 0),
@@ -1540,7 +1540,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       let fading = resting
       for (const { pool, away } of wanted) {
         // What comes from files costs nothing that the view waits for.
-        if ((busy || calmFair) && !takenOf(pool, light)) continue
+        if (!takenOf(pool, light)) continue
         let slot = held.findIndex((own) => own?.pool === pool)
         if (slot < 0) {
           // Take an empty place, or that of the farthest pool nobody wants. A pool gives way

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { inLayers } from '../../marquetry/layered.ts'
-import { fineRough } from '../../renderer/calm.ts'
+import { fineRough } from '../../renderer/quality.ts'
 import { lcg } from './haze.ts'
 
 // Trees far beyond the paths. A lumpy crown with a shaded core stands in for a

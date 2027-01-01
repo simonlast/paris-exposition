@@ -10,7 +10,13 @@ const a = (bearing * Math.PI) / 180
 const site = (u, v) => [X + u * Math.cos(a) - v * Math.sin(a), Z + u * Math.sin(a) + v * Math.cos(a)]
 
 test('Town hall · from the street up the stair into the wedding hall', () => {
-  const path = [[0.45, 3], [0.45, -4.2], [-0.6, -5.4], [-0.6, -9.1], [-3.4, -9.1]]
+  const path = [
+    [0.45, 3],
+    [0.45, -4.2],
+    [-0.6, -5.4],
+    [-0.6, -9.1],
+    [-3.4, -9.1],
+  ]
   let last = groundHeight(...site(...path[0]))
   for (let i = 1; i < path.length; i++) {
     const [p, q] = [path[i - 1], path[i]]

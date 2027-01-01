@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { pomoneHedge, pomoneBorder, pomonePots, pomoneReturn, soilDepth } from '../src/places/pomone/pomoneSeats.ts'
+import {
+  pomoneHedge,
+  pomoneBorder,
+  pomonePots,
+  pomoneReturn,
+  soilDepth,
+} from '../src/places/pomone/pomoneSeats.ts'
 
 // Trace each bloom and fork back to the substrate using actual world matrices.
 // Mesh batches and ordering differ from the original placement calls.
@@ -131,14 +137,18 @@ export function checkGardenRoots(scene, plants = []) {
   for (const b of beds) {
     b.plants = plants.filter(({ x, y, z }) => {
       v.set(x, y, z).applyMatrix4(b.inv)
-      const across = b.cylinder ? Math.hypot(v.x, v.z) < 0.98 : Math.max(Math.abs(v.x), Math.abs(v.z)) < 0.5
+      const across = b.cylinder
+        ? Math.hypot(v.x, v.z) < 0.98
+        : Math.max(Math.abs(v.x), Math.abs(v.z)) < 0.5
       // Feet lie within 3 cm of the soil.
       return across && Math.abs(v.y) < 0.5 + 0.03 * Math.abs(b.inv.elements[5])
     }).length
     b.used ||= b.plants > 0
     if (b.pot) b.pot.plants = b.plants
   }
-  const bare = beds.filter((b) => !b.used).map((b) => new T.Vector3().setFromMatrixPosition(b.inv.clone().invert()).toArray())
+  const bare = beds
+    .filter((b) => !b.used)
+    .map((b) => new T.Vector3().setFromMatrixPosition(b.inv.clone().invert()).toArray())
   assert.deepEqual(bare, [], 'Unplanted substrate')
   const heads = new Set()
   for (const c of blooms) {

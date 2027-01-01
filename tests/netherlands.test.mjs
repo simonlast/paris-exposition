@@ -8,10 +8,7 @@ const site = places.find((p) => p.ref === '67')
 const place = ([u, v]) => {
   const x = 34.31 / 2 - 13.57 - v,
     z = u
-  return [
-    site.x + x * Math.cos(yaw) - z * Math.sin(yaw),
-    site.z + x * Math.sin(yaw) + z * Math.cos(yaw),
-  ]
+  return [site.x + x * Math.cos(yaw) - z * Math.sin(yaw), site.z + x * Math.sin(yaw) + z * Math.cos(yaw)]
 }
 const free = (p) => walkable(...place(p))
 

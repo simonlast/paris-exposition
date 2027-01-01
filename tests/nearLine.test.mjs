@@ -14,7 +14,14 @@ test('The written-out distance to a line is the true one', () => {
     const t = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * v) * over))
     return (x - a - t * u) ** 2 + (z - b - t * v) ** 2
   }
-  const near = Function('p', 'vec2', 'stretch', 'min', 'sqrt', 'return ' + nearLine('stretch', 'p', line))
+  const near = Function(
+    'p',
+    'vec2',
+    'stretch',
+    'min',
+    'sqrt',
+    'return ' + nearLine('stretch', 'p', line),
+  )
   for (let k = 0; k < 400; k++) {
     const p = [-270 + ((k * 7.3) % 45), -360 + ((k * 13.7) % 340)]
     let least = Infinity

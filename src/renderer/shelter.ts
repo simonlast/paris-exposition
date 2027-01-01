@@ -3,7 +3,7 @@ import { openSky } from './bounce.ts'
 import { counts, lower, extent } from '../light/skyGrid.ts'
 import { unzipBeside } from '../loading/beside.ts'
 import { onlyOnCard } from './pictures.ts'
-import { calm as calmFair } from './calm.ts'
+import { quality } from './quality.ts'
 
 // Store one trilinearly filtered visibility per cell. Start decoding alongside
 // the other textures, before constructing the district.
@@ -60,9 +60,9 @@ export const skyExposure = `
       #endif
       #ifdef BOUNCE
         float metKnown=0.,metOpen=1.;
-        if(material.roughness<${calmFair.polish.toFixed(3)}){
+        if(material.roughness<${quality.polish.toFixed(3)}){
           vec3 metThere=plainMet(skyPoint,geometryNormal*mat3(viewMatrix),reflect(-geometryViewDir,geometryNormal)*mat3(viewMatrix),material.roughness,metKnown,metOpen);
-          mirrored=mix(mirrored,metThere,metKnown*(1.-smoothstep(.73,1.,material.roughness/${calmFair.polish.toFixed(3)})));
+          mirrored=mix(mirrored,metThere,metKnown*(1.-smoothstep(.73,1.,material.roughness/${quality.polish.toFixed(3)})));
         }
         // What stands within half a metre hides more: the hollows of a gilded carving are dark.
         mirrored*=mix(1.,clamp((openness*1.1+.09)/(metOpen+.09),.42,1.),skyMix);

@@ -532,7 +532,8 @@ test('Who walks up to a picture that was tiny from the gate sees its small versi
   assert.deepEqual(fetched, ['first.bin', 'more.bin', 'relief.webp'])
   // Whoever begins elsewhere has the small ones from the start.
   openSmall('first.bin', { 'relief.webp': [0, 4, 5, 2048, 2048, 1, 2, 5, 3] }, 'more.bin', false)
-  assert.equal((await smallOf('./relief.webp', true)).level, 3)
+  // It counts from the largest that is ever shown, which has half of its dots (`picture` in quality.ts).
+  assert.equal((await smallOf('./relief.webp', true)).level, 2)
 })
 
 test('A picture that may come behind the door never holds it', async () => {

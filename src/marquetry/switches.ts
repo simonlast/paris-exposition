@@ -83,12 +83,6 @@ export interface Switches {
   ready?: number
   /** What `inTime` in ahead.ts keeps in hand, in milliseconds, and what it goes by. To be read only. */
   hand?: () => { wary: number; waits: number; card: number[]; page: number[] }
-  /**
-   * In how many turns of the screen the card draws a picture while the eye moves. With 2 or 3 the newest one is
-   * moved in between (beats.ts). With 0 the page finds out by itself how many are needed. Without it, or with 1,
-   * none is moved. Can change any time.
-   */
-  every?: number
   // After how many pictures without use a view gives its room back (600).
   rest?: number
   // How often groups of pictures that nobody needs any more are looked for, in epochs (1200).
@@ -107,8 +101,6 @@ export interface Switches {
   shared?: boolean
   // For timing: numbers go over those that the last picture is still drawn with, as before.
   waits?: boolean
-  // Lets what comes late pass over into the picture (arrivals.ts), which leaves echoes of thin things so far.
-  dissolves?: boolean
   // For timing: which things not to draw at all, to see what the rest costs.
   leaveOut?: (object: import('three').Object3D) => boolean
 }

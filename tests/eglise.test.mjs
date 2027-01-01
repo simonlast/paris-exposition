@@ -29,7 +29,15 @@ test('Village church · in by the door, up the middle and along the rail', () =>
 })
 
 test('Village church · walls, pews, altar and stand hold', () => {
-  for (const [u, v] of [[2.3, -0.4], [4.5, -9], [0, -14], [table.x, table.front], [maquette.x, maquette.z], [5.8, -6], ...pews.map((p) => [p.x, p.z])])
+  for (const [u, v] of [
+    [2.3, -0.4],
+    [4.5, -9],
+    [0, -14],
+    [table.x, table.front],
+    [maquette.x, maquette.z],
+    [5.8, -6],
+    ...pews.map((p) => [p.x, p.z]),
+  ])
     assert(!walkable(...site(u, v)), `open at ${u} ${v}`)
 })
 

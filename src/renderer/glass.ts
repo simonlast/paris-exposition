@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { reflectedCity } from '../kit/kit.ts'
 import { freely, type Allowance } from '../marquetry/allowance.ts'
-import { calm as calmFair } from './calm.ts'
+import { quality } from './quality.ts'
 import { softer, sparser } from './joined.ts'
 import { oppositeGLSL, oppositePictures, type TakenStreet } from './opposite.ts'
 import { paneMasks } from './paneMask.ts'
@@ -119,7 +119,7 @@ const outlived = 0.5
 const pace = { mirror: 4, street: 2, crowded: 8, landing: 6, silver: 2 }
 // Large windows that may be drawn in one frame, those first whose picture is farthest off. The
 // others keep what they have until it is their turn.
-const atOnce = calmFair ? 1 : 3
+const atOnce = 1
 // Bent glass that still waits for its picture mirrors dim surroundings instead, as under trees or
 // between houses. Plain daylight made it shine like a lamp.
 const dim = 0.12
@@ -496,7 +496,6 @@ function streetOnly(scene: T.Scene, sheets: Sheets) {
     (s, size, away, eye) => {
       const across = (s.widest * size) / Math.max(away, 1e-3)
       if (across < least) return
-      // In the calm fair nothing waits until one rests.
       const before = s.coat ? ownCoat[0] : Infinity
       if (across > before || (!s.coat && fills(s, eye, size) > own[0])) return
       return T.MathUtils.smoothstep(across, least, full)
@@ -910,7 +909,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     must: boolean
     /** It is large and silvered, and what it holds only lags behind the eye. */
     turn: boolean
-    /** How far its picture is off, in pixels or so. In the calm fair how large it stands before the eye. */
+    /** How far its picture is off, in pixels or so. How large it stands before the eye. */
     wrong: number
     /** How much it shows of its own mirror, above 1 if nothing else. */
     trust: number
@@ -1020,8 +1019,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   // Draws them, and tells whether another frame would still sharpen something.
   function reflect({ renderer, scene, eye, frustum, light }: WindowUpdate) {
     const { width, height } = renderer.domElement
-    // A few large ones together take no more in the calm fair than one.
-    const most = calmFair.panes,
+    const most = quality.panes,
       all = due.reduce((sum, { pixels }) => sum + pixels, 0)
     for (const { s, small, box, pixels, parts, panes, trust } of due) {
       behind(eye, s.normal, s.offset, mirror)
@@ -1048,8 +1046,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       const from = image.setFromMatrixPosition(eye.matrixWorld)
       const coarser = coarserIn(panes, s.normal, s.offset, from)
       // How faint it is allows less where all shapes are that much rougher already.
-      sparser.set(mirror, calmFair.sparse)
-      softer.set(mirror, Math.max(1, coarser / calmFair.error))
+      sparser.set(mirror, quality.sparse)
+      softer.set(mirror, Math.max(1, coarser / quality.error))
       renderStatic(renderer, scene, mirror)
       s.held.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
       const u = s.material.uniforms
@@ -1208,7 +1206,7 @@ void main(){${bend}
     }
     whole ||= face === 6
     const { shown } = material.uniforms
-    // In the calm fair it comes softly where somebody already looks.
+    // It comes softly where somebody already looks.
     const soft = seen && !first ? shown.value + 1 / 30 : 1
     shown.value = whole ? Math.min(1, soft) : 0
   }

@@ -1,14 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import '../src/renderer/plainLight.ts'
 
-// What the calm fair leaves out of its light is decided as its modules load.
-globalThis.location = { search: '?calm', pathname: '/' }
 const { skyExposure } = await import('../src/renderer/shelter.ts')
 const { bounceLight, bounceUniforms, plainReflection } = await import('../src/renderer/bounce.ts')
 const { reflectCamera } = await import('../src/renderer/riverCamera.ts')
 const { lasting, softer } = await import('../src/marquetry/joined.ts')
-delete globalThis.location
 
 test('light that was traced ahead is darkened by the hollows that a statue has in a picture of its own', () => {
   const traced = skyExposure.slice(skyExposure.indexOf('#ifdef SOFT_READ'))

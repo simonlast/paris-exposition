@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import { Mold } from '../../geometry/mold.ts'
-import { fineRough } from '../../renderer/calm.ts'
+import { fineRough } from '../../renderer/quality.ts'
 
 // Flat faces and turned frames on top of the smooth Mold. Vertices are shared
 // only inside one strip, so an edge between two strips stays sharp.

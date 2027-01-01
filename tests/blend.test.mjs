@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { add, blendOf, judge, pictures, share, statements, write } from '../src/marquetry/blend.ts'
-import { hasRoom } from '../src/renderer/blend.ts'
 
 const none = new Set()
 const lines = (text, flags = []) => statements(text, new Map(flags), none)
@@ -54,13 +53,6 @@ test('every picture that a statement names is counted', () => {
   assert.equal(pictures(lines), 4)
 })
 
-test('the light of the ground keeps out of a finish that is full', () => {
-  const own = (n) => Array.from({ length: n }, (_, i) => `uniform float a${i}; uniform sampler2D b${i};`)
-  const material = new T.MeshStandardMaterial({ map: new T.Texture() })
-  assert.ok(hasRoom(material, own(8).join(' ')))
-  assert.ok(!hasRoom(material, own(9).join(' ')))
-})
-
 test('a name with two meanings, or too much that differs, keeps finishes apart', () => {
   const a = blendOf(lines('uniform float k; void main() { x=k; }'))
   assert.equal(add(a, lines('uniform vec3 k; void main() { x=k.x; }'), 20), undefined)
@@ -108,7 +100,14 @@ test('plain finishes of one layout share a shader, others do not', () => {
 test('colours of the corners are named once, whoever names them', () => {
   const geometry = new T.BoxGeometry()
   geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(4 * 24), 4))
-  const drawn = (material) => ({ material, geometry, layout: 'a', copied: false, colour: false, apart: '' })
+  const drawn = (material) => ({
+    material,
+    geometry,
+    layout: 'a',
+    copied: false,
+    colour: false,
+    apart: '',
+  })
   const own = new T.MeshStandardMaterial()
   own.onBeforeCompile = (s) => {
     s.vertexShader =
