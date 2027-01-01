@@ -31,7 +31,7 @@ void plainMirror(const in vec3 radiance,const in vec3 irradiance,const in vec3 c
 `
 if (plainly) T.ShaderChunk.lights_physical_pars_fragment += equations
 
-/** The sun on a spot: one look at the crisp map close by, one at that of the whole site beyond. */
+/** The sun on a spot: ten looks at the crisp map close by, one at that of the whole site beyond. */
 export const plainSun = `
   float plainSite(vec3 p){
     vec3 s=(siteMatrix*vec4(p,1.)).xyz;
@@ -48,10 +48,19 @@ export const plainSun = `
       vec3 s=q.xyz/q.w;
       s+=offSun(n,sun)*(.03+.09*grazing(n,sun));
       s.z-=(SUN_CLEAR+SUN_OFF+.02)*shadowSpan.y;
-      vec2 wide=shadowSpan.x*vec2(.018);
       s.xy+=shadowShift;
-      light=.25*(textureLod(map,vec3(s.xy+wide,s.z),0.)+textureLod(map,vec3(s.xy-wide,s.z),0.)
-        +textureLod(map,vec3(s.xy+vec2(wide.x,-wide.y),s.z),0.)+textureLod(map,vec3(s.xy+vec2(-wide.x,wide.y),s.z),0.));
+      // What hides the sun from more than two metres off, such as a crown, has a soft edge.
+      vec2 wide=shadowSpan.x*vec2(.05);
+      float away=s.z-2.*shadowSpan.y,
+        far=1.-.5*(textureLod(map,vec3(s.xy+wide,away),0.)+textureLod(map,vec3(s.xy-wide,away),0.));
+      wide*=mix(.36,1.7,far);
+      // The face's own depth beside this spot, or it stands in its own shade where the sun only grazes it.
+      vec2 fall=shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*alongMap(n);
+      for(int i=0;i<8;i++){
+        float turn=2.39996*float(i);
+        vec2 off=wide*sqrt((float(i)+.5)/4.)*vec2(cos(turn),sin(turn));
+        light+=.125*textureLod(map,vec3(s.xy+off,s.z+dot(fall,off)),0.);
+      }
     }
     if(far>0.)light=mix(light,plainSite(p+n*(.12+.25*grazing(n,sun))+sun*(SUN_CLEAR+.05)),far);
     return light;
