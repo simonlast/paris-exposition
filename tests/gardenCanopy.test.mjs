@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { drawn, everything, leafy, plot } from './plants.mjs'
+import { drawn, leafy, plot } from './plants.mjs'
 import { pomoneTree } from '../src/places/pomone/pomoneSeats.ts'
 import { findMatch } from '../src/archive/matches.ts'
 import { groundHeight, places, rad, walkable } from '../src/world/model.ts'
@@ -19,8 +19,7 @@ function lens(id) {
 test('A45587S · crown above the gallery clears nearby walls and matches the skyline', () => {
   const camera = lens('A45587S'),
     check = lens('A47152S')
-  const { scene, advance } = plot([{ ...pomoneTree, garden: true }])
-  advance(0, new T.Vector3(pomoneTree.x, 1.72, pomoneTree.z), everything)
+  const { scene } = plot([{ ...pomoneTree, garden: true }])
 
   // In both June exposures a broad dark strip follows a bright slit.
   // One plausible fit is the lower trunk of this tree, whose precise

@@ -26,7 +26,7 @@ import { layerOf, packUp } from './packed.ts'
 import { listsOf as piecesOf, own as cornerBits, slotTable, type Lists } from './lists.ts'
 import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
-import { jobOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
+import { jobOf, layersOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
 import type { Known, Steps } from './first.ts'
 import { everywhereOf, offWithout, storeOf, type Everywhere, type Shape, type Source } from './store.ts'
@@ -932,7 +932,7 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
     told.add(place)
     place.bends ??= userData.bends
-    place.massed ||= !!userData.massed
+    place.massed ||= !!userData.massed && !layersOf(userData.massed)
     place.everywhere = everywhereOf(place.everywhere, userData.everywhere)
   }
   const geometry = new T.BufferGeometry()
@@ -1969,19 +1969,6 @@ export function* joining(
   // The same for what is drawn in pieces, alone or in a set that is filled again. There the
   // card chooses.
   const travellers = new Map<Item, { group: number; copy: number; thing: number }>()
-  // The sets that are filled again and drawn in pieces, and what they are made of.
-  const refilling = new WeakMap<T.Object3D, Item[]>()
-  // By how many metres a shape is off with the steps that are there, and when that was looked at.
-  const offNow = new WeakMap<Shape, { version: number; by: number }>()
-  function offOf(shape: Shape) {
-    let known = offNow.get(shape)
-    if (known?.version === store!.version) return known.by
-    let by = 0
-    for (let s = 0; s < shape.here.length; s++)
-      if (!shape.here[s]) by = Math.max(by, shape.steps[5 * s + 4])
-    offNow.set(shape, (known = { version: store!.version, by }))
-    return by
-  }
   /** Without `sets`, those that are filled again wait: what leaves one is in another then. */
   function travel(sets = true) {
     for (const [item, { group, copy, thing }] of travellers) {
@@ -2669,11 +2656,6 @@ export function* joining(
     hook(made)
     for (const { left } of parts) if (left.has(group)) left.add(made)
     if (chooser) {
-      for (const item of items)
-        if (item.refill) {
-          const { set } = item.refill
-          refilling.set(set, [...(refilling.get(set) ?? []).filter(({ gone }) => !gone), item])
-        }
       const first = all.add(items)
       cards.push(made)
       for (const one of copies) one.item += first
@@ -3149,29 +3131,6 @@ export function* joining(
         return off < near ? error / (slope * Math.max(metre, off)) : undefined
       })
       return !!store?.urges()
-    },
-    /**
-     * How many times rougher than one can see a set that is filled again would be if it were drawn now,
-     * from a metre away. From ten it is a tenth of that. Infinity as long as nothing of it is there.
-     */
-    offBy(set: T.Object3D) {
-      const items = visitor && refilling.get(set)
-      if (!items) return 0
-      const slope = slopeFor(visitor!)
-      return items.reduce((most, { held }) => Math.max(most, held ? offOf(held) / slope : Infinity), 0)
-    },
-    /** Asks for the steps it lacks for that, before it is drawn. `share` tells how much it is missed. */
-    wish(set: T.Object3D, away: number, share: number, enough: number) {
-      const items = visitor && refilling.get(set)
-      if (!items) return
-      const slope = slopeFor(visitor!) * away
-      for (const { held } of items) {
-        if (!held || offOf(held) <= enough * slope) continue
-        for (let s = 0; s < held.here.length; s++) {
-          const by = held.steps[5 * s + 4] / slope
-          if (!held.here[s] && by > enough) store!.ask(held, s, share * by, 'forms')
-        }
-      }
     },
     /**
      * Whether something close by lacks its outline, or anything that must have it wherever it stands
