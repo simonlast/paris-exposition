@@ -2316,7 +2316,7 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty
 | <img src="../../public/photos/thumbs/CNAM-II-75.webp" width="300" alt="Photograph CNAM-II-75"> | <img src="../../docs/critique/pictures/CNAM-II-75/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
-**Next:** Nobody has judged this view yet. In A45634S the side door and the beasts on the columns were the weak points.
+**Next:** Nobody has judged this view yet. In A45634S the beasts on the columns were a weak point.
 
 ## CNAM-II-94
 
