@@ -25,12 +25,23 @@ test('Only what a build is made from gives it another name', (t) => {
   put('tools/library.mjs', '1')
   const first = name()
   assert.match(first, /^made-[0-9a-f]{12}$/)
-  for (const file of ['tools/publish/beside.txt', 'tests/a.test.mjs', 'docs/a.md', '.github/workflows/a.yml']) {
+  for (const file of [
+    'tools/publish/beside.txt',
+    'tests/a.test.mjs',
+    'docs/a.md',
+    '.github/workflows/a.yml',
+  ]) {
     put(file, '2')
     assert.equal(name(), first, file)
   }
   const seen = new Set([first])
-  for (const file of ['src/a.ts', 'public/a.bin', 'package.json', 'tools/library.mjs', 'tools/publish/build.sh']) {
+  for (const file of [
+    'src/a.ts',
+    'public/a.bin',
+    'package.json',
+    'tools/library.mjs',
+    'tools/publish/build.sh',
+  ]) {
     put(file, '2')
     const now = name()
     assert.ok(!seen.has(now), file)

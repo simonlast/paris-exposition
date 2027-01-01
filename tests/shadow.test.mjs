@@ -132,34 +132,6 @@ test('A flight uses the fixed site map', () => {
   assert.equal(last, 48)
 })
 
-test('Drawn grain takes no sun that its face does not have, and leaves still let it through', () => {
-  const lit = (fragmentShader) => {
-    const scene = new T.Scene()
-    const mesh = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial())
-    mesh.receiveShadow = true
-    scene.add(mesh)
-    streetShadows(scene, new T.DirectionalLight())
-    const shader = { uniforms: {}, fragmentShader }
-    mesh.material.onBeforeCompile(shader)
-    return shader.fragmentShader
-  }
-  const asked = 'grainSun(geometryNormal, nonPerturbedNormal, directLight.direction)*('
-  const wall = lit('#include <lights_fragment_begin>')
-  assert.ok(wall.includes(asked))
-  assert.ok(!lit('directLight.color;\n#include <lights_fragment_begin>').includes(asked))
-  // The share of the sun that is left, as the shader works it out.
-  const [, times] = wall.match(
-    /clamp\(([\d.]+)\*dot\(face,sun\)\/max\(dot\(grain,sun\),1e-4\),0\.,1\.\)/,
-  )
-  const share = (grain, face) => Math.min(1, Math.max(0, (times * face) / Math.max(grain, 1e-4)))
-  assert.equal(share(0.7, -0.01), 0, 'none on a face turned away')
-  for (let face = 0.01; face <= 1; face += 0.01) {
-    assert.equal(share(face, face), 1, 'a face without grain keeps all of it')
-    assert.equal(share(0, face), 1)
-    assert.ok(share(1, face) * 1 <= times * face + 1e-9)
-  }
-})
-
 test('A walk brings new shade in short pieces, and always before it is seen', () => {
   const { draw, sun, focus, shift, cast } = fixture(2048)
   const side = 2048 / 16

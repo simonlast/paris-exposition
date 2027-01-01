@@ -44,7 +44,11 @@ test('Sweden · the steps rise to the portico and the basin stays closed', () =>
 
 test('a finish finds its place in the world when it is drawn in copies', () => {
   // The amusement park drew copies of the plaster, and every wall lost its place.
-  for (const file of ['places/cours/materials.ts', 'places/cours/glazing.ts', 'places/italy/materials.ts'])
+  for (const file of [
+    'places/cours/materials.ts',
+    'places/cours/glazing.ts',
+    'places/italy/materials.ts',
+  ])
     assert.ok(
       !readFileSync(new URL('../src/' + file, import.meta.url), 'utf8').includes(
         '(modelMatrix*vec4(position',

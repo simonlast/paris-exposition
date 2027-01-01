@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { calm } from './calm.ts'
 import { fetchPictures, filesOf } from './mirrorFiles.ts'
 import { renderStatic } from './staticBatches.ts'
 import { viewTarget } from './viewTarget.ts'
@@ -63,45 +62,11 @@ export const streetCode = `
     return vec4(pow(l/(l+2.),vec3(${f(1 / 2.2)})),n/255.);
   }`
 
-/** To the very thing that a ray meets in the picture, by how far away each dot of it is. */
-const fullWay = `    // The first steps from the glass, where only its own frame stands, would take most of them.
-    vec3 from=at-seat.xyz+.6*ray;
-    float off=max(.02,length(from)),b=dot(from,ray); bool inside;
-    // Even steps as seen from the seat, a few dots each, until the ray is behind something.
-    float sweep=acos(clamp(b/off,-1.,1.)),steps=clamp(ceil(sweep*${f(wide / 1.64 / 2.5)}),4.,40.);
-    float before=0.,met=-1.,beside=0.; bool hidden=false;
-    for(int i=1;i<40;i++){
-      if(float(i)>=steps) break;
-      float turned=sweep*float(i)/steps,t=off*sin(turned)/max(1e-4,sin(sweep-turned));
-      vec3 q=from+ray*t;
-      p=oppositePlace(q,aside,inside);
-      // What the picture doesn't reach is taken as empty.
-      if(!inside||length(q)<oppositeAway(p,corner)){ hidden=false; before=t; continue; }
-      if(!hidden){
-        for(int j=0;j<5;j++){
-          float m=.5*(before+t); q=from+ray*m;
-          if(length(q)<oppositeAway(oppositePlace(q,aside,inside),corner)) before=m; else t=m;
-        }
-        q=from+ray*t; float l=length(q);
-        if(l-oppositeAway(oppositePlace(q,aside,inside),corner)<.05+.06*l){ met=t; break; }
-        // It passes behind something that stands in front.
-        beside=before;
-      }
-      hidden=true; before=t;
-    }
-    // Farther off than the last step it turns so little that it closes in by itself.
-    vec3 way=ray;
-    if(met>=0.) way=from+ray*met;
-    else if(hidden) way=from+ray*beside;
-    else for(int k=0;k<3;k++){
-      float s=max(oppositeAway(oppositePlace(way,aside,inside),corner),off+.01);
-      way=from+ray*(sqrt(max(0.,b*b-off*off+s*s))-b);
-    }`
 /**
- * The calm fair takes all that stands opposite as if it were equally far away: as the mean of 24 places all over the
+ * All that stands opposite is taken as if it were equally far away: as the mean of 24 places all over the
  * picture. What is close then lies a little beside its true place, but nothing ever tears.
  */
-const plainWay = `    vec3 from=at-seat.xyz+.6*ray;
+const way = `    vec3 from=at-seat.xyz+.6*ray;
     float off=length(from),b=dot(from,ray),close=0.; bool inside;
     // Both halves count for either, or a seam would show where they meet.
     vec2 other=right?halves.xy:halves.zw,beside=other.y>0.?oppositeCorner(other.x):corner;
@@ -144,7 +109,7 @@ export const oppositeGLSL = `uniform sampler2D opposite;uniform highp sampler2D 
     if(known<=0.) return vec3(0.);
     // The way that half looks lies between the two, and this is what is to its right.
     vec2 aside=(right?side-normal:side+normal)*.70711,corner=oppositeCorner(tile.x),p;
-${calm ? plainWay : fullWay}
+${way}
     return oppositeSight(oppositePlace(way,aside,inside),corner);
   }`
 

@@ -24,7 +24,6 @@ const built = ['cloth', 'laliqueCeiling', 'delza-daylight', 'architecture']
 const beside = [
   'city/houses.bin',
   'city/ground.webp',
-  'light/ground.webp',
   ...['facade.webp', 'facade-relief.webp', 'skies.jpg'].map((name) => 'bridge/' + name),
   ...['stone-scans.webp', 'plaster-scan.webp'].map((name) => 'south/' + name),
 ]

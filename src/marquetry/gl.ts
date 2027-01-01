@@ -2,7 +2,6 @@
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
 import { stockOf, type Stock } from './stock.ts'
-import { patient, type Patient } from './patient.ts'
 import { cornered, dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, fewerBlocks, layBlocks, type Loose, type Off, type Packing } from './blocks.ts'
@@ -164,16 +163,6 @@ export type Card = {
    * if somebody wants to read it afterwards.
    */
   straight(on: boolean): boolean
-  /** The way to it, which can be held (patient.ts). */
-  way: Patient
-  /** With true, what comes before a list of draws, to find out what shows of it, is a part of its own there. */
-  apart(on: boolean): void
-  /**
-   * With true, what is drawn to the page stays in a picture that `sheet` returns, its lowest row first, and
-   * somebody else shows it (between.ts).
-   */
-  withholds(on: boolean): void
-  sheet(): GPUTexture
   /** The page itself, for whoever shows it. */
   page?: { next(): GPUTexture; format: GPUTextureFormat }
 }
@@ -412,7 +401,6 @@ export async function glOver(
     .catch((cause) => {
       throw Error(noCard, { cause })
     })
-  const way = patient(device)
   const { queue } = device
   const told = new Set<string>()
   const once = (text: string) => {
@@ -441,11 +429,8 @@ export async function glOver(
     passMean: Side | undefined
   const doomed: { destroy(): void }[] = []
   const later: (() => void)[] = []
-  // What the card has to do before the present work, and whether that is a part of its own (patient.ts).
+  // What the card has to do before the present work.
   const ahead: GPUCommandBuffer[] = []
-  let apart = false
-  // Whether the page itself is shown what was drawn for it.
-  let withheld = false
   const count = {
     draws: 0,
     passes: 0,
@@ -550,7 +535,7 @@ export async function glOver(
    * meanwhile. Now it has: a picture's first steps are its longest and have the fewest commands.
    */
   function sendAhead() {
-    if (apart || probe?.together) return
+    if (probe?.together) return
     sendRing()
     for (const one of ahead.splice(0)) queue.submit([one])
   }
@@ -579,10 +564,6 @@ export async function glOver(
     }
     const from = ringNow
     sendRing()
-    if (apart && ahead.length) {
-      queue.submit(ahead.splice(0))
-      way.part()
-    }
     queue.submit([...ahead.splice(0), encoder.finish()])
     if (from) {
       from.free = false
@@ -829,11 +810,6 @@ export async function glOver(
     return found
   }
 
-  // The squares of how far a sample reaches when a picture is laid out larger, in its own dots, and
-  // how much more along a clean edge. Few samples make a dot sharp and rough. Pictures before this one
-  // smooth it (renderer/steady.ts), so they may be few.
-  const samplesReach = 0.3,
-    alongEdges = 0.5
   // Small programs of our own: copying, halving, resolving and clearing.
   const helpers = new Map<string, GPURenderPipeline>()
   const whole = `struct V{@builtin(position) p:vec4f,@location(0) uv:vec2f};
@@ -897,90 +873,6 @@ export async function glOver(
       }),
     )
     p.setViewport(b[0], b[1], b[2], b[3], 0, 1)
-    p.draw(3)
-    p.end()
-    doomed.push(uniform)
-    from.picture.used = to.picture.used = epoch
-  }
-  /**
-   * Lays a picture of several samples a dot out over a larger one, which WebGL can't. The samples
-   * lie closer together than the dots they belong to, so what they saw apart stays apart: an edge
-   * is as fine as in a picture that was drawn that large. The samples never lie evenly round a place, so
-   * along a clean edge those farther off count too, or it would be dotted. Which way an edge runs is
-   * told by the mean of each dot, which has to be there already. The last channel tells how near the
-   * nearest sample lies, from 1 down.
-   *
-   * A picture of ten bits holds the root of each colour, pressed below 1 by its brightness (`squeeze` in
-   * renderer/steady.ts), and rounds how near by chance, so that it is right on the whole.
-   */
-  function stretch(from: Side, mean: Side, to: Side, size: number[]) {
-    const format = to.picture.format
-    const lean = format === 'rgb10a2unorm'
-    const told = lean
-      ? `vec4f(sqrt(c/(1.+dot(c,vec3f(.2126,.7152,.0722)))),floor(a*3.+fract(52.9829189*fract(dot(i.p.xy,vec2f(.06711056,.00583715)))))/3.)`
-      : 'vec4f(c,a)'
-    const pipeline = helper(
-      `stretch ${format}`,
-      `@group(0) @binding(0) var t:texture_multisampled_2d<f32>;@group(0) @binding(1) var<uniform> r:vec4f;@group(0) @binding(2) var means:texture_2d<f32>;
-      // Where the four samples of a dot lie, as WebGPU has it.
-      const places=array(vec2f(.375,.125),vec2f(.875,.375),vec2f(.125,.625),vec2f(.625,.875));
-      fn tell(i:V,c:vec3f,a:f32)->vec4f{return ${told};}
-      @fragment fn f(i:V)->@location(0) vec4f{
-        let size=vec2f(textureDimensions(t));let p=i.p.xy*size/r.xy;
-        // The slope of the light over five dots, and how much they differ.
-        let last=vec2i(size)-1;let own=vec2i(p);
-        var lean=vec2f(0.);var sum=0.;var square=0.;
-        let ways=array(vec2i(0),vec2i(1,0),vec2i(-1,0),vec2i(0,1),vec2i(0,-1));
-        for(var k=0;k<5;k++){
-          let l=dot(textureLoad(means,clamp(own+ways[k],vec2i(0),last),0).rgb,vec3f(.2126,.7152,.0722));
-          let light=l/(1.+l);
-          lean+=light*vec2f(ways[k]);sum+=light;square+=light*light;
-        }
-        let differ=square-sum*sum/5.;
-        // Plain sky or wall: the samples have nothing to add.
-        if(differ<1e-7){return tell(i,textureLoad(means,clamp(own,vec2i(0),last),0).rgb,1.);}
-        // On a clean edge the slope tells most of it, among leaves next to nothing.
-        let clean=smoothstep(.5,.75,dot(lean,lean)/(2.*max(differ,1e-6)));
-        let across=lean/max(length(lean),1e-6);
-        // How much less a sample counts for each way it is off.
-        let along=1./(${samplesReach}+${alongEdges}*clean);
-        let more=1./${samplesReach}-along;
-        let first=vec2i(floor(p-.5));
-        var all=vec4f(0.);var best=9.;let scale=r.x/size.x;
-        for(var y=0;y<2;y++){for(var x=0;x<2;x++){
-          let one=first+vec2i(x,y);let from_=vec2f(one)-p;let at=clamp(one,vec2i(0),last);
-          for(var k=0;k<4;k++){
-            let off=from_+places[k];let far=dot(off,across);
-            let near=1.-dot(off,off)*along-far*far*more;best=min(best,dot(off,off));
-            if(near>0.){all+=vec4f(textureLoad(t,at,k).rgb,1.)*near*near;}
-          }
-        }}
-        return tell(i,all.rgb/max(all.a,1e-6),exp(-2.*best*scale*scale));
-      }`,
-      { fragment: { targets: [{ format }] } as Any },
-    )
-    const uniform = device.createBuffer({
-      size: 16,
-      usage: GPUBufferUsage.UNIFORM,
-      mappedAtCreation: true,
-    })
-    new Float32Array(uniform.getMappedRange()).set(size)
-    uniform.unmap()
-    const p = begin().beginRenderPass({
-      colorAttachments: [{ view: sideView(to), loadOp: 'clear', storeOp: 'store' }],
-    })
-    p.setPipeline(pipeline)
-    p.setBindGroup(
-      0,
-      device.createBindGroup({
-        layout: pipeline.getBindGroupLayout(0),
-        entries: [
-          { binding: 0, resource: sideView(from) },
-          { binding: 1, resource: { buffer: uniform } },
-          { binding: 2, resource: sideView(mean) },
-        ],
-      }),
-    )
     p.draw(3)
     p.end()
     doomed.push(uniform)
@@ -2985,12 +2877,7 @@ export async function glOver(
     rest()
     forget()
     // What went right onto the page is there.
-    if (
-      !withheld &&
-      shows &&
-      ground.color[0]?.picture.used === epoch &&
-      sheet.color[0]!.picture.used !== epoch
-    ) {
+    if (shows && ground.color[0]?.picture.used === epoch && sheet.color[0]!.picture.used !== epoch) {
       presenter ??= device.createRenderPipeline({
         layout: 'auto',
         vertex: { module: back },
@@ -3473,16 +3360,9 @@ export async function glOver(
       fits: (list) => list.into === intoOf(s.draw),
       catches: (shows: Shows) => void (catching = { shows, f: s.draw, triangles: 0, list: [] }),
       stays: (list: Balls) => void (within = list),
-      way,
-      apart: (on: boolean) => void (apart = on),
-      withholds: (on: boolean) => void (withheld = on),
-      sheet() {
-        makeGround()
-        return ground.color[0]!.picture.gpu!
-      },
       page: shows && { next: () => shows.getCurrentTexture(), format: shown },
       straight(on: boolean) {
-        if (on && (!shows || keeps || withheld)) return false
+        if (on && (!shows || keeps)) return false
         if (s.draw === (on ? ground : sheet)) s.draw = on ? sheet : ground
         return on
       },
@@ -4100,9 +3980,7 @@ export async function glOver(
         if (from)
           for (const to of targetsOf(draw)) {
             if (!to) continue
-            const { mean } = from.picture
-            if (from.picture.samples > 1 && !same) mean && stretch(from, mean, to, [a1 - a0, b1 - b0])
-            else if (from.picture.samples > 1) {
+            if (from.picture.samples > 1) {
               if (made && made.picture === to.picture && !to.level) continue
               const p = begin().beginRenderPass({
                 colorAttachments: [
@@ -4343,7 +4221,7 @@ export async function glOver(
         return bytes
       },
     }),
-    /** Once the card is through with what reached it. What is held is nobody's to wait for. */
-    idle: () => way.now.onSubmittedWorkDone(),
+    /** Once the card is through with what reached it. */
+    idle: () => queue.onSubmittedWorkDone(),
   }
 }

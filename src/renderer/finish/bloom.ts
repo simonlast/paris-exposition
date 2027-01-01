@@ -59,7 +59,7 @@ export function bloom(shared: Record<string, T.IUniform>, own: Record<string, T.
     }`,
   )
   return (renderer: T.WebGLRenderer, _: T.Camera, look: FinishLook) => {
-    const source = shared.steady.value as T.Texture
+    const source = shared.frame.value as T.Texture
     const { width, height } = source.image as { width: number; height: number }
     uniforms.size.value = T.MathUtils.clamp(0.35 + 0.6 * look.bloomSize, 0, 0.95)
     uniforms.bright.value = Math.max(0.05, look.bloomFrom)

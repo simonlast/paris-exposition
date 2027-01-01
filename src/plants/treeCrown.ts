@@ -29,7 +29,7 @@ import {
   type CrownLevel,
   offAt,
 } from './crownNumbers.ts'
-import { fineRough } from '../renderer/calm.ts'
+import { fineRough } from '../renderer/quality.ts'
 
 // Crowns with every leaf modelled, grown by tools/plants/grow.mjs. Leaves are
 // opaque, so the front of a crown hides the rest at no cost, and no cutout or
@@ -336,10 +336,6 @@ const light = `
     vec3 through=mix(vec3(1.,1.19,.51),mix(vec3(2.65,3.1,1.38),vec3(4.55,5.2,2.05),near),min(1.,layer*layer))*(1.-.3*near*smoothstep(.12,.0,abs(vLeaf.y)));
     float beneath=-(vec4(normal,0.)*viewMatrix).y;
     float seen=.25+.75*clearing;
-    #ifdef BOUNCE
-      // Under a grove there is hardly any sky to let through.
-      seen*=.12+.88*smoothstep(.05,.6,crownSky);
-    #endif
     reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.2,.19,.115)*min(envMapIntensity,1.2)*smoothstep(.1,1.,beneath)*through*seen;
   #endif
   #ifdef CROWN_LIT
@@ -381,7 +377,6 @@ function crownMaterial(clock: { value: number }, crown: T.Vector4, pull: Pull) {
     ...material.defines,
     // Veins and folds are finer than a dot on a leaf of a few dots.
     SMALL_AT_CORNERS: '',
-    SUN_TAPS: 5,
     CROWN_LIGHT: '.38',
     SUN_CLEAR: 'vExit',
     ...(pull.single && { SINGLE: '' }),

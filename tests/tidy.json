@@ -1,8 +1,6 @@
 {
  "loose": [],
- "outside": [
-  "src/renderer/floor.ts"
- ],
+ "outside": [],
  "rings": [
   "src/ground/ground.ts",
   "src/kit/kit.ts",
@@ -305,8 +303,6 @@
   "src/plants/northTrees.ts > src/places/cours/franchePlan.ts",
   "src/plants/northTrees.ts > src/places/cours/provencePlan.ts",
   "src/plants/plantAtlas.ts > src/places/city/groundPicture.ts",
-  "src/renderer/air.ts > src/archive/surveys/bridgeSurvey.ts",
-  "src/renderer/air.ts > src/places/bridge/bridgeProfile.ts",
   "src/renderer/around.ts > src/ground/ground.ts",
   "src/renderer/around.ts > src/kit/kit.ts",
   "src/renderer/facade.ts > src/kit/finishes.ts",
@@ -325,8 +321,6 @@
   "src/renderer/river.ts > src/places/city/paris.ts",
   "src/renderer/riverCamera.ts > src/archive/surveys/bridgeSurvey.ts",
   "src/renderer/scans.ts > src/ground/clichyFloor.ts",
-  "src/renderer/shadow.ts > src/archive/surveys/bridgeSurvey.ts",
-  "src/renderer/shelter.ts > src/archive/surveys/bridgeSurvey.ts",
   "src/world/model.ts > src/places/city/palaisPlan.ts",
   "src/world/model.ts > src/places/petit/plan.ts",
   "src/world/model.ts > src/ground/plazaPlan.ts",

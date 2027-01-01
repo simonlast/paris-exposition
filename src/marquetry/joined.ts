@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { arrivalsOf } from './arrivals.ts'
 import { roundTheEye } from './roundTheEye.ts'
 import { allowanceOf } from './allowance.ts'
 import { renewals } from './renewals.ts'
@@ -29,12 +28,11 @@ import { fitsOne, isEmptied } from './apart.ts'
 import { readyIn, type Ready } from './ready.ts'
 import { jobOf, layersOf, smallest, type Cutter, type Job, type Packed } from './shape.ts'
 import { across, lookUp, nameOf, sheetOf, type Layout, type Sheet } from './sheet.ts'
-import type { Known, Steps } from './first.ts'
-import { everywhereOf, offWithout, storeOf, type Everywhere, type Shape, type Source } from './store.ts'
+import type { Known } from './first.ts'
+import { everywhereOf, offWithout, storeOf, type Everywhere, type Shape } from './store.ts'
 import { share, useShared, type Shared } from './blend.ts'
 import { roster } from './roster.ts'
 import { castsInto, sharpestTwo } from './shadeSides.ts'
-import { reader, readPieces } from './file.ts'
 
 // Every object that Three draws by itself costs a Mac 10 to 20 microseconds,
 // however small it is. A piece of a joined object costs about one, and a million
@@ -703,7 +701,6 @@ export const openings = new WeakMap<T.Camera, [T.Plane, T.Plane]>()
 // Cameras of the sun whose map is drawn a part at a time. Each part is drawn until it has all
 // that it lacks, and then lets go of its shapes. See `partOf`.
 export const byParts = new WeakSet<T.Camera>()
-const corner = new T.Vector3()
 // Three reads one number at a time, which takes seconds for a large scene.
 function bounds(
   p: ArrayLike<number>,
@@ -1519,9 +1516,6 @@ export function* joining(
 
   // Sets that choose between meshes with distance. Three asks them while it draws,
   // which is after the pieces are chosen.
-  // What has just come, and what `arriving` was last asked for.
-  const arrivals = arrivalsOf(),
-    shownFrom = new T.Matrix4()
   // The groups in the scene. Those of a place that is still on its way are not.
   const shown = new Set<Group>()
   const joint = new WeakSet<T.Object3D>()
@@ -3385,26 +3379,6 @@ export function* joining(
       if (!chooser) return true
       const { frame, plain, seen } = views?.close?.told ?? { frame: 0, plain: 0, seen: 0 }
       return chooser.surrounded() && (!unseen || (frame > 0 && plain <= 0.002 * seen))
-    },
-    /**
-     * Where in the picture of this eye something has just come that one would see change, for each tile
-     * (arrivals.ts). Asked once for each picture, before it is chosen. `more` says that light or shade has come too.
-     */
-    arriving(eye: T.PerspectiveCamera, now: number, more = false) {
-      if (!chooser) return
-      const { position: at, projectionMatrix: lens } = eye
-      chooser.arrived(
-        views!.eye.told.chosen,
-        (table.value as T.DataTexture).image.data as Float32Array,
-        [at.x, at.y, at.z],
-        slopeFor(eye),
-        (x, y, z, reach) => arrivals.mark(x, y, z, reach, now),
-      )
-      if (more) arrivals.markAll(now)
-      e.multiplyMatrices(lens, eye.matrixWorldInverse)
-      const still = e.equals(shownFrom)
-      shownFrom.copy(e)
-      return arrivals.show(e.elements, [lens.elements[0], lens.elements[5]], now, still)
     },
     /** What the card chose a moment ago, if it does. */
     told: () => views?.eye.told,

@@ -30,7 +30,9 @@ test('Shapes from the workshop match shapes built in place', { timeout: 600000 }
     for (const job of jobs) {
       // A share gets a worker, and so its module state, to itself.
       const own = needsFresh(job) ? await open() : undefined
-      const { result } = own ? (await own.ssrLoadModule('/src/loading/workshop/jobs.ts')).run(job) : run(job)
+      const { result } = own
+        ? (await own.ssrLoadModule('/src/loading/workshop/jobs.ts')).run(job)
+        : run(job)
       reliefs += result.reliefs?.length ?? 0
       const [stored] = await unpackFile(await pack(result))
       assert.deepEqual(stored.pack.arrays, result.pack.arrays)

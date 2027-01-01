@@ -205,6 +205,9 @@ test('Primavera · hanging and upper sprays start on stems seated in the baskets
     const rows = tips
       .filter(([u, , high]) => high === y < 1000 && Math.abs(u - x) < 30)
       .map(([, v]) => v)
-    assert.ok(Math.abs(Math.max(...rows) - y) < 30, 'Check vine reach at x=' + x + ': ' + (Math.max(...rows) - y))
+    assert.ok(
+      Math.abs(Math.max(...rows) - y) < 30,
+      'Check vine reach at x=' + x + ': ' + (Math.max(...rows) - y),
+    )
   }
 })

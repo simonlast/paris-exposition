@@ -3,7 +3,7 @@ import * as T from 'three'
 /** How far the walk's lens opens up and down. Plants tell how large they look by it. */
 export const usual = Math.tan((27.5 * Math.PI) / 180)
 /**
- * What a view opens is told by its projection, and that may take in more than the window shows (src/app/moved.ts).
+ * What a view opens is told by its projection, and that may take in more than the window shows.
  * So plants divide this by it: 1 for the walk, below that for a longer lens.
  */
 export const opening = { value: 1 / usual }

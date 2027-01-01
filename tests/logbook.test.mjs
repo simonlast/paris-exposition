@@ -106,7 +106,7 @@ test('it tells what a card holds, what it refuses and why it was lost', async ()
 test('the pace tells the slow place first, and what made its pictures late', () => {
   const pace = paces()
   const at = (x, gap, held, page = 5, card = 9) => {
-    pace.drew({ x, z: 0, aloft: false, gap, page, held, moved: 0, dots: '10x10' })
+    pace.drew({ x, z: 0, aloft: false, gap, page, held, dots: '10x10' })
     pace.card(card)
   }
   for (let i = 0; i < 50; i++) at(0, 16.7, false)
@@ -121,25 +121,10 @@ test('the pace tells the slow place first, and what made its pictures late', () 
 
 test('A flight leaves the places where somebody walked in the log', () => {
   const pace = paces()
-  const at = (x, aloft) =>
-    pace.drew({ x, z: 0, aloft, gap: 20, page: 5, held: false, moved: 0, dots: '10x10' })
+  const at = (x, aloft) => pace.drew({ x, z: 0, aloft, gap: 20, page: 5, held: false, dots: '10x10' })
   for (let i = 0; i < 20; i++) at(0, false)
   for (let x = 0; x < 3000; x += 2) at(x, true)
   const lines = pace.text().split('\n')
   assert.ok(lines.some((line) => /^near 0,0: .* over 20 pictures/.test(line)))
   assert.equal(lines.length, 1 + 15)
-})
-
-test('pictures that were only moved are never told as drawn ones', () => {
-  const pace = paces()
-  for (let i = 0; i < 30; i++) {
-    const place = { x: 0, z: 0, aloft: false, page: 5, held: false, dots: '10x10' }
-    pace.drew({ ...place, gap: 100 / 3, moved: 1 })
-    // The card is told of each of its two parts.
-    pace.card(12)
-    pace.card(14)
-  }
-  const [line] = pace.text().split('\n')
-  assert.match(line, /: 30\.0 a second over 30 pictures, and 30\.0 a second only moved,/)
-  assert.match(line, /the card 26\.0 ms/)
 })

@@ -26,6 +26,9 @@ test('Bedding · leaves and petals face the way they are lit', () => {
       all += face.length()
       if (face.dot(lit) < 0) wrong += face.length()
     }
-    assert.ok(wrong <= 0.12 * all, `${kind}${level.name}: ${Math.round((100 * wrong) / all)}% faces away`)
+    assert.ok(
+      wrong <= 0.12 * all,
+      `${kind}${level.name}: ${Math.round((100 * wrong) / all)}% faces away`,
+    )
   })
 })

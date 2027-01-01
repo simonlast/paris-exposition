@@ -72,7 +72,7 @@ import { dapple } from './treeMaterial.ts'
 import { flowerTrail, jointGrass, rhododendron, roundleaf, waterSwords } from './moserPlants.ts'
 import { archedSwords, lowBamboo, overhangingLaurel, spottedLaurel } from './rockPlants.ts'
 import { along, Kind, mix, random, shoot, smooth, up, V, Weave, type Rgb } from './weave.ts'
-import { fineRough } from '../renderer/calm.ts'
+import { fineRough } from '../renderer/quality.ts'
 
 // Garden plants modelled leaf by leaf, for beds a visitor stands beside.
 // The plates show what sprays on cards cannot: small separate leaves on
@@ -2641,8 +2641,6 @@ const rootSun = `
 function beddingMaterial(clock: { value: number }) {
   const m = new T.MeshStandardMaterial({ roughness: 0.58, side: T.DoubleSide })
   m.name = 'Garden'
-  // A leaf hides the grain of a few samples. Fifteen looks at the sun's map stand for up to sixty.
-  m.defines = { ...m.defines, SUN_TAPS: 12, SUN_STEP: '0.' }
   m.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
     shader.uniforms.opening = opening

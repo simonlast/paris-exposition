@@ -2,7 +2,13 @@ import * as T from 'three'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { maitrise } from '../src/places/maitrise/maitrise.ts'
-import { maitriseHeight, maitriseHit, sideCentre, glassX, vestibule } from '../src/places/maitrise/maitriseSites.ts'
+import {
+  maitriseHeight,
+  maitriseHit,
+  sideCentre,
+  glassX,
+  vestibule,
+} from '../src/places/maitrise/maitriseSites.ts'
 import { flush } from '../src/kit/kit.ts'
 import { seedlings } from '../src/plants/bedding.ts'
 

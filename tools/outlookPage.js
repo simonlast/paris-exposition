@@ -59,7 +59,7 @@ export async function allRound() {
       const seen = await irisOf({ ...here, yaw: entrance.yaw + turn, pitch: entrance.pitch }, 60)
       opens.push(+(seen / iris).toFixed(3))
     }
-    window.renderProbe.light = { iris, glare: 0 }
+    window.renderProbe.light = { iris }
     for (const [i, turned] of views.entries()) {
       const view = { ...here, ...turned }
       await hand(await draw(view, undefined, undefined, fov), `sight-${k}-${i}`)

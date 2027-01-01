@@ -4,8 +4,6 @@ import { readFileSync } from 'node:fs'
 import { follows, mouse, trackpad, wheel } from '../tools/gate/hand.mjs'
 import { judge, seldomOf, spreadOf } from '../tools/gate/verdict.mjs'
 import { footprintOf } from '../tools/gate/memory.mjs'
-import { way, within } from '../src/app/moved.ts'
-import { lastOf } from '../src/marquetry/beats.ts'
 
 const none = { console: 0, lost: 0, black: 0, dark: 0, snaps: 0, without: 0 }
 const runs = (live, now, faults = none) =>
@@ -145,20 +143,6 @@ function asked(speed) {
   }
   return list
 }
-// What moved pictures show of it, on a card that always has them in time: the kindest case.
-function moved(list, every) {
-  const goes = way()
-  const at = (yaw) => ({ x: 0, y: 1.6, z: 0, yaw, pitch: 0 })
-  let kept, before, next
-  return list.map((yaw, k) => {
-    goes.was(at(yaw), k * beat)
-    const shown = kept ? within(at(yaw), kept, before) : at(yaw)
-    if (next && k - next.k >= every - 1) [before, kept, next] = [kept, next.v, undefined]
-    if (!kept) kept = at(yaw)
-    else next ??= { k, v: goes.ahead(goes.lasts(lastOf(every))) }
-    return shown.yaw
-  })
-}
 
 test('A view that follows each turn has nothing to hide', () => {
   const list = asked(120)
@@ -166,27 +150,6 @@ test('A view that follows each turn has nothing to hide', () => {
   // Always one picture late is a delay, but no jitter.
   const late = follows(list, [list[0], ...list.slice(0, -1)])
   assert.ok(late.uneven < 1.05 && late.off > 1)
-})
-
-// Live from 55.78 to 55.82, and what every check of the time let pass. Whoever wants moved pictures back for
-// everybody makes this one pass first.
-test('Pictures that are moved in between keep up with an uneven hand, or are off', () => {
-  const list = asked(120)
-  const keepsUp = [2, 3].every((every) => {
-    const { off, uneven } = follows(list, moved(list, every))
-    return off < 0.5 && uneven < 1.1
-  })
-  const world = readFileSync('src/app/world.ts', 'utf8')
-  const off = world.includes('paceOf(() => !!mover && probe?.every === 0)')
-  assert.ok(keepsUp || off, 'they hold the view back and then let it jump')
-})
-// It goes once moved pictures are mended: until then it shows that the check above would have caught them.
-test('The check for an uneven hand finds the fault of 55.82', () => {
-  const list = asked(120)
-  for (const every of [2, 3]) {
-    const { off } = follows(list, moved(list, every))
-    assert.ok(off > 0.5, `${every}: ${off}`)
-  }
 })
 
 test('Memory is what all processes hold at one moment, not each one at its own highest', () => {

@@ -33,7 +33,8 @@ test('Soviet pavilion · doors, walls and the tower hold', () => {
   assert(walkable(...way(19.15, 1.5)), 'before the upper door')
   assert(!walkable(...site(0, 1)), 'west door')
   assert(!walkable(...way(19.15, lane.wide + 0.1)), 'upper door')
-  for (const [u, v] of [[0, 3], [0, 7], [6, 0], ...posts]) assert(!walkable(...site(u, v)), `wall at ${u} ${v}`)
+  for (const [u, v] of [[0, 3], [0, 7], [6, 0], ...posts])
+    assert(!walkable(...site(u, v)), `wall at ${u} ${v}`)
 })
 
 test('Soviet pavilion · the plan is the same turned half round, and no point is broken', () => {

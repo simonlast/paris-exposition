@@ -74,7 +74,7 @@ export function motes(shared: Record<string, T.IUniform>, own: Record<string, T.
   const black = new T.Color(0),
     before = new T.Color()
   return (renderer: T.WebGLRenderer, camera: T.Camera, look: FinishLook, seconds: number) => {
-    const { width, height } = (shared.steady.value as T.Texture).image as T.WebGLRenderTarget
+    const { width, height } = (shared.frame.value as T.Texture).image as T.WebGLRenderTarget
     target.setSize(Math.ceil(width / 2), Math.ceil(height / 2))
     cloud.count = Math.max(1, Math.round(most * Math.min(1, look.motes)))
     uniforms.seconds.value = seconds

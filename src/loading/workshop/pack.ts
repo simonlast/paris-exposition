@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { emptied, keepKnown, keepTold } from '../../marquetry/apart.ts'
-import { fineRough } from '../../renderer/calm.ts'
+import { fineRough } from '../../renderer/quality.ts'
 import { comesLater, type Note } from '../../renderer/later.ts'
 
 // Geometry on its way between threads. Attributes keep their identity, so two
@@ -40,7 +40,7 @@ export type PackedShape = {
   range: [number, number]
   sphere?: [number, number, number, number]
   box?: number[]
-  /** Is as fine as plants and carvings. See `fineRough` in src/renderer/calm.ts. */
+  /** Is as fine as plants and carvings. See `fineRough` in src/renderer/quality.ts. */
   fine?: true
   // This is only a light version. See src/renderer/later.ts.
   later?: Note
@@ -60,7 +60,8 @@ export type Pack = {
 // pack serves every version of it. The caller keeps anything else.
 export function portable(g: T.BufferGeometry) {
   if (g instanceof T.BoxGeometry || g instanceof T.PlaneGeometry) return false
-  if (Object.keys(g.userData).some((key) => key !== 'rough') || Object.keys(g.morphAttributes).length) return false
+  if (Object.keys(g.userData).some((key) => key !== 'rough') || Object.keys(g.morphAttributes).length)
+    return false
   return Object.values(g.attributes).every(
     (a) => a instanceof T.BufferAttribute && !(a instanceof T.InstancedBufferAttribute),
   )

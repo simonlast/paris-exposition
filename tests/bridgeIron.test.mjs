@@ -13,6 +13,7 @@ import {
   railLimit,
   lampCentres,
   underBridge,
+  castingLayers,
 } from '../src/places/bridge/bridgeIron.ts'
 import { ribTop } from '../src/places/bridge/bridgeProfile.ts'
 import { closeCity, reflectedCity } from '../src/kit/kit.ts'
@@ -373,4 +374,15 @@ test('Both solid sills overlap the deck and reach the occlusion height', () => {
         hits.some((hit) => hit.point.y >= (Math.abs(b) <= 16 ? 1.07 : 1.02) && hit.point.y < 1.3),
       )
     }
+})
+
+test('The eye sees all of the iron, or the roadway hangs in the air', async () => {
+  const { seen } = await import('../src/app/seen.ts')
+  const eye = new T.Layers()
+  for (const layer of seen) eye.enable(layer)
+  for (const [key, layer] of castingLayers) {
+    const of = new T.Layers()
+    of.set(layer)
+    assert.ok(of.test(eye), key)
+  }
 })
