@@ -693,7 +693,10 @@ export async function world(
   if (over && joined) await sendAhead(renderer, scene)
   probe?.end()
   // Every picture is on the card. From now on they shrink there.
-  const packing = opening && over && !probe?.spread ? packAway(over.pack, over.idle) : undefined
+  const packing =
+    opening && over && !probe?.spread
+      ? packAway(over.pack, over.idle, undefined, calmFair?.unpacked)
+      : undefined
   renderer.setRenderTarget(null)
   // What the first view does without. While somebody waits for a photograph only what is close enough
   // to show in it is fetched. The photograph waits for that, and nobody sees it take its place.
@@ -1287,15 +1290,16 @@ export async function world(
       const crude =
         (fresh || circle.moves() || doorShut || joined.landing()) &&
         joined.shapeless(x, y, z, doorShut && stands)
-      const share = circle.share(performance.now(), {
-        ...{ fresh, ready: stands, lacks, crude, covered: stillLast() },
-      })
+      // Under the last picture the sun asks beside the eye, or its shade would come once that has gone.
+      const covered = stillLast()
+      joined.covered(covered)
+      const share = circle.share(performance.now(), { fresh, ready: stands, lacks, crude, covered })
       // The first pictures are drawn before the squares of the large map have come. What the sun asked for in
       // those went before what is in view. If they don't come it asks after all.
       if (fresh) freshSince ??= performance.now()
       const comes = fresh && !!madeShade && performance.now() - freshSince! < 2500
       // With nothing on the large map either, the sun has to ask.
-      joined.shadeHeld((!share && !(crude && !stands)) || comes)
+      joined.shadeHeld(!covered && ((!share && !(crude && !stands)) || comes))
       hush(hushed)
       crispness(share)
       if (!share !== circleShut) {
@@ -1791,6 +1795,7 @@ export async function world(
         draw(...earlier)
         earlier = undefined
         stays.stay()
+        coveredFor = ''
         window.dispatchEvent(new Event('picture'))
         return
       }
@@ -1832,6 +1837,7 @@ export async function world(
       if (what !== coveredFor) probe?.mark?.(what ? 'jump waits: ' + what : 'jump shows')
       coveredFor = what
       stays.drawn(!what)
+      if (what && !stays.holds()) probe?.mark?.('jump shows, time ran out: ' + what)
       window.dispatchEvent(new Event('picture'))
     }
     if (!shown) {
