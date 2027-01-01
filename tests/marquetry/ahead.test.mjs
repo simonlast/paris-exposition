@@ -269,3 +269,37 @@ test('What a picture lacks most is made next, and else the file keeps its order'
   assert.equal(await next(), 'c')
   await behind
 })
+
+test('Behind the door as many are made at once as the page has room for, and more while a picture lacks one', async () => {
+  const { makes, open, way } = card()
+  const told = (n) => ({
+    ...way(n),
+    layout: [0],
+    vertex: { module: 'first ' + n },
+    fragment: { module: 'second ' + n, targets: [] },
+  })
+  const names = Array.from({ length: 12 }, (_, i) => 'way ' + i)
+  await makes.ahead({ layouts: [{ entries: [] }], ways: names.map(told), door: 0 }, (n) => n)
+  let pace = 1
+  const behind = makes.behind(undefined, () => pace)
+  const later = () => new Promise((done) => setTimeout(done, 700))
+  await later()
+  assert.equal(open.length, 1, 'whoever moves is held up by one at most')
+  // One of them would show in the picture of now.
+  const lacks = makes.pipeline(way('way 9'), true)
+  assert.equal(lacks.over, false)
+  makes.leave(lacks, 500)
+  await new Promise((done) => setTimeout(done, 120))
+  assert.equal(open.length, 2)
+  assert.equal(open[1].label, 'way 9', 'that one comes next')
+  pace = 8
+  await later()
+  await later()
+  assert.equal(open.length, 8)
+  for (let i = 0; i < 12; i++) {
+    open.shift()?.done()
+    await new Promise((done) => setTimeout(done, 60))
+  }
+  await behind
+  assert.equal(open.length, 0)
+})
