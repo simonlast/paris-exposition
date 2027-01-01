@@ -16,13 +16,15 @@ const usual = {
   /** What is less than so many of those dots wide is left out. */
   least: 0.4,
   /**
-   * No picture is longer than so many dots. All of them come before the door opens, 0.5 GB once they are packed, and
-   * keep this size, so nothing grows, shrinks or sharpens on the way.
+   * No picture is longer than so many dots. Those of the first view come before the door opens, all others right
+   * behind it, 0.5 GB once they are packed. Then they keep this size, and nothing grows or shrinks on the way.
    */
   picture: 1024,
   /** So many bytes on the card for shapes, and for pictures before those far away get smaller. */
   shapes: 2 ** 31,
   pictures: 7e8,
+  /** From so many bytes of pictures on that wait to be packed the card packs some beside each picture of a walk too. */
+  unpacked: 5e8,
   /** Whether all surfaces are lit in the short way (plainLight.ts), 1 or 0. */
   plain: 1,
   /**

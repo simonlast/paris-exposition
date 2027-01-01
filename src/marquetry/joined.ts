@@ -2340,6 +2340,8 @@ export function* joining(
   }
   // Whether nobody sees the pictures yet.
   let unseen = false,
+    // Whether something stands before them for a moment (`covered`).
+    covered = false,
     // How often what is drawn began to be seen.
     doors = 0,
     doorway: T.PerspectiveCamera | undefined
@@ -3014,7 +3016,11 @@ export function* joining(
             const long = even ? Math.min(usual, budget.left(inTime, least) / 2) : usual
             const bytes = even ? Math.min(3.5e6 * part, (aPicture / 2) * eager) : 3.5e6 * part
             const now = probe?.untimed ? long : Math.min(long, allowance.left(least / 2))
-            if (each) shapesNow.run(() => store?.load(each, eachLong))
+            if (covered) {
+              // No picture has to be on time, and the less is missing once it goes the better.
+              store?.load(3 * aPicture, inTime)
+              feedOn()
+            } else if (each) shapesNow.run(() => store?.load(each, eachLong))
             else {
               shapesNow.run(() => store?.load(bytes * pace, now))
               if (rough > leapt * seen || comes) feedOn()
@@ -3251,6 +3257,10 @@ export function* joining(
         told.came++
       shadows.forget()
       mirroredAt = -Infinity
+    },
+    /** Whether something else stands before the pictures for a moment. Then shapes come as fast as they can. */
+    covered(so: boolean) {
+      covered = so
     },
     /**
      * Whether another map has the shade close by for now. Then the sun's shapes can wait: before the door
