@@ -5,6 +5,7 @@ import { setSmoothNormals } from '../../geometry/mold.ts'
 import * as T from 'three'
 import { beam, both, box, drum, group, relief } from '../../kit/kit.ts'
 import { climber, ledge, mound } from '../../plants/gardens.ts'
+import { grow, type Seedling } from '../../plants/bedding.ts'
 import { site, primaveraSeats, entranceBearing, stair } from './primaveraSites.ts'
 
 // Primavera, Patout plate 48 plan 7. Dimensions in metres, +z faces
@@ -628,6 +629,7 @@ export function primavera() {
         beam(a.x, a.y, a.z, b.x, b.y, b.z, size, size, 0x56522b)
       }
     planting()
+    foliage()
   })
 }
 
@@ -669,101 +671,48 @@ function planting() {
     })
 }
 
-// Long pendant vines and the shoots of the baskets over both portal shafts.
-export function primaveraDetails(scene: T.Scene, material: T.MeshStandardMaterial) {
-  // One fixed spray quad for all the planters. The third matrix axis is
-  // the outward normal of the plant, distinct from the spray's own tilt.
-  const leaf = new T.BufferGeometry()
-  leaf.setAttribute(
-    'position',
-    new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0], 3),
-  )
-  leaf.setAttribute(
-    'uv',
-    new T.Float32BufferAttribute([0.506, 0.506, 0.994, 0.506, 0.506, 0.994, 0.994, 0.994], 2),
-  )
-  leaf.setAttribute('normal', new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3))
-  leaf.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(12).fill(1), 3))
-  leaf.setAttribute(
-    'bend',
-    new T.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.106, 0, 0, 0, 0.106], 4),
-  )
-  leaf.setIndex([0, 1, 2, 2, 1, 3])
-  const runs = tendrils()
-  const count = runs.reduce((n, r) => n + r.count, 0) + shoots.reduce((n, r) => n + (r.lower ? 5 : 4), 0)
-  const mesh = new T.InstancedMesh(leaf, material, count)
-  const world = new T.Matrix4()
-    .makeRotationY((-entranceBearing * Math.PI) / 180)
-    .setPosition(site.x, 0, site.z)
-  const m = new T.Matrix4(),
-    tone = new T.Color()
+// The crowns of the high baskets, a shoot of ivy-leaved geranium on every stem, and the long
+// strands below the lips, one hung from the next. The drawn stems run through them.
+function foliage() {
+  const crowns: Seedling[] = [],
+    strands: Seedling[] = []
+  for (const [i, { root, tip, lower, a }] of shoots.entries()) {
+    const size = 0.72 + 0.16 * Math.sin(3.82 * a)
+    const foot = root.clone().lerp(tip, lower ? 0.5 : 0.62)
+    crowns.push({
+      ...{ x: foot.x, y: foot.y, z: foot.z },
+      size,
+      height: size * (0.9 + 0.2 * Math.cos(1.7 * i)),
+      turn: 2.4 * i,
+      tilt: new T.Vector3(Math.sin(a), lower ? 0.35 : 1.1, Math.cos(a)).normalize(),
+      shade: lower ? 0.2 : 0,
+    })
+  }
+  const at = new T.Vector3()
+  for (const { path, count, a } of tendrils()) {
+    const n = Math.round(count / 2.4)
+    for (let j = 0; j < n; j++) {
+      const t = j / (n - 1),
+        k = Math.min(2, Math.floor(3 * t)),
+        phase = 2.4 * j + 3.31 * a
+      at.lerpVectors(path[k + 1], path[k + 2], 3 * t - k)
+      // Fuller in the middle than at the thin end.
+      const size = 0.36 + 0.2 * Math.sin(Math.PI * (0.15 + 0.7 * t)) + 0.06 * Math.cos(phase)
+      const turn = a + 1.2 * Math.sin(phase)
+      strands.push({
+        ...{ x: at.x, y: at.y, z: at.z },
+        size,
+        height: size * 1.35,
+        turn: phase,
+        tilt: new T.Vector3(0.45 * Math.sin(turn), -1, 0.45 * Math.cos(turn)).normalize(),
+      })
+    }
+  }
+  grow('ivyGreen', crowns)
+  grow('ivyGreen', strands)
+}
 
-  const n = new T.Vector3(),
-    right = new T.Vector3(),
-    u = new T.Vector3()
-  let id = 0
-  // Anchor sprays at atlas texel (258, 17) in the upper-right 512 px tile.
-  const stalkX = (258 / 1024 - 0.25) / 0.244
-  const stalkY = (17 / 1024 - 0.25) / 0.244
-  const center = new T.Vector3()
-  function attached(light: number) {
-    center.addScaledVector(right, -stalkX).addScaledVector(u, -stalkY)
-    m.makeBasis(right, u, n).setPosition(center).premultiply(world)
-    mesh.setMatrixAt(id, m)
-    mesh.setColorAt(id++, tone.setRGB(0.56 * light, 0.52 * light, 0.42 * light))
-  }
-  const face = new T.Vector3()
-  for (const { root, tip, lower, a } of shoots) {
-    for (let j = 0; j < (lower ? 5 : 4); j++) {
-      const phase = a * 3.82 + j * 2.1
-      const turn = a + 1.11 * Math.sin(phase)
-      const tilt =
-        lower && j >= 3
-          ? -0.34 + 0.15 * Math.cos(phase)
-          : lower && j === 0
-            ? -0.39
-            : 0.89 + 0.42 * Math.sin(phase * 1.4)
-      center.lerpVectors(root, tip, j === 0 ? 0.31 : lower && j >= 3 ? 0.72 : 0.94 - 0.14 * (j - 1))
-      u.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt))
-      right.set(Math.cos(turn), 0, -Math.sin(turn)).applyAxisAngle(u, 0.94 * Math.cos(phase * 2.1))
-      // The fan's light follows the rounded canopy, as on the street
-      // trees. Individual cards can face down even on the sunny crown.
-      n.set(Math.sin(a), lower ? 0.12 : 0.6 + (tip.y - 8.84) * 2, Math.cos(a)).normalize()
-      face.crossVectors(right, u)
-      if (face.dot(n) < 0) {
-        right.negate()
-        face.negate()
-      }
-      n.addScaledVector(face, 0.4).normalize()
-      right.multiplyScalar(0.18 + 0.032 * Math.sin(phase))
-      u.multiplyScalar(lower && j === 0 ? 0.147 : 0.204)
-      attached(1.24 + 0.48 * Math.sin(phase) + (lower ? 0 : 0.62))
-    }
-  }
-  for (const { path, count, a } of runs) {
-    for (let j = 0; j < count; j++) {
-      const phase = j * 2.4 + 3.31 * a
-      const t = (j + 0.15 + 0.14 * Math.cos(phase)) / (count - 0.6)
-      const k = Math.floor(3 * t)
-      center.lerpVectors(path[k + 1], path[k + 2], t * 3 - k)
-      const turn = a + 1.27 * Math.sin(phase)
-      const tilt = 0.19 + 0.49 * Math.sin(phase + j * 0.22)
-      u.set(Math.sin(turn) * tilt, -1, Math.cos(turn) * tilt).normalize()
-      right.set(-Math.cos(turn), 0, Math.sin(turn)).applyAxisAngle(u, 0.5 * Math.cos(phase))
-      n.crossVectors(right, u)
-      const width = 0.089 - 0.035 * t + 0.059 * Math.sin(Math.PI * t) + 0.027 * Math.cos(phase)
-      right.multiplyScalar(width)
-      u.multiplyScalar(0.132 + 0.024 * Math.cos(j * 1.78))
-      attached(0.97 + 0.32 * Math.cos(phase))
-    }
-  }
-  if (id !== count) throw Error('Check Primavera spray count')
-  mesh.boundingSphere = new T.Sphere(new T.Vector3(site.x, 4.9, site.z), 14.5)
-  mesh.castShadow = mesh.receiveShadow = true
-  mesh.userData.customFinish = true
-  mesh.renderOrder = 1
-  mesh.name = 'Primavera · baskets and trailing ivy'
-  scene.add(mesh)
+export function primaveraDetails(scene: T.Scene) {
   // Repeat the four distinct fields across the 32 roof bays.
   const glassMesh = new T.InstancedMesh(glass(), opal(), 8)
   glassMesh.castShadow = glassMesh.receiveShadow = true

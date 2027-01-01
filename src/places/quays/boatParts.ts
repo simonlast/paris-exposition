@@ -65,7 +65,7 @@ export function meshGuard(spans?: Span[], tall = 0.43, rows = 7) {
   return wireEdges(panel(v, 'amours-net'))
 }
 
-// A73765X: close-fitting gores with an independent scalloped skirt.
+// A73765X: close-fitting gores with an independent scalloped skirt and a fringe of cords.
 // Render the same membrane from above and below. A second skin would
 // double the triangles and put two shadow casters in the same plane.
 export function canopy() {
@@ -74,55 +74,93 @@ export function canopy() {
   const positions: number[] = [0, 0.52, 0],
     normals: number[] = [0, 1, 0],
     indices: number[] = []
+  const sides = 120
   const add = (a: number, r: number, y: number, tilt: number, twist = 0) => {
     positions.push(r * Math.cos(a), y, r * Math.sin(a))
     const n = new T.Vector3(Math.cos(a + twist), tilt, Math.sin(a + twist)).normalize()
     normals.push(n.x, n.y, n.z)
+    return positions.length / 3 - 1
   }
-  // Keep the apex and ribs. Derive the cloth normals from the curved
-  // profile y = .52 - .05 r - .39 r² instead of averaging unequal faces.
-  const step = Math.PI / 10
-  for (let j = 0; j < 10; j++) add(j * 2 * step, 0.54, 0.379, 1 / 0.471)
-  for (let j = 0; j < 20; j++) add(j * step, 1 - 0.012 * (j % 2), 0.089 - 0.013 * (j % 2), 1 / 0.83)
-  // Independent normals at the crease. Use three short chords per half lobe
-  // to carry the slack along the hanging edge.
-  // Extra endpoints close the UV seam. X counts fringe intervals,
-  // Y measures height above the scalloped bottom in metres.
-  const uv: number[] = Array.from({ length: 31 * 2 }, (_, i) => (i % 2 ? 0.35 : 0))
-  for (let j = 0; j <= 20; j++) {
-    const y = 0.089 - 0.013 * (j % 2)
-    add((j % 20) * step, 1 - 0.012 * (j % 2), y, 0.09)
-    uv.push(j * 4.5, 0.81 * (y + 0.042 + 0.134 * (j % 2)))
-  }
-  for (let j = 0; j <= 60; j++) {
-    uv.push(j * 1.5, 0)
-    const a = ((j % 60) * step) / 3
-    const span = Math.sin(((j % 6) * Math.PI) / 6)
-    const sag = span * (0.72 + 0.28 * span)
+  const ring = (at: (a: number) => number) =>
+    Array.from({ length: sides }, (_, j) => at((2 * Math.PI * j) / sides))
+  const band = (upper: number[], lower: number[]) =>
+    upper.forEach((a, j) => {
+      const b = upper[(j + 1) % sides]
+      indices.push(a, b, lower[j], b, lower[(j + 1) % sides], lower[j])
+    })
+  // The cloth is drawn in by a hair's breadth halfway between the ten ribs.
+  const drawnIn = (a: number) => 0.5 - 0.5 * Math.cos(10 * a)
+  const edge = (a: number): [r: number, y: number] => [
+    1 - 0.012 * drawnIn(a),
+    0.089 - 0.013 * drawnIn(a),
+  ]
+  // Smooth folds run out from the ribs and die away towards the tip. The normals come from
+  // the profile y = .52 - .05 r - .391 r² of the cap.
+  const cap = [0.3, 0.54, 0.78, 1].map((r) =>
+    ring((a) => {
+      const [out, low] = edge(a),
+        fold = r * r * (0.125 * Math.sin(10 * a) + 0.048 * Math.sin(20 * a))
+      const y = 0.52 - 0.05 * r - 0.391 * r * r + r ** 4 * (low - 0.079)
+      return add(a, r * out, y, 1 / (0.05 + 0.782 * r), fold)
+    }),
+  )
+  indices.push(...cap[0].flatMap((k, j) => [0, cap[0][(j + 1) % sides], k]))
+  cap.slice(1).forEach((lower, i) => band(cap[i], lower))
+  // How the slack hangs between the ribs, as far down as the ends of the cords.
+  const hem = (a: number) => {
+    const span = Math.abs(Math.sin(5 * a)),
+      sag = span * (0.72 + 0.28 * span)
     const drop = 0.134 + 0.007 * Math.cos(3 * a) - 0.005 * Math.cos(7 * a)
     const fold = 15 * a + 0.46 * Math.sin(3 * a)
-    const radius = 0.998 - 0.01 * sag + 0.008 * Math.cos(fold)
-    add(a, radius, -0.042 - drop * sag, 0.023 * Math.cos(fold), 0.12 * Math.sin(fold))
+    return {
+      r: 0.998 - 0.01 * sag + 0.008 * Math.cos(fold),
+      y: -0.042 - drop * sag,
+      tilt: 0.023 * Math.cos(fold),
+      twist: 0.12 * Math.sin(fold),
+    }
   }
-  for (let j = 0; j < 10; j++) {
-    const a = 1 + j,
-      b = 1 + ((j + 1) % 10)
-    const i = 11 + j * 2,
-      n = 11 + ((j * 2 + 2) % 20)
-    indices.push(0, b, a, a, i + 1, i, a, b, i + 1, b, n, i + 1)
-  }
-  for (let j = 0; j < 20; j++) {
-    const a = 31 + j,
-      b = a + 1
-    const i = 52 + j * 3,
-      n = i + 3
-    indices.push(a, i + 1, i, a, i + 2, i + 1, a, b, i + 2, b, n, i + 2)
+  // Independent normals at the crease.
+  const top = ring((a) => add(a, ...edge(a), 0.09))
+  const cords = 0.062
+  const sewn = ring((a) => {
+    const { r, y, tilt, twist } = hem(a)
+    return add(a, r, y + cords, tilt, twist)
+  })
+  band(top, sewn)
+  // Some ninety tufts of five cords, with about nine pixels between them in A73765X, where a lobe
+  // is 80 wide. Each cord is a narrow strip, turned a little its own way.
+  const tufts = 90
+  for (let k = 0; k < 5 * tufts; k++) {
+    const tuft = Math.floor(k / 5),
+      wild = (n: number) => Math.sin(k * 12.9898 + n * 78.233)
+    // The tuft spreads a little at its lower end, and hangs askew.
+    const middle = (k % 5) - 2
+    const at = (spread: number, askew: number) =>
+      ((tuft + 0.5 + 0.17 * spread * middle + 0.1 * askew * Math.sin(2.1 * tuft)) * 2 * Math.PI) / tufts
+    const wide = 0.0056,
+      turn = 0.45 * wild(1)
+    const rows = [0, 0.5, 1].map((t) => {
+      const a = at(1.06 - 0.04 * t, t),
+        { r, y } = hem(a)
+      const half = (t === 1 ? 0.6 : 1) * wide
+      const level = y + 1.12 * cords * (1 - t) + (t === 1 ? 0.007 * wild(2) : 0)
+      const out = r + 0.002 + 0.005 * t * wild(3)
+      return [-1, 1].map((s) => {
+        const index = add(a, out, level, 0, turn)
+        positions[3 * index] -= s * half * Math.sin(a + turn)
+        positions[3 * index + 2] += s * half * Math.cos(a + turn)
+        return index
+      })
+    })
+    for (const [n, [a, b]] of rows.slice(0, 2).entries()) {
+      const [c, d] = rows[n + 1]
+      indices.push(a, b, c, b, d, c)
+    }
   }
   const g = new T.BufferGeometry()
   g.name = 'Poiret canopy'
   g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
-  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setIndex(indices)
   return g
 }

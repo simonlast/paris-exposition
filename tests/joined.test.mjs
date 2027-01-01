@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { hasVersions, joinParts, movesAlone, thinsBy, trimsOnly } from '../src/renderer/joined.ts'
+import { joinParts, movesAlone } from '../src/renderer/joined.ts'
 
 // Stands in for the card and keeps what it is asked to draw.
 function card() {
@@ -131,36 +131,6 @@ test('what is hidden, behind or for a mirror leaves the frame, and comes back', 
   assert.equal(count(back), 1)
 })
 
-test('each copy takes the version for its own distance', () => {
-  const scene = new T.Scene()
-  const shapes = [new T.SphereGeometry(1, 16, 12), new T.SphereGeometry(1, 5, 4)]
-  const mesh = new T.InstancedMesh(shapes[0], finish(), 2)
-  mesh.setMatrixAt(0, new T.Matrix4())
-  mesh.setMatrixAt(1, new T.Matrix4().makeTranslation(0, 0, -300))
-  hasVersions(mesh, { shapes, cells: [0, 0.1] })
-  scene.add(mesh)
-  scene.updateMatrixWorld()
-  const joined = joinParts(card(), scene)
-  joined.prepare(eye(), undefined, false)
-  assert.deepEqual(
-    copies(joined.groups[0]).map((c) => c.count),
-    shapes.map((g) => g.index.count),
-  )
-})
-
-test('a set that thins with distance draws the first part of its list', () => {
-  const scene = new T.Scene()
-  const mesh = new T.Mesh(new T.SphereGeometry(1, 16, 12), finish())
-  thinsBy(mesh, () => 0.25)
-  mesh.onBeforeRender = () => {}
-  scene.add(mesh)
-  scene.updateMatrixWorld()
-  const joined = joinParts(card(), scene)
-  joined.prepare(eye(), undefined, false)
-  const all = mesh.geometry.index.count
-  assert.equal(copies(joined.groups[0])[0].count, 3 * Math.ceil(all / 12))
-})
-
 test('a set filled again and a mesh on a hinge are written into the table again', () => {
   const scene = new T.Scene()
   const beds = new T.InstancedMesh(new T.BoxGeometry(), finish(), 3)
@@ -219,7 +189,7 @@ test('a large plant that stands alone is drawn whole once it has its place', () 
   assert.equal(plant.place.elements[12], 3)
 })
 
-test('meshes with hooks of their own, glass and numbers that change stay apart', () => {
+test('meshes with hooks of their own and glass stay apart', () => {
   const scene = new T.Scene()
   const mesh = (change) => {
     const m = new T.Mesh(new T.BoxGeometry(), finish())
@@ -227,22 +197,13 @@ test('meshes with hooks of their own, glass and numbers that change stay apart',
     scene.add(m)
     return m
   }
-  const kept = [
-    mesh((m) => (m.onBeforeRender = () => {})),
-    mesh((m) => (m.material.transparent = true)),
-    mesh((m) => m.geometry.setAttribute('handoff', m.geometry.attributes.normal)),
-  ]
-  const trimmed = mesh((m) => {
-    m.onBeforeRender = () => {}
-    trimsOnly(m.onBeforeRender)
-  })
+  const kept = [mesh((m) => (m.onBeforeRender = () => {})), mesh((m) => (m.material.transparent = true))]
   scene.updateMatrixWorld()
   joinParts(card(), scene)
   assert.deepEqual(
     kept.map((m) => m.parent),
-    [scene, scene, scene],
+    [scene, scene],
   )
-  assert.equal(trimmed.parent, null)
 })
 
 test('the normal map of a statue turns with its own piece', () => {
@@ -531,21 +492,4 @@ test('a tone of three small numbers gets no opacity, whether shapes are joined w
       if (color.itemSize === 4) assert.equal(color.array[3], 255)
     }
   }
-})
-
-test('a coarser version that keeps its colours in bytes is not drawn white', () => {
-  const scene = new T.Scene()
-  const shapes = [new T.SphereGeometry(1, 16, 12), new T.SphereGeometry(1, 5, 4)]
-  const [fine, coarse] = shapes.map((g) => g.attributes.position.count)
-  shapes[0].setAttribute('color', new T.Float32BufferAttribute(new Float32Array(fine * 3).fill(0.2), 3))
-  const bytes = Array.from({ length: coarse }, () => [51, 51, 51, 255]).flat()
-  shapes[1].setAttribute('color', new T.BufferAttribute(new Uint8Array(bytes), 4, true))
-  const mesh = new T.InstancedMesh(shapes[0], finish(), 1)
-  mesh.setMatrixAt(0, new T.Matrix4())
-  hasVersions(mesh, { shapes, cells: [0, 0.1] })
-  scene.add(mesh)
-  scene.updateMatrixWorld()
-  const { color } = joinParts(card(), scene).groups[0].mesh.geometry.attributes
-  assert.equal(color.count, fine + coarse)
-  for (let i = 0; i < color.count; i++) assert.ok(Math.abs(color.getX(i) - 0.2) < 1e-6)
 })

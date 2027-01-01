@@ -195,3 +195,26 @@ export function inVitrail(x: number, z: number, pad = 0.42): boolean | undefined
   if (Math.abs(u) < 19 && v > -5.3 && v < levels.bridge - 0.5) return false
   return
 }
+const number = (v: number) => `(${v.toFixed(5)})`
+/** The same for a shader, asked of the eye and without `pad`. */
+export const eyeInVitrail = `bool eyeInVitrail(){
+  if(cameraPosition.y<=0.||cameraPosition.y>=${number(levels.roof)})return false;
+  float dx=cameraPosition.x-${number(site.x)};
+  float dz=cameraPosition.z-${number(site.z)};
+  float u=dx*${number(c)}+dz*${number(s)};
+  float v=dz*${number(c)}-dx*${number(s)};
+  float across=abs(abs(u)-${number(middle)});
+  if(v>${number(arm.door - 0.7)}&&v<${number(levels.bridge + 0.9)})
+    return across<.12+(v<${number(arm.end + 0.4)}?${number(arm.width / 2)}:${number((arm.outer - arm.inner) / 2)});
+  bool odd=false;
+  ${panels
+    .filter(({ a, b }) => a[1] !== b[1])
+    .map(({ a, b }) => {
+      const slope = (b[0] - a[0]) / (b[1] - a[1])
+      const edge = `(v-${number(a[1])})*${number(slope)}+${number(a[0])}`
+      return `if((${number(a[1])}>v)!=(${number(b[1])}>v)&&u<${edge})odd=!odd;`
+    })
+    .join('\n  ')}
+  return odd;
+}
+`

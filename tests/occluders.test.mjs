@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { shopOccluders, registerSolid } from '../src/renderer/occluders.ts'
-import { renderStatic, staticBatches } from '../src/renderer/staticBatches.ts'
+import { renderStatic, standsStill, wallsOf } from '../src/renderer/staticBatches.ts'
 import { deck, eastAxis, eastCentral, groundHeight } from '../src/world/model.ts'
 import { delzaFrame } from '../src/places/bridge/shops/drapery.ts'
 import { workshop } from '../src/places/bridge/shops/boutiques.ts'
@@ -99,24 +99,6 @@ test('No wall rejection for a clipped, hidden or unrendered lining, or a mirror 
   assert.equal(walls.hidden(target), false)
 })
 
-test('Only the invisible suffix is trimmed and later cameras see the original instance order', () => {
-  const { walls, camera } = shop()
-  const mesh = new T.InstancedMesh(new T.SphereGeometry(0.1, 32, 32), new T.MeshStandardMaterial(), 3)
-  for (const [i, z] of [-26, -6, -27].entries())
-    mesh.setMatrixAt(i, new T.Matrix4().makeTranslation(11.25, 3, z))
-  const data = mesh.instanceMatrix.array.slice()
-  staticBatches(walls)(mesh)
-  mesh.onBeforeRender(null, null, camera)
-  assert.equal(mesh.count, 2)
-  mesh.onAfterRender()
-  assert.equal(mesh.count, 3)
-  const mirror = camera.clone()
-  mirror.layers.disable(3)
-  mesh.onBeforeRender(null, null, mirror)
-  assert.equal(mesh.count, 3)
-  assert.deepEqual(mesh.instanceMatrix.array, data)
-})
-
 for (const scale of [1, 0.82])
   test(
     'The long core at scale ' + scale + ' occludes from both sides, without hiding the roof or avenue',
@@ -161,16 +143,18 @@ test('The shop can hide a fixed city batch only in the eye that sees the opaque 
   const { wall, walls, camera } = shop()
   const scene = new T.Scene()
   scene.add(wall)
-  staticBatches(walls, scene)(wall)
+  wallsOf(scene, walls)
+  standsStill(wall)
   const mesh = new T.InstancedMesh(new T.BoxGeometry(0.25, 0.25, 0.25), wall.material, 1)
   mesh.setMatrixAt(0, new T.Matrix4().makeTranslation(11.25, 3, -27))
-  staticBatches()(mesh)
+  standsStill(mesh)
   scene.add(mesh)
   const check = (visible, shadow = false) => {
     renderStatic(
       {
         shadowMap: { needsUpdate: shadow, autoUpdate: false },
         getRenderTarget: () => null,
+        getCurrentViewport() {},
         setRenderTarget() {},
         render() {
           assert.equal(mesh.visible, visible)

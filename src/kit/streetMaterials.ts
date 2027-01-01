@@ -89,8 +89,8 @@ import {
   weilFinishes,
 } from '../places/bridge/shops/shopStock.ts'
 import linaSkyURL from '../baked/lina-sky.png?url'
-import { reflectedCity, roughPlants } from './kit'
-import { reflectedGround, front } from '../ground/ground'
+import { reflectedCity } from './kit'
+import { front } from '../ground/ground'
 import { scans } from '../ground/masonry.ts'
 import { mineral } from '../renderer/mineral'
 import { groundTextures } from '../ground/textures'
@@ -103,8 +103,6 @@ import { sevresMarble } from '../places/south/sevresMarble.ts'
 import { mirrorStreet, polishScans } from '../places/south/galleryPolish.ts'
 import { viewTarget } from '../renderer/viewTarget.ts'
 import { bentGlass } from '../renderer/glass.ts'
-import { cutting } from '../renderer/cutting'
-import { reflectedRow } from '../renderer/detail'
 import {
   deck,
   deckSlope,
@@ -503,40 +501,16 @@ export async function streetMaterials(
   }
   relief.vertexColors = true
   relief.shadowSide = T.DoubleSide
-  // Blend the geometry and lighting of the carved surfaces before the
-  // index change. A zero target marks shared vertices. Reflections
-  // reuse only these. The shadow pass retains the original depth mesh.
-  // How dark a hollow is. Shapes in pieces bring the simpler ones their own.
-  const hollow = cutting ? 'color.x' : 'mix(color.x,target.w,weight)'
+  // The tone of a grid says how dark a hollow is.
   const fold = relief.clone()
   fold.customProgramCacheKey = () => 'carved-grid'
   fold.onBeforeCompile = (s) => {
     stoneFinish(s)
     s.uniforms.charted.value = true
-    if (cutting) {
-      s.vertexShader = s.vertexShader.replace(
-        '#include <color_vertex>',
-        `vColor=vec4(instanceColor*${hollow},1.);`,
-      )
-      return
-    }
-    s.vertexShader =
-      'attribute float handoff;attribute vec2 collapse;attribute vec4 target;\n' +
-      s.vertexShader
-        .replace(
-          '#include <uv_vertex>',
-          `
-        float weight=step(.001,target.w)*handoff;
-        vec2 shift=collapse*weight;
-        #include <uv_vertex>`,
-        )
-        .replace('sheet=uv*span.xy;', 'sheet=(uv+vec2(0.,shift.x))*span.xy;')
-        .replace('#include <color_vertex>', `vColor=vec4(instanceColor*${hollow},1.);`)
-        .replace(
-          '#include <beginnormal_vertex>',
-          '#include <beginnormal_vertex>\nobjectNormal=mix(objectNormal,target.xyz,weight);',
-        )
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.yz+=shift;')
+    s.vertexShader = s.vertexShader.replace(
+      '#include <color_vertex>',
+      'vColor=vec4(instanceColor*color.x,1.);',
+    )
   }
   // The casts keep their tool marks in maps finer than their grids. `chart`
   // finds the place on the map, right and down, from the point on the wall.
@@ -561,11 +535,11 @@ export async function streetMaterials(
           '#include <begin_vertex>',
           `#include <begin_vertex>
         castChart=${chart};
-        castCover=${cover ? hollow : '1.'};
+        castCover=${cover ? 'color.x' : '1.'};
         mat3 castFrame=mat3(modelViewMatrix)*mat3(instanceMatrix);
         castX=normalize(castFrame[0]);castY=normalize(castFrame[1]);castZ=normalize(castFrame[2]);`,
         )
-      if (cover) s.vertexShader = s.vertexShader.replace('instanceColor*' + hollow, 'instanceColor')
+      if (cover) s.vertexShader = s.vertexShader.replace('instanceColor*color.x', 'instanceColor')
       s.fragmentShader =
         'uniform sampler2D carved,creases;varying vec2 castChart;varying vec3 castX,castY,castZ;varying float castCover;\n' +
         s.fragmentShader
@@ -1078,11 +1052,7 @@ export function showcase(
   })
   const camera = new T.CubeCamera(0.1, far, target)
   camera.position.set(x, lift === undefined ? 3.22 : deck(x, z) + lift, z)
-  camera.layers.enable(reflectedGround)
   camera.layers.enable(reflectedCity)
-  camera.layers.enable(roughPlants)
-  camera.layers.enable(reflectedRow(1))
-  camera.layers.enable(reflectedRow(2))
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -1118,6 +1088,13 @@ export function showcase(
    }`,
   })
   const metals: T.MeshStandardMaterial[] = []
+  // The street as it was taken here, for other glass beside this one. None while it is being taken,
+  // so that no picture draws from itself, and none where this glass is out of sight.
+  const street = { map: { value: null as T.CubeTexture | null }, on: { value: false } }
+  function share() {
+    street.on.value = material.visible
+    street.map.value = material.visible ? material.uniforms.env.value : null
+  }
   let captured = ''
   function walking(cube: T.CubeTexture, layout: ProbeLayout) {
     captured = 'walk'
@@ -1136,9 +1113,13 @@ export function showcase(
     frustum: T.Frustum,
     lighting: string,
   ) {
-    const visible =
+    material.visible =
       camera.position.distanceToSquared(eye.position) < 32 * 32 && frustum.intersectsSphere(bounds)
-    material.visible = visible
+    look(renderer, scene, lighting)
+    share()
+  }
+  function look(renderer: T.WebGLRenderer, scene: T.Scene, lighting: string) {
+    const { visible } = material
     // The shop metal can still be seen through a distant opening after
     // the glass retires. A previous photograph's cube has a different sun.
     if (!visible && lighting !== 'walk') {
@@ -1155,6 +1136,8 @@ export function showcase(
     // Capture only the incident street light. Never feed the result back
     // into its own cube capture when the archive changes the sun.
     for (const mat of metals) mat.visible = false
+    street.on.value = false
+    street.map.value = null
     try {
       camera.update(renderer, scene)
     } finally {
@@ -1164,7 +1147,7 @@ export function showcase(
     captured = lighting
   }
   const bounds = receiver ?? new T.Sphere(camera.position, 3.1)
-  return { material, prepare, metals, walking, target }
+  return { material, prepare, metals, walking, street }
 }
 
 // A fine longitudinal grain follows the changing circumference of the folds.

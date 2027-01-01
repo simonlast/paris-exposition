@@ -109,9 +109,33 @@ async function take(data) {
 }
 // The finished shapes of a job, without the numbers that only their pieces need.
 const lean = []
+// Those that take the most, for whoever has to find out why.
+const heaviest = []
+function namesOf({ pack: { arrays, shapes }, made = [], reliefs = [] }, job) {
+  const known = new Set()
+  return shapes.map(({ name, attributes, index }, k) => {
+    let bytes = 0
+    const lists = []
+    for (const [of, i] of [...attributes, ['corners', index]]) {
+      const long = arrays[i]?.array?.byteLength ?? 0
+      if (!long || known.has(i)) continue
+      known.add(i)
+      bytes += long
+      lists.push(of)
+    }
+    const { key } =
+      reliefs.find((one) => one.shape === k) ?? made.find((one) => one.shapes.includes(k)) ?? {}
+    return {
+      bytes,
+      text: `job ${job}, ${name || 'without a name'}, ${key ?? 'no key'}: ${lists.join(', ')}`,
+    }
+  })
+}
 async function keep(data) {
   clear(data.length)
   const { result, job } = unpack(data)
+  heaviest.push(...namesOf(result, job))
+  heaviest.sort((a, b) => b.bytes - a.bytes).splice(20)
   lean.push({ job, name: result.made?.[0]?.key ?? '', data: await pack(result) })
 }
 const server = await createServer({
@@ -275,10 +299,12 @@ for (const { jobs, parts } of bundles) {
 }
 // Every visitor waits for these. They once grew from 20 to 63 MB unnoticed, as one search read the
 // numbers of all shapes, and once from 9 to 19 MB, as one step rounded the directions of a few hundred.
-if (small > 15e6)
+if (small > 15e6) {
+  for (const { bytes, text } of heaviest) console.warn(`${megabytes(bytes)} of ${text}`)
   throw Error(
-    `The finished shapes take ${megabytes(small)}. Something on the page reads their numbers: see docs/loading.md`,
+    `The finished shapes take ${megabytes(small)}. Something on the page reads their numbers, or nothing draws them: see docs/loading.md`,
   )
+}
 writeFileSync(join(folder, 'lean/list.json'), JSON.stringify(leanFiles))
 say(
   `${lean.length} jobs without the numbers of their pieces, ${megabytes(small)} in ${leanFiles.length} files`,

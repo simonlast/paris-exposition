@@ -103,6 +103,26 @@
         text-decoration: underline;
         text-underline-offset: 6px;
       }
+      /* What went wrong, in a line or two, see src/app/poster.ts. */
+      #poster.fell span {
+        width: auto;
+        max-width: min(44ch, 88vw);
+        height: auto;
+        font-weight: 500;
+        font-size: 16px;
+        line-height: 24px;
+        letter-spacing: 0;
+        text-indent: 0;
+        text-transform: none;
+      }
+      #poster.fell b {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      #poster.fell img {
+        transform: none;
+        max-height: calc(100% - 140px);
+      }
       @media (prefers-reduced-motion: reduce) {
         #poster.gone img {
           transform: none;

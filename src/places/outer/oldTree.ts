@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { branchGeometry } from '../../plants/treeGeometry.ts'
+import { woodwork } from '../../plants/wood.ts'
 import { stems as churchStems } from '../albert/egliseTrees.ts'
 import { stems } from './espagnePlan.ts'
 import { tall } from '../../world/reims.ts'
@@ -12,10 +12,12 @@ import { treeScale } from '../../plants/foliage.ts'
 // it, as both front views of 1925 show. The grown crown stands on the larger limb above the roof, from outerTrees in plan.ts.
 export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
   const { x: X, z: Z } = outer["L'Esprit Nouveau"]
-  const { wood, finish } = branchGeometry('core')
+  const { limb, finish } = woodwork()
+  // Old wood in the shade of its own crown is nearly black in both views.
+  const shaded = { tone: () => 0.3, open: 0.1 }
   const p = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
   // Widths and leans are measured on plate II-65, with the camera of its comparison.
-  wood(
+  limb(
     [
       p(2.66, 0.25, -4.08),
       p(2.64, 1.12, -4.09),
@@ -32,16 +34,16 @@ export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
     ],
     [0.42, 0.33, 0.31, 0.305, 0.31, 0.3, 0.265, 0.25, 0.225, 0.205, 0.18, 0.13],
     24,
-    true,
+    shaded,
   )
-  const limb = (points: T.Vector3[], r: number, end = 0.3) =>
-    wood(
+  const bough = (points: T.Vector3[], r: number, end = 0.3) =>
+    limb(
       points,
       points.map((_, i) => r * (1 - ((1 - end) * i) / (points.length - 1))),
       14,
-      true,
+      shaded,
     )
-  limb(
+  bough(
     [
       p(2.44, 5.7, -4.1),
       p(2.23, 6.25, -4.06),
@@ -59,17 +61,11 @@ export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
     [2.32, 4.36, -0.16, 0.03],
     [2.32, 4.98, -0.14, 0.12],
   ])
-    limb([p(x, y, -4.05), p(x + dx * 0.5, y + dy * 0.3, -4), p(x + dx, y + dy, -3.97)], 0.03, 0.6)
-  // Old wood in the shade of its own crown is nearly black in both views.
-  const shape = finish()
-  const tone = shape.getAttribute('color')
-  for (let i = 0; i < tone.count; i++)
-    tone.setXYZ(i, 0.09 * tone.getX(i), 0.083 * tone.getY(i), 0.076 * tone.getZ(i))
-  const trunk = new T.InstancedMesh(shape, bark, 1)
+    bough([p(x, y, -4.05), p(x + dx * 0.5, y + dy * 0.3, -4), p(x + dx, y + dy, -3.97)], 0.03, 0.6)
+  const trunk = new T.InstancedMesh(finish(), bark, 1)
   trunk.name = 'Old tree in the hanging garden'
   trunk.setMatrixAt(0, new T.Matrix4().setPosition(X, 0, Z))
   trunk.castShadow = trunk.receiveShadow = true
-  trunk.renderOrder = 1
   trunk.userData.customFinish = true
   scene.add(trunk)
 }

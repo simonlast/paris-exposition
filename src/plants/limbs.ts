@@ -1,7 +1,8 @@
 import { owned } from '../marquetry/handed.ts'
+import { inLayers } from '../marquetry/layered.ts'
 import type * as T from 'three'
-import type { Answer, Limb, Order } from './limbs.worker.ts'
-import { readTrees, woodGeometry, type Tree } from './treeMesh.ts'
+import type { Answer, Order } from './limbs.worker.ts'
+import { readTrees, woodInLayers, type Limb, type Tree } from './treeMesh.ts'
 import { broughtShapes, handShapes } from '../loading/workshop/arrivals.ts'
 import { again, unzip } from '../loading/arrive.ts'
 import { unpack } from '../loading/workshop/pack.ts'
@@ -10,7 +11,7 @@ import { unpack } from '../loading/workshop/pack.ts'
 // thread busy for seconds. So workers make it while the pictures come. What is missing is made
 // here, with the same result. A site whose shapes are cut ahead brings it along instead: nobody
 // needs its numbers but the cutting.
-const made = new WeakMap<Tree, Map<number, T.BufferGeometry>>()
+const made = new WeakMap<Tree, T.BufferGeometry>()
 
 /**
  * Begin with the limbs of all trees. It ends when they are there, or cannot be had that way. Trees that
@@ -24,13 +25,9 @@ export async function growLimbs(
 ) {
   if (typeof Worker === 'undefined') return
   const key = 'wood of trees'
-  const every = trees.flatMap((tree, i) => limbsOf(i).map(([least]) => ({ tree, least })))
   const brought = await broughtShapes(key)
-  if (brought?.shapes.length === every.length) {
-    for (const tree of trees) made.set(tree, new Map())
-    every.forEach(({ tree, least }, i) => made.get(tree)!.set(least, brought.shapes[i]))
-    return
-  }
+  if (brought?.shapes.length === trees.length)
+    return trees.forEach((tree, i) => void made.set(tree, brought.shapes[i]))
   if (whole && trees.some(({ nodes }) => !nodes.length)) {
     const grown = readTrees((await again(() => unzip(whole))).buffer)
     trees.forEach((tree, i) => (tree.nodes = grown[i].nodes))
@@ -51,8 +48,7 @@ export async function growLimbs(
             done()
           }
           worker.onmessage = ({ data: { tree, pack } }: MessageEvent<Answer>) => {
-            const shapes = unpack(owned(pack))
-            made.set(trees[tree], new Map(limbsOf(tree).map(([least], i) => [least, shapes[i]])))
+            made.set(trees[tree], unpack(owned(pack))[0])
             if (!--left) end()
           }
           worker.onerror = end
@@ -63,13 +59,19 @@ export async function growLimbs(
         }),
     ),
   )
-  const shapes = every.flatMap(({ tree, least }) => made.get(tree)?.get(least) ?? [])
-  if (shapes.length === every.length) handShapes({ shapes }, key)
+  const shapes = trees.flatMap((tree) => made.get(tree) ?? [])
+  if (shapes.length === trees.length) handShapes({ shapes }, key)
 }
 
-/** The limbs of a tree down to a thickness. Each is handed out once. */
-export function limbs(tree: Tree, [least, coarse, skip]: Limb) {
-  const found = made.get(tree)?.get(least)
-  made.get(tree)?.delete(least)
-  return found ?? woodGeometry(tree, least, coarse, skip)
+/**
+ * The wood of a tree with all plainer versions of it (src/marquetry/layered.ts), each as far off as `off` says.
+ * It is handed out once.
+ */
+export function limbs(tree: Tree, wanted: Limb[], off: number[]) {
+  const g = made.get(tree) ?? woodInLayers(tree, wanted)
+  made.delete(tree)
+  return inLayers(
+    g,
+    g.groups.map(({ start, count, materialIndex }) => [start, count, off[materialIndex!]]),
+  )
 }

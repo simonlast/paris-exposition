@@ -39,7 +39,6 @@ The trees owner grows the plants, the statues owner makes the figures, and this 
 - `landscape.ts` plants avenue trees only where a visitor could walk. A new obstacle there deletes a tree and reshuffles the rest. `tests/life.test.mjs` checks it.
 - A whole number written into shader text (58, not 58.0) breaks the shader, and the surface vanishes without a word. Wrap it in `float()`. `perf:check` reports it as WebGL error 1282.
 - The Ganterie's plaster is the `coat` finish in `src/kit/finishes.ts`, named by its four colours. Vertex paint with zero alpha gets the same clean white (`src/places/gant/gantTile.ts`).
-- `simplify()` in `src/renderer/tiers.ts` thins loose parts at random, which tears a cut face open far away. Such a template hands in its own distance shapes with `keepTiers`. They fit one size only: place it at any other scale and they are dropped without a word.
 
 - The scrolls of the gallery's fascia live in `src/places/galerie/scrolls.ts` only. After a change run `node tools/galerieChart.mjs`, or the paint will not match the carving. From 14 to 34 m the carving takes on the tone and slopes of the drawing at its place, and simpler versions come at 30 and 75 m, so that nobody sees them come. `npm run test:renderer -- walkUp` must pass after a change.
 - The gallery's lacquer is any shape named `glazed lacquer`: its vertex paint is the strength of a dark mirror, so keep it a neutral grey. A cool one turns navy under the sky.

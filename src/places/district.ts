@@ -5,12 +5,10 @@ import { hangSigns } from '../kit/signs/relief.ts'
 import { placeSigns } from '../kit/signs/places.ts'
 import type { Gilding } from '../kit/gilding.ts'
 import type { FoliageTextures } from '../plants/foliage.ts'
-import type { PlantsFor } from '../renderer/around.ts'
 import { britishLamp } from './britain/lamp.ts'
 import { delicesFinish } from './quays/delices.ts'
 import { carnationFinish } from '../plants/carnations.ts'
 import { bowFinish } from './quays/bowSeat.ts'
-import { canopyFinish } from '../renderer/canopy.ts'
 import { wireMaterial } from '../kit/wire.ts'
 import { britishBanners } from './britain/banners.ts'
 import { britishCrown } from './britain/crown.ts'
@@ -63,7 +61,7 @@ export function* promenade(
   probe?.mark?.('bridge')
   yield
   const capitalMeshes: T.Mesh[] = []
-  const updateLamps = bridgeLights(scene, capitalMeshes, lamps)
+  bridgeLights(scene, capitalMeshes, lamps)
   probe?.mark?.('lamps')
   yield
   const first = scene.children.length
@@ -73,11 +71,11 @@ export function* promenade(
   const landing = quay(scene, finishes.limestone, finishes.landingSky)
   probe?.mark?.('quay')
   yield
-  const selectStreet = yield* street(scene, finishes)
+  yield* street(scene, finishes)
   probe?.mark?.('arcades')
   yield
   probe?.end()
-  return { updateLamps, selectStreet, landing, capitalMeshes, first }
+  return { landing, capitalMeshes, first }
 }
 
 // The offline sky integrator needs the same seeded construction order as a walk.
@@ -121,7 +119,7 @@ export function* pavilions(
   yield
   pomoneGarden(scene, finishes.limestone, finishes.galerie)
   yield
-  pomone(scene, { ...finishes, stucco: finishes.limestone }, leaves.atlas)
+  pomone(scene, { ...finishes, stucco: finishes.limestone })
   probe?.mark?.('Pomone')
   yield
   life()
@@ -131,17 +129,9 @@ export function* pavilions(
   probe?.mark?.('furniture')
   yield
   const advanceGrove = yield* landscape(scene, leaves, finishes.bank, finishes.border)
-  function advanceTrees(
-    seconds: number,
-    eye: T.Vector3,
-    frustum: T.Frustum,
-    hidden?: (bounds: T.Box3) => boolean,
-    rests?: boolean,
-    mirror?: PlantsFor,
-    inner?: number,
-  ) {
-    wave(seconds, eye)
-    advanceGrove(seconds, eye, frustum, hidden, rests, mirror, inner)
+  function advanceTrees(seconds: number, eye: T.Vector3, frustum: T.Frustum, inner?: number) {
+    wave(seconds)
+    advanceGrove(seconds, eye, frustum, inner)
   }
   probe?.mark?.('landscape')
   yield
@@ -170,7 +160,7 @@ export function* pavilions(
   const amberShadow = paleShadow()
   // Matt panes that the day fills from behind.
   const frosted = new T.MeshStandardMaterial({ color: 0xcccccc, vertexColors: true, roughness: 0.7 })
-  let canopy: ReturnType<typeof canopyFinish> | undefined
+  let canvas: T.MeshStandardMaterial | undefined
   const mapped = new Map<string, T.MeshStandardMaterial>()
   const processed = new Set<T.Material>([finishes.bank])
   scene.traverse((obj) => {
@@ -180,16 +170,14 @@ export function* pavilions(
       obj.userData.customFinish = true
       return
     }
-    // Rooted sprays share the grove atlas, light response and clock.
-    if (obj.geometry.hasAttribute('bend')) {
-      obj.material = advanceGrove.material
-      obj.userData.customFinish = true
-      obj.renderOrder = 1
-      return
-    }
     if (obj.geometry.name === 'Poiret canopy') {
-      canopy ??= canopyFinish(obj.material as T.MeshStandardMaterial)
-      obj.material = canopy
+      // Cloth has no grain of stone.
+      canvas ??= Object.assign((obj.material as T.MeshStandardMaterial).clone(), {
+        side: T.DoubleSide,
+        roughness: 0.94,
+        color: new T.Color().setScalar(0.73),
+      })
+      obj.material = canvas
       obj.customDepthMaterial = sheetDepth
       return
     }

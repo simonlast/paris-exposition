@@ -185,6 +185,41 @@ const chance = (seed: number, k: number) => {
   return v - Math.floor(v)
 }
 
+/** Wood down to a thickness, whether it is coarse, and which rings of a limb stay. */
+export type Limb = [least: number, coarse: boolean, skip: number]
+/**
+ * The wood of a tree as each of these has it, one behind the other in one shape.
+ * Its groups say where each begins, and `materialIndex` which one it is. One that is no plainer than the
+ * last is left out.
+ */
+export function woodInLayers(tree: Pick<Tree, 'nodes'>, wanted: Limb[]) {
+  const all = wanted.map((how) => woodGeometry(tree, ...how))
+  const some = all.filter((g, i) => !i || g.index!.count < 0.9 * all[i - 1].index!.count)
+  const g = new T.BufferGeometry()
+  for (const name of Object.keys(some[0].attributes)) {
+    const lists = some.map((one) => one.attributes[name] as T.BufferAttribute)
+    const { array, itemSize, normalized } = lists[0]
+    const list = new (array.constructor as Float32ArrayConstructor)(
+      lists.reduce((sum, one) => sum + one.array.length, 0),
+    )
+    lists.reduce((at, one) => (list.set(one.array, at), at + one.array.length), 0)
+    g.setAttribute(name, new T.BufferAttribute(list, itemSize, normalized))
+  }
+  const index = new Uint32Array(some.reduce((sum, one) => sum + one.index!.count, 0))
+  let corner = 0,
+    vertex = 0
+  for (const one of some) {
+    const { array, count } = one.index!
+    if (count) g.addGroup(corner, count, all.indexOf(one))
+    for (let i = 0; i < count; i++) index[corner++] = array[i] + vertex
+    vertex += one.attributes.position.count
+  }
+  g.setIndex(new T.BufferAttribute(index, 1))
+  g.boundingBox = some[0].boundingBox
+  g.boundingSphere = some[0].boundingSphere
+  return g
+}
+
 // Continuous tubes, one per limb. A fork starts inside its parent.
 // `skip` keeps one ring in so many along straight distant limbs.
 export function woodGeometry(

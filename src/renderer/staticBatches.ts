@@ -1,12 +1,13 @@
 import { castShadows } from './cast.ts'
 import * as T from 'three'
+import { tellSize } from './pictureSize.ts'
 import { deckHidesBox, riverMirrors } from './riverCamera.ts'
 import { eyeCover, type Cover } from './cover.ts'
 import { onLayers } from './onLayers.ts'
 import { paneMasks } from './paneMask.ts'
 import { shutAway } from './rooms.ts'
 import type { shopOccluders } from './occluders.ts'
-import { isWatched, joinedIn, trimsOnly, type Hidden } from './joined.ts'
+import { isWatched, joinedIn, type Hidden } from './joined.ts'
 
 // The eight corners of an affine instance box repeat each endpoint four
 // times. Each row reaches its lower bound at the corner chosen by the
@@ -30,105 +31,28 @@ function includeInstance(target: T.Box3, shape: T.Box3, m: T.TypedArray, row: nu
   b.z = Math.max(b.z, endpoint(m, row + 2, max, min))
 }
 
-// A sphere enclosing a long row is a poor fit for narrow shop mirrors.
-// Keep conservative boxes for runs of adjacent, immutable instances.
-// Test in mesh space so crop, shifted and reflected projections work unchanged.
-export function staticBatches(walls?: ReturnType<typeof shopOccluders>, scene?: T.Scene) {
-  if (walls && scene) shopWalls.set(scene, walls)
-  let last: T.Camera | undefined
-  let useWalls = false
-  const frustum = new T.Frustum()
-  const clip = new T.Matrix4(),
-    previous = new T.Matrix4().multiplyScalar(0)
-  return (mesh: T.InstancedMesh, variant?: T.BufferGeometry) => {
-    // Fixed instance transforms, one material, no pre-existing draw hooks.
-    const g = mesh.geometry
-    const vertices = g.index?.count ?? g.attributes.position.count
-    const count = mesh.count
-    const small = vertices * count < 3000
-    const fixedShape = !g.hasAttribute('bend') && !g.hasAttribute('wire')
-    if (!count || (small && (!fixedShape || variant))) return
-    // Small batches get one whole box, without a per-draw suffix hook.
-    const stride = vertices >= 720 ? 1 : 8
-    if (!g.boundingBox) g.computeBoundingBox()
-    const shape = g.boundingBox!.clone()
-    // Include both densities. Tiny bulbs can extend beyond the fine mesh.
-    if (variant && variant.attributes.position !== g.attributes.position) {
-      if (!variant.boundingBox) variant.computeBoundingBox()
-      shape.union(variant.boundingBox!)
-    }
-    if (shape.isEmpty()) return
-    if (small) {
-      const box = new T.Box3()
-      for (let i = 0; i < count; i++) includeInstance(box, shape, mesh.instanceMatrix.array, i * 16)
-      fixed.set(mesh, box.expandByScalar(0.005))
-      return
-    }
-    // A repeated part can cross the avenue or switch banks between two
-    // consecutive instances. Split at jumps wider than four shop bays.
-    // Retain the original block boundaries and all original instance IDs.
-    const boxes: T.Box3[] = [],
-      starts: number[] = [],
-      m = mesh.instanceMatrix.array
-    for (let i = 0; i < count; i++) {
-      const k = i * 16
-      if (
-        i % stride === 0 ||
-        Math.abs(m[k + 12] - m[k - 4]) > 24 ||
-        Math.abs(m[k + 14] - m[k - 2]) > 24
-      ) {
-        boxes.push(new T.Box3())
-        starts.push(i)
-      }
-      includeInstance(boxes[boxes.length - 1], shape, m, k)
-    }
-    starts.push(count)
-    const all = new T.Box3()
-    for (const bounds of boxes) all.union(bounds.expandByScalar(0.001))
-    if (fixedShape) fixed.set(mesh, all)
-
-    // Test a single submission. A caster behind the eye or a shop wall
-    // can still light the scene, so only the light frustum trims its depth draw.
-    function trim(camera: T.Camera, shadow: boolean) {
-      clip
-        .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-        .multiply(mesh.matrixWorld)
-      if (camera !== last || !clip.equals(previous)) {
-        last = camera
-        frustum.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth)
-        previous.copy(clip)
-        useWalls = !!walls && mesh.matrixWorld.equals(identity)
-        if (useWalls) walls!.prepare(camera, frustum)
-      }
-      // Trim an invisible suffix only. Never reindex a surviving instance:
-      // gl_InstanceID also indexes the baked daylight attributes.
-      const world = !shadow && mesh.matrixWorld.equals(identity)
-      const river = world && riverMirrors.has(camera)
-      const visible = world && paneMasks.get(camera)
-      let end = boxes.length
-      while (
-        end &&
-        (!frustum.intersectsBox(boxes[end - 1]) ||
-          (river && deckHidesBox(camera.position, boxes[end - 1])) ||
-          (world && useWalls && walls!.hidden(boxes[end - 1])) ||
-          (visible && !visible(boxes[end - 1])))
-      )
-        end--
-      mesh.count = starts[end]
-    }
-    mesh.onBeforeRender = (_renderer, _scene, camera) => trim(camera, false)
-    mesh.onBeforeShadow = (_renderer, _scene, _eye, camera) => trim(camera, true)
-    mesh.onAfterRender = mesh.onAfterShadow = () => {
-      mesh.count = count
-    }
-    for (const hook of [mesh.onBeforeRender, mesh.onBeforeShadow, mesh.onAfterRender]) trimsOnly(hook)
-  }
+/**
+ * Tells the box round all copies of a set that stays where it is. A sphere enclosing a long row is a poor
+ * fit for narrow shop mirrors.
+ */
+export function standsStill(mesh: T.InstancedMesh) {
+  const g = mesh.geometry
+  if (!mesh.count || g.hasAttribute('wire')) return
+  if (!g.boundingBox) g.computeBoundingBox()
+  if (g.boundingBox!.isEmpty()) return
+  const box = new T.Box3()
+  for (let i = 0; i < mesh.count; i++)
+    includeInstance(box, g.boundingBox!, mesh.instanceMatrix.array, i * 16)
+  fixed.set(mesh, box.expandByScalar(0.005))
 }
 
 // The usual instance test runs in onBeforeRender. By that point, Three
 // has already added the draw and sorted it. Test whole boxes first, so
 // even batches below the threshold can leave the render list entirely.
 const shopWalls = new WeakMap<T.Scene, ReturnType<typeof shopOccluders>>()
+/** The walls of a scene that hide what stands behind them. */
+export const wallsOf = (scene: T.Scene, walls: ReturnType<typeof shopOccluders>) =>
+  void shopWalls.set(scene, walls)
 // Active only for one synchronous pass. The eye can reject a dynamic
 // instance before packing it, using the same solid faces as fixed batches.
 export function eyeOccluders(scene: T.Scene, camera: T.Camera, frustum: T.Frustum) {
@@ -167,19 +91,6 @@ export function registerBacking(
   // A trimmed panel can occupy much less than its shared vertex array.
   const footprint = face.clone().applyMatrix4(frame)
   supports.set(mesh, { inverse, wall, face, bounds: wall.clone().applyMatrix4(frame), footprint })
-}
-// The reduced grid reuses the same folded vertices and the same row cuts.
-// Both cuts are enclosed by the full relief's support-space bounds.
-export function shareBacking(source: T.InstancedMesh, mirror: T.InstancedMesh) {
-  const backing = supports.get(source)
-  if (!backing) return
-  if (
-    mirror.count !== 1 ||
-    source.instanceMatrix !== mirror.instanceMatrix ||
-    source.geometry.attributes.position !== mirror.geometry.attributes.position
-  )
-    throw Error('Incompatible reflected relief')
-  supports.set(mirror, backing)
 }
 function containsXY(wall: T.Box3, face: T.Box3, eye = face.min, t = 0) {
   const { lerp } = T.MathUtils
@@ -313,7 +224,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
   const joined = joinedIn(scene)
   const { children } = scene
   // Shadows first, so that the picture can leave out what is out of view.
-  if (renderer.shadowMap.needsUpdate) castShadows(renderer, scene, camera)
+  if (renderer.shadowMap.needsUpdate) castShadows(renderer, scene)
   const casting = renderer.shadowMap.needsUpdate || renderer.shadowMap.autoUpdate
   let hidden: Hidden = () => false
   // Scene renders are sequential. A shadow update needs off-camera casters.
@@ -383,6 +294,7 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
         mesh.layers.mask = 0
       })
     }
+    tellSize(renderer)
     joined?.prepare(camera, hidden, casting)
     // What casts may be on any layer.
     if (!casting && !scene.matrixWorldAutoUpdate) scene.children = onLayers(scene, camera.layers)

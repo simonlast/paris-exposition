@@ -42,9 +42,6 @@
   "shows": "Earlier bark.",
   "supports": [
    "planting"
-  ],
-  "files": [
-   "bridge/bark.ktx2"
   ]
  },
  "bark_platanus": {
@@ -404,9 +401,7 @@
   ],
   "files": [
    "plants/trees.webp",
-   "plants/trees-slope.webp",
-   "bridge/foliage.png",
-   "src/plants/sprays.png"
+   "plants/trees-slope.webp"
   ]
  },
  "LeafSet025": {

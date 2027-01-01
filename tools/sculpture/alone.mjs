@@ -48,7 +48,7 @@ const picture = await page.evaluate(
     const scene = new T.Scene()
     scene.background = new T.Color(0x8fa9c4)
     sculpture(scene, await loadSculpture())
-    for (const o of scene.children) if (o.isLOD && o.name !== site.name) o.visible = false
+    for (const o of scene.children) if (o.isGroup && o.name !== site.name) o.visible = false
     const at = new T.Vector3(site.x, site.y, site.z)
     const sun = new T.DirectionalLight(0xfff0d8, 3.6)
     // Turns and sun are counted from the way the statue faces.

@@ -1,14 +1,11 @@
 import * as T from 'three'
 
 // Pressed glass with a fluted face. A distant environment models the
-// scattered component. The actual metalwork behind is visible through it.
+// scattered component. It lets a sixth of the light through at most, and that comes from the same
+// environment. So the glass is solid to the card, and drawn as everything else is.
 export const pressed = new T.MeshStandardMaterial({
   color: 0x9da4a6,
   roughness: 0.149,
-  transparent: true,
-  // Otherwise the contact pass shades the pane with depths from the
-  // building behind it. Most of each pane scatters incoming light.
-  depthWrite: true,
 })
 pressed.onBeforeCompile = (shader) => {
   shader.vertexShader =
@@ -101,8 +98,7 @@ pressed.onBeforeCompile = (shader) => {
     // The environment here is seen through the glass. Its radiance
     // is independent of the gain used for diffuse ambient light.
     float scatter=mainLight?mix(.65,.81,clearPane):.57;
-    diffuseColor.a=1.-clarity*transmit*opening;
-    outgoingLight=(totalSpecular+mix(.32,.105,clearPane)*totalDiffuse+scatter*transmit*opening*scattered)/diffuseColor.a;
+    outgoingLight=totalSpecular+mix(.32,.105,clearPane)*totalDiffuse+(scatter+clarity)*transmit*opening*scattered;
     #include <opaque_fragment>
   `,
       )

@@ -261,6 +261,49 @@ export const cases = {
     await it.rest()
     return { whole: await it.picture() }
   },
+  // Half see-through things that lie on something, in any order, go in pieces too. What they lie
+  // on has to show through.
+  async 'stains on the ground'(plain, told) {
+    const it = await open(
+      plain,
+      {},
+      undefined,
+      (() => {
+        const world = valley({ trees: 30, grass: 0, houses: 3, walkers: 0 })
+        const stain = new T.MeshStandardMaterial({
+          color: 0xff2010,
+          transparent: true,
+          opacity: 0.5,
+          depthWrite: false,
+        })
+        const stains = new T.InstancedMesh(
+          new T.CircleGeometry(0.45, 24).rotateX(-Math.PI / 2),
+          stain,
+          600,
+        )
+        const m = new T.Matrix4()
+        for (let i = 0; i < 600; i++) {
+          const x = ((i % 30) - 15) * 1.3,
+            z = (Math.floor(i / 30) - 12) * 1.3
+          stains.setMatrixAt(i, m.makeTranslation(x, ground(x, z) + 0.15, z))
+        }
+        stains.computeBoundingSphere()
+        stains.name = 'stains'
+        stains.receiveShadow = true
+        stains.userData.anyOrder = true
+        world.scene.add(stains)
+        return world
+      })(),
+    )
+    await it.ready
+    look(it.world.camera, 0, 12, 0, 2.5, -0.3)
+    told.rest = await it.rest()
+    if (it.joined && drawnWhole(it.joined, ({ mesh }) => mesh?.name === 'stains'))
+      throw Error('The stains are drawn whole')
+    if (it.joined?.apart().some(({ mesh }) => mesh.name === 'stains'))
+      throw Error('The stains are drawn by themselves')
+    return { stains: await it.picture() }
+  },
   // At rest a picture gets all the dots of the screen, and fewer again once one moves.
   async 'more dots at rest'(plain, told) {
     const pixels = []

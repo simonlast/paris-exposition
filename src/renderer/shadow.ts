@@ -7,7 +7,7 @@ import * as T from 'three'
 import { skins } from './bounce.ts'
 import { castShadows } from './cast.ts'
 import { holds, shadowSteps } from './shadowSteps.ts'
-import { byParts, leavesOut, softer, trimsOnly, type joinParts } from './joined.ts'
+import { byParts, leavesOut, softer, type joinParts } from './joined.ts'
 import { lightKept } from '../light/name.ts'
 import grid from '../baked/bounceGrid.json' with { type: 'json' }
 import { roomsAround } from '../light/roomEyes.ts'
@@ -30,14 +30,6 @@ const street = 48
 const tiles = 16
 const tile = (2 * street) / tiles
 const fadeEnd = 38 / (2 * street)
-
-// Three copies the colour map onto the depth draw. Opaque solid casters
-// don't sample it. Match this hook when preparing the programs below.
-const omitOpaqueMap: T.Mesh['onBeforeShadow'] = (_renderer, _scene, _eye, _sun, _geometry, depth) => {
-  if (depth instanceof T.MeshDepthMaterial && depth.alphaTest === 0 && !depth.alphaHash) depth.map = null
-}
-
-trimsOnly(omitOpaqueMap)
 
 // compileAsync on the colour scene omits Three's shadow materials. Both
 // ordinary and instanced casters can first enter the sun's frustum during
@@ -69,7 +61,7 @@ export function prepareCasterPrograms(renderer: T.WebGLRenderer, scene: T.Scene,
       m.shadowSide ??
       (m.side === T.DoubleSide ? T.DoubleSide : m.side === T.BackSide ? T.FrontSide : T.BackSide)
     const alphaTest = m.alphaToCoverage ? 0.5 : m.alphaTest
-    const map = mesh.onBeforeShadow === omitOpaqueMap && !alphaTest ? null : m.map
+    const { map } = m
     const key = [
       side,
       instanced,
@@ -540,7 +532,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
       }
       if (tile || !asks) {
         renderer.shadowMap.needsUpdate = true
-        castShadows(renderer, scene, above)
+        castShadows(renderer, scene)
         // Where nothing is drawn, nothing may be asked for either: a map that is kept goes on
         // asking for the shapes it was last chosen with, and those of the whole fair are most
         // of what there is.
@@ -1170,14 +1162,6 @@ function bindFade(
   const bound = new Set<T.Material>()
   scene.traverse((mesh) => {
     if (!(mesh instanceof T.Mesh)) return
-    if (
-      mesh.castShadow &&
-      !(mesh instanceof T.InstancedMesh) &&
-      !mesh.customDepthMaterial &&
-      mesh.onBeforeShadow === T.Object3D.prototype.onBeforeShadow
-    ) {
-      mesh.onBeforeShadow = omitOpaqueMap
-    }
     if (!mesh.receiveShadow) return
     const mat = mesh.material
     if (!(mat instanceof T.MeshStandardMaterial) || bound.has(mat)) return
@@ -1356,7 +1340,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     }
     begun = true
     renderer.shadowMap.needsUpdate = true
-    castShadows(renderer, scene, eye)
+    castShadows(renderer, scene)
     // Where nothing here is on the sun's own layer, three fills the map with the next picture.
     const drawn = !renderer.shadowMap.needsUpdate
     if (drawn) steps?.(map.scissor, tilt)

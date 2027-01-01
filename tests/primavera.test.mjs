@@ -5,13 +5,26 @@ import { matches } from '../src/archive/matches.ts'
 import { groundHeight, walkable, rad } from '../src/world/model.ts'
 import { group, flush } from '../src/kit/kit.ts'
 import { primavera, primaveraDetails } from '../src/places/primavera/primavera.ts'
-import { site, primaveraTrees, primaveraSeats, hitsPrimavera } from '../src/places/primavera/primaveraSites.ts'
+import { seedlings } from '../src/plants/bedding.ts'
+import {
+  site,
+  primaveraTrees,
+  primaveraSeats,
+  hitsPrimavera,
+} from '../src/places/primavera/primaveraSites.ts'
 const scene = new T.Scene(),
   meshes = []
 group(site.x, 0, site.z, site.rot, () => primavera())
 // The pooled chairs also add a holder that has no shape of its own.
 flush({ add: (...m) => meshes.push(...m.filter((o) => o.geometry)) }, null)
-primaveraDetails(scene, new T.MeshStandardMaterial())
+primaveraDetails(scene)
+// The crowns of the high baskets stand up, the strands below hang.
+const shoots = seedlings()
+  .filter(({ species }) => species === 'ivyGreen')
+  .flatMap(({ plants }) => plants)
+  .filter(({ x, z, y }) => Math.hypot(x - site.x, z - site.z) < 15 && y > 3)
+const foot = ({ x, y, z }) => new T.Vector3(x, y, z)
+const end = (s) => foot(s).addScaledVector(s.tilt, 0.33 * s.height)
 const m = matches.find((m) => m.id === 'A47102S')
 const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)
 camera.position.set(m.x, groundHeight(m.x, m.z) + m.eye, m.z)
@@ -23,9 +36,6 @@ const project = (p) => {
   return [1280 * (1 + r.x), 950 * (1 - r.y)]
 }
 test('Primavera · built crown silhouettes and entrance alignment on A47102S', () => {
-  const mesh = scene.getObjectByName('Primavera · baskets and trailing ivy')
-  const matrix = new T.Matrix4()
-  const pos = mesh.geometry.attributes.position
   const tops = [
     [-3.5, 10.45, 1826, 537],
     [3.5, 10.45, 2086, 696],
@@ -34,14 +44,10 @@ test('Primavera · built crown silhouettes and entrance alignment on A47102S', (
     const b = new T.Box2()
     const inverse = new T.Matrix4().makeRotationY(-135 * rad)
     const center = new T.Vector3(site.x, 0, site.z)
-    for (let j = 0; j < mesh.count; j++) {
-      mesh.getMatrixAt(j, matrix)
-      const local = new T.Vector3().setFromMatrixPosition(matrix).sub(center).applyMatrix4(inverse)
+    for (const s of shoots) {
+      const local = foot(s).sub(center).applyMatrix4(inverse)
       if (local.y < 8.45 || Math.hypot(local.x - x, local.z - z) > 1.6) continue
-      for (let i = 0; i < pos.count; i++) {
-        const point = new T.Vector3().fromBufferAttribute(pos, i).applyMatrix4(matrix)
-        b.expandByPoint(new T.Vector2(...project(point)))
-      }
+      b.expandByPoint(new T.Vector2(...project(end(s))))
     }
     assert.ok(!b.isEmpty(), 'missing leaves above the planter')
     console.log('basket', x, 'top offset', (b.min.y - v).toFixed(1), 'px')
@@ -129,10 +135,9 @@ test('Primavera · the curved crown meets the roof and projects against the sky 
 })
 
 test('Primavera · hanging and upper sprays start on stems seated in the baskets', () => {
-  const plants = scene.getObjectByName('Primavera · baskets and trailing ivy')
   const m = new T.Matrix4()
   const stems = [],
-    shoots = [],
+    branches = [],
     seats = []
   const baskets = []
   for (const mesh of meshes) {
@@ -152,7 +157,7 @@ test('Primavera · hanging and upper sprays start on stems seated in the baskets
         y > 3 &&
         [0, 2].every((k) => new T.Vector3().setFromMatrixColumn(m, k).length() < 0.016)
       ) {
-        const parts = y > 8.59 ? shoots : stems
+        const parts = y > 8.59 ? branches : stems
         parts.push(
           new T.Line3(
             new T.Vector3(0, -0.5, 0).applyMatrix4(m),
@@ -172,44 +177,23 @@ test('Primavera · hanging and upper sprays start on stems seated in the baskets
     roots++
   }
   assert.equal(roots, 42)
-  assert.equal(shoots.length, 2 * 68)
-  for (const branch of shoots) {
+  assert.equal(branches.length, 2 * 68)
+  for (const branch of branches) {
     const dir = branch.delta(new T.Vector3()).negate()
     const ray = new T.Raycaster(branch.end, dir.clone().normalize(), 0, dir.length())
     assert.ok(ray.intersectObjects(seats, false).length, 'Detached crown shoot')
   }
-  // The branch starts at texel (258,17) in the top-right tile.
-  const uv = plants.geometry.attributes.uv
-  const remap = (v, min, max) => (2 * (v - min)) / (max - min) - 1
-  const base = new T.Vector3(
-    remap(0.5 + 258 / 1024, uv.getX(0), uv.getX(1)),
-    remap(0.5 + 17 / 1024, uv.getY(0), uv.getY(2)),
-    0,
-  )
   const point = new T.Vector3()
+  const onStem = (lines, root) =>
+    lines.some((s) => s.closestPointToPoint(root, true, point).distanceTo(root) < 0.00002)
   const tips = []
-  let fans = 0
-  for (let i = 0; i < plants.count; i++) {
-    plants.getMatrixAt(i, m)
-    const root = base.clone().applyMatrix4(m)
-    if (root.y > 8.55) {
-      assert.ok(m.determinant() > 0)
-      assert.ok(
-        shoots.some((s) => s.closestPointToPoint(root, true, point).distanceTo(root) < 0.00002),
-        'Detached crown spray',
-      )
-      fans++
-      continue
-    }
-    if (m.elements[5] > -0.8 * new T.Vector3().setFromMatrixColumn(m, 1).length()) continue
-    assert.ok(
-      stems.some((s) => s.closestPointToPoint(root, true, point).distanceTo(root) < 0.00002),
-      'Unattached spray',
-    )
-    tips.push([...project(new T.Vector3(0, 0.74, 0).applyMatrix4(m)), root.y > 6])
+  for (const s of shoots) {
+    const up = s.y > 8.55
+    assert.ok(onStem(up ? branches : stems, foot(s)), 'Unattached shoot')
+    assert.equal(s.tilt.y > 0, up)
+    if (!up) tips.push([...project(end(s)), s.y > 6])
   }
-  assert.equal(fans, 616)
-  assert.equal(tips.length, 12 * 24 + 30 * 19)
+  assert.ok(tips.length > 300)
   // A47102S at 2560 px, two near drops, one far and one corner.
   // The ±30 px allowance includes the existing shaft misregistration.
   for (const [x, y] of [
@@ -221,6 +205,6 @@ test('Primavera · hanging and upper sprays start on stems seated in the baskets
     const rows = tips
       .filter(([u, , high]) => high === y < 1000 && Math.abs(u - x) < 30)
       .map(([, v]) => v)
-    assert.ok(Math.abs(Math.max(...rows) - y) < 30, 'Check vine reach at x=' + x)
+    assert.ok(Math.abs(Math.max(...rows) - y) < 30, 'Check vine reach at x=' + x + ': ' + (Math.max(...rows) - y))
   }
 })

@@ -1,7 +1,7 @@
 import { setSmoothNormals } from '../../geometry/mold.ts'
 import * as T from 'three'
 import { gildedGroup, type Gilding } from '../../kit/gilding.ts'
-import { closeCity, reflectedCity } from '../../kit/kit.ts'
+import { closeCity, inMirrors } from '../../kit/kit.ts'
 import { pylons, rad } from '../../world/model.ts'
 import { agedMetal } from '../../renderer/agedMetal.ts'
 import { siteOf } from '../../renderer/site.ts'
@@ -26,7 +26,6 @@ class Pier {
   // How far the part being laid is out of the rain, from 0 to 1.
   dry = 0
   bearing = 0
-  near = true
   patch(n: number, m: number, at: (i: number, j: number) => Point) {
     const c = cos(this.bearing),
       s = sin(this.bearing)
@@ -57,21 +56,13 @@ class Pier {
   }
   column(profile: Section[]) {
     // Put the seam in the part embedded in the central pier.
-    const steps = this.near ? 24 : 12
-    // The distant model keeps the torus, shaft taper and neck, discarding
-    // fillets below one pixel. Share the same dimensional controls.
-    const rings = this.near
-      ? profile
-      : profile.filter(
-          ([y], i) =>
-            i === 0 || i === profile.length - 1 || (y < 5.7 || y > 14.6 ? i % 4 === 1 : i % 27 === 1),
-        )
+    const steps = 24
     // The back quarter is inside the square shaft all the way from
     // the plinth to the capital, including both circumferential seams.
     // Its edges go well into the wall. A centimetre let light through in dashes.
-    const buried = this.near ? 2 : 1
-    this.patch(steps - 2 * buried, rings.length - 1, (i, j) => {
-      const [y, r, v = 1] = rings[j],
+    const buried = 2
+    this.patch(steps - 2 * buried, profile.length - 1, (i, j) => {
+      const [y, r, v = 1] = profile[j],
         a = ((2 * (i + buried)) / steps + 0.75) * PI
       return [axis + cos(a) * r, y, axis - sin(a) * r, v]
     })
@@ -99,21 +90,16 @@ class Pier {
   // A round volute has an annular lip with a returning fillet. A short
   // drum closes its underside, which can be seen from the deck.
   capital(side: number) {
-    const n = this.near ? 14 : 7
+    const n = 14
     for (const edge of [-1, 1]) {
       const x = side * axis + edge * 0.482
-      const drum: Section[] = this.near
-        ? [
-            [0.237, 1.695, 0.91],
-            [0.239, 2.035],
-            [0.22, 2.068],
-            [0.175, 2.064],
-            [0.168, 2.048, 0.885],
-          ]
-        : [
-            [0.237, 1.694, 0.78],
-            [0.239, 2.043],
-          ]
+      const drum: Section[] = [
+        [0.237, 1.695, 0.91],
+        [0.239, 2.035],
+        [0.22, 2.068],
+        [0.175, 2.064],
+        [0.168, 2.048, 0.885],
+      ]
       this.solid(n, drum.length - 1, (i, j) => {
         const a = PI / 2 + (i * PI * 2) / n
         const [r, z, v = 1] = drum[j]
@@ -121,7 +107,7 @@ class Pier {
         const u = x + r * cos(a)
         return [u, 14.972 + r * sin(a), Math.max(z, Math.abs(u) - 0.023 + 0.036 * (z - 1.6)), v]
       })
-      if (this.near) {
+      {
         const curl: Section[] = []
         for (let j = 0; j <= 16; j++) {
           const t = j / 16,
@@ -133,33 +119,27 @@ class Pier {
       }
       // Pendants follow the necking and project onto the shaft.
       const u = axis * side + edge * 0.238
-      const tuft: Section[] = this.near
-        ? [
-            [14.236, 0.036, 0.68],
-            [14.279, 0.096, 0.88],
-            [14.382, 0.09],
-            [14.417, 0.044, 0.73],
-            [14.461, 0.099],
-            [14.567, 0.085],
-            [14.596, 0.049, 0.77],
-            [14.644, 0.121],
-            [14.738, 0.092],
-            [14.769, 0.057, 0.79],
-            [14.812, 0.101],
-            [14.873, 0.055],
-          ]
-        : [
-            [14.236, 0.042, 0.73],
-            [14.388, 0.108],
-            [14.876, 0.099],
-          ]
-      const count = this.near ? 7 : 4
+      const tuft: Section[] = [
+        [14.236, 0.036, 0.68],
+        [14.279, 0.096, 0.88],
+        [14.382, 0.09],
+        [14.417, 0.044, 0.73],
+        [14.461, 0.099],
+        [14.567, 0.085],
+        [14.596, 0.049, 0.77],
+        [14.644, 0.121],
+        [14.738, 0.092],
+        [14.769, 0.057, 0.79],
+        [14.812, 0.101],
+        [14.873, 0.055],
+      ]
+      const count = 7
       this.solid(count, tuft.length - 1, (i, j) => {
         const [y, r, v = 1] = tuft[j]
         const a = ((i * 2) / count + 1) * PI
         // In se2 and ne2 the skirts have broken edges that fall over
         // the pinched neck beneath. Keep each local return on the shaft.
-        const fold = this.near ? cos(3 * a - 2.3 + 1.29 * Math.floor(j / 3)) : 0
+        const fold = cos(3 * a - 2.3 + 1.29 * Math.floor(j / 3))
         const lobe = 1 + (j % 3 === 1 ? 0.34 : 0.17) * fold
         const fall = j % 3 === 1 ? 0.038 * fold : j % 3 === 2 ? 0.009 * fold : 0
         return [u + cos(a) * r * lobe, y - fall, 1.831 - sin(a) * r * lobe + 0.053 * (y - 14.3), v]
@@ -176,21 +156,19 @@ class Pier {
       side * axis,
       1.679,
     )
-    if (this.near) {
-      // Palmette between the two scrolls
-      for (let i = -1; i <= 1; i++)
-        this.bead(
-          [
-            [side * axis + 0.135 * i, 15.188, 0.23],
-            [side * axis + 0.103 * i, 15.126],
-            [side * axis + 0.054 * i, 15.018, 0.72],
-            [side * axis + 0.029 * i, 14.862, 0.19],
-          ],
-          1.963,
-          0.112,
-          4,
-        )
-    }
+    // Palmette between the two scrolls
+    for (let i = -1; i <= 1; i++)
+      this.bead(
+        [
+          [side * axis + 0.135 * i, 15.188, 0.23],
+          [side * axis + 0.103 * i, 15.126],
+          [side * axis + 0.054 * i, 15.018, 0.72],
+          [side * axis + 0.029 * i, 14.862, 0.19],
+        ],
+        1.963,
+        0.112,
+        4,
+      )
   }
   entablature() {
     // 25 dentils between the returns. Only the three exposed sides
@@ -211,67 +189,63 @@ class Pier {
       ])
       this.patch(1, 1, (i, k) => [x + (i ? 1 : -1) * 0.064, 16.637, k ? 2.489 : 2.352, 0.78])
     }
-    if (this.near) {
-      for (const side of [-1, 1]) {
-        this.bead(
-          [
-            [2.044 * side, 15.975, 0.057],
-            [1.998 * side, 16.102],
-            [2.004 * side, 16.329],
-            [2.051 * side, 16.442, 0.044],
-          ],
-          2.18,
-          0.091,
-          4,
-        )
-        this.bead(
-          [
-            [1.856 * side, 16.018, 0.038],
-            [1.915 * side, 16.075, 0.87],
-            [1.917 * side, 16.204],
-            [1.89 * side, 16.369, 0.66],
-            [1.962 * side, 16.449, 0.057],
-          ],
-          2.178,
-          0.07,
-          4,
-        )
-        const stem: Section[] = []
-        for (let i = 0; i <= 11; i++)
-          stem.push([side * (0.021 + i * 0.174), 16.198 + 0.053 * sin(i * 1.21), 0.9])
-        this.bead(stem, 2.174, 0.055, 4)
-        this.bead(
-          [
-            [-0.051 + 0.086 * side, 15.99, 0.05],
-            [-0.008 + 0.086 * side, 16.132],
-            [0.033 + 0.086 * side, 16.269],
-            [0.083 + 0.086 * side, 16.401, 0.04],
-          ],
-          2.181,
-          0.082,
-          4,
-        )
-      }
+    for (const side of [-1, 1]) {
+      this.bead(
+        [
+          [2.044 * side, 15.975, 0.057],
+          [1.998 * side, 16.102],
+          [2.004 * side, 16.329],
+          [2.051 * side, 16.442, 0.044],
+        ],
+        2.18,
+        0.091,
+        4,
+      )
+      this.bead(
+        [
+          [1.856 * side, 16.018, 0.038],
+          [1.915 * side, 16.075, 0.87],
+          [1.917 * side, 16.204],
+          [1.89 * side, 16.369, 0.66],
+          [1.962 * side, 16.449, 0.057],
+        ],
+        2.178,
+        0.07,
+        4,
+      )
+      const stem: Section[] = []
+      for (let i = 0; i <= 11; i++)
+        stem.push([side * (0.021 + i * 0.174), 16.198 + 0.053 * sin(i * 1.21), 0.9])
+      this.bead(stem, 2.174, 0.055, 4)
+      this.bead(
+        [
+          [-0.051 + 0.086 * side, 15.99, 0.05],
+          [-0.008 + 0.086 * side, 16.132],
+          [0.033 + 0.086 * side, 16.269],
+          [0.083 + 0.086 * side, 16.401, 0.04],
+        ],
+        2.181,
+        0.082,
+        4,
+      )
     }
     // Keep the veins facing outwards on the distant casting. Both edges
     // and both ends of each leaf sink into the backing frieze.
     for (const side of [-1, 1]) {
-      const leaves = this.near ? 7 : 5
+      const leaves = 7
       for (let j = 0; j < leaves; j++)
         for (const up of [-1, 1]) {
-          const start = 0.048 + j * (this.near ? 0.252 : 0.359) + 0.064 * up * cos(1.72 * j)
+          const start = 0.048 + j * 0.252 + 0.064 * up * cos(1.72 * j)
           const k = 1 + 0.137 * cos(j * 2.4 + up)
           const d = 0.267 + 0.109 * sin(j * 1.69 + up)
-          const n = this.near ? 3 : 2,
-            m = this.near ? 6 : 2
+          const n = 3,
+            m = 6
           this.patch(n, m, (a, b) => {
             const u = up * ((a * 2) / n - 1),
               t = b / m
-            const r = u * (this.near ? [0.034, 0.114, 0.08, 0.139, 0.107, 0.116, 0.026][b] : 0.139)
+            const r = u * [0.034, 0.114, 0.08, 0.139, 0.107, 0.116, 0.026][b]
             const H = 1 - u * u
-            const z = this.near
-              ? 2.163 + 0.131 * H * (0.19 + 0.81 * sin(t * PI))
-              : 2.173 + H * (0.085 + 0.018 * cos(1.8 * j)) * sin(t * PI)
+            const z = 2.163 + 0.131 * H * (0.19 + 0.81 * sin(t * PI))
             return [
               side * (start + d * t) + 0.646 * r,
               16.194 + up * 0.196 * k * t - 0.692 * up * side * r + 0.017 * sin(j + 1),
@@ -493,7 +467,7 @@ function face(s: Pier) {
   s.capital(1)
   // The carved trophies between the columns and on the pedestal are casts
   // (`pylonTrophies` in sculptureSites.ts).
-  if (!s.near) return
+
   // Repeating running-wave frieze visible just below the drip in 753.
   for (let i = -7; i <= 7; i++) {
     const path: Section[] = []
@@ -507,9 +481,8 @@ function face(s: Pier) {
   }
 }
 
-function casting(near: boolean, seat: number) {
+function casting(seat: number) {
   const s = new Pier()
-  s.near = near
   pedestal(s, seat)
   for (let i = 0; i < 4; i++) {
     s.bearing = (i * PI) / 2
@@ -577,22 +550,15 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
       }`,
         )
   }
-  const close = casting(true, pylons[0].h),
-    far = casting(false, pylons[0].h)
+  const tower = casting(pylons[0].h)
   for (const { x, z, rot, h } of pylons) {
     gildedGroup(scene, x, h, z, gilding)
-    // Independent bounds. A window reflection can see a different tower
-    // from the eye, and must never change the eye's active silhouette.
-    const eye = new T.Mesh(close, material)
-    eye.position.set(x, 0, z)
-    eye.rotation.y = -rot * rad
-    eye.layers.set(closeCity)
-    eye.receiveShadow = eye.castShadow = true
-    const mirror = new T.Mesh(far, material)
-    mirror.position.copy(eye.position)
-    mirror.rotation.copy(eye.rotation)
-    mirror.layers.set(reflectedCity)
-    mirror.receiveShadow = true
-    scene.add(eye, mirror)
+    const mesh = new T.Mesh(tower, material)
+    mesh.position.set(x, 0, z)
+    mesh.rotation.y = -rot * rad
+    mesh.layers.set(closeCity)
+    inMirrors(mesh)
+    mesh.receiveShadow = mesh.castShadow = true
+    scene.add(mesh)
   }
 }

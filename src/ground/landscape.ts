@@ -1056,15 +1056,15 @@ export function* landscape(
   const allTrees = trimmed(trees.concat(gardens))
   treeLight(bank, border, allTrees, [...britishPots, ...pomonePots])
   yield
-  return yield* grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
+  return yield* grove(scene, leaves, allTrees, (scene, bark) => {
     const plant = standards(scene, bark)
     oldTree(scene, bark)
-    clearStems(scene, bole)
+    clearStems(scene, bark)
     britishPlanting(plant)
     plant(
       'Pomone',
       pomonePots.map((p, i) => ({ ...p, angle: i * 2.96 + 0.273, soil: p.rim - soilDepth - 0.014 })),
     )
-    primaveraDetails(scene, material)
+    primaveraDetails(scene)
   })
 }

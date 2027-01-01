@@ -238,7 +238,7 @@ function slopes(cast: T.PlaneGeometry) {
 }
 const castSlopes = slopes(pattern)
 // Three points of the grid to each 3 cm, so the leaves are round and shade
-// each other. The first reduced level is every third point.
+// each other.
 const fine = 3
 
 // Every row uses the same abscissas. Intersect the curved moulding once
@@ -256,7 +256,6 @@ export function archRelief(
       fine * (centralCheek ? 96 : cheek ? 84 : 60),
     ),
     p = g.attributes.position
-  g.userData.step = fine
   const shoulder = half > 5 && (j === 1 || j === 5)
   const slopes = cheek || shoulder ? new Float32Array(2 * p.count) : undefined
   const lean = new Float32Array(2 * p.count)
@@ -416,7 +415,6 @@ export function archFrom({ position, normal, uv, color, index, size }: ReturnTyp
   g.setAttribute('color', new T.BufferAttribute(color, 1, true))
   g.setIndex(new T.BufferAttribute(index, 1))
   Object.assign(g.parameters, { widthSegments: size.wide, heightSegments: size.high })
-  g.userData.step = fine
   return g
 }
 /** Where the outer moulding over the carving lies, out from the opening. */

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { grow, type Grown, type Level, type Writer } from '../marquetry/grown.ts'
+import { twoByTwo } from '../marquetry/pairs.ts'
 import type { Tree } from './treeMesh.ts'
 
 // Everything about a crown that hangs on the grown tree alone. A worker works it out at every
@@ -12,7 +14,7 @@ export type Shape = {
   along: number[]
   index: number[]
 }
-export type Blade = 'fine' | 'star' | 'fan' | 'hand' | 'chip' | 'pair' | 'plate'
+export type Blade = 'fine' | 'star' | 'fan' | 'hand' | 'chip' | 'pair'
 // Leaflets of one leaf in its own plane: y leaves the stalk, z faces the sky.
 // Root, direction, length and half width as a share of length. A horse
 // chestnut spreads seven from one point, widest beyond the middle. An elm
@@ -267,7 +269,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
         for (; k + 1 < rib.length; k++) face(rib[k], last, rib[k + 1])
       }
     }
-  } else if (!species && kind !== 'plate' && kind !== 'pair') {
+  } else if (!species && kind !== 'pair') {
     // Leaflets of a horse chestnut hang from the end of the stalk like the ribs
     // of a half-closed umbrella. Each is narrow at its root, broad past the
     // middle and blunt, with a short point, and is folded up from its midrib.
@@ -341,7 +343,7 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     }
   } else if (
     (species === 2 || species === 3) &&
-    (kind === 'hand' || kind === 'chip' || kind === 'pair' || kind === 'plate')
+    (kind === 'hand' || kind === 'chip' || kind === 'pair')
   ) {
     // One sliver along the sprig and one across it, for its reach both ways.
     s.index.push(
@@ -389,13 +391,6 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
         put(l * x - 0.5 * w * y, l * y + 0.5 * w * x, -0.3, 0.6 * x, 0.6 * y, 0.5),
       )
     }
-  } else if (kind === 'plate') {
-    // Two triangles bent over a crease, where a leaf is a few pixels.
-    const a = put(0, -0.34, 0, 0, -0.2, 0.5),
-      b = put(0.42, 0.2, -0.12, 0.5, 0, 0.5),
-      c = put(0.14, 0.56, -0.2, 0.1, 0.55, 0.5),
-      d = put(-0.36, 0.34, -0.12, -0.45, 0.1, 0.5)
-    s.index.push(a, b, c, a, c, d)
   } else {
     // Fewer leaflets spread wider to fill the same outline.
     const [many, wide, open] = {
@@ -584,113 +579,137 @@ export function leafShape(kind: Blade, species: number, whole = false): Shape {
     return s
   }
 }
-export const bunch = 16
 export const speciesOf = (form: number) =>
   [0, 0, 1, 0, 2, 3, 1, 3, 1, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0][form]
 
-/** The places of all leaves, their numbers, and what sorts a stretch of those into bunches. */
-function halver({ leaves, count }: Tree) {
-  const at = new Float32Array(3 * count),
-    keys = new Uint16Array(count)
-  for (let i = 0; i < count; i++) {
-    keys[i] = i
-    for (let c = 0; c < 3; c++) at[3 * i + c] = leaves.getInt16(20 * i + 2 * c, true) / 2000
-  }
-  // Swaps leaves until the first `n` from `a` on lie before all others up to `z`.
-  function part(a: number, z: number, n: number, c: number) {
-    let [low, high] = [a, z - 1]
-    while (low < high) {
-      const middle = at[3 * keys[(low + high) >> 1] + c]
-      let [i, k] = [low, high]
-      while (i <= k) {
-        while (at[3 * keys[i] + c] < middle) i++
-        while (at[3 * keys[k] + c] > middle) k--
-        if (i > k) break
-        const key = keys[i]
-        keys[i++] = keys[k]
-        keys[k--] = key
-      }
-      if (a + n <= k) high = k
-      else if (a + n >= i) low = i
-      else return
-    }
-  }
-  function halve(a: number, z: number) {
-    if (z - a <= bunch) return
-    let [x0, y0, z0, x1, y1, z1] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]
-    for (let i = a; i < z; i++) {
-      const k = 3 * keys[i]
-      const [u, v, w] = [at[k], at[k + 1], at[k + 2]]
-      if (u < x0) x0 = u
-      if (u > x1) x1 = u
-      if (v < y0) y0 = v
-      if (v > y1) y1 = v
-      if (w < z0) z0 = w
-      if (w > z1) z1 = w
-    }
-    const wide = [x1 - x0, y1 - y0, z1 - z0]
-    const n = bunch * Math.ceil((z - a) / bunch / 2)
-    part(a, z, n, wide.indexOf(Math.max(...wide)))
-    halve(a, a + n)
-    halve(a + n, z)
-  }
-  return { at, keys, halve }
+// Up to which distance a crown shows each shape of a leaf, for the walking field of view.
+const outlines = [
+  { to: 12, blade: 'star', whole: false },
+  { to: 20, blade: 'fan', whole: true },
+  { to: 32, blade: 'fan', whole: false },
+  { to: 50, blade: 'hand', whole: false },
+  { to: 85, blade: 'chip', whole: false },
+  { to: Infinity, blade: 'pair', whole: false },
+] as const
+// Share of the leaves drawn at each distance. The rest of the area goes into
+// larger leaves, so this sets how large a leaf looks: about 17 thousandths of
+// the distance at 30 m, 10 at 50 m, 6 at 100 m and 4.5 from 200 m on. Leaves
+// any larger make a far crown look like a heap of plates.
+const shares = [
+  [70, 1],
+  [110, 0.21],
+  [150, 0.125],
+  [210, 0.073],
+  [300, 0.038],
+  [600, 0.0095],
+]
+export function crownShare(distance: number) {
+  const i = shares.findIndex(([to]) => distance < to)
+  if (i < 1) return i ? shares.at(-1)![1] : 1
+  const [[a, p], [b, q]] = [shares[i - 1], shares[i]]
+  return p * (q / p) ** (Math.log(distance / a) / Math.log(b / a))
 }
+/** From where on a crown shows fewer leaves than before. */
+const thinner = [78, 90, 110, 135, 170, 220, 300, 420, 600]
+/** How much larger the first leaves have to be to cover as much as all. */
+export const swellOf = (share: number) => share ** -0.46
+/** How far a shape may be off that is seen from so far: what the chooser takes for right (marquetry/chooser.ts). */
+export const offAt = (distance: number) => (0.75 / 1354) * distance
 
+export type CrownLevel = Level & { shape: Shape; swell: number }
 /**
- * A tree further off shows its first leaves only, fewer and fewer. Those of each layer lie in
- * bunches too, so that bunches behind other trees can be left out. A layer holds a fifth more
- * leaves than all before it, and its leaves come one after the other, as each knows its rank.
+ * The levels of a crown, from the finest to the simplest. A plainer leaf only gets one if the card has
+ * fewer corners to work out with it.
  */
-export function layered(tree: Tree) {
-  const { keys, halve } = halver(tree)
-  const all = Math.floor(tree.count / bunch)
-  const ends: number[] = []
-  for (let end = 16; ends.at(-1) !== all; end = Math.max(end + 1, Math.floor(1.2 * end)))
-    ends.push(Math.min(all, end))
-  ends.forEach((end, k) => halve(bunch * (ends[k - 1] ?? 0), bunch * end))
-  return { layers: Uint16Array.from(ends), far: keys }
-}
-
-// Leaves are stored at random, so that the first of them stand for all. Close by,
-// neighbours are drawn together instead, in clusters of one bunch. The crown is cut in two
-// halves with as many leaves each, across the way it is longest, and so is each part, until a
-// part is one bunch. So clusters stay round, and little shows of one that is mostly hidden.
-export function clusters(tree: Tree) {
-  const { leaves, count } = tree
-  const many = Math.ceil(count / bunch)
-  const order = new Uint16Array(many * bunch),
-    balls = new Float32Array(4 * many)
-  const { at, keys, halve } = halver(tree)
-  halve(0, count)
-  for (let b = 0; b < many; b++) {
-    // A last cluster that is not full repeats one of its leaves.
-    for (let k = 0; k < bunch; k++) order[b * bunch + k] = keys[Math.min(count - 1, b * bunch + k)]
-    const own = order.subarray(b * bunch, (b + 1) * bunch)
-    const [x, y, z] = [0, 1, 2].map((c) => own.reduce((n, i) => n + at[3 * i + c], 0) / bunch)
-    let reach = 0
-    for (const i of own) {
-      const [dx, dy, dz] = [at[3 * i] - x, at[3 * i + 1] - y, at[3 * i + 2] - z]
-      const far = Math.sqrt(dx * dx + dy * dy + dz * dz) + leaves.getUint16(20 * i + 6, true) / 7000
-      if (far > reach) reach = far
-    }
-    balls.set([x, y, z, reach], 4 * b)
+export function crownLevels(form: number, count: number): CrownLevel[] {
+  const species = speciesOf(form)
+  const levels: CrownLevel[] = []
+  const starts = [0, ...outlines.slice(0, -1).map(({ to }) => to)]
+  // A plainer leaf where it is due, and fewer of them, in the order of their distance: each level is
+  // further off than the last.
+  for (const from of [...starts, ...thinner].sort((a, b) => a - b)) {
+    const { blade, whole } = outlines.find(({ to }) => from < to)!
+    const shape = leafShape(blade, species, whole)
+    const corners = twoByTwo(Uint16Array.from(shape.index)).length
+    const share = crownShare(from),
+      swell = swellOf(share),
+      parts = Math.max(1, Math.round(count * share))
+    const last = levels.at(-1)
+    if (last && corners * parts >= last.corners * last.parts) continue
+    levels.push({
+      shape,
+      swell,
+      corners,
+      vertices: shape.rib.length,
+      parts,
+      reach: swell,
+      error: offAt(from),
+    })
   }
-  return { order, balls, many }
+  return levels
+}
+/** How far a leaf of unit size reaches from where its stalk begins, with its blade folded as far as the finish does. */
+const widest = 1.3
+
+/** A crown in pieces, each of leaves that hang together (marquetry/grown.ts). */
+export function crownPieces({ leaves, count }: Tree, form: number): Grown {
+  const balls = new Float32Array(4 * count)
+  for (let i = 0; i < count; i++) {
+    for (let c = 0; c < 3; c++) balls[4 * i + c] = leaves.getInt16(20 * i + 2 * c, true) / 2000
+    balls[4 * i + 3] = (widest * leaves.getUint16(20 * i + 6, true)) / 10000
+  }
+  return grow({ balls, levels: crownLevels(form, count), stride: 16 })
+}
+/** The lists of a crown: a corner in the space of its leaf, which way it faces and how far from the midrib, then
+ * which leaf it is, and how far along on which level. All else about a leaf is in a picture. */
+export const crownLists = [
+  { name: 'position', kind: 'Uint16Array', size: 4, normalized: false, half: true },
+  { name: 'normal', kind: 'Int8Array', size: 4, normalized: true, half: false },
+  { name: 'seat', kind: 'Uint16Array', size: 2, normalized: false, half: false },
+] as const
+/** The corners of a leaf as `crownLists` has them, but for which leaf it is. */
+export function leafRows({ position, normal, rib, along }: Shape, level = 0) {
+  const n = rib.length
+  const words = new Uint16Array(8 * n),
+    bytes = new Int8Array(words.buffer)
+  for (let i = 0; i < n; i++) {
+    for (let c = 0; c < 3; c++) {
+      words[8 * i + c] = T.DataUtils.toHalfFloat(position[3 * i + c])
+      bytes[16 * i + 8 + c] = Math.round(127 * normal[3 * i + c])
+    }
+    // How far along the leaf, how far from its midrib (127 for a stalk), and the level, of which the
+    // number of the leaf takes the last bit.
+    const off = rib[i] > 1 ? 127 : Math.round(63 * (rib[i] + 1))
+    words[8 * i + 6] = 32768 * (level >> 3)
+    words[8 * i + 7] = Math.round(63 * along[i]) + 64 * off + 8192 * (level & 7)
+  }
+  return words
+}
+/** Writes leaves of a crown, for `piecesOf`. */
+export function leafWriter(levels: CrownLevel[]): Writer {
+  const made = levels.map(({ shape }, level) => ({
+    rows: leafRows(shape, level),
+    index: twoByTwo(Uint16Array.from(shape.index)),
+    n: shape.rib.length,
+  }))
+  return (level, parts, buffer, corner) => {
+    const { rows, index, n } = made[level]
+    const out = new Uint16Array(buffer)
+    parts.forEach((leaf, k) => {
+      out.set(rows, 8 * n * k)
+      for (let i = 0; i < n; i++) out[8 * (n * k + i) + 6] += leaf
+      for (let i = 0; i < index.length; i++) corner[index.length * k + i] = index[i] + n * k
+    })
+  }
 }
 
 const signed = (v: number) => Math.max(-1, v / 127)
-/** So many rows of the leaves' picture does a list take. */
-export const rowsOf = (length: number) => Math.ceil(length / (4 * 256 * 3))
 // Two texels to a leaf in full precision and one in bytes would need two
 // samplers. Three float texels keep it to one.
-function leafTexels({ leaves, count }: Tree, order: Uint16Array, far: Uint16Array) {
+function leafTexels({ leaves, count }: Tree) {
   const wide = 256 * 3
   const rows = Math.ceil(count / 256)
-  const listed = rowsOf(order.length)
-  const data = new Float32Array(4 * wide * (rows + listed + rowsOf(far.length)))
-  data.set(order, 4 * wide * rows)
-  data.set(far, 4 * wide * (rows + listed))
+  const data = new Float32Array(4 * wide * rows)
   for (let i = 0; i < count; i++) {
     const o = 20 * i,
       t = 12 * i
@@ -711,21 +730,13 @@ function leafTexels({ leaves, count }: Tree, order: Uint16Array, far: Uint16Arra
   return data
 }
 
-// The first leaves of a crown as one plain mesh, for mirrors and the sun.
-// With `buds` each corner knows where its leaf begins, so that it can go as a whole.
-export function crownGeometry(
-  { leaves, count }: Tree,
-  some: number,
-  shape: Shape,
-  swell = 1,
-  buds = false,
-) {
+// The first leaves of a crown as one plain mesh, for trees nobody comes near.
+export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shape, swell = 1) {
   const n = shape.rib.length
   const position = new Float32Array(3 * n * some),
     normal = new Int8Array(4 * n * some),
     leaf = new Uint8Array(4 * n * some),
     beam = new Uint8Array(4 * n * some)
-  const bud = buds ? new Float32Array(3 * n * some) : undefined
   const corners = shape.index.length
   const index = new Uint16Array(some * corners)
   const y = new T.Vector3(),
@@ -747,7 +758,6 @@ export function crownGeometry(
     const [sky, tone] = [leaves.getUint8(o + 11), leaves.getUint8(o + 15)]
     for (let k = 0; k < n; k++) {
       const q = n * i + k
-      if (bud) at.toArray(bud, 3 * q)
       v.copy(at)
         .addScaledVector(x, shape.position[3 * k] * size)
         .addScaledVector(y, shape.position[3 * k + 1] * size)
@@ -769,79 +779,24 @@ export function crownGeometry(
     }
     for (let k = 0; k < corners; k++) index[corners * i + k] = shape.index[k] + n * i
   }
-  return shapeFrom({ position, normal, leaf, beam, index, ...(bud && { bud }) })
-}
-function shapeFrom({ position, normal, leaf, beam, index, bud }: Lists) {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.BufferAttribute(position, 3))
   g.setAttribute('normal', new T.BufferAttribute(normal, 4, true))
   g.setAttribute('leaf', new T.BufferAttribute(leaf, 4, true))
   g.setAttribute('beam', new T.BufferAttribute(beam, 4, true))
-  if (bud) g.setAttribute('bud', new T.BufferAttribute(bud, 3))
   g.setIndex(new T.BufferAttribute(index, 1))
   g.computeBoundingBox()
   g.computeBoundingSphere()
   return g
 }
-type Lists = {
-  position: Float32Array<ArrayBuffer>
-  normal: Int8Array<ArrayBuffer>
-  leaf: Uint8Array<ArrayBuffer>
-  beam: Uint8Array<ArrayBuffer>
-  index: Uint16Array<ArrayBuffer>
-  bud?: Float32Array<ArrayBuffer>
-}
-const listsOf = (g: T.BufferGeometry) =>
-  ({
-    position: g.attributes.position.array,
-    normal: g.attributes.normal.array,
-    leaf: g.attributes.leaf.array,
-    beam: g.attributes.beam.array,
-    index: g.index!.array,
-    ...(g.attributes.bud && { bud: g.attributes.bud.array }),
-  }) as Lists
 
-// How wide the few leaves are that cast a crown's shadow, by species.
-const fleck = [1, 0.8, 1, 0.9]
-
-/** The clusters of a crown, its leaves as a picture, and its first leaves as plain meshes. */
+/** The leaves of a crown as a picture, and which of them hang together. */
+export type Crown = { texels: Float32Array<ArrayBuffer>; grown: Grown }
 export function crownNumbers(tree: Tree, form: number): Crown {
   const ready = made.get(tree)
   made.delete(tree)
-  if (ready) return ready
-  const { order, balls, many } = clusters(tree)
-  const { layers, far } = layered(tree)
-  return {
-    layers,
-    far,
-    order,
-    balls,
-    many,
-    texels: leafTexels(tree, order, far),
-    mirrored: crownGeometry(tree, 360, leafShape('plate', speciesOf(form)), 1, true),
-    // Leaf shadows fall at the visitor's feet, so they need the outline of a leaf. Together they
-    // hide as much of the sun as all leaves do, about nine tenths of it under a chestnut.
-    flecks: crownGeometry(tree, 3000, leafShape('fan', speciesOf(form)), fleck[speciesOf(form)], true),
-  }
-}
-type Crown = {
-  /** How many bunches a tree has up to the end of each layer, and which leaves those hold. */
-  layers: Uint16Array<ArrayBuffer>
-  far: Uint16Array<ArrayBuffer>
-  order: Uint16Array<ArrayBuffer>
-  balls: Float32Array<ArrayBuffer>
-  many: number
-  texels: Float32Array<ArrayBuffer>
-  mirrored: T.BufferGeometry
-  flecks: T.BufferGeometry
+  return ready ?? { texels: leafTexels(tree), grown: crownPieces(tree, form) }
 }
 const made = new WeakMap<Tree, Crown>()
-
-/** The same as plain lists, for the way from a worker to the page. */
-export function packCrown({ mirrored, flecks, ...rest }: Crown) {
-  return { ...rest, mirrored: listsOf(mirrored), flecks: listsOf(flecks) }
-}
-export type PackedCrown = ReturnType<typeof packCrown>
-export function keepCrown(tree: Tree, { mirrored, flecks, ...rest }: PackedCrown) {
-  made.set(tree, { ...rest, mirrored: shapeFrom(mirrored), flecks: shapeFrom(flecks) })
-}
+/** Takes over what a worker has made of a tree. */
+export const keepCrown = (tree: Tree, crown: Crown) => void made.set(tree, crown)

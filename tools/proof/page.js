@@ -87,7 +87,7 @@ T.PerspectiveCamera.prototype.updateProjectionMatrix = function () {
   this.projectionMatrix.elements[9] += (2 * shift[1]) / canvas.height
 }
 if (window.proofFiner > 1) {
-  // Shapes that swap with distance do so as if the eye were nearer.
+  // Plants that swap with distance do so as if the eye were nearer. All else is judged by dots.
   const update = T.LOD.prototype.update
   T.LOD.prototype.update = function (camera) {
     const { zoom } = camera

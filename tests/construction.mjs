@@ -1,6 +1,5 @@
 // Profile CPU construction independently of image decode, shader compile
 // and first draw. Each sample gets a fresh scene and module-level state.
-// tests/performance.mjs remains the end-to-end startup gate.
 import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
@@ -108,7 +107,7 @@ try {
           const [m, g, t] = await Promise.all([
             streetMaterials(),
             loadGilding(),
-            foliageTexture(renderer),
+            foliageTexture(),
             loadForms(),
           ])
           const scene = new Scene()

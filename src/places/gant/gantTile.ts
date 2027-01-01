@@ -6,7 +6,6 @@ import {
   Vector2,
   Vector3,
 } from 'three'
-import { keepTiers } from '../../renderer/tiers.ts'
 import { painted } from '../../kit/southKit.ts'
 
 // The pressed tile of the Ganterie, as cut shapes. A tile is a mirrored pair
@@ -132,18 +131,9 @@ const swells = [
 
 export const gantTileSize = { front: 0.032, w: 0.4325, h: 0.5525, crown: 0.368 }
 
-// Each cut stands apart, so thinning small parts at random would tear the face
-// open. Leave out the finest strokes far away, and only then the rest.
-export function gantTile(left: boolean, crown = false) {
-  const full = cast(left, crown, 0),
-    mid = cast(left, crown, 0.0085),
-    far = cast(left, crown, 1)
-  keepTiers(full, new Vector3(1, 1, 1), [full, mid, far, far, far])
-  return full
-}
 // `left` is the half with its flutes on the right. The course under the coping
 // is only the foot of a tile, `crown` metres high.
-function cast(left: boolean, crown: boolean, least: number) {
+export function gantTile(left: boolean, crown = false) {
   const { front, w, h } = gantTileSize
   const top = crown ? 100 * (1 - gantTileSize.crown / h) : 0
   const at: number[] = [],
@@ -176,8 +166,7 @@ function cast(left: boolean, crown: boolean, least: number) {
     ShapeUtils.area(line.map(([x, y]) => new Vector2(x, -y))) < 0 ? [...line].reverse() : line
   const holes: P[][] = []
   for (const { depth, run: drawn } of grooves) {
-    if (depth < least) continue
-    const run = least < 0.005 && drawn.length > 2 ? flowing(drawn) : drawn
+    const run = drawn.length > 2 ? flowing(drawn) : drawn
     const line = run.filter(([, y]) => y > top + 1)
     if (line.length < 2) continue
     const side = (s: number) =>
@@ -223,7 +212,7 @@ function cast(left: boolean, crown: boolean, least: number) {
     ])
   }
   for (const drawn of pockets) {
-    const pocket = least < 0.005 ? rounded(drawn) : drawn
+    const pocket = rounded(drawn)
     if (pocket.some(([, y]) => y < top + 1)) continue
     const rim = pocket.map(([x, y]): P => [x, y])
     const ring = turned(rim)
@@ -298,7 +287,7 @@ function cast(left: boolean, crown: boolean, least: number) {
   const bend: number[] = []
   const around = 18,
     rings = 5
-  if (!crown && !least)
+  if (!crown)
     for (const [x, y, rx, ry, rise] of swells) {
       const point = (r: number, turn: number) => {
         const a = (2 * Math.PI * turn) / around,

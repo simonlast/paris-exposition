@@ -36,15 +36,17 @@ test('Lambert · prepare ordinary and instanced depth variants once, including o
     },
   }
   await prepareCasterPrograms(renderer, scene, camera)
-  assert.equal(variants.length, 3)
+  assert.equal(variants.length, 4)
   for (const mesh of variants) {
     assert.equal(mesh.geometry, shape)
     assert.ok(mesh.material instanceof T.MeshDepthMaterial)
     assert.equal(mesh.material.side, T.BackSide)
   }
   const plain = variants.filter((mesh) => !mesh.isInstancedMesh)
-  assert.equal(plain.length, 2)
-  assert.equal(plain.find((mesh) => mesh.material.alphaTest === 0).material.map, null)
+  assert.equal(plain.length, 3)
+  // Three hands the picture of a solid caster on as well.
+  const solids = plain.filter((mesh) => mesh.material.alphaTest === 0)
+  assert.deepEqual(new Set(solids.map((mesh) => mesh.material.map)), new Set([null, map]))
   assert.equal(plain.find((mesh) => mesh.material.alphaTest === 0.5).material.map, map)
   assert.equal(mapped.map, map)
   assert.deepEqual(scene.children, original)

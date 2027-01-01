@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { closeCity, reflectedCity } from '../../kit/kit.ts'
+import { closeCity, inMirrors } from '../../kit/kit.ts'
 import type { Gilding } from '../../kit/gilding.ts'
 import { seineFrame } from '../../archive/surveys/bridgeSurvey.ts'
 import { keyCasting } from './keyCasting.ts'
@@ -130,10 +130,9 @@ export function bridgeKey(scene: T.Scene, includeShip = true) {
 // The central shield uses world metres. Its flanking allegories share the
 // finish, but use normalized coordinates in the downstream survey frame.
 export function attachAllegories(scene: T.Scene, material: T.Material, figures: Gilding['nymphs']) {
-  const { main, reduced } = figures
   // The packer places the torches and fillets first and checks this boundary.
   // Keep the same pigment values used for the galley and the surround.
-  const count = main.attributes.position.count
+  const count = figures.attributes.position.count
   const colors = new T.Uint8BufferAttribute(new Uint8Array(count * 3), 3, true)
   const bronze = new T.Color(0x453e3d),
     gold = new T.Color(0xddaf56)
@@ -141,15 +140,13 @@ export function attachAllegories(scene: T.Scene, material: T.Material, figures: 
     const tone = i < 1351 ? gold : bronze
     colors.setXYZ(i, tone.r, tone.g, tone.b)
   }
-  for (const g of [main, reduced]) {
-    g.setAttribute('color', colors)
-    const mesh = new T.Mesh(g, material)
-    mesh.name = 'Paris · Nymphes de la Seine'
-    mesh.position.copy(seineFrame)
-    mesh.scale.setScalar(seineFrame.scale)
-    mesh.layers.set(g === main ? closeCity : reflectedCity)
-    mesh.castShadow = g === main
-    mesh.receiveShadow = true
-    scene.add(mesh)
-  }
+  figures.setAttribute('color', colors)
+  const mesh = new T.Mesh(figures, material)
+  mesh.name = 'Paris · Nymphes de la Seine'
+  mesh.position.copy(seineFrame)
+  mesh.scale.setScalar(seineFrame.scale)
+  mesh.layers.set(closeCity)
+  inMirrors(mesh)
+  mesh.castShadow = mesh.receiveShadow = true
+  scene.add(mesh)
 }

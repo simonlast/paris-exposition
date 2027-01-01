@@ -3,7 +3,6 @@
 // the figures on their plinths. Positions, and the u and v that these forms
 // are drawn in, are explained in lambertSites.ts.
 import * as T from 'three'
-import { keepTiers, tierShapes } from '../../renderer/tiers.ts'
 import { relief } from '../../kit/kit.ts'
 import { front, plinths, pots, potHeight, shelves, trellis, turf, type Garden } from './lambertSites.ts'
 import { bar } from '../../kit/furniture/seating.ts'
@@ -302,14 +301,8 @@ export function beaconForm(h: number, tall: boolean) {
 // middle. The ground swells in every space between the cords. Read from the
 // full scans of A47096S, A45499S and A45568S.
 export function rosetteForm() {
-  const full = medallion(1.5),
-    size = new T.Vector3(0.98, 1, 1)
-  const [, ...far] = tierShapes(medallion(0.6), size)
-  keepTiers(full, size, [full, ...far])
-  return full
-}
-// `fine` scales the number of sides of each loop.
-function medallion(fine: number) {
+  // Scales the number of sides of each loop.
+  const fine = 1.5
   const R = 0.405,
     // Loops two apart cross at 0.55 of the way out, neighbours at 0.9.
     away = 0.565 * R,

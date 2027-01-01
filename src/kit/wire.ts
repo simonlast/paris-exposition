@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { pictureSize } from '../renderer/pictureSize.ts'
 
 // Opposite half-widths, and a tangent along the wire. Endpoints remain in
 // physical coordinates. A sloping gangway is a shear of the same mesh.
@@ -35,14 +36,10 @@ export function wireMaterial() {
   mat.side = T.DoubleSide
   mat.forceSinglePass = true
   mat.color.setScalar(0.73)
-  const viewport = new T.Vector4()
-  mat.onBeforeRender = (renderer) => {
-    renderer.getCurrentViewport(viewport)
-  }
   mat.onBeforeCompile = (s) => {
-    s.uniforms.wireViewport = { value: viewport }
+    s.uniforms.pictureSize = pictureSize
     s.vertexShader =
-      'attribute vec4 wire;uniform vec4 wireViewport;varying vec3 coverageWire;\n' +
+      'attribute vec4 wire;uniform vec2 pictureSize;varying vec3 coverageWire;\n' +
       s.vertexShader.replace(
         '#include <project_vertex>',
         `
@@ -51,7 +48,7 @@ export function wireMaterial() {
       vec4 edge=localClip*vec4(wire.xy,0.,0.);
       vec4 along=localClip*vec4(wire.zw,0.,0.);
       vec4 center=gl_Position-edge;
-      vec2 screen=wireViewport.zw*.5;
+      vec2 screen=pictureSize*.5;
       vec2 axis=(along.xy*center.w-center.xy*along.w)*screen;
       vec2 norm=vec2(-axis.y,axis.x)*inversesqrt(max(1e-16,dot(axis,axis)));
       vec2 delta=(edge.xy*center.w-center.xy*edge.w)*screen/max(.0001,center.w*center.w);

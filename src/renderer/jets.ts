@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { pictureSize } from './pictureSize.ts'
 import { cell, heart, lasts, long, stray, tall } from './jetDots.ts'
 import { jetPicture } from './jetPicture.ts'
 import { waterUniforms } from './water.ts'
@@ -24,8 +25,6 @@ export type Jet = {
   tight?: number
   // Indoors: the light of the room against that of the open sky, in linear red, green and blue.
   room?: [number, number, number]
-  // Called once, when somebody first sees it from nearer than `soon` metres: its basin.
-  basin?: () => void
 }
 const all: Jet[] = []
 export const addJet = (jet: Jet) => void all.push(jet)
@@ -47,7 +46,6 @@ const pull = 9.81
 const flight = (rise: number, fall: number) => (rise + Math.sqrt(rise * rise + 2 * pull * fall)) / pull
 // Splashes of one jet at a time. From farther than `near` metres fewer are drawn, and each
 // counts for more.
-const soon = 150
 const splashes = 26,
   near = 16
 // A thread that only drips splashes less than a jet of this bore.
@@ -74,7 +72,7 @@ export function fairJets() {
 // What both shapes share: how fast a jet leaves its pipe at this moment. The pressure is never
 // quite even, and every pipe wavers in its own time.
 const start = `
-  uniform float picture,breeze;
+  uniform vec2 pictureSize;uniform float breeze;
   vec3 jetGo(vec3 push,float left,float own){
     vec3 sway=vec3(sin(left*3.9+own*1.7),0.,sin(left*3.1+own*4.1));
     return push*(1.+.01*sin(left*4.3+own*2.9)+.003*sin(left*9.+own))+sway*length(push)*.006;
@@ -134,7 +132,6 @@ function material(name: string, shared: Shared, vertex: [string, string], paint:
 }
 
 export function jetMeshes(jets: Jet[]) {
-  const height = { value: 900 }
   const box = new T.Box3()
   for (const j of jets) {
     const run = flight(j.push.y, j.from.y - j.floor),
@@ -143,9 +140,7 @@ export function jetMeshes(jets: Jet[]) {
     box.expandByPoint(new T.Vector3(j.from.x + j.push.x * run, j.floor - 0.1, j.from.z + j.push.z * run))
   }
   box.expandByScalar(0.8)
-  const middle = box.getCenter(new T.Vector3()),
-    eye = new T.Vector3()
-  const finish = (g: T.BufferGeometry, m: T.MeshLambertMaterial, name: string, far?: () => void) => {
+  const finish = (g: T.BufferGeometry, m: T.MeshLambertMaterial, name: string) => {
     m.color.setRGB(...(jets[0].room ?? [1, 1, 1]))
     g.boundingBox = box
     g.boundingSphere = box.getBoundingSphere(new T.Sphere())
@@ -155,29 +150,19 @@ export function jetMeshes(jets: Jet[]) {
     mesh.receiveShadow = true
     // Only the eye sees them. In a pool's kept picture they would stand still.
     mesh.layers.set(3)
-    const size = new T.Vector2()
-    mesh.onBeforeRender = (renderer, _scene, camera) => {
-      eye.setFromMatrixPosition(camera.matrixWorld)
-      far?.()
-      height.value = renderer.getRenderTarget()?.height ?? renderer.getDrawingBufferSize(size).y
-      ;(m as T.Material & { uniformsNeedUpdate?: boolean }).uniformsNeedUpdate = true
-    }
     return mesh
   }
-  const { geometry, uniforms } = landings(jets)
   const most = Math.ceil(splashes * Math.max(...jets.map(strength)))
-  let basins = [...new Set(jets.flatMap(({ basin }) => basin ?? []))]
+  const { geometry, table } = landings(jets, most)
+  const { x, y, z } = box.getCenter(new T.Vector3())
+  const splashing = { value: new T.Vector4(x, y, z, most) }
   return [
-    finish(ribbons(jets), ribbonMaterial({ picture: height }), 'Fountain jets'),
-    finish(geometry, splashMaterial({ picture: height, ...uniforms }), 'Fountain splashes', () => {
-      if (basins.length && eye.distanceTo(middle) < soon) {
-        for (const stir of basins) stir()
-        basins = []
-      }
-      const share = Math.min(1, Math.max(0.2, near / Math.max(1, eye.distanceTo(middle) - 6)))
-      geometry.instanceCount = jets.length * Math.ceil(share * most)
-      uniforms.weight.value = most / Math.ceil(share * most)
-    }),
+    finish(ribbons(jets), ribbonMaterial({ pictureSize }), 'Fountain jets'),
+    finish(
+      geometry,
+      splashMaterial({ pictureSize, splashing, jets: { value: table } }),
+      'Fountain splashes',
+    ),
   ]
 }
 
@@ -236,7 +221,7 @@ const ribbonMaterial = (shared: Shared) =>
         flat_*=dot(flat_,left_)<0.?-1.:1.;
         across=normalize(mix(normalize(flat_),across,smoothstep(.55,.9,turned)));
       }
-      float pixel=2.*max(.05,-(viewMatrix*vec4(transformed,1.)).z)/(projectionMatrix[1][1]*picture);
+      float pixel=2.*max(.05,-(viewMatrix*vec4(transformed,1.)).z)/(projectionMatrix[1][1]*pictureSize.y);
       float wide=run.z*1.3+abs(run.y)*max(0.,age-.1),half_=wide+pixel,side=sign(run.y);
       transformed+=across*side*half_;
       vJetAt=transformed;
@@ -261,7 +246,7 @@ const ribbonMaterial = (shared: Shared) =>
     wet=mix(rod*(1.-vShown.z),wet,torn)*vShown.w;`,
   )
 
-function landings(jets: Jet[]) {
+function landings(jets: Jet[], most: number) {
   const rows: number[] = []
   jets.forEach((jet, own) =>
     rows.push(...jet.from, jet.floor, ...jet.push, own * 2 + 0.99 * strength(jet)),
@@ -275,15 +260,15 @@ function landings(jets: Jet[]) {
     new T.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3),
   )
   geometry.setIndex([0, 1, 2, 0, 2, 3])
-  geometry.instanceCount = jets.length * splashes
-  return { geometry, uniforms: { jets: { value: table }, weight: { value: 1 } } }
+  geometry.instanceCount = jets.length * most
+  return { geometry, table }
 }
 const splashMaterial = (shared: Shared) =>
   material(
     'fountain splashes',
     shared,
     [
-      'uniform highp sampler2D jets;uniform float weight;\n',
+      'uniform highp sampler2D jets;uniform vec4 splashing;\n',
       `const float g=${pull.toFixed(2)};
       int many=textureSize(jets,0).y,row=gl_InstanceID%many;
       vec4 jetFrom=texelFetch(jets,ivec2(0,row),0),jetPush=texelFetch(jets,ivec2(1,row),0);
@@ -298,9 +283,11 @@ const splashMaterial = (shared: Shared) =>
       float astray=6.283*dice.x,far=(.34*sqrt(dice.y)+.5*pow(dice.y,6.))*(.034+.016*min(3.4,length(go)))*lands*2.;
       vec3 transformed=jetFrom.xyz+go*lands+vec3(cos(astray),0.,sin(astray))*far;
       transformed.y=jetFrom.w;
-      float pixel=2.*max(.05,-(viewMatrix*vec4(transformed,1.)).z)/(projectionMatrix[1][1]*picture);
+      float pixel=2.*max(.05,-(viewMatrix*vec4(transformed,1.)).z)/(projectionMatrix[1][1]*pictureSize.y);
       vec3 toEye=normalize(cameraPosition-transformed),across=normalize(vec3(toEye.z,0.,-toEye.x)+vec3(1e-5,0.,0.));
-      float here=weight;
+      // From afar fewer are drawn, and each counts for more.
+      float few=ceil(splashing.w*clamp(${near.toFixed(1)}/max(1.,distance(cameraPosition,splashing.xyz)-6.),.2,1.));
+      float here=step(one+.5,few)*splashing.w/few;
       if(crown>.5){
         float wide=(.02+.05*more.y*more.y)*(.7+.5*s)*(.35+.65*hard),high=wide*2.*(.75+.5*more.x);
         // From above a crown is lower than it is wide.
