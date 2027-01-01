@@ -123,6 +123,8 @@ export type Look = {
    * all the same. With 1 a shadow has the same shape whatever came for other views.
    */
   lax?: number
+  /** In a shadow, how many times as far off those may be that are `rough` (1). */
+  rougher?: number
   /**
    * From the world to the picture, as three.js has it, for a view that leaves out what is
    * behind something else. `sides` and `eye` must be of the same camera.
@@ -308,7 +310,7 @@ const standing =
   'fn stands(c:Copy,p:vec3f)->vec3f{let v=vec4f(p,1.);return vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));}'
 const chunked = 'struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};'
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,thin:f32,lax:f32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,thin:f32,lax:f32,rougher:f32,};
 // Whether a group is written in blocks, see blockOf in shows.ts.
 fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 ${copied}
@@ -324,7 +326,7 @@ fn outside(at:vec3f,r:f32)->bool{
 }
 // How many times larger an error is than what can be seen at the near side of its ball.
 fn over(c:Copy,ball:vec4f,error:f32)->f32{
-  if(look.flat>0.){return error*c.most/look.flat;}
+  if(look.flat>0.){return error*c.most/(look.flat*select(1.,look.rougher,(c.item&0x20000000u)>0u));}
   let away=distance(stands(c,ball.xyz),look.eye)-ball.w*c.most;
   if(away<=0.){return select(0.,1e9,error>0.);}
   return error*c.most/(look.slope*away);
@@ -403,7 +405,7 @@ fn consider(id:u32){
   // Its set has room for it, but holds fewer now.
   if(c.most<=0.){return;}
   if(look.solid>(c.item>>31u)){return;}
-  let item=c.item&0x3fffffffu;
+  let item=c.item&0x1fffffffu;
   if(((shown[item>>5u]>>(item&31u))&1u)==0u){return;}
   let some=chunks[pair.y];
   let at=stands(c,some.ball.xyz);
@@ -1739,6 +1741,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         }
         words[153] = to.thinnest ?? 0
         words[154] = to.lax ?? usuallyLax
+        words[155] = to.rougher ?? 1
         const chunksFor = how.twice ? left! : work!
         device.queue.writeBuffer(look, 0, words)
         const held = card.textureOf(store.texture())
@@ -2722,7 +2725,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       const of = new Uint32Array(many),
         sizes = new Float32Array(many)
       let i = 0
-      some.forEach(({ moves, data, from, step, many, base, massed, item, travels }, k) => {
+      some.forEach(({ moves, data, from, step, many, base, massed, rough, item, travels }, k) => {
         const one = about[k]
         if (massed && !still?.closed) loose = true
         const place: Stand = travels
@@ -2738,7 +2741,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         chunksOf += many * one.many
         const first = (group | (how << 16)) >>> 0
         const second =
-          (item | (opaque ? 0x80000000 : 0) | (massed && !still?.closed ? 0 : 0x40000000)) >>> 0
+          (item |
+            (opaque ? 0x80000000 : 0) |
+            (massed && !still?.closed ? 0 : 0x40000000) |
+            (rough ? 0x20000000 : 0)) >>>
+          0
         for (let c = 0; c < many; c++, i++) {
           const n = 16 * i,
             row = from + c * step

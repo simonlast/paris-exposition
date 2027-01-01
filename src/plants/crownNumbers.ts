@@ -628,8 +628,10 @@ export const offAt = (distance: number) => (0.75 / 1354) * distance
  * Whether the triangles of leaves follow each other without blanks between them. Then the geometry of a crown has to
  * say `loose`. Far off a leaf is two slivers that only meet at their foot, so half of such a list was blank.
  */
-export const leavesLoose = !probe?.paired
-const laid = leavesLoose ? loosely : twoByTwo
+export let leavesLoose = !probe?.paired
+/** For timing: with blanks. The worker that lays out the crowns doesn't see the page's probe, so it is told. */
+export const pairLeaves = () => void (leavesLoose = false)
+const laid = (index: Uint16Array) => (leavesLoose ? loosely : twoByTwo)(index)
 export type CrownLevel = Level & { shape: Shape; swell: number; paired: number }
 /**
  * The levels of a crown, from the finest to the simplest. A plainer leaf only gets one if the card has

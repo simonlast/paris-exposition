@@ -17,7 +17,10 @@ export function overScene(view: HTMLCanvasElement, longest: number): Over {
   copy.style.cssText = 'position:fixed;width:100%;height:100%;pointer-events:none'
   copy.hidden = true
   let fade: Animation | undefined, sets: Animation | undefined
+  // What floats over the scene goes as well, as it has its new places long before the picture shows them.
+  const leaping = (so: boolean) => document.body.classList.toggle('leaping', so)
   const hide = () => {
+    leaping(false)
     copy.hidden = true
     fade?.cancel()
     sets?.cancel()
@@ -26,6 +29,7 @@ export function overScene(view: HTMLCanvasElement, longest: number): Over {
   return {
     take(then) {
       hide()
+      leaping(true)
       copied(view, copy, (is) => {
         if (is) {
           if (!copy.isConnected) view.after(copy)

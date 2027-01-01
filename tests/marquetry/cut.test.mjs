@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { beyond, clusters, cut, fewest, ready } from '../../src/marquetry/cut.ts'
 import { chosen, measured } from '../../src/marquetry/measure.ts'
+import { asSeen } from '../../src/marquetry/store.ts'
 
 await ready
 // A bumpy closed ring, so that every edge must have a triangle on both sides.
@@ -481,18 +482,22 @@ test('A wire keeps its line until it is thinner than a dot, alone and among larg
   }
   for (const { position, index } of [alone, among]) {
     const p = new Float32Array(position)
-    const made = clusters(p, new Uint32Array(index), new Float32Array(p.length), [0, 0, 0])
+    const all = clusters(p, new Uint32Array(index), new Float32Array(p.length), [0, 0, 0])
     const given = p.length / 3,
       own = alone.position.length / 3
-    const at = (v) => (v < given ? p.subarray(3 * v, 3 * v + 3) : made.stand.subarray(3 * (v - given)))
-    // So many dots wide is the wire, and a shape may be a dot and a half off.
-    for (const [dots, least] of [
-      [4, 0.98],
-      [2, 0.88],
+    const at = (v) => (v < given ? p.subarray(3 * v, 3 * v + 3) : all.stand.subarray(3 * (v - given)))
+    // So many dots wide is the wire, and a shape may be a dot and a half off. Where it may be three, lines count
+    // twice, and keep what they had.
+    const strict = { ...all, steps: asSeen(all, 1, 2) }
+    for (const [dots, least, off, made] of [
+      [4, 0.98, 1.5, all],
+      [2, 0.88, 1.5, all],
+      [4, 0.98, 3, strict],
+      [2, 0.88, 3, strict],
     ]) {
       const dot = thick / dots,
         corners = []
-      cut(made, 0, 0, 1000, (1.5 * dot) / 1000, (i) => {
+      cut(made, 0, 0, 1000, (off * dot) / 1000, (i) => {
         for (let k = made.first[i]; k < made.first[i] + made.count[i]; k += 3) {
           const some = made.index.subarray(k, k + 3)
           if ([...some].every((v) => (v < given ? v : made.like[v - given]) < own)) corners.push(...some)

@@ -7,7 +7,7 @@ import { reader, readPieces } from '../../src/marquetry/file.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { packUp } from '../../src/marquetry/packed.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
-import { laterOf, offWithout, storeOf } from '../../src/marquetry/store.ts'
+import { asSeen, laterOf, offWithout, storeOf } from '../../src/marquetry/store.ts'
 import { notches, notchOf } from '../../src/marquetry/notches.ts'
 import { card } from './card.mjs'
 
@@ -488,6 +488,14 @@ test('What may be rougher is asked for later, and what has to be there always st
     errors(rough),
     errors(plain).map((e) => e / 2),
   )
+  // Of steps with a mark for thin lines all that stands on them is as strict at least, and nothing else.
+  const pieces = readPieces(head)
+  pieces.lines[pieces.lines.length - 1] = 1
+  const seen = asSeen(pieces, 1, 4)
+  for (let s = 0; s < pieces.begin.length - 1; s++)
+    for (const i of pieces.from.subarray(pieces.begin[s], pieces.begin[s + 1]))
+      if (pieces.step[i] >= 0) assert.ok(seen[5 * s + 4] >= seen[5 * pieces.step[i] + 4])
+  assert.equal(seen.at(-1), 4 * pieces.steps.at(-1))
   for (const [s] of errors(plain).entries()) assert.equal(offWithout(rough, s), offWithout(plain, s))
   assert.equal(laterOf({ later: 9, share: 0.5 }, rough), laterOf({ later: 9, share: 0.5 }, plain))
   void store.outlinesNow()

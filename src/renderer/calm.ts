@@ -7,17 +7,19 @@ const usual = {
   dots: 1.2e6,
   ratio: 1.5,
   /**
-   * How far off a shape may be, in dots of a picture of 1,300 lines. The full fair allows .75. From 2 on thin letters
-   * have gaps. The first part of a place's file has what 3 needs, and the views ask for what else they miss.
+   * How far off a shape may be, in dots of a picture of 1,300 lines. The full fair allows .75. The first part of a
+   * place's file has what 3 needs, and the views ask for what else they miss.
    */
-  error: 1.5,
+  error: 3,
+  /** The same for thin lines, such as strokes of letters. From 2 on they have gaps. */
+  lines: 1.5,
   /** The same for leaves, flowers and grass. At 3 they are large splinters and crowns look torn, where walls do not. */
   leaves: 1.5,
   /**
-   * The same for the shadow of leaves, in dots of its map. That of others may be off as many times more as they may
-   * themselves. It is never finer either, or a place would look other on the way back.
+   * The same for all shadows but those of lines, in dots of the map, which are 23 mm wide. They are never finer
+   * either, or a place would look other on the way back. At 2 a jump to Moser's garden asks for 27 MB more.
    */
-  shade: 2,
+  shade: 4,
   /** What is less than so many of those dots wide is left out. */
   least: 0.4,
   /**
@@ -28,8 +30,13 @@ const usual = {
   /** So many bytes on the card for shapes, and for pictures before those far away get smaller. */
   shapes: 2 ** 31,
   pictures: 7e8,
-  /** From so many bytes of pictures on that wait to be packed the card packs some beside each picture of a walk too. */
-  unpacked: 5e8,
+  /**
+   * From so many bytes of pictures on that wait to be packed the card packs some beside each picture of a walk too.
+   * All of them are 2 GB, so that never happens: it took 1.4 to 2.7 ms of every picture in the first half minute.
+   */
+  unpacked: 3e9,
+  /** Whoever stands still for so many milliseconds leaves the card the time to pack them instead. */
+  rests: 700,
   /** Whether all surfaces are lit in the short way (plainLight.ts), 1 or 0. */
   plain: 1,
   /**

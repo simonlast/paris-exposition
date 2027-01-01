@@ -696,7 +696,7 @@ export async function world(
   // Every picture is on the card. From now on they shrink there.
   const packing =
     opening && over && !probe?.spread
-      ? packAway(over.pack, over.idle, undefined, calmFair?.unpacked)
+      ? packAway(over.pack, over.idle, undefined, calmFair?.unpacked, calmFair?.rests)
       : undefined
   renderer.setRenderTarget(null)
   // What the first view does without. While somebody waits for a photograph only what is close enough
@@ -839,7 +839,13 @@ export async function world(
       window.dispatchEvent(new Event('picture'))
     }
     // Each takes time from the pictures of whoever moves, and nothing from whoever looks at one that is whole.
-    await over?.makes.behind(came, calmFair ? () => (moves() ? 1 : 8) : undefined)
+    // Even one that shows comes alone then: four at a time held up seven pictures of the first walk. The first
+    // steps have all of them for themselves.
+    const from = performance.now() + 500
+    await over?.makes.behind(
+      came,
+      calmFair ? () => (performance.now() < from ? 0 : moves() ? 1 : 4) : undefined,
+    )
   })
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false

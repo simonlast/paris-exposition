@@ -9,6 +9,7 @@ import {
   crownLevels,
   leafWriter,
   leavesLoose,
+  pairLeaves,
   crownPieces,
   crownShare,
   leafRows,
@@ -16,6 +17,7 @@ import {
   offAt,
   speciesOf,
 } from '../src/plants/crownNumbers.ts'
+import { readPieces } from '../src/marquetry/file.ts'
 import { armLeaves, bender, reacher } from '../src/plants/armReach.ts'
 import { limbs } from '../src/plants/limbs.ts'
 import { everything, grown, plot } from './plants.mjs'
@@ -401,4 +403,22 @@ test('A leaf keeps its place on the twig in every shape', () => {
         assert.ok(Math.abs(v - near[k]) < 0.02, species + ' ' + blade + ' ' + v + ' for ' + near[k]),
       )
   }
+})
+
+// The last one, as all lists have their blanks from here on.
+test('A piece has room for just the list that is written into it, without blanks and with them', () => {
+  const whole = () => {
+    const tree = grown[0]
+    const pieces = crownPieces(tree, 0)
+    const levels = crownLevels(0, tree.count)
+    const { count } = readPieces(pieces.head)
+    for (let i = 0; i < count.length; i++)
+      assert.equal(count[i], levels[pieces.level[i]].corners * (pieces.from[i + 1] - pieces.from[i]))
+    return count.reduce((a, b) => a + b, 0)
+  }
+  const loose = whole()
+  // The worker that lays out the crowns is told so as well. Once only the page knew, and half of the far leaves
+  // found no room in their pieces.
+  pairLeaves()
+  assert.ok(whole() > 1.1 * loose)
 })

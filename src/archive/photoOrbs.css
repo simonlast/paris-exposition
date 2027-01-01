@@ -10,9 +10,13 @@
     opacity 0.3s ease,
     visibility 0.3s;
 }
-:is(.paired, .carded) .photo-orbs {
+:is(.paired, .carded, .leaping) .photo-orbs {
   opacity: 0;
   visibility: hidden;
+}
+/* They move to the new place while the old picture still stands there. */
+.leaping .photo-orbs {
+  transition-duration: 0.1s;
 }
 @starting-style {
   .photo-orbs {
