@@ -324,8 +324,9 @@ export function storeOf(
   let worst: { shape: Inner; step: number; off: number }[] | undefined
   // Steps of what stands everywhere, but for those that are among the outlines.
   let often: { shape: Inner; step: number; error: number }[] = []
-  // The first of them that may still be away.
-  let oftenFrom = 0
+  // The first of them that may still be away, and the first of `worst`.
+  let oftenFrom = 0,
+    worstFrom = 0
   // Which steps of a shape stay wherever the eye goes, if that was told.
   let stayed: ((shape: Shape) => (step: number) => boolean) | undefined
   // How often a step could not be read.
@@ -538,6 +539,7 @@ export function storeOf(
     idle.delete(name)
     early.delete(name)
     mending.delete(name)
+    if (outlines.has(name)) oftenFrom = worstFrom = 0
     close(shape, s)
     store.reader?.turned(shape, s)
     for (let i = shape.begin[s]; i < shape.begin[s + 1]; i++) give(shape, i)
@@ -1198,7 +1200,7 @@ export function storeOf(
       }
     }
     often.sort((a, b) => b.error - a.error)
-    oftenFrom = 0
+    oftenFrom = worstFrom = 0
     if (stayed) {
       let bytes = 0
       const end = often.findIndex(
@@ -1250,7 +1252,10 @@ export function storeOf(
     let free = quietly
     for (const { who } of pending.values()) if (who === 'outline') free--
     let left = 0
-    for (const { shape, step, off } of withoutOutline()) {
+    const all = withoutOutline()
+    while (all[worstFrom]?.shape.state[all[worstFrom].step] === 2) worstFrom++
+    for (let i = worstFrom; i < all.length; i++) {
+      const { shape, step, off } = all[i]
       if (shape.state[step] === 2) continue
       left++
       if (shape.state[step] || free <= 0) continue
