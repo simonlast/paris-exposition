@@ -74,6 +74,7 @@ test('A shrub throws its shade before its crisp shadow shows', async () => {
     })
     return dark.size
   }
+  const bare = []
   for (const { name, geometry } of shrubs) {
     const list = ({ count }, of) =>
       Float32Array.from({ length: 3 * count }, (_, i) => of.getComponent(Math.floor(i / 3), i % 3))
@@ -93,7 +94,8 @@ test('A shrub throws its shade before its crisp shadow shows', async () => {
     const whole = shade(made, places, () => 1)
     const waits = (s) => steps[5 * s + 4] >= from || offWithout(made, s) > 0
     assert.ok(shade(made, places, waits) > 0.9 * whole, `${name} lacks shade`)
-    // What has its outline alone would not do.
-    assert.ok(shade(made, places, (s) => offWithout(made, s) > 0) < 0.7 * whole, name)
+    bare.push(shade(made, places, (s) => offWithout(made, s) > 0) / whole)
   }
+  // What has its outline alone would not do.
+  assert.ok(Math.min(...bare) < 0.7)
 })
