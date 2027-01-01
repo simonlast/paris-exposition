@@ -58,7 +58,6 @@
   "src/renderer/opposite.ts",
   "src/renderer/profiling.ts",
   "src/renderer/staticBatches.ts",
-  "src/renderer/tiers.ts",
   "src/renderer/water.ts"
  ],
  "pictures": [
@@ -314,7 +313,6 @@
   "src/renderer/around.ts > src/kit/kit.ts",
   "src/renderer/facade.ts > src/kit/finishes.ts",
   "src/renderer/glass.ts > src/kit/kit.ts",
-  "src/renderer/glass.ts > src/ground/ground.ts",
   "src/renderer/houseGlass.ts > src/places/cours/glazing.ts",
   "src/renderer/mineral.ts > src/ground/tiling.ts",
   "src/renderer/mineral.ts > src/ground/dust.ts",

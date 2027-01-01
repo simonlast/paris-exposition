@@ -23,13 +23,10 @@
     "src/renderer/steady.ts": 1
   },
   "a second shape for mirrors or shadows": {
-    "src/app/world.ts": 4,
-    "src/kit/gilding.ts": 1,
+    "src/app/world.ts": 3,
     "src/kit/kit.ts": 1,
-    "src/kit/sculpture.ts": 2,
-    "src/kit/streetMaterials.ts": 4,
-    "src/places/bridge/bridgeCandelabrum.ts": 1,
-    "src/places/bridge/pylon.ts": 1,
+    "src/kit/sculpture.ts": 1,
+    "src/kit/streetMaterials.ts": 1,
     "src/places/city/city.ts": 1
   },
   "soft edges": {
@@ -38,11 +35,7 @@
   },
   "cut out by a picture": {},
   "other quality while moving": {
-    "src/app/world.ts": 7,
-    "src/renderer/around.ts": 2,
-    "src/renderer/glass.ts": 7,
     "src/renderer/packAway.ts": 1,
-    "src/renderer/pictures.ts": 1,
-    "src/renderer/riverCamera.ts": 2
+    "src/renderer/pictures.ts": 1
   }
 }

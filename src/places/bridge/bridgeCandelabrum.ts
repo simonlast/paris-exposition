@@ -2,7 +2,7 @@ import { pressed } from '../../renderer/pressedGlass.ts'
 import { bronzeGroup } from './ronde.ts'
 import { smooth } from '../../geometry/normals.ts'
 import * as T from 'three'
-import { closeCity, reflectedCity } from '../../kit/kit.ts'
+import { closeCity, inMirrors } from '../../kit/kit.ts'
 
 // Rol 751 (SW quadrant), checked against the silhouette in 753. For the
 // return of the lanterns, foliage, flutes and bronze group see Grandmont,
@@ -1684,45 +1684,32 @@ export function crossLanterns() {
 }
 
 // Principal lamps share their glass, but the southwest bronze carries a different casting.
-// The river mirrors the light castings, the visitor sees the full ones: three buffers of each.
 // The worker transfers only these buffers, never Three objects.
-export const pedestalLayerCount = 6
+export const pedestalLayerCount = 3
 export function castPedestals() {
   const heads = new Map<Detail, Head>()
-  return ([0, 2] as const).flatMap((level) => {
-    const [regular, lenses] = castStandard(true, level, false, heads)
-    const [southwest] = castStandard(true, level, true, heads)
-    return [regular, southwest, lenses]
-  })
+  const [regular, lenses] = castStandard(true, 2, false, heads)
+  const [southwest] = castStandard(true, 2, true, heads)
+  return [regular, southwest, lenses]
 }
 
 export function bridgeCandelabra(scene: T.Scene, capitalMeshes: T.Mesh[] = [], lamps = castPedestals()) {
-  function castings(sw: boolean) {
-    const table = plinth(sw)
-    const [light, full] = [0, 3].map((first) =>
-      assemble(lamps[first + (sw ? 1 : 0)], lamps[first + 2], table.clone()),
-    )
-    return { light, full }
-  }
-  const regular = castings(false)
+  const casting = (sw: boolean) => assemble(lamps[+sw], lamps[2], plinth(sw))
+  const regular = casting(false)
   for (const { x, z } of candelabraSeats) {
     const sw = x < 0 && z > 0
-    const { light, full } = sw ? castings(true) : regular
-    for (const model of [full, light]) {
-      const lamp = model.clone()
-      // Place the casting, preserving its surveyed local measurement frame.
-      // The surveyed SW upper cluster is 19 cm west of the inferred square centre.
-      // The best Rol fit puts the casting 15.4 cm west, within 4 cm of that cluster.
-      lamp.position.set(x - (sw ? 0.154 : 0), elevation, z)
-      lamp.scale.setScalar(scale)
-      if (sw) lamp.rotation.y = southwestYaw
-      lamp.traverse((o) => {
-        if (model === full) return o.layers.set(closeCity)
-        o.layers.set(reflectedCity)
-        o.castShadow = false
-      })
-      if (sw) capitalMeshes.push(lamp.children[0] as T.Mesh)
-      scene.add(lamp)
-    }
+    const lamp = sw ? casting(true) : regular.clone()
+    // Place the casting, preserving its surveyed local measurement frame.
+    // The surveyed SW upper cluster is 19 cm west of the inferred square centre.
+    // The best Rol fit puts the casting 15.4 cm west, within 4 cm of that cluster.
+    lamp.position.set(x - (sw ? 0.154 : 0), elevation, z)
+    lamp.scale.setScalar(scale)
+    if (sw) lamp.rotation.y = southwestYaw
+    lamp.traverse((o) => {
+      o.layers.set(closeCity)
+      inMirrors(o)
+    })
+    if (sw) capitalMeshes.push(lamp.children[0] as T.Mesh)
+    scene.add(lamp)
   }
 }

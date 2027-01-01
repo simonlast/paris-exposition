@@ -33,7 +33,7 @@ import { underBridge, visibleIron } from '../places/bridge/bridgeIron'
 import { lampShadow } from '../places/bridge/bridgeLights'
 import { sunOnly } from '../renderer/cast'
 import { fairBand, hazySun, housed, prepareCasterPrograms, streetShadows } from '../renderer/shadow'
-import { closeGround, reflectedGround } from '../ground/ground'
+import { closeGround } from '../ground/ground'
 import * as T from 'three'
 import { shopWindows, windowMirrors } from '../renderer/glass.ts'
 import { joinSeeThrough } from '../renderer/seeThrough.ts'
@@ -54,8 +54,6 @@ import {
   riverMirrorAhead,
   riverMirrorLasts,
   waterPart,
-  mirrorScale,
-  mirrorScaleMoving,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
 import { drawnAt, ratioFor, paceOf, restOf } from '../renderer/dots.ts'
@@ -490,7 +488,7 @@ export async function world(
   joinSeeThrough(scene)
   scene.matrixWorldAutoUpdate = false
   await turn()
-  const selectAerialDetail = aerialDetail(scene)
+  const selectAerialDetail = aerialDetail(scene, cityShade)
   const {
     update: updateShadow,
     draw: drawShadow,
@@ -824,20 +822,21 @@ export async function world(
   let unmirrored = false
   // Whether a pool near the eye still waits for its picture.
   let poolsLeft = true
+  // In how many goes mirrors are drawn for one picture, as long as something is left to do for them.
+  let goes = 1
   /** What asks whether something may come in this picture. All but `pictures` draw a part of the fair. */
   const laterOf = (name: string, draws = true) => joined?.allowance.of(name, draws) ?? freely
-  const stepPools = (light: string, still: boolean, hidden: (box: T.Box3) => boolean) => {
+  const stepPools = (light: string, hidden: (box: T.Box3) => boolean) => {
     return aroundPools.step({
       renderer,
       scene,
       eye: camera,
       frustum,
       light,
-      still,
       busy: making,
       landing: joined?.landing(),
       hidden,
-      allowance: still ? undefined : laterOf('pools'),
+      allowance: laterOf('pools'),
     })
   }
   if (probe) {
@@ -945,16 +944,15 @@ export async function world(
   ) {
     probe?.begin('river', gl)
     if (!turn?.part) {
+      // In steps, or each turn of the head would ask the card for a new picture.
+      const steps = (most: number, share: number) => 64 * Math.ceil((most * share) / 64)
       target.setSize(
-        Math.ceil(Math.min(1024, canvas.width * 0.6) * part.w),
-        Math.ceil(Math.min(640, canvas.height * 0.6) * part.h),
+        steps(Math.min(1280, canvas.width * 0.72), part.w),
+        steps(Math.min(800, canvas.height * 0.72), part.h),
       )
       if (riverFarFromDeck(eye)) reflection.layers.set(skyline)
       else {
         reflection.layers.set(0)
-        reflection.layers.enable(4)
-        reflection.layers.enable(5)
-        reflection.layers.enable(reflectedGround)
         reflection.layers.enable(reflectedCity)
       }
     }
@@ -969,16 +967,12 @@ export async function world(
     probe?.end()
   }
   /** Sets a mirror up for an eye, with no more of its picture than the water gives back. */
-  function aimRiverMirror(
-    picture: (typeof riverPictures)[number],
-    eye: T.PerspectiveCamera,
-    scale: number,
-  ) {
-    picture.part = waterPart(eye, scale)
-    return reflectCamera(eye, picture.eye, scale, picture.part)
+  function aimRiverMirror(picture: (typeof riverPictures)[number], eye: T.PerspectiveCamera) {
+    picture.part = waterPart(eye)
+    return reflectCamera(eye, picture.eye, picture.part)
   }
   /** The first mirror shows, now that it is drawn. */
-  function showRiverMirror(eye: T.PerspectiveCamera, scale: number) {
+  function showRiverMirror(eye: T.PerspectiveCamera) {
     const [{ target, eye: reflection }] = riverPictures
     const { uniforms } = water.material
     uniforms.mirror.value = target.texture
@@ -986,7 +980,7 @@ export async function world(
     uniforms.mirrorFocal.value = target.height * 0.5 * reflection.projectionMatrix.elements[5]
     uniforms.project.value.multiplyMatrices(reflection.projectionMatrix, reflection.matrixWorldInverse)
     mirrorTime = seconds
-    riverLasts.drawn(eye, scale)
+    riverLasts.drawn(eye)
   }
   const card = over?.gl.getExtension('MARQUETRY_card') as Card | null | undefined
   /** How many dots the page has, and of these so many at each edge that it doesn't show (moved.ts). */
@@ -1021,9 +1015,8 @@ export async function world(
     card!.textureOf(
       (renderer.properties.get(picture) as { __webglTexture: WebGLTexture }).__webglTexture,
     )
-  // `rested`: a tool draws what whoever stands still soon sees, with the true mirrors of the pools.
   const draw = (
-    v: View & { rested?: boolean },
+    v: View,
     time: number,
     lens?: Match,
     crop?: Crop,
@@ -1086,7 +1079,10 @@ export async function world(
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
           : ratioFor(w, h, devicePixelRatio, true)
-    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage, w, h, devicePixelRatio)
+    const drawn =
+      still || sweep || stage === undefined
+        ? 1
+        : (probe?.drawn ?? drawnAt(stage, w, h, devicePixelRatio))
     part = drawn
     const edge = every > 1 ? edgeOf(w * ratio, ratio) : 0
     fits(w, h, ratio, edge)
@@ -1289,7 +1285,7 @@ export async function world(
     updateShadow(v, lens?.fov ?? fov)
     drawShadow(renderer, camera, recast, moved && !lens ? laterOf('shade') : undefined)
     // Shapes that were on their way when a mirror was drawn.
-    const again = (mirrorsWait = !!joined?.mirrorsLate(!!lens))
+    const again = (mirrorsWait = !!joined?.mirrorsLate())
     // The chosen daylight belongs out of doors. A room keeps the light traced for it.
     air.indirectScale.value.lerpVectors(walkScale, plainScale, housed.value)
     sky.held.value = heldSky() * domeLight
@@ -1306,7 +1302,7 @@ export async function world(
     if (!probe?.withoutMirrors && (moved || relit || poolsLeft)) {
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
-      poolsLeft = stepPools(light, !!lens || !!v.rested, hidden)
+      for (let n = 0; n < goes && (!n || poolsLeft); n++) poolsLeft = stepPools(light, hidden)
       // Asked for once this frame is over, or it would be taken as drawn already.
       if (aroundPools.waiting()) queueMicrotask(() => window.dispatchEvent(new Event('picture')))
       water.material.uniforms.indirect.value = false
@@ -1318,12 +1314,11 @@ export async function world(
       eye: camera,
       frustum,
       light,
-      still: !!lens,
       anew: again,
       opening: arriving,
       landing: joined?.landing(),
       hidden,
-      allowance: lens ? undefined : laterOf('windows'),
+      allowance: laterOf('windows'),
     }
     const mirroring = !probe?.withoutMirrors && (moved || relit || unsharp || again)
     const mirrored = mirroring && reflectWindows.plan(mirrors)
@@ -1343,13 +1338,15 @@ export async function world(
     if (mirroring) {
       probe?.begin('shop windows', gl)
       water.material.uniforms.indirect.value = true
-      unsharp = mirrored
-        ? laterOf('windows').run(() => reflectWindows(mirrors))
-        : reflectWindows(mirrors)
-      for (const pane of Object.values(finishes.bent)) {
-        pane.prepare(mirrors)
-        unsharp ||= pane.unfinished()
+      const reflect = (draws: boolean) => {
+        unsharp = draws ? laterOf('windows').run(() => reflectWindows(mirrors)) : reflectWindows(mirrors)
+        for (const pane of Object.values(finishes.bent)) {
+          pane.prepare(mirrors)
+          unsharp ||= pane.unfinished()
+        }
       }
+      reflect(mirrored)
+      for (let n = 1; n < goes && unsharp; n++) reflect(reflectWindows.plan({ ...mirrors, anew: false }))
       water.material.uniforms.indirect.value = false
       probe?.end()
     }
@@ -1368,8 +1365,7 @@ export async function world(
     if (reflects && !hides) {
       if (!nextMirror && moved && !mirrorStale && mirrorServes()) {
         const of = riverAhead.begin(camera, waterFrom, riverLasts)
-        if (of > 1 && aimRiverMirror(riverPictures[1], riverAhead.eye, mirrorScaleMoving))
-          nextMirror = { part: 0, of }
+        if (of > 1 && aimRiverMirror(riverPictures[1], riverAhead.eye)) nextMirror = { part: 0, of }
       }
       if (nextMirror) {
         const next = nextMirror
@@ -1377,15 +1373,14 @@ export async function world(
         if (++nextMirror.part === nextMirror.of) {
           nextMirror = undefined
           riverPictures.reverse()
-          showRiverMirror(riverAhead.eye, mirrorScaleMoving)
+          showRiverMirror(riverAhead.eye)
         }
       }
       if (mirrorStale || !mirrorServes()) {
         nextMirror = undefined
-        const scale = still ? mirrorScale : mirrorScaleMoving
-        if (aimRiverMirror(riverPictures[0], camera, scale)) {
+        if (aimRiverMirror(riverPictures[0], camera)) {
           laterOf('river').run(() => drawRiverMirror(riverPictures[0], camera))
-          showRiverMirror(camera, scale)
+          showRiverMirror(camera)
         }
       }
     }
@@ -1428,7 +1423,7 @@ export async function world(
           paint()
         },
       },
-      Math.sqrt(still ? 1 : (probe?.drawn ?? drawn)),
+      Math.sqrt(drawn),
       every > 1
         ? {
             parts: every,
@@ -1466,7 +1461,6 @@ export async function world(
                 probe?.mark?.('photographs can be drawn')
                 window.dispatchEvent(new Event('picture'))
               })
-          // A still view is drawn once, so ask for its small mirrors.
           window.dispatchEvent(new Event('picture'))
         })
     prepareRest = undefined
@@ -1962,6 +1956,8 @@ export async function world(
       return mover && every > 1 && !probe?.walkPixels ? every : undefined
     },
     step,
+    /** From now on each picture waits for all of its mirrors, for tools that draw only a few. */
+    mirrorsAtOnce: () => void (goes = 400),
     /** Whether something is still on its way to the screen. */
     turning: () => turned && mover!.owes(),
     /** Each picture is shown as it was drawn again. */

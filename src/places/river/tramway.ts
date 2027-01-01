@@ -15,7 +15,6 @@ import {
   within,
 } from '../../kit/kit.ts'
 import { lcg } from '../city/haze.ts'
-import { keepTiers } from '../../renderer/tiers.ts'
 import { farBank } from '../../world/model.ts'
 import trunks from '../../plants/northTrees.json' with { type: 'json' }
 import type { Planting } from '../../plants/foliage.ts'
@@ -134,19 +133,18 @@ function stones() {
   }
   return list
 }
-// Every stone has four broken flanks and a tilted top. Far off, a share of them
-// stands for all, broader but no taller, so that the bed keeps its tone.
-function gravelBed(list: Stone[], share: number, broad: number) {
+// Every stone has four broken flanks and a tilted top.
+function gravelBed(list: Stone[]) {
   const position: number[] = [],
     normal: number[] = [],
     colour: number[] = [],
     index: number[] = []
-  for (const { x, z, r, turn, lie, tall, lean, cut, tone, warm } of list.slice(0, share * list.length)) {
+  for (const { x, z, r, turn, lie, tall, lean, cut, tone, warm } of list) {
     const corner = (i: number, top: number) => {
       const a = turn - i * 1.5708 - 0.3 * top + 0.7 * (cut[i + 4 * top] - 0.5),
-        reach = r * broad * (top ? 0.5 + 0.35 * cut[i + 8] : 0.85 + 0.45 * cut[i]),
+        reach = r * (top ? 0.5 + 0.35 * cut[i + 8] : 0.85 + 0.45 * cut[i]),
         [c, d] = [Math.cos(a) * reach, Math.sin(a) * reach]
-      return [x + c, lie + (top ? tall + (lean[0] * c + lean[1] * d) / broad : -0.02), z + d]
+      return [x + c, lie + (top ? tall + (lean[0] * c + lean[1] * d) : -0.02), z + d]
     }
     const face = (points: number[][], shades: number[]) => {
       const at = position.length / 3
@@ -177,17 +175,7 @@ function gravelBed(list: Stone[], share: number, broad: number) {
   g.name = 'Tram ballast'
   return g
 }
-function ballast() {
-  const list = stones()
-  const whole = gravelBed(list, 1, 1)
-  const [half, few, least] = [
-    [0.5, 1.35],
-    [0.2, 2],
-    [0.07, 3.2],
-  ].map(([share, broad]) => gravelBed(list, share, broad))
-  keepTiers(whole, new T.Vector3(1, 1, 1), [whole, half, few, few, least])
-  return whole
-}
+const ballast = () => gravelBed(stones())
 
 function pole(x: number) {
   const d = 19.4,

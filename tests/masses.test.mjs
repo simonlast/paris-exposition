@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { simplify, standForms } from '../src/renderer/tiers.ts'
-import { post } from '../src/places/south/avenueLamps.ts'
+import { massesOf, simplify } from '../tools/light/masses.ts'
 
 // A shape as the workshop packs it.
 function packed(g) {
@@ -62,30 +61,13 @@ test('a shape with loose normals and colours keeps them when it is made simpler'
   }
 })
 
-test('The sun sees the whole lamp post, not a reduced copy with torn faces', () => {
-  const scene = new T.Scene(),
-    shape = post()
-  const layers = { eye: 3, sun: 30, mirror: 4 }
-  standForms(scene, shape, new T.MeshStandardMaterial(), [new T.Matrix4()], [new T.Color()], layers)
-  const [cast, ...more] = scene.children.filter((o) => o.castShadow)
-  assert.equal(more.length, 0)
-  // Every edge of the post itself has a face on both sides, so none may be missing here.
-  const { index, attributes } = cast.geometry
-  assert.equal(index.count, shape.index.count)
-  const key = (v) =>
-    [0, 1, 2].map((k) => Math.round(attributes.position.getComponent(v, k) * 1e4)).join()
-  const ends = new Map()
-  for (let i = 0; i < index.count; i += 3)
-    for (let k = 0; k < 3; k++) {
-      const [a, b] = [key(index.getX(i + k)), key(index.getX(i + ((k + 1) % 3)))]
-      if (a === b) continue
-      ends.set(a + '|' + b, (ends.get(a + '|' + b) ?? 0) + 1)
-    }
-  // Round the shoulder, 1.25 to 1.5 m up.
-  const open = [...ends].filter(([e, n]) => {
-    const [a, b] = e.split('|')
-    const high = [a, b].map((p) => +p.split(',')[1] / 1e4)
-    return high.every((y) => y > 1.2 && y < 1.8) && ends.get(b + '|' + a) !== n
-  })
-  assert.deepEqual(open, [])
+test('only painted forms in many copies are made simpler for traced light', () => {
+  const g = packed(new T.SphereGeometry(1, 80, 60)),
+    many = new T.InstancedMesh(g, new T.MeshStandardMaterial(), 2)
+  many.setMatrixAt(0, new T.Matrix4())
+  many.setMatrixAt(1, new T.Matrix4())
+  assert.ok(massesOf(many).index.count < g.index.count / 2)
+  assert.equal(massesOf(many), massesOf(many))
+  assert.equal(massesOf(new T.Mesh(g)), g)
+  assert.equal(many.geometry, g)
 })

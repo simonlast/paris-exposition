@@ -1,9 +1,7 @@
 import * as T from 'three'
 import { reflectedCity } from '../kit/kit.ts'
-import { reflectedGround } from '../ground/ground.ts'
 import { freely, type Allowance } from '../marquetry/allowance.ts'
 import { softer } from './joined.ts'
-import { reflectedRow } from './detail.ts'
 import { oppositeGLSL, oppositePictures, type TakenStreet } from './opposite.ts'
 import { paneMasks } from './paneMask.ts'
 import { takePanes } from './panes.ts'
@@ -790,8 +788,6 @@ export type WindowUpdate = {
   frustum: T.Frustum
   /** Changes with the sun. A reflection never outlives its light. */
   light: string
-  /** Draw every reflection afresh, as for a photograph. */
-  still: boolean
   /** Finer shapes have come for what the windows show. */
   anew?: boolean
   /** The scene has just opened. Reflections in small, distant windows can wait. */
@@ -803,7 +799,7 @@ export type WindowUpdate = {
   allowance?: Allowance
 }
 // Beside what is on every layer.
-export const seenInGlass = () => [reflectedGround, reflectedCity, reflectedRow(1), reflectedRow(2)]
+export const seenInGlass = () => [reflectedCity]
 export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   const { street } = sheets
   const farOnes = glints(scene, sheets),
@@ -811,7 +807,6 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   const mirror = new T.PerspectiveCamera()
   mirror.matrixAutoUpdate = mirror.matrixWorldAutoUpdate = false
   for (const layer of seenInGlass()) mirror.layers.enable(layer)
-  const spare: T.WebGLRenderTarget[] = []
   const box = new T.Box2(),
     clip = new T.Matrix4(),
     look = new T.Matrix4()
@@ -819,20 +814,14 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   const last = new T.Matrix4()
   function target(s: Sheet, width: number, height: number) {
     const [w, h] = [round(width), round(height)]
-    if (s.target?.width === w && s.target.height === h) return s.target
-    if (s.target) spare.push(s.target)
-    const i = spare.findIndex((t) => t.width === w && t.height === h)
-    s.target =
-      i < 0
-        ? new T.WebGLRenderTarget(w, h, {
-            ...samples,
-            depthTexture: new T.DepthTexture(w, h, T.FloatType),
-            resolveDepthBuffer: true,
-          })
-        : spare.splice(i, 1)[0]
+    s.target ??= new T.WebGLRenderTarget(w, h, {
+      ...samples,
+      depthTexture: new T.DepthTexture(w, h, T.FloatType),
+      resolveDepthBuffer: true,
+    })
     s.target.scissorTest = true
-    // A few of each size come and go on a walk. Let older ones be freed.
-    while (spare.length > 6) spare.shift()!.dispose()
+    // What it had goes to the stock, where the next one of that size finds it.
+    s.target.setSize(w, h)
     return s.target
   }
   let frame = 0
@@ -936,7 +925,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   // Chooses the windows that are drawn anew in this frame. If there are any, it returns a test
   // of what shows in them, for whatever puts out the trees behind the visitor's back.
   function plan(update: WindowUpdate) {
-    const { renderer, eye, frustum, light, still, anew, opening, landing, hidden } = update
+    const { renderer, eye, frustum, light, anew, opening, landing, hidden } = update
     const { allowance = freely } = update
     frame++
     const rests = last.equals(eye.matrixWorld)
@@ -954,11 +943,10 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       for (const p of panes)
         if (span([p], from) * size > glimpse) street.want(p.spot, p.box.getCenter(middle), from, frame)
     }
-    // A still picture shows even these with what they mirror.
     // What a picture takes in beyond the window's edges makes no window look smaller (src/app/moved.ts).
     const size = (eye.projectionMatrix.elements[5] * counted * 0.5) / (softer.get(eye) ?? 1)
-    const glint = farOnes(from, still ? Infinity : size)
-    const shared = middling(from, still ? Infinity : size)
+    const glint = farOnes(from, size)
+    const shared = middling(from, size)
     for (const s of sheets) {
       s.material.visible = false
       if (glint.has(s)) continue
@@ -975,14 +963,11 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       // While the eye turns, a little of what comes into view next, or a pane at the edge
       // of the screen had to be drawn again in every frame.
       const { turned, moved } = wentFrom(s.eye, eye.matrixWorld)
-      const turns = !rests && !still && !moved
-      edge.set(0, 0)
-      if (!still) {
-        edge.set((2 * spareEdge) / width, (2 * spareEdge) / height)
-        const more = turns ? ahead : edge
-        low.sub(more)
-        high.add(more)
-      }
+      const turns = !rests && !moved
+      edge.set((2 * spareEdge) / width, (2 * spareEdge) / height)
+      const more = turns ? ahead : edge
+      low.sub(more)
+      high.add(more)
       const looked = turns ? s.panes.filter((p) => !hidden?.(p.box)) : panes
       const { drawn, part, parts } = find(s, eye, looked, fold)
       if (!parts.length) continue
@@ -991,13 +976,11 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       const w = ((part.max.x - part.min.x) * width) / 2,
         h = ((part.max.y - part.min.y) * height) / 2
       const { shown, trust } = s.material.uniforms
-      shown.value = still ? 1 : T.MathUtils.smoothstep(across, least, full)
-      if (across < least && !still) continue
-      const most = still
-        ? 1
-        : s.coat
-          ? T.MathUtils.smoothstep(across, ownCoat[0], ownCoat[1])
-          : T.MathUtils.smoothstep(fills(s, from, size), own[0], own[1])
+      shown.value = T.MathUtils.smoothstep(across, least, full)
+      if (across < least) continue
+      const most = s.coat
+        ? T.MathUtils.smoothstep(across, ownCoat[0], ownCoat[1])
+        : T.MathUtils.smoothstep(fills(s, from, size), own[0], own[1])
       if (most < 1) ask(panes)
       // Such a pane shows its own mirror only from the very place where it was drawn.
       const resting = !s.coat && !most && across > atRest
@@ -1034,7 +1017,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
         lag[small ? 'small' : silver ? 'silver' : 'large'],
       )
       if (anew) s.stale = true
-      const kept = whole && !s.stale && !still && s.lens === lens[5] * height
+      const kept = whole && !s.stale && s.lens === lens[5] * height
       // A large one is drawn at once. A small one fades in, and out if its picture outlives.
       const holds = fresh && (resting ? kept && rests && !moved && !turned : moved < outlived * near)
       s.trust = small ? T.MathUtils.clamp(s.trust + (holds ? 0.1 : -0.1), 0, 1) : 1
@@ -1062,8 +1045,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
         box: part,
         pixels: w * h,
         // Its picture only lags. Drawn all at every step, two signs took 1.9 ms of each frame.
-        turn: !rests && !still && silver && kept && panes.every((p) => s.shows.has(p)),
-        must: still || !small || (!fresh && across > plain),
+        turn: !rests && silver && kept && panes.every((p) => s.shows.has(p)),
+        must: !small || (!fresh && across > plain),
         wrong: fresh ? parted + 20 * turned + (s.stale ? 1 : 0) + (whole ? 0 : 100) : 1e3,
         parts,
         panes: drawn,
@@ -1076,15 +1059,15 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     const silver = since.silver >= pace.silver ? worst : undefined
     if (silver) since.silver = 0
     const large = jobs.filter((j) => j.must && (!j.turn || j === silver)).sort(byNeed)
-    const must = large.slice(0, still ? Infinity : atOnce)
+    const must = large.slice(0, atOnce)
     // Until its turn comes a large one shows the street where it has nothing of its own.
     for (const { s, panes } of large.slice(must.length))
       if (s.material.uniforms.trust.value < 2) ask(panes)
     // One small thing at a time, unless the eye rests.
-    let room = opening || still ? 0 : rests ? 2 : 1
+    let room = opening ? 0 : rests ? 2 : 1
     const crowded = must.length > 0 && !rests
-    if (!still) street.ask(light, from, frame)
-    const next = still ? undefined : street.due(light, from)
+    street.ask(light, from, frame)
+    const next = street.due(light, from)
     if (
       next !== undefined &&
       room &&
@@ -1098,7 +1081,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       due = [...must, ...waiting.slice(0, room)]
     else due = must
     // What would only be better waits for a picture that has less to do.
-    const waits = (due.length > must.length || half !== undefined) && !still && !allowance.may()
+    const waits = (due.length > must.length || half !== undefined) && !allowance.may()
     if (waits) {
       due = must
       if (half !== undefined) since.street = pace.crowded
@@ -1108,7 +1091,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     const fading = street.settle(light)
     left = waits || dull || fading || next !== undefined || street.coming() || due.length < jobs.length
     // One picture now and then, and none that would only be a better one.
-    if (landing && !still) {
+    if (landing) {
       const first = due.find(({ s }) => s.light !== light)
       const now = ++since.landing >= pace.landing && (first || half !== undefined)
       if (now) since.landing = 0
@@ -1119,7 +1102,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     return due.length > 0 || half !== undefined
   }
   // Draws them, and tells whether another frame would still sharpen something.
-  function reflect({ renderer, scene, eye, light, still }: WindowUpdate) {
+  function reflect({ renderer, scene, eye, frustum, light }: WindowUpdate) {
     const { width, height } = renderer.domElement
     for (const { s, small, box, pixels, parts, panes } of due) {
       behind(eye, s.normal, s.offset, mirror)
@@ -1144,7 +1127,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       t.scissor.set(0, 0, w, h)
       renderer.setRenderTarget(t)
       const from = image.setFromMatrixPosition(eye.matrixWorld)
-      const coarser = still ? 1 : coarserIn(panes, s.normal, s.offset, from)
+      const coarser = coarserIn(panes, s.normal, s.offset, from)
       softer.set(mirror, coarser)
       renderStatic(renderer, scene, mirror)
       s.held.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
@@ -1153,7 +1136,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       u.reflection.value = t.texture
       u.depths.value = t.depthTexture
       u.part.value.set(w / t.width, h / t.height, 0.5 / t.width, 0.5 / t.height)
-      if (!small || still) u.trust.value = 2
+      if (!small) u.trust.value = 2
       s.light = light
       s.stale = false
       s.eye.copy(eye.matrixWorld)
@@ -1264,20 +1247,19 @@ void main(){${bend}
     near = false,
     stale = false,
     whole = false
-  function prepare({ renderer, scene, eye, frustum, light: now, still, hidden }: WindowUpdate) {
+  function prepare({ renderer, scene, eye, frustum, light: now, hidden }: WindowUpdate) {
     near = eye.position.distanceTo(camera.position) < 40
     const seen = (material.visible = frustum.intersectsSphere(bounds) && !hidden?.(extent))
-    // Each side is a drawing of the whole fair. A still view, or the first one,
-    // needs all six at once, but only if this window is in it.
-    still &&= seen
+    // Each side is a drawing of the whole fair, for whoever comes near or looks from afar.
+    near ||= seen
     if (light !== now) {
-      if (!near && !still) return
+      if (!near) return
       light = now
       face = 0
       whole = stale = false
     }
     // The old picture stays while the sides are drawn over, one after the other.
-    if (stale && (near || still)) {
+    if (stale && near) {
       stale = false
       face = 0
     }
@@ -1289,9 +1271,9 @@ void main(){${bend}
     // A side every few frames on the way there, so that nobody waits for it. The
     // first picture of all is drawn while the page loads, so take all six.
     const first = !frame++ && seen
-    if (face < 6 && (still || first || (near && frame % 3 === 0))) {
+    if (face < 6 && (first || (near && frame % 3 === 0))) {
       const flat = new T.WebGLRenderTarget(size, size, samples)
-      for (const last = still || first ? 6 : face + 1; face < last; face++) {
+      for (const last = first ? 6 : face + 1; face < last; face++) {
         renderer.setRenderTarget(flat)
         const side = camera.children[face] as T.PerspectiveCamera
         renderStatic(renderer, scene, side)

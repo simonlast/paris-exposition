@@ -773,6 +773,8 @@ function shortNormals(shapes: [T.BufferGeometry, Place][], vertices: number) {
   }
   return data
 }
+const nameOfMesh = ({ name, parent, material }: T.Mesh) =>
+  [name, parent?.name, (material as T.Material).name].filter(Boolean).join(', ')
 const layoutOf = (g: T.BufferGeometry) =>
   vertexNames(g)
     .map((k) => k + kind(g.attributes[k]))
@@ -906,7 +908,9 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     }
     probe?.whole?.(g)
     if (isEmptied(g.attributes.position as T.BufferAttribute))
-      throw Error('The numbers of a shape are needed that stayed behind: ' + g.name)
+      throw Error(
+        `The numbers of a shape are needed that stayed behind: ${g.name || nameOfMesh(makers.get(g)!.mesh)}`,
+      )
     const place: Place = {
       start: corners,
       count,
@@ -3290,9 +3294,9 @@ export function* joining(
     /**
      * Whether a mirror should be drawn again, because it was cut short or finer pieces have
      * come. Asked once a frame. Its picture stays while the eye rests. Whoever has just leapt
-     * gets a better picture first, but not in a `still` one, which is drawn only once.
+     * gets a better picture first.
      */
-    mirrorsLate(still = false) {
+    mirrorsLate() {
       let short = false
       const waits = !!store?.waits()
       for (const [camera, { seen, used }] of views?.others ?? []) {
@@ -3302,7 +3306,7 @@ export function* joining(
         owed ||= behindOf(seen.told) || (waits && frames - used < 2)
       }
       if (!short && !owed) return false
-      if (!still && unfinished()) return false
+      if (unfinished()) return false
       // All windows in sight may show more together than the store has room for. Each then
       // brings back what another one pushed out, and that would go on for ever.
       if (!(soon.last.distanceTo(mirroredFrom) < metre)) {

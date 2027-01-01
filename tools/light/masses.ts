@@ -1,10 +1,5 @@
-// Painted forms that stand in many places, such as those on the south esplanade.
-import { recordTiers } from '../loading/workshop/made.ts'
+// Traced light needs no more of painted forms than their masses. The page draws every form as it is.
 import * as T from 'three'
-import { standsStill } from './staticBatches.ts'
-
-// Largest feature dropped by each tier, in metres.
-export const cells = [0, 0.04, 0.1, 0.22, 0.5]
 
 // Loose leaves, petals and tiles below the cell are thinned at random and the
 // survivors enlarged to keep the covered area. Moulded surfaces are clustered
@@ -163,100 +158,24 @@ export function simplify(g: T.BufferGeometry, cell: number, scale: T.Vector3) {
   return out
 }
 
-// A template and its reduced shapes, finest first, for mirrors and thrown light. One that saves little
-// repeats the one before it. The largest size it is drawn at decides what can be dropped.
-const kept = new WeakMap<T.BufferGeometry, { size: T.Vector3; shapes: T.BufferGeometry[] }>()
-// Those of large shapes that come from a file of their own, such as the forms of the pavilions. Only
-// the build saw them beside their tiers, so they are known by what is in them.
-const ready = new Map<string, (T.BufferGeometry | undefined)[]>()
-/** What a shape and its size are known by, if it is so large that its tiers take a while. */
-export function formName({ name, index, attributes }: T.BufferGeometry, size: T.Vector3) {
-  if (!index || index.count < 15_000) return
-  const { array, count } = attributes.position
-  let sum = 0
-  for (let i = 0; i < array.length; i += 97) sum += array[i] * ((i % 11) - 5)
-  return [name, count, index.count, sum.toFixed(3), ...size.toArray().map((v) => v.toFixed(3))].join()
-}
-/** Hands over such tiers, with nothing where a tier is the shape itself. */
-export const tiersReady = (name: string, tiers: (T.BufferGeometry | undefined)[]) =>
-  void ready.set(name, tiers)
-/**
- * What a page gets of them: only the last step, for mirrors, is drawn. The steps on the way to it stand for
- * the shape itself. Nobody cuts what is not drawn, so its numbers would come along for every visitor.
- */
-export const drawnOf = (shape: T.BufferGeometry, shapes: T.BufferGeometry[]) =>
-  shapes.map((g, i) => (i === shapes.length - 1 ? g : shape))
-export function tierShapes(shape: T.BufferGeometry, size: T.Vector3) {
-  const known = kept.get(shape)
-  // A turned instance can measure a hair off its size.
-  if (known && known.size.distanceTo(size) < 1e-4) {
-    recordTiers(shape, size, drawnOf(shape, known.shapes), true)
-    return known.shapes
-  }
-  const name = ready.size ? formName(shape, size) : undefined
-  const brought = name && ready.get(name)
-  if (brought) return brought.map((g) => g ?? shape)
-  // The workshop measures the same copy a hair differently, and a hair can move a
-  // corner to the next cell. Round it off, so both make the same tiers.
-  const even = size.clone().multiplyScalar(1e4).round().divideScalar(1e4)
-  const shapes = [shape]
-  for (const cell of cells.slice(1)) {
-    const last = shapes[shapes.length - 1]
-    shapes.push(simplify(last, cell, even) ?? last)
-  }
-  recordTiers(shape, size, drawnOf(shape, shapes))
-  return shapes
-}
-// Tiers made in advance, by the workshop or by a template that knows better
-// than simplify() what to leave out, for templates drawn at this size.
-export function keepTiers(shape: T.BufferGeometry, size: T.Vector3, shapes: T.BufferGeometry[]) {
-  kept.set(shape, { size, shapes })
-}
-
-/**
- * Stands copies of a painted form in the scene: the form itself for the visitor and the sun, and a reduced
- * one for mirrors.
- */
-export function standForms(
-  scene: T.Object3D,
-  shape: T.BufferGeometry,
-  material: T.Material,
-  matrix: T.Matrix4[],
-  colors: T.Color[],
-  { eye, sun, mirror }: Record<'eye' | 'sun' | 'mirror', number>,
-) {
-  // Neighbours stay together.
-  const order = matrix.map((_, i) => i).sort((a, b) => matrix[a].elements[14] - matrix[b].elements[14])
+// The largest feature that each step drops, in metres.
+const cells = [0.04, 0.1]
+const known = new WeakMap<T.BufferGeometry, T.BufferGeometry>()
+/** The shape of a mesh for traced light: simpler where it is a painted form that stands in many copies. */
+export function massesOf(mesh: T.Mesh) {
+  const { geometry } = mesh,
+    { color, uv } = geometry.attributes
+  if (!(mesh instanceof T.InstancedMesh) || !color || uv || !geometry.index) return geometry
+  const found = known.get(geometry)
+  if (found) return found
   const size = new T.Vector3(),
-    one = new T.Vector3()
-  for (const m of matrix) size.max(one.setFromMatrixScale(m))
-  const shapes = tierShapes(shape, size)
-  if (!shape.boundingSphere) shape.computeBoundingSphere()
-  const stand = (g: T.BufferGeometry, layer: number) => {
-    const mesh = new T.InstancedMesh(g, material, matrix.length)
-    mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * matrix.length), 3)
-    order.forEach((i, k) => {
-      mesh.setMatrixAt(k, matrix[i])
-      mesh.setColorAt(k, colors[i])
-    })
-    mesh.receiveShadow = true
-    mesh.userData.customFinish = shape.name.startsWith('glazed') && !shape.name.endsWith('floor')
-    // Drawn curtains let the day into the room behind them.
-    if (shape.name.endsWith(' sheer')) mesh.userData.sheer = true
-    mesh.layers.set(layer)
-    standsStill(mesh)
-    scene.add(mesh)
-    return mesh
+    one = new T.Vector3(),
+    m = new T.Matrix4()
+  for (let i = 0; i < mesh.count; i++) {
+    mesh.getMatrixAt(i, m)
+    size.max(one.setFromMatrixScale(m))
   }
-  const full = stand(shape, eye)
-  // A shape thinner than the sun's map can hold casts none, or it leaves loose squares.
-  if (!shape.name.endsWith(' fine')) {
-    full.castShadow = true
-    full.layers.enable(sun)
-    // Light that is thrown back needs no more than the masses (tools/exportBounce.js).
-    if (shapes[2] !== shape) full.userData.masses = shapes[2]
-  } else full.userData.mirrorOnly = true // Traced light leaves it out as well.
-  // River and window mirrors only need the masses.
-  if (shape.boundingSphere!.radius * Math.max(size.x, size.y, size.z) > 1.2)
-    stand(shapes[4], mirror).userData.mirrorOnly = true
+  const masses = cells.reduce((g, cell) => simplify(g, cell, size) ?? g, geometry)
+  known.set(geometry, masses)
+  return masses
 }

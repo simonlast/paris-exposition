@@ -20,9 +20,6 @@ const scene = new T.Scene()
 pylon(scene, new T.MeshStandardMaterial(), gilding)
 scene.updateMatrixWorld()
 const towers = scene.children.filter((o) => o.isMesh && o.layers.isEnabled(closeCity) && !o.position.y)
-const mirrors = scene.children.filter((o) => o.layers.isEnabled(reflectedCity) && !o.position.y)
-
-const pairs = towers.map((tower, i) => [tower, mirrors[i]])
 
 function plate(id) {
   const m = matches.find((m) => m.id === id)
@@ -56,31 +53,24 @@ function extent(id, side, low, high) {
 
 test('Pylons share a bounded casting, from the abutment to the Fame seat', () => {
   assert.equal(towers.length, 4)
-  assert.equal(mirrors.length, 4)
-  for (const [i, pair] of pairs.entries()) {
-    for (const [k, mesh] of pair.entries()) {
-      assert.equal(mesh.geometry, pairs[0][k].geometry)
-      assert.ok(mesh.geometry.index.count / 3 < (k ? 5000 : 35000))
-      assert.equal(mesh.layers.isEnabled(closeCity), !k)
-      assert.equal(mesh.layers.isEnabled(reflectedCity), !!k)
-      assert.ok(mesh.receiveShadow && mesh.frustumCulled)
-      assert.equal(mesh.castShadow, !k)
-      for (const attr of Object.values(mesh.geometry.attributes))
-        assert.ok(attr.array.every(Number.isFinite))
-      mesh.geometry.computeBoundingBox()
-      assert.ok(Math.abs(mesh.geometry.boundingBox.max.y - 18.99) < 0.001)
-      assert.ok(Math.abs(mesh.geometry.boundingBox.max.x - 3.02) < 0.001)
-      assert.equal(pylons[i].h, 18.99)
-      const pos = mesh.geometry.attributes.position
-      let width = 0
-      for (let j = 0; j < pos.count; j++)
-        if (pos.getY(j) < 1.75) width = Math.max(width, 2 * pos.getX(j))
-      assert.equal(width, pylons[i].w)
-      assert.equal(width, pylons[i].d)
-      assert.ok(Math.abs(mesh.geometry.boundingBox.min.y + 0.045) < 0.005)
-    }
-    assert.ok(!mirrors[i].layers.isEnabled(closeCity) && mirrors[i].frustumCulled)
-    assert.deepEqual(mirrors[i].matrixWorld, towers[i].matrixWorld)
+  for (const [i, mesh] of towers.entries()) {
+    assert.equal(mesh.geometry, towers[0].geometry)
+    assert.ok(mesh.geometry.index.count / 3 < 35000)
+    // The river shows the very same stone.
+    assert.ok(mesh.layers.isEnabled(reflectedCity))
+    assert.ok(mesh.receiveShadow && mesh.castShadow && mesh.frustumCulled)
+    for (const attr of Object.values(mesh.geometry.attributes))
+      assert.ok(attr.array.every(Number.isFinite))
+    mesh.geometry.computeBoundingBox()
+    assert.ok(Math.abs(mesh.geometry.boundingBox.max.y - 18.99) < 0.001)
+    assert.ok(Math.abs(mesh.geometry.boundingBox.max.x - 3.02) < 0.001)
+    assert.equal(pylons[i].h, 18.99)
+    const pos = mesh.geometry.attributes.position
+    let width = 0
+    for (let j = 0; j < pos.count; j++) if (pos.getY(j) < 1.75) width = Math.max(width, 2 * pos.getX(j))
+    assert.equal(width, pylons[i].w)
+    assert.equal(width, pylons[i].d)
+    assert.ok(Math.abs(mesh.geometry.boundingBox.min.y + 0.045) < 0.005)
   }
 })
 
@@ -124,7 +114,7 @@ test('A45534 · walking and flight approaches agree with the two sides of the no
   }
 })
 
-test('Five packed castings, one transfer and shared attributes for the casting and its mirror', async (t) => {
+test('Five packed castings, one transfer and one casting for the eye and its mirror', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async (url) => {
     assert.equal(url.href, file.href)
     return new Response(binary)
@@ -139,18 +129,19 @@ test('Five packed castings, one transfer and shared attributes for the casting a
     gilding.northeast,
     gilding.southeast,
     gilding.nymphs,
-  ].map(
-    ({ main, reduced }) =>
-      16 + 10 * main.attributes.position.count + 2 * (main.index.count + reduced.index.count),
-  )
-  assert.ok(sw - gilding.southwest.main.attributes.position.count < 430000)
-  assert.ok(nw - gilding.northwest.main.attributes.position.count < 605000)
-  assert.ok(ne - gilding.northeast.main.attributes.position.count < 500000)
-  assert.ok(se - gilding.southeast.main.attributes.position.count < 500000)
-  for (const { main, reduced } of Object.values(gilding)) {
-    const a = main.attributes.exposure
-    assert.equal(a, reduced.attributes.exposure)
-    assert.ok(a.normalized && a.count === main.attributes.position.count)
+  ].map((g) => {
+    // The file also holds a lighter list of triangles, which nothing draws.
+    const start = g.attributes.position.array.byteOffset
+    const [near, far] = new Uint32Array(g.attributes.position.array.buffer, start - 8, 2)
+    return 16 + 10 * g.attributes.position.count + 2 * (near + far)
+  })
+  assert.ok(sw - gilding.southwest.attributes.position.count < 430000)
+  assert.ok(nw - gilding.northwest.attributes.position.count < 605000)
+  assert.ok(ne - gilding.northeast.attributes.position.count < 500000)
+  assert.ok(se - gilding.southeast.attributes.position.count < 500000)
+  for (const g of Object.values(gilding)) {
+    const a = g.attributes.exposure
+    assert.ok(a.normalized && a.count === g.attributes.position.count)
     assert.ok(
       a.array.every((v) => v >= 30) && a.array.some((v) => v < 70) && a.array.some((v) => v > 240),
     )
@@ -173,40 +164,33 @@ test('Five packed castings, one transfer and shared attributes for the casting a
     () => decodeGilding(binary.buffer.slice(binary.byteOffset, binary.byteOffset + sw)),
     /Invalid northwest/,
   )
-  const { main: near, reduced: far } = gilding.southwest
+  const near = gilding.southwest
   assert.equal(near.index.count, 36000 * 3)
-  assert.ok(far.index.count <= 5800 * 3)
-  assert.equal(near.attributes.position, far.attributes.position)
-  assert.equal(near.attributes.normal, far.attributes.normal)
   const casting = scene.children.find(war)
   assert.ok(casting.position.x < 0 && casting.position.z > 0)
-  const reflected = scene.children.filter((o) => o.geometry === far)
-  assert.equal(reflected.length, 1)
-  assert.deepEqual(reflected[0].matrixWorld, casting.matrixWorld)
-  assert.ok(reflected[0].layers.isEnabled(reflectedCity) && !reflected[0].layers.isEnabled(closeCity))
-  assert.ok(casting.castShadow && casting.receiveShadow && casting.layers.isEnabled(closeCity))
+  assert.equal(scene.children.filter((o) => o.position.equals(casting.position)).length, 1)
+  assert.ok(casting.castShadow && casting.receiveShadow)
+  assert.ok(casting.layers.isEnabled(closeCity) && casting.layers.isEnabled(reflectedCity))
   assert.equal(casting.geometry, near)
-  for (const object of [casting, reflected[0]]) {
-    assert.ok(object.geometry.index.array.every((k) => k < near.attributes.position.count))
-  }
+  assert.ok(near.index.array.every((k) => k < near.attributes.position.count))
 })
 
 const war = (o) => o.name === 'La Renommée de la Guerre'
-test('SW · all twenty rim points touch the raised seat, in the mirror too, and register in Léon', () => {
+test('SW · all twenty rim points touch the raised seat and register in Léon', () => {
   const casting = scene.children.find(war)
-  const tower = pairs[pylons.findIndex((p) => p.x < 0 && p.z > 0)]
+  const tower = towers[pylons.findIndex((p) => p.x < 0 && p.z > 0)]
   const camera = plate('A73764X')
   const centre = casting.position.clone().project(camera)
   assert.ok(Math.abs((centre.x + 1) * 1280 - 2034) < 2)
   assert.ok(Math.abs((1 - centre.y) * 949.5 - 521) < 2)
-  const mirrored = scene.children.find((o) => o.geometry === gilding.southwest.reduced)
-  for (const [i, mesh] of [casting, mirrored].entries()) {
+  {
+    const mesh = casting
     const {
       index,
       attributes: { position },
     } = mesh.geometry
     const ray = new T.Raycaster()
-    ray.layers.set(i ? reflectedCity : closeCity)
+    ray.layers.set(closeCity)
     let contacts = 0
     const image = new T.Box3()
     for (const j of new Set(index.array)) {
@@ -216,7 +200,7 @@ test('SW · all twenty rim points touch the raised seat, in the mirror too, and 
       if (rim) {
         contacts++
         ray.set(p.clone().setY(p.y + 0.01), new T.Vector3(0, -1, 0))
-        const hit = ray.intersectObject(tower[i])[0]
+        const hit = ray.intersectObject(tower)[0]
         assert.ok(hit && hit.point.distanceTo(p) < 0.0001)
       }
       image.expandByPoint(p.project(camera))
@@ -231,7 +215,7 @@ test('SW · all twenty rim points touch the raised seat, in the mirror too, and 
 
 test('SW · the installed mesh retains the measured one-way IGN return residuals', () => {
   const casting = scene.children.find(war)
-  const vertices = gilding.southwest.main.attributes.position
+  const vertices = gilding.southwest.attributes.position
   const world = Array.from({ length: vertices.count }, (_, i) =>
     new T.Vector3().fromBufferAttribute(vertices, i).applyMatrix4(casting.matrixWorld),
   )
@@ -290,7 +274,7 @@ test('SW · the packed close level represents the edited source study within its
     '',
   )
   const { attributes, index } = source.scene.children[0].geometry
-  const close = gilding.southwest.main
+  const close = gilding.southwest
   assert.deepEqual(close.index.array, index.array)
   for (const [name, scale, tolerance] of [
     ['position', 5, 0.000077],
@@ -309,50 +293,32 @@ test('SW · the packed close level represents the edited source study within its
   }
 })
 
-const sciences = [gilding.northwest.main, gilding.northwest.reduced].map((g) => {
-  const objects = scene.children.filter((o) => o.geometry === g)
-  assert.equal(objects.length, 1)
-  return objects[0]
-})
+const sciences = scene.children.find((o) => o.geometry === gilding.northwest)
 
-test('NW · fixed eye and river silhouettes at the surveyed seat', () => {
-  const [casting, mirror] = sciences
-  const tower = pairs[pylons.findIndex((p) => p.x < 0 && p.z < 0)]
+test('NW · one silhouette for eye and river at the surveyed seat', () => {
+  const casting = sciences
+  const tower = towers[pylons.findIndex((p) => p.x < 0 && p.z < 0)]
   assert.equal(casting.name, 'La Renommée des Sciences')
-  assert.equal(casting.material, mirror.material)
-  assert.deepEqual(mirror.matrixWorld, casting.matrixWorld)
-  assert.ok(
-    casting.castShadow &&
-      casting.receiveShadow &&
-      casting.layers.isEnabled(closeCity) &&
-      !casting.layers.isEnabled(reflectedCity),
-  )
-  assert.ok(
-    !mirror.castShadow &&
-      mirror.receiveShadow &&
-      mirror.layers.isEnabled(reflectedCity) &&
-      !mirror.layers.isEnabled(closeCity),
-  )
-  assert.ok(gilding.northwest.main.attributes.position.count <= 30000)
+  assert.ok(casting.castShadow && casting.receiveShadow)
+  assert.ok(casting.layers.isEnabled(closeCity) && casting.layers.isEnabled(reflectedCity))
+  assert.ok(gilding.northwest.attributes.position.count <= 30000)
   const camera = plate('751')
-  for (const [i, object] of sciences.entries()) {
-    const g = object.geometry
-    assert.ok(g.index.count / 3 <= (i ? 10000 : 53000))
-    assert.equal(g.attributes.position, gilding.northwest.main.attributes.position)
-    assert.equal(g.attributes.normal, gilding.northwest.main.attributes.normal)
+  {
+    const g = casting.geometry
+    assert.ok(g.index.count / 3 <= 53000)
     const ray = new T.Raycaster()
-    ray.layers.set(i ? reflectedCity : closeCity)
+    ray.layers.set(closeCity)
     const pixels = []
     let feet = 0
     for (const j of new Set(g.index.array)) {
       const p = new T.Vector3().fromBufferAttribute(g.attributes.position, j)
       assert.ok(j < g.attributes.position.count && p.y >= 0)
       const contact = p.y === 0
-      p.applyMatrix4(object.matrixWorld)
+      p.applyMatrix4(casting.matrixWorld)
       if (contact) {
         feet++
         ray.set(p.clone().setY(p.y + 0.005), new T.Vector3(0, -1, 0))
-        const h = ray.intersectObject(tower[i])[0]
+        const h = ray.intersectObject(tower)[0]
         assert.ok(h && p.distanceTo(h.point) < 0.00015, 'unseated ' + p.toArray())
       }
       p.project(camera)
@@ -368,12 +334,12 @@ test('NW · fixed eye and river silhouettes at the surveyed seat', () => {
       [1544, 1788, 12],
     ]) {
       const distance = Math.min(...pixels.map(([u, v]) => Math.hypot(u - x, v - y)))
-      assert.ok(distance < d, 'level ' + i + ' at ' + [x, y] + ', error ' + distance)
+      assert.ok(distance < d, 'at ' + [x, y] + ', error ' + distance)
     }
   }
 })
 
-test('NW · eye and reflection agree with the overhead returns', () => {
+test('NW · the casting agrees with the overhead returns', () => {
   const survey = readFileSync(
     new URL('../research/bridge-survey/northwest/nw.csv', import.meta.url),
     'utf8',
@@ -384,11 +350,10 @@ test('NW · eye and reflection agree with the overhead returns', () => {
   assert.equal(survey.length, 184)
   const c = Math.cos(4.62 * rad),
     s = Math.sin(4.62 * rad)
-  for (const [i, placement] of sciences.entries()) {
-    const g = placement.geometry
-    // Only vertices used by this level. The reduced wing has its own sections.
+  {
+    const g = sciences.geometry
     const p = Array.from(new Set(g.index.array), (j) =>
-      new T.Vector3().fromBufferAttribute(g.attributes.position, j).applyMatrix4(placement.matrixWorld),
+      new T.Vector3().fromBufferAttribute(g.attributes.position, j).applyMatrix4(sciences.matrixWorld),
     )
     const errors = survey
       .map((line) => {
@@ -401,10 +366,7 @@ test('NW · eye and reflection agree with the overhead returns', () => {
         return Math.sqrt(best)
       })
       .sort((a, b) => a - b)
-    assert.ok(
-      errors[92] < (i ? 0.137 : 0.097) && errors[165] < (i ? 0.295 : 0.236),
-      'level ' + i + ' NW survey',
-    )
+    assert.ok(errors[92] < 0.097 && errors[165] < 0.236, 'NW survey')
   }
 })
 
@@ -412,7 +374,7 @@ for (const [id, field, scan, w, h] of [
   ['ne', 'northeast', '751', 8470, 6167],
   ['se', 'southeast', 'A73764X', 2560, 1899],
 ]) {
-  test(field + ' · historical projection, seat, and survey in both render passes', () => {
+  test(field + ' · historical projection, seat, and survey', () => {
     const c = Math.cos(4.62 * rad),
       s = Math.sin(4.62 * rad)
     const points = readFileSync(
@@ -431,22 +393,17 @@ for (const [id, field, scan, w, h] of [
     const north = id === 'ne'
     assert.equal(points.length, north ? 243 : 259)
     const camera = plate(scan)
-    const tower = pairs[pylons.findIndex((p) => p.x > 0 && p.z < 0 === north)]
-    const { main, reduced } = gilding[field]
-    for (const [level, g] of [main, reduced].entries()) {
-      assert.equal(g.attributes.position, main.attributes.position)
-      assert.equal(g.attributes.normal, main.attributes.normal)
-      assert.ok(g.index.count / 3 <= (level ? 8200 : 43000))
+    const tower = towers[pylons.findIndex((p) => p.x > 0 && p.z < 0 === north)]
+    {
+      const g = gilding[field]
+      assert.ok(g.index.count / 3 <= 43000)
       const objects = scene.children.filter((o) => o.geometry === g)
       assert.equal(objects.length, 1)
       const [obj] = objects
-      assert.equal(obj.layers.isEnabled(closeCity), !level)
-      assert.equal(obj.layers.isEnabled(reflectedCity), Boolean(level))
-      assert.equal(obj.castShadow, !level)
-      assert.ok(obj.receiveShadow)
-      const mesh = tower[level]
+      assert.ok(obj.layers.isEnabled(closeCity) && obj.layers.isEnabled(reflectedCity))
+      assert.ok(obj.castShadow && obj.receiveShadow)
       const cast = new T.Raycaster()
-      cast.layers.set(level ? reflectedCity : closeCity)
+      cast.layers.set(closeCity)
       const positions = Array.from(new Set(g.index.array), (i) =>
         new T.Vector3().fromBufferAttribute(g.attributes.position, i).applyMatrix4(obj.matrixWorld),
       )
@@ -455,7 +412,7 @@ for (const [id, field, scan, w, h] of [
       assert.ok(feet.length >= 4, 'Missing foot of ' + field)
       for (const p of feet) {
         cast.set(p.clone().setY(p.y + 0.005), new T.Vector3(0, -1, 0))
-        const hit = cast.intersectObject(mesh)[0]
+        const hit = cast.intersectObject(tower)[0]
         assert.ok(hit && p.distanceTo(hit.point) < 0.00015, 'Unseated ' + field + ' at ' + p.toArray())
       }
       const errors = points
@@ -473,8 +430,8 @@ for (const [id, field, scan, w, h] of [
       // it in metres in addition to checking the two photographic silhouettes.
       const median = errors[Math.floor(errors.length * 0.5)]
       const upper = errors[Math.floor(errors.length * 0.9)]
-      const [m, u] = north ? (level ? [0.12, 0.24] : [0.09, 0.19]) : level ? [0.14, 0.26] : [0.1, 0.22]
-      assert.ok(median < m && upper < u, field + ' survey ' + level + ' median/p90 ' + [median, upper])
+      const [m, u] = north ? [0.09, 0.19] : [0.1, 0.22]
+      assert.ok(median < m && upper < u, field + ' survey median/p90 ' + [median, upper])
       // Original native pixels. Include Rol's partial obstruction only in
       // the full scene comparison, leaving the two wing tips and ears here.
       const marks = north
@@ -492,18 +449,15 @@ for (const [id, field, scan, w, h] of [
       for (const [x, y, tolerance] of marks) {
         let closest = Infinity
         for (const [u, v] of pixels) closest = Math.min(closest, Math.hypot(u - x, v - y))
-        assert.ok(
-          closest < tolerance,
-          scan + ' level ' + level + ' at ' + [x, y] + ' misses by ' + closest,
-        )
+        assert.ok(closest < tolerance, scan + ' at ' + [x, y] + ' misses by ' + closest)
       }
     }
   })
 }
 
-test('Coursed pylon · scrolls, pendants, oak frieze and 25 dentils on each face in both levels', () => {
-  for (const object of pairs[0]) {
-    const bvh = new MeshBVH(object.geometry, { indirect: true })
+test('Coursed pylon · scrolls, pendants, oak frieze and 25 dentils on each face', () => {
+  {
+    const bvh = new MeshBVH(towers[0].geometry, { indirect: true })
     for (let face = 0; face < 4; face++) {
       const rotation = new T.Matrix4().makeRotationY((face * Math.PI) / 2)
       function hit(x, y) {
@@ -520,9 +474,8 @@ test('Coursed pylon · scrolls, pendants, oak frieze and 25 dentils on each face
           // well beyond the cylindrical surface at this height.
           assert.ok(hit(1.35 * side + 0.238 * dir, 14.387) > 1.91)
           assert.ok(hit(1.35 * side + 0.238 * dir, 14.17) < 1.872)
-          if (object === pairs[0][0]) {
-            // The three visible skirts of each pendant return to a
-            // neck. Their individual leaves are below mirror resolution.
+          {
+            // The three visible skirts of each pendant return to a neck.
             const u = 1.35 * side + 0.238 * dir
             for (const y of [14.417, 14.596, 14.769]) {
               const neck = hit(u, y)
@@ -556,39 +509,5 @@ test('Coursed pylon · scrolls, pendants, oak frieze and 25 dentils on each face
         }
       assert.ok(carved > 32, 'Missing upper relief, samples ' + carved)
     }
-  }
-})
-
-test('Eye and reflection at 47 m · the frieze and hanging corners keep their silhouette', () => {
-  const levels = pairs[0].map((object) => new MeshBVH(object.geometry, { indirect: true }))
-  for (const [yaw, y] of [
-    [0, 1.72],
-    [24, 1.72],
-    [45, 1.72],
-    [36, 19],
-  ]) {
-    // Same image rays for both meshes. Two-pixel pitch around the crown at
-    // a 960 px focal length. Include the outward view from above.
-    const eye = new T.Vector3(0, y, Math.sqrt(47 ** 2 - y * y)).applyAxisAngle(
-      new T.Vector3(0, 1, 0),
-      yaw * rad,
-    )
-    const projection = new T.Matrix4().lookAt(eye, new T.Vector3(0, 15.8, 0), new T.Vector3(0, 1, 0))
-    let area = 0,
-      exchanged = 0
-    const drift = []
-    const ray = new T.Ray(eye)
-    for (let j = -34; j <= 34; j += 2)
-      for (let i = -94; i <= 94; i += 2) {
-        ray.direction.set(i + 0.5, j + 0.5, -960).transformDirection(projection)
-        const a = levels[0].raycastFirst(ray),
-          b = levels[1].raycastFirst(ray)
-        if (a || b) area++
-        if (a && b) drift.push(Math.abs(a.distance - b.distance))
-        else if (a || b) exchanged++
-      }
-    drift.sort((a, b) => a - b)
-    assert.ok(area > 1500 && exchanged / area < 0.004, 'sky/stone exchange at ' + [yaw, y])
-    assert.ok(drift[Math.floor(0.95 * drift.length)] < 0.1, 'depth jump at ' + [yaw, y])
   }
 })

@@ -2,14 +2,14 @@ import * as T from 'three'
 import { boxOf } from '../geometry/numbers.ts'
 
 // The main view uses the city (0), both rows (1,2) and glass (3).
-// Reflection cameras see the same rows on 4 and 5.
-export const reflectedRow = (row: number) => row + 3
+// Mirrors see what `inMirrors` marks (kit.ts).
 
 // From the height of the map most fittings are smaller than a pixel. Take the
 // finest ones out of the frame as the eye climbs, and return them on the way
 // down. Planting stays, since a bed of small leaves still colours the ground.
-// Courts, and whatever stands in them, come in once the eye clears the trees.
-export function aerialDetail(scene: T.Scene) {
+// Courts, and whatever stands in them, come in once the eye clears the trees. Their shade stays on
+// the layer `shade` all the time.
+export function aerialDetail(scene: T.Scene, shade: number) {
   const above: { mesh: T.Object3D; mask: number }[] = []
   scene.traverse((mesh) => {
     if (mesh.userData.fromAir) above.push({ mesh, mask: mesh.layers.mask })
@@ -43,7 +43,7 @@ export function aerialDetail(scene: T.Scene) {
   return (height: number) => {
     if (risen !== height > 12) {
       risen = !risen
-      for (const { mesh, mask } of above) mesh.layers.mask = risen ? mask : 0
+      for (const { mesh, mask } of above) mesh.layers.mask = risen ? mask : mask & (1 << shade)
     }
     const least = height < 120 ? 0 : height * 0.0012
     while (hidden < items.length && items[hidden].size < least) {

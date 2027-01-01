@@ -90,7 +90,7 @@ import {
 } from '../places/bridge/shops/shopStock.ts'
 import linaSkyURL from '../baked/lina-sky.png?url'
 import { reflectedCity } from './kit'
-import { reflectedGround, front } from '../ground/ground'
+import { front } from '../ground/ground'
 import { scans } from '../ground/masonry.ts'
 import { mineral } from '../renderer/mineral'
 import { groundTextures } from '../ground/textures'
@@ -103,7 +103,6 @@ import { sevresMarble } from '../places/south/sevresMarble.ts'
 import { mirrorStreet, polishScans } from '../places/south/galleryPolish.ts'
 import { viewTarget } from '../renderer/viewTarget.ts'
 import { bentGlass } from '../renderer/glass.ts'
-import { reflectedRow } from '../renderer/detail'
 import {
   deck,
   deckSlope,
@@ -1053,10 +1052,7 @@ export function showcase(
   })
   const camera = new T.CubeCamera(0.1, far, target)
   camera.position.set(x, lift === undefined ? 3.22 : deck(x, z) + lift, z)
-  camera.layers.enable(reflectedGround)
   camera.layers.enable(reflectedCity)
-  camera.layers.enable(reflectedRow(1))
-  camera.layers.enable(reflectedRow(2))
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,

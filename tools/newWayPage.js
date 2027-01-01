@@ -17,6 +17,7 @@ export async function stills(canvas, first, camera) {
     await new Promise((done) => setTimeout(done, 700))
   }
   if (!byCard) {
+    draw.mirrorsAtOnce()
     const still = async (view, lens, tile, fov) => {
       // Light in the air comes over the net. Without waiting only its coarsest cells are on the picture.
       do {

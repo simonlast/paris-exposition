@@ -43,7 +43,7 @@ export async function drawWindows(canvas, context, read) {
   const eye = new T.PerspectiveCamera(55, wide / high, 0.1, 500)
   eye.layers.enable(3)
   const pictures = {}
-  const look = async (name, from, at, still, mirrors = reflect) => {
+  const look = async (name, from, at, mirrors = reflect) => {
     eye.position.set(...from)
     eye.lookAt(...at)
     eye.updateMatrixWorld()
@@ -52,7 +52,7 @@ export async function drawWindows(canvas, context, read) {
     )
     for (let i = 0, more = true; more; i++) {
       if (i > 600) throw Error('The windows never come to rest')
-      const update = { renderer, scene, eye, frustum, light: 'walk', still, plant() {} }
+      const update = { renderer, scene, eye, frustum, light: 'walk', plant() {} }
       mirrors.plan(update)
       more = mirrors(update)
       // Files come from beside the page.
@@ -61,11 +61,16 @@ export async function drawWindows(canvas, context, read) {
     renderStatic(renderer, scene, eye)
     pictures[name] = Array.from(await read(wide, high))
   }
-  const along = [[-34, 1.7, -3], [0, 1.7, -8.5], false],
-    across = [[4, 1.7, 9], [3, 1.7, -8], false]
+  const along = [
+      [-34, 1.7, -3],
+      [0, 1.7, -8.5],
+    ],
+    across = [
+      [4, 1.7, 9],
+      [3, 1.7, -8],
+    ]
   await look('windows along a street', ...along)
   await look('windows across a street', ...across)
-  await look('windows with true mirrors', [4, 1.7, 9], [3, 1.7, -8], true)
 
   // The same row of clear glass, whose street comes from the files a build would have made.
   scene.remove(...scene.children.filter((o) => o.name === 'shop window'))
