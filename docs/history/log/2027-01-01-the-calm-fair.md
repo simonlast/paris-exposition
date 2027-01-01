@@ -32,12 +32,18 @@ It loses nothing. Counted with the crowns as they were before calm-9: .9 million
 .5 for 2.5 at 60 m. See-through panes are left
 out there too (`seenThrough`): four draws of them took a third of the mirror's colour.
 
-Of 201 ways to lay colour on, 65 lit tiny triangles at their corners. They were made for the full fair's light,
-and each is one more way at the door and one more draw for every group of its finish. The short light goes without
-(`small`).
+Of 201 ways to lay colour on, 65 light tiny triangles at their corners. Each is one more way at the door and one more
+draw for every group of its finish. The short light was thought to go without, but then a picture takes the card .6
+to 1.2 ms longer (Mac mini, entrance, rising, flight, Moser). So they stay, `small:0` leaves them out, and those
+draws now come behind all others, by way. Before, the way changed twice for every group.
 
 Rising, the card stood still for 5 ms in every picture. The browser turns what it is handed into the card's own
 commands first, 6.5 ms for a picture, and nothing was left to do meanwhile. To find out what shows now goes off as
 soon as it is written and the colours after it: a picture every 16.7 ms rising at 30 m for 19, by the Mac mini.
 All in one piece was tried as well and is worse: then the card waits before each picture (21 ms). `together` in
 switches.ts brings the old way back for timing.
+
+Repeated draws were meant to stand sorted by their program, but the names they were sorted by were lost when
+programs came to be made ahead, so the program changed some 1,060 times a picture. Now draws of one program share
+a part (`partFor` in again.ts), stand next to each other there, and the second draws for tiny triangles come behind
+all others. In the test 600 draws change it at most 150 times, 1,200 before.
