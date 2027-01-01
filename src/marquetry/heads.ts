@@ -8,8 +8,9 @@ import { headSize, startOf } from './file.ts'
 type Words = Uint32Array<ArrayBuffer>
 const bits = new Uint32Array(1)
 const real = new Float32Array(bits.buffer)
-/** The next larger number of those that need only half a word. */
-const up = (v: number) => {
+/** The next larger number of those that need only half a word. What has a minus keeps it (`lines` in cut.ts). */
+const up = (v: number): number => {
+  if (v < 0) return -up(-v)
   real[0] = v
   if (real[0] < v) bits[0]++
   bits[0] = Math.ceil(bits[0] / 65536) * 65536
@@ -83,7 +84,8 @@ export function rounded(given: Words): Words {
       const b = over + 5 * (head[step + i] - 1)
       const away = Math.hypot(real[a] - real[b], real[a + 1] - real[b + 1], real[a + 2] - real[b + 2])
       if (real[a + 3] < away + real[b + 3]) real[a + 3] = up(away + real[b + 3])
-      if (real[a + 4] < real[b + 4]) real[a + 4] = real[b + 4]
+      const least = Math.abs(real[b + 4])
+      if (Math.abs(real[a + 4]) < least) real[a + 4] = real[a + 4] < 0 ? -least : least
     }
   }
   return head

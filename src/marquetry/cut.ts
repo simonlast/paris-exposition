@@ -47,6 +47,8 @@ export type Clusters = {
   step: Int32Array
   /** Ball and error of each step: x, y, z, radius, error. */
   steps: Float32Array
+  /** 1 for each step that is as far off as it is, or nearly, because of thin lines (`lines`). */
+  lines?: Uint8Array
   /** Pieces that each step replaces: where they begin in `from`, one more than there are steps. */
   begin: Uint32Array
   from: Uint32Array
@@ -60,7 +62,7 @@ export type Clusters = {
 }
 
 type Piece = { index: Uint32Array; ball: number[]; step: number; replaced: boolean }
-type Step = { ball: number[]; error: number; from: Piece[] }
+type Step = { ball: number[]; error: number; line: boolean; from: Piece[] }
 
 // The vertices of a shape and those that its simpler steps add.
 class Vertices {
@@ -996,10 +998,26 @@ function reachOf({ from }: Bit, index: Uint32Array, { position: p, place }: Vert
   }
   return far
 }
+const nearly = 0.7
+/** What is so many times as long as wide is a line that a scene may be stricter with. */
+const slender = 5
+/** How much of its surface a part turns one way. Nothing if it is closed, and all if it is a piece of a wall. */
+function facing(index: Uint32Array, p: Float32Array) {
+  const sum = [0, 0, 0]
+  for (let t = 0; t < index.length; t += 3) {
+    const [u, v] = [1, 2].map((k) => [0, 1, 2].map((c) => p[3 * index[t + k] + c] - p[3 * index[t] + c]))
+    for (let c = 0; c < 3; c++) {
+      const [a, b] = [(c + 1) % 3, (c + 2) % 3]
+      sum[c] += (u[a] * v[b] - u[b] * v[a]) / 2
+    }
+  }
+  return Math.hypot(...sum)
+}
 /**
  * How far off thin lines are: wires, strokes of letters, rails. One that moves by half its width no longer
  * lies where it did, sinks into what it lies on and has gaps, long before the same shift would show on a wall.
- * So for a line a shift counts up to three times. `error` is how far off all of it is.
+ * So for a line a shift counts up to three times. `error` is how far off all of it is. `line` tells whether
+ * lines are at least nearly as far off, so that a scene can be stricter with them than with all else.
  */
 function lines(all: Bits, whole: Uint32Array, less: Uint32Array, vertices: Vertices, error: number) {
   const left = new Map<Bit, number[]>()
@@ -1015,21 +1033,29 @@ function lines(all: Bits, whole: Uint32Array, less: Uint32Array, vertices: Verti
   }
   const cornersOf = (from: number[], of: Uint32Array) =>
     Uint32Array.from(from.flatMap((t) => [of[t], of[t + 1], of[t + 2]]))
-  let most = error
+  let most = error,
+    line = nearly * error
   for (const bit of all.bits.values()) {
     // Both sides of it count, so this is never too narrow. It may run to and fro, though.
     if (!bit.area || error < 0.02 * (bit.area / (2 * long(bit)))) continue
-    const wide = bit.area / (2 * reachOf(bit, whole, vertices))
+    const reach = reachOf(bit, whole, vertices),
+      wide = bit.area / (2 * reach)
+    const thin =
+      reach > slender * wide &&
+      reach > slender * (wide + facing(cornersOf(bit.from, whole), vertices.position) / (2 * reach))
     // Nothing that is wide is off by more than it was told.
-    if (Math.min(1.5 * wide, 3 * error) <= most || error < 0.05 * wide) continue
+    if (Math.min(1.5 * wide, 3 * error) <= (thin ? Math.min(line, most) : most) || error < 0.05 * wide)
+      continue
     const own = left.get(bit)
     const off = own
       ? Math.min(wide, strays(cornersOf(bit.from, whole), cornersOf(own, less), vertices.position))
       : wide
     // Thinner than a dot hardly anybody misses it, where a shape may be a dot and a half off.
-    most = Math.max(most, Math.min(1.5 * wide, off * (1 + 2 * Math.min(1, (2 * off) / wide))))
+    const counts = Math.min(1.5 * wide, off * (1 + 2 * Math.min(1, (2 * off) / wide)))
+    most = Math.max(most, counts)
+    if (thin) line = Math.max(line, counts)
   }
-  return most
+  return { error: most, line: line > nearly * error }
 }
 
 /** How far the corners of a shape lie from a simpler one at most, by some two hundred of them. */
@@ -1395,7 +1421,10 @@ export function clusters(
       // plant is a blot.
       const moved =
         massed && !judged ? best.error : Math.max(best.error, (judged ? blot : 1) * vertices.drift(less))
-      const error = massed || !enough(best) ? moved : lines(bits, whole, less, vertices, moved)
+      const { error, line } =
+        massed || !enough(best)
+          ? { error: moved, line: false }
+          : lines(bits, whole, less, vertices, moved)
       const found = enough(best) ? cutUp(less, position, place) : []
       if (!found.length) {
         // Try again beside other neighbours, or its rim would open.
@@ -1407,6 +1436,7 @@ export function clusters(
       const made = steps.push({
         ball: around(parts.map(({ ball }, i) => before[i]?.ball ?? ball)),
         error: Math.max(error, ...before.map((step) => (judged ? rung : 1) * (step?.error ?? 0))),
+        line,
         from: parts,
       })
       for (const part of parts) part.replaced = true
@@ -1425,6 +1455,7 @@ export function clusters(
     ball: Float32Array.from(all.flatMap(({ ball }) => ball)),
     step: Int32Array.from(all, ({ step }) => step),
     steps: Float32Array.from(steps.flatMap(({ ball, error }) => [...ball, error])),
+    lines: Uint8Array.from(steps, ({ line }) => +line),
     begin: new Uint32Array(steps.length + 1),
     from: Uint32Array.from(steps.flatMap(({ from }) => from.map((piece) => number.get(piece)!))),
     top: Uint32Array.from(all.keys()).filter((i) => !all[i].replaced),

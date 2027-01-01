@@ -838,6 +838,10 @@ export type Options = {
    * whoever came by before. Without it the finest is taken that is there, up to a fifth of a dot.
    */
   shade?: number
+  /** The same for shapes that say how `rough` they may be, as views have them. */
+  shadeRough?: number
+  /** How many times as strict all views are with thin lines, such as strokes of letters, as with all else (1). */
+  strict?: number
   /** What is less than so many of them wide is left out (0). */
   least?: number
   /** At most so many bytes on the card for shapes, where it would have room for more. */
@@ -1280,6 +1284,8 @@ export function* joining(
     height: viewHeight = 1300,
     error = usual,
     shade,
+    shadeRough = shade,
+    strict,
     least: thinnest = 0,
     room = Infinity,
     stays,
@@ -2207,11 +2213,16 @@ export function* joining(
       // must not stand in its own shade.
       flat: (probe?.flat ?? shade ?? (0.2 * error) / usual) * texel * (softer.get(camera) ?? 1),
       lax: shade && 1,
+      rougher: shade && shadeRough && shadeRough / shade,
       passing: !!texel && byParts.has(camera),
       // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
-      // may need more than that: a shadow that is a little coarse shows less than a leaf that is.
+      // may need more than that: a shadow that is a little coarse shows less than a leaf that is. But while
+      // something stands before both, neither shows, and whoever asks last holds up the whole.
       weight:
-        by !== views!.eye && !probe?.sameRank && (unseen || unfinished() || (sun && leaps()))
+        by !== views!.eye &&
+        !probe?.sameRank &&
+        !(sun && covered) &&
+        (unseen || unfinished() || (sun && leaps()))
           ? (texel ? 1 : 0.5) * waits()
           : 1,
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
@@ -2678,7 +2689,8 @@ export function* joining(
     const lacking: [number, Omit<Stood, 'shape'>][] = []
     const items = mine.map((item, n): Item => {
       const shape = laid.get(item.whole)
-      const { moves, bends, massed, cuts } = item.whole
+      const { moves, bends, massed, cuts } = item.whole,
+        rough = item.whole.rough !== 1
       const travels = !!(item.carried || item.refill)
       begins.push(before)
       const each = item.whole.cuts.length
@@ -2692,7 +2704,7 @@ export function* joining(
         if (chooser) {
           const from = 4 * Math.abs(base)
           const step = 4 * wide
-          const some = { data, from, step, many, base, moves, bends, massed, travels, item: n }
+          const some = { data, from, step, many, base, moves, bends, massed, rough, travels, item: n }
           if (!shape) {
             lacking.push([n, some])
             continue
@@ -3072,7 +3084,7 @@ export function* joining(
       const most = Math.min(probe?.room ?? roomFor(!!card), room)
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
-      store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share, metre, recalls)
+      store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share, metre, strict, recalls)
       store.expect(later)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners, metre)

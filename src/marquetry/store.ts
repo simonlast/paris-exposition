@@ -58,7 +58,8 @@ export type Shape = Pieces & {
   /** How many copies of it stand in the scene, if that was told. */
   copies?: number
   /** How many times as far off as others it may be. The errors of its steps are told too small by that. */
-  rough?: number
+  /** How far off each step is, where `steps` has another number for it as views are to be stricter or laxer with it. */
+  real?: Float32Array
 }
 type Inner = Shape & {
   number: number
@@ -76,15 +77,38 @@ type Inner = Shape & {
  * `shade` says that it also throws another shadow until those have come.
  */
 export type Everywhere = { outline?: number; later: number; share?: number; shade?: boolean }
-/** From which error in metres on the steps of a shape come early. */
-export function laterOf(
-  { later, share }: Everywhere,
-  { steps, rough = 1 }: Pick<Shape, 'steps' | 'rough'>,
+/**
+ * The steps of a shape as views are to see them: one may be `rough` times as far off as others, but where lines are
+ * what is off, it counts `strict` times. No step is better than one that it was made from, or both would be drawn.
+ */
+export function asSeen(
+  { steps, lines, step, begin, from }: Pick<Pieces, 'steps' | 'lines' | 'step' | 'begin' | 'from'>,
+  rough: number,
+  strict: number,
 ) {
+  const out = steps.slice()
+  for (let s = 0; s < begin.length - 1; s++) out[5 * s + 4] *= lines?.[s] ? strict : 1 / rough
+  // In a file what a step was made from comes behind it, so once through is enough.
+  for (let again = true; again;) {
+    again = false
+    for (let s = begin.length - 2; s >= 0; s--)
+      for (let k = begin[s]; k < begin[s + 1]; k++) {
+        const under = step[from[k]]
+        if (under < 0 || out[5 * under + 4] <= out[5 * s + 4]) continue
+        out[5 * s + 4] = out[5 * under + 4]
+        again = true
+      }
+  }
+  return out
+}
+const realError = ({ steps, real }: Pick<Shape, 'steps' | 'real'>, s: number) =>
+  real?.[s] ?? steps[5 * s + 4]
+/** From which error in metres on the steps of a shape come early. */
+export function laterOf({ later, share }: Everywhere, shape: Pick<Shape, 'steps' | 'real'>) {
   if (!share) return later
   let largest = 0
-  for (let i = 4; i < steps.length; i += 5) largest = Math.max(largest, steps[i])
-  return Math.min(later, share * largest * rough)
+  for (let s = 0; s < shape.steps.length / 5; s++) largest = Math.max(largest, realError(shape, s))
+  return Math.min(later, share * largest)
 }
 /** What serves both, if two that share a shape say otherwise. */
 export const everywhereOf = (a?: Everywhere, b?: Everywhere): Everywhere | undefined =>
@@ -190,9 +214,9 @@ const aheadOf = 1 / 32
  * How far off a shape is without a step, as a share of its width, if it has no outline then. `metre` is how
  * long one is in the scene.
  */
-export function offWithout({ steps, rough = 1 }: Shape, step: number, metre = 1) {
-  const radius = steps[5 * step + 3],
-    error = steps[5 * step + 4] * rough
+export function offWithout(shape: Shape, step: number, metre = 1) {
+  const radius = shape.steps[5 * step + 3],
+    error = realError(shape, step)
   const off = error / (2 * radius)
   return error >= coarsest * metre && off >= shapeless ? off : 0
 }
@@ -300,6 +324,8 @@ export function storeOf(
   share = 0.94,
   /** How long a metre is in the scene. */
   metre = 1,
+  /** How many times as strict all views are with thin lines as with all else. */
+  strict = 1,
   /**
    * The card has room for one place, and to read another one again takes a second. So many bytes of what
    * went to the card stay in memory as well, packed, which is two or three times as much there.
@@ -1066,9 +1092,11 @@ export function storeOf(
     const pieces = readPieces(head)
     if (wide) pieces.steps = putRight(pieces, wide)
     // All that chooses goes by these, on the card and here. What has to be there always goes by the true ones.
-    if (rough !== 1) pieces.steps = pieces.steps.map((v, i) => (i % 5 === 4 ? v / rough : v))
+    const real = pieces.steps.filter((_, i) => i % 5 === 4)
+    const other = rough !== 1 || (strict !== 1 && !!pieces.lines?.some(Boolean))
+    if (other) pieces.steps = asSeen(pieces, rough, Math.max(strict, 1 / rough))
     const shape = readied(pieces, source, readerOf) as Inner
-    shape.rough = rough
+    if (other) shape.real = real
     shape.everywhere = everywhere
     shape.number = shapes.push(shape) - 1
     worst = undefined
@@ -1207,7 +1235,7 @@ export function storeOf(
       const later = shape.everywhere ? laterOf(shape.everywhere, shape) : Infinity
       const stays = stayed?.(shape)
       for (let step = 0; step < shape.state.length; step++) {
-        const error = shape.steps[5 * step + 4] * (shape.rough ?? 1)
+        const error = realError(shape, step)
         const off = error >= outline ? 1 + error : offWithout(shape, step, metre)
         if (off) worst.push({ shape, step, off })
         else if (error >= later || stays?.(step)) often.push({ shape, step, error })
