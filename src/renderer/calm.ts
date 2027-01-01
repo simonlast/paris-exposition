@@ -78,7 +78,7 @@ const usual = {
    * just this eye, so their mirrors never lag, jump or tear.
    */
   mirrors: 448,
-  /** So many dots all shop windows and signs that have a mirror of their own share in a picture, 0 for none. */
+  /** So many dots the shop window or sign that stands largest before the eye has for its own mirror, 0 for none. */
   panes: 2e5,
   /**
    * How many times as far off as in the view a shape may be in them, in dots of their own, which are larger already.
