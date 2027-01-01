@@ -622,6 +622,8 @@ export type AroundUpdate = {
   landing?: boolean
   /** What is asked before something is drawn that could come later. Without it, all may come. */
   allowance?: Allowance
+  /** Whether this is a further step for a picture that had one already. */
+  further?: boolean
 }
 /** `taken` are the pictures taken ahead, and `side` the dots of a side while one is drawn. */
 export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sideDots) {
@@ -1394,7 +1396,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       (pool) => fills(pool, eye) > (rows.some((row) => row?.pools.includes(pool)) ? 2e-3 : 3e-3),
     )
     if (calmFair) {
-      freshMirrors(update, large)
+      if (!update.further) freshMirrors(update, large)
       return false
     }
     onTheWay(update, large)
@@ -1600,7 +1602,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
           fading ||= shown.w < 1
         }
       }
-      if (busy) return wanted.length > 0
+      if (busy && !calmFair) return wanted.length > 0
       // Nobody needs the side view once every picture is whole.
       if (!fading || resting) dropFlat()
       return fading

@@ -825,8 +825,9 @@ export async function world(
   let goes = 1
   /** What asks whether something may come in this picture. All but `pictures` draw a part of the fair. */
   const laterOf = (name: string, draws = true) => joined?.allowance.of(name, draws) ?? freely
-  const stepPools = (light: string, hidden: (box: T.Box3) => boolean) => {
+  const stepPools = (light: string, hidden: (box: T.Box3) => boolean, further = false) => {
     return aroundPools.step({
+      further,
       renderer,
       scene,
       eye: camera,
@@ -1303,7 +1304,7 @@ export async function world(
     if (!probe?.withoutMirrors && (calmFair || moved || relit || poolsLeft)) {
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
-      for (let n = 0; n < goes && (!n || poolsLeft); n++) poolsLeft = stepPools(light, hidden)
+      for (let n = 0; n < goes && (!n || poolsLeft); n++) poolsLeft = stepPools(light, hidden, n > 0)
       // Asked for once this frame is over, or it would be taken as drawn already.
       if (aroundPools.waiting()) queueMicrotask(() => window.dispatchEvent(new Event('picture')))
       water.material.uniforms.indirect.value = false

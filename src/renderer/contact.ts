@@ -22,7 +22,6 @@ import { roomEye } from '../light/roomEyes.ts'
 import { softHere, softUnit } from '../light/air.ts'
 import { lightKept } from '../light/name.ts'
 import { calm as calmFair } from './calm.ts'
-import { placedEye } from './placedEye.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
@@ -703,6 +702,7 @@ export function contactPass() {
     new T.ShaderMaterial({
       uniforms: { frame: uniforms.frame, zBuffer: uniforms.zBuffer },
       depthTest: false,
+      defines: only ? { ONLY: 1 } : {},
       depthWrite: false,
       vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader: `varying vec2 st;uniform sampler2D frame;uniform highp sampler2D zBuffer;
@@ -795,7 +795,6 @@ export function contactPass() {
   iris.frustumCulled = false
   const stood = new T.Vector3(),
     faced = new T.Quaternion()
-  const placed = calmFair && placedEye()
   let then = 0,
     dazzled = false
   // Only the iris takes time. A jump to another place starts it afresh.
@@ -953,35 +952,24 @@ export function contactPass() {
     }
     const [next, last] = eyes
     iris.material.uniforms.opened.value = last.texture
-    if (placed) {
-      uniforms.indoors.value = placed.at(
-        camera.position,
-        uniforms.looked.value.x || 1,
-        last.texture,
-        uniforms.lapse.value,
-      )
-      renderer.setRenderTarget(next)
-      if (opens !== 'stays') renderer.render(placed.mesh, screen)
-    } else {
-      const { share, opened } = roomEye(camera.position)
-      uniforms.indoors.value = share
-      // An eye that follows less stays nearer to what suits a street half in the sun.
-      const holds = finish && uniforms.looked.value.x > 0 ? (1 - finish.adapts) * (1 - share) : 0
-      const fixed = share + holds
-      const street = sunnyEye / uniforms.looked.value.x
-      iris.material.uniforms.settled.value.set(
-        holds ? 2 ** ((share * Math.log2(opened) + holds * Math.log2(street)) / fixed) : opened,
-        fixed,
-      )
-      if (opens !== 'stays') {
-        if (uniforms.looked.value.x > 0 && uniforms.walk.value > 0) {
-          showOf(spotted.geometry, seenOf(part))
-          renderer.setRenderTarget(spots)
-          renderer.render(spotted, screen)
-        }
-        renderer.setRenderTarget(next)
-        renderer.render(iris, screen)
+    const { share, opened } = roomEye(camera.position)
+    uniforms.indoors.value = share
+    // An eye that follows less stays nearer to what suits a street half in the sun.
+    const holds = finish && uniforms.looked.value.x > 0 ? (1 - finish.adapts) * (1 - share) : 0
+    const fixed = share + holds
+    const street = sunnyEye / uniforms.looked.value.x
+    iris.material.uniforms.settled.value.set(
+      holds ? 2 ** ((share * Math.log2(opened) + holds * Math.log2(street)) / fixed) : opened,
+      fixed,
+    )
+    if (opens !== 'stays') {
+      if (uniforms.looked.value.x > 0 && uniforms.walk.value > 0) {
+        showOf(spotted.geometry, seenOf(part))
+        renderer.setRenderTarget(spots)
+        renderer.render(spotted, screen)
       }
+      renderer.setRenderTarget(next)
+      renderer.render(iris, screen)
     }
     if (probe?.light)
       for (const [target, held] of [

@@ -3,9 +3,11 @@
 1 January 2027. Simon wants a fair that is smooth and has no bugs first, and may show less for it. `?calm` in the address, or the page calm.html, opens it. The usual fair is as it was.
 
 - **One picture for each place.** It asks nowhere whether one moves. 1.2 million dots always, no larger sheet laid out from fewer, and each picture is made of itself alone. In a small scene 1.6 in a hundred dots changed by more than 12 levels after stopping while earlier pictures were taken in, and 1 in 10,000 without.
-- **Still mirrors.** Pools and windows show the pictures that were taken of their surroundings when the site was built, and the river mirrors the sky. Nothing is drawn a second time for a mirror.
-- **The eye** opens by the place, and not by what is in view.
-- **Steps left out:** the shade of corners, the eye's own look at the picture, mirrors, the larger sheet.
+- **Mirrors are never old.** Each picture draws the pools and the river that it shows for just its own eye, 560 dots high for a whole view. The pictures of their surroundings from the build tore beside a pool: pillars fell into rows of dots. They stay for pools far off.
+- **Windows** show the picture of the street from the build, all of it as if equally far away. Looked up by the depth of each dot it tore at every edge.
+- **The eye** opens as in the usual fair. Set by the place alone, for a street in the sun, shade had a third of its light. The light in the air at a place doesn't tell it either: before a black shop front the eye opens six times as far as in the street, and the air there has two thirds of the street's light.
+- **Steps left out:** the shade of corners, all that was taken from earlier pictures, the larger sheet, coarser copies of the picture. One step after the scene does the rest.
+- **A short light**, for now only with `?calm=plain:1`: the sun with one shade, the soft light of the air, a plain gloss and the haze (`src/renderer/plainLight.ts`). In one colour all surfaces of a view took .3 to 1.8 ms and not 2.4 to 7.9, so how they are worked out is what a picture costs.
 - Its numbers stand in `src/renderer/calm.ts`. For trials others can stand in the address: `?calm=dots:1.6e6,corners:1`.
 
-Seen so far in a small scene only. Its time on a card comes from the Mac mini.
+Seen here at six places, drawn in software. Its time on a card comes from the Mac mini.
