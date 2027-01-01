@@ -243,41 +243,6 @@ export function riverMirrorAhead() {
   }
 }
 
-// Project the entire flat water mesh onto the top of the nearer bank.
-// Every ray from the eye crosses y=0 at the same fraction t. Its footprint
-// there is a scaled rectangle in bank coordinates, even for a cropped lens.
-// Reject only if that whole rectangle lies on a single solid upper slab.
-// See landscape.ts. Clearance covers the rounded survey bearing and seams.
-const bankScale = 1 / Math.hypot(1, waterPlane.gradient)
-export function riverBehindBank(eye: T.PerspectiveCamera) {
-  const { x, y, z } = eye.position
-  if (y <= eye.near || y > 30) return false
-  const { halfLength, halfWidth, gradient } = waterPlane
-  const bank = (z + gradient * x) * bankScale
-  const side = Math.sign(bank)
-  const t = y / (y - waterLevel)
-  const end = (x - gradient * z) * bankScale * (1 - t) + side * 56 * gradient * bankScale
-  const inland = Math.abs(bank) * (1 - t) - 56 * bankScale
-  const reach = halfLength * t
-  // The ledge of the tram is open to the sky, so on that bank the ground is
-  // whole only from the street wall on.
-  const edge = side < 0 ? Math.max(northApron.back, farBank.inner + 0.35) : eastApron.back
-  if (
-    inland - halfWidth * t <= edge + 0.05 ||
-    inland + halfWidth * t >= 1201 ||
-    end - reach <= 1 - landWest ||
-    end + reach >= landEast - 1 ||
-    (side > 0 && end + reach >= southTurn - 0.05)
-  )
-    return false
-  // A near plane cutting into the pavement can see through the top face.
-  for (let i = 0; i < 4; i++) {
-    const near = cornerRay.set((i & 1) * 2 - 1, (i & 2) - 1, -1).unproject(eye)
-    if (!(near.y > 0.05)) return false
-  }
-  return true
-}
-
 // The central slab is higher than the approach. Get conservative x
 // limits on the horizontal strip of water by intersecting each side
 // plane n·p+c >= 0 with y=-8 and |w|<=57, w=z+0.1x. The least
@@ -323,6 +288,65 @@ function riverUpTo(view: T.Frustum, { x, y, z }: T.Vector3) {
       ),
     )
   return far
+}
+// The open water of each of those boxes, as flat shapes of four corners. Long boxes are cut across, as
+// what hides one end of them needn't be what hides the other.
+const across = (x: number, near: number, far: number) => [near, far].map((z) => [x, z])
+const sheets = waters.map((box, i) => {
+  const { min, max } = box
+  const pieces = Math.ceil((max.x - min.x) / 60)
+  const ends = Array.from({ length: pieces + 1 }, (_, k) => {
+    const x = min.x + ((max.x - min.x) * k) / pieces
+    return reaches[i] ? across(x, -58 - 0.1 * x, 58 - 0.1 * x) : across(x, min.z, max.z)
+  })
+  return { box, shapes: ends.slice(1).map((end, k) => [...ends[k], ...end]) }
+})
+// Past its turn the southern bank draws back from the river. There its slab begins so far inland.
+const southBend = 112
+const bankScale = 1 / Math.hypot(1, waterPlane.gradient)
+/** Where the sight of each water in the view goes through the height of the street, by its four corners. */
+export function riverThroughStreet({ x, y, z }: T.Vector3, view?: T.Frustum) {
+  // Every ray from the eye crosses y=0 at the same fraction of its way to the water.
+  const t = y / (y - waterLevel)
+  return sheets
+    .filter(({ box }) => !view || view.intersectsBox(box))
+    .flatMap(({ shapes }) => shapes)
+    .map((corners) => corners.map(([u, v]) => [x + (u - x) * t, z + (v - z) * t]))
+}
+/**
+ * Whether the street hides all water in the view. Only if the sight of each part of the river goes through
+ * the solid upper slab of one bank. See landscape.ts. Parts out of view don't count, or from a place inland
+ * the far ends of the river would always keep its mirror.
+ */
+export function riverBehindBank(eye: T.PerspectiveCamera, view?: T.Frustum) {
+  const { y } = eye.position
+  if (y <= eye.near || y > 30) return false
+  const solid = (corners: number[][]) => {
+    const bank = corners.map(([x, z]) => (z + waterPlane.gradient * x) * bankScale),
+      along = corners.map(([x, z]) => (x - waterPlane.gradient * z) * bankScale)
+    const north = bank[0] < 0
+    const inland = bank.map((b) => (north ? -b : b) - 56)
+    // The ledge of the tram is open to the sky, so on that bank the ground is
+    // whole only from the street wall on.
+    const turned = !north && Math.max(...along) >= southTurn - 0.05
+    const edge = north
+      ? Math.max(northApron.back, farBank.inner + 0.35)
+      : Math.max(eastApron.back, turned ? southBend : 0)
+    // Clearance covers the rounded survey bearing and seams.
+    return (
+      Math.min(...inland) > edge + 0.05 &&
+      Math.max(...inland) < 1201 &&
+      Math.min(...along) > 1 - landWest &&
+      Math.max(...along) < landEast - 1
+    )
+  }
+  if (!riverThroughStreet(eye.position, view).every(solid)) return false
+  // A near plane cutting into the pavement can see through the top face.
+  for (let i = 0; i < 4; i++) {
+    const near = cornerRay.set((i & 1) * 2 - 1, (i & 2) - 1, -1).unproject(eye)
+    if (!(near.y > 0.05)) return false
+  }
+  return true
 }
 const clipMatrix = new T.Matrix4(),
   view = new T.Frustum()

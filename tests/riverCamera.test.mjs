@@ -349,6 +349,19 @@ test('Seine · bank culling respects the bend, near plane, flight and upper quay
     eye.updateMatrixWorld()
     assert.equal(riverBehindBank(eye), hidden, [x, y, z].join(','))
   }
+  // From a place inland the far ends of the river may show, but only in a view that holds them.
+  eye.position.set(51.3, 2.42, 208.4)
+  const frustum = new T.Frustum()
+  for (let yaw = 0; yaw < 360; yaw += 10) {
+    eye.rotation.y = yaw * rad
+    eye.updateMatrixWorld()
+    frustum.setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+    )
+    if (Math.abs(((yaw + 180) % 360) - 180) <= 80)
+      assert.ok(riverBehindBank(eye, frustum), `Looking ${yaw}`)
+  }
+  eye.rotation.set(0, 0, 0)
   eye.position.set(0, 1.62, 169)
   eye.rotation.x = -Math.PI / 4
   eye.updateMatrixWorld()

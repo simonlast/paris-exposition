@@ -1374,7 +1374,8 @@ export async function world(
     }
     // The sky moves about a pixel per second in the reflection. Refresh it
     // even when the eye rests. Beside a photograph, and with reduced motion, time stands still.
-    const reflects = riverInView(frustum) && !riverBehindBank(camera) && !riverBehindDeck(camera, true)
+    const reflects =
+      riverInView(frustum) && !riverBehindBank(camera, frustum) && !riverBehindDeck(camera, true)
     const asks = !lens && !calmFair && riverGlimpse.awaited(camera)
     // Whether any of it shows is only known a few pictures later. The calm fair doesn't ask and draws it always.
     const hides = reflects && !calmFair && !lens && (asks || !riverGlimpse.likely(camera))
