@@ -51,14 +51,18 @@ jobs:
           key=$(bash tools/publish/key.sh "$COMMIT")
           echo "key=$key" >> "$GITHUB_OUTPUT"
           live=$(curl -fsS --max-time 10 "https://simonlast.org/paris-exposition/release.json?$RANDOM" || true)
+          beside=$(sed '/^#/d' tools/publish/beside.txt | sha256sum | cut -c1-12)
           echo "Live now: $live. Asked for: $key"
           # Notes and tests change nothing for a visitor.
-          case "$live" in *"\"build\":\"$key\""*) echo '::notice::Already live' ;; *) echo 'go=true' >> "$GITHUB_OUTPUT" ;; esac
+          case "$live" in *"\"build\":\"$key\""*"\"beside\":\"$beside\""*) echo '::notice::Already live' ;; *) echo 'go=true' >> "$GITHUB_OUTPUT" ;; esac
       - if: steps.plan.outputs.go
         run: bash tools/publish/prepare.sh "$COMMIT"
       # Set these aside before the older ones join them.
       - if: steps.plan.outputs.go
         run: cp -r dist/assets "$RUNNER_TEMP/live-assets" && bash tools/publish/keep.sh
+      # Trial versions at addresses of their own. The live page stays as it was checked.
+      - if: steps.plan.outputs.go
+        run: bash tools/publish/beside.sh
       - if: steps.plan.outputs.go
         uses: actions/upload-pages-artifact@v4
         with:

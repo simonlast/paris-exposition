@@ -41,6 +41,15 @@ Any thread can publish its own finished work this way when it touches one place 
 
 This puts the stored build of that commit back. Builds are kept for two weeks, and an older one is built again. Visitors with the faulty page open or cached move to the earlier one on their next visit. Then revert or fix the fault on main, because the next merge publishes main.
 
+## A trial beside the live page
+
+A version that isn't ready to take the live page's place can stand beside it, at `https://simonlast.org/paris-exposition/<name>.html`. Both have the same scripts of their own and share photographs and shapes, and the live page doesn't change.
+
+1. Open a draft pull request for the trial, with main joined. Its job `site` builds it, sends its shapes to the bucket and keeps the build for two weeks. It needs a fitting pack of shaders as any release does.
+2. Write its name and full commit into [beside.txt](../tools/publish/beside.txt) on main. [beside.sh](../tools/publish/beside.sh) then lays that build beside the live one, now and with every later release. Another commit there replaces it, and without its line it goes.
+
+Files of `public/` that both have must be the same, new ones are fine. A trial that differs there, has no stored build or makes the site larger than 950 MB is left out with a warning in the log of `publish`, and the release goes out without it.
+
 ## Where the shapes live
 
 The new renderer reads shapes that are cut when the site is built, about 1 GB. They are too many for GitHub Pages and go to a bucket at Cloudflare R2. [src/loading/shapesHome.txt](../src/loading/shapesHome.txt) is the address of that bucket. It is also the switch: a site that is built with its shapes draws with the new renderer, and one without them as before. While the file is empty, nothing is cut and nothing is sent. Once it is filled in, the job `site` cuts what changed, builds the page with those addresses and sends the files with [shapes.sh](../tools/publish/shapes.sh). A file is named by what is in it, so releases don't disturb each other. [tidy.sh](../tools/publish/tidy.sh) lists what only releases older than the last three read, and deletes it once `tools/publish/tidy.txt` holds the sum of that list. After that an older release can't be put back: on 25 December everything before release 52 went. The job fails if one is missing in the bucket. [shapes.yml](../.github/workflows/shapes.yml) tries the keys, the bucket and its address with one small file, and the whole way of a release up to the bucket when a commit says `[send shapes]`. With the files goes a list, `cuts.json`, of what was cut and where it lies. A machine that has no shapes of its own, such as that of a new pull request, reads back from there whatever is unchanged and cuts only the rest ([cutBefore.mjs](../tools/cutBefore.mjs)). Without the list a cut takes 25 to 33 minutes.
