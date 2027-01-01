@@ -433,8 +433,9 @@ function mount({ sweep, panel, loft }: Studio) {
     z,
     y,
     0,
+    // Its back stands in the web of the arch, which lies deeper here than the rim.
     [
-      [0.84, 0.295],
+      [0.84, 0.2],
       [1, 0.397],
       [0.96, 0.43],
       [0.46, 0.456],

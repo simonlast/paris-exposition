@@ -2,7 +2,6 @@ import * as T from 'three'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { bridgeCasting, ironDatum, ironPitch, underBridge } from '../src/places/bridge/bridgeIron.ts'
-import { reflectedCity } from '../src/kit/kit.ts'
 import { ribTop } from '../src/places/bridge/bridgeProfile.ts'
 
 test('Rol 751 · shortened castings seat on the rib either side of the key', () => {
@@ -48,10 +47,10 @@ test('Rol 751 · shortened castings seat on the rib either side of the key', () 
   }
 })
 
-test('The web and reflected fascia clear the upper flange across the crown', () => {
+test('The web clears the upper flange across the crown', () => {
   const ray = new T.Raycaster()
-  for (const layer of [underBridge, reflectedCity]) {
-    const web = new T.Mesh(bridgeCasting(layer))
+  {
+    const web = new T.Mesh(bridgeCasting(underBridge))
     for (let j = -5; j <= 5; j++) {
       const z = j * ironPitch
       ray.set(new T.Vector3(20.8, ribTop(z) - 0.05, z), new T.Vector3(-1, 0, 0))

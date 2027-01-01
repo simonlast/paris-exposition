@@ -3,7 +3,6 @@
 // flat iron, and the bent iron chair with a round pierced seat. Every garden,
 // terrace and forecourt places them from here with chair() in index.ts.
 import * as T from 'three'
-import { keepTiers } from '../../renderer/tiers.ts'
 import { fuse, painted, sheet, type V3 } from '../southKit.ts'
 
 const both = [-1, 1]
@@ -206,7 +205,7 @@ const cross = { y: 0.236, z: 0.0055 }
 
 // `fine` is what an eye a few steps away sees. The plain one stands in from
 // some thirty metres on.
-function slatForm(seed: number, shut: boolean, fine: boolean) {
+function slatForm(seed: number, shut: boolean) {
   const paint = ironPaint(seed)
   // Shut, the four irons lie together and the seat hangs along them.
   const leg = ([x, y, z]: V3): V3 => (shut ? [x, y, z * 0.16 - 0.045 + 0.05 * y] : [x, y, z])
@@ -221,7 +220,7 @@ function slatForm(seed: number, shut: boolean, fine: boolean) {
   for (const s of both) {
     parts.push(
       // The long iron runs outside everything, clear of the seat.
-      ...strap(path(stile, s * 0.2055, fine ? 26 : 5), 0.0165, 0.006, paint),
+      ...strap(path(stile, s * 0.2055, 26), 0.0165, 0.006, paint),
       // The short one ends below the slats, pinned to the front of the rail.
       ...strap(
         path(
@@ -231,7 +230,7 @@ function slatForm(seed: number, shut: boolean, fine: boolean) {
             [0, 0.424, 0.163],
           ],
           s * 0.1985,
-          fine ? 4 : 1,
+          4,
         ),
         0.0165,
         0.006,
@@ -251,30 +250,24 @@ function slatForm(seed: number, shut: boolean, fine: boolean) {
   }
   // Rods tie the irons at the crossing and near the ground.
   const tie = (half: number, y: number, z: number, r: number) =>
-    rod(
-      [new T.Vector3(...leg([-half, y, z])), new T.Vector3(...leg([half, y, z]))],
-      r,
-      paint,
-      fine ? 6 : 3,
-    )
+    rod([new T.Vector3(...leg([-half, y, z])), new T.Vector3(...leg([half, y, z]))], r, paint, 6)
   parts.push(tie(0.206, cross.y, cross.z, 0.0042))
   parts.push(tie(0.2035, 0.05, 0.189, 0.0042), tie(0.1965, 0.05, -0.198, 0.0042))
-  if (fine)
-    for (const s of both) {
-      // Rivet heads at the crossing, the hinge and the front pin.
-      for (const [y, z] of [
-        [cross.y, cross.z],
-        [seat.top - 0.022, -0.178],
-        [0.4235, 0.1625],
-      ] as const) {
-        // The pin at the front joins the short iron to the rail inside it.
-        const out = z > 0.1 ? 0.2028 : 0.2102
-        const [, Y, Z] = leg([0, y, z])
-        const g = new T.CylinderGeometry(0.0058, 0.0075, 0.004, 8).rotateZ((-s * Math.PI) / 2)
-        g.deleteAttribute('uv')
-        parts.push(painted(g.translate(s * out, Y, Z), paint))
-      }
+  for (const s of both) {
+    // Rivet heads at the crossing, the hinge and the front pin.
+    for (const [y, z] of [
+      [cross.y, cross.z],
+      [seat.top - 0.022, -0.178],
+      [0.4235, 0.1625],
+    ] as const) {
+      // The pin at the front joins the short iron to the rail inside it.
+      const out = z > 0.1 ? 0.2028 : 0.2102
+      const [, Y, Z] = leg([0, y, z])
+      const g = new T.CylinderGeometry(0.0058, 0.0075, 0.004, 8).rotateZ((-s * Math.PI) / 2)
+      g.deleteAttribute('uv')
+      parts.push(painted(g.translate(s * out, Y, Z), paint))
     }
+  }
   const grain = (wood: number, k: number) => (x: number, across: number) => {
     const streak = noise(across * 420 + 5 * k, x * 4 + k, seed + 11),
       stain = noise(x * 9 + k * 3, across * 30, seed + 17)
@@ -284,7 +277,7 @@ function slatForm(seed: number, shut: boolean, fine: boolean) {
     return stain > 0.7 ? blend(c, 0x8f8677, 0.35) : c
   }
   const evenly = (n: number) => Array.from({ length: n + 1 }, (_, i) => (2 * i) / n - 1)
-  const runs = evenly(fine ? 10 : 1)
+  const runs = evenly(10)
   for (let i = 0; i < seat.slats; i++) {
     const r = (n: number) => roll(i, n, seed) - 0.5
     const z0 = seat.front - (i + 0.5) * seat.pitch,
@@ -293,7 +286,7 @@ function slatForm(seed: number, shut: boolean, fine: boolean) {
     parts.push(
       ...board(
         seat.half + 0.004 * r(3),
-        fine ? eased(0.042, 0.0135, 0.0025) : plain(0.042, 0.0135),
+        eased(0.042, 0.0135, 0.0025),
         runs,
         () => 1,
         // A hand's breadth of dip towards the middle, worn by use.
@@ -306,22 +299,19 @@ function slatForm(seed: number, shut: boolean, fine: boolean) {
         grain(woods[Math.floor(roll(i, 5, seed) * woods.length)], i),
       ),
     )
-    if (fine)
-      for (const s of both) {
-        const g = new T.CircleGeometry(0.0034, 9).rotateX(-Math.PI / 2)
-        g.deleteAttribute('uv')
-        const p = g.translate(s * 0.184, seat.top + lift + 0.0009, z0 + skew * s * 0.92).attributes
-          .position
-        for (let k = 0; k < p.count; k++) p.setXYZ(k, ...flap([p.getX(k), p.getY(k), p.getZ(k)]))
-        g.computeVertexNormals()
-        parts.push(painted(g, 0x5a4c3f))
-      }
+    for (const s of both) {
+      const g = new T.CircleGeometry(0.0034, 9).rotateX(-Math.PI / 2)
+      g.deleteAttribute('uv')
+      const p = g.translate(s * 0.184, seat.top + lift + 0.0009, z0 + skew * s * 0.92).attributes
+        .position
+      for (let k = 0; k < p.count; k++) p.setXYZ(k, ...flap([p.getX(k), p.getY(k), p.getZ(k)]))
+      g.computeVertexNormals()
+      parts.push(painted(g, 0x5a4c3f))
+    }
   }
   // Two bowed boards with rounded ends, screwed to the front of the irons.
   const tip = [0, 0.15, 0.4, 0.7, 1].map((t) => 1 - (0.02 * t) / 0.225)
-  const wide = fine
-    ? [...tip.map((x) => -x), -0.7, -0.45, -0.2, 0, 0.2, 0.45, 0.7, ...[...tip].reverse()]
-    : evenly(4)
+  const wide = [...tip.map((x) => -x), -0.7, -0.45, -0.2, 0, 0.2, 0.45, 0.7, ...[...tip].reverse()]
   // A board keeps its thickness and its bow when the irons are shut.
   const ahead = (p: V3, by: number): V3 => {
     const [x, y, z] = leg(p)
@@ -334,13 +324,13 @@ function slatForm(seed: number, shut: boolean, fine: boolean) {
     const half = 0.225
     const round = (x: number) => {
       const d = (half - Math.abs(x) * half) / 0.02
-      return fine && d < 1 ? 0.4 + 0.6 * Math.sqrt(1 - (1 - d) ** 2) : 1
+      return d < 1 ? 0.4 + 0.6 * Math.sqrt(1 - (1 - d) ** 2) : 1
     }
     parts.push(
       ...board(
         half,
         // The face towards the sitter is up in the section.
-        fine ? eased(h, 0.015, 0.003) : plain(h, 0.015),
+        eased(h, 0.015, 0.003),
         wide,
         round,
         (x, a, b) => ahead([x, y - a, z], 0.0165 + b + a * 0.29 - 0.016 * (1 - (x / 0.2055) ** 2)),
@@ -348,14 +338,13 @@ function slatForm(seed: number, shut: boolean, fine: boolean) {
         grain(blend(woods[Math.floor(roll(k, 9, seed) * woods.length)], 0x8f8072, 0.26), 20 + k),
       ),
     )
-    if (fine)
-      for (const s of both)
-        for (const v of [-0.011, 0.011]) {
-          const [X, Y, Z] = ahead([s * 0.2055, y + v, z], 0.0165 + 0.0078 - v * 0.29)
-          const g = new T.CircleGeometry(0.0036, 9).rotateX(-0.28).translate(X, Y, Z + 0.0004)
-          g.deleteAttribute('uv')
-          parts.push(painted(g, 0x5a4c3f))
-        }
+    for (const s of both)
+      for (const v of [-0.011, 0.011]) {
+        const [X, Y, Z] = ahead([s * 0.2055, y + v, z], 0.0165 + 0.0078 - v * 0.29)
+        const g = new T.CircleGeometry(0.0036, 9).rotateX(-0.28).translate(X, Y, Z + 0.0004)
+        g.deleteAttribute('uv')
+        parts.push(painted(g, 0x5a4c3f))
+      }
   }
   return fuse(...parts)
 }
@@ -392,11 +381,11 @@ function stitch(index: number[], at: number[], ring: number[], hole: number[]) {
 }
 
 // A round sheet with rings of small holes inside a rolled rim.
-function pierced(fine: boolean, paint: (x: number, y: number, z: number) => number, seed: number) {
+function pierced(paint: (x: number, y: number, z: number) => number, seed: number) {
   const worn = (x: number, _y: number, z: number) => {
     const n = noise(x * 24, z * 24, seed + 5),
       middle = Math.max(0, 1 - Math.hypot(x, z) / 0.16)
-    return tone(blend(0x9a8d7c, 0xc4baa8, 0.25 + 0.5 * n * (0.4 + middle)), fine ? 1 : 0.86)
+    return tone(blend(0x9a8d7c, 0xc4baa8, 0.25 + 0.5 * n * (0.4 + middle)), 1)
   }
   const inner = 0.19
   const parts: T.BufferGeometry[] = []
@@ -408,7 +397,7 @@ function pierced(fine: boolean, paint: (x: number, y: number, z: number) => numb
     g.deleteAttribute('uv')
     return painted(g, colour)
   }
-  const sides = fine ? 60 : 14
+  const sides = 60
   // The thin rolled rim.
   parts.push(
     lathe(
@@ -426,27 +415,7 @@ function pierced(fine: boolean, paint: (x: number, y: number, z: number) => numb
       paint,
     ),
   )
-  if (!fine) {
-    parts.push(
-      lathe(
-        [
-          [inner, dish(inner)],
-          [0.001, dish(0)],
-        ],
-        sides,
-        worn,
-      ),
-      lathe(
-        [
-          [0.001, dish(0) - 0.0015],
-          [inner, dish(inner) - 0.0015],
-        ],
-        sides,
-        worn,
-      ),
-    )
-    return parts
-  }
+
   // Each hole sits in a cell of its ring and goes right through. Neighbouring
   // rings overlap by half a millimetre, so no light comes between them.
   const at: number[] = [],
@@ -514,13 +483,10 @@ function pierced(fine: boolean, paint: (x: number, y: number, z: number) => numb
   return parts
 }
 
-// `thick` widens the bars of the far version. Beyond twenty metres a bar of 13 mm is thinner than
-// a pixel and breaks into dashes, where a photograph still draws a fine line (A45534).
-function ironForm(arms: boolean, seed: number, fine: boolean, thick = 1) {
+function ironForm(arms: boolean, seed: number) {
   const paint = ironPaint(seed)
-  const parts = pierced(fine, paint, seed)
-  const line = (points: V3[], r: number, n: number) =>
-    parts.push(rod(curve(points, fine ? n : Math.ceil(n / 3)), r * thick, paint, fine ? 10 : 3))
+  const parts = pierced(paint, seed)
+  const line = (points: V3[], r: number, n: number) => parts.push(rod(curve(points, n), r, paint, 10))
   const mirrored = (half: V3[]): V3[] => [
     ...half,
     ...half
@@ -558,7 +524,6 @@ function ironForm(arms: boolean, seed: number, fine: boolean, thick = 1) {
   })
   // The ends of a hoop are beaten flat into the rim and riveted there.
   const rivet = (x: number, z: number) => {
-    if (!fine) return
     const g = new T.SphereGeometry(0.0062, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1)
     g.deleteAttribute('uv')
     for (const s of both) parts.push(painted(g.clone().translate(s * x, pan.y + 0.0035, z), paint))
@@ -659,16 +624,6 @@ function ironForm(arms: boolean, seed: number, fine: boolean, thick = 1) {
   return fuse(...parts)
 }
 
-// Near and far versions share their paint, so the change does not show.
-const one = new T.Vector3(1, 1, 1)
-export function tiered(make: (fine: boolean, thick?: number) => T.BufferGeometry, thick = 1) {
-  const near = make(true),
-    far = make(false),
-    dim = thick > 1 ? make(false, thick) : far
-  keepTiers(near, one, [near, far, dim, dim, dim])
-  return near
-}
-export const slatChair = (seed = 1) => tiered((fine) => slatForm(seed, false, fine))
-export const foldedChair = (seed = 1) => tiered((fine) => slatForm(seed, true, fine))
-export const ironChair = (arms: boolean, seed = 1) =>
-  tiered((fine, thick) => ironForm(arms, seed, fine, thick), 1.6)
+export const slatChair = (seed = 1) => slatForm(seed, false)
+export const foldedChair = (seed = 1) => slatForm(seed, true)
+export const ironChair = (arms: boolean, seed = 1) => ironForm(arms, seed)

@@ -12,7 +12,6 @@ import {
   reflectCamera,
   waterLevel,
   mirrorScale,
-  mirrorScaleMoving,
   riverFrom,
   riverMirrorAhead,
   riverMirrorLasts,
@@ -374,8 +373,8 @@ test('Seine · from the air a mirror serves for many metres, with all that the w
   assert.ok(fly(-100) < 70)
   for (let from = -300; from < -90; from += 10) {
     const near = fly(from)
-    reflectCamera(eye, drawn, mirrorScaleMoving)
-    lasts.drawn(eye, mirrorScaleMoving)
+    reflectCamera(eye, drawn)
+    lasts.drawn(eye)
     const seen = new T.Matrix4().multiplyMatrices(drawn.projectionMatrix, drawn.matrixWorldInverse)
     // To the bank and back, as a mirror is drawn for a place on the way ahead.
     for (const way of [-1, 1]) {
@@ -412,8 +411,8 @@ test('Seine · a mirror drawn on the way serves a step and a small turn, and all
   eye.position.set(0, 4, -20)
   eye.rotation.set(-0.1, 0.4, 0)
   eye.updateMatrixWorld()
-  reflectCamera(eye, drawn, mirrorScaleMoving)
-  lasts.drawn(eye, mirrorScaleMoving)
+  reflectCamera(eye, drawn)
+  lasts.drawn(eye)
   const seen = new T.Matrix4().multiplyMatrices(drawn.projectionMatrix, drawn.matrixWorldInverse)
   const looks = (turn, step = 0) => {
     eye.position.x = step
@@ -460,13 +459,13 @@ function drawnOnTheWay(eye, pictures, move) {
       share = 1 / next.of
       if (++next.part === next.of) {
         next = undefined
-        lasts.drawn(ahead.eye, mirrorScaleMoving)
+        lasts.drawn(ahead.eye)
       }
     }
     if (!lasts.serves(eye, from)) {
       next = undefined
       share += 1
-      lasts.drawn(eye, mirrorScaleMoving)
+      lasts.drawn(eye)
       assert.ok(lasts.serves(eye, from))
     }
     list.push(share)
@@ -510,40 +509,39 @@ test('Seine · from the air a mirror holds the water of the view and little more
     [-250, 90, 35],
   ])
     for (const pitch of [3, -25, -60])
-      for (const y of [1.62, 15, 40, 80, 117])
-        for (const scale of [mirrorScale, mirrorScaleMoving]) {
-          const eye = new T.PerspectiveCamera(55, 1.54, nearFrom(y), 2500)
-          eye.position.set(x, y, z)
-          eye.rotation.set(pitch * rad, -yaw * rad, 0, 'YXZ')
-          eye.updateMatrixWorld()
-          const part = waterPart(eye, scale)
-          assert.ok(reflectCamera(eye, mirror, scale, part) && reflectCamera(eye, full, scale))
-          let seen = 0
-          for (let u = -900; u < 1600; u += 9)
-            for (let v = -56; v < 57; v += 4) {
-              p.set(u, waterLevel, v - 0.1 * u)
-              if (u > 400 || q.copy(p).applyMatrix4(eye.matrixWorldInverse).z > -eye.near) continue
-              q.copy(p).project(eye)
-              if (Math.max(Math.abs(q.x), Math.abs(q.y)) > 1) continue
-              seen++
-              q.copy(p).project(full)
-              p.project(mirror)
-              assert.ok(Math.max(Math.abs(p.x), Math.abs(p.y)) < 1, `${[x, z, y, pitch]}`)
-              // The same picture, only cut out.
-              assert.ok(Math.abs(p.x * part.w + part.x - q.x) < 1e-6)
-              assert.ok(Math.abs(p.y * part.h + part.y - q.y) < 1e-6)
-              // Beside it there is as much as waves turn aside, but where the whole ends.
-              const [beside, over] = [0.2, 0.3].map((more) => more * scale - 1e-6)
-              for (const [at, middle, share, more] of [
-                [q.x, part.x, part.w, beside],
-                [q.y, part.y, part.h, over],
-              ]) {
-                assert.ok(at + more <= middle + share || middle + share > 0.999)
-                assert.ok(at - more >= middle - share || middle - share < -0.999)
-              }
+      for (const y of [1.62, 15, 40, 80, 117]) {
+        const eye = new T.PerspectiveCamera(55, 1.54, nearFrom(y), 2500)
+        eye.position.set(x, y, z)
+        eye.rotation.set(pitch * rad, -yaw * rad, 0, 'YXZ')
+        eye.updateMatrixWorld()
+        const part = waterPart(eye)
+        assert.ok(reflectCamera(eye, mirror, part) && reflectCamera(eye, full))
+        let seen = 0
+        for (let u = -900; u < 1600; u += 9)
+          for (let v = -56; v < 57; v += 4) {
+            p.set(u, waterLevel, v - 0.1 * u)
+            if (u > 400 || q.copy(p).applyMatrix4(eye.matrixWorldInverse).z > -eye.near) continue
+            q.copy(p).project(eye)
+            if (Math.max(Math.abs(q.x), Math.abs(q.y)) > 1) continue
+            seen++
+            q.copy(p).project(full)
+            p.project(mirror)
+            assert.ok(Math.max(Math.abs(p.x), Math.abs(p.y)) < 1, `${[x, z, y, pitch]}`)
+            // The same picture, only cut out.
+            assert.ok(Math.abs(p.x * part.w + part.x - q.x) < 1e-6)
+            assert.ok(Math.abs(p.y * part.h + part.y - q.y) < 1e-6)
+            // Beside it there is as much as waves turn aside, but where the whole ends.
+            const [beside, over] = [0.2, 0.3].map((more) => more * mirrorScale - 1e-6)
+            for (const [at, middle, share, more] of [
+              [q.x, part.x, part.w, beside],
+              [q.y, part.y, part.h, over],
+            ]) {
+              assert.ok(at + more <= middle + share || middle + share > 0.999)
+              assert.ok(at - more >= middle - share || middle - share < -0.999)
             }
-          if (seen && y > 10) taken.push(part.w * part.h)
-        }
+          }
+        if (seen && y > 10) taken.push(part.w * part.h)
+      }
   const mean = taken.reduce((a, b) => a + b, 0) / taken.length
   assert.ok(taken.length > 20 && mean < 0.65, `${mean} of the whole mirror`)
 })

@@ -351,13 +351,9 @@ export function city(scene: T.Scene) {
     mesh.scale.setScalar(0.1)
     mesh.userData.fromAir = part.court
     if (!part.mirrored) mesh.layers.set(closeCity)
-    const shade = mesh.clone()
-    shade.name = 'Shade of houses'
-    shade.userData = { customFinish: true }
-    shade.layers.set(cityShade)
-    shade.castShadow = true
-    shade.receiveShadow = false
-    scene.add(shade)
+    // Its shade stays when the house itself is put away.
+    mesh.castShadow = true
+    mesh.layers.enable(cityShade)
   }
   const stone = frontMaterial(),
     iron = railMaterial()

@@ -72,7 +72,7 @@ A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and recei
 
 ## Simpler shapes far off
 
-[tiers.ts](../src/renderer/tiers.ts) makes up to four simpler versions of every template of the south esplanade, by moving its corners onto a grid. A rod or slat thinner than the grid used to collapse to a line. A row of them is far larger than one, so chair backs, balusters and wire cages lost their parts beyond 28 m. A surface that would lose more than a sixth of its area now takes a finer grid, and stays whole when none will do. `tests/tiers.test.mjs` checks a thin rod at several angles.
+Every shape is cut into pieces with coarser steps when the site is built, and each eye takes the coarsest that is off by less than 0.75 of a dot: the visitor's, each mirror's and the sun's. So a builder makes one shape, and marks it with `inMirrors(mesh)` ([kit.ts](../src/kit/kit.ts)) if mirrors should show it. Traced light works with simpler masses, which its own tools make ([masses.ts](../tools/light/masses.ts)).
 
 ## Pictures at the size they are seen
 

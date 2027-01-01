@@ -2,7 +2,6 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { bridgeCasting, underBridge } from '../src/places/bridge/bridgeIron.ts'
-import { reflectedCity } from '../src/kit/kit.ts'
 
 test('Rol 7492 and W29 · six separated points, raised rim and fluted centre', () => {
   const mesh = new T.Mesh(bridgeCasting(underBridge))
@@ -37,8 +36,8 @@ test('Rol 7492 and W29 · six separated points, raised rim and fluted centre', (
 
 test('The return over the bearing connects the old rib to the last shoe', () => {
   const ray = new T.Raycaster()
-  for (const layer of [underBridge, reflectedCity]) {
-    const mesh = new T.Mesh(bridgeCasting(layer))
+  {
+    const mesh = new T.Mesh(bridgeCasting(underBridge))
     for (const sign of [-1, 1]) {
       // Just outside the back of the rib, near the projecting return.
       // The inclined panel must enter both the rib and the foot.
@@ -47,12 +46,10 @@ test('The return over the bearing connects the old rib to the last shoe', () => 
         const [hit] = ray.intersectObject(mesh)
         assert.ok(hit && hit.point.x > 20)
       }
-      // The reflected proxy has no fine shoe. Check its plate against
-      // the bearing. In the full assembly test the iron overlap directly.
       ray.set(new T.Vector3(19.94, -5.65, sign * 54.87), new T.Vector3(0, -1, 0))
       const [top] = ray.intersectObject(mesh)
       assert.ok(top && top.point.y < -5.68 && top.point.y > -5.79)
-      if (layer === underBridge) {
+      {
         ray.set(new T.Vector3(19.94, -5.95, sign * 54.87), new T.Vector3(0, 1, 0))
         const [shoe] = ray.intersectObject(mesh)
         assert.ok(shoe && shoe.point.y + 0.05 < top.point.y)

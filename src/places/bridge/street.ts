@@ -42,7 +42,6 @@ import { registerBacking, standsStill, wallsOf } from '../../renderer/staticBatc
 import { packedGrid } from '../../geometry/packing.ts'
 import { jamb as carvedJamb, returnFlutes, returnSetback } from './shops/jamb'
 import { bridgeGround } from '../../ground/ground'
-import { reflectedRow } from '../../renderer/detail'
 import { refine } from '../../renderer/surfaces'
 import { shopField } from './shops/shopField'
 import { carving, hanging } from '../../kit/carving'
@@ -62,7 +61,7 @@ import {
   sideCenterAt,
 } from '../../world/model'
 import type { Finishes } from '../../kit/streetMaterials'
-import { both } from '../../kit/kit'
+import { both, inMirrors } from '../../kit/kit'
 
 // A47154 resolves four 0.52 m intervals after the plain corner return.
 // Keep the deepest part of the last cut 5 mm clear of the end wall.
@@ -164,8 +163,6 @@ function batch(scene: T.Scene, layer: number, walls: ReturnType<typeof shopOcclu
     row.colors.push(new T.Color(c))
   }
   function flush() {
-    // The same shape stands in the mirrors, on a layer of its own row.
-    const mirrored = reflectedRow(layer)
     for (const { shape: full, mat, matrix, colors, cut, support } of rows.values()) {
       const shape = cut ? rowsOf(full as T.PlaneGeometry, cut) : full
       const lit = facade && !mat.transparent
@@ -184,7 +181,7 @@ function batch(scene: T.Scene, layer: number, walls: ReturnType<typeof shopOcclu
       if (mat.transparent) continue
       walls.register(mesh)
       standsStill(mesh)
-      mesh.layers.enable(mirrored)
+      inMirrors(mesh)
     }
   }
   // Each panel retains its own projected-error decision and placement

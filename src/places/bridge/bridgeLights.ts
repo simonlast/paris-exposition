@@ -2,7 +2,7 @@ import * as T from 'three'
 import { standsStill } from '../../renderer/staticBatches.ts'
 import { bridgeCandelabra, standard } from './bridgeCandelabrum.ts'
 import { lampSites, ordinaryScale } from '../../world/bridgeLamps.ts'
-import { closeCity, reflectedCity } from '../../kit/kit.ts'
+import { closeCity, inMirrors, reflectedCity } from '../../kit/kit.ts'
 
 export const lampShadow = 11
 
@@ -88,13 +88,10 @@ export function bridgeLights(
     const none = new T.InstancedBufferAttribute(new Float32Array(lamps.length), 1)
     return g.setAttribute('levelMix', none)
   }
-  // The finest metal gets simpler by itself. Only the glass, which is drawn whole, still needs its levels.
-  const parts = (template: T.Group, layer: number) =>
-    (template.children as T.Mesh[]).filter(
-      ({ material }) => layer !== closeCity || (material as T.Material).transparent,
-    )
+  const clear = ({ material }: T.Mesh) => (material as T.Material).transparent
+  // The metal is one shape for every eye. Only the glass, which is drawn whole, still needs its levels.
   function batch(template: T.Group, layer: number, matrices: T.InstancedBufferAttribute) {
-    return parts(template, layer).map((child) => {
+    return (template.children as T.Mesh[]).filter(clear).map((child) => {
       const { geometry: casting, material } = child
       const geometry = layer === reflectedCity ? whole(casting) : casting
       const mesh = new T.InstancedMesh(
@@ -135,11 +132,12 @@ export function bridgeLights(
   for (const mesh of batch(templates[0], reflectedCity, sites)) standsStill(mesh)
   for (const mesh of batch(templates[1], lampShadow, sites)) standsStill(mesh)
   for (const child of templates[2].children as T.Mesh[]) {
-    if ((child.material as T.Material).transparent) continue
+    if (clear(child)) continue
     const mesh = new T.InstancedMesh(child.geometry, child.material, lamps.length)
     mesh.instanceMatrix = sites
     mesh.layers.set(closeCity)
-    mesh.receiveShadow = true
+    inMirrors(mesh)
+    mesh.castShadow = mesh.receiveShadow = true
     scene.add(mesh)
     standsStill(mesh)
   }

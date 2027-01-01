@@ -33,9 +33,10 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
   const from = new T.Vector3(),
     at = new T.Vector3()
   // Nobody else draws it, and before the eye is known neither does this, or a map of the sun that comes
-  // first has every leaf of the fair.
+  // first has every leaf there is. Who writes the scene to a file wants it all the same.
   movesAlone(mesh)
   mesh.visible = false
+  mesh.userData.standsForAll = true
   const instanced = Object.entries(mesh.geometry.attributes).filter(
     ([, a]) => a instanceof T.InstancedBufferAttribute,
   ) as [string, T.InstancedBufferAttribute][]
@@ -87,7 +88,7 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
     one.receiveShadow = mesh.receiveShadow
     one.frustumCulled = others
     one.boundingSphere = squares.get(where) ?? mesh.boundingSphere
-    Object.assign(one.userData, mesh.userData, { copies: 0 })
+    Object.assign(one.userData, mesh.userData, { copies: 0, standsForAll: false })
     one.name = `${mesh.name} · plain ${k}${others ? ' for others' : ''}`
     one.count = 0
     // A picture of others has none of the eye's copies, and the other way round.

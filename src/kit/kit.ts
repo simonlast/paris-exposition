@@ -1,7 +1,6 @@
 import { atOnce } from '../marquetry/turns.ts'
 import { loftLight, pressedGlass } from '../places/south/laliqueGlass.ts'
 import { standsStill } from '../renderer/staticBatches.ts'
-import { standForms } from '../renderer/tiers.ts'
 import * as T from 'three'
 import { houseWindow } from '../renderer/houseGlass.ts'
 import { pondWater } from '../places/south/pondWater.ts'
@@ -159,7 +158,6 @@ const paintedLustre = paintedLamp.clone()
 paintedLustre.color.setScalar(0.25)
 paintedLustre.userData = paintedLamp.userData
 // The sun's stand-in layer, shared with the bridge lamps.
-const lampShadow = 11
 type Bin = {
   shape: T.BufferGeometry
   ground: boolean
@@ -448,21 +446,9 @@ export function harvest(mine: (key: string) => boolean, fn: () => void) {
   share = mine
   try {
     fn()
-    const sizes = new Map<T.BufferGeometry, T.Vector3>()
-    const scale = new T.Vector3()
-    for (const bin of bins.values()) {
-      if (!tiered(bin)) continue
-      const size = sizes.get(bin.shape) ?? new T.Vector3()
-      for (const m of bin.matrix) size.max(scale.setFromMatrixScale(m))
-      sizes.set(bin.shape, size)
-    }
     return [...paints]
       .filter(([key, shape]) => key.startsWith('relief:') && shape !== blank && !seeded.has(key))
-      .map(([key, shape]) => ({
-        key: key.slice(7),
-        shape,
-        size: sizes.get(shape),
-      }))
+      .map(([key, shape]) => ({ key: key.slice(7), shape }))
   } finally {
     share = undefined
     // The shapes are about to leave this thread. A later share starts afresh.
@@ -474,14 +460,14 @@ export function harvest(mine: (key: string) => boolean, fn: () => void) {
 }
 const tiered = ({ finish, shape: g }: Bin) =>
   finish === base && g.hasAttribute('color') && !g.hasAttribute('uv') && !!g.index
-// Lamps and sculpture recur in many reflection passes. The smaller
-// targets only need the low-frequency silhouette. Share the instance buffers.
 export const closeCity = 8,
+  // Also seen in the mirrors of river, pools and glass.
   reflectedCity = 9,
   // Houses and trees of the city as the sun sees them: always whole, whatever
   // the eye has put away.
   cityShade = 23
-const distantOval = new T.SphereGeometry(0.5, 7, 5)
+/** The mirrors show this very shape. Each eye takes the step that it needs. */
+export const inMirrors = (mesh: T.Object3D) => mesh.layers.enable(reflectedCity)
 export const flush = (scene: T.Scene, ground: T.Material) => atOnce(flushing(scene, ground))
 export function* flushing(scene: T.Scene, ground: T.Material) {
   // Painted forms are pooled over the whole ground and stand in one set each.
@@ -541,11 +527,29 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
                                           : shape.name.startsWith('indoors')
                                             ? paintedRoom
                                             : paint
-    standForms(scene, shape, material, matrix, colors, {
-      eye: closeCity,
-      sun: lampShadow,
-      mirror: reflectedCity,
+    // Neighbours stay together.
+    const order = matrix.map((_, i) => i).sort((a, b) => matrix[a].elements[14] - matrix[b].elements[14])
+    const mesh = new T.InstancedMesh(shape, material, matrix.length)
+    let size = 0
+    order.forEach((i, k) => {
+      mesh.setMatrixAt(k, matrix[i])
+      mesh.setColorAt(k, colors[i])
+      size = Math.max(size, matrix[i].getMaxScaleOnAxis())
     })
+    mesh.receiveShadow = true
+    mesh.userData.customFinish = shape.name.startsWith('glazed') && !shape.name.endsWith('floor')
+    // Drawn curtains let the day into the room behind them.
+    if (shape.name.endsWith(' sheer')) mesh.userData.sheer = true
+    mesh.layers.set(closeCity)
+    // A shape thinner than the sun's map can hold casts none, or it leaves loose squares. Traced light
+    // leaves it out as well.
+    if (shape.name.endsWith(' fine')) mesh.userData.tooThin = true
+    else mesh.castShadow = true
+    if (!shape.boundingSphere) shape.computeBoundingSphere()
+    // Mirrors do without what is small.
+    if (shape.boundingSphere!.radius * size > 1.2) inMirrors(mesh)
+    standsStill(mesh)
+    scene.add(mesh)
   }
   for (const bin of bins.values()) {
     yield
@@ -566,14 +570,8 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
     // Cloth behind a window, which shades nothing and lets the day through.
     if (bin.shape.name.endsWith(' sheer')) mesh.userData.sheer = true
     if (bin.shape === paints.get('o')) {
-      const small = new T.InstancedMesh(distantOval, mesh.material, mesh.count)
-      small.instanceMatrix = mesh.instanceMatrix
-      small.instanceColor = mesh.instanceColor
-      small.receiveShadow = true
       mesh.layers.set(closeCity)
-      small.layers.set(reflectedCity)
-      standsStill(small)
-      scene.add(small)
+      inMirrors(mesh)
     }
     scene.add(mesh)
   }

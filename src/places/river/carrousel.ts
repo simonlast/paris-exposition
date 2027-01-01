@@ -2,7 +2,6 @@ import * as T from 'three'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { beam, box, drum, finish, group, relief, sized } from '../../kit/kit.ts'
 import { paintedForm } from '../../kit/paintings.ts'
-import { keepTiers } from '../../renderer/tiers.ts'
 
 // Paul Poiret's Carrousel de la Vie Parisienne on its deck over the low quay,
 // west of his barges. The official plan of the quai d'Orsay gives the deck, the
@@ -70,7 +69,7 @@ class Skin {
     return this.color.length ? packed(whole) : whole
   }
 }
-// The kit's distance tiers read normals and colours in four bytes each.
+// Normals and colours take four bytes each.
 function packed(g: T.BufferGeometry) {
   const from = g.attributes.normal,
     normal = new Int8Array(from.count * 4)
@@ -80,17 +79,6 @@ function packed(g: T.BufferGeometry) {
       i * 4,
     )
   return g.setAttribute('normal', new T.BufferAttribute(normal, 4, true))
-}
-// Thinning would mix the stripes, so each cloth is cut coarser by hand. The
-// last cut also serves every greater distance.
-function cuts(...shapes: T.BufferGeometry[]) {
-  const last = shapes[shapes.length - 1]
-  keepTiers(
-    shapes[0],
-    new T.Vector3(1, 1, 1),
-    Array.from({ length: 5 }, (_, i) => shapes[i] ?? last),
-  )
-  return shapes[0]
 }
 const at = (r: number, a: number, y: number): [number, number, number] => [
   r * Math.cos(a),
@@ -102,7 +90,7 @@ const at = (r: number, a: number, y: number): [number, number, number] => [
 // its head and the pleated edge of the roof above the painted band.
 const stripes = 170
 const faded = 0xb39b9a
-const canvas = () => cuts(drape(6, 6), drape(4, 3), drape(2, 2))
+const canvas = () => drape(6, 6)
 function drape(steps: number, rows: number) {
   const s = new Skin()
   // Faded: between it and the pale stripe the plate averages 0.38, 0.34, 0.33 in linear light,
@@ -137,7 +125,7 @@ function backing() {
   }
   return s.form(true)
 }
-const valance = () => cuts(scallops(8), scallops(4), scallops(2))
+const valance = () => scallops(8)
 function scallops(steps: number) {
   const s = new Skin()
   const lobes = 98,
@@ -173,7 +161,7 @@ function eaves() {
     // Under the edge, back to the band.
     s.quad([at(7.42, b, 2.84), at(7.42, a, 2.84), at(r(i), a, 2.8), at(r(i + 1), b, 2.8)], tones[1])
   }
-  return cuts(s.form())
+  return s.form()
 }
 // Sixteen gores of pale cloth, sagging a little between their ribs.
 function roof() {
@@ -356,7 +344,7 @@ function lining() {
       new T.Color(i % 8 < 4 ? faded : 0xf3e9df),
     )
   }
-  return cuts(s.form())
+  return s.form()
 }
 const hoop = (r: number, tube: number) => () => new T.TorusGeometry(r, tube, 6, 28, Math.PI)
 function porch() {
@@ -626,7 +614,7 @@ function tent() {
     const drop = (p: [number, number, number]): [number, number, number] => [p[0], -0.14, p[2]]
     s.quad([drop(corner(1, k)), drop(corner(1, k + 1)), corner(1, k + 1), corner(1, k)], tone)
   }
-  return cuts(s.form())
+  return s.form()
 }
 function hut() {
   const a = -151,

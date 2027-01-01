@@ -44,7 +44,7 @@ export async function drawPools(canvas, context, read) {
   const frustum = new T.Frustum().setFromProjectionMatrix(
     new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
   )
-  const update = { renderer, scene, eye, frustum, light: 'walk', still: false, busy: false }
+  const update = { renderer, scene, eye, frustum, light: 'walk', busy: false }
   Object.assign(update, { hidden: () => false, plant() {} })
   const show = async (pools) => {
     aroundUniforms.aroundFrom.value[0].w = 0

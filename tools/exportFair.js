@@ -13,7 +13,8 @@ import { woodGeometry } from '../src/plants/treeMesh'
 function clear(scene) {
   const out = []
   scene.traverse((m) => {
-    if (!m.isMesh || !m.visible || !m.geometry.attributes.position || m.userData.mirrorOnly) return
+    if (!m.isMesh || !m.geometry.attributes.position || m.userData.tooThin) return
+    if (!m.visible && !m.userData.standsForAll) return
     const mat = Array.isArray(m.material) ? m.material[0] : m.material
     if (mat?.color && (mat.transparent || m.userData.sheer)) out.push([m, mat])
   })

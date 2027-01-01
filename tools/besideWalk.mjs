@@ -119,8 +119,7 @@ await page.evaluate(async (job) => {
       }
     }
     fit(wide, high)
-    // Pools get the mirrors at once that a visitor sees after a moment of rest.
-    const drawn = await still({ ...walk, rested: true }, undefined, undefined, fov)
+    const drawn = await still(walk, undefined, undefined, fov)
     const cut = new OffscreenCanvas(width, height)
     const paint = cut.getContext('2d')
     paint.imageSmoothingQuality = 'high'
