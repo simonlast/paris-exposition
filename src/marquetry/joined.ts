@@ -2248,17 +2248,21 @@ export function* joining(
       // Only a frame that repeats its draws finds out what shows of them.
       way: repeating.has(camera) ? wayOf : undefined,
     }
-    by.choose(look)
-    if (sun && walker && !unseen && !shadeHeld && !probe?.sameRank && (unfinished() || leaps())) {
-      // Most of the map throws its shadows where the picture doesn't show them. What does show counts
-      // more, though less than the picture itself.
+    // Most of the map throws its shadows where the picture doesn't show them. After a leap what does show comes
+    // right behind the picture itself, and all else only then, also for whoever turns round meanwhile. It is chosen
+    // before the map, as in one picture each step is asked for once, by whoever misses it first.
+    const shows = unfinished() || leaps() || (justLanded() && views!.sun.lacks() > 0)
+    if (sun && walker && !unseen && !probe?.sameRank && shows) {
+      const all = planes.slice()
       onlyShadeOf(walker, camera)
       views!.cast ??= chooser!.view(0.1, true, false, 'cast')
       views!.cast.choose({ ...look, weight: shades, asks: true })
+      planes.set(all)
     } else if (sun && views!.cast) {
       views!.cast.end()
       views!.cast = undefined
     }
+    by.choose(look)
   }
   // Whether a picture that is kept lacks what is there by now, or was made with less room.
   // How many pictures a shadow that could be finer waits at least. Whoever has just leapt, or waits for
@@ -2282,6 +2286,18 @@ export function* joining(
     const since = frames - landed
     return since < 20 || (since < 600 && rough > 0.01 * seen)
   }
+  // For so many pictures after a leap what stands elsewhere waits, or a place that never gets whole would keep it
+  // from coming.
+  const justLanded = () => frames - landed < aloneAtMost
+  /** Whether a shadow in the picture still lacks shapes after a leap, or the map hasn't been drawn with them. */
+  function castLacks() {
+    const cast = views?.cast
+    return (
+      !!cast &&
+      justLanded() &&
+      (cast.told.frame !== cast.told.chosen || cast.lacks() > 0 || cast.told.came > 0)
+    )
+  }
   // Since when much that is in view is too rough, also where nobody has leapt, and whether the eye has the
   // line for itself (`alone`).
   let roughSince: number | undefined,
@@ -2293,15 +2309,15 @@ export function* joining(
     // Each time others break off what they were at, so not again and again.
     notAgain = 30
   /**
-   * Whether nothing but what the eye misses may come: after a leap, behind an open door, and where somebody
-   * turns or walks to what isn't there yet.
+   * Whether nothing but what the eye misses, and then the shade in its picture, may come: after a leap, behind
+   * an open door, and where somebody turns or walks to what isn't there yet.
    */
   function onlyEye() {
     if (!views || unseen || probe?.sameRank) return 0
     const { rough, seen } = views.eye.told
     roughSince = rough > 0.01 * seen ? (roughSince ?? frames) : undefined
     const far = leaps()
-    const leapt = far || unfinished()
+    const leapt = far || unfinished() || castLacks()
     // Who is on the way sees less of what they pass than of where they come to.
     const onTheWay = !!going?.look && frames < going.until && store!.brings('goal')
     const lacks = onTheWay || (roughSince !== undefined && frames - roughSince < aloneAtMost)
@@ -2316,7 +2332,6 @@ export function* joining(
   const waits = () => (probe?.mixed ? 1 / 4 : waiting)
   // The same for what throws a shadow into that picture, unless another map has the shade meanwhile.
   const shades = 1 / 4
-  let shadeHeld = false
   // Whoever walks, and whether they are elsewhere since the last picture. The sun's map is drawn
   // before theirs, so that can't be told from `landed` yet.
   let walker: T.PerspectiveCamera | undefined
@@ -3313,7 +3328,7 @@ export function* joining(
       return so
     },
     /** Whether the card hasn't said yet what the last shadows lacked. */
-    shadeUntold: () => !!views && views.sun.told.frame !== views.sun.told.chosen,
+    shadeUntold: () => !!views && !views.cast && views.sun.told.frame !== views.sun.told.chosen,
     /** Fetch some of what that place needs, while no picture is drawn. */
     fetchAhead() {
       if (!views || !visitor || !going) return
@@ -3349,11 +3364,10 @@ export function* joining(
       covered = so
     },
     /**
-     * Whether another map has the shade close by for now. Then the sun's shapes can wait: before the door
-     * opens it asks for none, and after a leap none of them comes before what one sees.
+     * Whether another map has the shade close by for now. Then the sun's shapes can wait, and before the door
+     * opens it asks for none.
      */
     shadeHeld(so: boolean) {
-      shadeHeld = so
       if (unseen && so) store?.deaf.add('sun')
       else if (store?.deaf.delete('sun') && views) {
         // It asked in vain until now, and a map that is kept asks only as it is drawn.
@@ -3443,19 +3457,25 @@ export function* joining(
      * Whether a shadow in the picture may still get finer, before anybody sees it. The map is drawn
      * again every 15 pictures as long as it lacks something, and asks each time. If nothing is on its
      * way for it by the tenth, there is nothing more to wait for, whatever it may still lack.
+     * After a leap only what throws its shade into the picture counts.
      */
     shadeLacks: () =>
-      !!views && (store!.brings('sun') || views.sun.told.came > 0 || shadows.since(frames) < 10),
+      !!views &&
+      (views.cast
+        ? castLacks()
+        : store!.brings('sun') || views.sun.told.came > 0 || shadows.since(frames) < 10),
     /** Whether shadows lacked something that has come since. */
     recast() {
       const told = views?.sun.told
-      if (!told || !(behindOf(told) || (unseen && views!.sun.lacks()))) return false
+      const cast = views?.cast?.told
+      if (!told || !(behindOf(told) || cast?.came || (unseen && views!.sun.lacks()))) return false
       // One that was cut short for want of room has holes, so it is drawn again as soon as
       // there is more. What came late only makes it finer: that waits while more is on its
       // way.
       if (!shadows.due(frames, told.short ? 3 : soonest(), store!.crowded(), told.short)) return false
       told.came = 0
       told.short = false
+      if (cast) cast.came = 0
       return true
     },
     /**
