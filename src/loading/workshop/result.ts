@@ -19,5 +19,5 @@ export type Result =
     }
   | { kind: 'cours'; name: string; pack: Pack; castings: { finish: string; matrix: number[] }[] }
   | { kind: 'monuments'; pack: Pack }
-  | { kind: 'plants'; share: number; fine: boolean; pack: Pack }
+  | { kind: 'plants'; share: number; fine: boolean; whole: boolean; pack: Pack }
   | { kind: 'italy'; pack: Pack; castings: { part: string; finish: string; matrix: number[] }[] }

@@ -3058,8 +3058,15 @@ export function raiseNear(kind: Species, form: number) {
   shapes.delete(key)
   return grown
 }
-export const keepPlants = (grown: T.BufferGeometry[], share = 0, of = 1, fine?: boolean) =>
-  dealt(share, of, fine).forEach(({ kind, form, level }, i) =>
+/** Takes what `raisePlants` grew when asked the same, here or in a worker, which can't tell how this page draws. */
+export const keepPlants = (
+  grown: T.BufferGeometry[],
+  share = 0,
+  of = 1,
+  fine?: boolean,
+  whole?: boolean,
+) =>
+  dealt(share, of, fine, whole).forEach(({ kind, form, level }, i) =>
     shapes.set(kind + form + level.name, grown[i]),
   )
 
