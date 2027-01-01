@@ -4,7 +4,7 @@
 // It may show less than the other, and every number of it stands here. Never ask in it whether one moves.
 const usual = {
   /** So many dots at most, and so many to one of the page. */
-  dots: 1.2e6,
+  dots: 1e6,
   ratio: 1.5,
   /**
    * How far off a shape may be, in dots of a picture of 1,300 lines. The full fair allows .75. The first part of a
@@ -76,10 +76,10 @@ const usual = {
   /** How many times as far off as in the view a shape may be in them, in dots of their own. */
   rough: 3,
   /**
-   * How many times as wide something may be that the river's mirror leaves out: what is under three of its dots.
+   * How many times as wide something may be that the river's mirror leaves out: what is under six of its dots.
    * It sees all that stands behind the banks as well, and sent three times the triangles of the view itself.
    */
-  sparse: 2.5,
+  sparse: 5,
   /** Whether corners take light of the sky from what stands close, 1 or 0. */
   corners: 0,
   /**

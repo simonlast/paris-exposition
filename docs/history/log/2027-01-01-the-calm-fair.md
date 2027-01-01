@@ -55,3 +55,8 @@ late, 4 ms more are kept in hand at once, and 2 % less with each picture after i
 faded, so one long picture a second was enough and none was younger. A card that keeps up with the screen is left
 alone. Played by a made-up clock with a card of 18.5 ms and a page of 5: 28 ms and not 37 at the same pace. Begun
 sooner than there is room, as tried before this, nothing was won: the card had its work in time already.
+
+A million dots in place of 1.2, and the river's mirror leaves out what is under six of its dots, not three. On
+the slowed tour 95.3 % of the screen's turns brought a new picture, 94.8 before (rise 90.8 for 88.6). Side by side
+at normal size nobody could tell the stills apart; three times enlarged, edges are a touch softer. At 0.8 million
+reliefs got soft for only 0.3 ms more.
