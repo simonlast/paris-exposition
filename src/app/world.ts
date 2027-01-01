@@ -548,7 +548,7 @@ export async function world(
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
-  const kept = opening && keepPictures(renderer, roomForPictures())
+  const kept = opening && keepPictures(renderer, roomForPictures(), !!calmFair)
   probe?.begin('pictures')
   await turn()
   if (kept) await inTurns(kept.looking(scene))
@@ -797,6 +797,8 @@ export async function world(
     farShadeLacks = false
   // The crisp shadows around the visitor.
   const circle = sunCircle()
+  // Whether the picture of another place stands before the scene (`stays`).
+  let stillLast = () => false
   let circleShut = false,
     freshSince: number | undefined
   // The squares of the large shadow map that hold the shade as far as the crisp shadows go.
@@ -1285,7 +1287,9 @@ export async function world(
       const crude =
         (fresh || circle.moves() || doorShut || joined.landing()) &&
         joined.shapeless(x, y, z, doorShut && stands)
-      const share = circle.share(performance.now(), { fresh, ready: stands, lacks, crude })
+      const share = circle.share(performance.now(), {
+        ...{ fresh, ready: stands, lacks, crude, covered: stillLast() },
+      })
       // The first pictures are drawn before the squares of the large map have come. What the sun asked for in
       // those went before what is in view. If they don't come it asks after all.
       if (fresh) freshSince ??= performance.now()
@@ -1770,7 +1774,13 @@ export async function world(
     waited = what
   }
   // In the calm fair nobody sees how a place comes together after a jump.
-  const stays = calmFair && lastPicture(overScene(canvas))
+  const stays = calmFair?.cover ? lastPicture(overScene(canvas)) : undefined
+  if (stays) stillLast = stays.holds
+  let coveredFor: string | undefined
+  const placeLacks = () => {
+    if (joined?.landing()) return 'shapes'
+    if (circleShut) return 'shade'
+  }
   let earlier: Parameters<typeof draw> | undefined
   const drawn: typeof draw = (...now) => {
     const [v, , lens, crop] = now
@@ -1818,7 +1828,10 @@ export async function world(
     }
     draw(...now)
     if (stays?.holds()) {
-      stays.drawn(!joined?.landing() && !circleShut && !rough())
+      const what = placeLacks()
+      if (what !== coveredFor) probe?.mark?.(what ? 'jump waits: ' + what : 'jump shows')
+      coveredFor = what
+      stays.drawn(!what)
       window.dispatchEvent(new Event('picture'))
     }
     if (!shown) {
