@@ -11,9 +11,14 @@ import { readPieces } from './file.ts'
 // The parts come in such an order that the first of them stand for all, however many one takes.
 
 export type Level = {
-  /** The corners of a single part, two triangles by two as `twoByTwo` lays them (pairs.ts), and its vertices. */
+  /**
+   * The corners of a single part, two triangles by two as `twoByTwo` lays them (pairs.ts) or, in a shape that is
+   * `loose`, as `loosely` does (loosely.ts), and its vertices.
+   */
   corners: number
   vertices: number
+  /** So many of them lie in a piece at most. As many as there is room for if it isn't told. */
+  holds?: number
   /** How many of the first parts are drawn. Never more than on the level before. */
   parts: number
   /** How many times larger a part reaches there than its ball says. 1 if it isn't told. */
@@ -52,8 +57,8 @@ type Node = { from: number; to: number }
 export function grow({ balls, levels, stride }: Growing): Grown {
   const last = levels.length - 1
   const all = levels[0].parts
-  const holds = levels.map(({ corners, vertices }) =>
-    Math.max(1, Math.min(Math.floor((3 * most) / corners), Math.floor(mostVertices / vertices))),
+  const holds = levels.map(({ corners, vertices, holds = Infinity }) =>
+    Math.max(1, Math.min(holds, Math.floor((3 * most) / corners), Math.floor(mostVertices / vertices))),
   )
   // A group of parts goes from one level to the next as a whole. It has to be large enough for a
   // full piece afterwards and for two before. And a piece that comes out of a group may not reach into
