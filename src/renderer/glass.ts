@@ -803,12 +803,7 @@ export type WindowUpdate = {
   allowance?: Allowance
 }
 // Beside what is on every layer.
-export const seenInGlass = () => [
-  reflectedGround,
-  reflectedCity,
-  reflectedRow(1),
-  reflectedRow(2),
-]
+export const seenInGlass = () => [reflectedGround, reflectedCity, reflectedRow(1), reflectedRow(2)]
 export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   const { street } = sheets
   const farOnes = glints(scene, sheets),
@@ -1124,7 +1119,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     return due.length > 0 || half !== undefined
   }
   // Draws them, and tells whether another frame would still sharpen something.
-  function reflect({ renderer, scene, eye, frustum, light, still }: WindowUpdate) {
+  function reflect({ renderer, scene, eye, light, still }: WindowUpdate) {
     const { width, height } = renderer.domElement
     for (const { s, small, box, pixels, parts, panes } of due) {
       behind(eye, s.normal, s.offset, mirror)

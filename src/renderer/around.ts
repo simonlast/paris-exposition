@@ -599,24 +599,7 @@ const survey = new T.ShaderMaterial({
     }`,
 })
 
-// What one side sees, for whatever chooses the plants. It reads how fine they must be from the
-// angle between the planes above and below, so those are of a narrower lens that shuts nothing
-// out. The true ones stand in for near and far.
-const fine = new T.PerspectiveCamera(72, 1, 0.1, 10)
-const sight = new T.Frustum(),
-  strait = new T.Frustum(),
-  narrow = new T.Frustum(),
-  clip = new T.Matrix4()
-function sightOf(lens: T.PerspectiveCamera) {
-  sight.setFromProjectionMatrix(clip.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse))
-  narrow.setFromProjectionMatrix(clip.multiplyMatrices(fine.projectionMatrix, lens.matrixWorldInverse))
-  const { planes } = sight
-  for (const k of [2, 3]) {
-    planes[k + 2].copy(planes[k])
-    planes[k].copy(narrow.planes[k]).constant = 1e6
-  }
-  return sight
-}
+const clip = new T.Matrix4()
 
 export type AroundUpdate = {
   renderer: T.WebGLRenderer
