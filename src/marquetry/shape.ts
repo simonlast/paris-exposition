@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import { beyond, clusters, loose, ofTheirOwn, ready as cutter, fewest } from './cut.ts'
+import { layered, type Layer } from './layered.ts'
 import { lenient, measured } from './measure.ts'
 import { writePieces, type Grain } from './file.ts'
 import type { Layout } from './sheet.ts'
@@ -45,7 +46,14 @@ export type Cutter = (job: Job) => Promise<Packed | undefined>
  * take over from others, such as its tone.
  */
 export type Massed =
-  boolean | { by?: string; at?: number; stirred?: boolean; mixes?: Record<string, number> }
+  boolean | { by?: string; at?: number; stirred?: boolean; mixes?: Record<string, number> } | Layers
+/**
+ * Not a mass, but a shape that knows how it gets simpler (layered.ts): its list holds it several times over,
+ * and it is drawn with the first of them.
+ */
+export type Layers = { layers: Layer[] }
+export const layersOf = (massed?: Massed) =>
+  typeof massed === 'object' && 'layers' in massed ? massed.layers : undefined
 
 export const smallest = 256
 // What a change of one is worth, in lengths of the triangles it spreads over.
@@ -133,7 +141,8 @@ export async function cutShape({
       shades.push(shade[a.name] ?? 0)
     }
   }
-  const told = typeof massed === 'object' ? massed : undefined
+  const layers = layersOf(massed)
+  const told = typeof massed === 'object' && !('layers' in massed) ? massed : undefined
   const sort = numbers.find(({ name }) => name === told?.by)
   const sorts = sort && Array.from({ length: n }, (_, i) => sort.array[i * sort.size + (told!.at ?? 0)])
   const mixes =
@@ -141,16 +150,19 @@ export async function cutShape({
     others.flatMap(({ name, size }) =>
       Array.from({ length: size }, (_, k) => k < (told.mixes![name] ?? 0)),
     )
-  const measures = !!massed && !told?.stirred
+  const loosely = !!massed && !layers
+  const measures = loosely && !told?.stirred
   const until = measures ? fewest : undefined
-  const shape = clusters(position, index, extra, weights, shades, mayThin, !!massed, sorts, mixes, until)
+  const shape = layers
+    ? layered(position, list!, layers)
+    : clusters(position, index, extra, weights, shades, mayThin, loosely, sorts, mixes, until)
   // A rough step stands there until finer ones come, and must not stick out of the shape.
   const far = massed ? 0 : beyond(shape, position)
   if (far > 0.2)
     throw Error(`A step reaches ${Math.round(100 * far)} % beyond a shape of ${count / 3} triangles`)
   if (measures) measured(shape, position, extra, size, shades)
   // In a mass of leaves one that is a little off is hard to find.
-  else if (massed) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= lenient
+  else if (loosely) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= lenient
   const own = ofTheirOwn(shape)
   // Those that a simpler step added stand elsewhere, and are like another.
   const like = own.from.map((v) => (v < n ? v : shape.like[v - n]))

@@ -31,7 +31,7 @@ try {
     const { grove, foliageTexture } = await import('/src/plants/foliage.ts')
     const { closeCity } = await import('/src/kit/kit.ts')
     const renderer = new T.WebGLRenderer()
-    const maps = await foliageTexture(renderer)
+    const maps = await foliageTexture()
     renderer.setClearColor(0, 0)
     const ppm = 32,
       w = 12 * ppm,

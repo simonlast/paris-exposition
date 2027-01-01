@@ -9,12 +9,13 @@ import {
   waterLevel,
   waterPlane,
 } from '../archive/surveys/bridgeSurvey.ts'
-import { softer } from './joined.ts'
+import { calm } from './calm.ts'
+import { lasting, openings, softer, sparser } from './joined.ts'
 export { waterLevel }
-// Leave a guard band for ripples sampling beyond the visible frustum.
-export const mirrorScale = 0.92
-// And a wider one while one moves, so that a picture lasts for some of the way.
-export const mirrorScaleMoving = 0.75
+// Leave a guard band, so wide that a picture lasts for some of the way. Ripples look beyond the visible
+// frustum and need this much of it.
+export const mirrorScale = 0.75
+const ripples = 0.92
 export const riverMirrors = new WeakSet<T.Camera>()
 const surface = new T.Plane(new T.Vector3(0, 1, 0), -waterLevel)
 const plane = new T.Plane(),
@@ -53,9 +54,9 @@ const spot = new T.Vector4()
  * The part of the mirror's picture that any water in the view gives back. From up in the air the river
  * is a narrow band in the view, and all the rest of its mirror would be drawn for nobody.
  */
-export function waterPart(eye: T.PerspectiveCamera, scale = mirrorScale): Part {
+export function waterPart(eye: T.PerspectiveCamera): Part {
   const matrix = clipMatrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
-  const wide = 1 / scale
+  const wide = 1 / mirrorScale
   const low = [wide, wide],
     high = [-wide, -wide]
   for (const { min, max } of waters) {
@@ -92,8 +93,8 @@ export function waterPart(eye: T.PerspectiveCamera, scale = mirrorScale): Part {
   // Water behind a rounded corner of its boxes, or none at all.
   if (low[0] > high[0] || low[1] > high[1]) return whole
   const [across, along] = [aside, upright].map((more, k) => {
-    const from = Math.max(-1, (low[k] - more) * scale),
-      to = Math.min(1, (high[k] + more) * scale)
+    const from = Math.max(-1, (low[k] - more) * mirrorScale),
+      to = Math.min(1, (high[k] + more) * mirrorScale)
     const share = shares.find((share) => 2 * share >= to - from) ?? 1
     const middle = Math.max(share - 1, Math.min(1 - share, (from + to) / 2))
     return { middle, share }
@@ -102,16 +103,17 @@ export function waterPart(eye: T.PerspectiveCamera, scale = mirrorScale): Part {
   return { x: across.middle, y: 0 - along.middle, w: across.share, h: along.share }
 }
 
+const wider = new T.Matrix4(),
+  seen = new T.Frustum()
 // Reflection across a horizontal plane negates pitch, roll and the
 // vertical principal point, including any plate crop.
-export function reflectCamera(
-  eye: T.PerspectiveCamera,
-  mirror: T.PerspectiveCamera,
-  scale = mirrorScale,
-  part = whole,
-) {
+export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCamera, part = whole) {
   riverMirrors.add(mirror)
-  softer.set(mirror, Math.min(8, 1 / strengthOf(eye)))
+  softer.set(mirror, Math.min(8, Math.max(calm?.river ?? 1, 1 / strengthOf(eye))))
+  if (calm) {
+    sparser.set(mirror, calm.sparse)
+    lasting.add(mirror)
+  }
   mirror.copy(eye)
   mirror.position.y = 2 * waterLevel - eye.position.y
   mirror.rotation.x *= -1
@@ -119,10 +121,10 @@ export function reflectCamera(
   mirror.updateMatrixWorld()
   const proj = mirror.projectionMatrix
   const m = proj.elements
-  m[0] *= scale / part.w
-  m[5] *= scale / part.h
-  m[8] = (m[8] * scale + part.x) / part.w
-  m[9] = (part.y - m[9] * scale) / part.h
+  m[0] *= mirrorScale / part.w
+  m[5] *= mirrorScale / part.h
+  m[8] = (m[8] * mirrorScale + part.x) / part.w
+  m[9] = (part.y - m[9] * mirrorScale) / part.h
   const inv = mirror.projectionMatrixInverse.copy(proj).invert()
   // Put the near plane on the Seine, retaining the opposite frustum
   // corner. Otherwise underwater foundations obscure their own reflections.
@@ -138,6 +140,16 @@ export function reflectCamera(
   m[10] = clip.z + 1
   m[14] = clip.w
   inv.copy(proj).invert()
+  if (calm) {
+    // As wide as the mirror, which holds more than the view.
+    wider.copy(eye.projectionMatrix)
+    wider.elements[0] *= mirrorScale
+    wider.elements[5] *= mirrorScale
+    seen.setFromProjectionMatrix(wider.multiply(eye.matrixWorldInverse))
+    const sides = betweenBanks(eye.position, seen, openings.get(mirror))
+    if (sides) openings.set(mirror, sides)
+    else openings.delete(mirror)
+  }
   return true
 }
 
@@ -154,11 +166,11 @@ export function riverMirrorLasts() {
     lens = new T.Matrix4()
   let turn = -1
   return {
-    drawn(eye: T.PerspectiveCamera, scale: number) {
+    drawn(eye: T.PerspectiveCamera) {
       place.copy(eye.position)
       way.copy(eye.quaternion)
       lens.copy(eye.projectionMatrix)
-      turn = turnLeft(eye, scale)
+      turn = turnLeft(eye)
     },
     /** `from` is how far off the nearest water in the view is, or less. */
     serves: (eye: T.PerspectiveCamera, from = 0) =>
@@ -177,10 +189,10 @@ const stepLeft = (from: number) => Math.max(nearly, 0.08 * from - 0.8)
 // to do for both.
 const leans = (step: number, from: number) => Math.max(0, step - nearly) / Math.max(1, from)
 // What the guard band leaves over at the nearer edge of the picture, for a turn.
-function turnLeft(eye: T.PerspectiveCamera, scale: number) {
+function turnLeft(eye: T.PerspectiveCamera) {
   const { elements } = eye.projectionMatrix
   const half = 1 / Math.max(elements[0], elements[5])
-  return Math.atan(half / scale) - Math.atan(half / mirrorScale)
+  return Math.atan(half / mirrorScale) - Math.atan(half / ripples)
 }
 
 // Each part takes the page nearly as long as a whole mirror, as it goes through the scene again.
@@ -235,7 +247,7 @@ export function riverMirrorAhead() {
       // The share of its way that a mirror gives up in each picture.
       const far = step.place.length()
       const turns = Math.hypot(step.x, step.y) + (stepLeft(from) > nearly ? far / from : 0)
-      const share = Math.max(far / stepLeft(from), turns / turnLeft(camera, mirrorScaleMoving))
+      const share = Math.max(far / stepLeft(from), turns / turnLeft(camera))
       // It has to serve while the next one is drawn, and the last one until it is there.
       if (share > 1.2 || !lasts.serves(later(camera, parts - 2), from)) return 1
       // It would be there too early. The water comes nearer, too.
@@ -245,41 +257,6 @@ export function riverMirrorAhead() {
       return parts
     },
   }
-}
-
-// Project the entire flat water mesh onto the top of the nearer bank.
-// Every ray from the eye crosses y=0 at the same fraction t. Its footprint
-// there is a scaled rectangle in bank coordinates, even for a cropped lens.
-// Reject only if that whole rectangle lies on a single solid upper slab.
-// See landscape.ts. Clearance covers the rounded survey bearing and seams.
-const bankScale = 1 / Math.hypot(1, waterPlane.gradient)
-export function riverBehindBank(eye: T.PerspectiveCamera) {
-  const { x, y, z } = eye.position
-  if (y <= eye.near || y > 30) return false
-  const { halfLength, halfWidth, gradient } = waterPlane
-  const bank = (z + gradient * x) * bankScale
-  const side = Math.sign(bank)
-  const t = y / (y - waterLevel)
-  const end = (x - gradient * z) * bankScale * (1 - t) + side * 56 * gradient * bankScale
-  const inland = Math.abs(bank) * (1 - t) - 56 * bankScale
-  const reach = halfLength * t
-  // The ledge of the tram is open to the sky, so on that bank the ground is
-  // whole only from the street wall on.
-  const edge = side < 0 ? Math.max(northApron.back, farBank.inner + 0.35) : eastApron.back
-  if (
-    inland - halfWidth * t <= edge + 0.05 ||
-    inland + halfWidth * t >= 1201 ||
-    end - reach <= 1 - landWest ||
-    end + reach >= landEast - 1 ||
-    (side > 0 && end + reach >= southTurn - 0.05)
-  )
-    return false
-  // A near plane cutting into the pavement can see through the top face.
-  for (let i = 0; i < 4; i++) {
-    const near = cornerRay.set((i & 1) * 2 - 1, (i & 2) - 1, -1).unproject(eye)
-    if (!(near.y > 0.05)) return false
-  }
-  return true
 }
 
 // The central slab is higher than the approach. Get conservative x
@@ -327,6 +304,101 @@ function riverUpTo(view: T.Frustum, { x, y, z }: T.Vector3) {
       ),
     )
   return far
+}
+// The open water of each of those boxes, as flat shapes of four corners. Long boxes are cut across, as
+// what hides one end of them needn't be what hides the other.
+const across = (x: number, near: number, far: number) => [near, far].map((z) => [x, z])
+const sheets = waters.map((box, i) => {
+  const { min, max } = box
+  const pieces = Math.ceil((max.x - min.x) / 60)
+  const ends = Array.from({ length: pieces + 1 }, (_, k) => {
+    const x = min.x + ((max.x - min.x) * k) / pieces
+    return reaches[i] ? across(x, -58 - 0.1 * x, 58 - 0.1 * x) : across(x, min.z, max.z)
+  })
+  return { box, shapes: ends.slice(1).map((end, k) => [...ends[k], ...end]) }
+})
+// Past its turn the southern bank draws back from the river. There its slab begins so far inland.
+const southBend = 112
+const bankScale = 1 / Math.hypot(1, waterPlane.gradient)
+/** Where the sight of each water in the view goes through the height of the street, by its four corners. */
+export function riverThroughStreet({ x, y, z }: T.Vector3, view?: T.Frustum) {
+  // Every ray from the eye crosses y=0 at the same fraction of its way to the water.
+  const t = y / (y - waterLevel)
+  return sheets
+    .filter(({ box }) => !view || view.intersectsBox(box))
+    .flatMap(({ shapes }) => shapes)
+    .map((corners) => corners.map(([u, v]) => [x + (u - x) * t, z + (v - z) * t]))
+}
+// Ripples look up what water a little farther off mirrors.
+const astray = 6
+/**
+ * What the river can mirror for an eye: whatever it gives back is seen from the mirrored eye through water
+ * between the banks. So it lies above the plane through that eye and the farthest water in the view, and under
+ * the one through the nearest. From 30 m up that leaves out nearly all that stands behind the houses of a bank.
+ */
+export function betweenBanks(
+  { x, y, z }: T.Vector3,
+  view: T.Frustum,
+  into: [T.Plane, T.Plane] = [new T.Plane(), new T.Plane()],
+) {
+  const { gradient } = waterPlane
+  let near = Infinity,
+    far = -Infinity
+  for (const { box, shapes } of sheets) {
+    if (!view.intersectsBox(box)) continue
+    for (const shape of shapes)
+      for (const [u, v] of shape) {
+        near = Math.min(near, v + gradient * u - astray)
+        far = Math.max(far, v + gradient * u + astray)
+      }
+  }
+  if (far < near) return
+  const high = y - waterLevel,
+    mirrored = 2 * waterLevel - y,
+    at = z + gradient * x
+  ;[far, near].forEach((bank, i) => {
+    const way = i ? -1 : 1
+    const { normal } = into[i]
+    normal.set(-high * gradient, bank - at, -high).multiplyScalar(way)
+    into[i].constant = way * (high * at - mirrored * (bank - at))
+    into[i].normalize()
+  })
+  return into
+}
+/**
+ * Whether the street hides all water in the view. Only if the sight of each part of the river goes through
+ * the solid upper slab of one bank. See landscape.ts. Parts out of view don't count, or from a place inland
+ * the far ends of the river would always keep its mirror.
+ */
+export function riverBehindBank(eye: T.PerspectiveCamera, view?: T.Frustum) {
+  const { y } = eye.position
+  if (y <= eye.near || y > 30) return false
+  const solid = (corners: number[][]) => {
+    const bank = corners.map(([x, z]) => (z + waterPlane.gradient * x) * bankScale),
+      along = corners.map(([x, z]) => (x - waterPlane.gradient * z) * bankScale)
+    const north = bank[0] < 0
+    const inland = bank.map((b) => (north ? -b : b) - 56)
+    // The ledge of the tram is open to the sky, so on that bank the ground is
+    // whole only from the street wall on.
+    const turned = !north && Math.max(...along) >= southTurn - 0.05
+    const edge = north
+      ? Math.max(northApron.back, farBank.inner + 0.35)
+      : Math.max(eastApron.back, turned ? southBend : 0)
+    // Clearance covers the rounded survey bearing and seams.
+    return (
+      Math.min(...inland) > edge + 0.05 &&
+      Math.max(...inland) < 1201 &&
+      Math.min(...along) > 1 - landWest &&
+      Math.max(...along) < landEast - 1
+    )
+  }
+  if (!riverThroughStreet(eye.position, view).every(solid)) return false
+  // A near plane cutting into the pavement can see through the top face.
+  for (let i = 0; i < 4; i++) {
+    const near = cornerRay.set((i & 1) * 2 - 1, (i & 2) - 1, -1).unproject(eye)
+    if (!(near.y > 0.05)) return false
+  }
+  return true
 }
 const clipMatrix = new T.Matrix4(),
   view = new T.Frustum()

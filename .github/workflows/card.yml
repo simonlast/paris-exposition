@@ -53,6 +53,9 @@ jobs:
       - name: What comes late
         if: success() || failure()
         run: npm run test:dissolve
+      - name: A card that fails
+        if: success() || failure()
+        run: npm run test:fallen
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

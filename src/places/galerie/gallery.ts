@@ -12,18 +12,7 @@ import {
   type V3,
 } from '../../kit/southKit.ts'
 import { atlas, spot } from './atlas.ts'
-import {
-  Carver,
-  chestRing,
-  chest,
-  drawn,
-  lattice,
-  niche,
-  panel,
-  raised,
-  weathered,
-  type P,
-} from './carving.ts'
+import { Carver, chestRing, chest, lattice, niche, panel, raised, weathered, type P } from './carving.ts'
 import { bay as chartBay, field } from './scrolls.ts'
 import { meanSlopes } from '../../renderer/slopes.ts'
 import { gallery as clichy } from '../clichy/clichySites.ts'
@@ -638,14 +627,12 @@ function leafy(seed: number) {
   return fuse(...parts)
 }
 
-// One stretch of the front: carved, carved with fewer facets, and drawn.
+// One stretch of the carved front.
 function stretch(name: string, from: number, to: number) {
-  const [near, mid, far] = [new Carver(), new Carver(), new Carver()]
-  for (const k of [near, mid]) lattice(k, from, to)
-  raised(near, from, to)
-  raised(mid, from, to, true)
-  drawn(far, from, to)
-  return [near.build(name), mid.build(name + ', simpler'), far.build(name + ', drawn')]
+  const k = new Carver()
+  lattice(k, from, to)
+  raised(k, from, to)
+  return k.build(name)
 }
 function crown() {
   const k = new Carver()
@@ -790,27 +777,20 @@ export function boutiques(scene: T.Scene, charts: Chart) {
   const floor = new T.InstancedMesh(mosaic(), material, bays)
   const bay = stretch('gallery fascia', 0, pitch),
     crowns = new T.InstancedMesh(crown().build('gallery crown'), material, bays + 1)
-  // Each bead and leaf keeps its own shape until it is a dot or less. Before a simpler version
-  // comes, all have the tone of the chart, so nobody sees the change.
-  const add = (shapes: T.BufferGeometry[], m: T.Matrix4) => {
-    const lod = new T.LOD()
-    m.decompose(lod.position, lod.quaternion, lod.scale)
-    for (const [i, d] of [0, 30, 75].entries()) {
-      const mesh = new T.Mesh(shapes[i], carved)
-      mesh.receiveShadow = true
-      mesh.castShadow = false
-      // A shear of one in six hundred, too fine for the LOD's own frame.
-      mesh.userData.customFinish = true
-      lod.addLevel(mesh, d, 0.06)
-    }
-    frame.add(lod)
+  const add = (shape: T.BufferGeometry, x: number, y: number, z = 0, turn = 0) => {
+    const mesh = new T.Mesh(shape, carved)
+    mesh.position.set(x, y, z)
+    mesh.rotation.y = turn
+    mesh.receiveShadow = true
+    mesh.userData.customFinish = true
+    frame.add(mesh)
   }
   const m = new T.Matrix4()
   for (let i = 0; i < bays; i++) {
     m.makeTranslation(i * pitch, levels[i], 0)
     m.elements[1] = rise(i)
     floor.setMatrixAt(i, m)
-    add(bay, new T.Matrix4().makeTranslation(i * pitch, levels[i], 0))
+    add(bay, i * pitch, levels[i])
   }
   for (let i = 0; i <= bays; i++) crowns.setMatrixAt(i, m.makeTranslation(i * pitch, levels[i], 0))
   crowns.receiveShadow = crowns.castShadow = true
@@ -829,15 +809,14 @@ export function boutiques(scene: T.Scene, charts: Chart) {
   ] as const) {
     const from = name === 'north' ? 0.9 - returned : -0.9,
       to = name === 'north' ? 0.9 : returned - 0.9
-    const at = new T.Matrix4().makeRotationY(turn).setPosition(x, level, name === 'north' ? -0.9 : -0.9)
-    add(stretch('gallery end ' + name, from, to), at)
+    add(stretch('gallery end ' + name, from, to), x, level, -0.9, turn)
   }
   // Short stretches over the end piers.
   for (const [from, to, i] of [
     [-end, 0, 0],
     [0, end, bays],
   ] as const)
-    add(stretch('gallery corner', from, to), new T.Matrix4().makeTranslation(i * pitch, levels[i], 0))
+    add(stretch('gallery corner', from, to), i * pitch, levels[i])
   scene.add(frame)
 
   for (let i = 0; i <= bays; i++)

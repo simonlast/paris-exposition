@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { nursery, raiseNear, raisePlants } from '../src/plants/bedding.ts'
+import { keepPlants, nursery, raiseNear, raisePlants } from '../src/plants/bedding.ts'
 import { leavesOf } from '../src/plants/nearLeaves.ts'
 import { nearShape } from '../src/plants/nearShapes.ts'
 
@@ -56,4 +56,19 @@ test('A shrub whose numbers stayed behind grows again when a visitor comes near'
   assert.ok(near.index.count > 5 * plain.index.count, 'with needles')
   // One that has its numbers is taken as it is.
   assert.equal(nearShape(kind, form, plain), plain)
+})
+
+// A worker can't tell how the page draws, so it says what it was asked for. Else the grass gets a flower's shape.
+test('Each plant gets its own shape, however the page draws that keeps them', () => {
+  const own = (whole) => [0, 1, 2].flatMap((share) => raisePlants(share, 3, false, whole))
+  for (const whole of [true, false]) {
+    const grown = own(whole)
+    for (let share = 0; share < 3; share++)
+      keepPlants(raisePlants(share, 3, false, whole), share, 3, false, whole)
+    assert.deepEqual(
+      own(whole).map((g) => grown.indexOf(g)),
+      grown.map((_, i) => i),
+    )
+  }
+  assert.ok(own(true).length < own(false).length)
 })

@@ -20,42 +20,32 @@ test('The light file holds the light shape of every statue, number for number', 
       assert.deepEqual(own.attributes[key].array, far.attributes[key].array)
   }
 })
-test('A statue that waits for its full shape is drawn light from every distance', () => {
-  const scene = new T.Scene()
+const waitingFor = (late) => {
   const maps = () => ({ normals: new T.Texture(), shade: new T.Texture() })
-  const stock = new Map([...light].map(([name, cast]) => [name, { ...cast, ...maps(), late: true }]))
-  const { waiting } = sculpture(scene, stock)
-  assert.equal(waiting.length, sites.length)
+  const scene = new T.Scene()
+  const statues = sculpture(
+    scene,
+    new Map([...light].map(([name, cast]) => [name, { ...cast, ...maps(), late }])),
+  )
   scene.updateMatrixWorld(true)
-  const eye = new T.PerspectiveCamera()
-  for (const { lod, near, far } of waiting) {
-    eye.position.copy(lod.position)
-    eye.updateMatrixWorld()
-    lod.update(eye)
-    assert.ok(far.visible && !near.visible)
+  return statues
+}
+test('A statue shows its plain stone until its shape and pictures have come, then the full one', () => {
+  for (const late of ['shape', 'maps']) {
+    const statues = waitingFor(late)
+    assert.equal(statues.waiting.length, sites.length)
+    for (const { full, first } of statues.waiting) {
+      assert.ok(first.visible && !full.visible)
+      assert.notEqual(first.material, full.material)
+    }
+    for (const one of lateStatues(statues)) one.show()
+    for (const { full, first } of statues.waiting) assert.ok(full.visible && !first.visible)
   }
 })
 
 test('A statue that was joined with others stays out of the scene once its pictures are there', () => {
-  const maps = () => ({ normals: new T.Texture(), shade: new T.Texture() })
-  for (const joined of [false, true]) {
-    const stock = new Map([...light].map(([name, cast]) => [name, { ...cast, ...maps(), late: 'maps' }]))
-    const scene = new T.Scene()
-    const statues = sculpture(scene, stock)
-    scene.updateMatrixWorld(true)
-    if (joined) for (const { near } of statues.waiting) near.removeFromParent()
-    for (const late of lateStatues(statues)) late.show()
-    const eye = new T.PerspectiveCamera()
-    for (const { lod, near, far } of statues.waiting) {
-      assert.ok(near.parent === (joined ? null : lod), 'Its close-up shape is back in the scene')
-      eye.position.copy(lod.position)
-      eye.updateMatrixWorld()
-      lod.update(eye)
-      assert.ok(near.visible && !far.visible)
-      eye.position.x += 500
-      eye.updateMatrixWorld()
-      lod.update(eye)
-      assert.ok(far.visible && !near.visible)
-    }
-  }
+  const statues = waitingFor('maps')
+  for (const { full } of statues.waiting) full.removeFromParent()
+  for (const late of lateStatues(statues)) late.show()
+  for (const { full } of statues.waiting) assert.ok(!full.parent && full.visible)
 })

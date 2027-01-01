@@ -1,3 +1,5 @@
+import { calm as calmFair } from './calm.ts'
+
 // How many dots the scene is drawn with. A MacBook has 6 million, and the card has no time for all
 // of them sixty times a second. But whoever stands still sees every one, and then a picture may take
 // longer. So the rest of them come as soon as the eye rests.
@@ -19,7 +21,7 @@ const calm = 150
 
 /** Dots to a dot of the page, for one that is `w` by `h` on a screen of `screen` dots each. */
 export function ratioFor(w: number, h: number, screen: number, rests: boolean, stage = usual) {
-  const { dots, ratio } = rests ? resting : (more[stage] ?? resting)
+  const { dots, ratio } = calmFair ?? (rests ? resting : (more[stage] ?? resting))
   return Math.min(screen, ratio, Math.sqrt(dots / (w * h)))
 }
 /**
@@ -27,6 +29,7 @@ export function ratioFor(w: number, h: number, screen: number, rests: boolean, s
  * picture has all dots of the screen, as at rest, so nothing gets coarser when one sets off.
  */
 export function drawnAt(stage: number, w: number, h: number, screen: number) {
+  if (calmFair) return 1
   const { drawn = 1 } = (more[stage] ?? {}) as { drawn?: number }
   return Math.min(1, drawn * (ratioFor(w, h, screen, false, stage) / ratioFor(w, h, screen, true)) ** 2)
 }
@@ -38,6 +41,7 @@ export function restOf() {
   let last = '',
     since = 0
   return (eye: (number | string | undefined)[], now: number, pushes = false) => {
+    if (calmFair) return { rests: true, soon: false }
     const text = eye.join()
     if (text !== last || pushes) since = now
     last = text

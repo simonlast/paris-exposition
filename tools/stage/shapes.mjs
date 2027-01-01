@@ -24,8 +24,13 @@ import { gzip } from 'node:zlib'
 // far down, counts too.
 const calls = {
   plants: ['plants/bedding.ts'],
-  esplanade: ['places/architecture.ts', 'places/south/index.ts', 'places/pomone/pomoneHall.ts', 'kit/kit.ts', 'renderer/tiers.ts'],
-  lambert: ['places/lambert/lambert.ts', 'kit/kit.ts', 'renderer/tiers.ts'],
+  esplanade: [
+    'places/architecture.ts',
+    'places/south/index.ts',
+    'places/pomone/pomoneHall.ts',
+    'kit/kit.ts',
+  ],
+  lambert: ['places/lambert/lambert.ts', 'kit/kit.ts'],
   monuments: ['places/city/index.ts'],
   italy: ['places/italy/index.ts'],
   cours: ['places/cours/index.ts'],

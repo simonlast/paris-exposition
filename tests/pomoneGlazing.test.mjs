@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
+import { createServer } from 'vite'
 import { OBB } from 'three/addons/math/OBB.js'
 import { closeCity, reflectedCity } from '../src/kit/kit.ts'
 import { insidePomone, pomone } from '../src/places/pomone/pomone.ts'
@@ -11,17 +12,14 @@ import { parisLight } from '../tools/light/photoHours.ts'
 import { matches } from '../src/archive/matches.ts'
 import { pomoneReceiver } from '../src/light/walkProbes.ts'
 import { groundHeight, pomoneFront, rad, walkable } from '../src/world/model.ts'
+const capture = (material) => ({ material, street: { map: { value: null }, on: { value: false } } })
 function build() {
   const scene = new T.Scene()
-  pomone(
-    scene,
-    {
-      stucco: new T.MeshStandardMaterial(),
-      glass: { pomone: { material: new T.ShaderMaterial({ transparent: true, depthWrite: false }) } },
-      bronze: new T.MeshStandardMaterial(),
-    },
-    new T.Texture(),
-  )
+  pomone(scene, {
+    stucco: new T.MeshStandardMaterial(),
+    glass: { pomone: capture(new T.ShaderMaterial({ transparent: true, depthWrite: false })) },
+    bronze: new T.MeshStandardMaterial(),
+  })
   scene.updateMatrixWorld()
   assert.equal(scene.children.length, 1)
   return scene.children[0]
@@ -857,36 +855,51 @@ test('A47152S · closed bevelled lettering, clear counters and seated lamps', ()
   assert.equal(joined.size, parts.length)
 })
 
-test('Pomone · never feed the shared entrance cube into its own capture', () => {
-  const scene = new T.Scene()
-  const target = new T.WebGLCubeRenderTarget(16)
-  const material = new T.ShaderMaterial({
-    uniforms: { env: { value: target.texture }, centre: { value: new T.Vector3() } },
+test('Pomone · never feed the shared entrance cube into its own capture', async (t) => {
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+    logLevel: 'error',
   })
-  pomone(
-    scene,
-    {
-      stucco: new T.MeshStandardMaterial(),
-      bronze: new T.MeshStandardMaterial(),
-      glass: { pomone: { material, target } },
-    },
-    new T.Texture(),
-  )
+  t.after(() => server.close())
+  const { showcase } = await server.ssrLoadModule('/src/kit/streetMaterials.ts')
+  const scene = new T.Scene()
+  const door = showcase(0, 0, { exposure: 1, size: 16 })
+  pomone(scene, {
+    stucco: new T.MeshStandardMaterial(),
+    bronze: new T.MeshStandardMaterial(),
+    glass: { pomone: door },
+  })
   const cuts = scene.children[0].children.find((m) => m.material.defines?.POMONE_MOSAIC).material
-  const shader = { ...T.ShaderLib.standard, uniforms: {} }
-  cuts.onBeforeCompile(shader)
-  for (const [visible, active] of [
-    [true, null],
-    [true, target],
-    [false, null],
-    [true, null],
-  ]) {
-    material.visible = visible
-    cuts.onBeforeRender({ getRenderTarget: () => active })
-    assert.equal(shader.uniforms.localGallery.value, visible && !active ? target.texture : null)
-    assert.equal(shader.uniforms.useGallery.value, visible && !active)
+  const uniforms = {}
+  cuts.onBeforeCompile({ ...T.ShaderLib.standard, uniforms })
+  const shown = () => [uniforms.localGallery.value, uniforms.useGallery.value]
+  const taken = []
+  const renderer = {
+    coordinateSystem: T.WebGLCoordinateSystem,
+    xr: { enabled: false },
+    getRenderTarget: () => null,
+    getActiveCubeFace: () => 0,
+    getActiveMipmapLevel: () => 0,
+    setRenderTarget() {},
+    render: () => taken.push(shown()),
   }
-  target.dispose()
+  const eye = new T.PerspectiveCamera()
+  const seen = { intersectsSphere: () => true }
+  const cube = door.material.uniforms.env.value
+  eye.position.set(0, 1.6, 8)
+  door.prepare(renderer, scene, eye, seen, 'noon')
+  assert.equal(taken.length, 6)
+  assert.ok(taken.every(([map, on]) => map === null && !on))
+  assert.deepEqual(shown(), [cube, true])
+  // Out of sight it gives nothing, and it isn't taken again on coming back.
+  eye.position.z = 80
+  door.prepare(renderer, scene, eye, seen, 'noon')
+  assert.deepEqual(shown(), [null, false])
+  eye.position.z = 8
+  door.prepare(renderer, scene, eye, seen, 'noon')
+  assert.deepEqual(shown(), [cube, true])
+  assert.equal(taken.length, 6)
 })
 
 test('A47152S · flat paint on the exposed faces, plain interior and caps', async () => {

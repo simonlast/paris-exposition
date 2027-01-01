@@ -22,6 +22,8 @@ export type Stood = {
   bends?: Bends
   /** Whether it is made of many small loose parts, as leaves are. */
   massed?: boolean
+  /** Whether views have it finer or rougher than others (`asSeen` in store.ts), which a shadow does not go by. */
+  rough?: boolean
   /** Whether they may ever stand elsewhere (`move`). */
   travels?: boolean
   /** The number of the thing that they are. */

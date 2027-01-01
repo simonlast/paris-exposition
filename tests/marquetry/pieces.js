@@ -269,6 +269,23 @@ export async function drawPieces(canvas, context, read, wait) {
     }
     pictures[name] = Array.from(await read(wide, high))
     if (place === places[0]) {
+      // The browser prepares what it is handed before the card gets any of it. So to find out what shows has to
+      // go off before the draws that wait for it.
+      const card = renderer.getContext().getExtension('MARQUETRY_card')
+      if (card) {
+        const { queue } = card.device,
+          { submit } = queue,
+          pieces = []
+        queue.submit = (list) => (pieces.push(list.length), submit.call(queue, list))
+        camera.position.x = x + 0.2
+        camera.updateMatrixWorld()
+        draw()
+        await wait()
+        queue.submit = submit
+        console.info(`a picture goes to the card in ${pieces.length} pieces`)
+        if (pieces.length < 3 || pieces.some((many) => many > 1))
+          console.error('The card has to wait', pieces)
+      }
       let off = 0
       for (let i = 0; i < plain.length; i += 4)
         if ([0, 1, 2].some((k) => Math.abs(plain[i + k] - pictures[name][i + k]) > 24)) off++

@@ -329,23 +329,31 @@ function stepping(text: string, first: string) {
         const more = bias ? `*exp2(${change(bias)})` : ''
         out += `textureGrad(${name},${e},(${x})${more},(${y})${more})`
       } else if (m[1] === 'fwidth') out += `(abs(${stepOf(inside, 'X')})+abs(${stepOf(inside, 'Y')}))`
-      else out += `(${stepOf(inside, m[1] === 'dFdx' ? 'X' : 'Y')})`
+      else {
+        // Only how long it is, or also which way it goes.
+        const sized = /\blength\s*\(\s*vec2\s*\(\s*(?:dFdx\s*\([^()]*\)\s*,\s*)?$/.test(
+          part.slice(0, m.index),
+        )
+        out += `(${stepOf(inside, m[1] === 'dFdx' ? 'X' : 'Y', sized)})`
+      }
     }
     return out + part.slice(at)
   }
-  const stepOf = (inside: string, way: 'X' | 'Y') => {
+  const stepOf = (inside: string, way: 'X' | 'Y', sized = true) => {
     const back = inside.trim().startsWith('-') ? '-' : ''
     const e = change(inside)
     if (/\bvViewPosition\b/.test(inside)) return `step${way}_(${e},${back ? '' : '-'}along${way}_)`
     if (/\b(eye_pos|surf_pos)\b/.test(inside)) return `step${way}_(${e},along${way}_)`
     if (normals.test(inside)) return `(turn${way}_+level_(${e}))`
     if (/\bv\w*Uv\b/.test(inside)) return `(${scaled(e, way)})-(${e})`
-    return `step${way}_(${e},over${way}_)`
+    return `${sized ? 'step' : 'tilt'}${way}_(${e},over${way}_)`
   }
-  // By the kind of what is asked for. A single number may be anything, and changes as a metre does.
+  // By the kind of what is asked for. A single number may be anything, and changes as a metre does. Whoever
+  // tilts a surface by it has the height of a grain or a crease, and would take that for a slope everywhere.
+  // No corner knows whether it goes up or down from there, so it stays level.
   const kinds = (way: 'X' | 'Y') => {
     const flat = way === 'X' ? 'vec2(length(by),0.)' : 'vec2(0.,length(by))'
-    return `float step${way}_(float v,vec3 by){return .7*length(by);}vec2 step${way}_(vec2 v,vec3 by){return ${flat};}vec3 step${way}_(vec3 v,vec3 by){return by;}vec4 step${way}_(vec4 v,vec3 by){return vec4(0.);}\n`
+    return `float step${way}_(float v,vec3 by){return .7*length(by);}vec2 step${way}_(vec2 v,vec3 by){return ${flat};}vec3 step${way}_(vec3 v,vec3 by){return by;}vec4 step${way}_(vec4 v,vec3 by){return vec4(0.);}\nfloat tilt${way}_(float v,vec3 by){return 0.;}vec2 tilt${way}_(vec2 v,vec3 by){return ${flat};}vec3 tilt${way}_(vec3 v,vec3 by){return by;}vec4 tilt${way}_(vec4 v,vec3 by){return vec4(0.);}\n`
   }
   return kinds('X') + kinds('Y') + change(text)
 }

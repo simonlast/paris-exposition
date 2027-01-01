@@ -44,7 +44,10 @@ export function fetcher(most: number, pause = wait, patience = longest) {
     failed: (error: unknown) => void
   }
   type Come = { bytes: Uint8Array<ArrayBuffer>; count: number }
-  let line: { turn: () => void; part?: Part }[] = []
+  /** Who waits for a turn, and with a part also for somebody in a hurry who needs it. */
+  type Waits = { turn: () => void; part?: Part; paused?: Paused }
+  type Paused = { url: string; span: [from: number, to: number]; go: () => void }
+  let line: Waits[] = []
   let busy = 0,
     room = most
   // While all else waits: whoever does, and how many parts are on the line.
@@ -52,7 +55,12 @@ export function fetcher(most: number, pause = wait, patience = longest) {
   let rushing = 0
   // Where parts begin that it needs, also of those that are only about to wait.
   let called: [url: string, at: number][] = []
-  const paused = new Set<{ url: string; span: [from: number, to: number]; go: () => void }>()
+  const paused = new Set<Paused>()
+  // Whether only what is asked for from now on goes, and the parts from before that, which wait for it.
+  let alone = false
+  const live = new Map<[from: number, to: number], string>(),
+    late = new Set<[from: number, to: number]>()
+  const putOff = Symbol('put off')
   let stops = new Set<AbortController>()
   // When the last byte of any file came.
   let heard = 0
@@ -83,7 +91,9 @@ export function fetcher(most: number, pause = wait, patience = longest) {
       return await read(answer, hear, url, span, come)
     } catch (error) {
       if (!stop.signal.aborted || !span) throw error
+      if (!rush && late.has(span)) throw putOff
       const early = !!rush && (await turn(url, span))
+      if (!early && late.has(span)) throw putOff
       if (early) rushing++
       return await once(url, span, past, come).finally(() => early && rushing--)
     } finally {
@@ -136,12 +146,17 @@ export function fetcher(most: number, pause = wait, patience = longest) {
     if (come!.count !== bytes.length) throw Error(`${come!.count} of ${bytes.length} bytes of ${url}`)
     return bytes
   }
-  async function fetched(url: string, span?: [from: number, to: number], past = false) {
+  async function fetched(
+    url: string,
+    span?: [from: number, to: number],
+    past = false,
+    waits = false,
+  ): Promise<Uint8Array<ArrayBuffer>> {
     if (rush && span) {
       rushing++
       return again(url, span, past).finally(() => rushing--)
     }
-    if (busy < room) busy++
+    if (busy < room && !waits) busy++
     else {
       const what = await queued(url, span, past)
       if (what === 'hurry') {
@@ -152,17 +167,44 @@ export function fetcher(most: number, pause = wait, patience = longest) {
       if (what !== 'turn') return what
     }
     const [whole, along] = span ? company(url, span, past) : [span, []]
+    const come = whole && { bytes: new Uint8Array(whole[1] - whole[0]), count: 0 }
+    let waitsAgain = false
+    const own = ([from, to]: [number, number]) => come!.bytes.slice(from - whole![0], to - whole![0])
+    if (whole) {
+      live.set(whole, url)
+      // It was put off already, and goes now as nobody else needs the line.
+      if (alone && late.has(span!)) late.add(whole)
+    }
     try {
       if (rush && whole) await turn(url, whole)
-      const bytes = await again(url, whole, past)
+      const bytes = await again(url, whole, past, come)
       if (!along.length) return bytes
-      const own = ([from, to]: [number, number]) => bytes.slice(from - whole![0], to - whole![0])
-      for (const { span, done } of along) done(own(span))
+      for (const { part } of along) part!.done(own(part!.span))
       return own(span!)
     } catch (error) {
-      for (const { failed } of along) failed(error)
-      throw error
+      if (error !== putOff) {
+        for (const { part } of along) part!.failed(error)
+        throw error
+      }
+      // What has come whole of several that go together is not fetched again.
+      const there = ([, to]: [number, number]) => whole![0] + come!.count >= to
+      for (const one of along)
+        if (there(one.part!.span)) one.part!.done(own(one.part!.span))
+        else {
+          if (late.has(whole!)) late.add(one.part!.span)
+          line.push(one)
+          paused.add(one.paused!)
+        }
+      if (there(span!)) return own(span!)
+      if (late.has(whole!)) late.add(span!)
+      waitsAgain = true
+      // It goes to the end of the line, and another gets its place.
+      return fetched(url, span, past, true)
     } finally {
+      if (whole) {
+        live.delete(whole)
+        if (whole !== span || !waitsAgain) late.delete(whole)
+      }
       busy--
       fill()
     }
@@ -172,36 +214,40 @@ export function fetcher(most: number, pause = wait, patience = longest) {
     url: string,
     span: [from: number, to: number],
     past: boolean,
-  ): [whole: [from: number, to: number], along: Part[]] {
+  ): [whole: [from: number, to: number], along: Waits[]] {
     let [from, to] = span
-    const along: Part[] = []
+    const along: Waits[] = []
     // While few may be on the line at all, they are to stay small.
     if (room < most) return [span, along]
-    const begins = new Map<number, Part>(),
-      ends = new Map<number, Part>()
-    for (const { part } of line)
-      if (part?.url === url && part.past === past) {
-        begins.set(part.span[0], part)
-        ends.set(part.span[1], part)
+    const begins = new Map<number, Waits>(),
+      ends = new Map<number, Waits>()
+    for (const one of line) {
+      const { part } = one
+      if (part?.url === url && part.past === past && late.has(part.span) === late.has(span)) {
+        begins.set(part.span[0], one)
+        ends.set(part.span[1], one)
       }
+    }
     for (;;) {
       const next = begins.get(to) ?? ends.get(from)
-      if (!next || next.span[1] - next.span[0] + to - from > together) break
-      from = Math.min(from, next.span[0])
-      to = Math.max(to, next.span[1])
+      if (!next || next.part!.span[1] - next.part!.span[0] + to - from > together) break
+      from = Math.min(from, next.part!.span[0])
+      to = Math.max(to, next.part!.span[1])
       along.push(next)
     }
     if (along.length) {
       const gone = new Set(along)
-      line = line.filter(({ part }) => !part || !gone.has(part))
-      for (const one of [...paused]) if (along.some(({ span }) => span === one.span)) paused.delete(one)
+      line = line.filter((one) => !gone.has(one))
+      for (const one of along) paused.delete(one.paused!)
     }
     return [[from, to], along]
   }
   function fill() {
     while (busy < room && line.length) {
+      const i = late.size ? line.findIndex(({ part }) => !part || !late.has(part.span)) : 0
+      if (i < 0 && alone) return
       busy++
-      line.shift()!.turn()
+      line.splice(Math.max(0, i), 1)[0].turn()
     }
   }
   /**
@@ -220,20 +266,28 @@ export function fetcher(most: number, pause = wait, patience = longest) {
       const go = () => {
         line = line.filter((other) => other !== mine)
         paused.delete(one!)
+        late.delete(span!)
         done('hurry')
       }
       const one = span && { url, span, go }
       if (one) paused.add(one)
+      mine.paused = one
       line.push(mine)
+      fill()
     })
   }
-  async function again(url: string, span?: [from: number, to: number], past = false) {
+  async function again(
+    url: string,
+    span?: [from: number, to: number],
+    past = false,
     // What came of a part before it broke off stays, and only the rest is asked for.
-    const come = span && { bytes: new Uint8Array(span[1] - span[0]), count: 0 }
+    come = span && { bytes: new Uint8Array(span[1] - span[0]), count: 0 },
+  ) {
     for (const ms of pauses)
       try {
         return await once(url, span, past, come)
       } catch (error) {
+        if (error === putOff) throw error
         console.warn(`Asking again for ${url}: ${error}`)
         await pause(ms)
       }
@@ -260,9 +314,38 @@ export function fetcher(most: number, pause = wait, patience = longest) {
       room = Math.min(most, files)
       fill()
     },
+    /**
+     * With `true` what is asked for from now on has the line for itself. Parts that were on it break off, and
+     * they wait with all that waited already until it is over. `wake` lets one of them go with the others.
+     */
+    alone(on: boolean) {
+      if (!on && !alone) return
+      alone = on
+      if (!on) {
+        late.clear()
+        return fill()
+      }
+      for (const { part } of line) if (part) late.add(part.span)
+      for (const span of live.keys()) late.add(span)
+      const some = stops
+      stops = new Set()
+      for (const stop of some) stop.abort()
+    },
+    /** Whether parts wait for the end of that. */
+    waits: () => late.size > 0,
     /** Lets a part go on that waits, by where it or anything in it begins. */
     wake(url: string, at: number) {
-      if (rush) called.push([url, at])
+      const isIt = (of: string, [from, to]: [number, number]) => of === url && from <= at && at < to
+      if (late.size) {
+        for (const [span, of] of live) if (isIt(of, span)) late.delete(span)
+        const i = line.findIndex(({ part }) => part && isIt(part.url, part.span))
+        if (i >= 0 && late.delete(line[i].part!.span)) {
+          line.unshift(...line.splice(i, 1))
+          fill()
+        }
+      }
+      if (!rush) return
+      called.push([url, at])
       for (const { url: other, span, go } of [...paused])
         if (other === url && span[0] <= at && at < span[1]) go()
     },

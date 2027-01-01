@@ -3,7 +3,7 @@ import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import * as T from 'three'
-import { drawnOf, firstRound, readDrawn, standing, writeDrawn } from '../../src/marquetry/drawn.ts'
+import { drawnOf, firstOf, firstRound, readDrawn, standing, writeDrawn } from '../../src/marquetry/drawn.ts'
 import { readAlone, reader, readPieces, ready } from '../../src/marquetry/file.ts'
 import { readingApart } from '../../src/marquetry/reading.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
@@ -100,6 +100,25 @@ test('It is known with which part the first picture is complete', () => {
   ])
   assert.equal(firstRound(drawn), 2)
   assert.equal(firstRound(new Map()), -1)
+})
+
+test('Whoever never shows more than the first picture hears of nothing else', () => {
+  const lot = (part, round) => ({ steps: [part], chunks: [[part, 0, 1]], round })
+  const some = firstOf(
+    new Map([
+      [1, [lot(0), lot(4)]],
+      // All of this one is for the finer picture.
+      [2, [lot(3)]],
+      [3, [lot(1, 0), lot(2, 1), lot(5, 2)]],
+    ]),
+  )
+  assert.deepEqual(
+    [...some].map(([where, lots]) => [where, lots.map(({ steps, round }) => [steps[0], round])]),
+    [
+      [1, [[0, 0]]],
+      [3, [[1, 0]]],
+    ],
+  )
 })
 
 test('Where a visit begins, nobody waits for the last touch', async () => {

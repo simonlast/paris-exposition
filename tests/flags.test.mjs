@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { gunzipSync } from 'node:zlib'
 import { clothKind, hands, keepCloth, unpackCloth } from '../src/kit/flags/cloth.ts'
+import { net } from '../src/kit/flags/net.ts'
+import { readyIn } from '../src/marquetry/ready.ts'
 import { squeeze, unsqueeze } from '../src/kit/flags/squeeze.ts'
 import { fly, flown, hoistFlags, sheets } from '../src/kit/flags/index.ts'
 import { designs } from '../src/kit/flags/bunting.ts'
@@ -13,8 +15,12 @@ import { kinds, quiet } from '../tools/flags/kinds.mjs'
 const file = gunzipSync(readFileSync(new URL('../src/kit/flags/cloth.bin', import.meta.url)))
 const packed = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength)
 keepCloth(unpackCloth(packed))
-const eye = new T.Vector3(0, 1.6, 0)
-const poses = (scene) => scene.children.flatMap((m) => [...m.geometry.attributes.beat.array])
+const poses = (scene) =>
+  scene.children.flatMap(({ material }) => {
+    const shader = { ...T.ShaderLib.standard, uniforms: {} }
+    material.onBeforeCompile(shader)
+    return [...shader.uniforms.beats.value]
+  })
 
 test('Flags · those who share the unpacking bring every kind once', () => {
   const parts = Array.from({ length: hands }, (_, hand) => unpackCloth(packed, hand))
@@ -110,14 +116,25 @@ test('Flags · a comparison always shows the same cloth, and the clock moves it'
   const wave = hoistFlags(scene)
   assert.equal(flown().length, 0)
   assert.equal(scene.children.length, 2)
-  wave(0, eye)
+  wave(0)
   const still = poses(scene)
   assert.notEqual(still[0], still[2])
-  wave(12.3, eye)
+  wave(12.3)
   assert.notDeepEqual(poses(scene), still)
-  wave(0, eye)
+  wave(0)
   assert.deepEqual(poses(scene), still)
-  // One program for all of them.
+  // One program and one list for all of them: only what is the same for all draws is repeated with them. Each flag
+  // has a place of its own in it.
+  const lists = scene.children.map((m) => m.userData.beats)
+  assert.equal(new Set(lists).size, 1)
+  assert.equal(lists[0].value.length, 2 * 3)
+  const mine = scene.children.flatMap(({ geometry }) =>
+    Array.from(
+      { length: geometry.attributes.sewn.count },
+      (_, i) => geometry.attributes.sewn.getW(i) >> 1,
+    ),
+  )
+  assert.deepEqual(mine.sort(), [0, 1, 2])
   assert.equal(new Set(scene.children.map((m) => m.material.customProgramCacheKey())).size, 1)
 })
 
@@ -127,4 +144,26 @@ test('Flags · dyes are cloth in daylight, neither black nor pure', () => {
       const rgb = [dye >> 16, (dye >> 8) & 255, dye & 255]
       assert.ok(Math.min(...rgb) >= 24 && Math.max(...rgb) < 240, name)
     }
+})
+
+test('Flags · each level has the whole cloth, in patches that reach as far as the wind takes them', () => {
+  const kind = clothKind('swallow')
+  const { shape, whole } = net(kind)
+  const g = whole()
+  // Every square of the recording is there once, also where the net ends within a patch.
+  const { uv } = g.attributes,
+    squares = new Map()
+  for (let c = 0; c < g.index.count; c += 3) {
+    const at = [0, 1, 2].map((k) => g.index.getX(c + k))
+    const [x, y] = [
+      at.map((v) => Math.round(uv.getX(v) * kind.nx)),
+      at.map((v) => Math.round(uv.getY(v) * kind.ny)),
+    ]
+    if (!((x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]))) continue
+    const key = [Math.min(...x), Math.min(...y)].join()
+    squares.set(key, (squares.get(key) ?? 0) + 1)
+  }
+  assert.equal(squares.size, kind.nx * kind.ny)
+  assert.ok([...squares.values()].every((n) => n === 2))
+  assert.ok(readyIn(shape).head.length)
 })

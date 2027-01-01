@@ -6,7 +6,7 @@ Every panel is the same casting. A45530 shows four of them, three whole, so
 they are lined up and averaged. That takes the plate's grain out and leaves
 the drawing alone. Nothing is redrawn and nothing is sharpened.
 
-Writes src/places/bridge/shops/soffitPaint.webp (colour), and src/places/bridge/shops/soffitRelief.json (the shape, near and far).
+Writes src/places/bridge/shops/soffitPaint.webp (colour), and src/places/bridge/shops/soffitRelief.json (the shape).
 """
 import base64, json, sys
 import cv2, numpy as np
@@ -202,8 +202,7 @@ if __name__ == '__main__':
     normal /= np.linalg.norm(normal, axis=2, keepdims=True)
     shapes = {
         'size': [W, H],
-        'near': pack('near', h, normal, 5200, 0.7),
-        'far': pack('far', blur(h, 3), normal, 700, 1.5),
+        **pack('near', h, normal, 5200, 0.7),
     }
     json.dump(shapes, open('src/places/bridge/shops/soffitRelief.json', 'w'))
     if len(sys.argv) > 1:

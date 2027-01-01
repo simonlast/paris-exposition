@@ -54,3 +54,28 @@ test('The foremost never waits for others to end', async () => {
   await turn()
   assert.deepEqual(went, [2, 4, 3])
 })
+
+test('When somebody gets the line, what is under way takes no place from them', async () => {
+  const wanted = wishes(2)
+  const went = []
+  const ends = new Map()
+  const add = (id, by) =>
+    wanted.add(id, by, () => (went.push(id), new Promise((end) => ends.set(id, end))))
+  add(1, 2)
+  add(2, 2)
+  await turn()
+  wanted.makeWay()
+  for (const id of [3, 4, 5]) add(id, 2)
+  await turn()
+  assert.deepEqual(went, [1, 2, 3, 4])
+  // That one of those before ends makes no room either.
+  ends.get(1)()
+  await turn()
+  assert.deepEqual(went, [1, 2, 3, 4])
+  ends.get(3)()
+  await turn()
+  assert.deepEqual(went, [1, 2, 3, 4, 5])
+  for (const id of [2, 4, 5]) ends.get(id)()
+  await turn()
+  assert.ok(!wanted.busy())
+})

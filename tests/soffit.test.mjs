@@ -56,9 +56,9 @@ test('Leaves, flowers and the pale branch of the ceiling panel stand off its gro
     )
     // Every face looks down, and the rail height leaves room for the highest flower.
     assert.ok(g.boundingBox.min.y * 34 > -56)
-    for (const shape of [g, g.userData.coarse.shape]) {
-      const { position: p, normal: n } = shape.attributes,
-        i = shape.index.array
+    {
+      const { position: p, normal: n } = g.attributes,
+        i = g.index.array
       const [a, b, c] = [0, 1, 2].map(() => new T.Vector3())
       for (let k = 0; k < i.length; k += 3) {
         a.fromBufferAttribute(p, i[k])

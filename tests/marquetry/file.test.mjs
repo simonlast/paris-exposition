@@ -161,3 +161,20 @@ test('Vertices that a simpler piece has are not written again', () => {
   // Every vertex took more than this before.
   assert.ok(body.length / vertices < 8, `${body.length / vertices} bytes a vertex`)
 })
+
+test('Which steps are off because of thin lines is told by the file, and changes no error', () => {
+  const lines = Uint8Array.from({ length: shape.begin.length - 1 }, (_, s) => s % 3 === 0)
+  const told = readPieces(
+    writePieces({ ...shape, lines }, own, new Uint8Array(rows.buffer), 16, MeshoptEncoder).head,
+  )
+  const none = readPieces(
+    writePieces({ ...shape, lines: undefined }, own, new Uint8Array(rows.buffer), 16, MeshoptEncoder)
+      .head,
+  )
+  assert.deepEqual(told.steps, none.steps)
+  assert.ok(none.lines.every((v) => !v))
+  assert.equal(
+    told.lines.reduce((a, b) => a + b),
+    lines.reduce((a, b) => a + b),
+  )
+})

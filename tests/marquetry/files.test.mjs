@@ -293,3 +293,145 @@ test('A part that waits behind others is not given up while they come', async (t
   assert.equal(Buffer.from(last).toString(), 'ab')
   assert.equal(warned.mock.callCount(), 0)
 })
+
+/** A line on which nothing ends before it is told to. */
+function slowLine(t) {
+  const open = []
+  t.mock.method(globalThis, 'fetch', (url, { headers, signal }) => {
+    const [, from, to] = headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number)
+    return new Promise((done, failed) => {
+      const one = { name: `${url}${from}-${to + 1}` }
+      one.answer = () => {
+        open.splice(open.indexOf(one), 1)
+        done(new Response('x'.repeat(to + 1 - from), { status: 206 }))
+      }
+      open.push(one)
+      signal.addEventListener('abort', () => {
+        open.splice(open.indexOf(one), 1)
+        failed(signal.reason)
+      })
+    })
+  })
+  return { open, names: () => open.map(({ name }) => name).sort() }
+}
+const passes = () => new Promise((done) => setTimeout(done, 1))
+
+test('Who has the line alone gets every place on it, and the others go on after that', async (t) => {
+  const { open, names } = slowLine(t)
+  const fetched = fetcher(2)
+  const came = []
+  const ask = (url, from) => fetched(url, [from, from + 4]).then(() => came.push(url + from))
+  // Two on the line, and two that wait and lie next to each other.
+  const all = [ask('a', 0), ask('a', 20), ask('a', 40), ask('a', 44)]
+  await passes()
+  assert.deepEqual(names(), ['a0-4', 'a20-24'])
+  fetched.alone(true)
+  await passes()
+  assert.deepEqual(names(), [], 'what was on the line breaks off')
+  all.push(ask('b', 0), ask('b', 20), ask('b', 40))
+  await passes()
+  assert.deepEqual(names(), ['b0-4', 'b20-24'])
+  // One of the others is needed now as well, and goes before what waits.
+  fetched.wake('a', 22)
+  open[0].answer()
+  await passes()
+  assert.deepEqual(names(), ['a20-24', 'b20-24'])
+  for (let k = 0; k < 9; k++) {
+    for (const { answer } of [...open]) answer()
+    await passes()
+  }
+  assert.deepEqual(
+    came.sort(),
+    ['a20', 'b0', 'b20', 'b40'],
+    'nobody else goes, although the line is free',
+  )
+  fetched.alone(false)
+  await passes()
+  assert.deepEqual(names(), ['a40-44', 'a44-48'])
+  for (let k = 0; k < 9; k++) {
+    for (const { answer } of [...open]) answer()
+    await passes()
+  }
+  await Promise.all(all)
+  assert.equal(came.length, 7)
+})
+
+test('Several that went together and broke off can each be called for, and whoever leaps again is alone again', async (t) => {
+  const { open, names } = slowLine(t)
+  const fetched = fetcher(1)
+  const came = []
+  const ask = (url, from) => fetched(url, [from, from + 4]).then(() => came.push(url + from))
+  const all = [ask('a', 0), ask('a', 20), ask('a', 24), ask('a', 28)]
+  open[0].answer()
+  await passes()
+  assert.deepEqual(names(), ['a20-32'])
+  fetched.alone(true)
+  await passes()
+  all.push(ask('b', 0))
+  await passes()
+  fetched.wake('a', 24)
+  assert.deepEqual(names(), ['b0-4'])
+  // From here on nobody needs b any more.
+  fetched.alone(true)
+  await passes()
+  assert.deepEqual(names(), [])
+  all.push(ask('c', 0))
+  await passes()
+  assert.deepEqual(names(), ['c0-4'])
+  fetched.alone(false)
+  for (let k = 0; k < 9; k++) {
+    for (const { answer } of [...open]) answer()
+    await passes()
+  }
+  await Promise.all(all)
+  assert.deepEqual(came.sort(), ['a0', 'a20', 'a24', 'a28', 'b0', 'c0'])
+})
+
+test('However often others break off, what is called for comes while the line is still taken, and in the end all comes', async (t) => {
+  const { open } = slowLine(t)
+  for (let seed = 1; seed <= 60; seed++) {
+    let state = seed
+    const any = (n) => Math.floor(((state = (state * 48271) % 2147483647) / 2147483647) * n)
+    const fetched = fetcher(1 + any(4))
+    const came = new Set(),
+      asked = [],
+      needed = new Set()
+    let alone = false
+    const ask = () => {
+      // Many lie side by side, so they go together.
+      const at = 4 * asked.length + (any(3) ? 0 : 1000 * asked.length)
+      asked.push(at)
+      if (alone) needed.add(at)
+      fetched('a' + seed, [at, at + 4]).then(() => came.add(at))
+    }
+    const answer = async (one) => {
+      one?.answer()
+      await passes()
+    }
+    for (let k = 0; k < 40; k++) {
+      const what = any(6)
+      if (what < 2) ask()
+      else if (what === 2) {
+        if (!alone || !any(3)) {
+          fetched.alone((alone = true))
+          // Whoever leaps again needs nothing of the last place.
+          needed.clear()
+        } else fetched.alone((alone = false))
+      } else if (what === 3 && alone && asked.length) {
+        const at = asked[any(asked.length)]
+        needed.add(at)
+        fetched.wake('a' + seed, at + any(4))
+      } else if (what === 4) await answer(open[any(open.length)])
+      // Or the next thing happens before anything has settled.
+      else if (any(2)) await passes()
+    }
+    if (alone) {
+      for (let k = 0; k < 60 && [...needed].some((at) => !came.has(at)); k++) await answer(open[0])
+      const lost = [...needed].filter((at) => !came.has(at))
+      assert.deepEqual(lost, [], `seed ${seed}: called for and never come`)
+      fetched.alone(false)
+    }
+    for (let k = 0; k < 90 && came.size < asked.length; k++) await answer(open[0])
+    assert.equal(came.size, asked.length, `seed ${seed}: some never come`)
+  }
+})

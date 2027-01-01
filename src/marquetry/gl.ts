@@ -18,9 +18,10 @@ import {
   type Names,
   type Shows,
 } from './shows.ts'
-import { noWebGPU } from './support.ts'
+import { noCard, noWebGPU } from './support.ts'
 import { KeepsDots, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
+import { noughted } from './noughts.ts'
 import { partIn, sharedCorners } from './shared.ts'
 import { asked as answersAsked, isTold, once as answered } from './told.ts'
 import { shelfOfTexts, type Text } from './texts.ts'
@@ -130,6 +131,7 @@ export type Card = {
     kept(by: KeepsBlocks, slopes: (picture: WebGLTexture) => boolean): void
     lay(bytes: Uint8Array<ArrayBuffer>, w: number, h: number, colour: boolean, skip?: number): Lay
     never(picture: WebGLTexture): void
+    take(picture: WebGLTexture, from: WebGLTexture): void
     shrink(picture: WebGLTexture, sizes: number): boolean
   }
   drawIndirect(
@@ -360,6 +362,7 @@ export async function glOver(
     show = true,
     known,
     worthCorners = 25000,
+    small = true,
   }: {
     say?: (text: string) => void
     show?: boolean
@@ -367,12 +370,17 @@ export async function glOver(
     known?: { ways: Ways; text: (name: string) => string | undefined }
     /** From how many triangles on a finish gets a second program for its small ones (corners.ts). */
     worthCorners?: number
+    /**
+     * Whether finishes get such second programs at all. Where the light is cheap at a dot they save nothing:
+     * each is one way more to make, and one draw more for every group of its finish, which is mostly empty.
+     */
+    small?: boolean
   } = {},
 ) {
-  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
   // Lists of numbers lie in a block as src/marquetry/glsl.ts counts on.
-  if (!adapter || !navigator.gpu.wgslLanguageFeatures.has('uniform_buffer_standard_layout'))
-    throw Error(noWebGPU)
+  if (!navigator.gpu?.wgslLanguageFeatures.has('uniform_buffer_standard_layout')) throw Error(noWebGPU)
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })
+  if (!adapter) throw Error(noCard)
   const features = (
     [
       'float32-filterable',
@@ -402,7 +410,7 @@ export async function glOver(
   const device = await adapter
     .requestDevice({ requiredFeatures: features, requiredLimits: limits })
     .catch((cause) => {
-      throw Error(noWebGPU, { cause })
+      throw Error(noCard, { cause })
     })
   const way = patient(device)
   const { queue } = device
@@ -459,6 +467,8 @@ export async function glOver(
   const rings: Ring[] = []
   const mostRings = 6
   let ringAt = 0,
+    // How much of it is on the card already.
+    ringSent = 0,
     ringNow: Ring | undefined
   /** The buffer that this work's numbers go into. */
   function ringOf() {
@@ -528,6 +538,22 @@ export async function glOver(
     if (passMean?.picture === p) endPass()
     meanOf.apart = true
   }
+  /** The numbers that were written for draws since this was last asked. */
+  function sendRing() {
+    if (ringNow && ringAt > ringSent)
+      queue.writeBuffer(ringNow.gpu, ringSent, ring, ringSent, ringAt - ringSent)
+    ringSent = ringAt
+  }
+  /**
+   * What is ahead goes off now, each by itself. The browser turns all that it is handed into the card's own
+   * commands first, which takes it milliseconds for the many draws of a picture, and the card had nothing to do
+   * meanwhile. Now it has: a picture's first steps are its longest and have the fewest commands.
+   */
+  function sendAhead() {
+    if (apart || probe?.together) return
+    sendRing()
+    for (const one of ahead.splice(0)) queue.submit([one])
+  }
   function submit() {
     settleClears()
     endPass()
@@ -552,7 +578,7 @@ export async function glOver(
       )
     }
     const from = ringNow
-    if (ringAt && from) queue.writeBuffer(from.gpu, 0, ring, 0, ringAt)
+    sendRing()
     if (apart && ahead.length) {
       queue.submit(ahead.splice(0))
       way.part()
@@ -565,11 +591,12 @@ export async function glOver(
     ringNow = undefined
     count.submits++
     encoder = undefined
-    ringAt = 0
+    ringAt = ringSent = 0
     epoch++
     for (const p of programs) for (const d of p.data) d.dirty = true
     for (const d of doomed.splice(0)) d.destroy()
     for (const f of later.splice(0)) f()
+    if (outgoing.length && epoch - outgoing[0].since > lingers) letGo()
   }
   const drop = (thing?: { destroy(): void }) =>
     void (thing && (encoder || ahead.length ? doomed.push(thing) : thing.destroy()))
@@ -608,8 +635,26 @@ export async function glOver(
   // Numbers of reads that are no more. Programs keep a group of pictures for each choice they
   // met, and those with such a picture are let go (`forget`).
   let gone = new Set<number>()
+  // Old storage of pictures that written-down draws may still read, the oldest first, and the numbers of those
+  // reads. It stays for so many turns of the card: a frame has a few, and every draw has its own turn within 72
+  // frames (`parts` in again.ts).
+  const outgoing: { p: Picture; gpu: GPUTexture; since: number; reads: number[] }[] = []
+  const staying = new Set<number>()
+  const lingers = 600
+  function letGo() {
+    while (outgoing.length && epoch - outgoing[0].since > lingers) {
+      const { gpu, reads } = outgoing.shift()!
+      for (const id of reads) staying.delete(id)
+      drop(gpu)
+      packs.old--
+    }
+    // Whoever still has one of them finds out before the next play.
+    renewed++
+  }
   // What is on the card for a picture is another thing from now on.
   function renew(p: Picture) {
+    // What is written into it shows at once, also where its old storage is still read.
+    for (const one of outgoing) if (one.p === p) for (const id of one.reads) staying.delete(id)
     for (const { id } of p.known) gone.add(id)
     p.views.clear()
     p.reads = []
@@ -964,7 +1009,15 @@ export async function glOver(
     doomed.push(packed.gpu!)
   }
   const pack = has('texture-compression-bc') ? blockPacker(device) : undefined
-  const packs = { pictures: 0, bytes: 0, saved: 0, left: 0, tried: 0, refused: [] as (Off & Size)[] }
+  const packs = {
+    pictures: 0,
+    bytes: 0,
+    saved: 0,
+    left: 0,
+    tried: 0,
+    old: 0,
+    refused: [] as (Off & Size)[],
+  }
   type Size = { w: number; h: number; d: number }
   // Off by one step of 255 on average, in one of the three colours: 46 dB.
   // Slopes for the light may be off by more. Blocks of them are only far off where the slope
@@ -993,12 +1046,23 @@ export async function glOver(
     !(p.w % 4 || p.h % 4) &&
     p.w * p.h >= 128 * 128 &&
     p.levels === 1 + Math.floor(Math.log2(Math.max(p.w, p.h)))
-  // The picture lies on the card in blocks from now on.
+  /**
+   * The picture lies on the card in other storage from now on and looks the same. Draws that are written down
+   * with the old one go on with it until their turn comes, or all groups with a picture that hangs in many
+   * places would be written anew in one frame. Then it goes, also for whoever had no turn.
+   */
   function swap(p: Picture, gpu: GPUTexture) {
-    drop(p.gpu)
+    const before = renewed,
+      old = p.gpu,
+      reads = p.known.map(({ id }) => id)
     Object.assign(p, { gpu, format: gpu.format, w: gpu.width, h: gpu.height, levels: gpu.mipLevelCount })
     loose.delete(p)
     renew(p)
+    if (!p.listed || !old) return drop(old)
+    renewed = before
+    for (const id of reads) staying.add(id)
+    outgoing.push({ p, gpu: old, since: epoch, reads })
+    packs.old++
   }
   /**
    * Pack about so many dots of pictures at rest, the largest first. They then take a quarter
@@ -1514,7 +1578,7 @@ export async function glOver(
     const { wgsl, reflection, holes } = translated(vertex, fragment)
     p.about = reflection
     p.holes = holes
-    p.wide = p.parts = !probe?.atDots && !reflection.blocks.length && canBeSmall(reflection)
+    p.wide = p.parts = small && !probe?.atDots && !reflection.blocks.length && canBeSmall(reflection)
     p.stages.set('fragment', shader(wgsl[1]))
     p.stages.set('', shader(wgsl[0]))
     p.data = reflection.loose.map(({ size }) => {
@@ -2677,7 +2741,7 @@ export async function glOver(
         let same = true
         for (const { picture, shadow, id } of pictures) {
           if (!picture.gpu) return false
-          if (same && readOf(picture, shadow).id !== id) same = false
+          if (same && readOf(picture, shadow).id !== id && !staying.has(id)) same = false
         }
         if (same) return true
         const reads = pictures.map(({ picture, shadow }) => readOf(picture, shadow))
@@ -3211,7 +3275,7 @@ export async function glOver(
       let i = from
       for (let k = 0; k < n && i < from + length; k++)
         for (let c = 0; c < columns; c++)
-          for (let r = 0; r < rows; r++) to[(offset + k * stride) / 4 + c * 4 + r] = v[i++]
+          for (let r = 0; r < rows; r++) to[(offset + k * stride) / 4 + c * 4 + r] = noughted(v[i++])
       d.dirty = true
     }
   }
@@ -3338,6 +3402,19 @@ export async function glOver(
             },
             end: () => gpu.destroy(),
           }
+        },
+        /** Has a picture on the card be what another one is from now on. That one is empty then. */
+        take(picture: WebGLTexture, from: WebGLTexture) {
+          const p = picture as Picture,
+            other = from as Picture
+          if (!other.gpu) return
+          rest()
+          const { gpu } = other
+          other.gpu = undefined
+          loose.delete(other)
+          wrote(p)
+          swap(p, gpu)
+          loose.add(p)
         },
         /** This one is known to look worse in blocks, so it isn't tried. */
         never: (picture: WebGLTexture) => void ((picture as Picture).tried = (picture as Picture).told),
@@ -3552,6 +3629,7 @@ export async function glOver(
           ])
           shows.end(encoder)
           ahead.push(encoder.finish())
+          sendAhead()
         }
         const pass = openPass(s.draw)
         ask(pass)

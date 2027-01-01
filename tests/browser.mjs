@@ -449,7 +449,10 @@ async function exercise(mobile, part = 'all') {
     const high = 30
     const fall = high + groundHeight(from.x, from.z) - groundHeight(m.x, m.z) - 1.55
     const pitch = (-Math.atan2(fall, from.z - m.z) * 180) / Math.PI
-    await page.evaluate((h) => (location.hash = h), `#0,${from.x},${from.z},${high},0,${pitch},1,-1,explore`)
+    await page.evaluate(
+      (h) => (location.hash = h),
+      `#0,${from.x},${from.z},${high},0,${pitch},1,-1,explore`,
+    )
     await rest((p) => p.y === high, 'above the bridge')
     await page.waitForTimeout(700)
     const size = page.viewportSize()
@@ -1006,7 +1009,7 @@ async function between() {
   assert.ok(Math.abs(drawn - steps.length / 2) <= 2, `half of ${steps.length} are drawn, not ${drawn}`)
   const stood = steps.filter(([x, z], i) => i && x === steps[i - 1][0] && z === steps[i - 1][1])
   assert.ok(stood.length <= 2, `${stood.length} turns showed no step`)
-  // For whoever stands still, leaves and fountains go on evenly, as fast as while one walks and in no slower steps.
+  // For whoever stands still, leaves and fountains go on with as many pictures as while one walks (src/renderer/calm.ts).
   await page.waitForTimeout(1500)
   const stirred = await page.evaluate(async () => {
     const before = window.drawn
@@ -1014,8 +1017,8 @@ async function between() {
     return window.drawn - before
   })
   assert.ok(
-    stirred >= 17 && stirred <= 21,
-    `standing, a third of 60 turns brings a picture, not ${stirred}`,
+    Math.abs(stirred - 30) <= 2,
+    `standing, half of 60 turns brings a picture too, not ${stirred}`,
   )
   // Who wants no motion gets none, and nothing is left on its way.
   await page.emulateMedia({ reducedMotion: 'reduce' })

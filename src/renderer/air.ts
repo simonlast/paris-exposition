@@ -3,10 +3,12 @@ import { dotGrain, grainGLSL } from './grain.ts'
 import { waterLevel, skew, drift, railOffset } from '../archive/surveys/bridgeSurvey.ts'
 import { halfSpan } from '../places/bridge/bridgeProfile.ts'
 import { skyExposure } from './shelter.ts'
-import { bounceLight, bounceUniforms } from './bounce.ts'
+import { bounceLight, bounceUniforms, plainReflection } from './bounce.ts'
 import { hasRoom } from './blend.ts'
 import { airLightGLSL, airUniforms } from '../light/air.ts'
 import { airName } from '../light/name.ts'
+import { plainly } from './plainLight.ts'
+import { calm as calmFair } from './calm.ts'
 import { floorGLSL, floorUniforms, noFloorGLSL } from './floor.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
@@ -26,6 +28,55 @@ vec3 horizonLight(vec3 ray){
 }
 `
 
+const fullAir = `vec3 throughAir(vec3 radiance,vec3 offset){
+  float metres=length(offset);
+  vec3 d=offset/max(metres,.001);
+  metres=max(0.,metres-14.*roomAir);
+  // Midpoint approximation to a shallow exponential layer over the river.
+  // Above it the air clears. Optical depth increases at grazing sun angles.
+  float altitude=max(0.,cameraPosition.y+.5*offset.y);
+  float low=exp(-altitude/72.);
+  float cosine=dot(d,solarDirection);
+  float mu=max(cosine,0.);
+  // The plates of A45492 and A46147S are clear for the first hundred metres
+  // and keep dark roofs and trunks at 300 m, and near black slate at 800 m.
+  float hazy=metres-clearFor*(1.-exp(-metres/clearFor));
+  float depth=hazy*(.00008+.00017*low*(1.+.72*mu*mu*mu+.6*cloudCover));
+  float risen=aloft();
+  depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen)*smoke;
+  vec3 transmission=exp(-depth*blueing(metres))*(1.-.6*step(.001,smoke)*smoothstep(760.,1510.,metres)*low*(1.-risen));
+  // Attenuation through air is unchanged. Only the light scattered into
+  // the eye falls in the shadow. The diffuse share rises in cloud.
+  vec3 horizon=veilLight(d);
+  float bottom=cameraPosition.y+min(0.,offset.y);
+  if(bottom>=deckY) return inMist(mix(horizon,radiance,transmission),offset,metres);
+  float shade=shadeFraction(cameraPosition,offset);
+  float source=1.-(.8-.24*cloudCover)*shade;
+  // Confine the extra calculation to rays entering the basin. Estimate
+  // reduced aerosol backscatter with g=.6, retaining the forward lobe.
+  if(bottom<0. && cosine<.52 && cloudCover<.85 && depth<.3){
+    float inv=inversesqrt(1.36-1.2*cosine);
+    float phase=min(1.,.64*inv*inv*inv);
+    float layer=basinSegment(cameraPosition.y,offset.y);
+    // The aerosol share is roughly .00017/(.00008+.00017).
+    // Multiple scattering through haze and cloud weakens directionality.
+    float direct=(1.-smoothstep(.0,.85,cloudCover))*(1.-smoothstep(.12,.3,depth));
+    source*=1.-.70*layer*(1.-phase)*direct;
+  }
+  return inMist(mix(horizon*source,radiance,transmission),offset,metres);
+}
+`
+// The calm fair's: how far, how high and how near the sun, without the shade under the bridge or mist.
+const plainAir = `vec3 throughAir(vec3 radiance,vec3 offset){
+  float metres=length(offset);
+  vec3 d=offset/max(metres,.001);
+  float hazy=metres-clearFor*(1.-exp(-metres/clearFor)),risen=aloft();
+  float low=exp(-max(0.,cameraPosition.y+.5*offset.y)/72.);
+  float depth=mix(hazy*(.00008+.0002*low),hazeDepth(offset),risen)*smoke;
+  vec3 left=exp(-depth*blueing(metres))*(1.-.6*step(.001,smoke)*smoothstep(760.,1510.,metres)*low*(1.-risen));
+  return mix(veilLight(d),radiance,left);
+}
+`
 export const airGLSL =
   horizonGLSL +
   `
@@ -123,44 +174,7 @@ vec3 inMist(vec3 radiance,vec3 offset,float metres){
   return mix(radiance,vec3(.80,.86,.90)*(.30+.30*ahead*ahead*ahead),lost);
 }
 float aloft(){ return smoothstep(12.,130.,cameraPosition.y); }
-vec3 throughAir(vec3 radiance,vec3 offset){
-  float metres=length(offset);
-  vec3 d=offset/max(metres,.001);
-  metres=max(0.,metres-14.*roomAir);
-  // Midpoint approximation to a shallow exponential layer over the river.
-  // Above it the air clears. Optical depth increases at grazing sun angles.
-  float altitude=max(0.,cameraPosition.y+.5*offset.y);
-  float low=exp(-altitude/72.);
-  float cosine=dot(d,solarDirection);
-  float mu=max(cosine,0.);
-  // The plates of A45492 and A46147S are clear for the first hundred metres
-  // and keep dark roofs and trunks at 300 m, and near black slate at 800 m.
-  float hazy=metres-clearFor*(1.-exp(-metres/clearFor));
-  float depth=hazy*(.00008+.00017*low*(1.+.72*mu*mu*mu+.6*cloudCover));
-  float risen=aloft();
-  depth=mix(depth,hazeDepth(offset)*(1.+.6*cloudCover),risen)*smoke;
-  vec3 transmission=exp(-depth*blueing(metres))*(1.-.6*step(.001,smoke)*smoothstep(760.,1510.,metres)*low*(1.-risen));
-  // Attenuation through air is unchanged. Only the light scattered into
-  // the eye falls in the shadow. The diffuse share rises in cloud.
-  vec3 horizon=veilLight(d);
-  float bottom=cameraPosition.y+min(0.,offset.y);
-  if(bottom>=deckY) return inMist(mix(horizon,radiance,transmission),offset,metres);
-  float shade=shadeFraction(cameraPosition,offset);
-  float source=1.-(.8-.24*cloudCover)*shade;
-  // Confine the extra calculation to rays entering the basin. Estimate
-  // reduced aerosol backscatter with g=.6, retaining the forward lobe.
-  if(bottom<0. && cosine<.52 && cloudCover<.85 && depth<.3){
-    float inv=inversesqrt(1.36-1.2*cosine);
-    float phase=min(1.,.64*inv*inv*inv);
-    float layer=basinSegment(cameraPosition.y,offset.y);
-    // The aerosol share is roughly .00017/(.00008+.00017).
-    // Multiple scattering through haze and cloud weakens directionality.
-    float direct=(1.-smoothstep(.0,.85,cloudCover))*(1.-smoothstep(.12,.3,depth));
-    source*=1.-.70*layer*(1.-phase)*direct;
-  }
-  return inMist(mix(horizon*source,radiance,transmission),offset,metres);
-}
-`
+${plainly ? plainAir : fullAir}`
 
 export function airLight() {
   const solarDirection = { value: new T.Vector3() },
@@ -228,6 +242,7 @@ export function airLight() {
               ? '#define BOUNCE\n' +
                 bounceUniforms +
                 bounceLight +
+                (plainly && calmFair?.polish ? plainReflection : '') +
                 (airName ? airLightGLSL() : '') +
                 (floor ? floorGLSL : noFloorGLSL)
               : '') +

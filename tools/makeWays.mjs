@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { answersOf, keep, reader } from '../src/marquetry/kept.ts'
-import { digest, drawers, folder, root } from './library.mjs'
+import { calmly, digest, drawers, folder, root } from './library.mjs'
 import { visit } from './visit.mjs'
 
 process.env.MARQUETRY = '1'
@@ -16,6 +16,7 @@ const begun = Date.now()
 const say = (text) => console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s: ${text}`)
 const told = JSON.parse(
   await visit({
+    search: 'gpu&core=new' + calmly,
     module: '/tools/waysPage.js',
     call: 'handOver',
     before: readFileSync(join(root, 'tools/pretend.js'), 'utf8'),

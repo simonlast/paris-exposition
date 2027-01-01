@@ -257,13 +257,11 @@ export function scroll(m: Mass, r: number, thick: number) {
 // joined by a channel, eggs between them, a chain of husks inside each scroll,
 // and a flower on the slab above. The wall or the bell stands at `z`.
 export const capitalRise = 1.62
-export function capitalSide(m: Mass, z: number, turn: number, close = true) {
+export function capitalSide(m: Mass, z: number, turn: number) {
   for (const s of [-1, 1]) {
     m.at(s * 1.06, 0.8, z + 0.1, s < 0 ? 180 + turn : -turn, () => {
-      if (close) scroll(m, 0.56, 0.15)
-      else disc(m, 0.56, 0.2)
+      scroll(m, 0.56, 0.15)
     })
-    if (!close) continue
     husks(m, s * 0.72, 0.44, z + 0.02, 0.8, 0.36)
     for (const [y, a] of [
       [0.78, 0.9],
@@ -273,7 +271,6 @@ export function capitalSide(m: Mass, z: number, turn: number, close = true) {
   }
   m.box(0, 1.2, z, 1.9, 0.17, 0.3, pale)
   m.box(0, 1.14, z + 0.05, 1.5, 0.05, 0.3, pale)
-  if (!close) return
   for (const x of [-0.42, -0.14, 0.14, 0.42]) {
     boss(m, x, 0.86, z - 0.02 - x * x * 0.3, 0.2, 0.4, 0.17)
     boss(m, x + 0.14, 0.88, z - 0.02 - x * x * 0.3, 0.05, 0.36, 0.13)
@@ -307,7 +304,7 @@ function disc(m: Mass, r: number, thick: number) {
   round.absarc(0, 0, r, 0, 2 * Math.PI, false)
   m.slab(round, 0, thick, pale, Finish.stone, 7)
 }
-function capital(m: Mass, close: boolean) {
+function capital(m: Mass) {
   m.turned(
     0,
     0,
@@ -317,7 +314,7 @@ function capital(m: Mass, close: boolean) {
       [1.0, 0.56],
       [1.0, 1.36],
     ],
-    close ? 24 : 12,
+    24,
     pale,
   )
   for (let i = 0; i < 4; i++)
@@ -340,7 +337,7 @@ function capital(m: Mass, close: boolean) {
       m.level(edge, 1.36, 0.08, pale, 0.9)
       m.level(edge, 1.44, 0.07, pale, 0.96)
       m.level(edge, 1.51, 0.11, pale, 1.02)
-      capitalSide(m, 1.0, 16, close)
+      capitalSide(m, 1.0, 16)
     })
 }
 
@@ -348,16 +345,7 @@ function capital(m: Mass, close: boolean) {
 // close the lower part, whose grooves are filled; above it they are open. At
 // the foot the grooves are cut free for the height of a hand rail.
 // `banded` leaves that ornament off, as on the Palais d'Antin.
-export function giant(
-  m: Mass,
-  x: number,
-  y: number,
-  z: number,
-  r: number,
-  h: number,
-  close = true,
-  banded = true,
-) {
+export function giant(m: Mass, x: number, y: number, z: number, r: number, h: number, banded = true) {
   const flutes = 24
   m.turned(
     x,
@@ -374,7 +362,7 @@ export function giant(
       [r * 1.1, y + r * 0.92],
       [r * 1.02, y + r * 1.05],
     ],
-    close ? 28 : 12,
+    28,
     pale,
   )
   m.quad(
@@ -436,7 +424,7 @@ export function giant(
       m.face(rows[k - 1][i], rows[k - 1][j], rows[k][j], rows[k][i])
     }
   // Leaves of the band, and tongues of leaf at the head of each groove.
-  if (close && banded)
+  if (banded)
     for (let i = 0; i < flutes; i++)
       m.at(x, 0, z, -(i + 0.6) * (360 / flutes), () => {
         const wide = r * (1 - 0.15 * 0.32 ** 1.7)
@@ -451,7 +439,7 @@ export function giant(
         }
         for (const up of [0.62, 1]) boss(m, 0, neck - r * up, r * 0.835, r * 0.12, r * 0.34, r * 0.05)
       })
-  m.at(x, neck, z, 0, () => capital(m, close), r * 0.86)
+  m.at(x, neck, z, 0, () => capital(m), r * 0.86)
 }
 
 // A turned baluster row between two points of the x axis.

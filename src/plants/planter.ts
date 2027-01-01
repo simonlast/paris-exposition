@@ -1,6 +1,6 @@
 import { heap } from './flowerBeds.ts'
 import { ball } from './gardens.ts'
-import { box, relief } from '../kit/kit.ts'
+import { box } from '../kit/kit.ts'
 import * as T from 'three'
 import { grow, type Seedling } from './bedding.ts'
 import { random } from './weave.ts'
@@ -43,34 +43,30 @@ export function flowerBoxes(
   }
 }
 
-// The blue barge has taller, thinner sprays, one by one. A45420S.
-export function sprayBoxes(
-  start: number,
-  end: number,
-  y: number,
-  z: number,
-  plant: () => T.BufferGeometry,
-  every: number,
-) {
+// The blue barge has thin, loose plants in single flowers as wide as a palm, white and a pale
+// lilac pink, over ragged leaves. A45420S. Petunias are the likeliest.
+const pale = [0xf2e9ef, 0xe8d4e1, 0xf4eef0, 0xe2cbdb, 0xd9b6cc]
+export function sprayBoxes(start: number, end: number, y: number, z: number) {
+  const r = random(Math.round(53 * (start + 40) + z))
   box((start + end) / 2, y, z, end - start, 0.25, 0.32, 0xf1e9d8)
-  const n = Math.round((end - start) / every)
-  for (let j = 0; j < n; j++) {
-    const a = j * 2.4 + z + start
-    const x = start + ((j + 0.5) * (end - start)) / n
-    const h = 0.9 + 0.15 * Math.cos(a) + 0.17 * Math.sin(a * 0.23)
-    relief(
-      'boat-thin-spray',
-      plant,
-      x,
-      y + 0.25,
-      z + 0.026 * Math.sin(a),
-      1.17 + 0.12 * Math.cos(a * 5),
-      h,
-      1.11,
-      j % 3 ? 0xfff2de : 0xb2d7c8,
-      j * 137.5 + start * 38,
-    )
+  const flowers: Seedling[] = [],
+    leaves: Seedling[] = []
+  for (let x = start + 0.1; x < end - 0.1; x += 0.15) {
+    const full = 0.8 + 0.2 * Math.sin(1.7 * x + z) + 0.12 * Math.sin(5.1 * x)
+    const plant = {
+      x: x + 0.07 * (r() - 0.5),
+      y: y + 0.24,
+      z: z + 0.14 * (r() - 0.5),
+      size: full * (0.6 + 0.25 * r()),
+      height: full * (0.55 + 0.35 * r()),
+      turn: 6.3 * r(),
+      tilt: new T.Vector3(0.6 * (r() - 0.5), 1, 0.6 * (r() - 0.5)).normalize(),
+      colour: pale[Math.floor(pale.length * r())],
+    }
+    ;(r() < 0.7 ? flowers : leaves).push(plant)
   }
+  grow('petunia', flowers)
+  grow('petuniaLate', leaves)
 }
 
 // Pelargoniums along the quay side of the Amours, from A47104S: leggy plants of every height that

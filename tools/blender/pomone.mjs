@@ -2,15 +2,11 @@
 import * as T from 'three'
 import { pomone } from '../../src/places/pomone/pomone.ts'
 const scene = new T.Scene()
-pomone(
-  scene,
-  {
-    stucco: new T.MeshStandardMaterial(),
-    glass: { pomone: { material: new T.ShaderMaterial({ transparent: true, depthWrite: false }) } },
-    bronze: new T.MeshStandardMaterial(),
-  },
-  new T.Texture(),
-)
+pomone(scene, {
+  stucco: new T.MeshStandardMaterial(),
+  glass: { pomone: { material: new T.ShaderMaterial({ transparent: true, depthWrite: false }) } },
+  bronze: new T.MeshStandardMaterial(),
+})
 scene.updateMatrixWorld()
 const hall = scene.getObjectByName('Pomone')
 const faces = hall.children.filter(

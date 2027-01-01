@@ -21,6 +21,7 @@ import * as T from 'three'
 import { roomEye } from '../light/roomEyes.ts'
 import { softHere, softUnit } from '../light/air.ts'
 import { lightKept } from '../light/name.ts'
+import { calm as calmFair } from './calm.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
@@ -224,6 +225,12 @@ function showOf(flat: T.BufferGeometry, [left, low, right, high]: number[]) {
   uv.copyArray(corners).needsUpdate = true
 }
 
+/**
+ * Whether the last step is the only one after the scene. In the calm fair nothing is taken from pictures before,
+ * nothing sharpened and no shade looked for between dots, so nothing is left for other steps to find out.
+ */
+const only = !!calmFair && !calmFair.keeps && !calmFair.corners && !calmFair.crisp
+
 /** What a finish of its own adds to the last step: names and functions, then what it does to the light `c` before
  * the film and to the print `plate` after it. */
 export type MoreSteps = { head?: string; light?: string; print?: string }
@@ -325,11 +332,13 @@ ${more.head ?? ''}   void main(){
      source=expand(clamp(c+crisp*kept*fine*own,low,min(high,vec3(.975))));
     }
     vec3 rgb=source;
+    #ifndef ONLY
     if(strength>0.){
      // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
      float lit=smoothstep(.45,1.5,dot(source*gain,vec3(.2126,.7152,.0722)));
      rgb*=walk>0.?(shade>=0.?shade:shaded()):mix(textureLod(calm,st,0.).x,1.,lit*.7);
     }
+    #endif
     if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
      vec3 metres=eye+turned*point(st);
      source=recede(source,metres,eye,recession);
@@ -341,7 +350,9 @@ ${more.head ?? ''}   void main(){
      // A wide open eye would turn the veil into fog.
      // The one look keeps no veil and no darker corners out of doors.
      float older=looked.x>0.?looked.y:1.;
+     #ifndef ONLY
      c=mix(c,gain*iris*min(textureLod(veil,st,0.).rgb,vec3(2.5)),mix(.006,.03/iris,older));
+     #endif
      c+=dazzle()*mix(.5,1.,older);
      vec2 q=part.xy+st*part.zw-.5;
      c*=1.-.32*older*dot(q,q);
@@ -359,6 +370,28 @@ ${more.print ?? ''}    // Under one display level. Prevents bands across the sky
     gl_FragColor=vec4(plate,1.);
     #include <colorspace_fragment>
    }`
+// How much of the sun's disc is in sight, and where the middle of that lies.
+const unveiling = `
+  vec3 unveiled(){
+    if(sun.z>-.02)return vec3(0.);
+    vec2 at=(sun.xy/-sun.z-ray.zw)/ray.xy;
+    // Light still enters the lens when the sun is just outside the frame. What
+    // hides it there is unknown, so read a wider part of the rim.
+    float past=length(max(vec2(0.),abs(at-.5)-.5));
+    vec2 wide=vec2(.0047*(1.+past*60.)/-sun.z)/ray.xy;
+    vec3 sum=vec3(0.);float all=0.;
+    for(int j=-6;j<=6;j++)for(int i=-6;i<=6;i++){
+      vec2 p=vec2(i,j)/6.;
+      float w=1.-smoothstep(.8,1.1,length(p));
+      if(w<=0.)continue;
+      all+=w;
+      if(textureLod(zBuffer,clamp(at+wide*p,.001,.999),0.).x>=1.)sum+=w*vec3(1.,p*.0047);
+    }
+    float share=sum.x/all;
+    vec2 middle=past>0.?vec2(0.):sum.yz/max(sum.x,.001);
+    return vec3(share*sun.w*(1.-smoothstep(0.,.16,past)),middle);
+  }
+`
 /** What draws the last step in place of the plain one, and what it needs drawn before (finish/index.ts). */
 export type Finish = {
   material: T.ShaderMaterial
@@ -377,8 +410,8 @@ export function contactPass() {
     ...viewTarget,
     depthTexture: new T.DepthTexture(1, 1),
     // The small levels carry light scattered inside the lens.
-    generateMipmaps: true,
-    minFilter: T.LinearMipmapLinearFilter,
+    generateMipmaps: !only,
+    minFilter: only ? T.LinearFilter : T.LinearMipmapLinearFilter,
   })
   // Every fourth depth in metres. Wide samples land far apart, and reading
   // them from the full buffer misses the cache of a tile-based card.
@@ -397,6 +430,8 @@ export function contactPass() {
     magFilter: T.NearestFilter,
     depthBuffer: false,
   })
+  const bareShade = new T.DataTexture(new Uint8Array([255, 0]), 1, 1, T.RGFormat)
+  bareShade.needsUpdate = true
   // That of the last picture tells what stood where (steady.ts).
   const calm = [0, 1].map(
     () =>
@@ -439,7 +474,7 @@ export function contactPass() {
     opened: { value: eyes[0].texture },
     // Seconds since the last frame. Below zero the eye settles at once.
     lapse: { value: -1 },
-    shade: { value: shade.texture },
+    shade: { value: shade.texture as T.Texture },
     calm: { value: calm[0].texture },
     veil: { value: veil.texture },
     coarse: { value: coarse.texture },
@@ -499,9 +534,17 @@ export function contactPass() {
       depthWrite: false,
       // It is turned over where it goes right onto the page.
       side: T.DoubleSide,
-      vertexShader: `varying vec2 st;uniform float walk,over;uniform highp sampler2D meter,opened;
+      defines: only ? { ONLY: 1 } : {},
+      vertexShader: `varying vec2 st;uniform float walk,over;uniform highp sampler2D opened;
   flat out float iris;flat out vec3 glare;
-  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?texelFetch(meter,ivec2(0),0).xyz:vec3(0.);st=uv;gl_Position=vec4(position.x,position.y*over,0.,1.);}`,
+  #ifdef ONLY
+  uniform highp sampler2D zBuffer;uniform vec4 sun,ray;
+  ${unveiling}
+  #else
+  uniform highp sampler2D meter;
+  vec3 unveiled(){return texelFetch(meter,ivec2(0),0).xyz;}
+  #endif
+  void main(){ iris=texelFetch(opened,ivec2(0),0).x;glare=walk>0.?unveiled():vec3(0.);st=uv;gl_Position=vec4(position.x,position.y*over,0.,1.);}`,
       fragmentShader: lastStep(more),
     })
   const plain = lastMaterial()
@@ -648,25 +691,7 @@ export function contactPass() {
       depthWrite: false,
       vertexShader: `uniform highp sampler2D zBuffer; uniform vec4 sun,ray;
   flat out vec3 seen;
-  vec3 unveiled(){
-    if(sun.z>-.02)return vec3(0.);
-    vec2 at=(sun.xy/-sun.z-ray.zw)/ray.xy;
-    // Light still enters the lens when the sun is just outside the frame. What
-    // hides it there is unknown, so read a wider part of the rim.
-    float past=length(max(vec2(0.),abs(at-.5)-.5));
-    vec2 wide=vec2(.0047*(1.+past*60.)/-sun.z)/ray.xy;
-    vec3 sum=vec3(0.);float all=0.;
-    for(int j=-6;j<=6;j++)for(int i=-6;i<=6;i++){
-      vec2 p=vec2(i,j)/6.;
-      float w=1.-smoothstep(.8,1.1,length(p));
-      if(w<=0.)continue;
-      all+=w;
-      if(textureLod(zBuffer,clamp(at+wide*p,.001,.999),0.).x>=1.)sum+=w*vec3(1.,p*.0047);
-    }
-    float share=sum.x/all;
-    vec2 middle=past>0.?vec2(0.):sum.yz/max(sum.x,.001);
-    return vec3(share*sun.w*(1.-smoothstep(0.,.16,past)),middle);
-  }
+  ${unveiling}
   void main(){ seen=unveiled();gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader: `flat in vec3 seen;void main(){gl_FragColor=vec4(seen,1.);}`,
     }),
@@ -677,6 +702,7 @@ export function contactPass() {
     new T.ShaderMaterial({
       uniforms: { frame: uniforms.frame, zBuffer: uniforms.zBuffer },
       depthTest: false,
+      defines: only ? { ONLY: 1 } : {},
       depthWrite: false,
       vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader: `varying vec2 st;uniform sampler2D frame;uniform highp sampler2D zBuffer;
@@ -890,7 +916,10 @@ export function contactPass() {
       return
     }
     probe?.begin('contact', gl)
-    if (strength > 0) {
+    // Without it nothing stands close to anything, which each dot sees at its first look.
+    const cornered = strength > 0 && calmFair?.corners !== 0
+    uniforms.shade.value = cornered ? shade.texture : bareShade
+    if (cornered) {
       coarse.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
       renderer.setRenderTarget(coarse)
       renderer.render(reduce, screen)
@@ -898,21 +927,25 @@ export function contactPass() {
       renderer.setRenderTarget(shade)
       renderer.render(occlude, screen)
     }
-    calm.reverse()
-    calm[0].setSize(width, height)
-    uniforms.calm.value = calm[0].texture
-    uniforms.stood.value = calm[1].texture
-    renderer.setRenderTarget(calm[0])
-    renderer.render(settle, screen)
-    veil.setSize(Math.ceil(width / 8), Math.ceil(height / 8))
-    renderer.setRenderTarget(veil)
-    renderer.render(spread, screen)
+    if (!only) {
+      calm.reverse()
+      calm[0].setSize(width, height)
+      uniforms.calm.value = calm[0].texture
+      uniforms.stood.value = calm[1].texture
+      renderer.setRenderTarget(calm[0])
+      renderer.render(settle, screen)
+      veil.setSize(Math.ceil(width / 8), Math.ceil(height / 8))
+      renderer.setRenderTarget(veil)
+      renderer.render(spread, screen)
+    }
     if (opens === 'stays') dazzled = false
     else if (sun) {
       elapsed(camera, time)
       if (opens === 'at once') uniforms.lapse.value = -1
-      renderer.setRenderTarget(disc)
-      renderer.render(watch, screen)
+      if (!only) {
+        renderer.setRenderTarget(disc)
+        renderer.render(watch, screen)
+      }
     } else {
       dazzled = false
       uniforms.lapse.value = -1
@@ -955,8 +988,10 @@ export function contactPass() {
     }
     uniforms.drawn.value =
       width === wide && height === high ? target.texture : larger.lay(renderer, target, wide, high)
-    uniforms.steady.value = steady.render(renderer, camera, wide, high, time, fewer)
-    uniforms.crisp.value = steady.crisp()
+    uniforms.steady.value = only
+      ? uniforms.drawn.value
+      : steady.render(renderer, camera, wide, high, time, fewer)
+    uniforms.crisp.value = only ? 0 : steady.crisp()
     finish?.before(renderer, camera, time / 1000)
     renderer.setRenderTarget(null)
     if (probe?.tells) {

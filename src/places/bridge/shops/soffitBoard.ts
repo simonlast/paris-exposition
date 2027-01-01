@@ -11,7 +11,7 @@ type Corner = number[] // u, v, height in mm, and the turn of the surface
 
 // One casting, from tools/soffit.py. Local Y points into the slab and the
 // flowers hang below it. `visible` is the part above the lower rail.
-function carve({ points, turn, faces }: typeof cast.near, direction: -1 | 1, visible: number) {
+function carve({ points, turn, faces }: typeof cast, direction: -1 | 1, visible: number) {
   const p = words(points),
     n = new Int8Array(bytes(turn).buffer),
     f = words(faces)
@@ -71,8 +71,5 @@ function carve({ points, turn, faces }: typeof cast.near, direction: -1 | 1, vis
 }
 
 export function paintedBoard(direction: -1 | 1, visible = 1) {
-  const g = carve(cast.near, direction, visible)
-  // From afar a tenth of the triangles keep every flower in the round.
-  g.userData.coarse = { shape: carve(cast.far, direction, visible), off: 3.4 / thick }
-  return g
+  return carve(cast, direction, visible)
 }

@@ -14,7 +14,7 @@ Measure with `node tools/loadTime.mjs`. Containers have few cores and no graphic
 
 The page itself names the scripts, helpers and shaders that every visit needs, so that they come side by side ([startsWith.mjs](../tools/startsWith.mjs)). A new worker or a new file that the opening always asks for goes into its list. Otherwise a first visitor waits for it alone.
 
-The door waits only for those of the card's programs that show at the gate ([door.mjs](../tools/door.mjs)). A build on a Mac finds the others by itself: it asks the card for every draw at the gate how many dots passed ([shown.mjs](../tools/shown.mjs)) and keeps the list in `tools/shade/first.json` under `behind`. They are made once one can walk, and what needs one is left out until then. A changed shader drops out of that list by itself, and the door waits for it again until the next count. `MARQUETRY=1 node tools/makeFirst.mjs --ways` only counts, after a build, and `node tools/keepShade.mjs` keeps what it found.
+The door waits only for those of the card's programs that show at the gate ([door.mjs](../tools/door.mjs)). A build on a Mac finds the others by itself: it asks the card for every draw at the gate how many dots passed ([shown.mjs](../tools/shown.mjs)) and keeps the list in `tools/shade/first.json` under `behind`. The count goes on with a turn at the gate and the first 40 m into the fair, so that nothing is missing there either, and what shows as one rises comes first behind the door. They are made once one can walk, and what needs one is left out until then. The calm fair is counted by itself, as it draws in other ways. A changed shader drops out of that list by itself, and the door waits for it again until the next count. `MARQUETRY=1 node tools/makeFirst.mjs --ways` only counts, after a build, and `node tools/keepShade.mjs` keeps what it found.
 
 ## Adding pictures and shapes
 
@@ -66,10 +66,10 @@ The ready-made shapes and sending in parts came after this measurement. The goal
 - Load pictures through `Pictures` in `src/renderer/pictures.ts`, and other public files through `file()` in `src/loading/files.ts`. A plain `fetch` goes through `arrive()` in `src/loading/arrive.ts`, and other work that needs the line through `again()`: they ask again when it drops. In a worker, throw a failure outside the promise, or the page never hears of it.
 - A picture that arrives late must ask for another frame, or a still view stays blank.
 - Draw shadows through `castShadows` in `src/renderer/cast.ts`, never by rendering the scene for a camera that sees nothing: that sends every picture to the card.
-- What only shows from close by can come after opening, if a lighter version stands in until then and the change happens out of sight. See the queue above. Statues (`lateStatues` in `src/kit/sculpture.ts`) and plants (`lateBeds` in `src/plants/bedding.ts`) are examples.
+- What only shows from close by can come after opening, if a lighter version stands in until then and the change happens out of sight. See the queue above. Statues (`lateStatues` in `src/kit/sculpture.ts`) are an example.
 - Changing static geometry, or how it is stored, needs `npm run bake -- shelter`.
 
-- A thing in great numbers should be a `Crowd` of small clusters (`src/renderer/crowd.ts`), and a batch should stay compact, so that walls can hide it. See [what walls hide](rendering.md#what-walls-hide).
+- A thing in great numbers should be one `InstancedMesh`, and a batch should stay compact, so that walls can hide it. See [what walls hide](rendering.md#what-walls-hide).
 - What the opening view can do without for a moment must not be drawn in the first frame. A mirror draws the fair again and sends all that it shows, so small, distant window mirrors wait until the rest has arrived.
 - Share finishes. Fixed parts with one finish are drawn in one call, however many there are. See [joined drawing](rendering.md#joined-drawing) for the few things a mesh must tell the renderer.
 

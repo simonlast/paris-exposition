@@ -17,8 +17,9 @@ try {
   const context = await browser.newContext()
   const file = readFileSync('public/south/stone-scans.webp')
   const relief = readFileSync('public/sculpture/belgian-hooded-normal.webp')
-  async function visit() {
-    const page = await context.newPage()
+  async function visit(lasting = false) {
+    // Whoever stays for good has nothing kept from before.
+    const page = await (lasting ? await browser.newContext() : context).newPage()
     const asked = [],
       wrong = []
     page.on('pageerror', (e) => wrong.push(e.message))
@@ -43,7 +44,10 @@ try {
     })
     await page.goto(server.resolvedUrls.local[0] + 'scenes.html')
     const bodies = { ...(await made(page)), slopes: relief, painted: relief }
-    const seen = await page.evaluate(async () => (await import('/tests/marquetry/keptBlocks.js')).look())
+    const seen = await page.evaluate(
+      async (lasting) => (await import('/tests/marquetry/keptBlocks.js')).look(lasting),
+      lasting,
+    )
     await page.close()
     assert.deepEqual(wrong, [])
     return { ...seen, asked: asked.sort() }
@@ -95,6 +99,7 @@ try {
   }
   const first = await visit()
   const second = await visit()
+  const lasting = await visit(true)
   mkdirSync('.test', { recursive: true })
   writeFileSync('.test/kept-blocks.png', sheet(first.plain, second.back, 800, 400))
   for (const [name, one] of Object.entries({ first, second })) {
@@ -112,6 +117,19 @@ try {
     assert.equal(one.behind, 0, 'The card is told of what is sent, and gets through with it')
     assert.ok(one.small < one.full / 10, 'What is far away lets go of its sizes')
   }
+  console.log(
+    'lasting',
+    { before: lasting.before, after: lasting.after },
+    off(lasting.plain, first.plain),
+  )
+  assert.ok(lasting.before < first.full / 4, 'The door waits for none that is far away')
+  assert.equal(
+    lasting.after,
+    3 * (4 / 3) * 4 * 1024 ** 2,
+    'From there too each gets all its dots, and a whole one is not counted',
+  )
+  assert.equal(off(lasting.plain, lasting.later), 0, 'Nothing sharpens once one comes close')
+  assert.ok(share(lasting.plain, first.plain) < 0.006)
   assert.equal(first.packed, 2, 'The plain one and the slopes')
   console.log(`${(100 * share(first.near, first.plain)).toFixed(2)} % of the dots off by more than 8`)
   assert.ok(share(first.near, first.plain) < 0.006)

@@ -1,13 +1,15 @@
 import { unzip } from '../loading/arrive.ts'
-import { crownNumbers, packCrown, type PackedCrown } from './crownNumbers.ts'
+import { crownNumbers, pairLeaves, type Crown } from './crownNumbers.ts'
 import { readTrees, type Tree } from './treeMesh.ts'
 
 // Fetches the grown trees and reads them, then works out their crowns one after the other.
-export type Answer = { trees: Tree[] } | { form: number; crown: PackedCrown } | 'missing'
+export type Order = { url: string; paired?: boolean }
+export type Answer = { trees: Tree[] } | { form: number; crown: Crown } | 'missing'
 const post = (answer: Answer, move: ArrayBufferLike[] = []) =>
   (self as unknown as Worker).postMessage(answer, [...new Set(move)] as ArrayBuffer[])
 
-self.onmessage = async ({ data: url }: MessageEvent<string>) => {
+self.onmessage = async ({ data: { url, paired } }: MessageEvent<Order>) => {
+  if (paired) pairLeaves()
   let trees: Tree[]
   try {
     trees = readTrees((await unzip(url)).buffer)
@@ -17,17 +19,11 @@ self.onmessage = async ({ data: url }: MessageEvent<string>) => {
   // The page gets a copy, as the crowns are made from the same numbers.
   post({ trees })
   for (const [form, tree] of trees.entries()) {
-    const crown = packCrown(crownNumbers(tree, form))
-    const lists = [
-      crown.order,
-      crown.balls,
-      crown.texels,
-      ...Object.values(crown.mirrored),
-      ...Object.values(crown.flecks),
-    ]
+    const crown = crownNumbers(tree, form)
+    const { head, level, from, parts, begin } = crown.grown
     post(
       { form, crown },
-      lists.map(({ buffer }) => buffer),
+      [crown.texels, head, level, from, parts, begin].map(({ buffer }) => buffer),
     )
   }
   close()

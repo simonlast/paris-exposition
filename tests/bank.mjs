@@ -1,5 +1,5 @@
-import { riverBehindBank, waterLevel } from '../src/renderer/riverCamera.ts'
-import { landEast, landWest, southTurn, waterPlane } from '../src/archive/surveys/bridgeSurvey.ts'
+import { riverBehindBank, riverThroughStreet } from '../src/renderer/riverCamera.ts'
+import { landEast, landWest, southTurn } from '../src/archive/surveys/bridgeSurvey.ts'
 import { court } from '../src/places/south/gardenSites.ts'
 import { farBank, invalidesRoad, westApron } from '../src/world/model.ts'
 import assert from 'node:assert/strict'
@@ -133,50 +133,59 @@ function checkBankCoverage(scene) {
       down.set(new T.Vector3(x, floor + 0.2, z), new T.Vector3(0, -1, 0))
       assert.ok(down.intersectObjects(scene.children, false).length, 'No paving at ' + [x, z])
     }
-  const { halfLength, halfWidth, gradient } = waterPlane
-  const corners = []
-  for (const u of [-halfLength, halfLength])
-    for (const v of [-halfWidth, halfWidth])
-      corners.push(
-        new T.Vector3(u, waterLevel, v).applyAxisAngle(new T.Vector3(0, 1, 0), Math.atan(gradient)),
-      )
   const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
   let rejected = 0
-  for (const x of [-750, -20, 8, 104, 260])
-    for (const z of [-500, -177, -142, -103, 103, 141, 169, 200, 500])
-      for (const y of [0.9, 1.62, 2, 9]) {
+  for (const x of [-750, -20, 8, 51.3, 104, 260])
+    for (const z of [-500, -177, -142, -103, 103, 141, 169, 208.4, 500])
+      for (const y of [0.9, 1.62, 2.42, 9]) {
         eye.position.set(x, y, z)
-        eye.updateMatrixWorld()
-        if (!riverBehindBank(eye)) continue
-        rejected++
-        const [a, b, c, d] = corners.map((corner) =>
-          eye.position.clone().lerp(corner, y / (y - waterLevel)),
-        )
-        for (let i = 0; i <= 12; i++)
-          for (let j = 0; j <= 12; j++) {
-            const at = a
-              .clone()
-              .lerp(b, j / 12)
-              .lerp(c.clone().lerp(d, j / 12), i / 12)
-            if (Math.hypot(at.x - court.x, at.z - court.z) < court.half * 1.5) continue
-            if (overLine(at.x, at.z)) continue
-            // The sunken garden has its own floor below the street.
-            if (at.x > valley.west && at.x < valley.east && at.z > valley.north && at.z < valley.south)
-              continue
-            if (at.x > west && at.x < east && at.z > north && at.z < south) continue
-            if (
-              Math.abs(at.x - moserWell.x) < moserWell.long + 2.5 &&
-              Math.abs(at.z - moserWell.z) < moserWell.wide + 2.5
-            )
-              continue
-            assert.ok(
-              solids.some(({ inv, top }) => {
-                const p = at.clone().applyMatrix4(inv)
-                return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y - top) < 0.01
-              }),
-              'Missing solid bank ' + [x, y, z] + ' at ' + [at.x.toFixed(1), at.z.toFixed(1)],
-            )
+        // Views share most of the river. Each piece of it is checked once for an eye, all are under 60 m long.
+        const checked = new Set()
+        for (let turned = 0; turned < 8; turned++) {
+          eye.rotation.y = (turned * Math.PI) / 4
+          eye.updateMatrixWorld()
+          const view = new T.Frustum().setFromProjectionMatrix(
+            new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+          )
+          if (!riverBehindBank(eye, view)) continue
+          rejected++
+          for (const sheet of riverThroughStreet(eye.position, view)) {
+            if (checked.has(String(sheet))) continue
+            checked.add(String(sheet))
+            const [a, b, c, d] = sheet.map(([x, z]) => new T.Vector3(x, 0, z))
+            for (let i = 0; i <= 3; i++)
+              for (let j = 0; j <= 3; j++) {
+                const at = a
+                  .clone()
+                  .lerp(b, j / 3)
+                  .lerp(c.clone().lerp(d, j / 3), i / 3)
+                if (Math.hypot(at.x - court.x, at.z - court.z) < court.half * 1.5) continue
+                // The city covers the slivers beside the railway's cutting with ground of its own.
+                if (overLine(at.x, at.z, 3)) continue
+                // The sunken garden has its own floor below the street.
+                if (
+                  at.x > valley.west &&
+                  at.x < valley.east &&
+                  at.z > valley.north &&
+                  at.z < valley.south
+                )
+                  continue
+                if (at.x > west && at.x < east && at.z > north && at.z < south) continue
+                if (
+                  Math.abs(at.x - moserWell.x) < moserWell.long + 2.5 &&
+                  Math.abs(at.z - moserWell.z) < moserWell.wide + 2.5
+                )
+                  continue
+                assert.ok(
+                  solids.some(({ inv, top }) => {
+                    const p = at.clone().applyMatrix4(inv)
+                    return Math.abs(p.x) < 0.5 && Math.abs(p.z) < 0.5 && Math.abs(p.y - top) < 0.01
+                  }),
+                  'Missing solid bank ' + [x, y, z] + ' at ' + [at.x.toFixed(1), at.z.toFixed(1)],
+                )
+              }
           }
+        }
       }
   assert.ok(rejected > 30)
 }

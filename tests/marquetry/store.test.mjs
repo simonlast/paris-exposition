@@ -7,7 +7,7 @@ import { reader, readPieces } from '../../src/marquetry/file.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { packUp } from '../../src/marquetry/packed.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
-import { storeOf } from '../../src/marquetry/store.ts'
+import { asSeen, laterOf, offWithout, storeOf } from '../../src/marquetry/store.ts'
 import { notches, notchOf } from '../../src/marquetry/notches.ts'
 import { card } from './card.mjs'
 
@@ -477,6 +477,36 @@ test('What stands everywhere comes once all have an outline, and stays', async (
   assert.ok(!shape.here.every(Boolean), 'and not the finest')
 })
 
+test('What may be rougher is asked for later, and what has to be there always stays the same', async () => {
+  const { store } = await row(64 * 2 ** 20)
+  const errors = ({ steps }) => Array.from(steps.filter((_, i) => i % 5 === 4))
+  const as = await store.add(head.slice(), inMemory)
+  const later = errors(as).sort((a, b) => b - a)[errors(as).length >> 1]
+  const plain = await store.add(head.slice(), inMemory, { later })
+  const rough = await store.add(head.slice(), inMemory, { later }, undefined, 2)
+  assert.deepEqual(
+    errors(rough),
+    errors(plain).map((e) => e / 2),
+  )
+  // Of steps with a mark for thin lines all that stands on them is as strict at least, and nothing else.
+  const pieces = readPieces(head)
+  pieces.lines[pieces.lines.length - 1] = 1
+  const seen = asSeen(pieces, 1, 4)
+  for (let s = 0; s < pieces.begin.length - 1; s++)
+    for (const i of pieces.from.subarray(pieces.begin[s], pieces.begin[s + 1]))
+      if (pieces.step[i] >= 0) assert.ok(seen[5 * s + 4] >= seen[5 * pieces.step[i] + 4])
+  assert.equal(seen.at(-1), 4 * pieces.steps.at(-1))
+  for (const [s] of errors(plain).entries()) assert.equal(offWithout(rough, s), offWithout(plain, s))
+  assert.equal(laterOf({ later: 9, share: 0.5 }, rough), laterOf({ later: 9, share: 0.5 }, plain))
+  void store.outlinesNow()
+  for (let k = 0; k < 100; k++) {
+    store.load(1e9)
+    await new Promise((done) => setTimeout(done))
+  }
+  assert.ok(plain.here.some(Boolean) && !plain.here.every(Boolean))
+  assert.deepEqual([...rough.here], [...plain.here])
+})
+
 test('Whoever reads gets more to do before the next picture', async () => {
   const { store } = await row(64 * 2 ** 20, async (from, to) => inMemory(from, to))
   const [{ shape }] = store.present()
@@ -884,4 +914,177 @@ test('What waits for room after a leap is still whole when the room comes, howev
   // Where there was no room for a moment whoever looks asks again.
   for (let i = 0; i < 3; i++) go(0)
   assert.ok(some(shapes[0]).every((s) => shapes[0].here[s]))
+})
+
+/** A row whose steps come from a line of its own, and what is on it: who reads, and how to let it end. */
+async function onALine() {
+  const open = new Map()
+  const source = Object.assign(inMemory, {})
+  const { store } = await row(64 * 2 ** 20, source)
+  const shapes = store.present().map(({ shape }) => shape)
+  for (const [i, shape] of shapes.entries()) {
+    const own = shape.read
+    shape.read = (step, by = 1) => {
+      const name = `${i} ${step}`
+      const one = open.get(name)
+      if (one && by > 0) return one.comes
+      if (one) return (one.stops(), one.comes)
+      let ends, stops
+      const comes = new Promise((done, failed) => {
+        ends = () => (open.delete(name), done(own(step)))
+        stops = () => (open.delete(name), failed(new DOMException('', 'AbortError')))
+      })
+      open.set(name, { comes, ends, stops })
+      return comes
+    }
+  }
+  const rest = () => new Promise((done) => setTimeout(done))
+  return { store, shapes, open, rest, names: () => [...open.keys()].sort() }
+}
+
+test('While a new place comes nothing is read but for the eye, and the rest goes on by itself after that', async () => {
+  const { store, shapes, open, rest, names } = await onALine()
+  store.ask(shapes[0], 0, 90, 'outline')
+  store.ask(shapes[1], 0, 90, 'mirror')
+  store.load(1e9)
+  assert.deepEqual(names(), ['0 0', '1 0'])
+  store.only(true, true)
+  store.ask(shapes[2], 0, 500, 'mirror')
+  store.ask(shapes[3], 0, 1.1, 'eye')
+  store.ask(shapes[4], 0, 300, 'cast')
+  // One that others wait for is needed here as well.
+  store.ask(shapes[1], 0, 1.1, 'eye')
+  await rest()
+  store.load(1e9)
+  assert.deepEqual(names(), ['1 0', '3 0'])
+  for (const { ends } of [...open.values()]) ends()
+  await rest()
+  // What throws shade fills the time in which the eye lacks nothing.
+  store.load(1e9)
+  store.load(1e9)
+  assert.deepEqual(names(), ['4 0'])
+  assert.ok(shapes[1].here[0] && shapes[3].here[0])
+  // However long it takes, nobody has to ask again.
+  for (let k = 0; k < 100; k++) store.load(1e9)
+  store.only(false)
+  store.load(1e9)
+  assert.deepEqual(names(), ['0 0', '2 0', '4 0'])
+})
+
+test('While a new place comes the eye is heard about what others had asked for, however much they miss it', async () => {
+  const { store, shapes, rest, names } = await onALine()
+  const waits = new Map()
+  const reader = {
+    moved() {},
+    turned() {},
+    uses: () => true,
+    usedAt: () => 0,
+    clock: () => 0,
+    unsure: () => false,
+    heard: () => 0,
+    wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+  }
+  store.reader = { ...reader, waits: (shape, step, by) => waits.set(shape, by) }
+  store.ask(shapes[0], 0, 90, 'outline')
+  store.ask(shapes[1], 0, 3, 'eye')
+  assert.deepEqual([...waits.values()], [90, 3])
+  // What the eye missed before the leap is missed no more either.
+  store.only(true, true)
+  assert.deepEqual([...waits.values()], [0, 0])
+  store.ask(shapes[2], 0, 90, 'outline')
+  assert.equal(waits.get(shapes[2]), 0)
+  store.ask(shapes[0], 0, 2, 'eye')
+  assert.ok(waits.get(shapes[0]) >= 2)
+  await rest()
+  store.load(1e9)
+  assert.deepEqual(names(), ['0 0'])
+  store.only(false)
+  assert.equal(waits.get(shapes[2]), 90)
+})
+
+test('Whatever others ask for and however often one leaps, what the eye misses comes while it has its turn', async () => {
+  // The last three and 2 each found a way of their own in which something stayed missing.
+  for (const seed of [...Array(20).keys(), 133, 139, 355].map((k) => k || 2)) {
+    let state = seed
+    const any = (n) => Math.floor(((state = (state * 48271) % 2147483647) / 2147483647) * n)
+    const { store, shapes, open, rest } = await onALine()
+    const waits = new Map()
+    const name = (shape, step) => shapes.indexOf(shape) * 1000 + step
+    store.reader = {
+      moved() {},
+      turned: (shape, step) => waits.set(name(shape, step), shape.state[step] === 1 ? 1e30 : 0),
+      waits: (shape, step, by) => waits.set(name(shape, step), by),
+      uses: () => true,
+      usedAt: () => 0,
+      clock: () => 0,
+      unsure: () => false,
+      heard: () => 0,
+      wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+    }
+    // As the card does it: it keeps quiet about what somebody else misses more (`sooner` in chooser.ts).
+    const look = (who, seen, by, rank) => {
+      for (const [shape, step] of seen)
+        if (!shape.here[step] && by * rank > 2 * (waits.get(name(shape, step)) ?? 0))
+          store.ask(shape, step, by * rank, who)
+    }
+    const some = (n) => Array.from({ length: n }, () => [shapes[any(shapes.length)], any(4)])
+    const go = async (place, answers) => {
+      look('eye', place, 1.5, 1)
+      look('cast', some(2), 2, 1 / 4)
+      store.load(1e9)
+      for (let k = 0; k < answers; k++) [...open.values()][any(open.size)]?.ends()
+      await rest()
+    }
+    for (let leap = 0; leap < 4; leap++) {
+      store.only(false)
+      for (const [shape, step] of some(6)) store.ask(shape, step, 20 + any(9), 'outline')
+      for (let k = any(3); k > 0; k--) await go(some(2), any(2))
+      store.only(true, true)
+      const place = some(5)
+      for (let k = 0; k < 40; k++) await go(place, 1)
+      const lacks = place.filter(([shape, step]) => !shape.here[step]).map(([s, i]) => name(s, i))
+      assert.deepEqual(lacks, [], `seed ${seed}, leap ${leap}`)
+    }
+  }
+})
+
+test('What the page writes itself waits for no line, and a picture takes in no more of it than it may', async () => {
+  const { store, shapes, rest } = await onALine()
+  const slow = shapes.slice(0, 6),
+    own = shapes.slice(6)
+  for (const shape of own) {
+    shape.source = Object.assign(() => new Uint8Array(0), { written: true })
+    shape.read = (step) => simple(shape, step)
+  }
+  const near = reader()
+  const simple = (_, step) => near(readPieces(head.slice()), inMemory)(step)
+  // All places on the line are taken by what comes before them.
+  for (const shape of slow) for (const s of shape.here.keys()) store.ask(shape, s, 2000, 'eye')
+  store.load(1e9)
+  store.outline(() => 50)
+  for (const shape of own) store.ask(shape, 0, 1.5, 'eye')
+  store.load(1)
+  const there = () => own.filter(({ here }) => here[0]).length
+  assert.ok(there() > 0 && there() < own.length, `${there()} are there`)
+  assert.ok(store.writes())
+  for (let k = 0; k < 20; k++) store.load(1)
+  await rest()
+  assert.equal(there(), own.length)
+  assert.ok(!store.writes() && store.waits(), 'only the line is waited for')
+})
+
+test('For where somebody is going nothing is asked that stays anyway, unless it is missed much there', async () => {
+  const { store, shapes } = await onALine()
+  const [near, far] = shapes
+  store.stay((shape) => (shape === far ? () => true : undefined))
+  void store.outlinesNow()
+  store.only(true)
+  store.load(1e9)
+  const last = far.here.length - 1
+  for (const by of [3, 5]) {
+    store.ask(near, last, by, 'goal')
+    store.ask(far, last, by, 'goal')
+    assert.equal(near.state[last], 1)
+    assert.equal(far.state[last], by === 3 ? 0 : 1)
+  }
 })

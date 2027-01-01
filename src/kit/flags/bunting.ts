@@ -49,8 +49,13 @@ export const designNames = Object.keys(designs) as DesignName[]
 
 // One finish for every flag of the fair: wool bunting, sewn in strips, thin
 // enough that the sun shines through it. The points move in the vertex shader.
-export function buntingMaterial(kind: Kind) {
+/**
+ * `beats` has two numbers for each flag of the fair, the moment of its recording and its size. Flags of all kinds
+ * share the one list, so that all that changes from picture to picture is the same for each draw and none has to be made anew.
+ */
+export function buntingMaterial(kind: Kind, beats: { value: Float32Array }) {
   const { moves, seen, rest } = recording(kind)
+  const many = beats.value.length / 2
   const material = new T.MeshStandardMaterial({ roughness: 0.92, side: T.DoubleSide })
   const rows = designNames.map((k) => designs[k] as Design)
   const dyes = rows.flatMap((d) => d.dyes.map((c) => new T.Color(c)))
@@ -77,10 +82,12 @@ export function buntingMaterial(kind: Kind) {
     shader.uniforms.dyes = { value: dyes }
     shader.uniforms.cuts = { value: cuts }
     shader.uniforms.badges = badges
+    shader.uniforms.beats = beats
     shader.vertexShader =
       `uniform highp sampler3D moves, seen; uniform highp sampler2D rest;
       uniform vec3 net, coarse;
-      attribute vec4 sewn; attribute vec2 beat;
+      uniform vec2 beats[${many}];
+      attribute vec4 sewn;
       varying vec2 cloth; varying vec4 vSewn, vOpen;
       ivec4 moments; vec4 share;
       // Where a point of the cloth is now, on a smooth curve through four moments.
@@ -93,14 +100,15 @@ export function buntingMaterial(kind: Kind) {
       shader.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
-          `int across=int(net.x)+1, last=int(net.z);
-          ivec2 me=ivec2(gl_VertexID%across,gl_VertexID/across);
+          `vec2 beat=beats[int(sewn.w)>>1];
+          int last=int(net.z);
+          ivec2 me=ivec2(uv*net.xy+.5);
           int now=int(beat.x); float f=beat.x-float(now);
           moments=ivec4((now+last-1)%last,now%last,(now+1)%last,(now+2)%last);
           share=.5*vec4(f*(f*(2.-f)-1.),f*f*(3.*f-5.)+2.,f*(f*(4.-3.*f)+1.),f*f*(f-1.));
           vec3 moved=spot(me);
           vec3 objectNormal=normalize(cross(spot(me+ivec2(1,0))-spot(me-ivec2(1,0)),spot(me+ivec2(0,1))-spot(me-ivec2(0,1)))+1e-9);
-          cloth=uv; vSewn=sewn;
+          cloth=uv; vSewn=vec4(sewn.xyz,float(int(sewn.w)&1));
           vec3 look=vec3((uv*(coarse.xy-1.)+.5)/coarse.xy,(beat.x*coarse.z/net.z+.5)/coarse.z);
           vOpen=textureLod(seen,look,0.);
           vOpen.xyz=3.*(vOpen.xyz-.5);
@@ -258,6 +266,6 @@ export function buntingMaterial(kind: Kind) {
         )
   }
   material.addEventListener('dispose', () => [moves, seen, rest].forEach((t) => t.dispose()))
-  material.customProgramCacheKey = () => 'bunting-' + designNames.length
+  material.customProgramCacheKey = () => 'bunting-' + designNames.length + '-' + many
   return material
 }

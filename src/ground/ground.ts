@@ -1,19 +1,18 @@
 import { packNormals } from '../geometry/packing.ts'
 import { setSmoothNormals } from '../geometry/mold.ts'
-import { staticBatches } from '../renderer/staticBatches.ts'
+import { standsStill } from '../renderer/staticBatches.ts'
 import { drift, station } from '../archive/surveys/bridgeSurvey.ts'
-import { clipGroundRows } from '../renderer/groundRows.ts'
 import * as T from 'three'
 import { border } from './border.ts'
 import { looseGround } from './loose.ts'
 import { centralAt, galleryAt, sideCenterAt } from '../world/model.ts'
 import portals from '../places/bridge/shops/portals.json' with { type: 'json' }
+import { inMirrors } from '../kit/kit.ts'
 import type { Finishes } from '../kit/streetMaterials'
 
 // Preserve the passage silhouette and crossfall in reflections, without
 // resubmitting every small change in slope to all four secondary views.
-export const closeGround = 6,
-  reflectedGround = 7
+export const closeGround = 6
 type Deck = (x: number, z: number) => number
 const kerbX = 6.431,
   width = 0.248
@@ -61,11 +60,10 @@ function grid(cols: number, rows: number) {
   return { cols, rows, index, uv }
 }
 
-const layouts = new Map<boolean, ReturnType<typeof grid>>()
-export function bed(x: number, w: number, deck: Deck, reflected = false) {
+let layout: ReturnType<typeof grid> | undefined
+export function bed(x: number, w: number, deck: Deck) {
   const footway = x !== 0
-  if (!layouts.has(reflected)) layouts.set(reflected, reflected ? grid(24, 105) : grid(64, 560))
-  const { cols, rows, index, uv } = layouts.get(reflected)!
+  const { cols, rows, index, uv } = (layout ??= grid(64, 560))
   const geo = Object.assign(new T.BufferGeometry(), {
     parameters: { width: w, height: 140, widthSegments: cols, heightSegments: rows },
   })
@@ -92,7 +90,7 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
     const railX = u + drift * b + Math.sign(u) * 0.36
     const edgeX = T.MathUtils.lerp(u, T.MathUtils.lerp(railX, u + Math.sign(u) * 3.53, apron), blend)
     // Tuck both ends under the ground of the banks, or a dark hair shows at the seam.
-    const tuck = reflected || Math.abs(z) < 69.999 ? 0 : 1
+    const tuck = Math.abs(z) < 69.999 ? 0 : 1
     position.setXYZ(
       i,
       edgeX,
@@ -163,7 +161,7 @@ function kerbs(scene: T.Scene, deck: Deck, mat: T.MeshStandardMaterial) {
     }
   }
   stones.receiveShadow = stones.castShadow = true
-  staticBatches()(stones)
+  standsStill(stones)
   scene.add(stones)
 }
 
@@ -221,15 +219,13 @@ function aggregate(scene: T.Scene, geo: T.PlaneGeometry) {
 }
 export function bridgeGround(scene: T.Scene, m: Finishes, deck: Deck) {
   for (const centre of [0, -13.13, 13.13]) {
-    for (const reduced of [false, true]) {
-      const geo = bed(centre, centre ? 13.48 : 12.8, deck, reduced)
-      const mesh = new T.Mesh(geo, centre ? m.paving : m.street)
-      if (!reduced) clipGroundRows(mesh)
-      mesh.layers.set(reduced ? reflectedGround : closeGround)
-      mesh.receiveShadow = true
-      scene.add(mesh)
-      if (!centre && !reduced) aggregate(scene, geo)
-    }
+    const geo = bed(centre, centre ? 13.48 : 12.8, deck)
+    const mesh = new T.Mesh(geo, centre ? m.paving : m.street)
+    mesh.layers.set(closeGround)
+    inMirrors(mesh)
+    mesh.receiveShadow = true
+    scene.add(mesh)
+    if (!centre) aggregate(scene, geo)
   }
   kerbs(scene, deck, m.kerb)
   border(scene, m.border)

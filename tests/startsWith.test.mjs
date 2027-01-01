@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { globSync } from 'node:fs'
+import { basename } from 'node:path'
 import { test } from 'node:test'
 import { withEarly } from '../src/loading/early.ts'
 import { opening, treeFile } from '../tools/packedFiles.mjs'
-import { sceneIn, startOf, startsWith } from '../tools/startsWith.mjs'
+import { helpers, sceneIn, startOf, startsWith } from '../tools/startsWith.mjs'
 
 const chunk = (name, more) => ({
   [name]: { type: 'chunk', fileName: name, imports: [], dynamicImports: [], ...more },
@@ -33,7 +35,6 @@ for (const name of [
     'cloth',
     'paris',
     'trees',
-    'crowns',
     'crowding',
     'depth',
     'library',
@@ -44,8 +45,6 @@ for (const name of [
   'fine.worker-12345678.js',
   'glslang-12345678.wasm',
   'naga_bg-12345678.wasm',
-  'basis_transcoder-12345678.wasm',
-  'basis_transcoder-12345678.js',
 ])
   bundle['assets/' + name] = { type: 'asset', fileName: 'assets/' + name }
 const built = 'cloth laliqueCeiling delza-daylight architecture'.split(' ')
@@ -64,10 +63,17 @@ test('the page names all that an ordinary visit runs, and nothing else', () => {
     'assets/dm-sans-latin-wght-normal-12345678.woff2',
     'assets/cormorant-garamond-latin-wght-normal-12345678.woff2',
   ])
-  assert.equal(next.length, 17)
+  assert.equal(next.length, 14)
   assert.ok(!next.some((name) => /fine|study/.test(name)))
   const shaders = { type: 'asset', fileName: 'assets/shaders-82026d45ba06-12345678.json' }
   assert.ok(startOf({ ...bundle, shaders }).first.includes(shaders.fileName))
+})
+
+test('every helper that a visit starts with is in the sources', () => {
+  // Else only the last step of a build would tell, after half an hour.
+  const there = new Set(globSync('src/**/*.worker.ts').map((file) => basename(file, '.ts')))
+  const gone = helpers.filter((name) => name.endsWith('.worker') && !there.has(name))
+  assert.deepEqual(gone, [])
 })
 
 test('a helper with a new name stops the build', () => {

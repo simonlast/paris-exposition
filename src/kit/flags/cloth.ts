@@ -117,41 +117,6 @@ export async function loadCloth() {
   keepCloth(parts.flat())
 }
 
-// The net of points with three lists of faces, each half as fine as the last.
-export function net(kind: Kind) {
-  const { nx, ny } = kind
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.BufferAttribute(kind.mean, 3))
-  const uv = new Float32Array(2 * (nx + 1) * (ny + 1))
-  const faces: number[] = [],
-    ranges: [number, number][] = []
-  for (let j = 0, k = 0; j <= ny; j++)
-    for (let i = 0; i <= nx; i++) {
-      uv[k++] = i / nx
-      uv[k++] = j / ny
-    }
-  g.setAttribute('uv', new T.BufferAttribute(uv, 2))
-  for (const step of [1, 2, 4]) {
-    const from = faces.length
-    for (let j = 0; j < ny; j += step)
-      for (let i = 0; i < nx; i += step) {
-        const x = Math.min(nx, i + step),
-          y = Math.min(ny, j + step)
-        const [a, b, c, d] = [
-          [i, j],
-          [x, j],
-          [x, y],
-          [i, y],
-        ].map(([p, q]) => q * (nx + 1) + p)
-        faces.push(a, b, c, a, c, d)
-      }
-    ranges.push([from, faces.length - from])
-  }
-  g.setIndex(faces)
-  g.computeVertexNormals()
-  return { geometry: g, ranges }
-}
-
 // The recording as pictures for the graphics card: across the net, up the net,
 // and one layer for each moment.
 export function recording({ nx, ny, count, mean, places, light, lightSize }: Kind) {

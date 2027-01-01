@@ -278,9 +278,7 @@ export function finerScene(scene, n, near) {
     if (near && !box.setFromObject(o).intersectsSphere(ball)) return
     done.add(g)
     before += count
-    // These read numbers by the place of a corner in its list.
-    if (g.attributes.lightOffset) skip('light stored by corner', count)
-    else if (g.isInstancedBufferGeometry || g.morphAttributes.position) skip('built by the card', count)
+    if (g.isInstancedBufferGeometry || g.morphAttributes.position) skip('built by the card', count)
     else {
       const piece = loose(g)
       if (piece) {

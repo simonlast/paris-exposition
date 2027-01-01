@@ -1,7 +1,7 @@
 // Turn relative cost into an estimate for the M5, and judge it.
 export const reference = '8cb536c'
 
-// Poses are x, z, eye height, yaw, pitch on the routes of tests/motion.mjs.
+// Poses are x, z, eye height, yaw, pitch on routes once walked with real keys.
 // `mac` is whole-frame GPU p95 in ms at 1925 × 1246 on the M5. Sources:
 // research/reviews/M39-M5.md (integrated scene) per route, consistent with
 // the 9.95 to 14.77 ms per route logged for M94. The Redfern front ran at

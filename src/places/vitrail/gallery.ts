@@ -6,7 +6,7 @@ import tones from './tones.json' with { type: 'json' }
 import { picture } from '../../kit/paintings.ts'
 import {
   arm,
-  inVitrail,
+  eyeInVitrail,
   isDoor,
   levels,
   middle,
@@ -421,6 +421,26 @@ function bar(points: T.Vector3[], outward: T.Vector3, day = true) {
   return g
 }
 
+// Outside walls seen exactly along an edge come out too near by some
+// centimetres, as bright hairlines through the lining. For an eye in the
+// hall, everything in it counts as a little nearer: 5 mm at 2 m, 50 cm at 20.
+// Call this once, when the material has its own onBeforeCompile.
+function nearerWithin(material: T.Material) {
+  const compile = material.onBeforeCompile,
+    key = material.customProgramCacheKey.bind(material)
+  material.onBeforeCompile = function (shader, renderer) {
+    compile.call(material, shader, renderer)
+    shader.vertexShader =
+      eyeInVitrail +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        if(eyeInVitrail())gl_Position.z+=projectionMatrix[3][2]*.00125*gl_Position.w;`,
+      )
+  }
+  material.customProgramCacheKey = () => `${key()}|nearer within`
+}
+
 export function vitrailHall(scene: T.Scene) {
   const room = new T.Group()
   room.position.set(site.x, 0, site.z)
@@ -452,14 +472,7 @@ export function vitrailHall(scene: T.Scene) {
     mesh.name = g.name = 'Vitrail · ' + name
     mesh.userData.customFinish = mesh.userData.lining = true
     material.userData.indoors = true
-    // Outside walls seen exactly along an edge come out too near by some
-    // centimetres, as bright hairlines through the lining. For an eye in the
-    // hall, everything in it counts as a little nearer: 5 mm at 2 m, 50 cm at 20.
-    material.polygonOffset = true
-    mesh.onBeforeRender = (_renderer, _scene, { matrixWorld: { elements: eye } }) => {
-      const within = eye[13] > 0 && eye[13] < roof && inVitrail(eye[12], eye[14], 0) === true
-      material.polygonOffsetUnits = within ? -2600 : 0
-    }
+    nearerWithin(material)
     mesh.layers.set(closeCity)
     standsIn(mesh, hall)
     room.add(mesh)

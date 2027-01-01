@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { beyond, clusters, cut, fewest, ready } from '../../src/marquetry/cut.ts'
 import { chosen, measured } from '../../src/marquetry/measure.ts'
+import { asSeen } from '../../src/marquetry/store.ts'
 
 await ready
 // A bumpy closed ring, so that every edge must have a triangle on both sides.
@@ -411,5 +412,99 @@ test('Of a mass of leaves those go first that others hide, and a bunch holds who
     for (let k = shape.first[i]; k < shape.first[i] + shape.count[i]; k++)
       own.set(leafOf(shape.index[k]), (own.get(leafOf(shape.index[k])) ?? 0) + 1)
     for (const corners of own.values()) assert.equal(corners, 6)
+  }
+})
+
+// Wires of a sign: thin tubes that bend, half sunk into what they lie on, beside much that is large.
+function tube(points, thick, around = 10) {
+  const position = [],
+    index = []
+  points.forEach(([x, y], i) => {
+    const [a, b] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]]
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const [u, v] = [(a[1] - b[1]) / long, (b[0] - a[0]) / long]
+    for (let k = 0; k < around; k++) {
+      const turn = (2 * Math.PI * k) / around
+      const out = (thick / 2) * Math.cos(turn)
+      position.push(x + u * out, y + v * out, (thick / 2) * Math.sin(turn))
+      if (i + 1 === points.length) continue
+      const [p, q] = [i * around + k, i * around + ((k + 1) % around)]
+      index.push(p, p + around, q, q, p + around, q + around)
+    }
+  })
+  return { position, index }
+}
+/** Which of the cells along a line are still covered, seen from the front. */
+function covered(points, corners, at, wide, sunk) {
+  const near = new Set()
+  for (let t = 0; t < corners.length; t += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => at(corners[t + k]))
+    const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+    if (!area) continue
+    points.forEach(([x, y], i) => {
+      // A dot of the picture is hit by whatever passes within half of it.
+      for (const [dx, dy] of [
+        [0, 0],
+        [wide, 0],
+        [-wide, 0],
+        [0, wide],
+        [0, -wide],
+      ]) {
+        const [u, v] = [x + dx, y + dy]
+        const p = ((b[0] - u) * (c[1] - v) - (c[0] - u) * (b[1] - v)) / area,
+          q = ((c[0] - u) * (a[1] - v) - (a[0] - u) * (c[1] - v)) / area
+        if (p < 0 || q < 0 || p + q > 1) continue
+        // What sank into the sign doesn't show.
+        if (p * a[2] + q * b[2] + (1 - p - q) * c[2] > sunk) near.add(i)
+      }
+    })
+  }
+  return near.size / points.length
+}
+test('A wire keeps its line until it is thinner than a dot, alone and among large things', () => {
+  // The round stroke of a letter D, a wire of a centimetre.
+  const thick = 0.0104
+  const points = Array.from({ length: 200 }, (_, i) => {
+    const turn = Math.PI * (i / 199 - 0.5)
+    return [0.3 * Math.cos(turn), 0.28 * Math.sin(turn)]
+  })
+  const alone = tube(points, thick)
+  const among = { position: [...alone.position], index: [...alone.index] }
+  for (let n = 0; n < 40; n++) {
+    const from = among.position.length / 3
+    const bar = tube(
+      points.slice(0, 60).map(([x, y]) => [x + 2 + n, y]),
+      0.1,
+      24,
+    )
+    for (const v of bar.position) among.position.push(v)
+    for (const v of bar.index) among.index.push(v + from)
+  }
+  for (const { position, index } of [alone, among]) {
+    const p = new Float32Array(position)
+    const all = clusters(p, new Uint32Array(index), new Float32Array(p.length), [0, 0, 0])
+    const given = p.length / 3,
+      own = alone.position.length / 3
+    const at = (v) => (v < given ? p.subarray(3 * v, 3 * v + 3) : all.stand.subarray(3 * (v - given)))
+    // So many dots wide is the wire, and a shape may be a dot and a half off. Where it may be three, lines count
+    // twice, and keep what they had.
+    const strict = { ...all, steps: asSeen(all, 1, 2) }
+    for (const [dots, least, off, made] of [
+      [4, 0.98, 1.5, all],
+      [2, 0.88, 1.5, all],
+      [4, 0.98, 3, strict],
+      [2, 0.88, 3, strict],
+    ]) {
+      const dot = thick / dots,
+        corners = []
+      cut(made, 0, 0, 1000, (off * dot) / 1000, (i) => {
+        for (let k = made.first[i]; k < made.first[i] + made.count[i]; k += 3) {
+          const some = made.index.subarray(k, k + 3)
+          if ([...some].every((v) => (v < given ? v : made.like[v - given]) < own)) corners.push(...some)
+        }
+      })
+      const left = covered(points, corners, at, dot / 4, thick / 4)
+      assert.ok(left > least, `${dots} dots wide, ${Math.round(100 * left)} % of the line is left`)
+    }
   }
 })

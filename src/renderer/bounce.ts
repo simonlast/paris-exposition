@@ -608,4 +608,32 @@ vec4 indirectLight(vec3 p,vec3 n,vec3 even,vec3 gaze,float rough,out float edge,
   return light;
 }
 `
+/**
+ * The same for the short light of the calm fair, out of doors and for reflections alone: what a smooth surface meets
+ * there, as a share of the open sky. Indoors `known` is 0, and the light of the air has to do.
+ */
+export const plainReflection = `
+vec3 plainMet(vec3 p,vec3 n,vec3 gaze,float rough,out float known,out float open){
+  vec3 q=p+n*.85-${vec(grid.lower)};
+  float aside=abs(p.x+n.x*.85),rest=${(grid.wings * cell[2]).toFixed(4)}-q.z;
+  float wing=step(${(half - cell[0]).toFixed(4)},aside)*step(0.,rest),west=step(p.x,0.);
+  float across=wing>0. ? ${(half + shift).toFixed(4)}-aside : max(${half.toFixed(4)}-aside,min(rest,6.));
+  float along=min(q.z,wing>0. ? rest : ${grid.extent[2].toFixed(4)}-q.z);
+  known=smoothstep(0.,6.,min(across,along))*smoothstep(0.,2.,q.y)*smoothstep(0.,7.,${(grid.extent[1] + 1).toFixed(4)}-q.y);
+  open=1.;
+  if(known<=0.) return vec3(1.);
+  vec3 cellAt=q/${vec(cell)};
+  cellAt.x+=wing*(west*2.-1.)*${(nx - 2).toFixed(1)};
+  cellAt.z=clamp(cellAt.z,.5,mix(${main.toFixed(1)},${grid.wings.toFixed(1)},wing)-.5)+wing*(${main.toFixed(1)}+west*${grid.wings.toFixed(1)});
+  vec4 a=bounced(0.,cellAt);
+  open=mix(1.,a.a,known);
+  known*=smoothstep(.02,.12,a.a);
+  vec3 toward=(bounced(1.,cellAt).xyz-.50196)*4.,up=(bounced(2.,cellAt).xyz-.50196)*2.;
+  float clear=clamp(a.a+dot(up,gaze),0.,1.)*smoothstep(0.,.35,a.a);
+  // A level look meets trees and fronts some 9 m high, 40 m off, unless the place is wide open.
+  clear*=mix(smoothstep(-.06,.06,gaze.y-(9.-p.y)/40.),1.,max(rough,smoothstep(.6,.95,a.a)));
+  vec3 walls=a.rgb*a.rgb*${grid.bounceScale.toFixed(1)}*max(.12,1.+dot(toward,-gaze));
+  return .06*(1.-clear)+clear+(1.-clear)*min(vec3(1.),walls/${vec(grid.sky)});
+}
+`
 export const openSky = vec(grid.sky)

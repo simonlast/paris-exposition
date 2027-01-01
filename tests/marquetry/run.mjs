@@ -4,6 +4,7 @@
 //   npm run test:renderer -- hard [name]  things added early, a full store, a lost card
 //   npm run test:renderer -- walkUp       fine ornament keeps its tone as one walks up to it
 //   npm run test:renderer -- fewerDots    fewer dots in motion, but the same shapes
+//   npm run test:renderer -- rough        a scene at a lower level has no holes and is the same whenever one stops
 //   npm run test:renderer -- scale        a scene a thousand times larger is drawn from the same pieces
 //   npm run test:renderer -- small        tiny triangles finished at their corners look as before
 //   npm run test:renderer -- recalled     a table on the card has a place for every piece in view
@@ -19,6 +20,7 @@ const all = [
   'hard',
   'walkUp',
   'fewerDots',
+  'rough',
   'small',
   'scale',
   'between',

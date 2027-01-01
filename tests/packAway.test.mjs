@@ -108,4 +108,28 @@ test('Parts wait for a late card and for the picture after a leap, and grow whil
   await turn(40)
   assert.deepEqual(given, [3 << 16], 'rest where the card is full')
   await finish()
+  // Someone may be told to wait less, and then not a part goes beside a walk before that.
+  // The one above goes on in its own time, so this one counts for itself.
+  const own = []
+  const soon = packAway(
+    Object.assign((dots) => (own.push(dots), true), { ready: Promise.resolve(), owed: () => 2e9 }),
+    () => Promise.resolve(),
+    () => time,
+    3e9,
+    700,
+  )
+  await turn()
+  const go = async (still, many) => {
+    own.length = 0
+    for (let i = 0; i < many; i++) {
+      time += 16
+      soon.frame(false, still)
+      await turn(1)
+    }
+    return own.length
+  }
+  assert.equal(await go(false, 60), 0, 'a walk')
+  assert.equal(await go(true, 40), 0, 'just stopped')
+  assert.ok((await go(true, 20)) > 5, 'stands')
+  assert.equal(await go(false, 20), 0, 'sets off')
 })

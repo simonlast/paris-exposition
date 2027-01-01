@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { pictureSize } from '../../renderer/pictureSize.ts'
 import type { V3 } from '../../kit/southKit.ts'
 
 export type Thread = { from: V3; to: V3; color: number }
@@ -35,7 +36,6 @@ export function threadMesh(threads: Thread[], at: T.Matrix4[], radius: number) {
   g.setAttribute('color', new T.Float32BufferAttribute(color, 3))
   g.setAttribute('side', new T.Float32BufferAttribute(side, 1))
   g.setIndex(index)
-  const tall = { value: 900 }
   const material = new T.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.8,
@@ -46,9 +46,9 @@ export function threadMesh(threads: Thread[], at: T.Matrix4[], radius: number) {
   material.name = 'gallery threads'
   material.customProgramCacheKey = () => 'gallery threads'
   material.onBeforeCompile = (s) => {
-    s.uniforms.picture = tall
+    s.uniforms.pictureSize = pictureSize
     s.vertexShader =
-      'attribute float side;\nuniform float picture;\nvarying float vShare;\n' +
+      'attribute float side;\nuniform vec2 pictureSize;\nvarying float vShare;\n' +
       s.vertexShader
         // The normal attribute holds the way the thread runs. The light it
         // gets is that of a round cord seen from the front.
@@ -61,7 +61,7 @@ export function threadMesh(threads: Thread[], at: T.Matrix4[], radius: number) {
         .replace(
           '#include <begin_vertex>',
           `float deep=max(.05,-(modelViewMatrix*vec4(position,1.)).z);
-          float pixel=2.*deep/(projectionMatrix[1][1]*picture);
+          float pixel=2.*deep/(projectionMatrix[1][1]*pictureSize.y);
           float half_=max(${radius.toFixed(5)},.62*pixel);
           vShare=${radius.toFixed(5)}/half_;
           vec3 transformed=position+across*side*half_;`,
@@ -79,11 +79,5 @@ export function threadMesh(threads: Thread[], at: T.Matrix4[], radius: number) {
   // Behind the pane, which is drawn after it.
   mesh.renderOrder = -1
   mesh.receiveShadow = true
-  const size = new T.Vector2()
-  mesh.onBeforeRender = (renderer) => {
-    tall.value = renderer.getRenderTarget()?.height ?? renderer.getDrawingBufferSize(size).y
-    // Three reads this on every material, though only ShaderMaterial declares it.
-    ;(material as T.Material & { uniformsNeedUpdate?: boolean }).uniformsNeedUpdate = true
-  }
   return mesh
 }

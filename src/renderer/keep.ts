@@ -327,7 +327,12 @@ const together = (a: Place | undefined, b: Place): Place => ({
   more: Math.min(a?.more ?? Infinity, b.more),
 })
 
-export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
+/**
+ * With `lasting` each picture gets all its dots for good: what the first view needs before that (`open`), all
+ * others one after the other behind it, and then nothing changes on the card any more, wherever the eye goes.
+ * Only where they all fit there at once.
+ */
+export function keepPictures(renderer: T.WebGLRenderer, room = 350e6, lasting = false) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const { state, properties } = renderer
   const parts = carrier(renderer)
@@ -478,13 +483,16 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const growing = new Map<T.Texture['source'], T.Texture>()
   // Hundreds of pictures come into reach at once where one lands. What is in view goes first, by what
   // it lacks, then what is where a flight ends. One that is out of reach by now waits until it is not.
+  const inSight = 200
+  // Whether only what is in view may be fetched (`alone`).
+  let onlySeen = false
   const wantedBy = (source: T.Texture['source']) => {
     const kept = found.get(source)
     if (!kept || kept.whole || !kept.width) return 0
     const lack = kept.level - levelFor(kept, [eye, soon], near * Math.SQRT2, 5)
     const there = ahead ? kept.level - levelFor(kept, [ahead], near * Math.SQRT2, 5) : 0
-    if (lack <= 0 && there <= 0) return
-    if (lack > 0 && kept.places.some(({ box }) => view.intersectsBox(box))) return 200 + lack
+    if (lack <= 0 && there <= 0) return lasting ? 0 : undefined
+    if (lack > 0 && kept.places.some(({ box }) => view.intersectsBox(box))) return inSight + lack
     return there > 0 ? 100 + there : lack
   }
   const line = inTurn<T.Texture['source']>(12, wantedBy, (source) => {
@@ -500,6 +508,11 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const alone = few(1)
   // As many bytes in blocks as a frame sends of a picture that comes the usual way.
   const aFrame = 4 * portion
+  // The size to unpack a picture to, where that isn't the one in its file.
+  const sizeIn = (map: T.Texture) => {
+    const { width, height, cut } = originOf(map)!
+    return cut ? { width, height } : undefined
+  }
   // Put the full picture where the small one is, on the card or still on its way there.
   // It goes to the card at once, and a part a frame when visitors look. If it waited
   // for the first thing that draws it, all pictures of a place would go in the frame in
@@ -514,16 +527,16 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     })
     const hidden = opening && !walked
     const hands = hidden ? behindPoster : later
-    await hands(async () => replace(map, await again(() => decoded(file, flip)), hidden))
+    await hands(async () => replace(map, await again(() => decoded(file, flip, sizeIn(map))), hidden))
     if (known === 'no') for (const one of found.get(map.source)?.maps ?? [map]) never(one)
   }
   // Pictures that were packed on an earlier visit. One that is read both as colour and as
   // numbers comes the usual way.
   const kindOf = (maps: T.Texture[]) => {
     const kinds = new Set(maps.map(formatOf))
-    const { url, flip, width, height } = originOf(maps[0])!
+    const { url, flip, width, height, cut } = originOf(maps[0])!
     if (!blocks || kinds.size > 1 || !maps.every(usual) || !width) return
-    return { url, flip, width, height, colour: kinds.has(gl.SRGB8_ALPHA8) }
+    return { url, flip, width, height, cut, colour: kinds.has(gl.SRGB8_ALPHA8) }
   }
   async function blocksFor(maps: T.Texture[]) {
     const which = kindOf(maps)
@@ -549,7 +562,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   // As `replace`, but the picture comes in blocks. What three.js holds stays the same.
   async function layInstead(map: T.Texture, bytes: Uint8Array<ArrayBuffer>, opening: boolean) {
     const hung = () => [...(found.get(map.source)?.maps ?? [map])]
-    const { url, flip, width, height, colour } = kindOf(hung())!
+    const { url, flip, width, height, cut, colour } = kindOf(hung())!
     const { level } = originOf(map)!
     // The small version goes first if it is still on its way. The blocks take its place.
     const small = map.source.data as ImageBitmap
@@ -581,8 +594,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     }
     small.close()
     lay.place(card)
-    cameFrom(map, url, flip, { width, height })
-    if (!opening) blurred.set(card, level)
+    cameFrom(map, url, flip, { width, height, cut })
+    if (!opening) soften(card, level)
     globalThis.dispatchEvent?.(new Event('picture'))
     return true
   }
@@ -593,12 +606,12 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   }
   async function replace(map: T.Texture, image: ImageBitmap, opening: boolean) {
     const { source } = map
-    const { url, flip, level } = originOf(map)!
+    const { url, flip, level, cut } = originOf(map)!
     // A closed picture has no size any more.
     const { width, height } = image
     const hung = () => [...(found.get(source)?.maps ?? [map])]
     const loads = new Map<number, Load>()
-    if (!opening && width * height > portion && hung().every(usual))
+    if (!opening && (lasting || width * height > portion) && hung().every(usual))
       await alone(async () => {
         for (const format of new Set(hung().map(formatOf))) {
           await roomInFrame(aFrame)
@@ -613,13 +626,33 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     // Another use may have come meanwhile, of a kind that was not sent.
     const sent = loads.size > 0 && maps.every((one) => usual(one) && loads.has(formatOf(one)))
     const small = source.data as ImageBitmap
+    const there = new Map(maps.map((one) => [one.onUpdate ? undefined : cardOf(one), formatOf(one)]))
+    if (sent && lasting && blocks && there.size && !there.has(undefined)) {
+      // As in `exchange`. What three.js holds stays the same.
+      const sizes = Math.floor(Math.log2(Math.max(width, height))) + 1
+      for (const [format, load] of loads)
+        parts.whole(load, (whole) => {
+          for (const [card, kind] of there) {
+            if (kind !== format) continue
+            const { made } = storage({ width, height }, 0, kind)
+            copy(whole, 0, made, sizes, width, height)
+            blocks.take(card!, made)
+            gl.deleteTexture(made)
+          }
+        })
+      small.close()
+      image.close()
+      cameFrom(map, url, flip, { width, height, cut })
+      globalThis.dispatchEvent?.(new Event('picture'))
+      return
+    }
     // The storage on the card has another size, so it cannot be used again.
     for (const one of maps) if (cardOf(one)) one.dispose()
     source.data = image
     source.dataReady = !sent
     source.needsUpdate = true
     small.close()
-    cameFrom(map, url, flip, image)
+    cameFrom(map, url, flip, { width, height, cut })
     // Those of one kind share what is on the card, and only the first of them is told.
     const kinds = new Set(maps.map(formatOf))
     for (const one of maps) {
@@ -643,7 +676,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
           for (const [card, kind] of cards)
             if (kind === format) copy(whole, 0, card, sizes, width, height)
         })
-      for (const card of cards.keys()) blurred.set(card, level)
+      for (const card of cards.keys()) soften(card, level)
       source.dataReady = true
     } else for (const { plain } of loads.values()) plain.dispose()
     globalThis.dispatchEvent?.(new Event('picture'))
@@ -745,7 +778,12 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       let lack = level
       const judged = kept && !kept.whole && alike
       // One that can't be judged stays small while it is far away, and doesn't hold up the door.
-      if (kept && !judged && distant(kept, eyes, focal, Math.max(width, height) >> level)) {
+      if (
+        (all || !lasting) &&
+        kept &&
+        !judged &&
+        distant(kept, eyes, focal, Math.max(width, height) >> level)
+      ) {
         remote++
         continue
       }
@@ -811,7 +849,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
 
   const settings = [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER, gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]
   const sharp = gl.getExtension('EXT_texture_filter_anisotropic')
-  function storage(kept: Kept, level: number, format: number) {
+  function storage(kept: Pick<Kept, 'width' | 'height'>, level: number, format: number) {
     const [w, h] = [kept.width, kept.height].map((n) => Math.max(1, n >> level))
     const made = gl.createTexture()!
     state.bindTexture(gl.TEXTURE_2D, made)
@@ -848,6 +886,9 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   }
   // How many of its finest sizes a picture still keeps back.
   const blurred = new Map<WebGLTexture, number>()
+  // Each step of that is another way to read it, for which all that is written down with it changes. What comes
+  // for good comes at once.
+  const soften = (card: WebGLTexture, sizes: number) => void (lasting || blurred.set(card, sizes))
   function sharpen(seconds: number) {
     for (const [card, sizes] of blurred) {
       const left = Math.max(0, sizes - 5 * seconds)
@@ -866,6 +907,16 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     level: number,
   ) {
     const swapped = new Map<WebGLTexture, WebGLTexture>()
+    if (lasting && blocks) {
+      // What is written down with the old one goes on with it until its turn comes.
+      for (const old of new Map([...kept.maps].map((map) => [cardOf(map)!, formatOf(map)]))) {
+        const made = make(...old)
+        blocks.take(old[0], made)
+        gl.deleteTexture(made)
+      }
+      kept.level = level
+      return
+    }
     for (const map of kept.maps) {
       const old = cardOf(map)!
       let now = swapped.get(old)
@@ -883,7 +934,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     }
     for (const old of swapped.keys()) gl.deleteTexture(old)
     // What came too late sharpens gently. In time, nobody sees this.
-    if (level < kept.level) for (const now of swapped.values()) blurred.set(now, kept.level - level)
+    if (level < kept.level) for (const now of swapped.values()) soften(now, kept.level - level)
     kept.level = level
   }
 
@@ -893,7 +944,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   async function fetch(kept: Kept, level: number) {
     jobs.set(kept, undefined)
     try {
-      const { url, flip } = originOf([...kept.maps][0])!
+      const { url, flip, cut } = originOf([...kept.maps][0])!
       const known = blocks && (await blocksFor([...kept.maps]))
       let between: Awaited<ReturnType<typeof betweenOf>>
       if (known instanceof Uint8Array) {
@@ -904,20 +955,21 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
           level: whole,
           lay: blocks!.lay(known, width, height, colour, whole),
         })
-      } else if ((between = await betweenOf(url, flip, level))) {
+      } else if ((between = await betweenOf(url, flip, level + cut))) {
         // One that came tiny does with the small version.
         const { image, level: held } = between
-        jobs.set(kept, { kept, level, image, held })
+        jobs.set(kept, { kept, level, image, held: held - cut })
       } else {
         const file = await packed(url)
         const colour = formatOf([...kept.maps][0]) === gl.SRGB8_ALPHA8
         // A side of an odd number of dots is halved in another way on the card.
         const even = [kept.width, kept.height].every((n) => n % 2 ** level === 0)
-        const less = level > 0 && even && (await halvedBeside({ file, flip, times: level, colour }))
+        const less =
+          level + cut > 0 && even && (await halvedBeside({ file, flip, times: level + cut, colour }))
         // What was halved beside the page begins at the size that is wanted.
         jobs.set(kept, {
           ...{ kept, level, held: less ? level : 0 },
-          image: less || (await decoded(file, flip)),
+          image: less || (await decoded(file, flip, sizeIn([...kept.maps][0]))),
         })
       }
     } catch (e) {
@@ -957,7 +1009,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     const card = oneCard(kept.maps)
     if (card) {
       lay.place(card)
-      if (level < kept.level) blurred.set(card, kept.level - level)
+      if (level < kept.level) soften(card, kept.level - level)
       kept.level = level
     } else {
       kept.whole = true
@@ -982,7 +1034,9 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     moved = -Infinity,
     // The lens for which it was last judged what is lacking, in pixels.
     near = 0,
-    lacks = false
+    lacks = false,
+    // Whether any of that would be seen from here.
+    short = false
   const view = new T.Frustum(),
     across = new T.Matrix4()
   const told = {
@@ -1061,30 +1115,35 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     let bytes = 0
     const wanted: { kept: Kept; level: number; lack: number }[] = []
     const spare: { kept: Kept; level: number; saves: number }[] = []
+    short = false
     for (const kept of ready) {
       // Half a size more than needed, and five metres ahead.
-      const level = levelAgain(kept, eyes, focal * Math.SQRT2, 5)
+      // One that has all its dots for good is never looked at again.
+      const needed = lasting && !kept.level ? 0 : levelAgain(kept, eyes, focal * Math.SQRT2, 5)
+      const level = lasting ? 0 : needed
       bytes += sizeOf(kept, kept.level)
+      short ||= needed < kept.level
       if (jobs.has(kept)) continue
-      if (level < kept.level) wanted.push({ kept, level, lack: kept.level - level })
+      if (level < kept.level) wanted.push({ kept, level, lack: kept.level - needed })
       else if (level > kept.level)
         spare.push({ kept, level, saves: sizeOf(kept, kept.level) - sizeOf(kept, level) })
     }
     lacks = wanted.length > 0
+    const seen = new Set<(typeof wanted)[number]>()
     if (lacks) {
       // Those in view first, and of these the ones that lack most.
-      const seen = new Set(
-        wanted.filter(({ kept }) => kept.places.some(({ box }) => view.intersectsBox(box))),
-      )
+      for (const one of wanted)
+        if (one.kept.places.some(({ box }) => view.intersectsBox(box))) seen.add(one)
       wanted.sort((a, b) => +seen.has(b) - +seen.has(a) || b.lack - a.lack)
     }
-    for (const { kept, level } of wanted) {
-      if (jobs.size >= mostJobs) break
+    for (const one of wanted) {
+      const { kept, level } = one
+      if (jobs.size >= mostJobs || (onlySeen && !seen.has(one))) break
       void fetch(kept, level)
     }
     spare.sort((a, b) => b.saves - a.saves)
     for (const { kept, level, saves } of spare.slice(0, 4)) {
-      if (bytes <= keeper.room) break
+      if (bytes <= keeper.room || lasting) break
       // One in blocks stays so.
       const card = oneCard(kept.maps)
       if (card && blocks?.shrink(card, level - kept.level)) kept.level = level
@@ -1101,10 +1160,15 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   /** Have the pictures ready before the visitor comes to a place. */
   const expect = (x: number, y: number, z: number) => void (ahead = new T.Vector3(x, y, z))
   /** Whether the view of the last frame has every picture as sharp as it needs. */
-  const sharpest = () => !lacks && !jobs.size && !blurred.size && !growing.size
+  const sharpest = () => (lasting ? !short : !lacks && !jobs.size && !blurred.size && !growing.size)
   const keeper = {
     expect,
     open,
+    /** While a new place has the line for itself, no picture is fetched that isn't in view. */
+    alone(on: boolean) {
+      onlySeen = on
+      line.only(on ? inSight : -Infinity)
+    },
     walked() {
       walked = true
       outside.clear()

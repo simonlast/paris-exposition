@@ -34,8 +34,6 @@ export interface Switches {
   anew?: boolean
   // Hears of every shape whose numbers joining needs, as it has no pieces.
   whole?: (g: import('three').BufferGeometry) => void
-  // Hears of every simpler version that is never drawn, as the first ones come in pieces.
-  spare?: (g: import('three').BufferGeometry, firsts: import('three').BufferGeometry[]) => void
   // Draw all copies bare that stand in balls (`staysIn`), also hidden ones. Can change any time.
   unsifted?: boolean
   // Go through every pair of a copy and a chunk for each picture (ranges.ts). Can change any time.
@@ -79,6 +77,13 @@ export interface Switches {
   /** How many pictures may wait at the card behind the one it draws (1), 0 for no limit. Can change any time. */
   queued?: number
   /**
+   * So many milliseconds a picture lies ready before the card turns to it, where the card is the slow one. Below 0
+   * it is begun as soon as there is room. Can change any time.
+   */
+  ready?: number
+  /** What `inTime` in ahead.ts keeps in hand, in milliseconds, and what it goes by. To be read only. */
+  hand?: () => { wary: number; waits: number; card: number[]; page: number[] }
+  /**
    * In how many turns of the screen the card draws a picture while the eye moves. With 2 or 3 the newest one is
    * moved in between (beats.ts). With 0 the page finds out by itself how many are needed. Without it, or with 1,
    * none is moved. Can change any time.
@@ -96,6 +101,8 @@ export interface Switches {
   // For timing: finish at the dots what asks to be finished at its corners (corners.ts).
   atDots?: boolean
   // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
+  /** For timing: to find out what shows goes to the card together with the picture, as before. Can change any time. */
+  together?: boolean
   /** For timing: steps that choose what is drawn share one pass. Can change any time. */
   shared?: boolean
   // For timing: numbers go over those that the last picture is still drawn with, as before.

@@ -14,6 +14,7 @@ const renderer = {
   info: { render: { frame: 0 } },
   getContext: () => ({ clearBufferfv() {}, getExtension: () => null }),
   getRenderTarget: () => null,
+  getCurrentViewport() {},
   setRenderTarget() {},
   render() {},
   clear() {},
@@ -28,7 +29,7 @@ test('Who stands by a pool has its picture at the first step, also once somethin
     pools = poolPictures(scene)
   eye.position.set(6, 1.6, 6)
   eye.lookAt(0, 0, 0)
-  const look = (full, step = 0, still = false) => {
+  const look = (full, step = 0) => {
     eye.position.x += step
     eye.updateMatrixWorld()
     frustum.setFromProjectionMatrix(
@@ -40,11 +41,9 @@ test('Who stands by a pool has its picture at the first step, also once somethin
       eye,
       frustum,
       light: 'day',
-      still,
       busy: false,
       full,
       hidden: () => false,
-      plant() {},
     })
   }
   // The strength of the picture that a walker sees in the water.
@@ -71,12 +70,8 @@ test('Who stands by a pool has its picture at the first step, also once somethin
   assert.equal(pools.waiting(), false, 'and at rest nothing more is drawn')
   look(false, 0.01)
   assert.equal(mirrorShown.value, 1)
-  // A photograph has its own, at once, and gives the walk back what it had.
-  look(false, 0, true)
-  assert.equal(mirrorShown.value, 1)
-  look(false, 0.01)
   // A leap leaves it behind.
-  for (let i = 0; i < 6; i++) look(false, i ? 0.01 : 3)
+  for (let i = 0; i < 6; i++) look(false, i ? 0.01 : 4)
   assert.ok(mirrorShown.value < 1)
 })
 
@@ -94,56 +89,6 @@ test('Sheets that touch share a picture, unless one asks for its own', () => {
     [-8.5, 5],
     [5.5, 8.5],
   ])
-})
-
-// How far a view opens to the sides, and from top to bottom.
-const opens = ({ planes }, a) => Math.PI - planes[a].normal.angleTo(planes[a + 1].normal)
-
-test('Each strip of a mirror on the way has the plants that stand in it, as large as in the whole', () => {
-  addWater(new T.PlaneGeometry(6, 20).rotateX(-Math.PI / 2), new T.Matrix4().makeTranslation(0, 0, -600))
-  const scene = new T.Scene(),
-    eye = new T.PerspectiveCamera(60, 1.6, 0.1, 1000),
-    pools = poolPictures(scene),
-    asked = []
-  for (let i = 0; i < 60; i++) {
-    eye.position.set(6 + 0.02 * i, 1.6, -594)
-    eye.lookAt(0.02 * i, 0, -600)
-    eye.updateMatrixWorld()
-    const frustum = new T.Frustum().setFromProjectionMatrix(
-      new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
-    )
-    pools.step({
-      renderer,
-      scene,
-      eye,
-      frustum,
-      light: 'day',
-      still: false,
-      busy: false,
-      full: false,
-      hidden: () => false,
-      plant: (_eye, view, { of, windows, coarser }) =>
-        of === 'mirror' && asked.push({ view: view.clone(), window: windows[0].clone(), coarser }),
-    })
-  }
-  const first = asked.slice(0, 4),
-    strips = first.map(({ view }) => view)
-  assert.equal(strips.length, 4)
-  // Its leaves are as fine as the eye's own, and none are asked for outside its window.
-  for (const { view, window, coarser } of first) {
-    assert.equal(coarser, 1)
-    for (const side of [0, 1])
-      assert(window.planes[side].normal.distanceTo(view.planes[side].normal) < 1e-6)
-    assert(opens(window, 2) < opens(view, 2))
-  }
-  const wide = strips.map((s) => opens(s, 0))
-  assert(Math.max(...wide) < 0.6, `${wide}`)
-  for (const s of strips) assert(Math.abs(opens(s, 2) - Math.PI / 3) < 1e-3)
-  // Whatever one of them leaves out at its edge the next one has.
-  for (let i = 1; i < 4; i++) {
-    const [right, left] = [strips[i - 1].planes[0], strips[i].planes[1]]
-    assert(right.normal.clone().add(left.normal).length() < 1e-3)
-  }
 })
 
 test('Whoever turns away and back finds the whole mirror again in the first picture', () => {
@@ -183,11 +128,9 @@ test('Whoever turns away and back finds the whole mirror again in the first pict
       eye,
       frustum: new T.Frustum().setFromProjectionMatrix(clip),
       light: 'day',
-      still: false,
       busy: false,
       full: false,
       hidden: () => false,
-      plant() {},
     })
     return shown(clip)
   }
@@ -250,11 +193,9 @@ test('Not even a glance away costs a wide pool the mirror of what one looked at'
       eye,
       frustum: new T.Frustum().setFromProjectionMatrix(clip),
       light: 'day',
-      still: false,
       busy: false,
       full: false,
       hidden: () => false,
-      plant() {},
     })
     return shown(clip)
   }
@@ -311,11 +252,9 @@ test('Whoever glances aside while walking on has the mirror back within a few fr
       eye,
       frustum: new T.Frustum().setFromProjectionMatrix(clip),
       light: 'day',
-      still: false,
       busy: false,
       full: false,
       hidden: () => false,
-      plant() {},
     })
     return shown(clip)
   }
@@ -383,12 +322,10 @@ test('After a leap the water shows the plain sky, and its own mirror a few frame
       eye,
       frustum: new T.Frustum().setFromProjectionMatrix(clip),
       light: 'day',
-      still: false,
       busy: false,
       landing,
       full: false,
       hidden: () => false,
-      plant() {},
     })
     return shown(clip)
   }
@@ -449,7 +386,7 @@ test('What the water shows is laid out once a picture, on a sheet no larger than
     const clip = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
     pools.step({
       ...{ renderer: card, scene, eye, frustum: new T.Frustum().setFromProjectionMatrix(clip) },
-      ...{ light: 'day', still: false, busy: false, full: false, hidden: () => false, plant() {} },
+      ...{ light: 'day', busy: false, full: false, hidden: () => false },
     })
     return drawn.filter(([target]) => target && target.texture === mirrorNow.value)
   }

@@ -76,9 +76,7 @@ await page.evaluate(
         sun.position.set(1 + 20 * Math.sin(b), 14, 20 * Math.cos(b))
         advance(0, camera.position)
         // Straight from the recording, without the waits of the scene.
-        const { beat } = flag.geometry.attributes
-        beat.setX(0, (seconds * 10) % 288)
-        beat.needsUpdate = true
+        flag.userData.beats.value[0] = (seconds * 10) % 288
         r.shadowMap.needsUpdate = true
         r.setViewport(k * size, 0, size, size)
         r.setScissor(k * size, 0, size, size)

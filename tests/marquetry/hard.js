@@ -6,15 +6,78 @@ import { movesAlone, stage } from '/examples/marquetry/stage.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
 import { depthReader } from '/src/marquetry/depthPictures.ts'
 import { byParts, renderWith } from '/src/marquetry/joined.ts'
+import { grow } from '/src/marquetry/grown.ts'
+import { loosely } from '/src/marquetry/loosely.ts'
+import { grownShape } from '/src/marquetry/plain.ts'
+import { aboutOf } from '/src/marquetry/ready.ts'
+import { sheetOf } from '/src/marquetry/sheet.ts'
 
 const wide = 480,
   high = 300
+/** So many leaves in a ball, each of two slivers: as three.js takes them, or as a shape that brings its own level. */
+function slivers(many, plain) {
+  let seed = 7
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5
+  const at = [],
+    corners = [],
+    balls = new Float32Array(4 * many)
+  for (let i = 0; i < many; i++) {
+    let [x, y, z] = [3, 3, 3]
+    while (Math.hypot(x, y, z) > 1.5) [x, y, z] = [3 * random(), 3 * random(), 3 * random()]
+    at.push(x, y, z)
+    for (let k = 0; k < 4; k++) at.push(x + 0.2 * random(), y + 0.2 * random(), z + 0.2 * random())
+    corners.push(...[0, 1, 2, 0, 3, 4].map((c) => 5 * i + c))
+    balls.set([x, y, z, 0.18], 4 * i)
+  }
+  const whole = new T.BufferGeometry()
+  whole.setAttribute('position', new T.Float32BufferAttribute(at, 3))
+  whole.setAttribute(
+    'normal',
+    new T.Int8BufferAttribute(
+      Array(5 * many)
+        .fill([0, 127, 0, 0])
+        .flat(),
+      4,
+      true,
+    ),
+  )
+  whole.setIndex(corners)
+  if (plain) return whole
+  const { data, layout } = sheetOf(whole)
+  const stride = 16 * layout.texels,
+    bytes = new Uint8Array(data.buffer),
+    list = loosely(Uint16Array.of(0, 1, 2, 0, 3, 4))
+  const levels = [
+    { corners: list.length, vertices: 5, parts: many, error: 0 },
+    { corners: list.length, vertices: 5, parts: 1, error: 1 },
+  ]
+  const { shape } = grownShape(
+    grow({ balls, levels, stride }),
+    levels,
+    (_, parts, buffer, corner) =>
+      parts.forEach((part, k) => {
+        new Uint8Array(buffer).set(
+          bytes.subarray(5 * stride * part, 5 * stride * (part + 1)),
+          5 * stride * k,
+        )
+        list.forEach((c, i) => (corner[list.length * k + i] = c + 5 * k))
+      }),
+    aboutOf(whole),
+  )
+  shape.userData.loose = true
+  return shape
+}
 const wait = () => new Promise((next) => setTimeout(next))
 
 export { open as openForTest }
-async function open(plain, size = {}, canvas = document.createElement('canvas'), again, cut) {
+async function open(plain, size = {}, canvas = document.createElement('canvas'), again, cut, join) {
   const world = again ?? valley({ trees: 30, grass: 800, houses: 3, walkers: 60, ...size })
-  const shown = await stage(canvas, world, { plain, show: false, cut: cut ?? ((job) => cutShape(job)) })
+  const shown = await stage(canvas, world, {
+    plain,
+    show: false,
+    join,
+    cut: cut ?? ((job) => cutShape(job)),
+  })
   shown.size(wide, high)
   const { joined, renderer } = shown
   // The card has drawn it and told what it lacks, or the next frame knows nothing new.
@@ -117,6 +180,8 @@ function spread(size = {}) {
 
 /** The bytes that the store may take, and how far a picture may then be off, in percent. */
 export const settings = {
+  // Slivers thinner than a dot, half of them seen from behind.
+  'leaves of two slivers': { most: 0.1 },
   'too little memory': { room: 12 * 2 ** 20, most: 3 },
   'walking with too little memory': { room: 12 * 2 ** 20, most: 6 },
   'mirrors with too little memory': { room: 12 * 2 ** 20, most: 3 },
@@ -228,6 +293,61 @@ export const cases = {
     pictures['back again'] = await it.picture()
     return pictures
   },
+  // The card packs a picture that hangs in many places. Draws that are written down go on with what it was
+  // until their turn comes, and nothing may read it once it is gone.
+  async 'a picture in many places is packed'(plain, told) {
+    const world = valley({ trees: 2, grass: 0, houses: 1, walkers: 0 })
+    const sheet = Object.assign(document.createElement('canvas'), { width: 512, height: 512 })
+    const c = sheet.getContext('2d')
+    const sky = c.createLinearGradient(0, 0, 512, 512)
+    sky.addColorStop(0, '#d94')
+    sky.addColorStop(1, '#249')
+    c.fillStyle = sky
+    c.fillRect(0, 0, 512, 512)
+    const map = new T.CanvasTexture(sheet)
+    map.colorSpace = T.SRGBColorSpace
+    const many = 30
+    for (let i = 0; i < many; i++) {
+      const finish = new T.MeshStandardMaterial({ map })
+      // Each is a program of its own, so each is drawn by itself.
+      finish.customProgramCacheKey = () => 'panel ' + i
+      const panel = new T.Mesh(new T.BoxGeometry(0.8, 0.8, 0.1), finish)
+      const [x, z] = [(i % 6) - 2.5, 2]
+      panel.position.set(x, ground(x, z) + 0.6 + 0.9 * Math.floor(i / 6), z)
+      world.scene.add(panel)
+    }
+    const it = await open(plain, {}, undefined, world)
+    await it.ready
+    look(world.camera, 0, 9, 0)
+    await it.rest()
+    const { over, joined } = it
+    if (over) {
+      await over.pack.ready
+      const made = () => joined.repeats(world.camera).made
+      const draws = async (times) => {
+        let most = 0
+        for (let k = 0; k < times; k++) {
+          const before = made()
+          it.draw()
+          most = Math.max(most, made() - before)
+          await it.turn()
+        }
+        return most
+      }
+      const begun = performance.now()
+      await draws(100)
+      told.ms = (performance.now() - begun) / 100
+      const before = over.pack.told.pictures
+      for (let k = 0; k < 300 && (over.pack(1e6, 0) || k < 5); k++) await over.idle()
+      await over.idle()
+      if (over.pack.told.pictures === before) throw Error('Nothing was packed')
+      if (!over.pack.told.old) throw Error('What it was is gone already')
+      told.most = await draws(100)
+      if (told.most > many / 3) throw Error(`${told.most} groups of draws were written anew at once`)
+      for (told.more = 0; over.pack.told.old; told.more += 10) await draws(10)
+    }
+    return { packed: await it.picture() }
+  },
   // A mirror may ask for a shape before the eye does, and can wait far longer for it.
   async 'the eye misses what waits for a mirror'(plain, told) {
     const it = await open(plain)
@@ -260,6 +380,79 @@ export const cases = {
     }
     await it.rest()
     return { whole: await it.picture() }
+  },
+  // Half see-through things that lie on something, in any order, go in pieces too. What they lie
+  // on has to show through.
+  async 'stains on the ground'(plain, told) {
+    const it = await open(
+      plain,
+      {},
+      undefined,
+      (() => {
+        const world = valley({ trees: 30, grass: 0, houses: 3, walkers: 0 })
+        const stain = new T.MeshStandardMaterial({
+          color: 0xff2010,
+          transparent: true,
+          opacity: 0.5,
+          depthWrite: false,
+        })
+        const stains = new T.InstancedMesh(
+          new T.CircleGeometry(0.45, 24).rotateX(-Math.PI / 2),
+          stain,
+          600,
+        )
+        const m = new T.Matrix4()
+        for (let i = 0; i < 600; i++) {
+          const x = ((i % 30) - 15) * 1.3,
+            z = (Math.floor(i / 30) - 12) * 1.3
+          stains.setMatrixAt(i, m.makeTranslation(x, ground(x, z) + 0.15, z))
+        }
+        stains.computeBoundingSphere()
+        stains.name = 'stains'
+        stains.receiveShadow = true
+        stains.userData.anyOrder = true
+        world.scene.add(stains)
+        return world
+      })(),
+    )
+    await it.ready
+    look(it.world.camera, 0, 12, 0, 2.5, -0.3)
+    told.rest = await it.rest()
+    if (it.joined && drawnWhole(it.joined, ({ mesh }) => mesh?.name === 'stains'))
+      throw Error('The stains are drawn whole')
+    if (it.joined?.apart().some(({ mesh }) => mesh.name === 'stains'))
+      throw Error('The stains are drawn by themselves')
+    return { stains: await it.picture() }
+  },
+  // Leaves of two slivers that meet at their foot share no edge, and their lists have no blanks (`userData.loose`).
+  async 'leaves of two slivers'(plain, told) {
+    const it = await open(
+      plain,
+      {},
+      undefined,
+      (() => {
+        const world = valley({ trees: 30, grass: 0, houses: 3, walkers: 0 })
+        const green = new T.MeshStandardMaterial({ color: 0x508030 })
+        const crown = new T.InstancedMesh(slivers(4000, plain), green, 5)
+        const m = new T.Matrix4()
+        for (let i = 0; i < 5; i++) {
+          const x = 4 * i - 8,
+            z = -6 - 2 * (i % 2)
+          crown.setMatrixAt(i, m.makeTranslation(x, ground(x, z) + 2, z))
+        }
+        crown.computeBoundingSphere()
+        crown.name = 'slivers'
+        crown.castShadow = crown.receiveShadow = true
+        world.scene.add(crown)
+        return world
+      })(),
+    )
+    await it.ready
+    look(it.world.camera, 0, 6, 0, 2.5, -0.1)
+    told.rest = await it.rest()
+    if (it.joined?.apart().some(({ mesh }) => mesh.name === 'slivers'))
+      throw Error('The leaves are drawn by themselves')
+    return { slivers: await it.picture() }
   },
   // At rest a picture gets all the dots of the screen, and fewer again once one moves.
   async 'more dots at rest'(plain, told) {
@@ -664,6 +857,48 @@ export const cases = {
       }
     }
     return pictures
+  },
+  // After a leap what throws shade into the picture comes right behind the picture, and what throws it elsewhere
+  // only then. Once the first has come the shade in the picture is as it will be.
+  async 'the shade after a leap'(plain, told) {
+    const it = await open(plain, {}, undefined, spread())
+    await it.ready
+    const { camera } = it.world
+    look(camera, 0, 9, 0)
+    await it.rest()
+    const { joined, renderer } = it
+    // The map holds the whole valley, so the sun had all it needs. Now it needs finer shapes everywhere.
+    if (!plain) window.renderProbe.flat = 0.02
+    // Part of the valley lies behind whoever stands here.
+    look(camera, there[0], there[1], there[2] + 0.4)
+    renderer.shadowMap.needsUpdate = true
+    if (plain) await it.rest()
+    else {
+      const store = joined.store()
+      store.counts = {}
+      let whole = 0,
+        pictures = 0
+      for (; pictures < 900 && whole < 3; pictures++) {
+        joined.alone()
+        if (joined.recast()) renderer.shadowMap.needsUpdate = true
+        it.draw()
+        await it.turn()
+        const { rough, seen } = joined.told()
+        whole = pictures > 2 && rough <= 0.01 * seen && !joined.shadeLacks() ? whole + 1 : 0
+      }
+      const sent = (who) => store.counts[who]?.sent ?? 0
+      told.before = { pictures, ...structuredClone(store.counts) }
+      if (whole < 3 || !sent('cast') || sent('sun'))
+        throw Error('The shade came in the wrong order: ' + JSON.stringify(told))
+    }
+    const early = await it.picture()
+    if (!plain) {
+      for (let k = 0; k < 60; k++) (joined.alone(), it.draw(), await it.turn())
+      await it.rest()
+      told.after = { sun: joined.store().counts.sun?.sent ?? 0 }
+      if (!told.after.sun) throw Error('All the sun sees is in the picture: ' + JSON.stringify(told))
+    }
+    return { 'as soon as it is whole': early, 'at rest': await it.picture() }
   },
   // With a full store the sun's map is drawn ever more seldom while one goes on. A leap ends that: the new
   // place shows the shadows of the little that was there until its map is drawn again.

@@ -12,7 +12,6 @@ import { checkStandardSeats } from '../tests/standardSeats.mjs'
 import { checkTreeCapacity } from '../tests/treeCapacity.mjs'
 import { checkSight, checkTreesClear } from '../tests/treesClear.mjs'
 import { checkGalleryRoof } from '../tests/galleryRoof.mjs'
-import { checkCastTransitions } from '../tests/castTransitions.mjs'
 import { checkBankShadows } from '../tests/bank.mjs'
 import { checkPalais } from '../tests/palais.mjs'
 import { checkAbutmentSightlines } from '../tests/abutmentSightlines.mjs'
@@ -25,15 +24,7 @@ const server = await createServer({
 const mod = (file) => server.ssrLoadModule('/src/' + file + '.ts')
 const tracker = trackGeometry()
 try {
-  const {
-    scene: full,
-    finishes: m,
-    forms,
-    beds,
-    plants,
-    updateLamps,
-    advanceTrees,
-  } = await assemble(mod)
+  const { scene: full, finishes: m, forms, beds, plants, advanceTrees } = await assemble(mod)
   const { street } = await mod('places/bridge/street')
   const { pylon } = await mod('places/bridge/pylon')
   const { quay } = await mod('places/quays/quay')
@@ -63,7 +54,7 @@ try {
   const known = write ? solid.text : await readFile(solids, 'utf8')
   const moved = lawnsApart(solid.text, known) + lawnsApart(solid.text, known, 1)
   assert.ok(moved < 10, `${moved.toFixed()} m² beside solid things changed. Run node tools/lawns.mjs`)
-  checkAbutmentSightlines(full, updateLamps, plants)
+  checkAbutmentSightlines(full, plants)
   checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
   checkPalais(full)
   checkStandardSeats(full)
@@ -90,7 +81,6 @@ try {
   britishLantern(scene)
   ;(await mod('marquetry/turns')).atOnce(street(scene, m))
   checkGalleryRoof(scene)
-  checkCastTransitions(scene)
   // Every pane on the bridge must mirror what stands opposite, so a shop with
   // clear glass of its own making fails here.
   const { shopWindows } = await mod('renderer/glass')
@@ -123,9 +113,11 @@ try {
   )
   assert.deepEqual(dull, [], 'Panes without a reflection')
   // A ray entering the transom from the west cannot come back to this row.
-  const { reflectedRow } = await mod('renderer/detail')
+  const { reflectedCity } = await mod('kit/kit')
   scene.updateMatrixWorld()
-  const western = scene.children.filter((o) => o.isMesh && o.layers.isEnabled(reflectedRow(2)))
+  const western = scene.children.filter(
+    (o) => o.isMesh && o.layers.isEnabled(2) && o.layers.isEnabled(reflectedCity),
+  )
   assert.ok(western.length > 0)
   for (const mesh of western)
     assert.ok(new T.Box3().setFromObject(mesh).max.x < 0, 'Reflected western row crossed the axis')
@@ -178,7 +170,8 @@ try {
   // The street, gate and grounds of the places in their own build. 180.2 MB in release 37, whose
   // new gardens and round balusters are drawn once each.
   assert.ok(
-    district.bytes > 0 && district.bytes <= 200_000_000,
+    // By buffer: panels that are cut to some of their rows share one grid.
+    district.bytes > 0 && district.allocated <= 200_000_000,
     'Check for duplicate portal grids or instance data',
   )
   assert.ok(lamps.allocated <= 10000000, 'Lamp geometry exceeds 10 MB')

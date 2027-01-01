@@ -64,6 +64,8 @@ const smallest = 0.04
 // by the strain to this power, up to so many times coarser, and from there on like the rest.
 const yields = 6
 const dark = 32
+// So many times as far off as it may be drawn something may be in a shadow before it is asked for.
+const usuallyLax = 5
 const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yields))
 // The first picture of a page doesn't know yet what is hidden and would draw everything there is.
 // With all shapes there from the start that is several times what any later one draws, and a Mac's
@@ -107,6 +109,8 @@ export interface Still {
 }
 /** What a view needs. */
 export type Look = {
+  /** How many times as wide as an error that can just be seen anything has to be, or it is left out. */
+  thinnest?: number
   /** The six sides of the view: x, y, z, constant. */
   sides: ArrayLike<number>
   eye: ArrayLike<number>
@@ -114,6 +118,13 @@ export type Look = {
   slope: number
   /** For a view from the sun, where everything is equally far: how large an error may be. */
   flat?: number
+  /**
+   * How many times as large it may get before anything is asked for. What is there is drawn as fine as `flat` says
+   * all the same. With 1 a shadow has the same shape whatever came for other views.
+   */
+  lax?: number
+  /** In a shadow, how many times as far off those may be that are `rough` (1). */
+  rougher?: number
   /**
    * From the world to the picture, as three.js has it, for a view that leaves out what is
    * behind something else. `sides` and `eye` must be of the same camera.
@@ -299,7 +310,7 @@ const standing =
   'fn stands(c:Copy,p:vec3f)->vec3f{let v=vec4f(p,1.);return vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));}'
 const chunked = 'struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};'
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,thin:f32,lax:f32,rougher:f32,};
 // Whether a group is written in blocks, see blockOf in shows.ts.
 fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 ${copied}
@@ -315,7 +326,7 @@ fn outside(at:vec3f,r:f32)->bool{
 }
 // How many times larger an error is than what can be seen at the near side of its ball.
 fn over(c:Copy,ball:vec4f,error:f32)->f32{
-  if(look.flat>0.){return error*c.most/look.flat;}
+  if(look.flat>0.){return error*c.most/(look.flat*select(1.,look.rougher,(c.item&0x20000000u)>0u));}
   let away=distance(stands(c,ball.xyz),look.eye)-ball.w*c.most;
   if(away<=0.){return select(0.,1e9,error>0.);}
   return error*c.most/(look.slope*away);
@@ -394,13 +405,15 @@ fn consider(id:u32){
   // Its set has room for it, but holds fewer now.
   if(c.most<=0.){return;}
   if(look.solid>(c.item>>31u)){return;}
-  let item=c.item&0x3fffffffu;
+  let item=c.item&0x1fffffffu;
   if(((shown[item>>5u]>>(item&31u))&1u)==0u){return;}
   let some=chunks[pair.y];
   let at=stands(c,some.ball.xyz);
   if(look.around==0u&&outside(at,some.ball.w*c.most)){return;}
   // Small things hide next to nothing.
   if(look.solid>0u&&some.ball.w*c.most<${smallest}*distance(at,look.eye)){return;}
+  // And this is all there is of something too thin to be seen, in the form it has from furthest away.
+  if(some.error>=1e19&&look.flat<=0.&&2.*some.ball.w*c.most<look.thin*look.slope*distance(at,look.eye)){return;}
   // All of these are finer than anyone can see from here.
   if(some.error<1e19&&over(c,some.reach,some.error)*look.near<=1.){return;}
   if(look.go>0u){
@@ -474,7 +487,7 @@ fn turnedAway(c:Copy,ball:vec4f,cone:u32)->bool{
 fn need(step:u32,by:f32){
   if(look.strain<=0.){return;}
   // Light can do with less, and gives way first.
-  let light=.2*by*look.strain;
+  let light=by*look.strain/look.lax;
   var all=select(by*look.strain,select(light,pow(light,1./${yields}.),light<${dark}.),look.flat>0.);
   // What is out of view has a measure of its own.
   if(look.around>0u){all=by*look.strain;}
@@ -541,7 +554,7 @@ fn consider(copy:u32,i:u32){
         // Rougher than was asked for, so it may cover what is in plain sight.
         if(look.solid>0u){return;}
         // Light takes what is there, and only asks for what its picture could show.
-        let asks=look.flat<=0.||by>5.;
+        let asks=look.flat<=0.||by>look.lax;
         if(asks){atomicAdd(&tally[4],1u);}
         if(by>select(${soft}.,${coarse}.,look.around>0u)){atomicAdd(&tally[5],1u);}
         // It may be on its way for a mirror, which can wait far longer. Each picture hears of a step once, and
@@ -1150,6 +1163,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     .createView()
   const begins: number[] = []
   const solid: boolean[] = []
+  const singles: boolean[] = []
   const facing: ('both' | 'front' | 'mirrored')[] = []
 
   // Goes up when what was chosen before can't be drawn any more, as pieces of it may be gone or
@@ -1447,6 +1461,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   function listsOf(share: number, bare = false) {
     // Finds out which of the chosen triangles show, so that no others get their finish.
     const shows = bare ? card.shows() : undefined
+    shows?.apart((group) => singles[group])
     const look = make(lookSize, UNIFORM | COPY_DST)
     // The same for the second go, and the list of chunks, with room for what waits for it.
     let lookAgain: GPUBuffer | undefined, left: GPUBuffer | undefined
@@ -1724,6 +1739,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           whole.set([1, half, how.turns ?? 0, ++nth], 148)
           words[152] = how.moved ?? 0
         }
+        words[153] = to.thinnest ?? 0
+        words[154] = to.lax ?? usuallyLax
+        words[155] = to.rougher ?? 1
         const chunksFor = how.twice ? left! : work!
         device.queue.writeBuffer(look, 0, words)
         const held = card.textureOf(store.texture())
@@ -2125,6 +2143,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           ...Array.from(to.eye).slice(0, 3),
           to.slope,
           to.flat ?? 0,
+          to.lax ?? 0,
           ...(to.picture
             ? [
                 ...Array.from(to.picture.clip),
@@ -2312,6 +2331,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         // It has room now and is about to be chosen for, so it doesn't count as idle.
         lastFrame = frame
       },
+      /** It keeps its room on the card, however long it draws nothing. */
+      lasts: () => void idle.delete(giveBack),
       /** What another camera can begin with. */
       knows: (likely?: string[]): Learnt => ({
         again: (lists.again ??= card.repeats(likely, lists.shows)),
@@ -2673,10 +2694,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
      * `opaque` it may hide others: nothing shines through it, its shader leaves every
      * vertex where the shape has it, and a vertex begins with that place in three floats.
      * With `still`, triangles that make no dot are left out, unless the shader moves them.
+     * `single` says that all its lists are of loose triangles (pairs.ts).
      */
-    add(some: Stood[], opaque = false, still?: Still) {
+    add(some: Stood[], opaque = false, still?: Still, single = false) {
       if (groups === most) throw Error('More groups than there is room for')
       const group = groups++
+      singles[group] = single
       begins[group] = 0
       begins[group] = this.join(group, some, opaque, still)
       return group
@@ -2704,7 +2727,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       const of = new Uint32Array(many),
         sizes = new Float32Array(many)
       let i = 0
-      some.forEach(({ moves, data, from, step, many, base, massed, item, travels }, k) => {
+      some.forEach(({ moves, data, from, step, many, base, massed, rough, item, travels }, k) => {
         const one = about[k]
         if (massed && !still?.closed) loose = true
         const place: Stand = travels
@@ -2720,7 +2743,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         chunksOf += many * one.many
         const first = (group | (how << 16)) >>> 0
         const second =
-          (item | (opaque ? 0x80000000 : 0) | (massed && !still?.closed ? 0 : 0x40000000)) >>> 0
+          (item |
+            (opaque ? 0x80000000 : 0) |
+            (massed && !still?.closed ? 0 : 0x40000000) |
+            (rough ? 0x20000000 : 0)) >>>
+          0
         for (let c = 0; c < many; c++, i++) {
           const n = 16 * i,
             row = from + c * step

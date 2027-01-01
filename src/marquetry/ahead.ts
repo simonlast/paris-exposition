@@ -42,6 +42,10 @@ const loosely = 'diagnostic(off,derivative_uniformity);\n'
 // For so many milliseconds it counts that something was lacking in a picture.
 const lately = 200
 
+type Pace = (lacks: boolean) => number
+// How many are made at once behind the door, unless somebody says otherwise.
+const few = 4
+
 // Milliseconds that the card's reading of a shader is held after its last use, at least.
 const held = 5000
 
@@ -121,7 +125,7 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
     }
     busy = false
   }
-  let makeRest = async () => {},
+  let makeRest = async (_pace: Pace) => {},
     behind: Promise<void> | undefined
 
   function group(text: GPUBindGroupLayoutDescriptor) {
@@ -297,31 +301,41 @@ export function bench(device: GPUDevice, wrong: (text: string) => void = () => {
         for (let i = 1; i < rest.length; i++) if (many(rest[i]) > many(rest[best])) best = i
         return rest.splice(best, 1)[0]
       }
-      const several = async (_: unknown, i: number) => {
-        // One at first, then one more at a time, or the page would stand still for all their texts
-        // in the very picture in which one begins to walk.
-        await new Promise((done) => setTimeout(done, i * 150))
-        for (let one = next(); one; one = next()) {
+      const lacked = () => {
+        const from = performance.now() - lately
+        return rest.some(({ waits: { shows } }) => shows && shows.many && shows.at >= from)
+      }
+      const several = async (i: number, from: number, pace: Pace) => {
+        for (;;) {
+          // One at first, then one more at a time, or the page would stand still for all their texts
+          // in the very picture in which one begins to walk.
+          const early = () => performance.now() < from + i * 150
+          while (rest.length && (early() || i >= pace(lacked())))
+            await new Promise((done) => setTimeout(done, 50))
+          const one = next()
+          if (!one) return
           // It may have been drawn since with something that could not wait.
           if (!used.has(one.key)) await make(one)
           coming.delete(one.key)
           one.waits.over = true
         }
       }
-      makeRest = async () => {
-        await Promise.all(Array.from({ length: Math.min(4, most) }, several))
+      makeRest = async (pace) => {
+        const from = performance.now()
+        await Promise.all(Array.from({ length: most }, (_, i) => several(i, from, pace)))
         done()
       }
     },
     /**
      * Has those made that the door didn't wait for, and ends when they are. Nobody else does, so
      * call it once `ahead` has ended and the first view stands. Earlier they would only hold
-     * that up. `then` hears when all have come that pictures go without from now on.
+     * that up. `then` hears when all have come that pictures go without from now on. `pace` says at any time
+     * how many may be made at once, and hears whether a picture goes without one of them.
      */
-    behind(then = () => {}) {
+    behind(then = () => {}, pace: Pace = () => few) {
       came = then
       open = asked.size > 0
-      return (behind ??= makeRest())
+      return (behind ??= makeRest(pace))
     },
     /** Whether a picture goes without something that nobody had asked for. */
     lacks: () => lacking > 0,

@@ -30,6 +30,7 @@ try {
   const sides = await page.evaluate(async (words) => {
     const T = await import('/node_modules/three/build/three.module.js')
     const bounce = await import('/src/renderer/bounce.ts')
+    const { massesOf } = await import('/tools/light/masses.ts')
     const grid = (await import('/src/baked/bounceGrid.json')).default
     // The finished fair before its shapes are joined and sent away to the card.
     const load = (file) => import('/src/' + file + '.ts')
@@ -39,7 +40,7 @@ try {
     ;(await load('places/district')).district(
       scene,
       await (await load('kit/streetMaterials')).streetMaterials(),
-      await (await load('plants/foliage')).foliageTexture(maker),
+      await (await load('plants/foliage')).foliageTexture(),
       await (await load('kit/gilding')).loadGilding(),
       (await load('places/bridge/bridgeIron')).castIron(),
     )
@@ -76,14 +77,14 @@ try {
       v = [0, 1, 2].map(() => new T.Vector3()),
       ball = new T.Sphere()
     scene.traverse((o) => {
-      const p = o.isMesh && o.visible && (o.userData.masses ?? o.geometry)?.attributes.position
+      const p = o.isMesh && o.visible && massesOf(o)?.attributes.position
       if (!p) return
-      const g = o.userData.masses ?? o.geometry,
+      const g = massesOf(o),
         n = g.index?.count ?? p.count,
         many = !!o.getMatrixAt
       // Leaves and blades of grass.
       if (many && (o.count > 3000 || n > 30000)) return
-      if (o.userData.mirrorOnly || o.name.startsWith('Shade of ')) return
+      if (o.userData.tooThin || o.name.startsWith('Shade of ')) return
       const finish = Array.isArray(o.material) ? o.material[0] : o.material
       if (finish?.colorWrite === false) return
       const clear = !!finish?.transparent,
