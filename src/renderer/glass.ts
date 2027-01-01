@@ -817,7 +817,6 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   const mirror = new T.PerspectiveCamera()
   mirror.matrixAutoUpdate = mirror.matrixWorldAutoUpdate = false
   for (const layer of seenInGlass()) mirror.layers.enable(layer)
-  const spare: T.WebGLRenderTarget[] = []
   const box = new T.Box2(),
     clip = new T.Matrix4(),
     look = new T.Matrix4()
@@ -825,20 +824,14 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   const last = new T.Matrix4()
   function target(s: Sheet, width: number, height: number) {
     const [w, h] = [round(width), round(height)]
-    if (s.target?.width === w && s.target.height === h) return s.target
-    if (s.target) spare.push(s.target)
-    const i = spare.findIndex((t) => t.width === w && t.height === h)
-    s.target =
-      i < 0
-        ? new T.WebGLRenderTarget(w, h, {
-            ...samples,
-            depthTexture: new T.DepthTexture(w, h, T.FloatType),
-            resolveDepthBuffer: true,
-          })
-        : spare.splice(i, 1)[0]
+    s.target ??= new T.WebGLRenderTarget(w, h, {
+      ...samples,
+      depthTexture: new T.DepthTexture(w, h, T.FloatType),
+      resolveDepthBuffer: true,
+    })
     s.target.scissorTest = true
-    // A few of each size come and go on a walk. Let older ones be freed.
-    while (spare.length > 6) spare.shift()!.dispose()
+    // What it had goes to the stock, where the next one of that size finds it.
+    s.target.setSize(w, h)
     return s.target
   }
   let frame = 0
