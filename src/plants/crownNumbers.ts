@@ -602,6 +602,10 @@ const shares = [
   [210, 0.073],
   [300, 0.038],
   [600, 0.0095],
+  // Leaves of two metres and more stick out of a crown by as much. So these are for a mirror of two hundred
+  // lines, where a tree is a few dots wide, and for the horizon.
+  [2400, 0.0024],
+  [3600, 0.0012],
 ]
 export function crownShare(distance: number) {
   const i = shares.findIndex(([to]) => distance < to)
@@ -610,9 +614,11 @@ export function crownShare(distance: number) {
   return p * (q / p) ** (Math.log(distance / a) / Math.log(b / a))
 }
 /** From where on a crown shows fewer leaves than before. */
-const thinner = [78, 90, 110, 135, 170, 220, 300, 420, 600]
+const thinner = [78, 90, 110, 135, 170, 220, 300, 420, 600, 2400, 3600]
+// From this share on hardly any leaf hides behind another, so what is left has to cover all that the last ones did.
+const few = 0.0095
 /** How much larger the first leaves have to be to cover as much as all. */
-export const swellOf = (share: number) => share ** -0.46
+export const swellOf = (share: number) => Math.max(share, few) ** -0.46 * Math.max(1, few / share) ** 0.5
 /** How far a shape may be off that is seen from so far: what the chooser takes for right (marquetry/chooser.ts). */
 export const offAt = (distance: number) => (0.75 / 1354) * distance
 
@@ -631,9 +637,8 @@ export function crownLevels(form: number, count: number): CrownLevel[] {
     const { blade, whole } = outlines.find(({ to }) => from < to)!
     const shape = leafShape(blade, species, whole)
     const corners = twoByTwo(Uint16Array.from(shape.index)).length
-    const share = crownShare(from),
-      swell = swellOf(share),
-      parts = Math.max(1, Math.round(count * share))
+    const parts = Math.max(Math.min(count, 32), Math.round(count * crownShare(from))),
+      swell = swellOf(parts / count)
     const last = levels.at(-1)
     if (last && corners * parts >= last.corners * last.parts) continue
     levels.push({

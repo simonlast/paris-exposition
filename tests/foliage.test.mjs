@@ -131,6 +131,11 @@ test('Each level of a crown and of its wood is further off than the last and cos
     const levels = crownLevels(form, tree.count)
     // The leaf keeps its level in four bits.
     assert.ok(levels.length > 5 && levels.length <= 16)
+    // A mirror of the whole fair shows two thousand trees in two hundred lines.
+    assert.ok(
+      (levels.at(-1).corners * levels.at(-1).parts) / 3 <= 200,
+      'from afar a tree costs next to nothing',
+    )
     levels.slice(1).forEach((one, i) => {
       const last = levels[i]
       assert.ok(
