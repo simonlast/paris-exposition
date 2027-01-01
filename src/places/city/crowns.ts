@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { inLayers } from '../../marquetry/layered.ts'
-import { leavesRough } from '../../renderer/calm.ts'
+import { fineRough } from '../../renderer/calm.ts'
 import { lcg } from './haze.ts'
 
 // Trees far beyond the paths. A lumpy crown with a shaded core stands in for a
@@ -77,7 +77,7 @@ export function crown(seed: number, detail: number, sprays = 0, leaves = 1, side
   out.setAttribute('position', new T.BufferAttribute(position, 3))
   out.setAttribute('normal', new T.BufferAttribute(normals, 3))
   // The renderer may then join leaves far off, and leave out those that don't show while one moves.
-  if (sprays) Object.assign(out.userData, { massed: true, rough: leavesRough })
+  if (sprays) Object.assign(out.userData, { massed: true, rough: fineRough })
   return out
 }
 
