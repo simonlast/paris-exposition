@@ -12,6 +12,7 @@ import { reader } from '../src/marquetry/kept.ts'
 import { behindOf } from './door.mjs'
 import { drawnFile } from './drawnFile.mjs'
 import { digest, drawnBefore, firstMark, folder, laidAs, root } from './library.mjs'
+import { stillFits } from './inOrder.mjs'
 import { watcher } from './shown.mjs'
 import { visit } from './visit.mjs'
 
@@ -90,6 +91,16 @@ function pretending() {
     }`
 }
 const card = process.platform === 'darwin'
+const read = (file) => (existsSync(file) ? JSON.parse(readFileSync(file)) : undefined)
+/** The shaders that the door's list was counted with. */
+const { shaders } = read(join(folder, 'shade/made.json')) ?? {}
+/** What a Mac has kept, as `write` takes it, if it still holds. `ANEW=1` looks again all the same. */
+function keptList() {
+  const kept = read(join(drawnBefore, 'first.json'))
+  if (process.env.ANEW || !stillFits(kept, { of, by, shaders })) return
+  say('The list of the first view that is kept still holds.')
+  return { ...kept, steps: kept.steps.map(([head, some, , much]) => [head, some, much]) }
+}
 const open = (before, other = {}) =>
   visit({
     module: '/tools/firstPage.js',
@@ -241,6 +252,7 @@ async function write({ steps, pictures = [], halved = {}, behind = [], covered =
     JSON.stringify({
       of,
       by,
+      shaders,
       laid: laidAs(),
       file,
       pictures,
@@ -264,9 +276,10 @@ if (process.argv.includes('--covered')) {
   await countCovered()
   process.exit()
 }
-const found = (await look()) ?? {}
+const kept = card && keptList()
+const found = kept || ((await look()) ?? {})
 await write(found)
-if (card && found.steps) {
+if (card && !kept && found.steps) {
   // Once more with that file, as whoever visits will.
   delete process.env.WITHOUT_FIRST
   const missed = await open('window.again = true').catch((error) =>

@@ -14,6 +14,7 @@ import { createServer } from 'vite'
 import { readPieces } from '../src/marquetry/file.ts'
 import { blockSize, layOut } from '../src/marquetry/library.ts'
 import { cutBefore, fetcher, listOf } from './cutBefore.mjs'
+import { byMark, byWork, firstOf } from './inOrder.mjs'
 import { digest, digestOf, folder, list, root } from './library.mjs'
 import { bench, markOf } from './pieces.mjs'
 import { parts, whole as joinedUp } from './light.mjs'
@@ -101,10 +102,10 @@ async function take(data) {
   const other = known.get(name)
   if (!other) {
     const pieces = !!cutters.read(made.mark)
-    known.set(name, { mark, all, cut: made.mark, pieces, places: [places], scale: job.scale })
+    known.set(name, { mark, all, cut: made.mark, pieces, goes: [{ places, scale: job.scale }] })
   } else if (other.all !== all)
     throw Error(`Two shapes of ${job.count} corners have the mark ${mark.name}`)
-  else other.places.push(places)
+  else other.goes.push({ places, scale: job.scale })
   return { cut: known.get(name).pieces }
 }
 // The finished shapes of a job, without the numbers that only their pieces need.
@@ -197,9 +198,10 @@ function middleOf({ ball }) {
   }
   return lo.map((v, k) => (v + hi[k]) / 2)
 }
+const found = [...known.values()].sort(byMark)
 const { files, begin, where } = layOut(
-  [...known.values()].map(({ mark, cut, places, scale }) => {
-    const first = places[0]
+  found.map(({ mark, cut, goes }) => {
+    const { places: first, scale } = firstOf(goes)
     const all = cutters.read(cut)
     if (!all) return { mark, scale, at: [...first.subarray(12, 15)] }
     return { mark, scale, at: to(first, ...middleOf(readPieces(all.head))), cut: all }
@@ -240,15 +242,14 @@ writeFileSync(
   JSON.stringify(
     listOf(
       names,
-      [...known.values()].map(({ mark, cut }) => [cut, where(mark)]),
+      found.map(({ mark, cut }) => [cut, where(mark)]),
     ),
   ),
 )
 // Now it is known where the pieces are.
 mkdirSync(join(folder, 'lean'))
 const bundles = []
-// Files that load side by side come in any order, and the same fair makes the same files.
-lean.sort((a, b) => a.job - b.job || (a.name < b.name ? -1 : 1))
+lean.sort(byWork)
 for (const { job, data } of lean) {
   const { result, packed } = parts(data)
   for (const one of result.pack.pieces) {
@@ -305,9 +306,16 @@ const used = [
     ),
     'src/world/fair.ts',
     'src/archive/matches.ts',
-    ...['cutBefore', 'library', 'libraryPage', 'light', 'makeLibrary', 'pieces', 'shapes'].map(
-      (name) => `tools/${name}.mjs`,
-    ),
+    ...[
+      'cutBefore',
+      'inOrder',
+      'library',
+      'libraryPage',
+      'light',
+      'makeLibrary',
+      'pieces',
+      'shapes',
+    ].map((name) => `tools/${name}.mjs`),
     'package-lock.json',
   ]),
 ].filter((file) => !draws.has(file))
