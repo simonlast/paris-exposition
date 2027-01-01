@@ -544,6 +544,9 @@ function update(dt: number) {
 // Copying the address shares the view. Write it only at rest. A view at rest is
 // drawn again while its pieces arrive, which must not put the writing off.
 let noted = ''
+// The address as it was last read or written here. When it says something else, someone has just gone
+// elsewhere by a link, and the browser only tells a moment later. Writing would take them back.
+let known = ''
 function remember() {
   const hash = address()
   if (hash === noted) return
@@ -567,8 +570,10 @@ function address() {
 function save() {
   clearTimeout(saved)
   saved = 0
+  if (location.hash !== known) return
   const hash = address()
-  if (hash !== location.hash) history.replaceState(history.state, '', location.search + hash)
+  if (hash !== known) history.replaceState(history.state, '', location.search + hash)
+  known = location.hash
 }
 window.addEventListener('pagehide', save)
 
@@ -865,7 +870,8 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('header button'))
   b.addEventListener('click', (e) => e.detail && b.blur())
 
 function restore() {
-  const state = parseBookmark(location.hash)
+  known = location.hash
+  const state = parseBookmark(known)
   // Going back from one photograph to another still closes to the same place.
   const opened = matched && before
   wall.close()
