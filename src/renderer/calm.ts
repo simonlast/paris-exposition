@@ -38,8 +38,11 @@ const usual = {
    * gate and on the first steps from there anyway (tools/firstPage.js), and the rest take 7 s more on a first visit.
    */
   ways: 0,
-  /** Whether the last picture stays before a place one has jumped to until that is whole, 1 or 0. */
-  cover: 1,
+  /**
+   * So many milliseconds the last picture stays at most before a place one has jumped to, until that is whole. 0 is
+   * not at all. Places seen before take .05 to .45 s, first visits more than .6, and what shows then is in shreds.
+   */
+  cover: 1500,
   /** Every picture takes in so many bytes of shapes, whether one moves or stands. */
   each: 1.5e6,
   /** So many bytes of what lies on the card are kept in the page as well. */
