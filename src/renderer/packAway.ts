@@ -29,13 +29,15 @@ const rest = 250
 
 /**
  * `idle` ends when the card has done all it was handed. It gets no more than
- * `most` at once: parts handed over by the clock pile up on a card that is late, and make it later.
+ * `most` at once: parts handed over by the clock pile up on a card that is late, and make it later. From
+ * `crowded` bytes on it packs beside a walk as well, and after `waits` beside an eye that stands still.
  */
 export function packAway(
   pack: Pack,
   idle: () => Promise<unknown>,
   now = () => performance.now(),
   crowded = tooMuch,
+  waits = patience,
 ) {
   let ready = false
   let drawn = -Infinity
@@ -98,7 +100,7 @@ export function packAway(
       }
       // Soon only the clouds move, and then there is time between the pictures. Beside water that
       // never comes.
-      if (still && !rested && at - moved < patience) return
+      if (still && !rested && at - moved < waits) return
       if (!rested) {
         const usual = [...took].sort((a, b) => a - b)[took.length >> 2] ?? time
         if (took.push(time) > 32) took.shift()

@@ -696,7 +696,7 @@ export async function world(
   // Every picture is on the card. From now on they shrink there.
   const packing =
     opening && over && !probe?.spread
-      ? packAway(over.pack, over.idle, undefined, calmFair?.unpacked)
+      ? packAway(over.pack, over.idle, undefined, calmFair?.unpacked, calmFair?.rests)
       : undefined
   renderer.setRenderTarget(null)
   // What the first view does without. While somebody waits for a photograph only what is close enough

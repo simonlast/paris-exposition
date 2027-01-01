@@ -30,8 +30,13 @@ const usual = {
   /** So many bytes on the card for shapes, and for pictures before those far away get smaller. */
   shapes: 2 ** 31,
   pictures: 7e8,
-  /** From so many bytes of pictures on that wait to be packed the card packs some beside each picture of a walk too. */
-  unpacked: 5e8,
+  /**
+   * From so many bytes of pictures on that wait to be packed the card packs some beside each picture of a walk too.
+   * All of them are 2 GB, so that never happens: it took 1.4 to 2.7 ms of every picture in the first half minute.
+   */
+  unpacked: 3e9,
+  /** Whoever stands still for so many milliseconds leaves the card the time to pack them instead. */
+  rests: 700,
   /** Whether all surfaces are lit in the short way (plainLight.ts), 1 or 0. */
   plain: 1,
   /**
