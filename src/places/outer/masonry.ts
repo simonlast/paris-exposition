@@ -14,7 +14,7 @@ export const grain = (x: number, y: number, seed: number) => [
 // A stone left rough from the hammer: a few broad facets, blunt at the edges, with no
 // two alike. The front lies on z = 0 of the current frame and bulges out of it. `mottle` paints
 // the grain of an old block on it, light and dark by the thumb and by the hand, on a finer net.
-// `dressed` cuts it flat with straight edges, as a mason squares granite.
+// `dressed` cuts it flat with straight edges, as a mason squares granite, yet worn.
 export function rubble(
   f: Form,
   x: number,
@@ -38,8 +38,8 @@ export function rubble(
     return (1 - (2 * arris) / long) * (((i - 1) / (n - 2)) * 2 - 1)
   }
   const [a, b, c] = [f.random() * 9, f.random() * 9, f.random() * 9]
-  const round = (0.012 + 0.02 * f.random()) * (dressed ? 0.15 : 1)
-  const [wave, bulge] = dressed ? [0.003, 0.12] : [0.007, 0.42]
+  const round = (0.012 + 0.02 * f.random()) * (dressed ? 0.4 : 1)
+  const [wave, bulge] = dressed ? [0.0045, 0.26] : [0.007, 0.42]
   const at = (i: number, j: number): XYZ => {
     const [s, t] = [across(i, nx, w), across(j, ny, h)]
     // Corners drawn in, so that the outline is no rectangle.
