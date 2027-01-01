@@ -1417,7 +1417,10 @@ export async function world(
       if (mirrorStale || !mirrorServes()) {
         nextMirror = undefined
         if (aimRiverMirror(riverPictures[0], camera)) {
-          laterOf('river').run(() => drawRiverMirror(riverPictures[0], camera))
+          const draws = () => laterOf('river').run(() => drawRiverMirror(riverPictures[0], camera))
+          // Only the colours of the view need it, so the card finds out first what the view shows.
+          if (card) card.trails(draws)
+          else draws()
           showRiverMirror(camera)
         }
       }

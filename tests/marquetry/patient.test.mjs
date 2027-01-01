@@ -106,3 +106,52 @@ test('it goes in parts, and what is handed over between two of them waits for th
   assert.deepEqual(did.slice(2), ['submit c', 'submit late', 'told'])
   assert.equal(way.parts(), 0)
 })
+
+test('what only the end needs goes behind what is asked first, and before all else', async () => {
+  const { did, device } = card()
+  const way = patient(device),
+    { queue } = device
+  const b = device.createBuffer({ name: 'b', usage: 1 })
+  way.behind(() => {
+    way.first(() => queue.submit(['choice of the mirror']))
+    queue.writeBuffer(b, 0, new Uint8Array([1]))
+    queue.submit(['mirror'])
+  })
+  assert.equal(way.overtakes(), true)
+  // What the mirror still reads stays, and nobody hears that it is done.
+  const read = b.mapAsync(1)
+  const done = queue.onSubmittedWorkDone()
+  b.destroy()
+  way.first(() => queue.submit(['what shows']))
+  await Promise.resolve()
+  assert.deepEqual(did.splice(0), ['submit choice of the mirror', 'write b 0 1', 'submit what shows'])
+  queue.submit(['colours'])
+  await Promise.all([read, done])
+  assert.deepEqual(did.splice(0), ['submit mirror', 'read b', 'asked', 'gone b', 'submit colours'])
+  assert.equal(way.overtakes(), false)
+})
+
+test('whatever else is written or handed over first lets go what is behind', () => {
+  const { did, device } = card()
+  const way = patient(device),
+    { queue } = device
+  const b = device.createBuffer({ name: 'b', usage: 0 })
+  const mirror = () => way.behind(() => queue.submit(['mirror']))
+  for (const go of [
+    () => queue.writeBuffer(b, 0, new Uint8Array([1])),
+    () => queue.writeTexture({}, new Uint8Array([1]), {}, []),
+    () => queue.copyExternalImageToTexture({}, { texture: b }, []),
+    () => way.settle(),
+    () => way.hold(),
+  ]) {
+    mirror()
+    assert.deepEqual(did.splice(0), [])
+    go()
+    assert.equal(did.splice(0)[0], 'submit mirror')
+  }
+  // A way that is held keeps its order.
+  mirror()
+  way.first(() => queue.submit(['what shows']))
+  way.release()
+  assert.deepEqual(did, ['submit mirror', 'submit what shows'])
+})

@@ -1877,10 +1877,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   }
 
   // Have all lists on the card as they are now.
-  function tell(items: Uint32Array<ArrayBuffer>) {
+  const tell = (items: Uint32Array<ArrayBuffer>) => card.first(() => tellAll(items))
+  function tellAll(items: Uint32Array<ArrayBuffer>) {
     // What was asked of the card before must not see what is written now.
+    const news = all.some((list) => list.waits())
+    if (news) card.settle()
     card.submit()
-    if (all.some((list) => list.waits())) version++
+    if (news) version++
     for (const list of all) list.send()
     const named = (buffer: GPUBuffer, name: string) =>
       Object.assign(buffer, { label: name + ' ' + buffer.size })
@@ -2127,193 +2130,189 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       }
       peak.fill(0)
     }
+    function choose(to: Look) {
+      frame++
+      for (const give of idle) give()
+      if (!kept && bare) trim()
+      // Only as long as nobody looks, and not for ever where nothing tells what is hidden.
+      if (!unseen) pictures = 0
+      if (!bare || !unseen || !to.hide || pictures > 40) blind = 1
+      else if (!pictures++ && !lists.shows?.last) blind = blindly
+      const numbers = [
+        ...Array.from(to.sides),
+        ...Array.from(to.eye).slice(0, 3),
+        to.slope,
+        to.flat ?? 0,
+        to.lax ?? 0,
+        ...(to.picture
+          ? [...Array.from(to.picture.clip), ...to.picture.size, to.picture.samples, +!!to.picture.faces]
+          : []),
+        ...(to.hide ? [...Array.from(to.hide.view), ...Array.from(to.hide.projection)] : []),
+      ]
+      const same =
+        !!last &&
+        last.numbers.length === numbers.length &&
+        last.numbers.every((n, i) => n === numbers[i]) &&
+        last.shown.length === to.shown.length &&
+        last.shown.every((n, i) => n === to.shown[i])
+      const blocked = lists.block(to.way)
+      const news = blocked || all.some((list) => list.waits())
+      resting = same ? resting + 1 : 0
+      // Now and then it looks again, so that what is in use stays known.
+      // A choice that found too little room is made again, or what it had no room for never comes: it
+      // told so only once.
+      const still =
+        same &&
+        !news &&
+        lastVersion === version &&
+        blind === 1 &&
+        (kept || asked >= leaptAt) &&
+        !(lists.seen && lists.grows())
+      const twice = !!to.hide && !!to.way && !!lists.shows?.last
+      const { hide: sight } = to
+      // What has come meanwhile is not sent before the next choice, nor what is shown now and was not.
+      // The last choice is forgotten where a list gets a new size, though what shows is still known.
+      const alike = last?.shown.length === to.shown.length
+      if (twice && !same && !blocked && alike && holds(sight!)) {
+        served++
+        told.served++
+        serves.goes(sight!)
+        // How far one sees is found out for where the eye is now.
+        return void lists.shows!.by(sight)
+      }
+      served = 0
+      if (!still) settles = to.hide && lists.shows ? 3 : 0
+      else if (settles > 0) settles--
+      else if (frame - lastFrame < 30 && !(loose && twice && !kept)) return
+      const from = last?.numbers.slice(24, 27)
+      const moved = from ? Math.hypot(...from.map((n, i) => n - to.eye[i])) : Infinity
+      if (bare && moved > elsewhere * metre) leaptAt = frame
+      last = { numbers, shown: to.shown.slice() }
+      lastFrame = frame
+      tell(to.shown)
+      lastVersion = version
+      staleThen = stale
+      heldThen = store.texture()
+      // Draws that repeat find out what is hidden as they are drawn, once there is a last picture.
+      const hide = !!to.hide && !twice && solid.some((s) => s)
+      const { picture } = to
+      lists.ready(picture && picture.size[0] * picture.size[1] * picture.samples)
+      told.room = 32 * lists.seen + 4 * lists.corners
+      if (hide) {
+        hiding ??= hider()
+        before ??= listsOf(0.25)
+        before.ready()
+      }
+      const encoder = card.encoder()
+      if (twice) {
+        box(encoder)
+        // The coarse picture of walls was for the first picture only.
+        before?.end()
+        before = undefined
+      }
+      if (hide) before!.choose(encoder, to, to.slope, { solid: true })
+      // What is kept may not be chosen again for long, so it tells everything at once.
+      const tells = to.passing
+        ? alone && !reading
+        : blind === 1 &&
+          (kept || (!reading && frame - asked > (store.full() || asked < leaptAt ? 0 : 20)))
+      // What it lacked before was for another part.
+      if (to.passing) {
+        missing.clear()
+        told.short = false
+      }
+      told.chosen = frame
+      const near = kept ? store.strain : Math.min(spare, store.strain)
+      if (tells) {
+        const needs = lists.needs()
+        // Shadows are drawn in parts and tiles, one after the other and in any number of
+        // frames, and stay. So they need what all of those do. Once a part comes again a new
+        // round begins. Until that is through, what the last one needed counts as well.
+        // What is hidden follows from the picture before, and what was hidden there from the one
+        // before that. So a view at rest may need a little more in every second answer, for
+        // ever, and the store would make room and fill it again each time. Then both count.
+        const rests = !kept && !!toldOf && numbers.every((n, i) => n === toldOf![i])
+        toldOf = numbers
+        const part =
+          kept && gathers && !alone ? [...Array.from(to.sides), to.flat ?? to.slope].join() : ''
+        if (!part || needs !== written || round.has(part) || round.size >= mostParts) {
+          if ((part || rests) && needs === written) {
+            if (past.size < needs.size) {
+              const small = past
+              card.after(() => small.destroy())
+              past = make(needs.size, STORAGE | COPY_SRC | COPY_DST)
+            }
+            encoder.copyBufferToBuffer(needs, 0, past, 0, needs.size)
+            Object.assign(earlier, { from: () => past, many: mine.many })
+          } else if (!part) earlier.many = 0
+          // One camera may go from window to window, and each picture stays. So what all of them
+          // needed since that was last asked for counts together.
+          if (!kept || gathers || alone || needs !== written || asked >= begun || probe?.forgets) {
+            encoder.clearBuffer(needs)
+            begun = frame
+          }
+          round.clear()
+        }
+        round.add(part)
+        written = needs
+        Object.assign(mine, { from: () => needs, many: steps.count, floor: store.strain / near })
+        earlier.floor = mine.floor
+      }
+      const by = blind
+      told.strain = store.strain
+      // At rest it is chosen for this very view, as one choice stays for many pictures.
+      const sides =
+        twice && !same && by === 1 ? serves.widened(sight!, to.sides, probe?.serves ?? 1) : undefined
+      if (!sides) serves.forget()
+      if (sight) serves.goes(sight)
+      lists.choose(encoder, sides ? { ...to, sides } : to, to.slope * by, {
+        hide,
+        twice,
+        // At rest too: it is chosen anew in each picture as long as there are leaves, so all have their turn.
+        turns: probe?.turns ?? inTurn,
+        moved,
+        near: tells ? near : undefined,
+        least: Math.max(worst.least, unseen ? soft : 0),
+        rank: to.weight,
+      })
+      lists.shows?.by(to.hide)
+      const { shows } = lists
+      const at = frame,
+        rank = to.weight ?? 1
+      const remembers = tells && (alone || !kept)
+      // Read once all of it has been chosen.
+      const listen = (encoder: GPUCommandEncoder) => {
+        const back = card.stock.buffer(
+          (before ? 2 : 1) * tallySize + (shows ? 80 : 20) * most,
+          COPY_DST | MAP_READ,
+        )
+        encoder.copyBufferToBuffer(lists.tally, 0, back, 0, tallySize)
+        if (before) encoder.copyBufferToBuffer(before.tally, 0, back, tallySize, tallySize)
+        const end = back.size - (shows ? 40 : 20) * most
+        encoder.copyBufferToBuffer(
+          lists.draws,
+          0,
+          back,
+          shows ? end - lists.draws.size : end,
+          lists.draws.size,
+        )
+        if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, end, 40 * most)
+        card.after(() => answer(back, at, rank, by, twice))
+        if (remembers) remember(encoder)
+      }
+      if (alone && to.passing) {
+        views.clear()
+        views.add(mine)
+      }
+      if (twice) shows!.after(listen)
+      else listen(encoder)
+      // What shows is found out ahead of the picture, but after this.
+      if (shows) card.submit()
+    }
     return {
       told,
       /** Choose for a view, unless nothing changed since the last time. */
-      choose(to: Look) {
-        frame++
-        for (const give of idle) give()
-        if (!kept && bare) trim()
-        // Only as long as nobody looks, and not for ever where nothing tells what is hidden.
-        if (!unseen) pictures = 0
-        if (!bare || !unseen || !to.hide || pictures > 40) blind = 1
-        else if (!pictures++ && !lists.shows?.last) blind = blindly
-        const numbers = [
-          ...Array.from(to.sides),
-          ...Array.from(to.eye).slice(0, 3),
-          to.slope,
-          to.flat ?? 0,
-          to.lax ?? 0,
-          ...(to.picture
-            ? [
-                ...Array.from(to.picture.clip),
-                ...to.picture.size,
-                to.picture.samples,
-                +!!to.picture.faces,
-              ]
-            : []),
-          ...(to.hide ? [...Array.from(to.hide.view), ...Array.from(to.hide.projection)] : []),
-        ]
-        const same =
-          !!last &&
-          last.numbers.length === numbers.length &&
-          last.numbers.every((n, i) => n === numbers[i]) &&
-          last.shown.length === to.shown.length &&
-          last.shown.every((n, i) => n === to.shown[i])
-        const blocked = lists.block(to.way)
-        const news = blocked || all.some((list) => list.waits())
-        resting = same ? resting + 1 : 0
-        // Now and then it looks again, so that what is in use stays known.
-        // A choice that found too little room is made again, or what it had no room for never comes: it
-        // told so only once.
-        const still =
-          same &&
-          !news &&
-          lastVersion === version &&
-          blind === 1 &&
-          (kept || asked >= leaptAt) &&
-          !(lists.seen && lists.grows())
-        const twice = !!to.hide && !!to.way && !!lists.shows?.last
-        const { hide: sight } = to
-        // What has come meanwhile is not sent before the next choice, nor what is shown now and was not.
-        // The last choice is forgotten where a list gets a new size, though what shows is still known.
-        const alike = last?.shown.length === to.shown.length
-        if (twice && !same && !blocked && alike && holds(sight!)) {
-          served++
-          told.served++
-          serves.goes(sight!)
-          // How far one sees is found out for where the eye is now.
-          return void lists.shows!.by(sight)
-        }
-        served = 0
-        if (!still) settles = to.hide && lists.shows ? 3 : 0
-        else if (settles > 0) settles--
-        else if (frame - lastFrame < 30 && !(loose && twice && !kept)) return
-        const from = last?.numbers.slice(24, 27)
-        const moved = from ? Math.hypot(...from.map((n, i) => n - to.eye[i])) : Infinity
-        if (bare && moved > elsewhere * metre) leaptAt = frame
-        last = { numbers, shown: to.shown.slice() }
-        lastFrame = frame
-        tell(to.shown)
-        lastVersion = version
-        staleThen = stale
-        heldThen = store.texture()
-        // Draws that repeat find out what is hidden as they are drawn, once there is a last picture.
-        const hide = !!to.hide && !twice && solid.some((s) => s)
-        const { picture } = to
-        lists.ready(picture && picture.size[0] * picture.size[1] * picture.samples)
-        told.room = 32 * lists.seen + 4 * lists.corners
-        if (hide) {
-          hiding ??= hider()
-          before ??= listsOf(0.25)
-          before.ready()
-        }
-        const encoder = card.encoder()
-        if (twice) {
-          box(encoder)
-          // The coarse picture of walls was for the first picture only.
-          before?.end()
-          before = undefined
-        }
-        if (hide) before!.choose(encoder, to, to.slope, { solid: true })
-        // What is kept may not be chosen again for long, so it tells everything at once.
-        const tells = to.passing
-          ? alone && !reading
-          : blind === 1 &&
-            (kept || (!reading && frame - asked > (store.full() || asked < leaptAt ? 0 : 20)))
-        // What it lacked before was for another part.
-        if (to.passing) {
-          missing.clear()
-          told.short = false
-        }
-        told.chosen = frame
-        const near = kept ? store.strain : Math.min(spare, store.strain)
-        if (tells) {
-          const needs = lists.needs()
-          // Shadows are drawn in parts and tiles, one after the other and in any number of
-          // frames, and stay. So they need what all of those do. Once a part comes again a new
-          // round begins. Until that is through, what the last one needed counts as well.
-          // What is hidden follows from the picture before, and what was hidden there from the one
-          // before that. So a view at rest may need a little more in every second answer, for
-          // ever, and the store would make room and fill it again each time. Then both count.
-          const rests = !kept && !!toldOf && numbers.every((n, i) => n === toldOf![i])
-          toldOf = numbers
-          const part =
-            kept && gathers && !alone ? [...Array.from(to.sides), to.flat ?? to.slope].join() : ''
-          if (!part || needs !== written || round.has(part) || round.size >= mostParts) {
-            if ((part || rests) && needs === written) {
-              if (past.size < needs.size) {
-                const small = past
-                card.after(() => small.destroy())
-                past = make(needs.size, STORAGE | COPY_SRC | COPY_DST)
-              }
-              encoder.copyBufferToBuffer(needs, 0, past, 0, needs.size)
-              Object.assign(earlier, { from: () => past, many: mine.many })
-            } else if (!part) earlier.many = 0
-            // One camera may go from window to window, and each picture stays. So what all of them
-            // needed since that was last asked for counts together.
-            if (!kept || gathers || alone || needs !== written || asked >= begun || probe?.forgets) {
-              encoder.clearBuffer(needs)
-              begun = frame
-            }
-            round.clear()
-          }
-          round.add(part)
-          written = needs
-          Object.assign(mine, { from: () => needs, many: steps.count, floor: store.strain / near })
-          earlier.floor = mine.floor
-        }
-        const by = blind
-        told.strain = store.strain
-        // At rest it is chosen for this very view, as one choice stays for many pictures.
-        const sides =
-          twice && !same && by === 1 ? serves.widened(sight!, to.sides, probe?.serves ?? 1) : undefined
-        if (!sides) serves.forget()
-        if (sight) serves.goes(sight)
-        lists.choose(encoder, sides ? { ...to, sides } : to, to.slope * by, {
-          hide,
-          twice,
-          // At rest too: it is chosen anew in each picture as long as there are leaves, so all have their turn.
-          turns: probe?.turns ?? inTurn,
-          moved,
-          near: tells ? near : undefined,
-          least: Math.max(worst.least, unseen ? soft : 0),
-          rank: to.weight,
-        })
-        lists.shows?.by(to.hide)
-        const { shows } = lists
-        const at = frame,
-          rank = to.weight ?? 1
-        const remembers = tells && (alone || !kept)
-        // Read once all of it has been chosen.
-        const listen = (encoder: GPUCommandEncoder) => {
-          const back = card.stock.buffer(
-            (before ? 2 : 1) * tallySize + (shows ? 80 : 20) * most,
-            COPY_DST | MAP_READ,
-          )
-          encoder.copyBufferToBuffer(lists.tally, 0, back, 0, tallySize)
-          if (before) encoder.copyBufferToBuffer(before.tally, 0, back, tallySize, tallySize)
-          const end = back.size - (shows ? 40 : 20) * most
-          encoder.copyBufferToBuffer(
-            lists.draws,
-            0,
-            back,
-            shows ? end - lists.draws.size : end,
-            lists.draws.size,
-          )
-          if (shows) encoder.copyBufferToBuffer(shows.to.draws, 0, back, end, 40 * most)
-          card.after(() => answer(back, at, rank, by, twice))
-          if (remembers) remember(encoder)
-        }
-        if (alone && to.passing) {
-          views.clear()
-          views.add(mine)
-        }
-        if (twice) shows!.after(listen)
-        else listen(encoder)
-        // What shows is found out ahead of the picture, but after this.
-        if (shows) card.submit()
-      },
+      choose: (to: Look) => card[to.asks ? 'whenever' : 'first'](() => choose(to)),
       /**
        * Whether this eye will be served by the last choice. Then nothing that stands for something
        * else, as a finer plant does for a simple one, should change before the next.
@@ -2857,7 +2856,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     onlyParts() {
       alone = true
     },
-    about,
+    about: (...how: Parameters<typeof about>) => card.whenever(() => about(...how)),
     surrounded,
     without,
     /**
@@ -2869,7 +2868,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       // What was enough until now may not be any more.
       round.whole = false
     },
-    ahead,
+    ahead: (...how: Parameters<typeof ahead>) => card.whenever(() => ahead(...how)),
     /** How much there is on the card. */
     /**
      * For each view the bytes of all that it needs at its own fineness, and of what nobody

@@ -19,6 +19,19 @@ export type Patient = {
   held(): boolean
   /** Once all is with the card that was handed over until now, or at once. */
   then(go: () => void): void
+  /**
+   * What is handed over in here goes behind what `first` brings. It is for work that only the end of a picture
+   * needs, such as a mirror: the card would be busy with it, and then wait for what all else depends on. It
+   * goes at the latest before anything else does, so nothing but what `first` brings can overtake it. What is
+   * written here must be read by nothing that was handed over in here before.
+   */
+  behind(go: Waits): void
+  /** What is handed over in here goes at once, past all that is behind. It must need nothing of that. */
+  first(go: Waits): void
+  /** Whether anything in here would go behind, or is there already. */
+  overtakes(): boolean
+  /** What is behind goes now. */
+  settle(): void
   /** For what must not wait, such as the picture that is shown meanwhile. */
   now: Pick<GPUQueue, 'submit' | 'writeBuffer' | 'onSubmittedWorkDone'>
 }
@@ -27,6 +40,20 @@ export type Patient = {
 export function patient(device: GPUDevice): Patient {
   const { queue } = device
   let line: Waits[] | undefined
+  const back: Waits[] = []
+  let turn: 'behind' | 'first' | undefined
+  const settle = () => {
+    for (const go of back.splice(0)) go()
+  }
+  const during = (which: typeof turn, go: Waits) => {
+    const was = turn
+    turn = which
+    try {
+      go()
+    } finally {
+      turn = was
+    }
+  }
   // The page may write over what it handed out as soon as it is back.
   const copyOf = (data: AllowSharedBufferSource, from = 0, size?: number) => {
     const whole = ArrayBuffer.isView(data)
@@ -55,16 +82,20 @@ export function patient(device: GPUDevice): Patient {
   }
   /** After what waits, or at once. */
   const after = <R>(go: () => Promise<R>) => {
-    const list = line
+    const list = back.length ? back : line
     return list ? new Promise<R>((ok, no) => list.push(() => void go().then(ok, no))) : go()
   }
   Object.assign(queue, {
     submit(list: Iterable<GPUCommandBuffer>) {
-      if (!line) return now.submit(list)
+      if (turn === 'first') return now.submit(list)
       const all = [...list]
+      if (turn === 'behind') return void back.push(() => now.submit(all))
+      settle()
+      if (!line) return now.submit(all)
       line.push(() => now.submit(all))
     },
     writeBuffer(to: GPUBuffer, at: number, data: AllowSharedBufferSource, from?: number, size?: number) {
+      if (!turn) settle()
       if (!line) return now.writeBuffer(to, at, data, from, size)
       const own = copyOf(data, from, size)
       line.push(() => now.writeBuffer(to, at, own))
@@ -75,6 +106,7 @@ export function patient(device: GPUDevice): Patient {
       layout: GPUTexelCopyBufferLayout,
       size: GPUExtent3D,
     ) {
+      if (turn !== 'first') settle()
       if (!line) return writeTexture(to, data, layout, size)
       const own = copyOf(data)
       line.push(() => writeTexture(to, own, layout, size))
@@ -84,6 +116,7 @@ export function patient(device: GPUDevice): Patient {
       to: GPUCopyExternalImageDestInfo,
       size: GPUExtent3D,
     ) {
+      if (turn !== 'first') settle()
       if (!line) return copyImage(from, to, size)
       // Nobody can say how long such a picture lasts. So the card gets it at once, into a room of its own, and
       // it goes on from there when its turn comes. Letting all go that waits would be a hitch.
@@ -107,7 +140,7 @@ export function patient(device: GPUDevice): Patient {
   /** What waits may still read it. */
   const stays = <T extends { destroy(): void }>(thing: T) => {
     const gone = thing.destroy.bind(thing)
-    thing.destroy = () => void (line ? line.push(gone) : gone())
+    thing.destroy = () => void (back.length ? back.push(gone) : line ? line.push(gone) : gone())
     return thing
   }
   const buffer = device.createBuffer.bind(device),
@@ -124,12 +157,20 @@ export function patient(device: GPUDevice): Patient {
   device.createTexture = (about) => stays(texture(about))
   device.createQuerySet = (about) => stays(set(about))
   return {
-    hold: () => void (line ??= []),
+    hold() {
+      settle()
+      line ??= []
+    },
     part: () => void line?.push(end),
     parts,
     release,
     held: () => !!line,
-    then: (go) => void (line ? line.push(go) : go()),
+    then: (go) => void (back.length ? back.push(go) : line ? line.push(go) : go()),
+    // A way that is held keeps its order.
+    behind: (go) => (line ? go() : during('behind', go)),
+    first: (go) => (line ? go() : during('first', go)),
+    overtakes: () => turn === 'behind' || !!back.length,
+    settle,
     now,
   }
 }

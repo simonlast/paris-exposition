@@ -739,6 +739,118 @@ export const cases = {
     }
     return pictures
   },
+  // A pane in the view gives back what was drawn for the same picture, with an eye that moves. Only the
+  // colours of the view need that, so the card finds out first what the view shows.
+  async 'a mirror behind the view'(plain, told) {
+    const sent = []
+    if (!plain) {
+      const jobs = new WeakMap()
+      const { beginRenderPass, beginComputePass, finish } = GPUCommandEncoder.prototype
+      const notes = (encoder, what) => jobs.set(encoder, [...(jobs.get(encoder) ?? []), what])
+      Object.assign(GPUCommandEncoder.prototype, {
+        beginComputePass(how) {
+          if (how?.label?.startsWith('pieces: ')) notes(this, 'chooses')
+          return beginComputePass.call(this, how)
+        },
+        beginRenderPass(how) {
+          if (how.label?.startsWith('shows: bare')) notes(this, 'finds')
+          else if (this.mirrors !== undefined) notes(this, this.mirrors ? 'mirror' : 'view')
+          return beginRenderPass.call(this, how)
+        },
+        finish(how) {
+          const made = finish.call(this, how)
+          jobs.set(made, jobs.get(this) ?? [])
+          return made
+        },
+      })
+      const { createCommandEncoder } = GPUDevice.prototype
+      GPUDevice.prototype.createCommandEncoder = function (how) {
+        return Object.assign(createCommandEncoder.call(this, how), { mirrors: drawing })
+      }
+      const { submit } = GPUQueue.prototype
+      GPUQueue.prototype.submit = function (list) {
+        const all = [...list]
+        for (const one of all)
+          for (const what of jobs.get(one) ?? []) if (sent.at(-1) !== what) sent.push(what)
+        return submit.call(this, all)
+      }
+    }
+    let drawing
+    const it = await open(plain, { trees: 12, grass: 800, houses: 8 })
+    await it.ready
+    const { camera, scene } = it.world
+    const { renderer, joined, over } = it
+    const card = over?.gl.getExtension('MARQUETRY_card')
+    const target = new T.WebGLRenderTarget(240, 150, { samples: 4 }),
+      eye = new T.PerspectiveCamera(50, 1.6, 0.1, 400)
+    const pane = new T.Mesh(
+      new T.PlaneGeometry(1.2, 0.75),
+      new T.MeshBasicMaterial({ map: target.texture, toneMapped: false }),
+    )
+    // Its corners are others in every picture, as of something that flies. No mirror has it.
+    const flies = new T.Mesh(
+      new T.PlaneGeometry(0.3, 0.3),
+      new T.MeshBasicMaterial({ color: '#c03020' }),
+    )
+    flies.position.set(-1, 0.5, 0.01)
+    pane.add(flies)
+    scene.add(pane)
+    const draw = (k) => {
+      look(camera, 0.04 * k, 9, 0.02 * k)
+      camera.updateMatrixWorld()
+      pane.position.set(0.4, -0.3, -2).applyMatrix4(camera.matrixWorld)
+      pane.quaternion.copy(camera.quaternion)
+      pane.updateMatrixWorld()
+      const { position } = flies.geometry.attributes
+      position.setX(0, 0.01 * k - 0.5)
+      position.needsUpdate = true
+      eye.position.copy(camera.position)
+      eye.quaternion.copy(camera.quaternion)
+      eye.rotateY(2)
+      eye.updateMatrixWorld()
+      const mirror = () => {
+        drawing = true
+        pane.visible = false
+        renderer.setRenderTarget(target)
+        renderer.clear()
+        joined?.prepare(eye, () => false, false)
+        renderer.render(scene, eye)
+        joined?.done()
+        renderer.setRenderTarget(null)
+        pane.visible = true
+        drawing = false
+      }
+      sent.length = 0
+      if (card) card.trails(mirror)
+      else mirror()
+      it.draw()
+      drawing = undefined
+    }
+    const pictures = {},
+      orders = {}
+    // Whoever is drawn first is the visitor.
+    look(camera, 0, 9, 0)
+    it.draw()
+    for (let k = 0; k <= 60; k++) {
+      draw(k)
+      // Read in the same turn, before anything is put right.
+      const picture = k % 20 ? undefined : it.read()
+      if (k > 30 && !plain) {
+        await Promise.resolve()
+        orders[sent.join(', ')] = (orders[sent.join(', ')] ?? 0) + 1
+      }
+      if (k > 20 && picture) pictures['step ' + k] = Array.from(await picture)
+      await it.turn()
+    }
+    if (!plain) {
+      Object.assign(told, { orders })
+      // What may be needed next is asked for behind the mirror.
+      const right = Object.keys(orders).filter((order) => order.startsWith('chooses, finds, mirror'))
+      if (right.reduce((sum, order) => sum + orders[order], 0) < 25)
+        throw Error('The card got it in another order: ' + JSON.stringify(orders))
+    }
+    return pictures
+  },
   // A small map of one house from the sun, drawn once with one finish for all. It is drawn again
   // only while something that it lacked comes, and mirrors don't wait for it.
   async 'a small map that stays'(plain, told) {

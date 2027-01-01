@@ -47,3 +47,9 @@ Repeated draws were meant to stand sorted by their program, but the names they w
 programs came to be made ahead, so the program changed some 1,060 times a picture. Now draws of one program share
 a part (`partFor` in again.ts), stand next to each other there, and the second draws for tiny triangles come behind
 all others. In the test 600 draws change it at most 150 times, 1,200 before.
+
+The card finds out what the view shows before it draws the river's mirror, which only the colours need
+(`trails` and `first` in gl.ts, `behind` in patient.ts). Whatever changes what a mirror reads, such as shapes
+that arrive, lets the mirror go first as before. Small buffers that nothing behind reads, and the choice of what
+may be needed next, don't. `renderProbe.inRow = true` is the old order. In the whole fair a picture sends .17 MB
+to the card in five parts, so what is sent is not what the card waits for.

@@ -166,6 +166,13 @@ export type Card = {
   straight(on: boolean): boolean
   /** The way to it, which can be held (patient.ts). */
   way: Patient
+  /** What is drawn in here goes to it behind the next that `first` brings, or before anything else does. */
+  trails(go: () => void): void
+  first(go: () => void): void
+  /** For what nobody waits for: it goes to the card whenever that is done with what is behind. */
+  whenever(go: () => void): void
+  /** What is behind goes now, before something that it reads is another. */
+  settle(): void
   /** With true, what comes before a list of draws, to find out what shows of it, is a part of its own there. */
   apart(on: boolean): void
   /**
@@ -465,7 +472,7 @@ export async function glOver(
     ring = new Uint8Array(ringSize)
   type Ring = { gpu: GPUBuffer; free: boolean; groups: WeakMap<Program, GPUBindGroup> }
   const rings: Ring[] = []
-  const mostRings = 6
+  const mostRings = 8
   let ringAt = 0,
     // How much of it is on the card already.
     ringSent = 0,
@@ -598,6 +605,35 @@ export async function glOver(
     for (const f of later.splice(0)) f()
     if (outgoing.length && epoch - outgoing[0].since > lingers) letGo()
   }
+  // Since when something has been behind, and whether what is done now goes past it.
+  let trailing = 0,
+    early = false
+  /** What is drawn in here goes behind the next that `first` brings, as only the end of the picture needs it. */
+  function trails(go: () => void) {
+    if (apart || probe?.inRow) return go()
+    submit()
+    trailing = epoch
+    way.behind(() => {
+      go()
+      submit()
+    })
+  }
+  /** What is asked of the card in here goes past all that is behind, if anything is. */
+  function first(go: () => void) {
+    if (early || !way.overtakes()) return go()
+    way.behind(submit)
+    early = true
+    try {
+      way.first(() => {
+        go()
+        submit()
+      })
+    } finally {
+      early = false
+    }
+  }
+  /** What is written and asked in here can wait for what is behind, and lets nothing go before its time. */
+  const whenever = (go: () => void) => (early || !way.overtakes() ? go() : way.behind(go))
   const drop = (thing?: { destroy(): void }) =>
     void (thing && (encoder || ahead.length ? doomed.push(thing) : thing.destroy()))
   const stock = stockOf(device, drop)
@@ -2970,6 +3006,168 @@ export async function glOver(
   }
   const wideOf = (type: number) => (type === C.UNSIGNED_INT ? 4 : 2)
 
+  /** All so far, in its order. */
+  const submitAll = () => {
+    way.settle()
+    submit()
+  }
+  /** Finds out what such a list shows, if anything does, and returns what draws it then. */
+  function finds(list: Repeats, shows?: Shows) {
+    const mine = late.filter((x) => x.shows === shows)
+    late = late.filter((x) => x.shows !== shows)
+    const alone = catching && catching.shows === shows ? catching.list : []
+    catching = undefined
+    fresh(list)
+    // What was drawn with its numbers before must have them until it is done.
+    if (list.epoch === epoch) submitAll()
+    const bundles = list.play()
+    list.epoch = epoch
+    if (!bundles.length && !mine.length && !alone.length) return
+    const { into } = list
+    const pictures = list.pictures()
+    for (const f of cleared)
+      if (f.clear && [f.depth, ...f.color].some((c) => c && pictures.has(c.picture))) openPass(f)
+    if (into && into !== intoOf(s.draw)) {
+      once('A list of draws was kept for another kind of picture')
+      list.clear()
+      return
+    }
+    const size = sizeOf(s.draw)
+    const [x, y, wide, high] = s.viewport
+    const box = on.has(C.SCISSOR_TEST) ? boxIn(s.scissor, size) : [0, 0, ...size]
+    const frame = (pass: GPURenderPassEncoder) => {
+      pass.setViewport(x, y, wide, high, 0, 1)
+      pass.setScissorRect(box[0], box[1], box[2], box[3])
+    }
+    for (const p of pictures) {
+      ;(p as Picture).used = epoch
+      readsInto(s.draw, p as Picture)
+    }
+    // What was drawn before the lists knew it brings its own numbers.
+    const own = [...mine, ...alone]
+    const need = own.reduce(
+      (n, { data }) => n + data.reduce((n, b) => n + Math.ceil(b.length / 256) * 256, 0),
+      0,
+    )
+    if (ringAt + need > ringSize) submitAll()
+    const at = own.map(({ data }) =>
+      data.map((b) => {
+        const to = room(b.length)
+        ring.set(b, to)
+        return to
+      }),
+    )
+    const single = (pass: GPURenderPassEncoder, bare: boolean, second = false) =>
+      mine.forEach(({ drawn, program }, i) => {
+        pass.setPipeline(bare ? drawn.bare! : drawn.pipeline)
+        pass.setBindGroup(0, looseOf(program), at[i])
+        pass.setBindGroup(1, drawn.pictures)
+        pass.setBindGroup(2, listGroup, [0])
+        drawn.vertices.forEach(({ gpu, offset }, n) => pass.setVertexBuffer(n, gpu, offset))
+        if (bare) return shows!.draw(pass, drawn.offset, second)
+        pass.setIndexBuffer(shows!.to.index, 'uint32')
+        pass.drawIndexedIndirect(shows!.to.draws, drawn.offset)
+        if (!drawn.small?.made) return
+        pass.setPipeline(drawn.small.made)
+        pass.drawIndexedIndirect(shows!.to.draws, shows!.small(drawn.offset))
+      })
+    // Copies that tell their balls are drawn bare in two goes too (`sifting` in shows.ts).
+    const singly = (pass: GPURenderPassEncoder, bare: boolean, second = false) =>
+      alone.forEach((one, i) => {
+        const looked = bare && shows!.sifts && !!one.draw.balls
+        if (second && !looked) return
+        pass.setPipeline(bare ? one.bare : one.whole)
+        pass.setBindGroup(0, looseOf(one.program), at[mine.length + i])
+        pass.setBindGroup(1, one.pictures)
+        pass.setBindGroup(2, listGroup, [0])
+        if (!bare) {
+          const { out, draws } = shows!.theirs()
+          pass.setBindGroup(3, one.looked)
+          pass.setIndexBuffer(out, 'uint32')
+          pass.drawIndexedIndirect(draws, 20 * i)
+          if (!one.small) return
+          pass.setPipeline(one.small)
+          pass.drawIndexedIndirect(draws, 20 * (i + mostAlone))
+          return
+        }
+        const { index, wide, first, triangles, copies, shared } = one.draw
+        if (!names().counts) {
+          const { its, kept, args } = shows!.theirs()
+          const more = [
+            { buffer: kept },
+            { buffer: its, size: 64 },
+            { buffer: shared?.told ?? index ?? one.from[0].gpu },
+          ]
+          const go = i + (second ? mostAlone : 0)
+          const entries = [...one.from.map(({ gpu: buffer }) => ({ buffer })), ...more]
+          pass.setBindGroup(
+            3,
+            device.createBindGroup({
+              layout: lookedUp(one.from.length, true),
+              entries: entries.map((resource, n) => ({
+                binding: n < one.from.length ? n : 13 + n - one.from.length,
+                resource,
+              })),
+            }),
+            [256 * go],
+          )
+          if (shared) {
+            pass.setIndexBuffer(shared.order, 'uint32')
+            if (looked) return pass.drawIndexedIndirect(args, 20 * go)
+            return pass.drawIndexed(3 * triangles, copies)
+          }
+          if (looked) return pass.drawIndirect(args, 20 * go)
+          return pass.draw(3 * triangles, copies)
+        }
+        shows!.name(pass, i)
+        one.from.forEach(({ gpu, offset }, n) => pass.setVertexBuffer(n, gpu, offset))
+        if (index) {
+          pass.setIndexBuffer(index, wide === 4 ? 'uint32' : 'uint16')
+          pass.drawIndexed(3 * triangles, copies, first)
+        } else pass.draw(3 * triangles, copies, first)
+      })
+    if (shows) {
+      // Written down apart and handed over first. So the pass that is open can stay so: to
+      // put away four samples a dot and take them up again moves a lot of memory.
+      const encoder = device.createCommandEncoder()
+      shows.alone(alone.map(({ draw, small }) => ({ ...draw, split: !!small })))
+      const pass = shows.begin(encoder, size, samplesOf(s.draw), turned(s.draw))
+      frame(pass)
+      const bare = bundles.flatMap(({ bare }) => bare ?? [])
+      if (bare.length) pass.executeBundles(bare)
+      single(pass, true)
+      singly(pass, true)
+      pass.end()
+      // Pieces and copies that did not show in the last picture, but may in this one.
+      if (shows.twice) {
+        const pass = shows.more(encoder)
+        frame(pass)
+        const second = bundles.flatMap(({ second }) => second ?? [])
+        if (second.length) pass.executeBundles(second)
+        single(pass, true, true)
+        singly(pass, true, true)
+        pass.end()
+      }
+      shows.split([
+        ...(list.told.repeated ? list.smalls() : []),
+        ...mine.flatMap(({ drawn }) => (drawn.small?.made ? [drawn.offset] : [])),
+      ])
+      shows.end(encoder)
+      ahead.push(encoder.finish())
+      sendAhead()
+    }
+    return () => {
+      const pass = openPass(s.draw)
+      ask(pass)
+      frame(pass)
+      if (bundles.length) pass.executeBundles(bundles.map(({ full }) => full))
+      single(pass, false)
+      singly(pass, false)
+      count.draws += list.told.repeated + mine.length
+      set = {}
+    }
+  }
+
   const back = device.createShaderModule({
     code: `@group(0) @binding(0) var t:texture_2d<f32>;
     @vertex fn v(@builtin(vertex_index) i:u32)->@builtin(position) vec4f{return vec4f(vec2f(f32((i<<1u)&2u),f32(i&2u))*2.-1.,0.,1.);}
@@ -2981,7 +3179,10 @@ export async function glOver(
     unread = 0
   function present() {
     // Whoever has handed the picture over already leaves nothing to do here but this.
-    if (!encoder) return weigh()
+    if (!encoder) {
+      way.settle()
+      return weigh()
+    }
     rest()
     forget()
     // What went right onto the page is there.
@@ -3013,6 +3214,7 @@ export async function glOver(
       p.end()
     }
     submit()
+    way.settle()
     weigh()
   }
   /** What was handed over so far counts as unread until the card is through with it. */
@@ -3239,7 +3441,12 @@ export async function glOver(
     })
   }
   const fill = (b: Room, at: number, data: Uint8Array) => {
-    if (b.used === epoch) submit()
+    if (b.used === epoch) submitAll()
+    // Nothing that is behind reads it, so nobody has to go first.
+    else if (b.used < trailing) return way.first(() => write(b, at, data))
+    write(b, at, data)
+  }
+  const write = (b: Room, at: number, data: Uint8Array) => {
     b.version = ++ids
     const size = data.byteLength
     if (at % 4) return once('A write that does not start on four bytes')
@@ -3474,6 +3681,10 @@ export async function glOver(
       catches: (shows: Shows) => void (catching = { shows, f: s.draw, triangles: 0, list: [] }),
       stays: (list: Balls) => void (within = list),
       way,
+      trails,
+      first,
+      whenever,
+      settle: () => way.settle(),
       apart: (on: boolean) => void (apart = on),
       withholds: (on: boolean) => void (withheld = on),
       sheet() {
@@ -3488,157 +3699,15 @@ export async function glOver(
       },
       /** Make all draws of such a list that were not made the usual way. */
       repeat(list: Repeats, shows?: Shows) {
-        const mine = late.filter((x) => x.shows === shows)
-        late = late.filter((x) => x.shows !== shows)
-        const alone = catching && catching.shows === shows ? catching.list : []
-        catching = undefined
-        fresh(list)
-        // What was drawn with its numbers before must have them until it is done.
-        if (list.epoch === epoch) submit()
-        const bundles = list.play()
-        list.epoch = epoch
-        if (!bundles.length && !mine.length && !alone.length) return
-        const { into } = list
-        const pictures = list.pictures()
-        for (const f of cleared)
-          if (f.clear && [f.depth, ...f.color].some((c) => c && pictures.has(c.picture))) openPass(f)
-        if (into && into !== intoOf(s.draw)) {
-          once('A list of draws was kept for another kind of picture')
-          list.clear()
-          return
+        let paint: (() => void) | undefined
+        // What shows of it is found out ahead of all that only its colours need.
+        const find = () => (paint = finds(list, shows))
+        if (!shows) find()
+        else {
+          way.first(find)
+          way.settle()
         }
-        const size = sizeOf(s.draw)
-        const [x, y, wide, high] = s.viewport
-        const box = on.has(C.SCISSOR_TEST) ? boxIn(s.scissor, size) : [0, 0, ...size]
-        const frame = (pass: GPURenderPassEncoder) => {
-          pass.setViewport(x, y, wide, high, 0, 1)
-          pass.setScissorRect(box[0], box[1], box[2], box[3])
-        }
-        for (const p of pictures) {
-          ;(p as Picture).used = epoch
-          readsInto(s.draw, p as Picture)
-        }
-        // What was drawn before the lists knew it brings its own numbers.
-        const own = [...mine, ...alone]
-        const need = own.reduce(
-          (n, { data }) => n + data.reduce((n, b) => n + Math.ceil(b.length / 256) * 256, 0),
-          0,
-        )
-        if (ringAt + need > ringSize) submit()
-        const at = own.map(({ data }) =>
-          data.map((b) => {
-            const to = room(b.length)
-            ring.set(b, to)
-            return to
-          }),
-        )
-        const single = (pass: GPURenderPassEncoder, bare: boolean, second = false) =>
-          mine.forEach(({ drawn, program }, i) => {
-            pass.setPipeline(bare ? drawn.bare! : drawn.pipeline)
-            pass.setBindGroup(0, looseOf(program), at[i])
-            pass.setBindGroup(1, drawn.pictures)
-            pass.setBindGroup(2, listGroup, [0])
-            drawn.vertices.forEach(({ gpu, offset }, n) => pass.setVertexBuffer(n, gpu, offset))
-            if (bare) return shows!.draw(pass, drawn.offset, second)
-            pass.setIndexBuffer(shows!.to.index, 'uint32')
-            pass.drawIndexedIndirect(shows!.to.draws, drawn.offset)
-            if (!drawn.small?.made) return
-            pass.setPipeline(drawn.small.made)
-            pass.drawIndexedIndirect(shows!.to.draws, shows!.small(drawn.offset))
-          })
-        // Copies that tell their balls are drawn bare in two goes too (`sifting` in shows.ts).
-        const singly = (pass: GPURenderPassEncoder, bare: boolean, second = false) =>
-          alone.forEach((one, i) => {
-            const looked = bare && shows!.sifts && !!one.draw.balls
-            if (second && !looked) return
-            pass.setPipeline(bare ? one.bare : one.whole)
-            pass.setBindGroup(0, looseOf(one.program), at[mine.length + i])
-            pass.setBindGroup(1, one.pictures)
-            pass.setBindGroup(2, listGroup, [0])
-            if (!bare) {
-              const { out, draws } = shows!.theirs()
-              pass.setBindGroup(3, one.looked)
-              pass.setIndexBuffer(out, 'uint32')
-              pass.drawIndexedIndirect(draws, 20 * i)
-              if (!one.small) return
-              pass.setPipeline(one.small)
-              pass.drawIndexedIndirect(draws, 20 * (i + mostAlone))
-              return
-            }
-            const { index, wide, first, triangles, copies, shared } = one.draw
-            if (!names().counts) {
-              const { its, kept, args } = shows!.theirs()
-              const more = [
-                { buffer: kept },
-                { buffer: its, size: 64 },
-                { buffer: shared?.told ?? index ?? one.from[0].gpu },
-              ]
-              const go = i + (second ? mostAlone : 0)
-              const entries = [...one.from.map(({ gpu: buffer }) => ({ buffer })), ...more]
-              pass.setBindGroup(
-                3,
-                device.createBindGroup({
-                  layout: lookedUp(one.from.length, true),
-                  entries: entries.map((resource, n) => ({
-                    binding: n < one.from.length ? n : 13 + n - one.from.length,
-                    resource,
-                  })),
-                }),
-                [256 * go],
-              )
-              if (shared) {
-                pass.setIndexBuffer(shared.order, 'uint32')
-                if (looked) return pass.drawIndexedIndirect(args, 20 * go)
-                return pass.drawIndexed(3 * triangles, copies)
-              }
-              if (looked) return pass.drawIndirect(args, 20 * go)
-              return pass.draw(3 * triangles, copies)
-            }
-            shows!.name(pass, i)
-            one.from.forEach(({ gpu, offset }, n) => pass.setVertexBuffer(n, gpu, offset))
-            if (index) {
-              pass.setIndexBuffer(index, wide === 4 ? 'uint32' : 'uint16')
-              pass.drawIndexed(3 * triangles, copies, first)
-            } else pass.draw(3 * triangles, copies, first)
-          })
-        if (shows) {
-          // Written down apart and handed over first. So the pass that is open can stay so: to
-          // put away four samples a dot and take them up again moves a lot of memory.
-          const encoder = device.createCommandEncoder()
-          shows.alone(alone.map(({ draw, small }) => ({ ...draw, split: !!small })))
-          const pass = shows.begin(encoder, size, samplesOf(s.draw), turned(s.draw))
-          frame(pass)
-          const bare = bundles.flatMap(({ bare }) => bare ?? [])
-          if (bare.length) pass.executeBundles(bare)
-          single(pass, true)
-          singly(pass, true)
-          pass.end()
-          // Pieces and copies that did not show in the last picture, but may in this one.
-          if (shows.twice) {
-            const pass = shows.more(encoder)
-            frame(pass)
-            const second = bundles.flatMap(({ second }) => second ?? [])
-            if (second.length) pass.executeBundles(second)
-            single(pass, true, true)
-            singly(pass, true, true)
-            pass.end()
-          }
-          shows.split([
-            ...(list.told.repeated ? list.smalls() : []),
-            ...mine.flatMap(({ drawn }) => (drawn.small?.made ? [drawn.offset] : [])),
-          ])
-          shows.end(encoder)
-          ahead.push(encoder.finish())
-          sendAhead()
-        }
-        const pass = openPass(s.draw)
-        ask(pass)
-        frame(pass)
-        if (bundles.length) pass.executeBundles(bundles.map(({ full }) => full))
-        single(pass, false)
-        singly(pass, false)
-        count.draws += list.told.repeated + mine.length
-        set = {}
+        paint?.()
       },
     } satisfies Card,
   }

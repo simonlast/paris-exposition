@@ -428,7 +428,9 @@ export type Layer = {
   /** For tests: packs here what no worker has packed. */
   pack?: typeof packUp
 }
-export function layerOf(card: Pick<Card, 'device' | 'submit' | 'textureOf' | 'hands'>): Layer {
+export function layerOf(
+  card: Pick<Card, 'device' | 'settle' | 'submit' | 'textureOf' | 'hands'>,
+): Layer {
   const { device } = card
   const pipeline = programsOn(device).of(layingOut)
   const listOf = (words: number) => {
@@ -479,6 +481,7 @@ export function layerOf(card: Pick<Card, 'device' | 'submit' | 'textureOf' | 'ha
     send(picture) {
       if (!jobs.used) return
       // What was drawn so far still reads what was there.
+      card.settle()
       card.submit()
       const texture = card.textureOf(picture)
       card.hands(4 * (data.used + jobs.used))
