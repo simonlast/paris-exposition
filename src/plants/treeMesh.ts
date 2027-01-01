@@ -193,52 +193,63 @@ export type Limb = [least: number, coarse: boolean, skip: number]
  * last is left out.
  */
 export function woodInLayers(tree: Pick<Tree, 'nodes'>, wanted: Limb[]) {
-  const all = wanted.map((how) => woodGeometry(tree, ...how))
-  const some = all.filter((g, i) => !i || g.index!.count < 0.9 * all[i - 1].index!.count)
-  const g = new T.BufferGeometry()
-  for (const name of Object.keys(some[0].attributes)) {
-    const lists = some.map((one) => one.attributes[name] as T.BufferAttribute)
-    const { array, itemSize, normalized } = lists[0]
-    const list = new (array.constructor as Float32ArrayConstructor)(
-      lists.reduce((sum, one) => sum + one.array.length, 0),
-    )
-    lists.reduce((at, one) => (list.set(one.array, at), at + one.array.length), 0)
-    g.setAttribute(name, new T.BufferAttribute(list, itemSize, normalized))
-  }
-  const index = new Uint32Array(some.reduce((sum, one) => sum + one.index!.count, 0))
-  let corner = 0,
-    vertex = 0
-  for (const one of some) {
-    const { array, count } = one.index!
-    if (count) g.addGroup(corner, count, all.indexOf(one))
-    for (let i = 0; i < count; i++) index[corner++] = array[i] + vertex
-    vertex += one.attributes.position.count
-  }
-  g.setIndex(new T.BufferAttribute(index, 1))
-  g.boundingBox = some[0].boundingBox
-  g.boundingSphere = some[0].boundingSphere
+  const all = lists(),
+    groups: [from: number, count: number, as: number][] = []
+  let first: T.Box3 | undefined
+  // All grow in the same lists. Made one by one and then joined they took twice the memory.
+  wanted.forEach((how, as) => {
+    const from = all.index.length,
+      before = Object.values(all).map((list) => list.length)
+    limbs(all, tree, ...how)
+    first ??= boxOf(all.position)
+    const count = all.index.length - from
+    if (groups.length && count >= 0.9 * groups.at(-1)![1])
+      Object.values(all).forEach((list, k) => (list.length = before[k]))
+    else groups.push([from, count, as])
+  })
+  const g = shapeOf(all, Uint32Array)
+  for (const [from, count, as] of groups) if (count) g.addGroup(from, count, as)
+  return boxed(g, first!)
+}
+
+const lists = () => ({
+  position: [] as number[],
+  normal: [] as number[],
+  uv: [] as number[],
+  leaf: [] as number[],
+  index: [] as number[],
+})
+const boxOf = (position: number[]) => new T.Box3().setFromArray(new Float32Array(position))
+function boxed(g: T.BufferGeometry, box: T.Box3) {
+  g.boundingBox = box.expandByScalar(0.12)
+  g.boundingSphere = box.getBoundingSphere(new T.Sphere())
   return g
 }
 
 // Continuous tubes, one per limb. A fork starts inside its parent.
 // `skip` keeps one ring in so many along straight distant limbs.
 export function woodGeometry(
-  { nodes }: Pick<Tree, 'nodes'>,
+  tree: Pick<Tree, 'nodes'>,
   least: number,
   coarse = false,
   skip = coarse ? 3 : 1,
+) {
+  const all = lists()
+  limbs(all, tree, least, coarse, skip)
+  return boxed(shapeOf(all), boxOf(all.position))
+}
+/** Adds the limbs of a tree to what stands in `out`. */
+function limbs(
+  out: ReturnType<typeof lists>,
+  { nodes }: Pick<Tree, 'nodes'>,
+  least: number,
+  coarse: boolean,
+  skip: number,
 ) {
   const count = nodes.length / 6
   const at = (i: number) => new T.Vector3(nodes[6 * i], nodes[6 * i + 1], nodes[6 * i + 2])
   const children: number[][] = Array.from({ length: count }, () => [])
   for (let i = 0; i < count; i++) if (nodes[6 * i + 5] >= 0) children[nodes[6 * i + 5]].push(i)
-  const out = {
-    position: [] as number[],
-    normal: [] as number[],
-    uv: [] as number[],
-    leaf: [] as number[],
-    index: [] as number[],
-  }
   const across = new T.Vector3(),
     point = new T.Vector3()
   const starts: [number, number][] = [[-1, 0]]
@@ -527,6 +538,11 @@ export function woodGeometry(
       }
       out.index.push(row, row + 1, row + 3, row + 1, row + 2, row + 3, row + 2, row, row + 3)
     }
+}
+function shapeOf(
+  out: ReturnType<typeof lists>,
+  Index = out.position.length / 3 > 65535 ? Uint32Array : Uint16Array,
+) {
   const g = new T.BufferGeometry()
   const bytes = Uint8Array.from(out.leaf, (v) => Math.round(255 * Math.max(0, Math.min(1, v))))
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(out.position), 3))
@@ -541,10 +557,6 @@ export function woodGeometry(
   g.setAttribute('uv', new T.BufferAttribute(new Float32Array(out.uv), 2))
   // Sky access, root of the radius, swing and tone.
   g.setAttribute('leaf', new T.BufferAttribute(bytes, 4, true))
-  const Index = out.position.length / 3 > 65535 ? Uint32Array : Uint16Array
   g.setIndex(new T.BufferAttribute(new Index(out.index), 1))
-  g.computeBoundingBox()
-  g.boundingBox!.expandByScalar(0.12)
-  g.boundingSphere = g.boundingBox!.getBoundingSphere(new T.Sphere())
   return g
 }

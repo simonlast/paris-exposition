@@ -33,8 +33,11 @@ const usual = {
    * still comes.
    */
   from: 90,
-  /** Whether the door waits until the card has made all ways of drawing, 1 or 0. Then none is made while one moves. */
-  ways: 1,
+  /**
+   * Whether the door waits until the card has made all ways of drawing, 1 or 0. It waits for those that show at the
+   * gate and on the first steps from there anyway (tools/firstPage.js), and the rest take 7 s more on a first visit.
+   */
+  ways: 0,
   /** Whether the last picture stays before a place one has jumped to until that is whole, 1 or 0. */
   cover: 1,
   /** Every picture takes in so many bytes of shapes, whether one moves or stands. */
