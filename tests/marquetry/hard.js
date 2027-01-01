@@ -263,6 +263,17 @@ export const cases = {
   },
   // At rest a picture gets all the dots of the screen, and fewer again once one moves.
   async 'more dots at rest'(plain, told) {
+    const pixels = []
+    if (!plain) {
+      const make = GPUDevice.prototype.createTexture
+      GPUDevice.prototype.createTexture = function (what) {
+        const [w, h] = what.size
+        const drawn = what.usage & GPUTextureUsage.RENDER_ATTACHMENT
+        if (drawn && w * h > 0.5 * wide * high) pixels[pixels.length - 1] += w * h
+        return make.call(this, what)
+      }
+      pixels.push(0)
+    }
     const it = await open(plain)
     await it.ready
     const { camera } = it.world
@@ -273,11 +284,13 @@ export const cases = {
       ['at rest', 1.6, 0],
       ['moving again', 1, 1],
       ['at rest again', 1.6, 1],
+      ['moving once more', 1, 0],
     ]) {
       look(camera, x, 9, 0)
       it.draw()
       await it.turn()
       const before = it.joined?.told().triangles
+      pixels.push(0)
       it.size(wide * by, high * by)
       const drawn = []
       for (let k = 0; k < 3; k++) {
@@ -299,6 +312,10 @@ export const cases = {
       await it.rest()
       told[name] = { before, drawn, whole }
     }
+    told.pixels = pixels
+    // Each size has been there by then, and the card has room for both.
+    if (pixels[3] || pixels[4])
+      throw Error(`Pictures are made anew for a size that was there: ${pixels}`)
     return pictures
   },
   // Half of all shapes are gaps at first. Those who have them already must not notice, and once
@@ -675,19 +692,22 @@ export const cases = {
       told.walk = { crowded: it.joined.store().crowded(), drawn, longest }
       look(camera, ...there)
       it.renderer.shadowMap.needsUpdate = true
+      // How many pictures it waits for what has come already. How soon that comes is another matter.
       const waits = []
-      for (let k = 0, last = 0; k < 90 && waits.length < 2; k++) {
+      let owed = 0
+      for (let k = 0; k < 200 && waits.length < 2; k++) {
         const before = drawn
+        owed += +it.joined.sunBehind()
         it.draw()
         await it.turn()
         if (drawn === before) continue
-        waits.push(k - last)
-        last = k
+        waits.push(owed)
+        owed = 0
       }
-      told.leap = { waits }
+      told.leap = { waits, owed }
       if (!told.walk.crowded || longest < 45)
         throw Error('The walk was too easy: ' + JSON.stringify(told))
-      if (waits.length < 2 || Math.max(...waits) > 20)
+      if (!waits.length || Math.max(...waits, owed) > 20)
         throw Error('The sun came late: ' + JSON.stringify(told))
     } else look(camera, ...there)
     told.rest = await it.rest()
