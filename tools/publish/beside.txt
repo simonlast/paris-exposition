@@ -1,3 +1,3 @@
 # Trial versions that stand beside the live page, each at an address of its own: a name and the full
 # commit. "calm <commit>" opens at https://simonlast.org/paris-exposition/calm.html (beside.sh).
-calm 81f9901a2db84a174dcd6880b8a8271526b6b343
+calm b2407e90c80a5b0dae33046d7a61d444f94ed00f
