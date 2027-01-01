@@ -3,8 +3,6 @@
   "copies chosen by the page": {
     "src/places/bridge/bridgeLights.ts": 2,
     "src/plants/bedding.ts": 1,
-    "src/plants/lawns.ts": 2,
-    "src/plants/meadow.ts": 2,
     "src/plants/treeCrown.ts": 2,
     "src/renderer/finish/motes.ts": 1,
     "src/renderer/glass.ts": 1

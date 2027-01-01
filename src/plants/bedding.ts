@@ -8,8 +8,10 @@ import { groundPicture } from '../places/city/groundPicture.ts'
 import { officeCourtGLSL } from '../ground/layout.ts'
 import { walks } from '../places/outer/clubPlan.ts'
 import { moserFloor } from '../places/outer/moserPlan.ts'
+import { valleyFloor } from '../world/sunkenGarden.ts'
 import { lawns as lawnPlots } from './lawns.ts'
-import { cell, meadow, standingGLSL } from './meadow.ts'
+import { standingGLSL } from './blades.ts'
+import { cell, meadow } from './meadow.ts'
 import type { Late } from '../renderer/late.ts'
 import type { ForPool } from '../renderer/around.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
@@ -2724,6 +2726,7 @@ function beddingMaterial(clock: { value: number }) {
       tussockGLSL +
       officeCourtGLSL +
       moserFloor +
+      valleyFloor +
       shader.vertexShader
         .replace(
           '#include <beginnormal_vertex>',
@@ -2748,7 +2751,7 @@ function beddingMaterial(clock: { value: number }) {
             cover=cover*smoothstep(.5,.72,grove.g+.18*(tuft.x-.5))-.004;
             // Below the trees it grows thin and long in turn (A47191S).
             cover*=mix(1.,mix(.45,1.,smoothstep(.3,.55,tuft.w)),smoothstep(.85,.5,grove.r));
-            if(officeCourt(root.xz)||moserFloor(root.xz)) cover=0.;
+            if(officeCourt(root.xz)||moserFloor(root.xz)||valleyFloor(root.xz)) cover=0.;
             ${walks('root.xz')}
             cover*=1.-smoothstep(.3,.7,clubWalk);
           }
@@ -3464,14 +3467,12 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
     }
     return { meshes, shades }
   }
-  const turf: T.InstancedMesh[][] = []
+  const turf: T.InstancedMesh[] = []
   for (const { kind, form, plants } of plots.values()) {
     yield
     const steps = ladder(kind)
     if (grasses.has(kind)) {
-      const { meshes } = raise(kind, form, plants, steps)
-      scene.add(...meshes)
-      turf.push(meshes)
+      turf.push(raise(kind, form, plants, steps).meshes[0])
       continue
     }
     const { meshes: sketches, shades } = raise(
@@ -3581,43 +3582,24 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
     ).meshes[0],
   )
   const plotted = lawnPlots(scene, turf)
+  const anywhere = new T.Frustum()
+  for (const plane of anywhere.planes) plane.constant = 1e6
   // `zoom` is below 1 for a long lens, which sees leaves as if from nearer.
   const shownFor = V(Infinity, 0, 0)
   let shownAt = 0,
     gone = 0
-  const lawns = (eye: T.Vector3, forPool = false) => {
-    roam(eye)
-    plotted(eye, forPool)
-  }
-  // Whether the lawns are laid out for a pool just now, and not for the visitor.
-  let elsewhere = false
-  const show = (eye: T.Vector3, zoom = 1, forPool?: ForPool) => {
-    // In pieces all but the lawns is right from anywhere, also the leaves within the visitor's reach.
-    if (forPool && pieces) {
-      // The visitor's image under the water is as far from every blade as the visitor is. Laying out
-      // plants for it, and again for the visitor, made all leaves within reach anew in each picture.
-      if (forPool === 'mirror' && Math.hypot(eye.x - shownFor.x, eye.z - shownFor.z) < 0.01) {
-        if (elsewhere) lawns(shownFor)
-        elsewhere = false
-        return
-      }
-      elsewhere = true
-      return lawns(eye, forPool === 'side')
-    }
+  const show = (eye: T.Vector3, zoom = 1, forPool?: ForPool, view = anywhere) => {
+    // In pieces all of it is right from anywhere, but for the leaves within the visitor's reach.
+    if (forPool && pieces) return
+    if (!forPool) for (const follow of [roam, plotted]) follow(eye, view)
     // All of it only depends on where the visitor stands.
-    if (!arrived && !unmade && shownFor.equals(eye) && shownAt === zoom) {
-      if (elsewhere) lawns(eye)
-      elsewhere = false
-      return
-    }
-    elsewhere = false
+    if (!arrived && !unmade && shownFor.equals(eye) && shownAt === zoom) return
     // Most beds are far from any distance at which they change.
     const anew = arrived || shownAt !== zoom || shownFor.x === Infinity
     gone = anew ? 0 : gone + shownFor.distanceTo(eye)
     arrived = false
     shownFor.copy(eye)
     shownAt = zoom
-    lawns(eye)
     let swapped = false
     for (const { mesh, ball, end } of aways.values()) {
       const before = mesh!.visible

@@ -504,7 +504,7 @@ export function* grove(
     if (Math.abs(now - zoom) > 1e-6) zoom = now
     // Beds in glass are those that the viewer has, so they are laid out once for both.
     const kind = glass ? glass.of : mirror
-    if (!glass || typeof kind === 'string') showGardens(eye, zoom, kind as ForPool | undefined)
+    if (!glass || typeof kind === 'string') showGardens(eye, zoom, kind as ForPool | undefined, frustum)
     else if (glass.viewer) showGardens(glass.viewer.place, zoom)
     else showGardens(eye, zoom, 'side')
     // Of the trees only the leaves within reach follow the visitor.
