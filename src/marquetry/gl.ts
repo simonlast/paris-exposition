@@ -459,6 +459,8 @@ export async function glOver(
   const rings: Ring[] = []
   const mostRings = 6
   let ringAt = 0,
+    // How much of it is on the card already.
+    ringSent = 0,
     ringNow: Ring | undefined
   /** The buffer that this work's numbers go into. */
   function ringOf() {
@@ -528,6 +530,22 @@ export async function glOver(
     if (passMean?.picture === p) endPass()
     meanOf.apart = true
   }
+  /** The numbers that were written for draws since this was last asked. */
+  function sendRing() {
+    if (ringNow && ringAt > ringSent)
+      queue.writeBuffer(ringNow.gpu, ringSent, ring, ringSent, ringAt - ringSent)
+    ringSent = ringAt
+  }
+  /**
+   * What is ahead goes off now, each by itself. The browser turns all that it is handed into the card's own
+   * commands first, which takes it milliseconds for the many draws of a picture, and the card had nothing to do
+   * meanwhile. Now it has: a picture's first steps are its longest and have the fewest commands.
+   */
+  function sendAhead() {
+    if (apart || probe?.together) return
+    sendRing()
+    for (const one of ahead.splice(0)) queue.submit([one])
+  }
   function submit() {
     settleClears()
     endPass()
@@ -552,7 +570,7 @@ export async function glOver(
       )
     }
     const from = ringNow
-    if (ringAt && from) queue.writeBuffer(from.gpu, 0, ring, 0, ringAt)
+    sendRing()
     if (apart && ahead.length) {
       queue.submit(ahead.splice(0))
       way.part()
@@ -565,7 +583,7 @@ export async function glOver(
     ringNow = undefined
     count.submits++
     encoder = undefined
-    ringAt = 0
+    ringAt = ringSent = 0
     epoch++
     for (const p of programs) for (const d of p.data) d.dirty = true
     for (const d of doomed.splice(0)) d.destroy()
@@ -3552,6 +3570,7 @@ export async function glOver(
           ])
           shows.end(encoder)
           ahead.push(encoder.finish())
+          sendAhead()
         }
         const pass = openPass(s.draw)
         ask(pass)
