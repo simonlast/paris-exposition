@@ -161,10 +161,12 @@ try {
   assert.ok(assembled.upload <= 3_500_000_000, 'District attribute uploads exceed 3500 MB')
   // What is made and dropped again while the scene is put together. It grows with the scene:
   // 377 MB beside 2,280 MB kept in release 35, 496 beside 2,378 in 36, in thousands of
-  // small pieces with no single large waste among them.
+  // small pieces with no single large waste among them. 767 on 1 January: the plainer forms of a tree's
+  // wood are made one by one and then put into one shape (woodInLayers), which is 200 of them. All of it
+  // is made by the build and dropped at once. Visitors get the finished pieces from files.
   assert.ok(
-    intermediates > 0 && intermediates <= 600_000_000,
-    'Check geometry construction against the 600 MB intermediate budget',
+    intermediates > 0 && intermediates <= 850_000_000,
+    'Check geometry construction against the 850 MB intermediate budget',
   )
   assert.ok(iron.bytes > 0 && iron.allocated <= 10_000_000, 'Bridge iron exceeds 10 MB')
   // The street, gate and grounds of the places in their own build. 180.2 MB in release 37, whose
