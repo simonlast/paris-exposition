@@ -953,7 +953,7 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · be
 7. The wheel marks and the gravel are stretched and blurred
 8. At the right edge stands a tower that the photograph does not show
 
-**Next:** The east side of the avenue is a flat, pale grey. In the photograph it lies nearly black in the shade.
+**Next:** The gravel of the walk stops at a clean kerb, without scuffs. It is drawn stone by stone since 29 December.
 
 ## A45522S
 

@@ -2272,7 +2272,7 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty
 | <img src="../../public/photos/thumbs/CNAM-II-60.webp" width="300" alt="Photograph CNAM-II-60"> | <img src="../../docs/critique/pictures/CNAM-II-60/release-17.webp" width="300" alt="Scene, release-17"> |
 | Outline score | 2 |
 
-**Next:** Nobody has judged this view yet. On the front, smooth walls and soft reliefs were the weak points.
+**Next:** The walls are darker and smoother than the coarse, bright roughcast of the photograph.
 
 ## pc-gate-above
 
@@ -2316,7 +2316,7 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty
 | <img src="../../public/photos/thumbs/CNAM-II-75.webp" width="300" alt="Photograph CNAM-II-75"> | <img src="../../docs/critique/pictures/CNAM-II-75/release-25.webp" width="300" alt="Scene, release-25"> |
 | Outline score |  |
 
-**Next:** Nobody has judged this view yet. In A45634S the beasts on the columns were a weak point.
+**Next:** The bronze animal before the door is missing.
 
 ## CNAM-II-94
 
