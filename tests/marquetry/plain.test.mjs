@@ -21,6 +21,8 @@ test('Each copy is drawn once, on the level that its distance asks for, with wha
     mesh,
     [0, 1, 10].map((error, k) => ({ error, shape: () => shape, range: [0, 36 - 6 * k] })),
   )
+  // A map of the sun may come before anybody has told where the eye is.
+  assert.ok(!scene.children.some((one) => one.visible))
   const all = new T.Frustum()
   for (const plane of all.planes) plane.constant = 1e4
   const m = new T.Matrix4()
@@ -69,6 +71,12 @@ test('Each copy is drawn once, on the level that its distance asks for, with wha
   )
   assert.equal(drawn(0, 7, ahead).length, 3)
   assert.equal(drawn(0, undefined, ahead).length, 3)
+  // A mirror leaves out the squares that it doesn't see.
+  const near = new T.Frustum(...all.planes.map((plane) => plane.clone()))
+  near.planes[0].set(new T.Vector3(-1, 0, 0), 30)
+  const squares = scene.children.filter((one) => one.frustumCulled && one !== mesh)
+  assert.ok(squares.some((one) => near.intersectsObject(one)))
+  assert.ok(squares.some((one) => !near.intersectsObject(one)))
 })
 
 test('A level is written out whole, however many parts it has', () => {

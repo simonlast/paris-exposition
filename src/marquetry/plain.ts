@@ -32,8 +32,10 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
   const made = new Map<string, T.InstancedMesh>()
   const from = new T.Vector3(),
     at = new T.Vector3()
-  // Nobody else draws it.
+  // Nobody else draws it, and before the eye is known neither does this, or a map of the sun that comes
+  // first has every leaf of the fair.
   movesAlone(mesh)
+  mesh.visible = false
   const instanced = Object.entries(mesh.geometry.attributes).filter(
     ([, a]) => a instanceof T.InstancedBufferAttribute,
   ) as [string, T.InstancedBufferAttribute][]
@@ -105,7 +107,6 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
   }
   let before = ''
   return (eye: T.Vector3, view: T.Frustum, off: Off) => {
-    mesh.visible = false
     from.copy(eye)
     const taken = balls.map(({ center, radius, scale }) => {
       const away = center.distanceTo(eye)
