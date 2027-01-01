@@ -81,7 +81,11 @@ export function keepKnown(one: Known) {
   else known.set(position, [one])
 }
 
-/** Where the pieces of a shape lie whose numbers stayed behind. */
+/**
+ * Where the pieces of a shape lie whose numbers stayed behind. Its size only says how finely its numbers
+ * were rounded, and which size is asked for hangs on what else shares the finish. So if it was not cut
+ * for this one, the pieces for the closest size do.
+ */
 export function whereOf(
   g: T.BufferGeometry,
   from: number,
@@ -92,12 +96,11 @@ export function whereOf(
   const some = known.get(sourceOf(g.attributes.position))
   if (!some) return
   const way = wayOf(g.userData.massed, layout)
-  return some.find(
+  const fit = some.filter(
     (one) =>
       one.from === from &&
       one.count === count &&
       one.index === (g.index ?? undefined) &&
-      Math.abs(one.scale - scale) <= 2e-5 * Math.max(1, scale) &&
       one.way === way &&
       Object.entries(one.lists).every(([name, a]) => {
         const own = g.attributes[name]
@@ -106,7 +109,9 @@ export function whereOf(
       Object.entries(one.added ?? {}).every(
         ([name, known]) => gist(g.attributes[name] as T.BufferAttribute) === known,
       ),
-  )?.where
+  )
+  const off = (one: Known) => Math.abs(Math.log(one.scale / scale))
+  return fit.length ? fit.reduce((a, b) => (off(b) < off(a) ? b : a)).where : undefined
 }
 
 /**
