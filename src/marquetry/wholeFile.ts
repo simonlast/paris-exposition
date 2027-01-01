@@ -191,6 +191,7 @@ export const inTwo =
     // A server that knows nothing of parts sends all of it, and one that fails says so.
     if (head && head.status !== 206) return head
     let reader = head?.body?.getReader(),
+      came = 0,
       free = false,
       last = false
     until.then(
@@ -201,8 +202,12 @@ export const inTwo =
       async pull(out) {
         while (true) {
           const { done, value } = (await reader?.read()) ?? { done: true }
-          if (!done) return out.enqueue(value!)
-          if (last) return out.close()
+          if (!done) {
+            came += value!.length
+            return out.enqueue(value!)
+          }
+          // The first part may have been all of it.
+          if (last || (head && came < bytes - from)) return out.close()
           if (!free) {
             await Promise.race([until.catch(() => {}), new Promise((done) => setTimeout(done, 5000))])
             // Nothing is wrong with the line, so nobody should give it up as silent.
@@ -210,7 +215,7 @@ export const inTwo =
           }
           last = true
           const rest = await ask(`bytes=${Math.max(from, bytes)}-`, { priority: 'low' })
-          // The first part was all of it.
+          // It ended just there.
           if (rest.status === 416) return out.close()
           if (!rest.ok || !rest.body) throw Error(`${rest.status} for ${url}`)
           reader = (

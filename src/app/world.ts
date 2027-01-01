@@ -1353,11 +1353,12 @@ export async function world(
     // The sky moves about a pixel per second in the reflection. Refresh it
     // even when the eye rests. Beside a photograph, and with reduced motion, time stands still.
     const reflects = riverInView(frustum) && !riverBehindBank(camera) && !riverBehindDeck(camera, true)
-    const asks = !lens && riverGlimpse.awaited(camera)
-    const hides = reflects && !lens && (asks || !riverGlimpse.likely(camera))
+    const asks = !lens && !calmFair && riverGlimpse.awaited(camera)
+    // Whether any of it shows is only known a few pictures later. The calm fair doesn't ask and draws it always.
+    const hides = reflects && !calmFair && !lens && (asks || !riverGlimpse.likely(camera))
     if (reflects && asks) queueMicrotask(() => window.dispatchEvent(new Event('picture')))
     water.material.uniforms.indirect.value = hides
-    riverAhead.follow(camera)
+    if (!calmFair) riverAhead.follow(camera)
     const waterFrom = reflects && !hides ? riverFrom(frustum, camera.position) : 0
     const mirrorServes = () => !moved || riverLasts.serves(camera, waterFrom)
     // The calm fair's river is drawn for every picture, and for just this eye.
@@ -1387,7 +1388,7 @@ export async function world(
       }
     }
     unmirrored = hides
-    if (!lens) riverGlimpse.watch(camera)
+    if (!lens && !calmFair) riverGlimpse.watch(camera)
     // For trials, light that was traced for every dot of this view.
     const plate = tracedLight()
     const { smoke, mist } = air.uniforms

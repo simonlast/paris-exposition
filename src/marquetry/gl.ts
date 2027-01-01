@@ -21,6 +21,7 @@ import {
 import { noCard, noWebGPU } from './support.ts'
 import { KeepsDots, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
+import { noughted } from './noughts.ts'
 import { partIn, sharedCorners } from './shared.ts'
 import { asked as answersAsked, isTold, once as answered } from './told.ts'
 import { shelfOfTexts, type Text } from './texts.ts'
@@ -3211,7 +3212,7 @@ export async function glOver(
       let i = from
       for (let k = 0; k < n && i < from + length; k++)
         for (let c = 0; c < columns; c++)
-          for (let r = 0; r < rows; r++) to[(offset + k * stride) / 4 + c * 4 + r] = v[i++]
+          for (let r = 0; r < rows; r++) to[(offset + k * stride) / 4 + c * 4 + r] = noughted(v[i++])
       d.dirty = true
     }
   }
