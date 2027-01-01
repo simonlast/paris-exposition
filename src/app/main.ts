@@ -598,6 +598,7 @@ const pictures = inTime(
     log.card(ms)
     tuner?.took(ms)
   },
+  () => probe?.ready ?? (calmFair ? 4 : -1),
 )
 // For the log: whether this picture had to wait for the card, and when the one before was begun. Only
 // pictures that follow each other tell how fast they come.
@@ -719,7 +720,7 @@ function frame(time: number, late = false) {
             go()
           })
         }
-        pictures.handed()
+        pictures.handed(began, () => frame(performance.now(), true))
         previous = { began, page: performance.now() - began }
         if (earlier && changed && !matched)
           log.drew({

@@ -107,3 +107,97 @@ test('It tells how long the card was at work on each picture, not how long a pic
   assert.equal(took.length, 2)
   for (const ms of took) assert.ok(ms > 20 && ms < 55, `${ms}`)
 })
+
+/** A page, a screen with 60 turns a second and a card, by a clock of their own. Tells how each picture fared. */
+async function plays({ takes, page = () => 5, ready, many = 200 }) {
+  const real = { now: performance.now, set: globalThis.setTimeout, clear: globalThis.clearTimeout }
+  let now = 1000,
+    ids = 0,
+    line = []
+  const at = (time, go) => (line.push({ id: ++ids, time: Math.max(now, time), go }), ids)
+  const pictures = [],
+    asked = []
+  performance.now = () => now
+  globalThis.setTimeout = (go, ms = 0) => at(now + ms, go)
+  globalThis.clearTimeout = (id) => void (line = line.filter((one) => one.id !== id))
+  try {
+    let free = 0,
+      turn
+    const time = inTime(
+      () => new Promise((done) => asked.push(done)),
+      () => 1,
+      undefined,
+      ready && (() => ready),
+    )
+    const next = () => {
+      clearTimeout(turn)
+      turn = at((Math.floor(now / (1000 / 60) + 1e-6) + 1) * (1000 / 60), () => frame())
+    }
+    function frame() {
+      if (time.full(now)) {
+        next()
+        return time.then(frame)
+      }
+      time.then(undefined)
+      const k = pictures.length,
+        began = now
+      now += page(k)
+      const from = Math.max(now, free)
+      free = from + takes(k)
+      pictures.push({
+        began,
+        waited: from - now,
+        idle: k ? from - pictures[k - 1].ended : 0,
+        ended: free,
+      })
+      time.handed(began, frame)
+      at(free, () => asked.shift()())
+      next()
+    }
+    frame()
+    while (pictures.length < many) {
+      await new Promise((done) => setImmediate(done))
+      line.sort((a, b) => a.time - b.time)
+      const one = line.shift()
+      now = Math.max(now, one.time)
+      one.go()
+    }
+  } finally {
+    performance.now = real.now
+    globalThis.setTimeout = real.set
+    globalThis.clearTimeout = real.clear
+  }
+  const settled = pictures.slice(20)
+  const mean = (of) => settled.reduce((sum, one) => sum + of(one), 0) / settled.length
+  return {
+    pace: (settled.at(-1).ended - settled[0].ended) / (settled.length - 1),
+    age: mean((one) => one.ended - one.began),
+    late: settled.filter((one) => one.idle > 0.01).length,
+  }
+}
+const wavers = (k) => 18.5 + 1.2 * Math.sin(2.4 * k)
+
+test('Where the card is the slow one, a picture is begun just early enough', async () => {
+  const before = await plays({ takes: wavers }),
+    now = await plays({ takes: wavers, ready: 4 })
+  assert.ok(
+    Math.abs(now.pace - before.pace) < 0.05,
+    `${now.pace} ms from one to the next, ${before.pace} before`,
+  )
+  assert.equal(now.late, 0)
+  assert.ok(now.age < before.age - 6, `${now.age} ms old, ${before.age} before`)
+})
+
+test('A card with time to spare keeps to the screen as before', async () => {
+  const takes = () => 12
+  assert.deepEqual(await plays({ takes, ready: 4 }), await plays({ takes }))
+})
+
+test('After a picture that came late there is more in hand for a while', async () => {
+  // The page needs far longer now and then, and nothing tells when.
+  const page = (k) => (k % 23 === 0 ? 17 : 5)
+  const now = await plays({ takes: wavers, page, ready: 4, many: 600 }),
+    before = await plays({ takes: wavers, page, many: 600 })
+  assert.ok(now.pace < before.pace + 0.05, `${now.pace} ms from one to the next, ${before.pace} before`)
+  assert.ok(now.late <= before.late, `${now.late} of 580 came late, ${before.late} before`)
+})

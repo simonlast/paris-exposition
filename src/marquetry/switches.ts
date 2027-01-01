@@ -77,6 +77,11 @@ export interface Switches {
   /** How many pictures may wait at the card behind the one it draws (1), 0 for no limit. Can change any time. */
   queued?: number
   /**
+   * So many milliseconds a picture lies ready before the card turns to it, where the card is the slow one. Below 0
+   * it is begun as soon as there is room. Can change any time.
+   */
+  ready?: number
+  /**
    * In how many turns of the screen the card draws a picture while the eye moves. With 2 or 3 the newest one is
    * moved in between (beats.ts). With 0 the page finds out by itself how many are needed. Without it, or with 1,
    * none is moved. Can change any time.
