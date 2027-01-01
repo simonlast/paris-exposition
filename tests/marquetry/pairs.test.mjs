@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { inOrder, looseOrder, pairOf, pairOrder, twoByTwo } from '../../src/marquetry/pairs.ts'
+import { inOrder, pairOf, pairOrder, twoByTwo } from '../../src/marquetry/pairs.ts'
+import { looseOrder } from '../../src/marquetry/loosely.ts'
 
 // A triangle by its corners, beginning with the least, so that how it is turned makes no odds.
 const nameOf = ([a, b, c]) =>
