@@ -187,10 +187,6 @@ export function staysIn(mesh: T.InstancedMesh, balls: Balls) {
 // What moves by itself after the scene is built.
 const moving = new WeakSet<T.Object3D>()
 export const movesAlone = (object: T.Object3D) => void moving.add(object)
-// Lists with one number for each copy, which counts on with the corners of a shape. A shader
-// adds the number of the corner to it.
-const running = new Set<string | undefined>()
-export const runsOn = (name: string) => void running.add(name)
 // Numbers of their own that change from frame to frame.
 const moves = (o: T.Object3D | null): boolean => !!o && (moving.has(o) || moves(o.parent))
 
@@ -636,12 +632,11 @@ function writeCopy(
   m: ArrayLike<number>,
   colour?: ArrayLike<number>,
   own?: Part['own'],
-  shift = 0,
 ) {
   for (let k = 0; k < 12; k++) to[at + k] = m[i * 16 + (k & 3) * 4 + (k >> 2)]
   for (let k = 0; k < 3; k++) to[at + 12 + k] = colour ? colour[i * 3 + k] : 1
   if (!own) return
-  if (own.size === 1) to[at + 15] = own.values[i] + shift
+  if (own.size === 1) to[at + 15] = own.values[i]
   else for (let k = 0; k < own.size; k++) to[at + 16 + k] = own.values[i * own.size + k]
 }
 
@@ -857,8 +852,7 @@ export type Options = {
 }
 // What changes with what the finish hands it is drawn whole. So is what moves, unless the
 // card chooses: it only has to hear where things stand now.
-const stands = ({ mesh, refills, own }: Part, travels: boolean) =>
-  (travels || !(refills || moves(mesh))) && !running.has(own?.name)
+const stands = ({ mesh, refills }: Part, travels: boolean) => travels || !(refills || moves(mesh))
 // With `least`, shapes of so many triangles or more may be cut in pieces. Those that
 // `find` has in pieces already bring no vertices.
 function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, travels = false) {
@@ -1806,7 +1800,7 @@ export function* joining(
         yield
         const { mesh, matrix, colour, own } = part
         const whole = shapes.get(part.shape)!
-        const { start, count, base } = whole
+        const { start, count } = whole
         const from = boxes.length
         const box = new T.Box3()
         const row = filled
@@ -1815,8 +1809,7 @@ export function* joining(
           for (const i of run.copies) {
             const at = filled
             filled += 4 * rowsFor(own)
-            // Such a list that runs on with the number of the corner.
-            writeCopy(rows, at, i, matrix, colour, own, running.has(own?.name) ? -base : 0)
+            writeCopy(rows, at, i, matrix, colour, own)
           }
           // The cuts of one shape stand in the same place. A set that is filled again
           // has no place yet, even with room for a single plant.
