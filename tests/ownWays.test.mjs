@@ -38,10 +38,6 @@ export const noLevel = {
   ],
   'src/renderer/staticBatches.ts': ['put away by the page', 'one picture drawn over several frames'],
   'src/renderer/packAway.ts': ['other quality while moving', 'how fast the next place is unpacked'],
-  'src/places/pomone/pomone.ts': [
-    'cut out by a picture',
-    'five flat sheets of two triangles behind a door',
-  ],
   'src/renderer/pictures.ts': ['other quality while moving', 'how fast pictures go to the card'],
 }
 
