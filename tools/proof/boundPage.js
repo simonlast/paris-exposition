@@ -5,7 +5,7 @@
   const listOf = new WeakMap(), done = new WeakMap(), maps = new WeakSet(), args = new Map()
   // What showed lately of each piece (src/marquetry/recalled.ts), by its size. A picture changes it, and drawn again it would then
   // take every piece for new and draw it whole. So it is kept as it was before the picture, and put back before each replay.
-  const rowsSize = 11534336; let rows, before_, ours = false
+  let rowsSize = 0; const rowSizes = [11534336, 23068672]; let rows, before_, ours = false
   const rowsTo = (back) => { if (!rows || (back && window.forgets)) return; if (!before_) { ours = true; before_ = device.createBuffer({ size: rowsSize, usage: 12 }); ours = false }
     const e = raw.enc.call(device); e.copyBufferToBuffer(back ? before_ : rows, 0, back ? rows : before_, 0, rowsSize); raw.sub.call(device.queue, [e.finish()]) }
   let device, on = false, frozen = false, seq = [], nPipe = 0
@@ -14,7 +14,7 @@
   wrap(GPUAdapter.prototype, 'requestDevice', (f) => async function (d) { const more = this.features.has('timestamp-query') && ![...(d?.requiredFeatures ?? [])].includes('timestamp-query'); if (more) d = { ...d, requiredFeatures: [...(d?.requiredFeatures ?? []), 'timestamp-query'] }; const x = await f.call(this, d); device ??= x; return x })
   wrap(GPUTexture.prototype, 'createView', (f) => function (d) { const v = f.call(this, d); views.set(v, { t: this, d }); return v })
   wrap(GPUCanvasContext.prototype, 'getCurrentTexture', (f) => function () { const t = f.call(this); shown.add(t); return t })
-  wrap(D, 'createBuffer', (f) => function (d) { const asRows = d.size === rowsSize && !ours && (d.usage & 128) && !(d.usage & 3); if (d.usage & 256 || (d.usage & (128 | 64) && !(d.usage & 3))) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (asRows) rows = b; if (d.usage & 3) maps.add(b); return b })
+  wrap(D, 'createBuffer', (f) => function (d) { const asRows = rowSizes.includes(d.size) && !ours && (d.usage & 128) && !(d.usage & 3); if (d.usage & 256 || (d.usage & (128 | 64) && !(d.usage & 3))) d = { ...d, usage: d.usage | 4 }; const b = f.call(this, d); if (asRows) { rows = b; rowsSize = d.size; before_ = undefined } if (d.usage & 3) maps.add(b); return b })
   for (const C of [GPUBuffer, GPUTexture]) wrap(C.prototype, 'destroy', (f) => function () { if (on || frozen) return void doomed.push(() => f.call(this)); return f.call(this) })
   const layouts = new WeakMap(); for (const m of ['createBindGroupLayout', 'createPipelineLayout']) wrap(D, m, (f) => function (d) { const l = f.call(this, d); layouts.set(l, d); return l })
   let looked; const codesOf = () => looked
@@ -23,6 +23,8 @@
   const keep = (p, d) => { pipes.set(p, { d, id: nPipe++ }); return p }
   wrap(D, 'createRenderPipeline', (f) => function (d) { return keep(f.call(this, d), d) })
   wrap(D, 'createRenderPipelineAsync', (f) => async function (d) { return keep(await f.call(this, d), d) })
+  wrap(D, 'createComputePipeline', (f) => function (d) { return keep(f.call(this, d), d) })
+  wrap(D, 'createComputePipelineAsync', (f) => async function (d) { return keep(await f.call(this, d), d) })
   const passSteps = ['setPipeline', 'setBindGroup', 'setVertexBuffer', 'setIndexBuffer', 'draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect', 'setViewport', 'setScissorRect', 'setBlendConstant', 'setStencilReference', 'executeBundles', 'dispatchWorkgroups', 'dispatchWorkgroupsIndirect']
   const copyOf = (a) => a.map((x) => (ArrayBuffer.isView(x) ? x.slice() : Array.isArray(x) ? [...x] : x))
   for (const C of [GPURenderPassEncoder, GPUComputePassEncoder, GPURenderBundleEncoder])
@@ -105,15 +107,17 @@
     if (clockOf) { const n = clockOf(p); if (n >= 0) d.timestampWrites = { querySet: clockSet, beginningOfPassWriteIndex: n, endOfPassWriteIndex: n + 1 } }
     const pass = p.kind === 'D' ? encoder.beginRenderPass(d) : encoder.beginComputePass(d)
     if (how.empty) return void pass.end()
-    const plain = !how.pipe && !how.strip && !quarter && !how.only && !how.less && !how.draws && !how.seen
+    const plain = !how.pipe && !how.sets && !how.first && !how.strip && !quarter && !how.only && !how.less && !how.draws && !how.seen
     let ok = true, area, id
     if (how.strip) { const a = d.colorAttachments[0] ?? d.depthStencilAttachment; const { w, h } = sizeOf(p.d.colorAttachments[0]?.view ?? a.view); area = [0, h >> 1, w, 8] ; pass.setScissorRect(...area) }
+    how.first?.(pass)
     for (const [m, a] of plain ? p.steps : flat(p.steps)) {
       if (m === 'reset') continue
       if (m === 'setPipeline') { id = pipes.get(a[0])?.id; const q = how.pipe ? how.pipe(a[0]) : a[0]; ok = !!q && (how.only === undefined || how.only.has(id)) && !how.less?.has(id); if (ok) pass.setPipeline(q); continue }
       if (/^draw/.test(m)) { const q = ok && (how.draws ? how.draws.get(a) : [m, a]); if (q) { const n = how.seen?.of(id); if (n >= 0) pass.beginOcclusionQuery(n); pass[q[0]](...q[1]); if (n >= 0) pass.endOcclusionQuery() } continue }
       if (m === 'setScissorRect' && (how.strip || quarter)) continue
       if (m === 'setViewport' && quarter) { pass.setViewport(...a.slice(0, 4).map((x) => x / by), a[4], a[5]); continue }
+      if (m === 'setBindGroup' && how.sets) { pass.setBindGroup(a[0], how.sets(a[1]), ...a.slice(2)); continue }
       pass[m](...a)
     }
     pass.end()
@@ -268,6 +272,44 @@
       for (const [n, h] of Object.entries(bare)) await put('bare alone: ' + n, () => h, { alone: f.bare })
     }
     // How many triangles each way left out, as its program was refused.
+    out.refused = window.refused; return out
+  }
+  /**
+   * The most that colouring only what is new or due can win: the picture is drawn with the finish only where one of a share of its tiles of
+   * eight by eight dots asks for it. Which triangle shows is still found out everywhere. `masked`: nothing is coloured beside those tiles,
+   * as a first draw lays them nearest. Without it a large triangle is coloured whole if one tile asks for it. Asking whether a dot was known
+   * in the last picture isn't in here.
+   */
+  window.dueParts = async () => {
+    kinds.clear(); const f = frame, n = f.names, out = { names: n, main: f.main, bare: f.bare, sum: {}, triangles: {} }, steps = flat(f.passes[f.main].steps)
+    const again_ = JSON.parse(await window.again()); out.again = again_; if (Math.abs(again_[1] / again_[0] - 1) > 0.05) return { ...out, wrong: 'drawn again it draws another number of triangles' }
+    const put = async (name, how, what) => { const [ms] = await time(how, what); (out.sum[name] ??= []).push(+ms.toFixed(3)); if (window.tells) console.warn(name, ms) }
+    const compute = f.passes.filter((p) => p.kind === 'C').flatMap((p) => p.steps.map(([m, a], i) => [m, a, p, i])), mark = compute.find(([m, a]) => m === 'setPipeline' && /fn reaches\(/.test(codes.get(pipes.get(a[0])?.d.compute.module) ?? ''))
+    if (!mark) return { ...out, wrong: 'the step that marks what shows is not there' }
+    const old = mark[1][0], oldSet = mark[2].steps.slice(mark[3]).find(([m]) => m === 'setBindGroup')[1][1], code = codes.get(pipes.get(old).d.compute.module)
+    const due = (share) => `fn due_(at:vec2u)->bool{let t=at/8u;return fract(sin(dot(vec2f(t),vec2f(12.9898,78.233)))*43758.547)<${share};}\n`
+    const seek = 'if((atomicLoad(&bits[word])&bit)==0u){atomicOr(&bits[word],bit);}\n  }\n  workgroupBarrier();'
+    if (!code.includes(seek)) return { ...out, wrong: 'the text that marks is another' }
+    const first = f.passes[f.main].d, c0 = [...first.colorAttachments][0], z = first.depthStencilAttachment, colour = sizeOf(c0.view), deep = sizeOf(z.view)
+    const some = steps.find(([m, a]) => m === 'setPipeline' && pipes.get(a[0])?.d.depthStencil?.depthWriteEnabled), nearest = /greater/.test(pipes.get(some[1][0]).d.depthStencil.depthCompare) ? 1 : 0; out.nearest = nearest
+    const count = async () => Object.values(await drawn(f.main)).reduce((k, w) => k + w.triangles, 0); out.triangles.all = await count()
+    const ways = { 'all of it': {} }
+    for (const share of [0.15, 0.25, 0.35, 0.5]) {
+      const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module: device.createShaderModule({ code: due(share) + code.replace(seek, 'if(due_(at.xy)&&' + seek.slice(3)) }) } })
+      const set = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: entriesOf.get(oldSet) })
+      const lay = await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module: device.createShaderModule({ code: `@vertex fn v(@builtin(vertex_index) i:u32)->@builtin(position) vec4f{return vec4f(f32(i&1u)*4.-1.,f32(i>>1u)*4.-1.,${nearest}.,1.);}` }) },
+        fragment: { module: device.createShaderModule({ code: due(share) + `@fragment fn f(@builtin(position) at:vec4f)->@location(0) vec4f{if(due_(vec2u(at.xy))){discard;}return vec4f(.2,.2,.2,1.);}` }), targets: [{ format: colour.f }] },
+        multisample: { count: colour.s }, primitive: { topology: 'triangle-list' }, depthStencil: { format: deep.f, depthWriteEnabled: true, depthCompare: 'always' } })
+      const less = { pipe: (p) => (p === old ? pipeline : p), sets: (g) => (g === oldSet ? set : g) }
+      ways[`${share * 100} % of the tiles`] = { less }; ways[`${share * 100} % of the tiles, masked`] = { less, main: { first: (pass) => { pass.setPipeline(lay); pass.draw(3) } } }
+      once((p) => (p === mark[2] ? less : {})); await device.queue.onSubmittedWorkDone(); out.triangles[share] = await count()
+    }
+    for (let round = 0; round < (window.rounds ?? 3); round++) {
+      for (const [name, { less, main }] of Object.entries(ways)) await put('whole: ' + name, (p) => (less && p === mark[2] ? less : main && p.i === f.main ? main : {}))
+      await put('whole, no main picture', (p) => (p.i === f.main ? false : {}))
+      await put('whole, neither main nor bare', (p) => (p.i === f.main || p.i === f.bare ? false : {}))
+      await put('whole: all of it, once more', plain)
+    }
     out.refused = window.refused; return out
   }
   /**
