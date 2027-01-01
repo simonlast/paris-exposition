@@ -56,7 +56,6 @@ faded, so one long picture a second was enough and none was younger. A card that
 alone. Played by a made-up clock with a card of 18.5 ms and a page of 5: 28 ms and not 37 at the same pace. Begun
 sooner than there is room, as tried before this, nothing was won: the card had its work in time already.
 
-A million dots in place of 1.2, and the river's mirror leaves out what is under six of its dots, not three. On
-the slowed tour 95.3 % of the screen's turns brought a new picture, 94.8 before (rise 90.8 for 88.6). Side by side
-at normal size nobody could tell the stills apart; three times enlarged, edges are a touch softer. At 0.8 million
-reliefs got soft for only 0.3 ms more.
+A million dots and a river without what is under six dots was tried for an hour and taken back: 95.3 for 94.8 % of
+the screen's turns is not worth a softer picture. Simon, on the page with 1.2: smooth, but it looks bad. So what
+time there is goes into looks now.
