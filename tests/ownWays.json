@@ -46,11 +46,7 @@
     "src/plants/foliage.ts": 1
   },
   "other quality while moving": {
-    "src/app/world.ts": 7,
-    "src/renderer/around.ts": 2,
-    "src/renderer/glass.ts": 7,
     "src/renderer/packAway.ts": 1,
-    "src/renderer/pictures.ts": 1,
-    "src/renderer/riverCamera.ts": 2
+    "src/renderer/pictures.ts": 1
   }
 }

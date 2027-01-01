@@ -56,8 +56,6 @@ import {
   riverMirrorAhead,
   riverMirrorLasts,
   waterPart,
-  mirrorScale,
-  mirrorScaleMoving,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
 import { drawnAt, ratioFor, paceOf, restOf } from '../renderer/dots.ts'
@@ -972,8 +970,8 @@ export async function world(
       // In steps, or each turn of the head would ask the card for a new picture.
       const steps = (most: number, share: number) => 64 * Math.ceil((most * share) / 64)
       target.setSize(
-        steps(Math.min(1024, canvas.width * 0.6), part.w),
-        steps(Math.min(640, canvas.height * 0.6), part.h),
+        steps(Math.min(1280, canvas.width * 0.72), part.w),
+        steps(Math.min(800, canvas.height * 0.72), part.h),
       )
       if (riverFarFromDeck(eye)) reflection.layers.set(skyline)
       else {
@@ -993,16 +991,12 @@ export async function world(
     probe?.end()
   }
   /** Sets a mirror up for an eye, with no more of its picture than the water gives back. */
-  function aimRiverMirror(
-    picture: (typeof riverPictures)[number],
-    eye: T.PerspectiveCamera,
-    scale: number,
-  ) {
-    picture.part = waterPart(eye, scale)
-    return reflectCamera(eye, picture.eye, scale, picture.part)
+  function aimRiverMirror(picture: (typeof riverPictures)[number], eye: T.PerspectiveCamera) {
+    picture.part = waterPart(eye)
+    return reflectCamera(eye, picture.eye, picture.part)
   }
   /** The first mirror shows, now that it is drawn. */
-  function showRiverMirror(eye: T.PerspectiveCamera, scale: number) {
+  function showRiverMirror(eye: T.PerspectiveCamera) {
     const [{ target, eye: reflection }] = riverPictures
     const { uniforms } = water.material
     uniforms.mirror.value = target.texture
@@ -1010,7 +1004,7 @@ export async function world(
     uniforms.mirrorFocal.value = target.height * 0.5 * reflection.projectionMatrix.elements[5]
     uniforms.project.value.multiplyMatrices(reflection.projectionMatrix, reflection.matrixWorldInverse)
     mirrorTime = seconds
-    riverLasts.drawn(eye, scale)
+    riverLasts.drawn(eye)
   }
   const card = over?.gl.getExtension('MARQUETRY_card') as Card | null | undefined
   /** How many dots the page has, and of these so many at each edge that it doesn't show (moved.ts). */
@@ -1109,7 +1103,10 @@ export async function world(
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
           : ratioFor(w, h, devicePixelRatio, true)
-    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage, w, h, devicePixelRatio)
+    const drawn =
+      still || sweep || stage === undefined
+        ? 1
+        : (probe?.drawn ?? drawnAt(stage, w, h, devicePixelRatio))
     part = drawn
     const edge = every > 1 ? edgeOf(w * ratio, ratio) : 0
     fits(w, h, ratio, edge)
@@ -1399,8 +1396,7 @@ export async function world(
     if (reflects && !hides) {
       if (!nextMirror && moved && !mirrorStale && mirrorServes()) {
         const of = riverAhead.begin(camera, waterFrom, riverLasts)
-        if (of > 1 && aimRiverMirror(riverPictures[1], riverAhead.eye, mirrorScaleMoving))
-          nextMirror = { part: 0, of }
+        if (of > 1 && aimRiverMirror(riverPictures[1], riverAhead.eye)) nextMirror = { part: 0, of }
       }
       if (nextMirror) {
         const next = nextMirror
@@ -1408,15 +1404,14 @@ export async function world(
         if (++nextMirror.part === nextMirror.of) {
           nextMirror = undefined
           riverPictures.reverse()
-          showRiverMirror(riverAhead.eye, mirrorScaleMoving)
+          showRiverMirror(riverAhead.eye)
         }
       }
       if (mirrorStale || !mirrorServes()) {
         nextMirror = undefined
-        const scale = still ? mirrorScale : mirrorScaleMoving
-        if (aimRiverMirror(riverPictures[0], camera, scale)) {
+        if (aimRiverMirror(riverPictures[0], camera)) {
           laterOf('river').run(() => drawRiverMirror(riverPictures[0], camera))
-          showRiverMirror(camera, scale)
+          showRiverMirror(camera)
         }
       }
     }
@@ -1459,7 +1454,7 @@ export async function world(
           paint()
         },
       },
-      Math.sqrt(still ? 1 : (probe?.drawn ?? drawn)),
+      Math.sqrt(drawn),
       every > 1
         ? {
             parts: every,

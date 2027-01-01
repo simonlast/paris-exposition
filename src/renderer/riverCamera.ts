@@ -11,10 +11,10 @@ import {
 } from '../archive/surveys/bridgeSurvey.ts'
 import { softer } from './joined.ts'
 export { waterLevel }
-// Leave a guard band for ripples sampling beyond the visible frustum.
-export const mirrorScale = 0.92
-// And a wider one while one moves, so that a picture lasts for some of the way.
-export const mirrorScaleMoving = 0.75
+// Leave a guard band, so wide that a picture lasts for some of the way. Ripples look beyond the visible
+// frustum and need this much of it.
+export const mirrorScale = 0.75
+const ripples = 0.92
 export const riverMirrors = new WeakSet<T.Camera>()
 const surface = new T.Plane(new T.Vector3(0, 1, 0), -waterLevel)
 const plane = new T.Plane(),
@@ -53,9 +53,9 @@ const spot = new T.Vector4()
  * The part of the mirror's picture that any water in the view gives back. From up in the air the river
  * is a narrow band in the view, and all the rest of its mirror would be drawn for nobody.
  */
-export function waterPart(eye: T.PerspectiveCamera, scale = mirrorScale): Part {
+export function waterPart(eye: T.PerspectiveCamera): Part {
   const matrix = clipMatrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
-  const wide = 1 / scale
+  const wide = 1 / mirrorScale
   const low = [wide, wide],
     high = [-wide, -wide]
   for (const { min, max } of waters) {
@@ -92,8 +92,8 @@ export function waterPart(eye: T.PerspectiveCamera, scale = mirrorScale): Part {
   // Water behind a rounded corner of its boxes, or none at all.
   if (low[0] > high[0] || low[1] > high[1]) return whole
   const [across, along] = [aside, upright].map((more, k) => {
-    const from = Math.max(-1, (low[k] - more) * scale),
-      to = Math.min(1, (high[k] + more) * scale)
+    const from = Math.max(-1, (low[k] - more) * mirrorScale),
+      to = Math.min(1, (high[k] + more) * mirrorScale)
     const share = shares.find((share) => 2 * share >= to - from) ?? 1
     const middle = Math.max(share - 1, Math.min(1 - share, (from + to) / 2))
     return { middle, share }
@@ -104,12 +104,7 @@ export function waterPart(eye: T.PerspectiveCamera, scale = mirrorScale): Part {
 
 // Reflection across a horizontal plane negates pitch, roll and the
 // vertical principal point, including any plate crop.
-export function reflectCamera(
-  eye: T.PerspectiveCamera,
-  mirror: T.PerspectiveCamera,
-  scale = mirrorScale,
-  part = whole,
-) {
+export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCamera, part = whole) {
   riverMirrors.add(mirror)
   softer.set(mirror, Math.min(8, 1 / strengthOf(eye)))
   mirror.copy(eye)
@@ -119,10 +114,10 @@ export function reflectCamera(
   mirror.updateMatrixWorld()
   const proj = mirror.projectionMatrix
   const m = proj.elements
-  m[0] *= scale / part.w
-  m[5] *= scale / part.h
-  m[8] = (m[8] * scale + part.x) / part.w
-  m[9] = (part.y - m[9] * scale) / part.h
+  m[0] *= mirrorScale / part.w
+  m[5] *= mirrorScale / part.h
+  m[8] = (m[8] * mirrorScale + part.x) / part.w
+  m[9] = (part.y - m[9] * mirrorScale) / part.h
   const inv = mirror.projectionMatrixInverse.copy(proj).invert()
   // Put the near plane on the Seine, retaining the opposite frustum
   // corner. Otherwise underwater foundations obscure their own reflections.
@@ -154,11 +149,11 @@ export function riverMirrorLasts() {
     lens = new T.Matrix4()
   let turn = -1
   return {
-    drawn(eye: T.PerspectiveCamera, scale: number) {
+    drawn(eye: T.PerspectiveCamera) {
       place.copy(eye.position)
       way.copy(eye.quaternion)
       lens.copy(eye.projectionMatrix)
-      turn = turnLeft(eye, scale)
+      turn = turnLeft(eye)
     },
     /** `from` is how far off the nearest water in the view is, or less. */
     serves: (eye: T.PerspectiveCamera, from = 0) =>
@@ -177,10 +172,10 @@ const stepLeft = (from: number) => Math.max(nearly, 0.08 * from - 0.8)
 // to do for both.
 const leans = (step: number, from: number) => Math.max(0, step - nearly) / Math.max(1, from)
 // What the guard band leaves over at the nearer edge of the picture, for a turn.
-function turnLeft(eye: T.PerspectiveCamera, scale: number) {
+function turnLeft(eye: T.PerspectiveCamera) {
   const { elements } = eye.projectionMatrix
   const half = 1 / Math.max(elements[0], elements[5])
-  return Math.atan(half / scale) - Math.atan(half / mirrorScale)
+  return Math.atan(half / mirrorScale) - Math.atan(half / ripples)
 }
 
 // Each part takes the page nearly as long as a whole mirror, as it goes through the scene again.
@@ -235,7 +230,7 @@ export function riverMirrorAhead() {
       // The share of its way that a mirror gives up in each picture.
       const far = step.place.length()
       const turns = Math.hypot(step.x, step.y) + (stepLeft(from) > nearly ? far / from : 0)
-      const share = Math.max(far / stepLeft(from), turns / turnLeft(camera, mirrorScaleMoving))
+      const share = Math.max(far / stepLeft(from), turns / turnLeft(camera))
       // It has to serve while the next one is drawn, and the last one until it is there.
       if (share > 1.2 || !lasts.serves(later(camera, parts - 2), from)) return 1
       // It would be there too early. The water comes nearer, too.
