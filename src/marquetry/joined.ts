@@ -661,6 +661,8 @@ type Place = {
   massed?: boolean
   // Copies of it stand everywhere, so it is there and stays wherever one goes.
   everywhere?: Everywhere
+  // How many times as far off as others it may be, if all that share this place say so.
+  rough?: number
 }
 // How wide a mass of leaves is, for the store.
 const massOf = ({ massed, cuts }: Place) => {
@@ -948,6 +950,8 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     const { userData } = g
     const moves: number | undefined = userData.moves
     place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
+    const rough: number = userData.rough ?? 1
+    place.rough = told.has(place) ? Math.min(rough, place.rough!) : rough
     told.add(place)
     place.bends ??= userData.bends
     place.massed ||= !!userData.massed && !layersOf(userData.massed)
@@ -2805,7 +2809,7 @@ export function* joining(
         if (item.gone || !shown.has(group)) continue
         const { later, source } = ready
         if (!found.has(place))
-          found.set(place, store!.add(later!(), source, place.everywhere, massOf(place)))
+          found.set(place, store!.add(later!(), source, place.everywhere, massOf(place), place.rough))
         const shape = await found.get(place)!
         // Somebody may have taken it out meanwhile.
         if (item.gone || !shown.has(group)) continue
@@ -3102,7 +3106,10 @@ export function* joining(
                 wait(place, place.ready)
                 continue
               }
-              found.set(place, await store!.add(head, source, place.everywhere, massOf(place)))
+              found.set(
+                place,
+                await store!.add(head, source, place.everywhere, massOf(place), place.rough),
+              )
               continue
             }
             const made = await shapes.get(place)
@@ -3114,7 +3121,10 @@ export function* joining(
               wait(place, { head, source, later })
               continue
             }
-            found.set(place, await store!.add(head, source, place.everywhere, massOf(place)))
+            found.set(
+              place,
+              await store!.add(head, source, place.everywhere, massOf(place), place.rough),
+            )
           }
           const sheet = some[0].sheet!
           const then = function* () {

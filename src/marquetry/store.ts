@@ -57,6 +57,8 @@ export type Shape = Pieces & {
   lean?: Uint8Array
   /** How many copies of it stand in the scene, if that was told. */
   copies?: number
+  /** How many times as far off as others it may be. The errors of its steps are told too small by that. */
+  rough?: number
 }
 type Inner = Shape & {
   number: number
@@ -75,11 +77,14 @@ type Inner = Shape & {
  */
 export type Everywhere = { outline?: number; later: number; share?: number; shade?: boolean }
 /** From which error in metres on the steps of a shape come early. */
-export function laterOf({ later, share }: Everywhere, { steps }: Pick<Shape, 'steps'>) {
+export function laterOf(
+  { later, share }: Everywhere,
+  { steps, rough = 1 }: Pick<Shape, 'steps' | 'rough'>,
+) {
   if (!share) return later
   let largest = 0
   for (let i = 4; i < steps.length; i += 5) largest = Math.max(largest, steps[i])
-  return Math.min(later, share * largest)
+  return Math.min(later, share * largest * rough)
 }
 /** What serves both, if two that share a shape say otherwise. */
 export const everywhereOf = (a?: Everywhere, b?: Everywhere): Everywhere | undefined =>
@@ -185,8 +190,9 @@ const aheadOf = 1 / 32
  * How far off a shape is without a step, as a share of its width, if it has no outline then. `metre` is how
  * long one is in the scene.
  */
-export function offWithout({ steps }: Shape, step: number, metre = 1) {
-  const [radius, error] = steps.subarray(5 * step + 3, 5 * step + 5)
+export function offWithout({ steps, rough = 1 }: Shape, step: number, metre = 1) {
+  const radius = steps[5 * step + 3],
+    error = steps[5 * step + 4] * rough
   const off = error / (2 * radius)
   return error >= coarsest * metre && off >= shapeless ? off : 0
 }
@@ -1055,10 +1061,14 @@ export function storeOf(
     source: Source,
     everywhere?: Everywhere,
     wide?: number,
+    rough = 1,
   ) {
     const pieces = readPieces(head)
     if (wide) pieces.steps = putRight(pieces, wide)
+    // All that chooses goes by these, on the card and here. What has to be there always goes by the true ones.
+    if (rough !== 1) pieces.steps = pieces.steps.map((v, i) => (i % 5 === 4 ? v / rough : v))
     const shape = readied(pieces, source, readerOf) as Inner
+    shape.rough = rough
     shape.everywhere = everywhere
     shape.number = shapes.push(shape) - 1
     worst = undefined
@@ -1197,7 +1207,7 @@ export function storeOf(
       const later = shape.everywhere ? laterOf(shape.everywhere, shape) : Infinity
       const stays = stayed?.(shape)
       for (let step = 0; step < shape.state.length; step++) {
-        const error = shape.steps[5 * step + 4]
+        const error = shape.steps[5 * step + 4] * (shape.rough ?? 1)
         const off = error >= outline ? 1 + error : offWithout(shape, step, metre)
         if (off) worst.push({ shape, step, off })
         else if (error >= later || stays?.(step)) often.push({ shape, step, error })

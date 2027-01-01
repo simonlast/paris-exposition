@@ -7,7 +7,7 @@ import { reader, readPieces } from '../../src/marquetry/file.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { packUp } from '../../src/marquetry/packed.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
-import { storeOf } from '../../src/marquetry/store.ts'
+import { laterOf, offWithout, storeOf } from '../../src/marquetry/store.ts'
 import { notches, notchOf } from '../../src/marquetry/notches.ts'
 import { card } from './card.mjs'
 
@@ -475,6 +475,28 @@ test('What stands everywhere comes once all have an outline, and stays', async (
   const wanted = from(later)
   assert.ok(wanted.length > 1 && wanted.every((s) => shape.here[s]))
   assert.ok(!shape.here.every(Boolean), 'and not the finest')
+})
+
+test('What may be rougher is asked for later, and what has to be there always stays the same', async () => {
+  const { store } = await row(64 * 2 ** 20)
+  const errors = ({ steps }) => Array.from(steps.filter((_, i) => i % 5 === 4))
+  const as = await store.add(head.slice(), inMemory)
+  const later = errors(as).sort((a, b) => b - a)[errors(as).length >> 1]
+  const plain = await store.add(head.slice(), inMemory, { later })
+  const rough = await store.add(head.slice(), inMemory, { later }, undefined, 2)
+  assert.deepEqual(
+    errors(rough),
+    errors(plain).map((e) => e / 2),
+  )
+  for (const [s] of errors(plain).entries()) assert.equal(offWithout(rough, s), offWithout(plain, s))
+  assert.equal(laterOf({ later: 9, share: 0.5 }, rough), laterOf({ later: 9, share: 0.5 }, plain))
+  void store.outlinesNow()
+  for (let k = 0; k < 100; k++) {
+    store.load(1e9)
+    await new Promise((done) => setTimeout(done))
+  }
+  assert.ok(plain.here.some(Boolean) && !plain.here.every(Boolean))
+  assert.deepEqual([...rough.here], [...plain.here])
 })
 
 test('Whoever reads gets more to do before the next picture', async () => {

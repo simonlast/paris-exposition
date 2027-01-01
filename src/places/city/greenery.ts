@@ -9,6 +9,7 @@ import { away, surveyed } from './paris.ts'
 import { chaillot } from './trocadero.ts'
 import avenueTrees from './avenueTrees.json' with { type: 'json' }
 import { distantAir, lcg, pulseGLSL } from './haze.ts'
+import { leavesRough } from '../../renderer/calm.ts'
 
 // Trees far beyond the paths. A lumpy crown with a shaded core stands in for a
 // whole tree. Those within about 120 m of the grounds are `parkTrees`. Loose
@@ -83,7 +84,7 @@ function crown(seed: number, detail: number, sprays = 0, leaves = 1) {
   out.setAttribute('position', new T.BufferAttribute(position, 3))
   out.setAttribute('normal', new T.BufferAttribute(normals, 3))
   // The renderer may then join leaves far off, and leave out those that don't show while one moves.
-  if (sprays) out.userData.massed = true
+  if (sprays) Object.assign(out.userData, { massed: true, rough: leavesRough })
   return out
 }
 
