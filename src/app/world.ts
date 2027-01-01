@@ -969,9 +969,11 @@ export async function world(
   ) {
     probe?.begin('river', gl)
     if (!turn?.part) {
+      // In steps, or each turn of the head would ask the card for a new picture.
+      const steps = (most: number, share: number) => 64 * Math.ceil((most * share) / 64)
       target.setSize(
-        Math.ceil(Math.min(1024, canvas.width * 0.6) * part.w),
-        Math.ceil(Math.min(640, canvas.height * 0.6) * part.h),
+        steps(Math.min(1024, canvas.width * 0.6), part.w),
+        steps(Math.min(640, canvas.height * 0.6), part.h),
       )
       if (riverFarFromDeck(eye)) reflection.layers.set(skyline)
       else {
