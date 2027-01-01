@@ -71,7 +71,6 @@ export type Part = {
   count: number
   // Whether its copies change as the visitor walks.
   refills?: boolean
-  share?: Share
 }
 type Item = {
   mesh: T.Mesh
@@ -80,8 +79,6 @@ type Item = {
   box: T.Box3
   from: number
   to: number
-  // Of a part that thins: how many of its triangles are drawn from how far.
-  share?: Share
   // Of a set that is filled again: where its rows are, and which filling they hold.
   refill?: { set: Several; row: number; held: number; count?: number; own?: T.BufferAttribute }
   // Of a mesh that moves with what it hangs from.
@@ -162,11 +159,6 @@ export interface Versioned extends T.Object3D {
   takeParts(): Part[]
 }
 const versioned = (o: T.Object3D): o is Versioned => 'takeParts' in o
-// Meshes that draw a falling share of their triangles with distance.
-type Share = (distance: number) => number
-const thinning = new WeakMap<T.Object3D, Share>()
-export const thinsBy = (mesh: T.Object3D, share: Share) => void thinning.set(mesh, share)
-export const shareOf = (mesh: T.Object3D) => thinning.get(mesh)
 // Told which camera looks, whenever one does that could see a mesh, also if the mesh is
 // not in the picture: whoever stands with their back to a door still wants it open.
 const watching = new WeakMap<T.Object3D, (camera: T.Camera) => void>()
@@ -467,7 +459,7 @@ export function whyApart(mesh: T.Mesh): string | undefined {
     !hooks.every(
       (h) =>
         trims.has(h) ||
-        (h === mesh.onBeforeRender && (thinning.has(mesh) || watching.has(mesh))) ||
+        (h === mesh.onBeforeRender && watching.has(mesh)) ||
         Object.values(plainHooks).includes(h),
     )
   )
@@ -512,7 +504,6 @@ function carried(mesh: T.Mesh): Part {
       shape: geometry,
       matrix: matrixWorld.toArray(),
       count: 1,
-      share: thinning.get(mesh),
     }
   const { instanceMatrix, instanceColor } = mesh
   const refills = refilled(mesh)
@@ -840,8 +831,8 @@ export type Options = {
 }
 // What changes with what the finish hands it is drawn whole. So is what moves, unless the
 // card chooses: it only has to hear where things stand now.
-const stands = ({ mesh, share, refills, own }: Part, travels: boolean) =>
-  !share && (travels || !(refills || moves(mesh))) && !running.has(own?.name)
+const stands = ({ mesh, refills, own }: Part, travels: boolean) =>
+  (travels || !(refills || moves(mesh))) && !running.has(own?.name)
 // With `least`, shapes of so many triangles or more may be cut in pieces. Those that
 // `find` has in pieces already bring no vertices.
 function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, travels = false) {
@@ -1816,7 +1807,6 @@ export function* joining(
           box,
           from,
           to: boxes.length,
-          share: part.share,
           tell: watching.get(mesh),
           whole,
           fixed: stands(part, travels),
@@ -2481,7 +2471,7 @@ export function* joining(
       const item = items[n]
       if (item.tell && to === group.colour && item.mesh.layers.test(eye.layers)) item.tell(eye)
       if (outside(list, 6 * n)) continue
-      const { mesh, chain, box, from, to: end, share } = item
+      const { mesh, chain, box, from, to: end } = item
       if (!mesh.visible || !mesh.layers.test(eye.layers)) continue
       if (item.gone || !chain.every((o) => o.visible) || hidden?.(box, mesh)) continue
       if (item.steps) {
@@ -2509,25 +2499,11 @@ export function* joining(
         continue
       }
       const one = end - from === 1
-      // The triangles left after the pieces before this one.
-      let left = Infinity
-      if (share) {
-        const total = counts.subarray(from, end).reduce((a, b) => a + b, 0)
-        left =
-          3 *
-          Math.ceil(
-            (total / 3) *
-              share(box.getCenter(middle).distanceTo(ball.center.set(at[12], at[13], at[14]))),
-          )
-      }
       for (let i = from; i < end; i++) {
-        const n = Math.min(counts[i], Math.max(0, left))
-        left -= counts[i]
-        if (!n) break
         if (!one && (!view.intersectsBox(boxes[i]) || hidden?.(boxes[i], mesh))) continue
         to.used[to.many++] = i
-        to.counts[i] = n
-        to.triangles += (n / 3) * copies[i]
+        to.counts[i] = counts[i]
+        to.triangles += (counts[i] / 3) * copies[i]
       }
     }
   }

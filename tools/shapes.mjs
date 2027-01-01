@@ -151,7 +151,6 @@ if (process.send && process.argv[1] === here && process.argv[4]) {
   const { Packer, unpack } = await server.ssrLoadModule('/src/loading/workshop/pack.ts')
   jobs.push({ data: await pack(result), stand, marks: unpack(result.pack).map(mark) })
   // Large shapes go to files by place, and a light version of each stays.
-  const { shareOf } = await server.ssrLoadModule('/src/renderer/joined.ts')
   const { entrance } = await server.ssrLoadModule('/src/app/flight.ts')
   const one = (g) => {
     const packer = new Packer()
@@ -160,7 +159,7 @@ if (process.send && process.argv[1] === here && process.argv[4]) {
   }
   const parted = await split(
     jobs,
-    placesIn(scene, shareOf),
+    placesIn(scene),
     new T.Vector3(entrance.x, entrance.y, entrance.z),
     one,
   )
@@ -196,7 +195,10 @@ const draws = /^src\/marquetry\//
 export const fitting = (known, now, near) => {
   const fits = (from, may) =>
     Object.entries(from).every(([file, mark]) => (may && draws.test(file)) || now(file) === mark)
-  return known.find(({ from }) => fits(from)) ?? (near ? known.find(({ from }) => fits(from, true)) : undefined)
+  return (
+    known.find(({ from }) => fits(from)) ??
+    (near ? known.find(({ from }) => fits(from, true)) : undefined)
+  )
 }
 // The same word as in library.mjs. Never for a site.
 const near = process.env.LIBRARY === 'near' && !process.env.CI
@@ -307,8 +309,7 @@ async function findShapes(root) {
   }
   const whole = known.filter(
     (k) =>
-      k.tools === tools &&
-      [...k.made, ...(k.later ?? [])].every((m) => existsSync(join(store, m.file))),
+      k.tools === tools && [...k.made, ...(k.later ?? [])].every((m) => existsSync(join(store, m.file))),
   )
   let found = fitting(whole, now, near)
   if (!found) {

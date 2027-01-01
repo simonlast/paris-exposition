@@ -19,8 +19,6 @@ const errors = [
   { error: 0.025, from: 0 },
   { error: 0.0125, from: 0 },
 ]
-// Leaves that are drawn in falling numbers keep as many as this distance shows.
-const leaves = { least: 65, most: 260 }
 
 const arraysOf = (g) => [['index', g.index], ...Object.entries(g.attributes)].filter(([, a]) => a?.array)
 export const mark = (g) => {
@@ -32,36 +30,33 @@ export const mark = (g) => {
   return hash.digest('hex')
 }
 
-/** Where every shape of the scene stands, how large, and what thins it out. */
-export function placesIn(scene, shareOf) {
+/** Where every shape of the scene stands, and how large. */
+export function placesIn(scene) {
   const found = new Map()
   const m = new T.Matrix4()
-  const use = (g, matrix, share, fixed = true) => {
+  const use = (g, matrix, fixed = true) => {
     if (!g.boundingSphere) g.computeBoundingSphere()
     const place = found.get(g) ?? {
       balls: [],
       scale: 0,
-      shares: new Set(),
       fixed: true,
     }
     found.set(g, place)
     place.balls.push(g.boundingSphere.clone().applyMatrix4(matrix))
     place.scale = Math.max(place.scale, matrix.getMaxScaleOnAxis())
-    place.shares.add(share)
     place.fixed &&= fixed
     return place
   }
   scene.updateMatrixWorld(true)
   scene.traverse((o) => {
     if (!o.isMesh || !o.geometry?.attributes.position) return
-    const share = shareOf(o)
-    if (!o.isInstancedMesh) return void use(o.geometry, o.matrixWorld, share)
+    if (!o.isInstancedMesh) return void use(o.geometry, o.matrixWorld)
     const still = o.instanceMatrix.usage === T.StaticDrawUsage
     for (let i = 0; i < o.count; i++) {
       o.getMatrixAt(i, m)
-      use(o.geometry, m.premultiply(o.matrixWorld), share, still)
+      use(o.geometry, m.premultiply(o.matrixWorld), still)
     }
-    if (!o.count) use(o.geometry, o.matrixWorld, share, false)
+    if (!o.count) use(o.geometry, o.matrixWorld, false)
   })
   return found
 }
@@ -155,16 +150,7 @@ async function lightOf(g, place, begin, simplify) {
   if (!g.boundingBox) g.computeBoundingBox()
   if (!g.boundingSphere) g.computeBoundingSphere()
   const away = Math.min(...place.balls.map((b) => Math.max(0, b.center.distanceTo(begin) - b.radius)))
-  const { shares } = place
   const index = g.index?.array ?? Uint32Array.from({ length: count }, (_, i) => i)
-  const [share] = shares
-  if (share) {
-    if (shares.size > 1) return
-    // The leaves lie in scattered order, so the first ones are the ones to keep.
-    const far = Math.min(leaves.most, Math.max(leaves.least, away * 0.9))
-    const kept = 3 * Math.ceil((count / 3) * share(far))
-    return kept < count * 0.7 ? { light: only(g, index.subarray(0, kept)), error: 0, far } : undefined
-  }
   const { normal, color } = g.attributes
   const { kept, error } = await simplify({
     index: Uint32Array.from(index),

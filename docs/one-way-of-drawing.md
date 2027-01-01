@@ -66,6 +66,6 @@ Counted in the live fair on 31 December: what is drawn by itself, and in the cod
 
 The order is that of cost in the audit: 2 and 4 with 3, then 12 and 13, then 5 to 7, then the rest. Moser's garden comes first as a whole place, beside the old.
 
-The list had 104 places on 31 December (103 were counted, a lighter lamp for the river was missed), 83 after shared-way-1, 78 with plants-shared-1, 70 with one-shape-1 and 52 with at-rest-1: 18 of them are plants. The largest groups left are copies chosen by the page, things that do something of their own when drawn, and the plants' own shapes for mirrors and shadows.
+The list had 104 places on 31 December (103 were counted, a lighter lamp for the river was missed), 83 after shared-way-1, 78 with plants-shared-1, 70 with one-shape-1, 52 with at-rest-1 and 46 with own-shade-1: 18 of them are plants. The largest groups left are copies chosen by the page, things that do something of their own when drawn, and the plants' own shapes for mirrors and shadows.
 
 Drawn by itself and kept so on purpose: nothing yet. If one has to stay, it is named here with the reason.

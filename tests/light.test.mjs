@@ -32,7 +32,7 @@ test('large shapes are split into a light version and the shape itself, unchange
   }
   const parted = await split(
     [{ data, marks, stand: shapes }],
-    placesIn(scene, () => undefined),
+    placesIn(scene),
     new T.Vector3(0, 0, 80),
     one,
   )

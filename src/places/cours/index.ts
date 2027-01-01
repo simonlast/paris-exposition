@@ -13,7 +13,6 @@ import { africaFrame, africaPavilion } from '../albert/africa.ts'
 import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { thinsBy } from '../../renderer/joined.ts'
 import { drawTogether } from '../../renderer/seeThrough.ts'
 import { group, within } from '../../kit/kit.ts'
 import type { Finishes } from '../../kit/streetMaterials.ts'
@@ -279,21 +278,6 @@ export function coursFrames() {
     monaco: site(mo, 0, -monaco.depth / 2, 180),
   }
 }
-// Leaves shrink below a pixel with distance. Draw a falling share of them
-// over their dark cores. Raise `near` for denser planting further away.
-export const planting = { near: 45, least: 0.12 }
-function thin(mesh: T.Mesh) {
-  const total = mesh.geometry.index!.count / 3
-  const centre = new T.Vector3()
-  const kept = (distance: number) =>
-    Math.min(1, Math.max(planting.least, planting.near / Math.max(1, distance)))
-  thinsBy(mesh, kept)
-  mesh.onBeforeRender = (_renderer, _scene, camera) => {
-    centre.copy(mesh.geometry.boundingSphere!.center).applyMatrix4(mesh.matrixWorld)
-    const share = kept(centre.distanceTo(camera.position))
-    mesh.geometry.setDrawRange(0, 3 * Math.ceil(total * share))
-  }
-}
 // Each building as finished castings. The workshop may cast them ahead of time.
 export const coursForms = {
   Poland: () => polandPavilion(),
@@ -543,7 +527,8 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
       if (name === 'Britain ridge' || name === 'Autriche roof' || name === 'Monaco roof glass')
         mesh.userData.sheer = true
       if (panes[name]?.includes(finish)) mesh.userData.sheer = true
-      if (finish === 'leaf') thin(mesh)
+      // Loose leaves: from afar a few larger ones stand for many.
+      if (finish === 'leaf') mesh.geometry.userData.massed = true
       mesh.userData.shopGlass = finish === 'pane'
       if (finish === 'pane') drawTogether(mesh)
       scene.add(mesh)
