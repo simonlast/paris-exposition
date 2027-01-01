@@ -10,7 +10,7 @@ function trial(there = true) {
     go: () => did.push('go'),
     drop: () => did.push('drop'),
   }
-  return { did, last: lastPicture(over, () => time), at: (ms) => (time = ms) }
+  return { did, last: lastPicture(over, 1500, () => time), at: (ms) => (time = ms) }
 }
 
 test('Whoever flies or walks never leaps, whoever jumps does', () => {
@@ -30,10 +30,13 @@ test('The last picture stays until the new place is complete, and goes once', ()
   last.drawn(true)
   assert.deepEqual(did, ['take', 'go'])
 })
-test('It never stays longer than .6 s, and not at all if there is none or a photograph opens', () => {
+test('It never stays longer than it may, and not at all if there is none or a photograph opens', () => {
   const late = trial()
   late.last.stay()
-  late.at(600)
+  late.at(1499)
+  late.last.drawn(false)
+  assert.ok(late.last.holds())
+  late.at(1500)
   late.last.drawn(false)
   assert.deepEqual(late.did, ['take', 'go'])
   const none = trial(false)

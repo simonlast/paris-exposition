@@ -1781,7 +1781,7 @@ export async function world(
     waited = what
   }
   // In the calm fair nobody sees how a place comes together after a jump.
-  const stays = calmFair?.cover ? lastPicture(overScene(canvas)) : undefined
+  const stays = calmFair?.cover ? lastPicture(overScene(canvas), calmFair.cover) : undefined
   if (stays) stillLast = stays.holds
   let coveredFor: string | undefined
   const placeLacks = () => {
