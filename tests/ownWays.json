@@ -2,10 +2,7 @@
   "levels of its own (LOD, Tiers, Crowd)": {},
   "copies chosen by the page": {
     "src/places/bridge/bridgeLights.ts": 2,
-    "src/plants/bedding.ts": 1,
-    "src/plants/lawns.ts": 2,
-    "src/plants/meadow.ts": 2,
-    "src/plants/treeCrown.ts": 5,
+    "src/plants/treeCrown.ts": 2,
     "src/renderer/finish/motes.ts": 1,
     "src/renderer/glass.ts": 1
   },
@@ -19,14 +16,11 @@
     "src/renderer/steady.ts": 1
   },
   "a second shape for mirrors or shadows": {
-    "src/app/world.ts": 3,
+    "src/app/world.ts": 2,
     "src/kit/kit.ts": 1,
-    "src/kit/streetMaterials.ts": 2,
-    "src/plants/bedding.ts": 3,
-    "src/plants/treeCrown.ts": 2
+    "src/kit/streetMaterials.ts": 1
   },
   "put away by the page": {
-    "src/plants/bedding.ts": 1,
     "src/renderer/staticBatches.ts": 1
   },
   "soft edges": {

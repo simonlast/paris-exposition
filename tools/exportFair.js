@@ -4,6 +4,7 @@ import { insidePomone } from '../src/places/pomone/pomone'
 import { grownTrees } from '../src/plants/foliage'
 import { crownGeometry, leafShape, speciesOf } from '../src/plants/crownNumbers'
 import { crownGrowth } from '../src/plants/neighbours'
+import { woodGeometry } from '../src/plants/treeMesh'
 
 // The fair for tools/light/tracer: every shape once, with the places where it stands. Trees carry
 // each leaf as grown. The tracer bends them as the page does, and leaves out what neighbours take.
@@ -12,7 +13,8 @@ import { crownGrowth } from '../src/plants/neighbours'
 function clear(scene) {
   const out = []
   scene.traverse((m) => {
-    if (!m.isMesh || !m.visible || !m.geometry.attributes.position || m.userData.tooThin) return
+    if (!m.isMesh || !m.geometry.attributes.position || m.userData.tooThin) return
+    if (!m.visible && !m.userData.standsForAll) return
     const mat = Array.isArray(m.material) ? m.material[0] : m.material
     if (mat?.color && (mat.transparent || m.userData.sheer)) out.push([m, mat])
   })
@@ -59,9 +61,9 @@ export async function exportFair() {
     tint = new T.Color()
   for (const [m, mat, only] of [...solid(scene), ...clear(scene)].flatMap(alone)) {
     // Trees come below, with all their leaves.
-    if (m.name === 'Trees · mirror and shadow') continue
+    if (/^Trees \d+ · /.test(m.name)) continue
     // The page draws beds and hedges in full close by.
-    const g = m.geometry
+    const g = m.userData.masses ?? m.geometry
     const { position, uv, color } = g.attributes
     const vc = mat.vertexColors ? color : null
     const toned = vc && mat.userData.toned
@@ -174,17 +176,12 @@ async function crowns(scene) {
   const out = []
   const forms = new Map()
   scene.traverse((m) => {
-    if (m.userData.crown && !forms.has(+m.name.split(' ')[1]))
-      forms.set(+m.name.split(' ')[1], m.userData.trees)
+    if (m.userData.crown) forms.set(parseInt(m.name.slice(6)), m)
   })
-  const woods = new Map()
-  scene.traverse((m) => {
-    const [, form] = /^Trees (\d+) · wood$/.exec(m.name) ?? []
-    // The third level has all but the thinnest twigs.
-    if (form !== undefined) woods.set(+form, [...(woods.get(+form) ?? []), m.geometry])
-  })
-  for (const [form, { image }] of forms) {
+  for (const [form, { count, instanceMatrix, geometry }] of forms) {
     const tree = grown[form]
+    // A feathery crown shows its twigs.
+    const thin = speciesOf(form) === 2 ? 0.25 : 1
     const shape = (g) => {
       const index = Uint32Array.from(g.index.array)
       const { position } = g.attributes
@@ -228,16 +225,18 @@ async function crowns(scene) {
       species: speciesOf(form),
       count: tree.count,
       radius: tree.radius,
-      wood: limbs(woods.get(form)[2]),
+      // All but the thinnest twigs.
+      wood: limbs(woodGeometry(tree, 0.0066 * thin, false, 1)),
       // From across a street its boughs are enough.
-      boughs: limbs(woods.get(form)[6]),
+      boughs: limbs(woodGeometry(tree, 0.055 * thin, true, 3)),
       leaves: leaves('star', tree.count, 1),
       // Far off a tenth of the leaves, as large together.
       far: leaves('fan', Math.ceil(tree.count / 10), 10 ** 0.5),
-      places: Array.from({ length: image.height }, (_, i) =>
+      places: Array.from({ length: count }, (_, i) => {
         // Its matrix, share, habit, block of the sun, and block of what its neighbours leave of it.
-        Array.from(image.data.subarray(24 * i, 24 * i + 20)),
-      ),
+        const [habit, block] = geometry.attributes.standing.array.subarray(4 * i)
+        return [...instanceMatrix.array.subarray(16 * i, 16 * i + 16), 1, habit, 0, block]
+      }),
     })
   }
   return out

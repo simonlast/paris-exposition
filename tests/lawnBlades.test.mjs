@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { grow, plantBedding } from '../src/plants/bedding.ts'
-import { gone, standing } from '../src/plants/meadow.ts'
-import { mostAt } from '../src/plants/lawns.ts'
+import { grow, plantBedding, raisePlants } from '../src/plants/bedding.ts'
+import { bladesOf, gone, plainOff, standing, standingGLSL } from '../src/plants/blades.ts'
 
 // A lawn on a slope of tiles that differ in size, turn, height and colour, and uncut grass beside it.
 const tile = (i, j) => ({
@@ -23,83 +22,119 @@ grow('rough', plants.slice(400))
 
 const scene = new T.Scene()
 const show = plantBedding(scene, { value: 0 })
-// Those that hold every tile with all its blades.
 const lawns = scene.children.filter((m) => /^Bedding · (sward|rough)$/.test(m.name))
 
-// All that is said of a tile, and the triangles of it that are drawn.
-const matrix = new T.Matrix4()
-function* tilesOf(mesh) {
-  const parts = [mesh.instanceMatrix, mesh.instanceColor, mesh.geometry.getAttribute('dim')]
-  for (let k = 0; k < mesh.count; k++)
-    yield {
-      key: parts.map(({ array, itemSize: n }) => array.slice(n * k, n * k + n).join()).join('|'),
-      matrix: mesh.getMatrixAt(k, matrix) ?? matrix.fromArray(mesh.instanceMatrix.array, 16 * k),
+test('Each tile of a lawn stands once, for everybody, and who walks changes nothing', () => {
+  const matrix = new T.Matrix4(),
+    places = new Set()
+  for (const mesh of lawns) {
+    const { dim } = mesh.geometry.attributes
+    for (let k = 0; k < mesh.count; k++) {
+      mesh.getMatrixAt(k, matrix)
+      const [x, y, z] = matrix.elements.slice(12)
+      const one = plants.find((p) => Math.hypot(p.x - x, p.y - y, p.z - z) < 1e-4)
+      places.add(one)
+      // Its colour and its shade came along.
+      assert.equal(mesh.instanceColor.getX(k), Math.fround(new T.Color(one.colour).r))
+      assert.ok(Math.abs(dim.getX(k) - one.shade) < 0.005)
     }
-}
-const root = new T.Vector3()
+  }
+  assert.equal(places.size, plants.length)
+  assert.equal(
+    lawns.reduce((sum, { count }) => sum + count, 0),
+    plants.length,
+  )
+  const versions = () => lawns.map((m) => [m.count, m.instanceMatrix.version])
+  const before = versions()
+  for (const x of [6, 9]) show(new T.Vector3(x, 1.6, 6))
+  assert.deepEqual(versions(), before)
+})
 
-test('Near a lawn every blade that stands is drawn, once, and few that do not', () => {
-  for (const at of [
-    [6, 1.6, 6],
-    [6.2, 1.6, 6.1],
-    [0, 0.5, 13],
-    [6, 6, 6],
-    [-7, 1.6, 6],
-    [-20, 1.6, 6],
-    [6, 1.6, 6],
-  ]) {
-    const eye = new T.Vector3(...at)
-    show(eye)
-    const drawn = new Map()
-    let all = 0
-    for (const mesh of scene.children.filter((m) => m.visible && /sward|rough/.test(m.name)))
-      for (const { key } of tilesOf(mesh)) {
-        assert.ok(!drawn.has(key), 'A tile is drawn twice')
-        const { index, attributes } = mesh.geometry
-        const blades = new Set()
-        for (let i = 0; i < index.count; i += 3)
-          blades.add([0, 1, 2].map((n) => attributes.position.getX(index.getX(i + n)).toFixed(4)).join())
-        drawn.set(key, blades)
-        all += index.count / 3
+const tiles = ['sward', 'rough'].map((kind) => raisePlants().find((g) => g.name === 'Bedding · ' + kind))
+/** The blades of a shape, each of so many vertices: where it has its root, and its rank. */
+function bladesIn({ index, attributes: { position, normal } }, vertices, count = index.count) {
+  const found = new Map()
+  for (let i = 0; i < count; i += 3) {
+    const three = [0, 1, 2].map((c) => index.getX(i + c))
+    // Triangles are laid in pairs, and some have none beside them.
+    if (new Set(three).size < 3) continue
+    const v = Math.floor(three[0] / vertices) * vertices
+    const key = [position.getX(v), position.getY(v), position.getZ(v)].map((c) => c.toFixed(4)).join()
+    if (!found.has(key)) found.set(key, normal.getY(v))
+  }
+  return found
+}
+
+test('From each distance on a lawn has every blade that stands there, and few others', () => {
+  for (const [i, tile] of tiles.entries()) {
+    const vertices = [3, 5][i]
+    const all = bladesIn(tile, vertices)
+    const levels = bladesOf(tile).plain.map(({ error, shape, range }) => ({
+      from: error / plainOff(1),
+      own: bladesIn(shape(), vertices, range[1]),
+    }))
+    levels.forEach(({ from, own }, k) => {
+      // What is drawn up to the next level.
+      const until = levels[k + 1]?.from ?? Infinity
+      let most = 0
+      for (const [root, rank] of all) {
+        if (from < gone && rank < standing(from)) assert.ok(own.has(root), `gone from ${from} m`)
+        if (rank < standing(from) + 0.02) most++
       }
-    let standingNow = 0
-    for (const lawn of lawns)
-      for (const { key, matrix } of tilesOf(lawn)) {
-        const { index, attributes } = lawn.geometry
-        for (let i = 0; i < index.count; i += 3) {
-          const v = index.getX(i)
-          root.fromBufferAttribute(attributes.position, v).applyMatrix4(matrix)
-          const away = root.distanceTo(eye)
-          if (away >= gone || attributes.normal.getY(v) >= standing(away)) continue
-          standingNow++
-          const id = [0, 1, 2].map((n) => attributes.position.getX(index.getX(i + n)).toFixed(4)).join()
-          assert.ok(drawn.get(key)?.has(id), `A blade ${away.toFixed(2)} m from ${at} is missing`)
-        }
-      }
-    if (at[1] === 1.6 && at[0] === 6) assert.ok(all < 3 * standingNow, `${all} for ${standingNow}`)
+      assert.ok(own.size <= Math.max(1, most), `${own.size} from ${from} to ${until} m`)
+      for (const root of own.keys()) assert.ok(all.has(root))
+    })
+    assert.equal(levels[0].own.size, all.size)
+    assert.equal(levels.at(-1).own.size, 1)
   }
 })
 
-test('Every set of tiles has room for as many as are ever that near', () => {
-  const plots = [0, 40].map((at) => {
-    const plot = new T.InstancedMesh(new T.BufferGeometry(), new T.MeshBasicMaterial(), 400)
-    for (let i = 0; i < 400; i++)
-      plot.setMatrixAt(
-        i,
-        new T.Matrix4().setPosition(at + 0.55 * (i % 20), 0, 0.55 * Math.floor(i / 20)),
+test("A lawn at one's feet is never bare", () => {
+  for (const tile of tiles) {
+    const { shape, plain } = bladesOf(tile)
+    const { later } = shape.userData.everywhere
+    const kept = plain.find(({ error }) => error >= later)
+    assert.ok(kept.range[1] > 0.12 * tile.index.count)
+  }
+  // The gardens beyond as well, and each lawn that stands.
+  for (const { geometry } of lawns) assert.ok(geometry.userData.everywhere)
+})
+
+test('A shape of many tiles has each of them turned and moved as a copy of it would be', () => {
+  const [tile] = tiles
+  const places = [0, 1, 2, 3].map((quarters) => ({ x: 2 * quarters, z: -quarters, quarters }))
+  const own = bladesIn(bladesOf(tile, places).plain[0].shape(), 3)
+  const should = new Set()
+  const at = new T.Vector3()
+  for (const { x, z, quarters } of places) {
+    const moved = new T.Matrix4().makeRotationY((quarters * Math.PI) / 2).setPosition(x, 0, z)
+    for (const root of bladesIn(tile, 3).keys())
+      should.add(
+        at
+          .fromArray(root.split(',').map(Number))
+          .applyMatrix4(moved)
+          .toArray()
+          .map((c) => c.toFixed(3))
+          .join(),
       )
-    plot.boundingSphere = new T.Sphere(new T.Vector3(at + 5, 0, 5), 8)
-    return plot
-  })
-  const most = mostAt(plots)
-  assert.deepEqual(
-    most,
-    [...most].sort((a, b) => a - b),
+  }
+  let strays = 0
+  for (const root of own.keys())
+    strays += !should.has(
+      root
+        .split(',')
+        .map((c) => Number(c).toFixed(3))
+        .join(),
+    )
+  // Some round the other way.
+  assert.ok(
+    own.size > 3.9 * bladesIn(tile, 3).size && strays < 0.25 * own.size,
+    `${strays} of ${own.size}`,
   )
-  // Tiles nearer than 2.6 m to somebody in the middle of a plot, and all of one plot from there.
-  let there = 0
-  for (let i = 0; i < 400; i++)
-    there += Number(Math.hypot(0.55 * (i % 20) - 5, 0.55 * Math.floor(i / 20) - 5) < 2.6)
-  assert.ok(most[0] >= there && most[0] < 6 * there, `${most[0]} for ${there}`)
-  assert.ok(most.at(-1) >= 400 && most.at(-1) <= 800)
+})
+
+test('The shader lets blades down as they are left out', () => {
+  const shader = Function('away', 'pow', 'min', 'return ' + standingGLSL)
+  for (let away = 0.1; away < 45; away += 0.1)
+    assert.ok(Math.abs(shader(away, Math.pow, Math.min) - standing(away)) < 1e-9)
 })

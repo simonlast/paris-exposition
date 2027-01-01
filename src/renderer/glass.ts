@@ -1,8 +1,7 @@
 import * as T from 'three'
-import { leavesInGlass, reflectedCity } from '../kit/kit.ts'
+import { reflectedCity } from '../kit/kit.ts'
 import { freely, type Allowance } from '../marquetry/allowance.ts'
 import { softer } from './joined.ts'
-import type { PlantsFor } from './around.ts'
 import { oppositeGLSL, oppositePictures, type TakenStreet } from './opposite.ts'
 import { paneMasks } from './paneMask.ts'
 import { takePanes } from './panes.ts'
@@ -796,18 +795,11 @@ export type WindowUpdate = {
   /** The eye has leapt and its picture is still rough. Only windows without a mirror get one. */
   landing?: boolean
   hidden?: (box: T.Box3) => boolean
-  /** Puts out the leaves that a mirror shows from its place, before each of its pictures. */
-  plant: (eye: T.Vector3, frustum: T.Frustum, mirror: PlantsFor) => void
   /** Asked before a picture is drawn that would only be a better one. Without it, all may come. */
   allowance?: Allowance
 }
-const clipped = new T.Matrix4(),
-  sight = new T.Frustum()
-/** What a mirror's camera takes in. The next call changes it. */
-const seenBy = ({ projectionMatrix, matrixWorldInverse }: T.Camera) =>
-  sight.setFromProjectionMatrix(clipped.multiplyMatrices(projectionMatrix, matrixWorldInverse))
-// Beside what is on every layer. Plants are the same as the visitor sees, not a rough stand-in.
-export const seenInGlass = () => [reflectedCity, leavesInGlass]
+// Beside what is on every layer.
+export const seenInGlass = () => [reflectedCity]
 export function windowMirrors(scene: T.Scene, sheets: Sheets) {
   const { street } = sheets
   const farOnes = glints(scene, sheets),
@@ -1110,7 +1102,7 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     return due.length > 0 || half !== undefined
   }
   // Draws them, and tells whether another frame would still sharpen something.
-  function reflect({ renderer, scene, eye, frustum, light, plant }: WindowUpdate) {
+  function reflect({ renderer, scene, eye, frustum, light }: WindowUpdate) {
     const { width, height } = renderer.domElement
     for (const { s, small, box, pixels, parts, panes } of due) {
       behind(eye, s.normal, s.offset, mirror)
@@ -1137,12 +1129,6 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       const from = image.setFromMatrixPosition(eye.matrixWorld)
       const coarser = coarserIn(panes, s.normal, s.offset, from)
       softer.set(mirror, coarser)
-      plant(mirror.position, seenBy(mirror), {
-        of: s,
-        coarser,
-        viewer: { place: eye.position, view: frustum },
-        windows: small ? undefined : looks,
-      })
       renderStatic(renderer, scene, mirror)
       s.held.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
       const u = s.material.uniforms
@@ -1165,7 +1151,6 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
       paneMasks.delete(mirror)
       softer.delete(mirror)
       street.aim(half, mirror)
-      plant(mirror.position, seenBy(mirror), { of: street, coarser: 1 })
       street.draw(renderer, scene, mirror, half, light)
     }
     street.takeIn(renderer, mirror)
@@ -1179,9 +1164,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     street.renew()
   }
   /** The street of one half as its file has it, for tools/makeMirrors.mjs. */
-  const take = (renderer: T.WebGLRenderer, plant: WindowUpdate['plant'], id: number) => {
+  const take = (renderer: T.WebGLRenderer, id: number) => {
     street.aim(id, mirror)
-    plant(mirror.position, seenBy(mirror), { of: street, coarser: 1 })
     paneMasks.delete(mirror)
     street.draw(renderer, scene, mirror, id, 'walk')
     return street.place(id)
@@ -1263,7 +1247,7 @@ void main(){${bend}
     near = false,
     stale = false,
     whole = false
-  function prepare({ renderer, scene, eye, frustum, light: now, hidden, plant }: WindowUpdate) {
+  function prepare({ renderer, scene, eye, frustum, light: now, hidden }: WindowUpdate) {
     near = eye.position.distanceTo(camera.position) < 40
     const seen = (material.visible = frustum.intersectsSphere(bounds) && !hidden?.(extent))
     // Each side is a drawing of the whole fair, for whoever comes near or looks from afar.
@@ -1292,7 +1276,6 @@ void main(){${bend}
       for (const last = first ? 6 : face + 1; face < last; face++) {
         renderer.setRenderTarget(flat)
         const side = camera.children[face] as T.PerspectiveCamera
-        plant(camera.position, seenBy(side), { of: camera, coarser: 1 })
         renderStatic(renderer, scene, side)
         target.texture.generateMipmaps = face === 5
         copy.material.uniforms.picture.value = flat.texture

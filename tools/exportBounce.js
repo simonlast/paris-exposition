@@ -4,7 +4,10 @@ import { castIron } from '../src/places/bridge/bridgeIron'
 import { district } from '../src/places/district'
 import { loadGilding } from '../src/kit/gilding'
 import { loadForms } from '../src/places/architectureForms'
-import { foliageTexture } from '../src/plants/foliage'
+import { foliageTexture, grownTrees } from '../src/plants/foliage'
+import { crownGeometry, leafShape, speciesOf } from '../src/plants/crownNumbers'
+import { raisePlants } from '../src/plants/bedding'
+import { woodGeometry } from '../src/plants/treeMesh'
 import { insidePomone } from '../src/places/pomone/pomone'
 import { parisLight } from '../src/light/parisLight'
 import { loadCity } from '../src/places/city/paris'
@@ -93,6 +96,27 @@ async function statues(scene) {
 // Trees further out than this give no shade on what is traced.
 const outside = (x, z) => x < -740 || x > 460 || z < -330 || z > 610
 
+/** Crowns and grass are pieces that only the card has, and wood holds its plainer versions as well. */
+async function plainPlants(scene) {
+  const { trees } = await grownTrees()
+  const tiles = raisePlants()
+  for (const m of scene.children) {
+    if (/^Bedding · (sward|rough)$/.test(m.name)) {
+      // The blades lie in the order in which they are let down. As many stand 22 m away.
+      const tile = tiles.find((g) => g.name === m.name)
+      m.userData.masses = tile.clone().setIndex(tile.index.clone())
+      m.userData.masses.index.array = tile.index.array.slice(
+        0,
+        3 * Math.round(0.0137 * tile.index.count),
+      )
+    }
+    const [, form, part] = /^Trees (\d+) · (wood|leaves)$/.exec(m.name) ?? []
+    if (part === 'wood') m.userData.masses = woodGeometry(trees[form], 0.055, true, 3)
+    if (part === 'leaves')
+      m.userData.masses = crownGeometry(trees[form], 240, leafShape('pair', speciesOf(+form)), 0.9)
+  }
+}
+
 export async function assembled() {
   await Promise.all([loadForms(), loadCity().houses])
   const renderer = new T.WebGLRenderer()
@@ -105,6 +129,7 @@ export async function assembled() {
     castIron(),
   )
   await statues(scene)
+  await plainPlants(scene)
   scene.updateMatrixWorld(true)
   return scene
 }
@@ -113,11 +138,10 @@ export async function assembled() {
 // each form, and the matrix of each of its trees.
 function crownsOf(scene) {
   const forms = new Map()
-  scene.traverse(({ name, userData: { trees, crown } }) => {
+  scene.traverse(({ name, count, instanceMatrix, userData: { crown } }) => {
     if (!crown) return
-    const { data, height } = trees.image
-    const rows = Array.from({ length: height }, (_, i) =>
-      Array.from(data.subarray(24 * i, 24 * i + 16), (v) => +v.toFixed(4)),
+    const rows = Array.from({ length: count }, (_, i) =>
+      Array.from(instanceMatrix.array.subarray(16 * i, 16 * i + 16), (v) => +v.toFixed(4)),
     ).filter((m) => !outside(m[12], m[14]))
     forms.set(+name.split(' ')[1], { crown: crown.toArray(), trees: rows })
   })
@@ -129,24 +153,25 @@ export const exportCrowns = async () => crownsOf(await assembled())
 export function solid(scene) {
   const meshes = []
   scene.traverse((m) => {
-    if (!m.isMesh || !m.visible || !m.geometry.attributes.position) return
+    if (!m.isMesh || !(m.visible || m.userData.standsForAll) || !m.geometry.attributes.position) return
     const mat = Array.isArray(m.material) ? m.material[0] : m.material
     if (!mat?.color || mat.transparent) return
     // The lining of a room with its own light has no shadows, but closes it.
     if (!m.castShadow && !m.receiveShadow && !m.userData.lining) return
     // Rods too thin for the sun's map as well.
     if (m.userData.tooThin) return
+    // Blades over ground that has their colour.
+    if (m.name.endsWith(' of the gardens')) return
     // Copies of the city that only the sun sees.
     if (m.name.startsWith('Shade of ')) return
     // Cloth that lets the day through, such as the British cotton ceiling.
     if (m.userData.sheer) return
     // The outer copy of a stained window. Its light goes through the inner one.
     if (mat.userData.glass === 'outer') return
-    // Crowns come once, as the leaves that cast shadows. The coarse copy for
-    // mirrors would thicken them, and close leaves are placed by the shader.
+    // Leaves within reach of the visitor are listed for them alone.
     const key = mat.customProgramCacheKey()
     if (farCity.has(m.name)) return
-    if (key === 'tree-leaf-pull' || (key === 'tree-leaf' && !m.castShadow)) return
+    if (key === 'tree-leaf' && !m.castShadow) return
     meshes.push([m, mat])
   })
   return meshes

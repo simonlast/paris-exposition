@@ -3,9 +3,7 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import * as T from 'three'
 import { again } from '../loading/arrive.ts'
 import { file } from '../loading/files.ts'
-import { closeCity, reflectedCity } from '../kit/kit.ts'
-import { lampShadow } from '../places/bridge/bridgeLights.ts'
-import type { ForPool, PlantsFor } from '../renderer/around.ts'
+import { closeCity } from '../kit/kit.ts'
 import { plantTextures } from './plantAtlas.ts'
 import { loadTrees } from './trees.ts'
 import { barkMaterial } from './treeMaterial.ts'
@@ -16,10 +14,7 @@ import { growLimbs } from './limbs.ts'
 import { leafArea, speciesOf } from './crownNumbers.ts'
 import { blockWithShare, coverOf, growth, showGrowth } from './neighbours.ts'
 import { crowdingBeside } from './crowdingBeside.ts'
-import { distantCrown, limbsOf, plantCrowns, served } from './treeCrown.ts'
-
-// So near, in metres, the wood of trees out of the picture is kept ready for a turn of the head.
-const around = 30
+import { limbsOf, plantCrowns } from './treeCrown.ts'
 
 // The scan stores tangent XY, relative colour and roughness in one UASTC
 // texture. Start the decoder alongside its data and release its worker
@@ -408,9 +403,6 @@ export function foliageMaterial(atlas: T.Texture, clock: { value: number }, slop
   return material
 }
 
-export const distantTree = ({ trees }: Pick<FoliageTextures, 'trees'>, form = 0) =>
-  distantCrown(trees[form], form)
-
 export function* grove(
   scene: T.Scene,
   { atlas, bark, slopes, plants, trees: grown }: FoliageTextures,
@@ -475,7 +467,7 @@ export function* grove(
   const left = beside?.told() ?? (yield* growth(stands))
   showGrowth(left)
   yield
-  const showTrees = plantCrowns(
+  const reachLeaves = plantCrowns(
     scene,
     grown,
     grown.map((_, form) => trees.concat(topiary).filter((t) => treeForm(t) === form)),
@@ -490,51 +482,24 @@ export function* grove(
   yield
 
   let zoom = 0
-  const view = new T.Frustum()
   const advance = (
     seconds: number,
     eye: T.Vector3,
     frustum: T.Frustum,
-    hidden?: (bounds: T.Box3) => boolean,
-    /** Whether the view is that of the last frame. */
-    rests = false,
-    /** The mirror this is for, so that all goes back to the visitor soon. */
-    mirror?: PlantsFor,
     /** How much of the view's height the window shows. The rest makes nothing look smaller. */
     inner = 1,
   ) => {
     clock.value = seconds
     // Judge distance by apparent size, so a long lens or an enlarged
     // plate gets the detail its magnification shows.
-    const glass = typeof mirror === 'object' ? mirror : undefined
-    // A mirror in glass is cut to its panes, so its own width says nothing.
-    const [, , under, over] = (glass?.viewer?.view ?? frustum).planes
+    const [, , under, over] = frustum.planes
     const now = opens(under, over, inner)
     // It comes from two slanted planes, so it differs by a hair whenever the eye turns, and
     // then every bed was looked at again.
     if (Math.abs(now - zoom) > 1e-6) zoom = now
-    const by = zoom * (glass?.coarser ?? 1)
-    // Beds in glass are those that the viewer has, so they are laid out once for both.
-    const kind = glass ? glass.of : mirror
-    if (!glass || typeof kind === 'string') showGardens(eye, zoom, kind as ForPool | undefined)
-    else if (glass.viewer) showGardens(glass.viewer.place, zoom)
-    else showGardens(eye, zoom, 'side')
-    view.copy(frustum)
-    if (eye.y >= served.up) for (const side of view.planes) side.constant += served.wider * eye.y
-    // Measure to the edge of the crown, where its closest leaves are.
-    const distanceTo = (box: T.Box3, centre: T.Vector3, reach: number, low: number) => {
-      const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
-      if (!view.intersectsBox(box) || hidden?.(box)) return -1
-      if (glass?.windows && !glass.windows.some((w) => w.intersectsBox(box))) return -1
-      return Math.hypot(Math.max(0, away), Math.max(0, eye.y - box.max.y, low - eye.y)) * by
-    }
-    // Trees around the visitor that only a turn of the head keeps out of the picture.
-    const besideAt = (box: T.Box3, centre: T.Vector3, reach: number) => {
-      const away = Math.hypot(eye.x - centre.x, eye.z - centre.z) - reach
-      return !glass && away < around && !view.intersectsBox(box) ? Math.max(0, away) * zoom : -1
-    }
-    if (rests && !showTrees.late()) return
-    showTrees(distanceTo, besideAt, eye, frustum, by, mirror)
+    // In pieces only the leaves within reach follow the visitor. All else is right from anywhere.
+    showGardens(eye, zoom, frustum)
+    reachLeaves(eye, frustum, zoom)
   }
   return Object.assign(advance, { material })
 }

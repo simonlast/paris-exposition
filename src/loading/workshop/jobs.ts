@@ -43,7 +43,7 @@ export const jobs: Job[] = [
     .map((name): Job => ({ kind: 'cours', name })),
 ]
 
-// Plants within arm's reach. The site opens before they have grown.
+// Plants within arm's reach.
 export const later: Job[] = Array.from({ length: beds }, (_, share): Job => ({
   kind: 'plants',
   share,

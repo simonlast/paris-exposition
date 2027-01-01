@@ -9,11 +9,9 @@ import type { Everywhere } from '../marquetry/store.ts'
  * share of its size, does. Many copies stand of such a shape, so to keep that much of it costs little.
  */
 export function looksOf(
-  { massed, loose }: { massed?: boolean | { stirred?: boolean }; loose?: boolean },
+  { massed, loose }: { massed?: unknown; loose?: boolean },
   radius: number,
 ): Everywhere | undefined {
-  // Its own shader picks which parts stand, as with blades of grass. Each is seen by itself, close by.
-  if (typeof massed === 'object' && massed.stirred) return { later: 0.01 * radius }
   // Less than a centimetre is not missed. Of the steps it has, about the first half has to be there.
   if (massed) return { later: Math.max(0.012, 0.05 * radius), share: 0.6 }
   // Large leaves on a stem are told one from the other much further off.
