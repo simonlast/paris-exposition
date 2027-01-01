@@ -20,6 +20,9 @@ The corner with the same door is seen in colour in [[A45634S]]. The two photogra
 
 ## What still differs
 
+- The bronze animal before the door is missing.
+- The door is flat with thin pale lines, where the photograph shows worked metal in relief.
+- The climbers of the terrace are thinner.
 
 ## Must not be lost
 

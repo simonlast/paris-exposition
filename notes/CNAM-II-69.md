@@ -26,6 +26,9 @@ The plaster of the walls swells and dips. The hollows and grooves are toned a li
 
 ## What still differs
 
+- The walls are smooth, almost like clay, and their swell shows less in the shade than in the photograph.
+- The names on the wall are hard to read, and the thin trunk at the left is too thick here.
+- The statue beyond the pillars is missing.
 
 ## Must not be lost
 

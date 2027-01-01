@@ -30,6 +30,8 @@ Plan IX draws a tree of the avenue 1.8 m before this camera. The plate shows non
 
 ## What still differs
 
+- The walls are darker and smoother than the coarse, bright roughcast of the photograph.
+- The inscribed panel on the gable is hard to see.
 
 ## Must not be lost
 
