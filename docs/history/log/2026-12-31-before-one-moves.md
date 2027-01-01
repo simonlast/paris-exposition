@@ -7,3 +7,5 @@ Counted in software, a scene of 430 draws that opens and then moves: 1,408 draws
 Not mended: when the list of what shows needs more room, everything is written down again in two pictures. That was so before and comes only when it doubles.
 
 Test: "What draws while something moves is written down before" in `tests/marquetry/again.test.mjs`.
+
+**Only for a view that lasts.** A mirror on the way has a few pictures and then ends, and each wrote four parts more for a side it never drew from (`mirrors one after another` in tests/marquetry/hard.js). So a view begins with it after eight pictures.
