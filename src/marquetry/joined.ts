@@ -56,6 +56,18 @@ const withCamera = [
   'dotView',
 ]
 
+/** Where the copies of a shape stand: its own middle and reach, each of them, and all in one box. */
+type Spot = {
+  middle: T.Vector3
+  reach: number
+  at?: number[]
+  few: number[]
+  round: T.Box3
+  /** In which go it was asked last whether any is close, and the answer. */
+  asked: number
+  close: boolean
+}
+
 // A finish that draws copies reads instanceMatrix. Any other reads modelMatrix.
 type Several = T.Mesh & Pick<T.InstancedMesh, 'instanceMatrix' | 'instanceColor' | 'count'>
 // A part as modelled.
@@ -2348,7 +2360,7 @@ export function* joining(
     }
     feeding = setTimeout(next)
   }
-  const spots = new WeakMap<Shape, { middle: T.Vector3; reach: number; at?: number[]; few: number[] }>()
+  const spots = new WeakMap<Shape, Spot>()
   // How far the nearest copy of a shape is from a point.
   function awayFrom(shape: Shape, x: number, y: number, z: number) {
     let least = Infinity
@@ -2356,6 +2368,22 @@ export function* joining(
     for (let k = 0; k < at.length; k += 4)
       least = Math.min(least, Math.hypot(at[k] - x, at[k + 1] - y, at[k + 2] - z) - at[k + 3])
     return least
+  }
+  // The same shapes are asked about for each of their steps.
+  let asked = 0
+  /** Tells of each shape whether a copy of it is less than so far from a point. */
+  function closeTo(x: number, y: number, z: number, most: number) {
+    asked++
+    return (shape: Shape) => {
+      const one = spots.get(shape)
+      if (!one?.at) return false
+      if (one.asked !== asked) {
+        one.asked = asked
+        one.close =
+          one.round.distanceToPoint(nowAt.set(x, y, z)) < most && awayFrom(shape, x, y, z) < most
+      }
+      return one.close
+    }
   }
   // What stands around the eye comes too, once it has all that is in view. If it moves far,
   // what is missing there comes already on the way, behind what is missed now.
@@ -2545,7 +2573,13 @@ export function* joining(
       const all = box.getBoundingSphere(new T.Sphere())
       const needs = !!stays || here.some((_, s) => offWithout(shape, s, metre) > 0)
       const at = needs ? [] : undefined
-      spots.set(shape, (one = { middle: all.center, reach: all.radius, at, few: [] }))
+      spots.set(
+        shape,
+        (one = {
+          ...{ middle: all.center, reach: all.radius, at, few: [] },
+          ...{ round: new T.Box3(), asked: 0, close: false },
+        }),
+      )
     }
     const { at, reach, few } = one
     const { x, y, z } = one.middle
@@ -2555,6 +2589,9 @@ export function* joining(
         at.push(data[r] * x + data[r + 1] * y + data[r + 2] * z + data[r + 3])
       const stretch = stretchOf(data, k)
       at.push(stretch * reach)
+      ball.center.fromArray(at, at.length - 4)
+      ball.radius = stretch * reach
+      one.round.union(ball.getBoundingBox(round))
       if (stays && few.length < 13 * fewCopies) few.push(...data.subarray(k, k + 12), stretch)
     }
   }
@@ -3177,7 +3214,7 @@ export function* joining(
       if (!chooser || !store) return false
       // Going through them takes a while where much is missing, and nothing comes within a picture.
       if (lacking && frames - lacking.frame < 6 && frames >= lacking.frame) return lacking.so
-      const so = store.shapeless((shape) => awayFrom(shape, x, y, z) < 48, quiet)
+      const so = store.shapeless(closeTo(x, y, z, 48), quiet)
       lacking = { so, frame: frames }
       return so
     },
