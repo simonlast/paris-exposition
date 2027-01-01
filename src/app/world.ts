@@ -693,7 +693,10 @@ export async function world(
   if (over && joined) await sendAhead(renderer, scene)
   probe?.end()
   // Every picture is on the card. From now on they shrink there.
-  const packing = opening && over && !probe?.spread ? packAway(over.pack, over.idle) : undefined
+  const packing =
+    opening && over && !probe?.spread
+      ? packAway(over.pack, over.idle, undefined, calmFair?.unpacked)
+      : undefined
   renderer.setRenderTarget(null)
   // What the first view does without. While somebody waits for a photograph only what is close enough
   // to show in it is fetched. The photograph waits for that, and nobody sees it take its place.

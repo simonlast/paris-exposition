@@ -5,7 +5,8 @@ import { keepPictures } from '../../src/renderer/keep.ts'
 import { keepBlocks } from '../../src/renderer/keptBlocks.ts'
 import { Pictures, openSmall } from '../../src/renderer/pictures.ts'
 
-export async function look() {
+/** With `lasting` the visit begins far away, where the small versions do, and each picture gets its one size there. */
+export async function look(lasting = false) {
   const canvas = Object.assign(document.createElement('canvas'), { width: 800, height: 400 })
   const over = await openWebGPU(canvas, { show: false })
   keepBlocks()
@@ -42,8 +43,14 @@ export async function look() {
   }
   scene.updateMatrixWorld()
   // No room, so that what is far away has to shrink.
-  const kept = keepPictures(renderer, 0)
+  const kept = keepPictures(renderer, 0, lasting)
   kept.look(scene)
+  if (lasting) {
+    camera.position.z = 200
+    // Of one nobody can tell how it is read. That comes whole.
+    const last = scene.children.at(-1)
+    kept.leave(last.material, last)
+  }
   camera.updateMatrixWorld()
   await kept.open(camera.position, 746)
   let now = performance.now()
@@ -56,6 +63,16 @@ export async function look() {
     }
     renderer.render(scene, camera)
     return [...(await over.read()).rows]
+  }
+  if (lasting) {
+    await settle(2)
+    const before = kept.told.bytes
+    await settle(60)
+    const after = kept.told.bytes
+    camera.position.z = 0
+    camera.updateMatrixWorld()
+    const plain = await settle(1)
+    return { before, after, plain, later: await settle(20), wrong: [...over.wrong] }
   }
   const plain = await settle(20)
   await over.pack.ready

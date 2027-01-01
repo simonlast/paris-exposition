@@ -131,6 +131,7 @@ export type Card = {
     kept(by: KeepsBlocks, slopes: (picture: WebGLTexture) => boolean): void
     lay(bytes: Uint8Array<ArrayBuffer>, w: number, h: number, colour: boolean, skip?: number): Lay
     never(picture: WebGLTexture): void
+    take(picture: WebGLTexture, from: WebGLTexture): void
     shrink(picture: WebGLTexture, sizes: number): boolean
   }
   drawIndirect(
@@ -3377,6 +3378,19 @@ export async function glOver(
             },
             end: () => gpu.destroy(),
           }
+        },
+        /** Has a picture on the card be what another one is from now on. That one is empty then. */
+        take(picture: WebGLTexture, from: WebGLTexture) {
+          const p = picture as Picture,
+            other = from as Picture
+          if (!other.gpu) return
+          rest()
+          const { gpu } = other
+          other.gpu = undefined
+          loose.delete(other)
+          wrote(p)
+          swap(p, gpu)
+          loose.add(p)
         },
         /** This one is known to look worse in blocks, so it isn't tried. */
         never: (picture: WebGLTexture) => void ((picture as Picture).tried = (picture as Picture).told),

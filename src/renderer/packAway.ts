@@ -13,7 +13,7 @@ const least = 1 << 16
  * Whoever walks for minutes and never stops must not run out of memory. From so many bytes on that wait
  * to be packed, the smallest part goes beside each picture of a walk as well.
  */
-const crowded = 1e9
+const tooMuch = 1e9
 const standing = 3 << 16
 const unlooked = 1 << 21
 // The card is two or three frames behind where there is much to see, without being late.
@@ -31,7 +31,12 @@ const rest = 250
  * `idle` ends when the card has done all it was handed. It gets no more than
  * `most` at once: parts handed over by the clock pile up on a card that is late, and make it later.
  */
-export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => performance.now()) {
+export function packAway(
+  pack: Pack,
+  idle: () => Promise<unknown>,
+  now = () => performance.now(),
+  crowded = tooMuch,
+) {
   let ready = false
   let drawn = -Infinity
   let stands = false
