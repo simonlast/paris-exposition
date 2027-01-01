@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { renderStatic, standsStill, tooSmall } from '../src/renderer/staticBatches.ts'
+import { renderStatic, seenThrough, standsStill, tooSmall } from '../src/renderer/staticBatches.ts'
 import { paneMasks } from '../src/renderer/paneMask.ts'
 
 test('The box of a set that stands still holds every corner of its copies, with half a centimetre to spare', () => {
@@ -49,4 +49,13 @@ test('A mirror leaves out what is smaller than a share of its distance, and wate
   assert.equal(from(10, -5), true)
   assert.equal(from(10, 5), false)
   assert.equal(tooSmall({ mesh, bounds: new T.Box3() }, new T.Vector3(), 0.01), false, 'Of unknown size')
+})
+
+test('It leaves out panes, but never the sky', () => {
+  const pane = new T.Mesh(new T.PlaneGeometry(), new T.MeshBasicMaterial({ transparent: true }))
+  assert.equal(seenThrough(pane), true)
+  assert.equal(seenThrough(new T.Mesh(pane.geometry, [new T.MeshBasicMaterial(), pane.material])), true)
+  assert.equal(seenThrough(new T.Mesh()), false)
+  pane.renderOrder = 100
+  assert.equal(seenThrough(pane), false)
 })

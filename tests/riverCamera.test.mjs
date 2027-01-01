@@ -7,6 +7,7 @@ import {
   deckHidesBox,
   deckOcclusionHeight,
   crownHeight,
+  betweenBanks,
   riverBehindBank,
   riverBehindDeck,
   reflectCamera,
@@ -615,4 +616,46 @@ test('Seine · what the river gives back faintly may be mirrored more coarsely',
   assert.ok(above <= 8)
   // Low over the water it gives back nearly all.
   assert.ok(coarser(waterLevel + 1.5, 0, 0) < 1.3)
+})
+
+test('Seine · all that water between the banks gives back lies between two planes', () => {
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.rotation.order = 'YXZ'
+  const view = new T.Frustum()
+  let left = 0,
+    looked = 0
+  for (const [x, y, z] of [
+    [0, 30, -190],
+    [0, 60, 100],
+    [-200, 12, 90],
+    [20, 25, 0],
+    [300, 45, -140],
+    [-40, 1.62, 70],
+  ])
+    for (let yaw = 0; yaw < 360; yaw += 20) {
+      eye.position.set(x, y, z)
+      eye.rotation.set(-0.2, yaw * rad, 0)
+      eye.updateMatrixWorld()
+      view.setFromProjectionMatrix(
+        new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+      )
+      const sides = betweenBanks(eye.position, view)
+      if (!sides) continue
+      for (let u = -1; u <= 1; u += 0.2)
+        for (let v = -1; v <= 1; v += 0.1) {
+          const way = new T.Vector3(u, v, 0.5).unproject(eye).sub(eye.position).normalize()
+          if (way.y > -0.01) continue
+          const water = eye.position.clone().addScaledVector(way, (waterLevel - y) / way.y)
+          const wet = Math.abs(water.z + 0.1 * water.x) < 57 && water.x > -850 && water.x < 360
+          way.y *= -1
+          for (const far of [0, 5, 50, 500]) {
+            const thing = water.clone().addScaledVector(way, far)
+            const shows = sides.every((side) => side.distanceToPoint(thing) >= 0)
+            if (wet) assert.ok(shows, [x, y, z, yaw, u, v, far].join())
+            looked++
+            if (!shows) left++
+          }
+        }
+    }
+  assert.ok(left > 0.2 * looked, 'They leave out next to nothing')
 })
