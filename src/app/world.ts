@@ -1650,7 +1650,8 @@ export async function world(
         await seesAll()
       },
     )
-    void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
+    // In the calm fair all of it goes to the card instead and stays there (`stays`).
+    if (!calmFair) void outlined.then(() => library.ahead(thrifty ? 150e6 : 600e6))
   }
   // Its colours take a third of a second. Whoever jumps meanwhile goes before all that comes then.
   // The relief of the ground is a third of the picture for whoever has just come in, so it waits only for the

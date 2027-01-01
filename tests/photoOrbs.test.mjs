@@ -62,7 +62,7 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
           camera.position.set(x, groundHeight(x, z) + y, z)
           camera.rotation.set(0, -yaw * rad, 0)
           camera.updateMatrixWorld(true)
-          place(camera)
+          place(camera, m.flight ? 'air' : 'foot')
           const orb = orbs.get(m.id)
           // Some wait beside the picture, ready to come in.
           const [px, py] = (orb.style.transform ?? '').match(/-?\d+(?=px)/g)?.map((v) => +v + 22) ?? []
@@ -74,6 +74,18 @@ test('Each photo orb shows from beside its camera position', { timeout: 60000 },
         [],
         width + ' px wide',
       )
+      // From above none lies over the ground, where a click flies down. None shows while one rises or flies.
+      camera.position.set(1.3, groundHeight(1.3, 94) + 30, 94)
+      camera.rotation.set(-20 * rad, 0, 0)
+      camera.updateMatrixWorld(true)
+      const shown = (footing) => {
+        place(camera, footing)
+        return [...orbs.values()].filter((o) => !o.hidden).length
+      }
+      assert.ok(shown('foot') > 3)
+      assert.equal(shown('air'), 0)
+      shown('foot')
+      assert.equal(shown('moving'), 0)
     }
   } finally {
     await server.close()

@@ -669,6 +669,10 @@ const gap = 512
 // How far off a piece may be drawn, in pixels of a window of the height that is asked for. It is the same
 // at rest and in motion, so nothing changes its shape as one stops or sets off.
 const usual = 0.75
+// Of a shape with no more copies than this every step is looked at where it stands (`stays`).
+const fewCopies = 4
+// So many milliseconds at most for what every picture takes in alike (`each`).
+const eachLong = 2
 // Cameras whose picture is not looked at as closely as the view itself, and how many times
 // larger an error may be there.
 export const softer = new WeakMap<T.Camera, number>()
@@ -815,6 +819,15 @@ export type Options = {
   least?: number
   /** At most so many bytes on the card for shapes, where it would have room for more. */
   room?: number
+  /**
+   * What is needed from any place `within` (the least x, y, z and the largest) that is `from` metres or more away
+   * comes by and by and stays. Then nobody who goes far or high has to wait, and only what is close still comes.
+   */
+  stays?: { from: number; within: number[] }
+  /** Every picture takes in so many bytes of shapes, whatever the eye does. Without it that follows what is missed. */
+  each?: number
+  /** So many bytes of what went to the card are kept in memory as well. */
+  recalls?: number
   /** Which camera is the visitor's own, not that of a mirror. The first one if not told. */
   isEye?: (camera: T.Camera) => boolean
   /**
@@ -1243,6 +1256,9 @@ export function* joining(
     error = usual,
     least: thinnest = 0,
     room = Infinity,
+    stays,
+    each,
+    recalls,
     isEye: eyes,
     metre = 1,
     sunLayer,
@@ -2325,7 +2341,7 @@ export function* joining(
     }
     feeding = setTimeout(next)
   }
-  const spots = new WeakMap<Shape, { middle: T.Vector3; reach: number; at?: number[] }>()
+  const spots = new WeakMap<Shape, { middle: T.Vector3; reach: number; at?: number[]; few: number[] }>()
   // How far the nearest copy of a shape is from a point.
   function awayFrom(shape: Shape, x: number, y: number, z: number) {
     let least = Infinity
@@ -2359,7 +2375,8 @@ export function* joining(
     const turn = turnOf(drawn && soon.moves && !unseen && !landing, busy)
     if (turn === 'about' || turn === 'both')
       chooser!.about(look, { later: landing ? waits() / 4 : undefined })
-    if (!turn || turn === 'about') return
+    // What lies far ahead is there already (`stays`).
+    if (!turn || turn === 'about' || stays) return
     if (unseen || store!.crowded() || probe?.noAhead || (landing && !probe?.mixed)) return
     if (!far && (views!.eye.told.missed || store!.waits())) return
     chooser!.ahead(look)
@@ -2519,16 +2536,50 @@ export function* joining(
         box.union(ball.getBoundingBox(round))
       }
       const all = box.getBoundingSphere(new T.Sphere())
-      const needs = here.some((_, s) => offWithout(shape, s, metre) > 0)
-      spots.set(shape, (one = { middle: all.center, reach: all.radius, at: needs ? [] : undefined }))
+      const needs = !!stays || here.some((_, s) => offWithout(shape, s, metre) > 0)
+      const at = needs ? [] : undefined
+      spots.set(shape, (one = { middle: all.center, reach: all.radius, at, few: [] }))
     }
-    const { at, reach } = one
+    const { at, reach, few } = one
     const { x, y, z } = one.middle
     if (!at) return
     for (let i = 0, k = from; i < many; i++, k += step) {
       for (let r = k; r < k + 12; r += 4)
         at.push(data[r] * x + data[r + 1] * y + data[r + 2] * z + data[r + 3])
-      at.push(stretchOf(data, k) * reach)
+      const stretch = stretchOf(data, k)
+      at.push(stretch * reach)
+      if (stays && few.length < 13 * fewCopies) few.push(...data.subarray(k, k + 12), stretch)
+    }
+  }
+  /** Which steps of a shape anybody needs who is where `stays` says. */
+  function staysOf(slope: number) {
+    const { from, within } = stays!
+    const away = (x: number, y: number, z: number, r: number) =>
+      Math.hypot(...[x, y, z].map((v, k) => Math.max(within[k] - v, 0, v - within[k + 3]))) - r
+    return (shape: Shape) => {
+      const { at = [], few = [], reach = 1 } = spots.get(shape) ?? {}
+      const needs = (error: number, off: number) => error >= slope * Math.max(from * metre, off)
+      const { steps } = shape
+      // Of a shape with many copies the nearest counts, as large as the largest.
+      if (at.length > 4 * fewCopies) {
+        let off = Infinity,
+          large = 0
+        for (let k = 0; k < at.length; k += 4) {
+          off = Math.min(off, away(at[k], at[k + 1], at[k + 2], at[k + 3]))
+          large = Math.max(large, at[k + 3] / reach)
+        }
+        return (s: number) => needs(large * steps[5 * s + 4], off)
+      }
+      return (s: number) => {
+        const [x, y, z, r, error] = steps.subarray(5 * s, 5 * s + 5)
+        for (let k = 0; k < few.length; k += 13) {
+          const place = (row: number) =>
+            few[k + row] * x + few[k + row + 1] * y + few[k + row + 2] * z + few[k + row + 3]
+          const stretch = few[k + 12]
+          if (needs(stretch * error, away(place(0), place(4), place(8), stretch * r))) return true
+        }
+        return false
+      }
     }
   }
   // Take the parts whose shapes are cut out of a group, into one that draws pieces.
@@ -2917,8 +2968,11 @@ export function* joining(
             const long = even ? Math.min(usual, budget.left(inTime, least) / 2) : usual
             const bytes = even ? Math.min(3.5e6 * part, (aPicture / 2) * eager) : 3.5e6 * part
             const now = probe?.untimed ? long : Math.min(long, allowance.left(least / 2))
-            shapesNow.run(() => store?.load(bytes * pace, now))
-            if (rough > leapt * seen || comes) feedOn()
+            if (each) shapesNow.run(() => store?.load(each, eachLong))
+            else {
+              shapesNow.run(() => store?.load(bytes * pace, now))
+              if (rough > leapt * seen || comes) feedOn()
+            }
           }
         // What has to go for the next shapes goes with a choice, so that the next picture can do with it.
         if (isEye(camera)) {
@@ -2951,7 +3005,7 @@ export function* joining(
       const most = Math.min(probe?.room ?? roomFor(!!card), room)
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
-      store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share, metre)
+      store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share, metre, recalls)
       store.expect(later)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners, metre)
@@ -3162,7 +3216,10 @@ export function* joining(
       else store?.deaf.delete('sun')
     },
     /** Has every shape of the scene get its outline, before what only gets finer. Ends once all have. */
-    outlines: () => store?.outlinesNow(),
+    outlines: () => {
+      if (stays && visitor) store?.stay(staysOf(slopeFor(visitor)))
+      return store?.outlinesNow()
+    },
     /** Whether all that stands around the eye is there, a little coarser than what is in view. */
     surrounded: () => {
       if (!chooser) return true
