@@ -267,3 +267,47 @@ test('Also with a server that knows nothing of parts, and from the middle of a f
   assert.equal(answer.status, 206)
   assert.deepEqual(await all(answer.body), file.slice(700_000, 2_300_000))
 })
+
+test('A file is broken off while somebody has the line alone, and goes on where it stopped', async () => {
+  const asked = []
+  let held, letGo
+  const bring = async (url, { headers } = {}) => {
+    const from = Number(/\d+/.exec(new Headers(headers).get('Range') ?? '')?.[0] ?? 0)
+    asked.push(from)
+    let at = from
+    const body = new ReadableStream({
+      pull(out) {
+        if (at >= file.length) return out.close()
+        out.enqueue(file.slice(at, (at += 100_000)))
+      },
+    })
+    return new Response(body, { status: from ? 206 : 200 })
+  }
+  const { body } = await lasting(bring, [], () => held)('a')
+  const reader = body.getReader()
+  let long = 0
+  for (let k = 0; k < 5; k++) long += (await reader.read()).value.length
+  held = new Promise((done) => (letGo = done))
+  // What is on its way to whoever reads still comes.
+  const more = []
+  let over = false
+  void (async () => {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) return (over = true)
+      more.push(value.length)
+    }
+  })()
+  await new Promise((done) => setTimeout(done, 20))
+  const before = more.length
+  assert.ok(before <= 2 && asked.length === 1)
+  held = undefined
+  letGo()
+  for (let k = 0; k < 100 && !over; k++) await new Promise((done) => setTimeout(done, 5))
+  assert.ok(over)
+  assert.equal(asked.length, 2)
+  assert.equal(
+    more.reduce((a, b) => a + b, long),
+    file.length,
+  )
+})

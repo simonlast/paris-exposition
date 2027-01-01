@@ -60,3 +60,23 @@ test('one that fails makes room for the next', async () => {
   await soon()
   assert.ok(went)
 })
+
+test('While only what is wanted much may begin, the rest waits, and then it goes on', async () => {
+  const began = []
+  const line = inTurn(
+    4,
+    () => 1,
+    () => {},
+  )
+  line.only(200)
+  for (const [key, by] of [
+    ['far', 3],
+    ['seen', 203],
+  ])
+    line.add(key, by, async () => void began.push(key))
+  await new Promise((done) => setTimeout(done))
+  assert.deepEqual(began, ['seen'])
+  line.only(-Infinity)
+  await new Promise((done) => setTimeout(done))
+  assert.deepEqual(began, ['seen', 'far'])
+})

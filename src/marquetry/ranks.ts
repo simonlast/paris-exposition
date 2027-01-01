@@ -3,6 +3,8 @@
 // Where somebody has leapt to nobody has seen anything there yet, so the picture is
 // finished before all else, whether it shows already or something stands before it meanwhile.
 
+import { foremost } from './wishes.ts'
+
 /** How much less than the eye's own picture all else counts until that is there: next to nothing. With
  * a quarter, a new place had three times as many bytes sent before its picture was whole. */
 export const waiting = 1 / 64
@@ -23,6 +25,25 @@ export const weightOf = (view: 'eye' | 'sun' | 'mirror', unfinished: boolean, wa
  */
 export const gapsWait = (unfinished: boolean, since: number, covered: boolean) =>
   unfinished && (covered || since <= settles)
+
+/** Who asks first, second and last while a new place comes. */
+export const firstly = 0,
+  then = 1,
+  last = 2
+/**
+ * In what turn somebody may ask while a new place comes. What the eye misses there, or is known to miss,
+ * is first. What throws shade into its picture fills the time in which the eye lacks nothing that is not on
+ * its way. All else waits, however much it is missed: on a line of 100 Mbit/s the store of the whole scene
+ * took so much of it that the picture was whole after 7.6 s instead of 3.
+ */
+export const turnFor = (who: string, by: number) =>
+  by >= foremost || who === 'eye' || who === 'first' || who === 'view'
+    ? firstly
+    : who === 'cast' || who === 'sun'
+      ? then
+      : last
+/** How many steps of those who are second may be on their way at once meanwhile. */
+export const fewAtOnce = 64
 
 /**
  * How many dots of its map a shape may be off in a shadow. A map that is drawn part by part (`byParts`) is

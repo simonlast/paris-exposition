@@ -17,6 +17,9 @@ export function wishes(most: number) {
   let sorted = true,
     planned = false,
     busy = 0
+  // Those that were under way when others got the line (`makeWay`). They don't count until they end.
+  let aside = 0,
+    since = {}
   const plan = (urges = false) => {
     if (planned || !waiting.size || (busy >= most && !urges)) return
     planned = true
@@ -32,8 +35,10 @@ export function wishes(most: number) {
       const { id, start } = order.pop()!
       if (!waiting.delete(id)) continue
       busy++
+      const mine = since
       const end = () => {
-        busy--
+        if (mine === since) busy--
+        else aside--
         plan()
       }
       start().then(end, end)
@@ -41,7 +46,14 @@ export function wishes(most: number) {
   }
   return {
     /** Whether anything is waiting or under way. */
-    busy: () => busy + waiting.size > 0,
+    busy: () => busy + aside + waiting.size > 0,
+    /** Whoever asks from now on finds all places free, as what is under way waits for the line. */
+    makeWay() {
+      aside += busy
+      busy = 0
+      since = {}
+      plan()
+    },
     add(id: number, by: number, start: Wish['start']) {
       waiting.set(id, { id, by, start })
       sorted = false

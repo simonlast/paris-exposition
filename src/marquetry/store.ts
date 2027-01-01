@@ -12,6 +12,7 @@ import { atHandOf } from './atHand.ts'
 import { lineOf } from './line.ts'
 import { stays as aMoment } from './needs.ts'
 import { probe } from './switches.ts'
+import { fewAtOnce, firstly, last, then, turnFor } from './ranks.ts'
 import { foremost } from './wishes.ts'
 
 // The room on the card for the vertices of pieces. It has a fixed size however much
@@ -22,7 +23,9 @@ import { foremost } from './wishes.ts'
 /** Gives the bytes of a body from one place to another, now or later. */
 export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Array>) & {
   /** Reads whole steps somewhere else, such as in a worker, and hands them over for good. */
-  steps?: ((s: number, by?: number) => Promise<Piece[] | Parcel>) & Pick<Source, 'cut'>
+  steps?: ((s: number, by?: number) => Piece[] | Promise<Piece[] | Parcel>) & Pick<Source, 'cut'>
+  /** Whether the page writes those itself when it is asked, so that nobody waits for a line or a worker. */
+  written?: boolean
   /** Gives the simplest pieces of a shape whose bodies are in no file (grown.ts). */
   top?: () => Piece[]
   /** Reads pieces from the file of a place (drawn.ts). */
@@ -379,12 +382,18 @@ export function storeOf(
     guess: boolean
     /** Whether it is being read. */
     reads?: boolean
+    /** In what turn it goes while a new place comes (`turnFor`). */
+    turn: number
+    /** Whether it was being read when that began. */
+    aside?: boolean
   }
   let asked: Asked[] = []
   // These and the ones that are being read, by name.
   const pending = new Map<number, Asked>()
-  const want = (wish: Omit<Asked, 'at' | 'guess'>) => {
-    const one = { ...wish, at: performance.now(), guess: guesses.has(wish.who) }
+  const want = (wish: Omit<Asked, 'at' | 'guess' | 'turn'>) => {
+    const { who, by } = wish
+    const one = { ...wish, at: performance.now(), guess: guesses.has(who), turn: turnFor(who, by) }
+    if (one.turn === firstly) told = true
     asked.push(one)
     pending.set(nameOf(one.shape, one.step), one)
     store.reader?.waits?.(one.shape, one.step, one.by)
@@ -397,7 +406,13 @@ export function storeOf(
     by: number
     pieces: Piece[] | Parcel
     who: string
+    turn: number
   }
+  // Whether a new place comes that has the line for itself, whether the eye has asked for any of it, and
+  // how many steps are still being read that were before.
+  let alone = false,
+    told = false,
+    aside = 0
   let came: Came[] = []
   // The steps that came since somebody counts (`counts`).
   const once = new Set<number>()
@@ -442,6 +457,7 @@ export function storeOf(
     outlinesNow,
     stay,
     makeRoom,
+    only,
     /** Whether an outline is on its way that all else waits for. */
     urges: () => urges,
     /** Whether all shapes get their outlines, wherever they stand, and those that are added later. */
@@ -993,6 +1009,8 @@ export function storeOf(
   /** Takes in the lots that are there, those first that the file has first. */
   function takeIn(enough: () => boolean) {
     for (const one of [...coming]) {
+      // That is for the whole scene and no place.
+      if (alone && !one.of) continue
       const { shape, lots, pieces } = one
       while (!one.gone && pieces[one.next]) {
         if (enough()) return
@@ -1052,7 +1070,7 @@ export function storeOf(
     return some.map(([shape]) => shape)
   }
   function fillGaps(bytes: number) {
-    if (!gappy.size || probe?.gaps) return
+    if (!gappy.size || probe?.gaps || (alone && !store.burdened)) return
     const wasting =
       store.reader && (store.burdened || (store.mends && !store.arriving))
         ? wasteful(store.reader, store.burdened ? 0 : dear)
@@ -1177,8 +1195,13 @@ export function storeOf(
       if (!one || (!arrived && one.who === 'first' && who !== 'outline')) return
       if (one.call < calls) [one.call, one.at] = [calls, performance.now()]
       one.guess &&= guesses.has(who)
-      if (by <= 1.001 * one.by) return
-      one.by = by
+      const turn = turnFor(who, by)
+      const sooner = turn < one.turn
+      if (sooner) one.turn = turn
+      if (turn === firstly) told = true
+      if (by <= 1.001 * one.by && !(alone && sooner)) return
+      one.by = Math.max(one.by, by)
+      by = one.by
       store.reader?.waits?.(shape, step, by)
       if (one.reads) void Promise.resolve(shape.read(step, by)).catch(() => {})
       askUnder(shape as Inner, step, by, who)
@@ -1295,6 +1318,7 @@ export function storeOf(
   }
   /** The same for all shapes there are, a few at a time while there is room. */
   function outlineAll() {
+    if (alone) return
     // What their file has need not come step by step.
     if (store.crowded() || starved || coming.some(({ of }) => !of)) return
     let free = quietly
@@ -1519,8 +1543,11 @@ export function storeOf(
       store.strain = Math.max(1, store.strain / 1.1)
     // By one look at the clock: whatever leaves the queue has to be forgotten, or nobody can ask for it again.
     const now = performance.now()
-    const nobody = ({ call, at, guess }: Asked) =>
-      calls - call > patience && (guess || now - at > patient)
+    const nobody = ({ call, at, guess, turn }: Asked) =>
+      calls - call > patience &&
+      // Whoever has to wait for a new place has not stopped asking.
+      (guess || !alone || turn === firstly) &&
+      (guess || now - at > patient)
     const old = asked.filter(nobody)
     if (old.length) {
       asked = asked.filter((one) => !nobody(one))
@@ -1547,13 +1574,36 @@ export function storeOf(
   function feed(bytes: number, long: number) {
     return send(bytes, performance.now() + long)
   }
+  /**
+   * While a new place comes, only what it needs is read and laid in (`turnFor`). What others wait for is
+   * called off where that is still possible, and goes on once the place is whole. `elsewhere` says that
+   * somebody has leapt.
+   */
+  function only(on: boolean, elsewhere = false) {
+    if (on === alone && !elsewhere) return
+    alone = on
+    told = false
+    if (on) {
+      // What was seen before a leap is missed no more, whoever asked for it.
+      if (elsewhere)
+        for (const one of pending.values()) if (one.who !== 'first' && one.by < foremost) one.turn = last
+      for (const one of pending.values())
+        if (one.reads && one.turn !== firstly && !one.aside) {
+          one.aside = true
+          aside++
+          void Promise.resolve(one.shape.read(one.step, 0)).catch(() => {})
+        }
+      return
+    }
+    for (const one of asked) if (one.turn !== firstly) [one.call, one.at] = [calls, performance.now()]
+  }
   /** Reads a step that was asked for, or takes it in if it is at hand. False if there is no room. */
   function fetch(one: Asked) {
     const { shape, step, by, who } = one
     const part = atHand.take(nameOf(shape, step)) ?? shape.read(step, by)
     if (!(part instanceof Promise)) {
       if (!fitsNow(shape.bytes[step]))
-        return (void came.push({ shape, step, by, pieces: part, who }), true)
+        return (void came.push({ shape, step, by, pieces: part, who, turn: one.turn }), true)
       pending.delete(nameOf(shape, step))
       if (!land(shape, step, part)) return false
       counted({ shape, step, who })
@@ -1566,9 +1616,14 @@ export function storeOf(
           (pieces) => {
             lost.delete(name)
             if (pending.get(name) === one) pending.delete(name)
-            came.push({ shape, step, by: one.by, pieces, who })
+            came.push({ shape, step, by: one.by, pieces, who, turn: one.turn })
           },
           (error) => {
+            // It was called off for a new place, and waits its turn again.
+            if (error?.name === 'AbortError' && pending.get(name) === one && !shape.gone) {
+              one.reads = false
+              return void asked.push(one)
+            }
             // A line that drops is back soon. A file that is not there is asked for less and less.
             const times = lost.get(name) ?? 0
             if (pending.get(name) === one) pending.delete(name)
@@ -1583,7 +1638,11 @@ export function storeOf(
             )
           },
         )
-        .finally(() => away--)
+        .finally(() => {
+          away--
+          if (one.aside) aside--
+          one.aside = false
+        })
     }
     return true
   }
@@ -1596,15 +1655,25 @@ export function storeOf(
       store.sent > before &&
       (store.sent - before >= share * bytes || performance.now() - begun > share * (until - begun))
     // What nobody misses yet comes after all that somebody does.
-    asked.sort((a, b) => +b.guess - +a.guess || a.by - b.by)
-    came.sort((a, b) => a.by - b.by)
+    const sooner = (a: { turn: number }, b: { turn: number }) => (alone ? b.turn - a.turn : 0)
+    asked.sort((a, b) => sooner(a, b) || +b.guess - +a.guess || a.by - b.by)
+    came.sort((a, b) => sooner(a, b) || a.by - b.by)
+    // What throws shade goes while the eye lacks nothing, a little at a time as it may at any moment.
+    const eye = alone && (!told || [...pending.values()].some(({ turn }) => turn === firstly))
+    const room = eye ? 0 : fewAtOnce + aside
+    const hangs = ({ turn }: { turn: number }) => alone && (turn === last || (turn === then && !room))
     if (urges) urges = [...pending.values()].some(({ by }) => by >= foremost)
     const fetchSome = (guesses: boolean) => {
-      while (!full && !over()) {
-        const next = asked.at(-1)
-        if (!next || (next.guess && !guesses)) return
-        if (next.by < foremost && (urges || away >= atOnce)) return
-        asked.pop()
+      // What the page writes itself waits for no line, but takes time that what has come needs as well.
+      const share = came.length ? 1 / 2 : 1
+      for (let i = asked.length - 1; i >= 0 && !full && !over(share); i--) {
+        const next = asked[i]
+        if ((next.guess && !guesses) || hangs(next)) return
+        const waits =
+          next.by < foremost &&
+          (urges || away >= (alone && next.turn !== firstly ? room : atOnce + aside))
+        if (waits && !next.shape.source.written) continue
+        asked.splice(i, 1)
         // The file of a place may have brought it while it waited, and then its gaps can wait as well.
         if (next.who !== 'gaps' && next.shape.state[next.step] === 2) forget(next)
         else full = !fetch(next)
@@ -1617,7 +1686,7 @@ export function storeOf(
     if (!full) takeIn(() => over(came.length ? 1 / 2 : 1))
     const filed = store.sent
     const lays = () => fitsNow(came.at(-1)!.shape.bytes[came.at(-1)!.step])
-    while (came.length && !full && lays() && (store.sent === filed || !over())) {
+    while (came.length && !full && !hangs(came.at(-1)!) && lays() && (store.sent === filed || !over())) {
       const next = came.pop()!
       full = !land(next.shape, next.step, next.pieces)
       if (!full) counted(next)

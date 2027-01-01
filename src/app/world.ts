@@ -315,6 +315,7 @@ export async function world(
       leave: apart.leave,
       outlines: apart.outlines,
       allOutlines: apart.allOutlines,
+      alone: apart.alone,
       looks: apart.looks,
       free: apart.free,
     }
@@ -803,6 +804,7 @@ export async function world(
   const circle = sunCircle()
   // Whether the picture of another place stands before the scene (`stays`).
   let stillLast = () => false
+  let eyesTurn = 0
   let circleShut = false,
     freshSince: number | undefined
   // The squares of the large shadow map that hold the shade as far as the crisp shadows go.
@@ -1290,6 +1292,14 @@ export async function world(
     const { x, y, z } = camera.position
     soft?.follow([x, y, z], !shown || (!!probe && !probe.asVisited))
     if (joined) {
+      // What one sees here and now comes before all else, whatever that is.
+      const turn = joined.alone()
+      if (turn !== eyesTurn) {
+        eyesTurn = turn
+        library?.alone(!!turn)
+        kept?.alone(!!turn)
+        probe?.mark?.(turn ? 'the eye alone' : 'all may come')
+      }
       // Only at the entrance's own door. At the grove and in Moser's garden the large map has the shade of
       // the trees otherwise than the crisp one, and the change is plain to see.
       const fresh = doorShut && !!fromTheGate

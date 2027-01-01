@@ -2273,6 +2273,35 @@ export function* joining(
     const since = frames - landed
     return since < 20 || (since < 600 && rough > 0.01 * seen)
   }
+  // Since when much that is in view is too rough, also where nobody has leapt, and whether the eye has the
+  // line for itself (`alone`).
+  let roughSince: number | undefined,
+    alone = false,
+    turns = 0,
+    sharedAt = -Infinity
+  // For so many pictures at the most, or a place that never gets whole would keep all else from coming.
+  const aloneAtMost = 600,
+    // Each time others break off what they were at, so not again and again.
+    notAgain = 30
+  /**
+   * Whether nothing but what the eye misses may come: after a leap, behind an open door, and where somebody
+   * turns or walks to what isn't there yet.
+   */
+  function onlyEye() {
+    if (!views || unseen || probe?.sameRank) return 0
+    const { rough, seen } = views.eye.told
+    roughSince = rough > 0.01 * seen ? (roughSince ?? frames) : undefined
+    const far = leaps()
+    const leapt = far || unfinished()
+    const lacks = roughSince !== undefined && frames - roughSince < aloneAtMost
+    const so = leapt || (lacks && (alone || frames - sharedAt > notAgain))
+    if (alone && !so) sharedAt = frames
+    if (so && (far || !alone)) {
+      turns++
+      store!.only(true, far)
+    } else if (!so) store!.only(false)
+    return (alone = so) ? turns : 0
+  }
   const waits = () => (probe?.mixed ? 1 / 4 : waiting)
   // The same for what throws a shadow into that picture, unless another map has the shade meanwhile.
   const shades = 1 / 4
@@ -3339,6 +3368,12 @@ export function* joining(
      * the first picture from there, which else would draw all mirrors as well and take longest of all.
      */
     landing: () => !!views && (unfinished() || (!probe?.mirrorsAtOnce && leaps())),
+    /**
+     * Whether the eye has the line and all that reads for itself from here on, as what it sees lacks much.
+     * Asked once for each picture, before anything in it asks for shapes. 0 if it doesn't, and another number
+     * each time it begins anew, as after a leap nobody needs what was missed before.
+     */
+    alone: onlyEye,
     /** The same for the sun, whose picture is kept. */
     sunTold: () => views?.sun.told,
     /**

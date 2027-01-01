@@ -293,3 +293,96 @@ test('A part that waits behind others is not given up while they come', async (t
   assert.equal(Buffer.from(last).toString(), 'ab')
   assert.equal(warned.mock.callCount(), 0)
 })
+
+/** A line on which nothing ends before it is told to. */
+function slowLine(t) {
+  const open = []
+  t.mock.method(globalThis, 'fetch', (url, { headers, signal }) => {
+    const [, from, to] = headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number)
+    return new Promise((done, failed) => {
+      const one = { name: `${url}${from}-${to + 1}` }
+      one.answer = () => {
+        open.splice(open.indexOf(one), 1)
+        done(new Response('x'.repeat(to + 1 - from), { status: 206 }))
+      }
+      open.push(one)
+      signal.addEventListener('abort', () => {
+        open.splice(open.indexOf(one), 1)
+        failed(signal.reason)
+      })
+    })
+  })
+  return { open, names: () => open.map(({ name }) => name).sort() }
+}
+const passes = () => new Promise((done) => setTimeout(done, 1))
+
+test('Who has the line alone gets every place on it, and the others go on after that', async (t) => {
+  const { open, names } = slowLine(t)
+  const fetched = fetcher(2)
+  const came = []
+  const ask = (url, from) => fetched(url, [from, from + 4]).then(() => came.push(url + from))
+  // Two on the line, and two that wait and lie next to each other.
+  const all = [ask('a', 0), ask('a', 20), ask('a', 40), ask('a', 44)]
+  await passes()
+  assert.deepEqual(names(), ['a0-4', 'a20-24'])
+  fetched.alone(true)
+  await passes()
+  assert.deepEqual(names(), [], 'what was on the line breaks off')
+  all.push(ask('b', 0), ask('b', 20), ask('b', 40))
+  await passes()
+  assert.deepEqual(names(), ['b0-4', 'b20-24'])
+  // One of the others is needed now as well, and goes before what waits.
+  fetched.wake('a', 22)
+  open[0].answer()
+  await passes()
+  assert.deepEqual(names(), ['a20-24', 'b20-24'])
+  for (let k = 0; k < 9; k++) {
+    for (const { answer } of [...open]) answer()
+    await passes()
+  }
+  assert.deepEqual(
+    came.sort(),
+    ['a20', 'b0', 'b20', 'b40'],
+    'nobody else goes, although the line is free',
+  )
+  fetched.alone(false)
+  await passes()
+  assert.deepEqual(names(), ['a40-44', 'a44-48'])
+  for (let k = 0; k < 9; k++) {
+    for (const { answer } of [...open]) answer()
+    await passes()
+  }
+  await Promise.all(all)
+  assert.equal(came.length, 7)
+})
+
+test('Several that went together and broke off can each be called for, and whoever leaps again is alone again', async (t) => {
+  const { open, names } = slowLine(t)
+  const fetched = fetcher(1)
+  const came = []
+  const ask = (url, from) => fetched(url, [from, from + 4]).then(() => came.push(url + from))
+  const all = [ask('a', 0), ask('a', 20), ask('a', 24), ask('a', 28)]
+  open[0].answer()
+  await passes()
+  assert.deepEqual(names(), ['a20-32'])
+  fetched.alone(true)
+  await passes()
+  all.push(ask('b', 0))
+  await passes()
+  fetched.wake('a', 24)
+  assert.deepEqual(names(), ['b0-4'])
+  // From here on nobody needs b any more.
+  fetched.alone(true)
+  await passes()
+  assert.deepEqual(names(), [])
+  all.push(ask('c', 0))
+  await passes()
+  assert.deepEqual(names(), ['c0-4'])
+  fetched.alone(false)
+  for (let k = 0; k < 9; k++) {
+    for (const { answer } of [...open]) answer()
+    await passes()
+  }
+  await Promise.all(all)
+  assert.deepEqual(came.sort(), ['a0', 'a20', 'a24', 'a28', 'b0', 'c0'])
+})
