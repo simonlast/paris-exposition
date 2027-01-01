@@ -14,7 +14,12 @@ const wait = () => new Promise((next) => setTimeout(next))
 export { open as openForTest }
 async function open(plain, size = {}, canvas = document.createElement('canvas'), again, cut, join) {
   const world = again ?? valley({ trees: 30, grass: 800, houses: 3, walkers: 60, ...size })
-  const shown = await stage(canvas, world, { plain, show: false, join, cut: cut ?? ((job) => cutShape(job)) })
+  const shown = await stage(canvas, world, {
+    plain,
+    show: false,
+    join,
+    cut: cut ?? ((job) => cutShape(job)),
+  })
   shown.size(wide, high)
   const { joined, renderer } = shown
   // The card has drawn it and told what it lacks, or the next frame knows nothing new.
@@ -227,6 +232,61 @@ export const cases = {
     if (joined) told.last = joined.told().triangles
     pictures['back again'] = await it.picture()
     return pictures
+  },
+  // The card packs a picture that hangs in many places. Draws that are written down go on with what it was
+  // until their turn comes, and nothing may read it once it is gone.
+  async 'a picture in many places is packed'(plain, told) {
+    const world = valley({ trees: 2, grass: 0, houses: 1, walkers: 0 })
+    const sheet = Object.assign(document.createElement('canvas'), { width: 512, height: 512 })
+    const c = sheet.getContext('2d')
+    const sky = c.createLinearGradient(0, 0, 512, 512)
+    sky.addColorStop(0, '#d94')
+    sky.addColorStop(1, '#249')
+    c.fillStyle = sky
+    c.fillRect(0, 0, 512, 512)
+    const map = new T.CanvasTexture(sheet)
+    map.colorSpace = T.SRGBColorSpace
+    const many = 30
+    for (let i = 0; i < many; i++) {
+      const finish = new T.MeshStandardMaterial({ map })
+      // Each is a program of its own, so each is drawn by itself.
+      finish.customProgramCacheKey = () => 'panel ' + i
+      const panel = new T.Mesh(new T.BoxGeometry(0.8, 0.8, 0.1), finish)
+      const [x, z] = [(i % 6) - 2.5, 2]
+      panel.position.set(x, ground(x, z) + 0.6 + 0.9 * Math.floor(i / 6), z)
+      world.scene.add(panel)
+    }
+    const it = await open(plain, {}, undefined, world)
+    await it.ready
+    look(world.camera, 0, 9, 0)
+    await it.rest()
+    const { over, joined } = it
+    if (over) {
+      await over.pack.ready
+      const made = () => joined.repeats(world.camera).made
+      const draws = async (times) => {
+        let most = 0
+        for (let k = 0; k < times; k++) {
+          const before = made()
+          it.draw()
+          most = Math.max(most, made() - before)
+          await it.turn()
+        }
+        return most
+      }
+      const begun = performance.now()
+      await draws(100)
+      told.ms = (performance.now() - begun) / 100
+      const before = over.pack.told.pictures
+      for (let k = 0; k < 300 && (over.pack(1e6, 0) || k < 5); k++) await over.idle()
+      await over.idle()
+      if (over.pack.told.pictures === before) throw Error('Nothing was packed')
+      if (!over.pack.told.old) throw Error('What it was is gone already')
+      told.most = await draws(100)
+      if (told.most > many / 3) throw Error(`${told.most} groups of draws were written anew at once`)
+      for (told.more = 0; over.pack.told.old; told.more += 10) await draws(10)
+    }
+    return { packed: await it.picture() }
   },
   // A mirror may ask for a shape before the eye does, and can wait far longer for it.
   async 'the eye misses what waits for a mirror'(plain, told) {
