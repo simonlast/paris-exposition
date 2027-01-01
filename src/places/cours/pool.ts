@@ -108,5 +108,7 @@ export function stillWater(
   // By this name poolPictures finds it.
   water.name = 'Still water'
   water.userData.open = open
+  // From below it shows nothing, as in the mirror of the river.
+  water.userData.facesUp = true
   return water
 }
