@@ -13,6 +13,8 @@ export type PlainLevel = {
   shape: () => T.BufferGeometry
   /** Which corners of it, if not all. */
   range?: [from: number, count: number]
+  /** Numbers that its copies have there instead of their own, by the name of the list and their place in it. */
+  says?: Record<string, Record<number, number>>
 }
 /** How far a shape may be off that is seen from so far. */
 export type Off = (distance: number) => number
@@ -22,74 +24,107 @@ export type Off = (distance: number) => number
  * where the eye is. `scene` gets a mesh for each level that somebody needs.
  */
 export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainLevel[]) {
-  const made: (T.InstancedMesh | undefined)[] = []
+  // What the eye sees, and what all others do: mirrors, the sun and the sky. Those have one a good deal
+  // plainer, or each of them would draw every leaf beside the visitor.
+  const made: (T.InstancedMesh | undefined)[][] = [[], []]
+  const from = new T.Vector3(),
+    at = new T.Vector3()
   // Nobody else draws it.
   movesAlone(mesh)
-  const own = Object.entries(mesh.geometry.attributes).filter(
+  const instanced = Object.entries(mesh.geometry.attributes).filter(
     ([, a]) => a instanceof T.InstancedBufferAttribute,
   ) as [string, T.InstancedBufferAttribute][]
   const matrix = new T.Matrix4(),
-    ball = new T.Sphere()
+    ball = new T.Sphere(),
+    colour = new T.Color()
   const balls = Array.from({ length: mesh.count }, (_, i) => {
     mesh.getMatrixAt(i, matrix)
     const { center, radius } = ball.copy(mesh.geometry.boundingSphere!).applyMatrix4(matrix)
     return { center: center.clone(), radius, scale: matrix.getMaxScaleOnAxis() }
   })
-  const meshOf = (k: number) => {
-    if (made[k]) return made[k]
-    const from = levels[k].shape(),
+  // Three sorts by it, and the page may no longer have the corners to find it.
+  if (!mesh.boundingSphere) mesh.computeBoundingSphere()
+  const meshOf = (k: number, others: number) => {
+    const known = made[others][k]
+    if (known) return known
+    const whole = levels[k].shape(),
       g = new T.BufferGeometry()
-    for (const [name, list] of Object.entries(from.attributes))
+    for (const [name, list] of Object.entries(whole.attributes))
       if (!(list instanceof T.InstancedBufferAttribute)) g.setAttribute(name, list)
-    for (const [name, { array, itemSize }] of own)
+    for (const [name, { array, itemSize }] of instanced)
       g.setAttribute(
         name,
         new T.InstancedBufferAttribute(array.slice(), itemSize).setUsage(T.DynamicDrawUsage),
       )
-    g.setIndex(from.index)
+    g.setIndex(whole.index)
     g.setDrawRange(...(levels[k].range ?? [0, Infinity]))
     const one = new T.InstancedMesh(g, mesh.material, balls.length)
     one.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    if (mesh.instanceColor)
+      one.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * balls.length), 3).setUsage(
+        T.DynamicDrawUsage,
+      )
     one.customDepthMaterial = mesh.customDepthMaterial
-    one.castShadow = mesh.castShadow
+    one.castShadow = mesh.castShadow && !!others
     one.receiveShadow = mesh.receiveShadow
     one.frustumCulled = false
-    Object.assign(one.userData, mesh.userData)
-    one.name = `${mesh.name} · plain ${k}`
+    one.boundingSphere = mesh.boundingSphere
+    Object.assign(one.userData, mesh.userData, { copies: 0 })
+    one.name = `${mesh.name} · plain ${k}${others ? ' for others' : ''}`
     one.count = 0
+    // A picture of others has none of the eye's copies, and the other way round.
+    one.onBeforeRender = (_renderer, _scene, camera) => {
+      const isEye = at.setFromMatrixPosition(camera.matrixWorld).distanceToSquared(from) < 1e-6
+      one.count = isEye === !others ? one.userData.copies : 0
+    }
+    if (others) one.onBeforeShadow = () => void (one.count = one.userData.copies)
     scene.add(one)
-    return (made[k] = one)
+    return (made[others][k] = one)
+  }
+  const levelFor = (most: number, scale: number) => {
+    let k = levels.length - 1
+    while (k && levels[k].error * scale > most) k--
+    return k
   }
   let before = ''
-  /** What is out of `view` only throws shadows and is seen in mirrors, so it is drawn as from much further off. */
   return (eye: T.Vector3, view: T.Frustum, off: Off) => {
     mesh.visible = false
+    from.copy(eye)
     const taken = balls.map(({ center, radius, scale }) => {
-      const seen = view.intersectsSphere(ball.set(center, radius))
-      const most = off((seen ? 1 : 6) * Math.max(0, center.distanceTo(eye) - radius))
-      let k = levels.length - 1
-      while (k && levels[k].error * scale > most) k--
-      return k
+      const away = center.distanceTo(eye)
+      return [
+        view.intersectsSphere(ball.set(center, radius))
+          ? levelFor(off(Math.max(0, away - radius)), scale)
+          : -1,
+        levelFor(off(6 * away), scale),
+      ]
     })
     const now = taken.join()
     if (now === before) return
     before = now
-    for (const one of made) if (one) one.count = 0
-    taken.forEach((k, i) => {
-      const one = meshOf(k),
-        at = one.count
+    for (const one of made.flat()) if (one) one.userData.copies = 0
+    taken.forEach((own, i) => {
       mesh.getMatrixAt(i, matrix)
-      one.setMatrixAt(at, matrix)
-      for (const [name, { array, itemSize }] of own)
-        for (let c = 0; c < itemSize; c++)
-          one.geometry.attributes[name].array[itemSize * at + c] = array[itemSize * i + c]
-      one.count = at + 1
+      own.forEach((k, others) => {
+        if (k < 0) return
+        const one = meshOf(k, others),
+          to = one.userData.copies++
+        one.setMatrixAt(to, matrix)
+        if (mesh.instanceColor) mesh.getColorAt(i, colour)
+        if (one.instanceColor) one.setColorAt(to, colour)
+        for (const [name, { array, itemSize }] of instanced)
+          for (let c = 0; c < itemSize; c++)
+            one.geometry.attributes[name].array[itemSize * to + c] =
+              levels[k].says?.[name]?.[c] ?? array[itemSize * i + c]
+      })
     })
-    for (const one of made) {
+    for (const one of made.flat()) {
       if (!one) continue
+      one.count = one.userData.copies
       one.visible = one.count > 0
       one.instanceMatrix.needsUpdate = true
-      for (const [name] of own) one.geometry.attributes[name].needsUpdate = true
+      if (one.instanceColor) one.instanceColor.needsUpdate = true
+      for (const [name] of instanced) one.geometry.attributes[name].needsUpdate = true
     }
   }
 }
@@ -100,38 +135,48 @@ export function grownShape(grown: Grown, levels: Level[], write: Writer, about: 
     steps: async (step: number) => piecesOf(grown, step, write),
     top: () => piecesOf(grown, -1, write),
   })
-  const plain = levels.map((one, k): PlainLevel => ({
-    error: one.error,
-    shape: () => levelOf(grown, one, k, write, about),
-  }))
+  // A level that only has fewer parts than one before it is a stretch of that one.
+  const sample = (k: number) => {
+    const rows = new ArrayBuffer(levels[k].vertices * grown.stride)
+    write(k, Uint32Array.of(0), rows, new Uint16Array(levels[k].corners))
+    return new Uint8Array(rows).join()
+  }
+  const samples = levels.map((_, k) => sample(k))
+  const whole = new Map<number, T.BufferGeometry>()
+  const plain = levels.map(({ error, corners, parts }, k): PlainLevel => {
+    const like = samples.indexOf(samples[k])
+    const shape = () => {
+      if (!whole.has(like)) whole.set(like, levelOf(grown.stride, levels[like], like, write, about))
+      return whole.get(like)!
+    }
+    return { error, shape, range: [0, parts * corners] }
+  })
   return { shape: standIn(about, { head: grown.head, source }), plain }
 }
 
-/** All parts of one level of a shape that brings its own (grown.ts), as three.js draws them. */
+/** All parts of one level of a shape that brings its own (grown.ts) in their order, as three.js draws them. */
 export function levelOf(
-  { level, from, parts, stride }: Grown,
-  sizes: { vertices: number; corners: number },
+  stride: number,
+  { vertices, corners, parts }: Pick<Level, 'vertices' | 'corners' | 'parts'>,
   k: number,
   write: Writer,
   about: About,
 ) {
-  const some: number[] = []
-  level.forEach((own, c) => own === k && some.push(...parts.subarray(from[c], from[c + 1])))
   // A piece has short numbers for its corners, so the parts are written a few at a time.
-  const each = Math.floor(65535 / sizes.vertices)
-  const rows = new Uint8Array(some.length * sizes.vertices * stride),
-    index = new Uint32Array(some.length * sizes.corners)
-  for (let at = 0; at < some.length; at += each) {
-    const now = Uint32Array.from(some.slice(at, at + each))
-    const buffer = new ArrayBuffer(now.length * sizes.vertices * stride),
-      corner = new Uint16Array(now.length * sizes.corners)
+  const each = Math.floor(65535 / vertices)
+  const rows = new Uint8Array(parts * vertices * stride),
+    index = new Uint32Array(parts * corners)
+  for (let at = 0; at < parts; at += each) {
+    const now = Uint32Array.from({ length: Math.min(each, parts - at) }, (_, i) => at + i)
+    const buffer = new ArrayBuffer(now.length * vertices * stride),
+      corner = new Uint16Array(now.length * corners)
     write(k, now, buffer, corner)
-    rows.set(new Uint8Array(buffer), at * sizes.vertices * stride)
-    corner.forEach((v, i) => (index[at * sizes.corners + i] = v + at * sizes.vertices))
+    rows.set(new Uint8Array(buffer), at * vertices * stride)
+    corner.forEach((v, i) => (index[at * corners + i] = v + at * vertices))
   }
   const g = standIn(about)
   const { fields } = sheetOf(g).layout
-  const many = some.length * sizes.vertices
+  const many = parts * vertices
   for (const [name, list] of Object.entries(g.attributes) as [string, T.BufferAttribute][]) {
     const { word } = fields.find((f) => f.name === name)!
     const Kind = list.array.constructor as Uint8ArrayConstructor
@@ -147,5 +192,11 @@ export function levelOf(
         : new T.BufferAttribute(array, list.itemSize, list.normalized),
     )
   }
-  return g.setIndex(new T.BufferAttribute(index, 1))
+  g.setIndex(new T.BufferAttribute(index, 1))
+  // Millions of leaves need not lie in the page as well once the card has them.
+  for (const list of [g.index!, ...Object.values(g.attributes)] as T.BufferAttribute[])
+    list.onUpload(function (this: { array: unknown }) {
+      this.array = null
+    })
+  return g
 }

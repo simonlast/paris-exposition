@@ -13,6 +13,8 @@ test('Each copy is drawn once, on the level that its distance asks for, with wha
   const mesh = new T.InstancedMesh(shape, new T.MeshBasicMaterial(), 3)
   const at = [0, 50, 500]
   at.forEach((x, i) => mesh.setMatrixAt(i, new T.Matrix4().makeTranslation(x, 0, 0)))
+  at.forEach((x, i) => mesh.setColorAt(i, new T.Color(x, 0, 0)))
+  mesh.castShadow = true
   scene.add(mesh)
   const follow = plainly(
     scene,
@@ -21,42 +23,52 @@ test('Each copy is drawn once, on the level that its distance asks for, with wha
   )
   const all = new T.Frustum()
   for (const plane of all.planes) plane.constant = 1e4
-  const drawn = (x, view = all) => {
+  const m = new T.Matrix4()
+  /** What a picture taken from `from` has, while the eye is at `x`. Without it the sun's. */
+  const drawn = (x, from, view = all) => {
     follow(new T.Vector3(x, 0, 0), view, (far) => far / 40)
-    const m = new T.Matrix4()
+    const camera = new T.PerspectiveCamera()
+    camera.position.x = from ?? 0
+    camera.updateMatrixWorld()
     return scene.children
-      .filter((one) => one.visible)
-      .flatMap((one) =>
-        Array.from({ length: one.count }, (_, i) => {
+      .filter((one) => one.visible && (from !== undefined || one.castShadow))
+      .flatMap((one) => {
+        if (from === undefined) one.onBeforeShadow()
+        else one.onBeforeRender(undefined, scene, camera)
+        return Array.from({ length: one.count }, (_, i) => {
           one.getMatrixAt(i, m)
+          assert.equal(one.instanceColor.getX(i), m.elements[12])
           return [m.elements[12], one.geometry.attributes.own.getX(i), one.geometry.drawRange.count]
-        }),
-      )
+        })
+      })
       .sort((a, b) => a[0] - b[0])
   }
-  assert.deepEqual(drawn(0), [
+  assert.deepEqual(drawn(0, 0), [
     [0, 10, 36],
     [50, 20, 30],
     [500, 30, 24],
   ])
-  assert.deepEqual(drawn(500), [
+  assert.deepEqual(drawn(500, 500), [
     [0, 10, 24],
     [50, 20, 24],
     [500, 30, 36],
   ])
-  // What is behind the visitor still throws shadows, but as from further off.
+  // A mirror and the sun have all of them too, each as from six times as far.
+  for (const other of [7, undefined])
+    assert.deepEqual(drawn(20, other), [
+      [0, 10, 30],
+      [50, 20, 30],
+      [500, 30, 24],
+    ])
+  // What is behind the visitor isn't drawn for the eye, and is there for the others.
   const ahead = all.clone()
   ahead.planes[0].set(new T.Vector3(-1, 0, 0), 25)
-  assert.deepEqual(drawn(0, ahead), [
-    [0, 10, 36],
-    [50, 20, 30],
-    [500, 30, 24],
-  ])
-  ahead.planes[0].constant = -600
   assert.deepEqual(
-    drawn(30, ahead).map(([, , count]) => count),
-    [30, 30, 24],
+    drawn(0, 0, ahead).map(([x]) => x),
+    [0],
   )
+  assert.equal(drawn(0, 7, ahead).length, 3)
+  assert.equal(drawn(0, undefined, ahead).length, 3)
 })
 
 test('A level is written out whole, however many parts it has', () => {
@@ -79,7 +91,7 @@ test('A level is written out whole, however many parts it has', () => {
       }
     })
   }
-  const g = levelOf(pieces, sizes, 0, write, about)
+  const g = levelOf(pieces.stride, sizes, 0, write, about)
   assert.equal(g.index.count, 3 * many)
   const { position } = g.attributes
   const parts = new Set()

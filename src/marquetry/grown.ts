@@ -68,17 +68,18 @@ export function grow({ balls, levels, stride }: Growing): Grown {
   // so none is ever empty.
   const keys = Uint32Array.from({ length: all }, (_, i) => i)
   const rows: Node[][] = [[{ from: 0, to: all }]]
+  const sides = new Uint8Array(all)
   for (let d = 0; d < (depth[0] ?? 0); d++) {
     let k = last - 1
     while (depth[k] <= d) k--
     const kept = levels[k + 1].parts
-    rows.push(rows[d].flatMap(({ from, to }) => halves(balls, keys, from, to, kept)))
+    rows.push(rows[d].flatMap(({ from, to }) => halves(balls, keys, from, to, kept, sides)))
   }
 
   const pieces: { level: number; parts: Uint32Array; step: number; ball: number[] }[] = []
   /** The parts of a level in a stretch, in pieces. */
   const divide = (level: number, from: number, to: number, step: number) => {
-    const own = keys.slice(from, to).filter((i) => i < levels[level].parts)
+    const own = firstOf(keys, from, to, levels[level].parts)
     // Those of one piece lie together too.
     const cut = (a: number, z: number) => {
       const many = Math.ceil((z - a) / holds[level])
@@ -188,16 +189,30 @@ function remember(grown: Grown, head: Uint32Array<ArrayBuffer>) {
   return read
 }
 
+/** Those of a stretch that are among the first `many` of all. */
+function firstOf(keys: Uint32Array, from: number, to: number, many: number) {
+  let n = 0
+  for (let i = from; i < to; i++) if (keys[i] < many) n++
+  const some = new Uint32Array(n)
+  n = 0
+  for (let i = from; i < to; i++) if (keys[i] < many) some[n++] = keys[i]
+  return some
+}
 function sidesOf(balls: Float32Array, keys: Uint32Array, from: number, to: number) {
-  const low = [Infinity, Infinity, Infinity],
-    high = [-Infinity, -Infinity, -Infinity]
-  for (let i = from; i < to; i++)
-    for (let c = 0; c < 3; c++) {
-      const v = balls[4 * keys[i] + c]
-      if (v < low[c]) low[c] = v
-      if (v > high[c]) high[c] = v
-    }
-  return { low, high }
+  let [ax, ay, az, bx, by, bz] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]
+  for (let i = from; i < to; i++) {
+    const k = 4 * keys[i],
+      x = balls[k],
+      y = balls[k + 1],
+      z = balls[k + 2]
+    if (x < ax) ax = x
+    if (x > bx) bx = x
+    if (y < ay) ay = y
+    if (y > by) by = y
+    if (z < az) az = z
+    if (z > bz) bz = z
+  }
+  return { low: [ax, ay, az], high: [bx, by, bz] }
 }
 /** Which way a stretch is longest. */
 function longest(balls: Float32Array, keys: Uint32Array, from: number, to: number) {
@@ -231,23 +246,32 @@ function put(keys: Uint32Array, from: number, to: number, at: number, of: (key: 
   }
 }
 /** Divides a stretch so that each half has as many of the first `kept` parts. */
-function halves(balls: Float32Array, keys: Uint32Array, from: number, to: number, kept: number): Node[] {
+function halves(
+  balls: Float32Array,
+  keys: Uint32Array,
+  from: number,
+  to: number,
+  kept: number,
+  /** Room for a number of each part, all nought. */
+  sides: Uint8Array,
+): Node[] {
   const c = longest(balls, keys, from, to)
-  const some = keys.slice(from, to).filter((i) => i < kept)
+  const some = firstOf(keys, from, to, kept)
   const half = some.length >> 1
   put(some, 0, some.length, half, (i) => balls[4 * i + c])
   const edge = balls[4 * some[half] + c]
   // Those just at the edge stand on their own side, whatever is as far as they are.
-  const left = new Set(some.subarray(0, half)),
-    right = new Set(some.subarray(half))
+  for (let i = 0; i < some.length; i++) sides[some[i]] = i < half ? 1 : 2
   const out = new Uint32Array(to - from)
   let a = 0,
     z = out.length
   for (let i = from; i < to; i++) {
-    const key = keys[i]
-    if (left.has(key) || (!right.has(key) && balls[4 * key + c] < edge)) out[a++] = key
+    const key = keys[i],
+      side = sides[key]
+    if (side === 1 || (!side && balls[4 * key + c] < edge)) out[a++] = key
     else out[--z] = key
   }
+  for (const key of some) sides[key] = 0
   keys.set(out, from)
   return [
     { from, to: from + a },
@@ -257,14 +281,14 @@ function halves(balls: Float32Array, keys: Uint32Array, from: number, to: number
 function ballOf(balls: Float32Array, keys: Uint32Array, reach: (key: number) => number) {
   const { low, high } = sidesOf(balls, keys, 0, keys.length)
   const at = low.map((v, c) => (v + high[c]) / 2)
+  const [x, y, z] = at
   let r = 0
-  for (const key of keys) {
-    const k = 4 * key
-    r = Math.max(
-      r,
-      Math.hypot(balls[k] - at[0], balls[k + 1] - at[1], balls[k + 2] - at[2]) +
-        balls[k + 3] * reach(key),
-    )
+  for (let i = 0; i < keys.length; i++) {
+    const k = 4 * keys[i],
+      dx = balls[k] - x,
+      dy = balls[k + 1] - y,
+      dz = balls[k + 2] - z
+    r = Math.max(r, Math.sqrt(dx * dx + dy * dy + dz * dz) + balls[k + 3] * reach(keys[i]))
   }
   return [...at, r]
 }
