@@ -1,0 +1,8 @@
+# Loose triangles go without blanks
+
+To find out what shows, every piece is drawn by one list of numbers in which two triangles share an edge. A
+triangle that shares none is followed by an empty one. The leaves of a crown hardly share any, so half of what
+was listed for them was empty, and a leaf of two slivers took eight corners where six do. A shape that says
+`userData.loose` now goes to groups of its own, and those are numbered in a second order without sharing
+(`looseOrder` in pairs.ts). Its lists may then lie without blanks. They would be wrong in the old order, so the
+mark and such a list come together.

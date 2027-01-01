@@ -659,6 +659,8 @@ type Place = {
   bends?: Bends
   // Whether it is made of many small loose parts, as leaves are.
   massed?: boolean
+  /** Whether its lists are of loose triangles (pairs.ts). Such shapes have groups of their own. */
+  loose?: boolean
   // Copies of it stand everywhere, so it is there and stays wherever one goes.
   everywhere?: Everywhere
   // How many times as far off as others it may be, if all that share this place say so.
@@ -954,6 +956,7 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     place.rough = told.has(place) ? Math.min(rough, place.rough!) : rough
     told.add(place)
     place.bends ??= userData.bends
+    place.loose = !!userData.loose
     place.massed ||= !!userData.massed && !layersOf(userData.massed)
     place.everywhere = everywhereOf(place.everywhere, userData.everywhere)
   }
@@ -1727,6 +1730,7 @@ export function* joining(
         mesh.renderOrder,
         !!part.colour,
         part.own && part.own.name + part.own.size,
+        !!shape.userData.loose,
         ...vertexNames(shape).map((k) => k + kind(attributes[k])),
       ].join()
       const set = sets.get(key)
@@ -2740,7 +2744,12 @@ export function* joining(
       const first = all.add(items)
       cards.push(made)
       for (const one of copies) one.item += first
-      made.number = chooser.add(copies, hides(group), stillIn(group))
+      made.number = chooser.add(
+        copies,
+        hides(group),
+        stillIn(group),
+        group.items.some(({ whole }) => whole.loose),
+      )
       for (const [n, some] of lacking) {
         const thing = first + n
         some.item = thing

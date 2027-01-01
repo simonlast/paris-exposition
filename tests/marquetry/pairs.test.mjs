@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { inOrder, pairOf, pairOrder, twoByTwo } from '../../src/marquetry/pairs.ts'
+import { inOrder, looseOrder, pairOf, pairOrder, twoByTwo } from '../../src/marquetry/pairs.ts'
 
 // A triangle by its corners, beginning with the least, so that how it is turned makes no odds.
 const nameOf = ([a, b, c]) =>
@@ -51,4 +51,15 @@ for (const [name, list] of Object.entries(shapes))
   })
 test('nearly all triangles of a net find another one', () => {
   assert.ok(twoByTwo(Uint16Array.from(net)).length <= net.length + 2 * pairOf)
+})
+test('loose triangles lie one behind the other, and both orders name each by its first corner', () => {
+  // As the card works it out (`triangle` in glsl.ts). A card takes what a corner says from the first of three.
+  const nameBy = (at) => Math.floor((at + (at % 3 === 2 ? 1 : 0)) / 3)
+  for (const order of [pairOrder, looseOrder]) assert.deepEqual([order[0], order[3]].map(nameBy), [0, 1])
+  const by = (list) => list.map((_, i) => list[i - (i % pairOf) + looseOrder[i % pairOf]])
+  // No blank among them, and what was laid two by two stays the same.
+  const loose = Uint16Array.from({ length: 30 }, (_, i) => i)
+  assert.deepEqual(real(by(loose)), triangles(loose).map(nameOf).sort())
+  const paired = twoByTwo(Uint16Array.from(net))
+  assert.deepEqual(real(by(paired)), triangles(net).map(nameOf).sort())
 })
