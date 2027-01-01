@@ -391,7 +391,7 @@ export function storeOf(
   // A view doesn't ask for what somebody else misses more. But while a new place comes, what others want hangs, so
   // whoever has a turn must be heard all the same: the eye missed what the store of the whole scene had begun to
   // ask for, and saw it only once all may come again.
-  const waitsFor = ({ shape, step, by, turn }: Asked) =>
+  const waitsFor = ({ shape, step, by, turn }: Asked | Came) =>
     store.reader?.waits?.(shape, step, alone && turn !== firstly ? 0 : by)
   // These and the ones that are being read, by name.
   const pending = new Map<number, Asked>()
@@ -1204,6 +1204,10 @@ export function storeOf(
       // it can't be drawn before it is there, so it comes no later than that. What a place is known
       // to need waits in the measure of its list until somebody is there.
       const one = state[step] === 1 ? pending.get(nameOf(shape as Inner, step)) : undefined
+      if (!one && alone) {
+        if (state[step] === 1) layInFor(shape as Inner, step, by, who)
+        else if (!(shape as Inner).here[step]) askUnder(shape as Inner, step, by, who)
+      }
       if (!one || (!arrived && one.who === 'first' && who !== 'outline')) return
       if (one.call < calls) [one.call, one.at] = [calls, performance.now()]
       one.guess &&= guesses.has(who)
@@ -1229,6 +1233,16 @@ export function storeOf(
     store.reader?.turned(shape, step)
     want({ shape: shape as Inner, step, by, call: who === 'outline' ? Infinity : calls, who })
     askUnder(shape as Inner, step, by, who)
+  }
+  /** What has come already for somebody who has to wait is laid in for whoever has a turn. */
+  function layInFor(shape: Inner, step: number, by: number, who: string) {
+    const turn = turnFor(who, by)
+    const one = came.find((one) => one.shape === shape && one.step === step)
+    if (!one || turn >= one.turn) return
+    Object.assign(one, { turn, who, by: Math.max(one.by, by) })
+    if (turn === firstly) told = true
+    waitsFor(one)
+    askUnder(shape, step, one.by, who)
   }
   /**
    * Ask for steps before any view misses them, such as those that a first view is known to need.
@@ -1425,7 +1439,11 @@ export function storeOf(
   // What stands beside it has to come first. Nobody else may ask for that: it can be
   // behind something, or out of view.
   function askUnder(shape: Inner, step: number, by: number, who?: string) {
-    for (const u of shape.under[step]) if (shape.state[u] < 2) ask(shape, u, 1.01 * by, who)
+    for (const u of shape.under[step]) {
+      if (shape.state[u] < 2) ask(shape, u, 1.01 * by, who)
+      // It came early itself, so what it stands on is what is missed.
+      else if (!shape.here[u]) askUnder(shape, u, 1.01 * by, who)
+    }
   }
   /** A cut uses a piece, or no longer does. */
   function use(shape: Shape, i: number) {
@@ -1598,7 +1616,8 @@ export function storeOf(
     if (on) {
       // What was seen before a leap is missed no more, whoever asked for it.
       if (elsewhere)
-        for (const one of pending.values()) if (one.who !== 'first' && one.by < foremost) one.turn = last
+        for (const one of [...pending.values(), ...came])
+          if (one.who !== 'first' && one.by < foremost) one.turn = last
       for (const one of pending.values())
         if (one.turn !== firstly) {
           waitsFor(one)
@@ -1607,9 +1626,13 @@ export function storeOf(
           aside++
           void Promise.resolve(one.shape.read(one.step, 0)).catch(() => {})
         }
+      // What has come but isn't laid in yet waits just like them.
+      for (const one of came) if (one.turn !== firstly) waitsFor(one)
+      // And what came early shows only with what it stands on, which may hang.
+      for (const name of early) store.reader?.waits?.(shapes[Math.floor(name / most)], name % most, 0)
       return
     }
-    for (const one of pending.values()) if (one.turn !== firstly) waitsFor(one)
+    for (const one of [...pending.values(), ...came]) if (one.turn !== firstly) waitsFor(one)
     for (const one of asked) if (one.turn !== firstly) [one.call, one.at] = [calls, performance.now()]
   }
   /** Reads a step that was asked for, or takes it in if it is at hand. False if there is no room. */

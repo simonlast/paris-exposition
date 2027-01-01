@@ -386,3 +386,52 @@ test('Several that went together and broke off can each be called for, and whoev
   await Promise.all(all)
   assert.deepEqual(came.sort(), ['a0', 'a20', 'a24', 'a28', 'b0', 'c0'])
 })
+
+test('However often others break off, what is called for comes while the line is still taken, and in the end all comes', async (t) => {
+  const { open } = slowLine(t)
+  for (let seed = 1; seed <= 60; seed++) {
+    let state = seed
+    const any = (n) => Math.floor(((state = (state * 48271) % 2147483647) / 2147483647) * n)
+    const fetched = fetcher(1 + any(4))
+    const came = new Set(),
+      asked = [],
+      needed = new Set()
+    let alone = false
+    const ask = () => {
+      // Many lie side by side, so they go together.
+      const at = 4 * asked.length + (any(3) ? 0 : 1000 * asked.length)
+      asked.push(at)
+      if (alone) needed.add(at)
+      fetched('a' + seed, [at, at + 4]).then(() => came.add(at))
+    }
+    const answer = async (one) => {
+      one?.answer()
+      await passes()
+    }
+    for (let k = 0; k < 40; k++) {
+      const what = any(6)
+      if (what < 2) ask()
+      else if (what === 2) {
+        if (!alone || !any(3)) {
+          fetched.alone((alone = true))
+          // Whoever leaps again needs nothing of the last place.
+          needed.clear()
+        } else fetched.alone((alone = false))
+      } else if (what === 3 && alone && asked.length) {
+        const at = asked[any(asked.length)]
+        needed.add(at)
+        fetched.wake('a' + seed, at + any(4))
+      } else if (what === 4) await answer(open[any(open.length)])
+      // Or the next thing happens before anything has settled.
+      else if (any(2)) await passes()
+    }
+    if (alone) {
+      for (let k = 0; k < 60 && [...needed].some((at) => !came.has(at)); k++) await answer(open[0])
+      const lost = [...needed].filter((at) => !came.has(at))
+      assert.deepEqual(lost, [], `seed ${seed}: called for and never come`)
+      fetched.alone(false)
+    }
+    for (let k = 0; k < 90 && came.size < asked.length; k++) await answer(open[0])
+    assert.equal(came.size, asked.length, `seed ${seed}: some never come`)
+  }
+})
