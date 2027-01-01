@@ -1327,6 +1327,8 @@ export function* joining(
         cast?: Seen
         /** What somebody who goes on like this sees in a second. */
         course?: Seen
+        /** What somebody sees who is on the way to a place, once there. */
+        goal?: Seen
         parts: Map<T.Camera, Seen>
         others: Map<T.Camera, { seen: Seen; used: number }>
         /** What those knew whose camera draws nothing any more, one list for each kind of picture. */
@@ -2260,7 +2262,7 @@ export function* joining(
   const behindOf = ({ came, short, strain }: Seen['told']) => came > 0 || short || strain > store!.strain
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
   const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3(), moves: false }
-  let going: { to: T.Vector3; until: number } | undefined
+  let going: { to: T.Vector3; until: number; look?: T.Quaternion } | undefined
   // What is a leap and no movement from one picture to the next, and whose outlines come first when
   // somebody goes to a place.
   const leap = 20 * metre,
@@ -2293,7 +2295,9 @@ export function* joining(
     roughSince = rough > 0.01 * seen ? (roughSince ?? frames) : undefined
     const far = leaps()
     const leapt = far || unfinished()
-    const lacks = roughSince !== undefined && frames - roughSince < aloneAtMost
+    // Who is on the way sees less of what they pass than of where they come to.
+    const onTheWay = !!going?.look && frames < going.until && store!.brings('goal')
+    const lacks = onTheWay || (roughSince !== undefined && frames - roughSince < aloneAtMost)
     const so = leapt || (lacks && (alone || frames - sharedAt > notAgain))
     if (alone && !so) sharedAt = frames
     if (so && (far || !alone)) {
@@ -2343,23 +2347,40 @@ export function* joining(
     const way = at.clone().sub(passed.at)
     passed = { at, when: now, frame: frames }
     const goes = seconds > 0 && seconds < 1 && way.length() > 0.02 * metre && way.length() < leap
-    if (!goes || store!.crowded() || unfinished() || probe?.noForward) return
+    if (!going && views!.goal) {
+      views!.goal.end()
+      views!.goal = undefined
+    }
+    if (store!.crowded() || probe?.noForward) return
+    if (going?.look) return lookFrom(eye, going.to.clone(), 'goal', going.look)
+    if (!goes || unfinished()) return
     // Whoever is on the way to a place goes no further.
     const far = way.length() / seconds
     way.setLength(Math.min(far, going ? at.distanceTo(going.to) : Infinity))
+    lookFrom(eye, way.add(at), 'course')
+  }
+  /** Asks for what an eye like this lacks from another place. */
+  function lookFrom(
+    eye: T.PerspectiveCamera,
+    at: T.Vector3,
+    who: 'course' | 'goal',
+    turned?: T.Quaternion,
+  ) {
     course.copy(eye, false)
-    course.matrixWorld.copy(eye.matrixWorld).setPosition(way.add(at))
+    if (turned) course.matrixWorld.makeRotationFromQuaternion(turned)
+    else course.matrixWorld.copy(eye.matrixWorld)
+    course.matrixWorld.setPosition(at)
     course.matrixWorldInverse.copy(course.matrixWorld).invert()
     courseView.setFromProjectionMatrix(
       courseClip.multiplyMatrices(course.projectionMatrix, course.matrixWorldInverse),
     )
     sidesOf(courseView)
-    views!.course ??= chooser!.view(0.1, true, false, 'course')
-    views!.course.choose({
+    const seen = (views![who] ??= chooser!.view(0.1, true, false, who))
+    seen.choose({
       sides: planes,
-      eye: way.toArray(),
+      eye: at.toArray(),
       slope: slopeFor(eye),
-      weight: 1 / 2,
+      weight: who === 'goal' ? 1 : 1 / 2,
       shown: all.showing(eye.layers).bits,
       asks: true,
     })
@@ -3260,10 +3281,10 @@ export function* joining(
     },
     /**
      * Tell where the eye is about to go, so that what it needs there comes on the way. True if
-     * shapes lack their outline there, which all else should wait for.
+     * shapes lack their outline there, which all else should wait for. `look` is which way it will look there.
      */
-    expect(x: number, y: number, z: number) {
-      going = { to: new T.Vector3(x, y, z), until: frames + 600 }
+    expect(x: number, y: number, z: number, look?: T.Quaternion) {
+      going = { to: new T.Vector3(x, y, z), until: frames + 600, look }
       if (!visitor) return false
       const slope = slopeFor(visitor)
       store?.outline((shape, error) => {
@@ -3327,7 +3348,11 @@ export function* joining(
     shadeHeld(so: boolean) {
       shadeHeld = so
       if (unseen && so) store?.deaf.add('sun')
-      else store?.deaf.delete('sun')
+      else if (store?.deaf.delete('sun') && views) {
+        // It asked in vain until now, and a map that is kept asks only as it is drawn.
+        views.sun.told.came++
+        shadows.forget()
+      }
     },
     /** Has every shape of the scene get its outline, before what only gets finer. Ends once all have. */
     outlines: () => {

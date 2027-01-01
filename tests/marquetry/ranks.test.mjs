@@ -31,7 +31,7 @@ test('a map of the sun that is kept stays fine, however rough other shadows may 
   assert.equal(offInShade(false, undefined, 1), 0.2)
 })
 test('while a new place comes the eye is first, what throws shade into its picture second, and all else waits', () => {
-  for (const who of ['eye', 'first']) assert.equal(turnFor(who, 1), firstly)
+  for (const who of ['eye', 'goal', 'first']) assert.equal(turnFor(who, 1), firstly)
   for (const who of ['cast', 'sun']) assert.equal(turnFor(who, 50), then)
   for (const who of ['mirror', 'around', 'ahead', 'outline', 'gaps'])
     assert.equal(turnFor(who, 0.9 * foremost), last)

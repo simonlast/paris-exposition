@@ -37,7 +37,7 @@ export const firstly = 0,
  * took so much of it that the picture was whole after 7.6 s instead of 3.
  */
 export const turnFor = (who: string, by: number) =>
-  by >= foremost || who === 'eye' || who === 'first' || who === 'view'
+  by >= foremost || who === 'eye' || who === 'goal' || who === 'first' || who === 'view'
     ? firstly
     : who === 'cast' || who === 'sun'
       ? then

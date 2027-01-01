@@ -492,6 +492,8 @@ export function storeOf(
     spare: () => Math.max(0, 0.8 * line * limit - needed - store.read - store.around - store.passes),
     /** Whether anything asked for has not come. */
     waits: () => coming.length + asked.length + came.length + away > 0,
+    /** Whether anything that the page writes itself still waits for that. */
+    writes: () => asked.some(({ shape, turn }) => shape.source.written && turn !== last),
     /** The same, but for the last touch of a place's file (drawn.ts). */
     lacks: () =>
       asked.length + came.length + away > 0 ||
@@ -1187,6 +1189,11 @@ export function storeOf(
   function ask(shape: Shape, step: number, by: number, who = 'view') {
     const { state, gone } = shape as Inner
     if (gone || store.deaf.has(who)) return
+    // What stays wherever one goes comes by itself, and most of it is hidden from where somebody is going.
+    if (who === 'goal') {
+      withoutOutline()
+      if (outlines.has(nameOf(shape as Inner, step)) && (by /= 4) < 1) return
+    }
     if (state[step]) {
       // It may have been asked for by somebody who misses it less, such as a mirror. What stands on
       // it can't be drawn before it is there, so it comes no later than that. What a place is known
@@ -1668,7 +1675,10 @@ export function storeOf(
       const share = came.length ? 1 / 2 : 1
       for (let i = asked.length - 1; i >= 0 && !full && !over(share); i--) {
         const next = asked[i]
-        if ((next.guess && !guesses) || hangs(next)) return
+        // They stand in the order of their turns.
+        if ((next.guess && !guesses) || (alone && next.turn === last)) return
+        // The shade of leaves that the page writes keeps nobody from the line, so it comes right behind them.
+        if (!next.shape.source.written && hangs(next)) continue
         const waits =
           next.by < foremost &&
           (urges || away >= (alone && next.turn !== firstly ? room : atOnce + aside))

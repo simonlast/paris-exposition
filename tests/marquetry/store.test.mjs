@@ -989,7 +989,25 @@ test('What the page writes itself waits for no line, and a picture takes in no m
   store.load(1)
   const there = () => own.filter(({ here }) => here[0]).length
   assert.ok(there() > 0 && there() < own.length, `${there()} are there`)
+  assert.ok(store.writes())
   for (let k = 0; k < 20; k++) store.load(1)
   await rest()
   assert.equal(there(), own.length)
+  assert.ok(!store.writes() && store.waits(), 'only the line is waited for')
+})
+
+test('For where somebody is going nothing is asked that stays anyway, unless it is missed much there', async () => {
+  const { store, shapes } = await onALine()
+  const [near, far] = shapes
+  store.stay((shape) => (shape === far ? () => true : undefined))
+  void store.outlinesNow()
+  store.only(true)
+  store.load(1e9)
+  const last = far.here.length - 1
+  for (const by of [3, 5]) {
+    store.ask(near, last, by, 'goal')
+    store.ask(far, last, by, 'goal')
+    assert.equal(near.state[last], 1)
+    assert.equal(far.state[last], by === 3 ? 0 : 1)
+  }
 })
