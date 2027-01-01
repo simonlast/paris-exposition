@@ -53,7 +53,7 @@ import {
   type View,
 } from '../world/model'
 import { pair } from '../archive/pair'
-import { photoOrbs } from '../archive/photoOrbs'
+import { photoOrbs, type Footing } from '../archive/photoOrbs'
 import { glide, register, type Pose } from '../archive/postcard/register.ts'
 import { shell } from './shell'
 import { createStride } from './stride'
@@ -982,13 +982,16 @@ function open() {
   // Whoever went elsewhere meanwhile finds it open, and waiting.
   attend()
 }
+const footing = (): Footing =>
+  flying || height !== undefined || behind?.way ? 'moving' : standing(view) ? 'foot' : 'air'
 again(() => import('./world'))
   .then(async ({ world }) => {
     // Whoever opens a photograph by its address doesn't see what is behind them.
     const meanwhile = matched && { view: () => view, goes: () => !!matched }
+    const orbs = photoOrbs((m, from) => void wall.view(m.id, from))
     const scene = await world(
       canvas,
-      photoOrbs((m, from) => void wall.view(m.id, from)),
+      (camera) => orbs(camera, footing()),
       undefined,
       view,
       meanwhile,
