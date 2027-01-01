@@ -55,6 +55,8 @@ import {
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
 import { calm as calmFair } from '../renderer/calm.ts'
+import { isLeap, lastPicture } from './lastPicture.ts'
+import { overScene } from './overScene.ts'
 import { drawnAt, ratioFor, paceOf, restOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
@@ -134,6 +136,8 @@ async function openCard(canvas: HTMLCanvasElement) {
     import('../marquetry/webgpu.ts'),
     shaders ? again(() => fetch(shaders).then((r) => r.json())) : undefined,
   ])
+  // In the calm fair the door waits for all ways of drawing (`ways` in calm.ts).
+  if (calmFair?.ways && kept?.ahead) kept.ahead.door = undefined
   await cardThere()
   return openWebGPU(canvas, { show: !probe?.unseen, kept, worthCorners: probe?.worthCorners })
 }
@@ -155,6 +159,7 @@ async function prepareLater(
   const { ways: all, layouts, door = all.length } = ways
   const make = (some: typeof all) =>
     over.makes.ahead({ layouts, ways: some }, (name) => over.shaders.get(name), most)
+  if (calmFair?.ways) return make(all)
   await make(all.slice(0, door))
   // Those only save time, so nobody waits for them. Made while somebody walks they held pictures up for
   // 150 ms, time and again in the first ten seconds.
@@ -361,6 +366,16 @@ export async function world(
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const over = byWebGPU ? await openCard(canvas) : undefined
   if (probe) probe.over = over
+  // Made while somebody rises they held single pictures up for a tenth of a second.
+  const allWays =
+    over && calmFair?.ways
+      ? prepareLater(
+          over,
+          () => false,
+          () => false,
+          8,
+        ).catch((e) => console.warn(e))
+      : undefined
   sendBy(over?.idle)
   if ((over?.gl.getExtension('MARQUETRY_card') as Card | null)?.blocks) keepBlocks()
   const renderer = new T.WebGLRenderer({
@@ -634,6 +649,7 @@ export async function world(
     prepareCasterPrograms(renderer, scene, camera),
     // What the card has not made by now it would make again, one after the other.
     over?.prepared,
+    allWays,
   ])
   // The driver compiles on threads of its own. Send the shapes meanwhile, a part
   // at a time so that the poster keeps moving.
@@ -1457,7 +1473,7 @@ export async function world(
           if (over)
             void risen
               .then(() => behindTheDoor(over))
-              .then(() => prepareLater(over, () => !shown, moves))
+              .then(() => allWays ?? prepareLater(over, () => !shown, moves))
               .catch((e) => console.warn(e))
               .then(() => hurried)
               .finally(() => {
@@ -1752,8 +1768,23 @@ export async function world(
     if (what !== waited) probe?.mark?.(what ? 'photograph waits: ' + what : 'photograph shows')
     waited = what
   }
+  // In the calm fair nobody sees how a place comes together after a jump.
+  const stays = calmFair && lastPicture(overScene(canvas))
+  let earlier: Parameters<typeof draw> | undefined
   const drawn: typeof draw = (...now) => {
     const [v, , lens, crop] = now
+    if (stays) {
+      if (lens) stays.drop()
+      else if (earlier && !earlier[2] && !stays.holds() && isLeap(earlier[0], v)) {
+        // A picture can only be copied in the breath in which it is drawn, so the old place is drawn once more.
+        draw(...earlier)
+        earlier = undefined
+        stays.stay()
+        window.dispatchEvent(new Event('picture'))
+        return
+      }
+      earlier = [{ ...v }, ...now.slice(1)] as Parameters<typeof draw>
+    }
     const here = [v.x, v.y, v.z, v.yaw, v.pitch, lens?.id].join()
     reached(v)
     if (here !== last) {
@@ -1776,13 +1807,19 @@ export async function world(
     lastPart = part
     if (lens && unprepared) {
       if (over && !hurried)
-        hurried = risen.then(() => prepareLater(over, () => !shown, moves, 12)).catch(() => {})
+        hurried = risen
+          .then(() => allWays ?? prepareLater(over, () => !shown, moves, 12))
+          .catch(() => {})
       waitsFor('ways to draw')
       hush(besides)
       since = performance.now()
       return
     }
     draw(...now)
+    if (stays?.holds()) {
+      stays.drawn(!joined?.landing() && !circleShut && !rough())
+      window.dispatchEvent(new Event('picture'))
+    }
     if (!shown) {
       joined?.store()?.load(64e6)
       const lacks = lacking()

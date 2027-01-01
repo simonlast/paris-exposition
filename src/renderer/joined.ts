@@ -30,6 +30,7 @@ export const joinInTurns = (
     height: viewHeight,
     error: calm?.error,
     least: calm?.least,
+    shade: calm?.shade,
     room: calm?.shapes,
     stays: calm && { from: calm.from, within },
     each: calm?.each,
