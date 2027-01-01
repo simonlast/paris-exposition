@@ -127,8 +127,6 @@ export async function drawPieces(canvas, context, read, wait) {
     ),
   )
   for (const [form, at] of [leaf, leaf.toNonIndexed()].entries()) {
-    // Its triangles share no corner (pairs.ts).
-    at.userData.loose = !!form
     const paint = new T.MeshStandardMaterial({ side: form ? T.FrontSide : T.DoubleSide })
     paint.onBeforeCompile = (shader) => {
       shader.vertexShader = (
