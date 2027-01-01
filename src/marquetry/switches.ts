@@ -77,6 +77,11 @@ export interface Switches {
   /** How many pictures may wait at the card behind the one it draws (1), 0 for no limit. Can change any time. */
   queued?: number
   /**
+   * So many milliseconds before the card is through with a picture, and the page's own work for one sooner, the
+   * next one is begun. Below 0 it waits for the screen. Can change any time.
+   */
+  lead?: number
+  /**
    * In how many turns of the screen the card draws a picture while the eye moves. With 2 or 3 the newest one is
    * moved in between (beats.ts). With 0 the page finds out by itself how many are needed. Without it, or with 1,
    * none is moved. Can change any time.
@@ -96,8 +101,11 @@ export interface Switches {
   // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
   /** For timing: to find out what shows goes to the card together with the picture, as before. Can change any time. */
   together?: boolean
-  /** All goes to the card in the order in which it is written down: a mirror before the view is looked at. */
-  inRow?: boolean
+  /**
+   * All goes to the card in the order in which it is written down: a mirror before the view is looked at, and
+   * with 'sooner' as soon as it is written. Can change any time.
+   */
+  inRow?: boolean | 'sooner'
   /** For timing: steps that choose what is drawn share one pass. Can change any time. */
   shared?: boolean
   // For timing: numbers go over those that the last picture is still drawn with, as before.

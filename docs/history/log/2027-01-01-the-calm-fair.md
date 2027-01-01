@@ -53,3 +53,9 @@ The card finds out what the view shows before it draws the river's mirror, which
 that arrive, lets the mirror go first as before. Small buffers that nothing behind reads, and the choice of what
 may be needed next, don't. `renderProbe.inRow = true` is the old order. In the whole fair a picture sends .17 MB
 to the card in five parts, so what is sent is not what the card waits for.
+
+The pause between two pictures was .6 to 1.0 ms in 78 of 80 measured ones, and another 1.7 ms stood before the
+first long step. So the next picture was most likely begun only when the card was through: where it is late, the
+screen's next turn comes no sooner. Now the calm fair begins it ahead of that, by how long the card took for the
+last five pictures, less the page's own work and 3 ms (`soon` in ahead.ts, `renderProbe.lead`). A card with time to
+spare keeps to the screen.

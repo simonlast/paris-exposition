@@ -107,3 +107,45 @@ test('It tells how long the card was at work on each picture, not how long a pic
   assert.equal(took.length, 2)
   for (const ms of took) assert.ok(ms > 20 && ms < 55, `${ms}`)
 })
+
+test('The next picture is begun before the card runs out of work, and never two for one turn', async () => {
+  const card = [],
+    took = []
+  const pictures = inTime(
+    () => new Promise((done) => card.push(done)),
+    () => 1,
+    (ms) => took.push(ms),
+  )
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms))
+  const begun = []
+  const go = () => begun.push(performance.now())
+  // Nobody knows yet how long the card needs.
+  pictures.handed()
+  pictures.soon(go, performance.now(), 20)
+  await wait(80)
+  assert.equal(begun.length, 0)
+  card.shift()()
+  await wait(40)
+  assert.equal(begun.length, 0, 'an idle card is left to the screen')
+  let from = performance.now()
+  pictures.handed()
+  pictures.soon(go, from, 20)
+  await wait(100)
+  assert.equal(begun.length, 1)
+  const after = begun[0] - from
+  assert.ok(after > 40 && after < 80, `80 less 20, and not ${after}`)
+  card.shift()()
+  await wait(0)
+  from = performance.now()
+  pictures.handed()
+  pictures.soon(go, from, 75)
+  await wait(40)
+  assert.ok(begun[1] - from > 15, `${begun[1] - from}`)
+  pictures.soon(go, performance.now(), 500)
+  await wait(40)
+  assert.equal(begun.length, 2, 'a card with time to spare keeps to the screen')
+  pictures.soon(go, performance.now(), 20)
+  pictures.soon()
+  await wait(100)
+  assert.equal(begun.length, 2, 'it was forgotten')
+})

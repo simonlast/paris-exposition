@@ -610,7 +610,12 @@ export async function glOver(
     early = false
   /** What is drawn in here goes behind the next that `first` brings, as only the end of the picture needs it. */
   function trails(go: () => void) {
-    if (apart || probe?.inRow) return go()
+    if (apart) return go()
+    if (probe?.inRow) {
+      go()
+      // Otherwise it stays here until the view has been chosen for.
+      return probe.inRow === 'sooner' ? submit() : undefined
+    }
     submit()
     trailing = epoch
     way.behind(() => {

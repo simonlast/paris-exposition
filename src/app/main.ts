@@ -616,6 +616,7 @@ function attend() {
     left = performance.now()
     cancelAnimationFrame(turn)
     pictures.then(undefined)
+    pictures.soon()
     stride.stop()
     return
   }
@@ -655,6 +656,7 @@ function frame(time: number, late = false) {
   // Every second of them comes evenly, and what is moved in between would only be late in the others.
   if (every && !late && !beat(time)) return next()
   pictures.then(undefined)
+  pictures.soon()
   log.picture(time)
   const began = performance.now(),
     earlier = previous
@@ -721,6 +723,10 @@ function frame(time: number, late = false) {
         }
         pictures.handed()
         previous = { began, page: performance.now() - began }
+        // The card has to get the first steps of the next one before it is through with this.
+        const lead = probe?.lead ?? (calmFair ? 3 : -1)
+        if (lead >= 0 && !matched)
+          pictures.soon(() => frame(performance.now(), true), began, previous.page + lead)
         if (earlier && changed && !matched)
           log.drew({
             ...{ x: view.x, z: view.z, aloft: view.y > 3, held, moved: 0 },
