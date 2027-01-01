@@ -135,6 +135,8 @@ const plainly = 3
 const beforehand = 20
 // What stands everywhere comes after all that a view misses.
 const someday = 2
+// What is to stay wherever the eye goes (`stay`) fills so much of the room at most. The rest is for what is close.
+const settledIn = 0.8
 // Where somebody goes, an outline that is off by so many dots comes before all else, which waits
 // until it is there. On a line that many share, what comes first would otherwise be there last.
 const glaring = 32
@@ -322,6 +324,10 @@ export function storeOf(
   let worst: { shape: Inner; step: number; off: number }[] | undefined
   // Steps of what stands everywhere, but for those that are among the outlines.
   let often: { shape: Inner; step: number; error: number }[] = []
+  // The first of them that may still be away.
+  let oftenFrom = 0
+  // Which steps of a shape stay wherever the eye goes, if that was told.
+  let stayed: ((shape: Shape) => (step: number) => boolean) | undefined
   // How often a step could not be read.
   const lost = new Map<number, number>()
   const texelsOf = ({ vertices, stride, count }: Shape, i: number) =>
@@ -399,6 +405,7 @@ export function storeOf(
     outline,
     shapeless,
     outlinesNow,
+    stay,
     makeRoom,
     /** Whether an outline is on its way that all else waits for. */
     urges: () => urges,
@@ -1180,16 +1187,25 @@ export function storeOf(
       if (shape.gone) continue
       const { outline = Infinity } = shape.everywhere ?? {}
       const later = shape.everywhere ? laterOf(shape.everywhere, shape) : Infinity
+      const stays = stayed?.(shape)
       for (let step = 0; step < shape.state.length; step++) {
         const error = shape.steps[5 * step + 4]
         const off = error >= outline ? 1 + error : offWithout(shape, step, metre)
         if (off) worst.push({ shape, step, off })
-        else if (error >= later) often.push({ shape, step, error })
+        else if (error >= later || stays?.(step)) often.push({ shape, step, error })
         else continue
         outlines.add(nameOf(shape, step))
       }
     }
     often.sort((a, b) => b.error - a.error)
+    oftenFrom = 0
+    if (stayed) {
+      let bytes = 0
+      const end = often.findIndex(
+        ({ shape, step }) => (bytes += shape.bytes[step]) > settledIn * line * limit,
+      )
+      if (end >= 0) for (const { shape, step } of often.splice(end)) outlines.delete(nameOf(shape, step))
+    }
     return worst.sort((a, b) => b.off - a.off)
   }
   /**
@@ -1244,8 +1260,9 @@ export function storeOf(
     if (left) return
     outlineTold.splice(0).forEach((done) => done())
     // Then what copies stand of all over the place, so that it is there already wherever one goes.
-    for (const { shape, step } of often) {
-      if (free <= 0) break
+    while (often[oftenFrom]?.shape.state[often[oftenFrom].step] === 2) oftenFrom++
+    for (let i = oftenFrom; i < often.length && free > 0; i++) {
+      const { shape, step } = often[i]
       if (shape.state[step]) continue
       free--
       ask(shape, step, someday, 'outline')
@@ -1257,6 +1274,14 @@ export function storeOf(
     return new Promise<void>((done) => outlineTold.push(done))
   }
   const outlineTold: (() => void)[] = []
+  /**
+   * Tells which steps come by and by once all outlines are there, the roughest first, and stay for good. So
+   * whoever goes far or high finds them there. Called again it looks at every shape anew.
+   */
+  function stay(which: NonNullable<typeof stayed>) {
+    stayed = which
+    worst = undefined
+  }
   /**
    * Whoever set out is there. From now on the views tell what is missed, and what was only known to
    * be needed counts no more than they say of anything as rough. Much of it may be hidden.

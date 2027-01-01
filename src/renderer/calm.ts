@@ -19,7 +19,17 @@ export const calm = asked
       /** No picture is longer than so many dots, from the start and for good. */
       picture: 1024,
       /** So many bytes on the card for shapes, and for pictures before those far away get smaller. */
-      shapes: 2 ** 30,
+      shapes: 2 ** 31,
       pictures: 7e8,
+      /**
+       * Everything that anybody in the fair needs of what is so many metres away or more comes in the first half minute
+       * and stays: 1.5 GB, 320 MB on the line. Whoever rises or flies finds it there, and only what is closer still
+       * comes. The box is where one can walk and fly, in metres.
+       */
+      stays: { from: 45, within: [-700, 0, -420, 620, 130, 620] },
+      /** Every picture takes in so many bytes of shapes, whether one moves or stands. */
+      each: 1.5e6,
+      /** What stays on the card need not stay in the page as well. */
+      recalls: 6.4e7,
     }
   : undefined

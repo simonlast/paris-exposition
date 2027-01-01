@@ -31,6 +31,9 @@ export const joinInTurns = (
     error: calm?.error,
     least: calm?.least,
     room: calm?.shapes,
+    stays: calm?.stays,
+    each: calm?.each,
+    recalls: calm?.recalls,
     isEye: (camera) => camera.layers.isEnabled(3),
     sunLayer: sunOnly,
   })
