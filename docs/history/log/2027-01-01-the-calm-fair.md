@@ -12,3 +12,8 @@
 - Its numbers stand in `src/renderer/calm.ts`. For trials others can stand in the address: `?calm=dots:1.6e6,corners:1`.
 
 Seen here at six places, drawn in software. Its time on a card comes from the Mac mini.
+
+The river's mirror is left out only where the street hides all water in the view (`riverBehindBank`). That is
+a matter of measure, so it can't come late or blink, unlike the card's own answer, which comes some pictures
+later. It used to ask of the whole river, 3 km long, whether the view holds it or not, so from a terrace at
+2.4 m by the Esplanade the mirror was drawn in every picture, 5 of 9 ms, with no water in sight.
