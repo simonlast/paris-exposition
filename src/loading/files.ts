@@ -9,7 +9,7 @@ const home = typeof __HOME__ === 'undefined' ? '' : __HOME__
 export const file = (path: string) => addressOf(path, marks, home)
 
 // Scripts, and what they hold in words, stay with the page, as a worker must come from there.
-export const moves = /\.(webp|jpe?g|png|bin|ktx2)$/
+export const moves = /\.(webp|jpe?g|png|bin)$/
 /** With a home of their own (tools/home.mjs), pictures and lists of numbers are asked for there. */
 export function addressOf(path: string, marks: Record<string, string>, home: string) {
   const name = path.replace(/^\.\//, '')
@@ -17,6 +17,5 @@ export function addressOf(path: string, marks: Record<string, string>, home: str
   if (!mark) return path
   const [kind] = moves.exec(name) ?? []
   if (!home || !kind) return path + '?' + mark
-  // The servers near a visitor only keep files of some kinds, which a ktx2 is not.
-  return `${home}/public/${name.slice(0, -kind.length)}-${mark}${kind === '.ktx2' ? '.ktx2.bin' : kind}`
+  return `${home}/public/${name.slice(0, -kind.length)}-${mark}${kind}`
 }

@@ -915,8 +915,9 @@ function box(w: Weave, tiny = false) {
 // leaves close over a dark heart, some cut edges standing just proud. A45420S.
 export const ballRadius = 0.185
 function ball(w: Weave) {
-  const dark: Rgb = [0.03, 0.055, 0.02],
-    fresh: Rgb = [0.15, 0.2, 0.065]
+  // Against the sunlit deck beside it a ball is a sixth as bright, olive more than green (A45420S).
+  const dark: Rgb = [0.1, 0.125, 0.06],
+    fresh: Rgb = [0.36, 0.4, 0.2]
   // Old leaves lie flat round the heart and close it.
   const inner = 60
   w.rank = -1
@@ -962,7 +963,7 @@ function ball(w: Weave) {
       0.019 + 0.007 * w.rnd(),
       0.0125,
       mix(dark, fresh, (1 - deep) * (0.35 + 0.65 * w.rnd()) * (0.65 + 0.35 * level)),
-      (1 - 0.7 * deep) * (0.75 + 0.25 * level),
+      (1 - 0.45 * deep) * (0.75 + 0.25 * level),
       0.02,
     )
   }

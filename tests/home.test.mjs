@@ -43,7 +43,7 @@ test('pictures of the page stand there too, and scripts stay', () => {
   const out = join(kept, 'out')
   mkdirSync(join(out, 'assets'), { recursive: true })
   for (const name of ['index.html', 'assets/oak-12345678.webp']) writeFileSync(join(out, name), name)
-  const marks = { 'city/houses.bin': 'aaaa', '': 'bbbb', 'data/sources.json': 'cccc' }
+  const marks = { 'city/houses.bin': 'aaaa', 'city/kerbs.webp': 'bbbb', 'data/sources.json': 'cccc' }
   const plugin = away(() => marks)
   plugin.configResolved({ root: kept, build: { outDir: 'out' } })
   plugin.buildStart()
@@ -55,7 +55,7 @@ test('pictures of the page stand there too, and scripts stay', () => {
   plugin.closeBundle()
   // What the page asks for is what was laid out.
   const at = (path) => addressOf(path, marks, 'https://home.example')
-  const all = [at('./city/houses.bin'), at('./'), built]
+  const all = [at('./city/houses.bin'), at('./city/kerbs.webp'), built]
   for (const one of all)
     assert.ok(existsSync(join(apart, one.slice('https://home.example/'.length))), one)
   assert.equal(readFileSync(join(out, 'away.txt'), 'utf8'), all.sort().join('\n') + '\n')
