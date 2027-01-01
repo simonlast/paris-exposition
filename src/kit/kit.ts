@@ -467,10 +467,7 @@ export const closeCity = 8,
   leavesInGlass = 12,
   // Trees and beds as rough masses, for the river, whose waves break up what they mirror, and for
   // pictures that are blurred anyway.
-  roughPlants = 14,
-  // Houses and trees of the city as the sun sees them: always whole, whatever
-  // the eye has put away.
-  cityShade = 23
+  roughPlants = 14
 /** The mirrors show this very shape. Each eye takes the step that it needs. */
 export const inMirrors = (mesh: T.Object3D) => mesh.layers.enable(reflectedCity)
 export const flush = (scene: T.Scene, ground: T.Material) => atOnce(flushing(scene, ground))

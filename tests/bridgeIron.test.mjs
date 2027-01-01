@@ -13,7 +13,6 @@ import {
   railLimit,
   lampCentres,
   underBridge,
-  visibleIron,
 } from '../src/places/bridge/bridgeIron.ts'
 import { ribTop } from '../src/places/bridge/bridgeProfile.ts'
 import { closeCity, reflectedCity } from '../src/kit/kit.ts'
@@ -125,18 +124,7 @@ test('AFGC · 15 separate steel ribs and 1:17 rise over 107 m', () => {
   assert.ok(Math.abs(archSoffit(0) - archSoffit(53.5) - 107 / 17) < 1e-6)
 })
 
-test('Only fully occluded iron leaves the street view. Mirrors show the same castings.', () => {
-  const eye = new T.PerspectiveCamera()
-  eye.layers.enable(closeCity)
-  for (const sign of [-1, 1]) {
-    eye.position.copy(bridgeVector(sign * 14, ironDatum(50) + 3.499, sign * 50))
-    visibleIron(eye)
-    assert.equal(eye.layers.isEnabled(underBridge), false)
-    assert.equal(eye.layers.isEnabled(closeCity), true)
-    eye.position.copy(bridgeVector(sign * 14.001, ironDatum(50) + 3.499, sign * 50))
-    visibleIron(eye)
-    assert.equal(eye.layers.isEnabled(underBridge), true)
-  }
+test('Mirrors show the same castings as the street', () => {
   const p = on(underBridge)[0].geometry.attributes.position
   let high = -Infinity,
     far = 0
@@ -415,21 +403,6 @@ test('The solid railing foot screens the terminal web below the open balusters',
           }
         }
       }
-})
-
-test('Walking sight lines shelter the web to u=16, retaining the original higher-view limit', () => {
-  const eye = new T.PerspectiveCamera()
-  for (const side of [-1, 1])
-    for (const [offset, height, visible] of [
-      [16, 2.099, false],
-      [16.01, 2.099, true],
-      [16, 2.101, true],
-    ]) {
-      eye.position.copy(bridgeVector(side * offset, ironDatum(0) + height, 0))
-      visibleIron(eye)
-      assert.equal(eye.layers.isEnabled(underBridge), visible)
-    }
-  assert.ok(-0.1 + (2.2 * (21.03 - 20.3)) / (21.03 - 16) < 0.22)
 })
 
 test('Both solid sills overlap the deck and reach the occlusion height', () => {

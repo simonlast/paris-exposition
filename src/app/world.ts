@@ -1,6 +1,5 @@
 import '../geometry/measures.ts'
 import { leaveCloth, loadCloth } from '../kit/flags/cloth.ts'
-import { aerialDetail } from '../renderer/detail.ts'
 import { drawingAlike } from '../renderer/alike.ts'
 import { eyeCover } from '../renderer/cover.ts'
 import { eyeOccluders, renderStatic, type Turn } from '../renderer/staticBatches.ts'
@@ -30,7 +29,7 @@ import treesURL, { whole as wholeTrees } from 'virtual:trees'
 import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
 import { foliageTexture, grownTrees, standing } from '../plants/foliage'
-import { underBridge, visibleIron } from '../places/bridge/bridgeIron'
+import { underBridge } from '../places/bridge/bridgeIron'
 import { lampShadow } from '../places/bridge/bridgeLights'
 import { sunOnly } from '../renderer/cast'
 import { fairBand, hazySun, housed, prepareCasterPrograms, streetShadows } from '../renderer/shadow'
@@ -115,7 +114,7 @@ import { comers } from '../renderer/steady'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
 import { streetMaterials } from '../kit/streetMaterials'
-import { cityShade, closeCity, reflectedCity, roughPlants } from '../kit/kit'
+import { closeCity, reflectedCity, roughPlants } from '../kit/kit'
 import { skyline } from '../places/city/index'
 import { byWebGPU, core, cutting } from '../renderer/cutting'
 import { cardThere } from '../marquetry/support.ts'
@@ -435,7 +434,6 @@ export async function world(
   sun.shadow.camera.layers.enable(1)
   sun.shadow.camera.layers.enable(2)
   sun.shadow.camera.layers.enable(closeCity)
-  sun.shadow.camera.layers.enable(cityShade)
   sun.shadow.camera.layers.enable(underBridge)
   sun.shadow.camera.layers.enable(lampShadow)
   scene.add(sun, sun.target)
@@ -491,7 +489,6 @@ export async function world(
   joinSeeThrough(scene)
   scene.matrixWorldAutoUpdate = false
   await turn()
-  const selectAerialDetail = aerialDetail(scene, cityShade)
   const {
     update: updateShadow,
     draw: drawShadow,
@@ -1138,7 +1135,6 @@ export async function world(
       lens?.eye === undefined ? eyeLevel(v) : lens.eye + groundHeight(v.x, v.z),
       v.z,
     )
-    visibleIron(camera)
     camera.rotation.set(v.pitch * rad, -v.yaw * rad, (lens?.roll ?? framed?.roll ?? 0) * rad, 'YXZ')
     camera.updateMatrixWorld()
     if (!shapesFirst)
@@ -1146,7 +1142,6 @@ export async function world(
         kept?.step(camera, canvas.height, performance.now(), !!lens && !shown),
       )
     late.step()
-    selectAerialDetail(v.y)
     const nearStreet = Math.abs(v.z) < 80 && Math.abs(v.x) < 21 && v.y < 14
     const light = 'walk'
     const relit = !lit
@@ -1951,7 +1946,6 @@ export async function world(
     // fair takes minutes and more memory than there is.
     camera.position.set(0, 1.7, 0)
     camera.updateMatrixWorld()
-    selectAerialDetail(1.7)
     sun.position.copy(sun.target.position).addScaledVector(walkLight.sun, 270)
     joined?.travel()
     drawSite(renderer, true)
