@@ -117,17 +117,15 @@ function rowsOf(grid: T.PlaneGeometry, [from, to]: readonly [number, number]) {
 }
 // Assemble in the local frame of a shop, +z toward the pavement, +x to the viewer's right.
 function batch(scene: T.Scene, layer: number, walls: ReturnType<typeof shopOccluders>, facade = false) {
-  const rows = new Map<
-    string,
-    {
-      shape: T.BufferGeometry
-      mat: T.Material
-      matrix: T.Matrix4[]
-      colors: T.Color[]
-      support?: { frame: T.Matrix4; wall: T.Box3; bounds?: T.Box3 }
-      cut?: readonly [number, number]
-    }
-  >()
+  type Row = {
+    shape: T.BufferGeometry
+    mat: T.Material
+    matrix: T.Matrix4[]
+    colors: T.Color[]
+    support?: { frame: T.Matrix4; wall: T.Box3; bounds?: T.Box3 }
+    cut?: readonly [number, number]
+  }
+  const rows = new Map<string, Row>()
   const base = new T.Matrix4(),
     obj = new T.Object3D()
   function at(x: number, y: number, z: number, angle: number, widthScale = 1, heightScale = 1) {
@@ -163,26 +161,30 @@ function batch(scene: T.Scene, layer: number, walls: ReturnType<typeof shopOcclu
     row.colors.push(new T.Color(c))
   }
   function flush() {
-    for (const { shape: full, mat, matrix, colors, cut, support } of rows.values()) {
-      const shape = cut ? rowsOf(full as T.PlaneGeometry, cut) : full
-      const lit = facade && !mat.transparent
-      const mesh = new T.InstancedMesh(lit ? receiver(shape) : shape, mat, matrix.length)
-      if (lit) mesh.name = shopField.name
-      matrix.forEach((m, i) => {
-        mesh.setMatrixAt(i, m)
-        mesh.setColorAt(i, colors[i])
-      })
-      mesh.layers.set(mat.transparent ? 3 : layer)
-      mesh.receiveShadow = true
-      // Strokes finer than a texel of the street map draw their own shade.
-      mesh.castShadow = !mat.transparent && shape !== bead && !mat.userData.fine
-      scene.add(mesh)
-      if (support) registerBacking(mesh, support.frame, support.wall, support.bounds)
-      if (mat.transparent) continue
-      walls.register(mesh)
-      standsStill(mesh)
-      inMirrors(mesh)
-    }
+    for (const row of rows.values())
+      // Each copy that keeps its own light has corners of its own.
+      if (facade && !row.mat.transparent)
+        row.matrix.forEach((m, i) => stand({ ...row, matrix: [m], colors: [row.colors[i]] }, true))
+      else stand(row)
+  }
+  function stand({ shape: full, mat, matrix, colors, cut, support }: Row, lit = false) {
+    const shape = cut ? rowsOf(full as T.PlaneGeometry, cut) : full
+    const mesh = new T.InstancedMesh(lit ? receiver(shape) : shape, mat, matrix.length)
+    if (lit) mesh.name = shopField.name
+    matrix.forEach((m, i) => {
+      mesh.setMatrixAt(i, m)
+      mesh.setColorAt(i, colors[i])
+    })
+    mesh.layers.set(mat.transparent ? 3 : layer)
+    mesh.receiveShadow = true
+    // Strokes finer than a texel of the street map draw their own shade.
+    mesh.castShadow = !mat.transparent && shape !== bead && !mat.userData.fine
+    scene.add(mesh)
+    if (support) registerBacking(mesh, support.frame, support.wall, support.bounds)
+    if (mat.transparent) return
+    walls.register(mesh)
+    standsStill(mesh)
+    inMirrors(mesh)
   }
   // Each panel retains its own projected-error decision and placement
   // in the render list, even when its immutable grid is shared.
@@ -432,7 +434,7 @@ const crossRoof = casting(
 export type Put = ReturnType<typeof batch>['put']
 // The three openings differ in width, roof pitch and carving envelope.
 // One set of grids per opening serves both faces and both shop rows.
-// Never cache a DELZA receiver: its lightOffset belongs to one batch.
+// Never cache a DELZA receiver: its light belongs to one place.
 function portalGrids() {
   const variants = new Map<string, T.PlaneGeometry>()
   // Each grid deforms independently. Only its triangle connectivity

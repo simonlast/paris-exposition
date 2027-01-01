@@ -63,16 +63,26 @@ test('The local shadow pass follows sun direction, restores state and retries in
   assert.ok(!field.matrix.equals(matrix))
 })
 
-test('Packed visibility has two bytes per vertex per instance and isolates the lit materials', () => {
+test('Packed visibility has two bytes per vertex and isolates the lit materials', () => {
   const source = new T.MeshStandardMaterial()
   const sun = sunlight(new T.Vector3(), 4, 1)
-  const make = () => [2, 1].map((n) => new T.InstancedMesh(new T.PlaneGeometry(), source, n))
+  const make = () => [1, 1].map((n) => new T.InstancedMesh(new T.PlaneGeometry(), source, n))
   const [a, b] = make()
   const finish = (m) => m.clone()
-  daylight([a, b], new Uint8Array(24), sun, finish)
-  assert.deepEqual(Array.from(a.geometry.attributes.lightOffset.array), [0, 4])
-  assert.equal(b.geometry.attributes.lightOffset.getX(0), 8)
+  daylight(
+    [a, b],
+    Uint8Array.from({ length: 16 }, (_, i) => i),
+    sun,
+    finish,
+  )
+  assert.deepEqual(Array.from(a.geometry.attributes.data.array), [0, 1, 2, 3, 4, 5, 6, 7])
+  assert.deepEqual(Array.from(b.geometry.attributes.data.array), [8, 9, 10, 11, 12, 13, 14, 15])
+  // Nothing that a shape in pieces can't keep: no list by copy, no corner asked for by its number.
+  assert.ok(Object.values(a.geometry.attributes).every((one) => !one.isInstancedBufferAttribute))
+  const shader = { vertexShader: T.ShaderLib.standard.vertexShader, fragmentShader: '', uniforms: {} }
+  a.material.onBeforeCompile(shader)
+  assert.ok(!shader.vertexShader.includes('gl_VertexID'))
   assert.equal(a.material, b.material)
   assert.notEqual(a.material, source)
-  assert.throws(() => daylight(make(), new Uint8Array(23), sun, finish), /length/)
+  assert.throws(() => daylight(make(), new Uint8Array(15), sun, finish), /length/)
 })

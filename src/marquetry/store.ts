@@ -1268,7 +1268,9 @@ export function storeOf(
       const { shape, step, off } = all[i]
       if (shape.state[step] === 2) continue
       left++
-      if (shape.state[step] || free <= 0) continue
+      // Of thousands that are still to come only the next are looked at in each picture.
+      if (free <= 0) break
+      if (shape.state[step]) continue
       free--
       ask(shape, step, beforehand * (1 + off), 'outline')
     }

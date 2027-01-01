@@ -1,6 +1,6 @@
 // The door to Marquetry, with what this scene has settled for it.
 import type * as T from 'three'
-import { joining, runsOn, type Find } from '../marquetry/joined.ts'
+import { joining, type Find } from '../marquetry/joined.ts'
 import { atOnce } from '../marquetry/turns.ts'
 import { calm, within } from './calm.ts'
 import { sunOnly } from './cast.ts'
@@ -9,8 +9,6 @@ export * from '../marquetry/joined.ts'
 
 // The height of a view in pixels when steps are chosen.
 export const viewHeight = 1300
-// The shade that is kept for every corner of the bridge front.
-runsOn('lightOffset')
 
 /** Joins everything in the scene, with turns for others. The visitor's own camera is on layer 3. */
 export const joinInTurns = (
