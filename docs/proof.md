@@ -83,3 +83,7 @@ insides, so it works with every release. `--only=photos,walk` and `--some=3` mak
 - `shadows`: the brightness of the same patch of ground from 2, 6, 20 and 40 m.
 
 A film of six million dots takes time of its own. Seconds are therefore a little too long, the same for every release.
+
+## Whether loading shows
+
+`node tools/proof/flashes.mjs --url=… --out=…` makes a first visit, walks from the gate and leaps to places never seen. It blurs each picture and the finished one from the same spot, and compares them. What only lacks sharpness is the same after that and counts as `soft`. What still differs is missing, has another shape, or stands in another light, and counts as `flash` (per cent of the picture times seconds). The sheets beside it show the worst spots. The bar is that nothing flashes: loading only sharpens.

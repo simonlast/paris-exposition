@@ -95,8 +95,8 @@ async function crowded(plain, told) {
 const there = [44, -40, 2.4],
   elsewhere = [-46, 38, -0.8]
 // Each has houses like no others, or near ones would bring all that is needed there.
-function spread() {
-  const world = valley({ trees: 90, grass: 3000, houses: 8, walkers: 60 })
+function spread(size = {}) {
+  const world = valley({ trees: 90, grass: 3000, houses: 8, walkers: 60, ...size })
   const { finishes, scene } = world
   ;[there, elsewhere].forEach(([x, z, yaw], place) => {
     for (let k = 0; k < 6; k++) {
@@ -122,6 +122,8 @@ export const settings = {
   'mirrors with too little memory': { room: 12 * 2 ** 20, most: 3 },
   'a map of the sun for good, with too little memory': { room: 14 * 2 ** 20 },
   'far too little memory': { room: 8 * 2 ** 20, most: 6 },
+  // Straight there it is as far off: so many houses need more room.
+  'a leap after a long walk with too little memory': { room: 12 * 2 ** 20, most: 8 },
 }
 /** Every case gives pictures by name, and may say more in `told`. */
 export const cases = {
@@ -175,10 +177,12 @@ export const cases = {
     look(camera, ...places[0])
     if (joined) {
       // Nothing may be on its way when they come, or it would bring the rest of them.
-      window.renderProbe.unfed = true
+      const store = joined.store()
+      store.deaf.has = () => true
       it.draw()
       await it.turn()
-      const store = joined.store()
+      const early = store.present().some(({ shape, steps }) => steps.length || shape.state.includes(1))
+      if (early) throw Error('Something came before')
       let [came, all] = [0, 0]
       for (const [n, { shape }] of store.present().entries()) {
         const needs = new Set(known[n])
@@ -197,6 +201,7 @@ export const cases = {
         if (!store.fill(shape, [...needs], lots)) throw Error('It does not fit')
       }
       window.renderProbe.gaps = true
+      delete store.deaf.has
       Object.assign(told, { came, all, gaps: store.gaps() })
       if (!store.gaps()) throw Error('Nothing was left out')
     }
@@ -223,6 +228,39 @@ export const cases = {
     pictures['back again'] = await it.picture()
     return pictures
   },
+  // A mirror may ask for a shape before the eye does, and can wait far longer for it.
+  async 'the eye misses what waits for a mirror'(plain, told) {
+    const it = await open(plain)
+    await it.ready
+    look(it.world.camera, 0, 9, 0)
+    const store = it.joined?.store()
+    if (store) {
+      const { load, feed, ask } = store
+      // Nothing comes meanwhile, as on a slow line.
+      store.load = store.feed = () => {}
+      for (const { shape } of store.present())
+        shape.state.forEach((_, step) => store.ask(shape, step, 1.5, 'mirror'))
+      told.sooner = 0
+      store.ask = (shape, step, by, who) => {
+        if (who === 'eye' && shape.state[step] === 1 && by > 3) told.sooner++
+        ask(shape, step, by, who)
+      }
+      for (let k = 0; k < 12; k++) {
+        it.draw()
+        await it.turn()
+      }
+      if (!told.sooner) throw Error('The eye never said so')
+      const first = told.sooner
+      for (let k = 0; k < 12; k++) {
+        it.draw()
+        await it.turn()
+      }
+      told.again = told.sooner - first
+      Object.assign(store, { load, feed, ask })
+    }
+    await it.rest()
+    return { whole: await it.picture() }
+  },
   // At rest a picture gets all the dots of the screen, and fewer again once one moves.
   async 'more dots at rest'(plain, told) {
     const it = await open(plain)
@@ -247,10 +285,19 @@ export const cases = {
         await it.turn()
         drawn.push(it.joined?.told().triangles)
       }
-      // What is hidden is known from the picture before, whatever its size.
-      if (Math.max(...drawn) > 1.2 * before) throw Error(`${drawn} triangles after ${before}`)
-      told[name] = { before, drawn }
       pictures[name] = await it.picture()
+      // What is hidden is known from the picture before, whatever its size. With more dots leaves come in
+      // finer levels, which are drawn whole until it is known what shows of them. But never more than that.
+      window.renderProbe.turns = 1
+      await it.rest()
+      const whole = it.joined?.told().triangles
+      delete window.renderProbe.turns
+      if (Math.max(...drawn) > 1.2 * whole) throw Error(`${drawn} triangles of ${whole}`)
+      // Whoever sets off gets fewer dots. What is known of the leaves stays true.
+      if (by === 1 && Math.max(...drawn) > 1.2 * before)
+        throw Error(`${drawn} triangles after ${before}: all was forgotten`)
+      await it.rest()
+      told[name] = { before, drawn, whole }
     }
     return pictures
   },
@@ -388,6 +435,100 @@ export const cases = {
     }
     return { 'at rest': await it.picture() }
   },
+  // Twenty windows, each with a camera of its own. Only so many cameras are known at a time, and each
+  // but the first begins with the draws that another one knows. To draw all of them the usual way for
+  // each would make one late picture after another.
+  async 'mirrors one after another'(plain, told) {
+    const rooms = [],
+      bytes = []
+    let room = 0,
+      made = 0
+    if (!plain) {
+      const make = GPUDevice.prototype.createTexture
+      GPUDevice.prototype.createTexture = function (what) {
+        if (what.format === 'rgba32float' && what.usage & GPUTextureUsage.STORAGE_BINDING) room++
+        return make.call(this, what)
+      }
+      const { createBuffer } = GPUDevice.prototype
+      GPUDevice.prototype.createBuffer = function (what) {
+        if (what.usage & GPUBufferUsage.INDEX && what.usage & GPUBufferUsage.STORAGE) made += what.size
+        return createBuffer.call(this, what)
+      }
+    }
+    const it = await open(plain, { trees: 12, grass: 2000, houses: 8 })
+    await it.ready
+    const { camera, scene } = it.world
+    const { renderer, joined } = it
+    look(camera, 0, 9, 0)
+    await it.rest()
+    const target = new T.WebGLRenderTarget(wide, high, { samples: 4 })
+    const usual = [],
+      anew = []
+    // The first one begins with far too little room for what it sees. Whoever comes later should know.
+    window.renderProbe.pieces = 1000
+    // Views that nobody chooses for soon give their room back, and a new one must not count as such.
+    window.renderProbe.rest = 40
+    const pictures = {}
+    // One of a few dots goes before, as behind a door. After that none is the first of its kind.
+    if (joined) {
+      const eye = new T.PerspectiveCamera(50, 1, 0.1, 400),
+        small = new T.WebGLRenderTarget(2, 2, { samples: 4 })
+      eye.position.set(0, 2 + ground(0, 9), 9)
+      renderer.setRenderTarget(small)
+      renderer.clear()
+      // More than once, as a mirror of several parts, or there are no numbers of its own yet. The last
+      // picture is not handed over when the camera ends.
+      for (let n = 0; n < 3; n++) {
+        joined.prepare(eye, () => false, false)
+        renderer.render(scene, eye)
+        joined.done()
+      }
+      renderer.setRenderTarget(null)
+      joined.ended(eye)
+      await it.turn()
+    }
+    for (let k = 0; k < 20; k++) {
+      const eye = new T.PerspectiveCamera(50, wide / high, 0.1, 400)
+      eye.position.set(12 * Math.cos(k), 1.7 + ground(0, 9), 9 + 12 * Math.sin(k))
+      eye.rotation.y = 0.4 * k
+      let most = 0,
+        first = 0,
+        written = 0
+      room = made = 0
+      for (let n = 0; n < (plain ? 1 : 8); n++) {
+        renderer.setRenderTarget(target)
+        renderer.clear()
+        joined?.prepare(eye, () => false, false)
+        renderer.render(scene, eye)
+        joined?.done()
+        renderer.setRenderTarget(null)
+        const { usual = 0, repeated = 0, ...now } = joined?.repeats(eye) ?? {}
+        written = now.made
+        if (!n) first = written
+        most = Math.max(most, usual / (usual + repeated))
+        await it.turn()
+      }
+      usual.push(+most.toFixed(2))
+      anew.push(written - first)
+      rooms.push(room)
+      bytes.push(made)
+      if (k !== 3 && k !== 19) continue
+      const picture = new Uint8Array(4 * wide * high)
+      await renderer.readRenderTargetPixelsAsync(target, 0, 0, wide, high, picture)
+      pictures['mirror ' + k] = Array.from(picture)
+    }
+    if (joined) {
+      Object.assign(told, { usual, anew, rooms, bytes })
+      // Twelve are known at a time. From then on each gets the lists of the one that was let go.
+      if (Math.max(...rooms.slice(13), ...bytes.slice(13))) throw Error(`Lists are made anew: ${bytes}`)
+      if (rooms.slice(1).some((n) => n > 1)) throw Error('Room is made twice for one mirror: ' + rooms)
+      if (usual.some((share) => share > 0.6)) throw Error('All drawn the usual way: ' + usual)
+      // The first one finds out how much room it takes, and all others together write less anew.
+      if (anew.slice(1).reduce((sum, n) => sum + n, 0) > anew[0])
+        throw Error('Each writes all down again as its room grows: ' + anew)
+    }
+    return pictures
+  },
   // A small map of one house from the sun, drawn once with one finish for all. It is drawn again
   // only while something that it lacked comes, and mirrors don't wait for it.
   async 'a small map that stays'(plain, told) {
@@ -506,6 +647,56 @@ export const cases = {
       }
     }
     return pictures
+  },
+  // With a full store the sun's map is drawn ever more seldom while one goes on. A leap ends that: the new
+  // place shows the shadows of the little that was there until its map is drawn again.
+  async 'a leap after a long walk with too little memory'(plain, told) {
+    const it = await open(plain, {}, undefined, spread({ trees: 20, grass: 500, houses: 2 }))
+    await it.ready
+    const { camera } = it.world
+    if (!plain) {
+      const { recast } = it.joined
+      let drawn = 0
+      it.joined.recast = () => {
+        const again = recast()
+        drawn += +again
+        return again
+      }
+      const [x, z] = elsewhere
+      let longest = 0
+      for (let k = 0, last = 0; k < 400; k++) {
+        look(camera, x + 0.1 * (k % 100), z, k / 40)
+        const before = drawn
+        it.draw()
+        await it.turn()
+        if (drawn > before) last = k
+        longest = Math.max(longest, k - last)
+      }
+      told.walk = { crowded: it.joined.store().crowded(), drawn, longest }
+      look(camera, ...there)
+      it.renderer.shadowMap.needsUpdate = true
+      const waits = []
+      for (let k = 0, last = 0; k < 90 && waits.length < 2; k++) {
+        const before = drawn
+        it.draw()
+        await it.turn()
+        if (drawn === before) continue
+        waits.push(k - last)
+        last = k
+      }
+      told.leap = { waits }
+      if (!told.walk.crowded || longest < 45)
+        throw Error('The walk was too easy: ' + JSON.stringify(told))
+      if (waits.length < 2 || Math.max(...waits) > 20)
+        throw Error('The sun came late: ' + JSON.stringify(told))
+    } else look(camera, ...there)
+    told.rest = await it.rest()
+    if (it.joined) {
+      const { rough, seen } = it.joined.told(),
+        { used, strain } = it.joined.store()
+      Object.assign(told.rest, { rough, seen, used, strain, crowded: it.joined.store().crowded() })
+    }
+    return { there: await it.picture() }
   },
   // Over the whole valley in two seconds, low enough to see leaves.
   async 'a fast flight'(plain, told) {

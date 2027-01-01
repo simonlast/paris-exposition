@@ -1,0 +1,139 @@
+/* A strip of the same card as the postcards, low enough to leave the fair to look at. */
+#tour {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: min(448px, calc(100vw - 16px));
+  translate: -50%;
+  color: #2a2724;
+  background: var(--card);
+  border-radius: 1px;
+  box-shadow: 0 3px 16px #0003;
+  animation: arrive 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.paired #tour,
+[data-page='archive'] #tour,
+.immersive #tour {
+  visibility: hidden;
+}
+#tour :is(button, a):focus-visible {
+  outline-color: #2a2724;
+}
+#tourBar {
+  display: grid;
+  grid-template-columns: 1fr repeat(3, 38px);
+  align-items: center;
+  padding: 6px 6px 0;
+}
+#tourBar .quiet {
+  width: 38px;
+}
+#tourBar .quiet:disabled {
+  opacity: 0.2;
+  cursor: default;
+}
+/* The story and its photographs open from their own name. */
+#tourRead {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  column-gap: 12px;
+  height: 46px;
+  overflow: hidden;
+  text-align: left;
+}
+#tourRead img {
+  grid-row: 1 / 3;
+  width: 62px;
+  height: 46px;
+  object-fit: cover;
+  /* The rims of the glass plates stay outside. */
+  clip-path: inset(2px);
+}
+#tour h2 {
+  align-self: end;
+  font: 600 19px/1.05 var(--serif);
+  letter-spacing: -0.01em;
+}
+#tourRead small {
+  font-size: 12.5px;
+  opacity: 0.65;
+}
+#tourRead:hover small {
+  opacity: 1;
+  text-decoration: underline;
+}
+/* One line for each stop, the present one in red. */
+#tourStops {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+  padding: 6px 0;
+}
+#tourStops i {
+  flex: 1;
+  height: 2px;
+  background: #2a272433;
+}
+#tourStops .now {
+  background: #c23a35;
+}
+#tourStory {
+  max-height: min(340px, 42dvh);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 14px 18px 22px;
+  mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+  outline: none;
+}
+#tourText {
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+#tourText p {
+  margin: 0 0 10px;
+}
+#tourPhotos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+#tourPhotos img {
+  display: block;
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+}
+#tourPhotos button {
+  cursor: zoom-in;
+}
+#tourCredit {
+  display: block;
+  margin-top: 12px;
+  font-size: 11.5px;
+}
+#tourCredit a {
+  text-decoration: underline;
+  text-decoration-color: #0004;
+  text-underline-offset: 2px;
+}
+
+@media (orientation: portrait) and (max-width: 700px) {
+  #tour {
+    bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  #tour h2 {
+    font-size: 17px;
+  }
+  .touring #stick {
+    bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "about": "Live against itself on the Mac mini: how far its runs lie apart, and in how many it had a fault. Written anew by the nightly run.",
+  "version": "55.85",
+  "openings": 4,
+  "spread": {
+    "off@court": {
+      "is": 0.452,
+      "free": 3
+    },
+    "held@court": {
+      "is": 2.09,
+      "free": 3
+    },
+    "uneven@court": {
+      "is": 0.129,
+      "free": 3
+    },
+    "drawn@court": {
+      "is": 1.28,
+      "free": 3
+    },
+    "late@court": {
+      "is": 2.29,
+      "free": 3
+    },
+    "longest@court": {
+      "is": 23.6,
+      "free": 3
+    },
+    "card@court": {
+      "is": 1.16,
+      "free": 3
+    },
+    "shapes@court": {
+      "is": 0.0121,
+      "free": 3
+    },
+    "shapes@court, moving": {
+      "is": 0.164,
+      "free": 3
+    },
+    "off@court, slowed": {
+      "is": 0.095,
+      "free": 3
+    },
+    "held@court, slowed": {
+      "is": 1.39,
+      "free": 3
+    },
+    "uneven@court, slowed": {
+      "is": 0.168,
+      "free": 3
+    },
+    "drawn@court, slowed": {
+      "is": 0.248,
+      "free": 3
+    },
+    "late@court, slowed": {
+      "is": 3.6,
+      "free": 3
+    },
+    "longest@court, slowed": {
+      "is": 12.3,
+      "free": 3
+    },
+    "off@Moser": {
+      "is": 0.36,
+      "free": 3
+    },
+    "held@Moser": {
+      "is": 3.75,
+      "free": 10
+    },
+    "uneven@Moser": {
+      "is": 0.221,
+      "free": 3
+    },
+    "drawn@Moser": {
+      "is": 0.37,
+      "free": 3
+    },
+    "late@Moser": {
+      "is": 0.83,
+      "free": 10
+    },
+    "longest@Moser": {
+      "is": 20.4,
+      "free": 3
+    },
+    "card@Moser": {
+      "is": 0.39,
+      "free": 10
+    },
+    "shapes@Moser": {
+      "is": 0.00905,
+      "free": 3
+    },
+    "shapes@Moser, moving": {
+      "is": 0.0322,
+      "free": 3
+    },
+    "off@Moser, slowed": {
+      "is": 0.961,
+      "free": 3
+    },
+    "held@Moser, slowed": {
+      "is": 5.17,
+      "free": 3
+    },
+    "uneven@Moser, slowed": {
+      "is": 0.0947,
+      "free": 3
+    },
+    "drawn@Moser, slowed": {
+      "is": 0.0425,
+      "free": 3
+    },
+    "late@Moser, slowed": {
+      "is": 3.47,
+      "free": 3
+    },
+    "longest@Moser, slowed": {
+      "is": 25.8,
+      "free": 3
+    },
+    "off@flight": {
+      "is": 0.567,
+      "free": 3
+    },
+    "held@flight": {
+      "is": 2.84,
+      "free": 3
+    },
+    "uneven@flight": {
+      "is": 0.285,
+      "free": 3
+    },
+    "drawn@flight": {
+      "is": 0.376,
+      "free": 3
+    },
+    "late@flight": {
+      "is": 0.411,
+      "free": 3
+    },
+    "longest@flight": {
+      "is": 18.1,
+      "free": 3
+    },
+    "card@flight": {
+      "is": 0.413,
+      "free": 3
+    },
+    "shapes@flight": {
+      "is": 0.0124,
+      "free": 3
+    },
+    "shapes@flight, moving": {
+      "is": 0.00546,
+      "free": 3
+    },
+    "motion@Moser's pool": {
+      "is": 0.0323,
+      "free": 3
+    },
+    "motion@court": {
+      "is": 3.47,
+      "free": 3
+    },
+    "right@A73796X": {
+      "is": 0.346,
+      "free": 3
+    },
+    "changes@A73796X": {
+      "is": 0.103,
+      "free": 3
+    },
+    "right@CNAM-II-4": {
+      "is": 0.435,
+      "free": 3
+    },
+    "changes@CNAM-II-4": {
+      "is": 0.119,
+      "free": 3
+    },
+    "right@CNAM-II-80": {
+      "is": 1,
+      "free": 3
+    },
+    "changes@CNAM-II-80": {
+      "is": 0.424,
+      "free": 3
+    },
+    "right@CNAM-XI-21": {
+      "is": 0.00438,
+      "free": 3
+    },
+    "changes@CNAM-XI-21": {
+      "is": 0.00935,
+      "free": 3
+    },
+    "right@Lalique": {
+      "is": 0.137,
+      "free": 3
+    },
+    "changes@Lalique": {
+      "is": 0.12,
+      "free": 3
+    },
+    "right@bridge": {
+      "is": 0.143,
+      "free": 3
+    },
+    "changes@bridge": {
+      "is": 0.108,
+      "free": 3
+    },
+    "drawn@glide into A47104S": {
+      "is": 0.414,
+      "free": 3
+    },
+    "late@glide into A47104S": {
+      "is": 9.02,
+      "free": 3
+    },
+    "longest@glide into A47104S": {
+      "is": 18.5,
+      "free": 3
+    },
+    "shapes@glide into A47104S": {
+      "is": 0.0248,
+      "free": 3
+    },
+    "drawn@glide into A-144_0047": {
+      "is": 0.064,
+      "free": 3
+    },
+    "late@glide into A-144_0047": {
+      "is": 0.826,
+      "free": 3
+    },
+    "longest@glide into A-144_0047": {
+      "is": 0.735,
+      "free": 3
+    },
+    "shapes@glide into A-144_0047": {
+      "is": 0.0987,
+      "free": 3
+    },
+    "still@court": {
+      "is": 1.1,
+      "free": 3
+    },
+    "still@Moser": {
+      "is": 0.064,
+      "free": 3
+    },
+    "still@flight": {
+      "is": 0.000209,
+      "free": 3
+    },
+    "still@A73796X": {
+      "is": 0.0122,
+      "free": 3
+    },
+    "still@CNAM-II-4": {
+      "is": 0.00132,
+      "free": 3
+    },
+    "still@CNAM-II-80": {
+      "is": 0.000351,
+      "free": 3
+    },
+    "still@CNAM-XI-21": {
+      "is": 0.0333,
+      "free": 3
+    },
+    "still@Lalique": {
+      "is": 0.0139,
+      "free": 3
+    },
+    "still@bridge": {
+      "is": 0.00687,
+      "free": 3
+    },
+    "memory@visit": {
+      "is": 0.5,
+      "free": 8
+    }
+  },
+  "seldom": {
+    "snaps@glide into A-144_0047": {
+      "times": 1,
+      "of": 4
+    },
+    "dark@court": {
+      "times": 4,
+      "of": 4
+    }
+  }
+}

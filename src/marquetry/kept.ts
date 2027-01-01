@@ -1,5 +1,4 @@
 import type { Ways } from './ahead.ts'
-import type { Stand } from './stands.ts'
 
 // Shaders that were translated when the site was built. They have most of their functions
 // in common, so each part between two empty lines is written down once, and so is each line.
@@ -11,8 +10,6 @@ export type Kept = {
   shaders: Record<string, number[]>
   ahead?: Ways
   told?: Record<string, number[][]>
-  /** Programs that stand in for several (stands.ts), with their shaders by name. */
-  stands?: Stand[]
 }
 
 /** A short name for a text: 64 bits of it, which is plenty for some thousands. */

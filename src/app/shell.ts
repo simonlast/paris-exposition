@@ -6,6 +6,7 @@ export const shell = `
 </header>
 <main id="explore">
  <h1 id="title"></h1>
+ <button id="tourBtn">${icon('Play', 16)} Guided tour</button>
  <div id="stick" aria-label="Walk"><i></i></div>
 </main>
 <section id="pair" hidden>
@@ -15,9 +16,8 @@ export const shell = `
  <button id="openNotes" aria-controls="notes" hidden>Notes</button>
  ${button('closePair', 'Close', 'X')}
  <footer>
-  <div>${button('previousPlate', 'Previous photograph', 'ChevronLeft')}<h2 id="historical"></h2>${button('otherPlate', 'Next photograph', 'ChevronRight')}</div>
+  <h2 id="historical"></h2>
   <small id="pairCredit"></small>
-  <button id="fromHere">Go here ${icon('ArrowRight', 16)}</button>
  </footer>
  <aside id="notes" aria-label="Notes" tabindex="-1" hidden></aside>
 </section>

@@ -17,6 +17,8 @@ export type Source = {
   h: number
   thumb: string | null
   image: string | null
+  // What one sees in it, where the catalogue says so.
+  shows?: string
   // A mark of the contents of its notes, if it has any. See src/archive/notes.ts.
   notes?: string
 }

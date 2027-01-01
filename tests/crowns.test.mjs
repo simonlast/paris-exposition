@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import * as T from 'three'
 import { answer, crownWork } from '../src/plants/crownWork.ts'
+import { crownLevels } from '../src/plants/treeCrown.ts'
+import { forms } from '../src/renderer/standIns.ts'
 import { everything, plot } from './plants.mjs'
 
 // Trees that a worker sets out while somebody walks, held against the same trees that the page
@@ -260,4 +262,91 @@ test('In flight half of the trees are listed anew in each picture, and none in v
   flown.advance(0, lens.position, view)
   flown.advance(0, lens.position, view)
   assert.deepEqual(listed(flown), right())
+})
+
+test('What the wood lacks is asked once for each level, however many trees there are', () => {
+  const { off, wish } = forms
+  after(() => Object.assign(forms, { off, wish }))
+  const row = (many) =>
+    Array.from({ length: many }, (_, i) => ({
+      x: 6,
+      z: 9 * i,
+      height: 12,
+      width: 1,
+      angle: 1.18 * i,
+    }))
+  // Of the finer wood nothing is there, all else is good.
+  const asked = [30, 240].map((many) => {
+    const { advance } = plot(row(many))
+    let questions = 0
+    const finer = new Set(),
+      due = []
+    forms.off = (set) => {
+      // The levels of a form are asked one after the other.
+      if (questions++ % crownLevels.length < 4) finer.add(set)
+      return finer.has(set) ? Infinity : 1
+    }
+    forms.wish = (set, away, share) => share === 1 && due.push([finer.has(set), away])
+    eye.set(0, 1.62, 40)
+    advance(0, eye, everything)
+    return { questions, due }
+  })
+  // The nearest tree that wants it speaks for all.
+  assert.ok(asked[0].due.length > 0 && asked[0].due.every(([finer]) => finer))
+  assert.ok(asked[0].questions > 0)
+  assert.deepEqual(asked[0], asked[1])
+})
+
+test('Strips of a mirror have together the leaves of the whole, and each only its own', () => {
+  const grove = Array.from({ length: 48 }, (_, i) => ({
+    x: 9 * (i % 12) - 50,
+    z: -20 - 14 * Math.floor(i / 12),
+    height: 9 + (i % 3) * 2,
+    width: 1,
+    angle: 1.18 * i,
+  }))
+  const planted = plot(grove)
+  const lens = new T.PerspectiveCamera(55, 1.5, 0.45, 2500)
+  lens.position.set(0, 1.62, 0)
+  lens.updateMatrixWorld()
+  const seen = new T.Matrix4().multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse)
+  const view = new T.Frustum().setFromProjectionMatrix(seen)
+  const across = 4,
+    along = 6
+  const windowAt = (i, k) =>
+    new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4()
+        .makeScale(across, along, 1)
+        .setPosition(across - 1 - 2 * i, along - 1 - 2 * k, 0)
+        .multiply(seen),
+    )
+  const put = (windows, coarser = 1) => {
+    planted.advance(0, lens.position, view, undefined, false, { of: 'mirror', coarser, windows })
+    return new Set(lists(planted).levels.keys())
+  }
+  // The balls of a tree come a few at a time. Until then all of it stands for each of its bunches.
+  for (let n = 0; n < 200; n++) planted.advance(0, lens.position, view, undefined, false, 'mirror')
+  const whole = put([view])
+  const together = new Set()
+  let sum = 0
+  for (let i = 0; i < across; i++)
+    for (let k = 0; k < along; k++) {
+      const strip = put([windowAt(i, k)])
+      for (const bunch of strip) together.add(bunch)
+      sum += strip.size
+    }
+  assert.deepEqual(
+    [...whole].filter((bunch) => !together.has(bunch)),
+    [],
+  )
+  assert.deepEqual(
+    [...together].filter((bunch) => !whole.has(bunch)),
+    [],
+  )
+  assert.ok(sum < 3 * whole.size, `${sum} for ${whole.size}`)
+  // Two panes in one picture have what stands in either.
+  const panes = put([windowAt(0, 3), windowAt(3, 3)])
+  assert.deepEqual(panes, new Set([...put([windowAt(0, 3)]), ...put([windowAt(3, 3)])]))
+  // Coarser dots need fewer leaves, or simpler ones.
+  assert.ok(put([view], 2).size <= whole.size)
 })

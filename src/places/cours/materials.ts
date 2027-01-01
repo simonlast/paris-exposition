@@ -605,6 +605,8 @@ export function coursMaterials(finishes: Finishes): CoursMaterials {
   pane.color.setScalar(0.15)
   pane.onBeforeCompile = plateGlass
   const leaf = finish({ kind: 'plain' }, { roughness: 0.62, side: T.DoubleSide })
+  // Such a shape is a mass of loose leaves (src/renderer/looks.ts).
+  leaf.userData.loose = true
   // Hung cloths, all on one picture. See tools/britain_cloth.py.
   const prints = new T.Texture(standIn(0x8a7a66))
   prints.colorSpace = T.SRGBColorSpace

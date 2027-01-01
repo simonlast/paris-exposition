@@ -63,7 +63,7 @@ test('a shape in pieces is drawn whole near by, simpler far off, and never twice
   const scene = new T.Scene(),
     material = new T.MeshStandardMaterial()
   const small = new T.Mesh(new T.BoxGeometry(), material)
-  const ball = new T.SphereGeometry(1, 90, 60)
+  const ball = new T.SphereGeometry(1, 72, 48)
   const balls = [0, 6].map((x) => {
     const mesh = new T.Mesh(ball, material)
     mesh.position.set(x, 0, -300)

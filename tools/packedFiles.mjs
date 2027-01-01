@@ -156,8 +156,7 @@ function planes(all, wide) {
 /**
  * The trees without their wood, a third of the file. It arrives cut into shapes, and nothing else on a
  * visitor's page asks for it but the pruning, so this says which leaves the pruners left (`readLeaves` in
- * src/plants/treeMesh.ts). `grown` are all forms as that file reads them. Leaves are told in steps nobody
- * can see (`stepped`).
+ * src/plants/treeMesh.ts). `grown` are all forms as that file reads them.
  */
 export function leavesOfTrees(plain, grown) {
   const { words, heads, leaves } = partsOfTrees(plain)
@@ -184,35 +183,12 @@ export function leavesOfTrees(plain, grown) {
   const first = Uint32Array.of((words[0] | 0xc0000000) >>> 0)
   return Buffer.concat([
     bytes([first, ...heads, Uint32Array.of(cuts.length), ...cuts, ...bits]),
-    planes(stepped(bytes(leaves)), 20),
+    planes(bytes(leaves), 20),
   ])
 }
 
-/**
- * The numbers of a leaf are random, so every bit is paid for on the way, and a grown leaf has more of them
- * than show: half a millimetre for its place, half a degree for its turn. Here a leaf keeps its place to a
- * millimetre, its length to half of one, its two directions to a degree and its light and tone to one in
- * 128. The four depths of sun lose the two bits that no picture reads (`leafTexels` in
- * src/plants/crownNumbers.ts), and stay as bright in the middle.
- */
-export function stepped(leaves) {
-  const out = Buffer.from(leaves)
-  for (let o = 0; o < out.length; o += 20) {
-    for (let k = 0; k < 6; k += 2) out.writeInt16LE(4 * Math.round(out.readInt16LE(o + k) / 4), o + k)
-    out.writeUInt16LE(8 * Math.round(out.readUInt16LE(o + 6) / 8), o + 6)
-    for (const k of [8, 9, 10, 12, 13, 14])
-      out.writeInt8(Math.max(-126, Math.min(126, 2 * Math.round(out.readInt8(o + k) / 2))), o + k)
-    for (const k of [11, 15]) out[o + k] = Math.min(255, 4 * Math.round(out[o + k] / 4))
-    for (let k = 16; k < 20; k++) out[o + k] = (out[o + k] & 252) | 2
-  }
-  return out
-}
-
-/**
- * Where files lie that a build packs and every visit needs, for the head of the page (startsWith.mjs). Those
- * `behind` are part of `scene` too, but nothing waits for them before the bridge stands.
- */
-export const opening = { scene: new Set(), behind: new Set(), trees: undefined }
+/** Where files lie that a build packs and every visit needs, for the head of the page (startsWith.mjs). */
+export const opening = { scene: new Set(), trees: undefined }
 
 export function treeFile() {
   const name = 'virtual:trees'
@@ -234,7 +210,7 @@ export const whole = undefined`
       const reader = join(root, 'src/plants/treeMesh.ts')
       const mark = createHash('sha256')
         .update(packed)
-        .update(`${planesOfTrees}${leavesOfTrees}${stepped}${partsOfTrees}${planes}`)
+        .update(`${planesOfTrees}${leavesOfTrees}${partsOfTrees}${planes}`)
         .update(readFileSync(reader))
       const store = join(root, 'node_modules/.cache/light')
       mkdirSync(store, { recursive: true })

@@ -40,17 +40,19 @@ export const toldMuch = (much: number[]) =>
     .join('')
 export const muchOf = (told: string) => [...told].map((one) => 2 ** (parseInt(one, letters) / notch))
 
+/** How many metres away a place may be that somebody is likely to go to. */
+const reach = 80
 /** How far apart two may stand and look so that one's list still serves the other. */
 const metres = 6,
   degrees = 25
-/** The place that shows nearly what is seen from there. */
-export function nearest(places: Place[], at: Stood) {
+/** The place that shows nearly what is seen from there. `metre` as for `joinParts`. */
+export function nearest(places: Place[], at: Stood, metre = 1) {
   let best: Place | undefined,
     least = 1
   for (const place of places) {
     const [x, y, z, yaw] = place
     const turned = Math.abs(((((yaw - at.yaw) % 360) + 540) % 360) - 180)
-    const off = Math.hypot(Math.hypot(x - at.x, y - at.y, z - at.z) / metres, turned / degrees)
+    const off = Math.hypot(Math.hypot(x - at.x, y - at.y, z - at.z) / (metres * metre), turned / degrees)
     if (off < least) [best, least] = [place, off]
   }
   return best
@@ -59,23 +61,23 @@ export function nearest(places: Place[], at: Stood) {
  * The files of the places that somebody is most likely to go to from here, the likeliest first:
  * those close by, and what lies ahead rather than behind.
  */
-export function likely(places: Place[], at: Stood, many = 3, reach = 80) {
-  const here = nearest(places, at)
+export function likely(places: Place[], at: Stood, many = 3, metre = 1) {
+  const here = nearest(places, at, metre)
   const [ax, az] = [Math.sin((at.yaw * Math.PI) / 180), -Math.cos((at.yaw * Math.PI) / 180)]
   return places
     .flatMap((place) => {
       const [dx, dy, dz] = [place[0] - at.x, place[1] - at.y, place[2] - at.z]
       const far = Math.hypot(dx, dy, dz)
-      if (!place[5] || place === here || far > reach) return []
-      return [{ file: place[5], by: far * (1.5 - (dx * ax + dz * az) / Math.max(far, 1)) }]
+      if (!place[5] || place === here || far > reach * metre) return []
+      return [{ file: place[5], by: far * (1.5 - (dx * ax + dz * az) / Math.max(far, metre)) }]
     })
     .sort((a, b) => a.by - b.by)
     .slice(0, many)
     .map(({ file }) => file)
 }
 /** What is needed there, or nothing where no list is near or it doesn't come. */
-export async function stepsAt(places: Place[], at: Stood): Promise<Steps | undefined> {
-  const place = nearest(places, at)
+export async function stepsAt(places: Place[], at: Stood, metre = 1): Promise<Steps | undefined> {
+  const place = nearest(places, at, metre)
   if (!place) return
   const answer = await fetch(place[4])
   if (!answer.ok) return

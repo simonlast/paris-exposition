@@ -127,6 +127,9 @@ export function decodeStock(data: ArrayBuffer, shop = 'Simultané', finishes = s
 // one yarn, so close by the threads can be told apart: each has its own tone, and here
 // and there runs thicker. Fibres that stand off the cloth catch the light where it
 // turns away from the eye: a breath on cotton, a bright edge on velvet.
+// The yarns go by the prints as they were drawn, not by the size that is on the card just now. That
+// one shrinks with distance (src/renderer/keep.ts), and may only do so if no finish asks for it.
+const dots = 2048
 function woven(material: T.MeshStandardMaterial, yarn: number, nap: number) {
   material.customProgramCacheKey = () => 'woven' + yarn + '/' + nap
   material.onBeforeCompile = (s) => {
@@ -142,7 +145,7 @@ function woven(material: T.MeshStandardMaterial, yarn: number, nap: number) {
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
-        vec2 yarn=vMapUv*vec2(textureSize(map,0));
+        vec2 yarn=vMapUv*${dots}.;
         vec2 step2=fwidth(yarn);
         vec2 clear=1.-smoothstep(vec2(.3),vec2(1.1),step2);
         if(clear.x+clear.y>0.){

@@ -429,9 +429,7 @@ if(kind==LEAVES){
         float broad=crease(grain3(q*3.4+1.5*drift+.62*rough),.02+.07*swell);
         float fine=crease(grain3(q*8.7+1.6*drift+1.1*rough+11.),.05);
         float smoke=smoothstep(.45,.9,grain3(q*4.4+1.2*drift+.8*rough+31.));
-        // Fainter than any flute or step: from ten metres A47206S and A47095 show the
-        // form first, and the veins only on a plain wall.
-        diffuseColor.rgb*=1.-vec3(.105,.097,.083)*broad*(.2+.8*swell)-vec3(.05,.046,.039)*fine*mix(.4,1.,close)*(1.-.6*swell)-vec3(.045,.042,.035)*smoke;
+        diffuseColor.rgb*=1.-vec3(.19,.175,.15)*broad*(.2+.8*swell)-vec3(.08,.074,.062)*fine*mix(.4,1.,close)*(1.-.6*swell)-vec3(.09,.083,.07)*smoke;
         if(box){
           // Slabs about 1.4 m long.
           vec2 count=max(vec2(1.),floor(2.*reach/vec2(1.4,.95)+.5));

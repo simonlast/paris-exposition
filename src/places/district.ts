@@ -5,7 +5,7 @@ import { hangSigns } from '../kit/signs/relief.ts'
 import { placeSigns } from '../kit/signs/places.ts'
 import type { Gilding } from '../kit/gilding.ts'
 import type { FoliageTextures } from '../plants/foliage.ts'
-import type { ForPool } from '../renderer/around.ts'
+import type { PlantsFor } from '../renderer/around.ts'
 import { britishLamp } from './britain/lamp.ts'
 import { delicesFinish } from './quays/delices.ts'
 import { carnationFinish } from '../plants/carnations.ts'
@@ -90,12 +90,16 @@ export function district(
   lamps?: T.BufferGeometry[],
 ) {
   const built = atOnce(promenade(scene, finishes, gilding, iron, lamps))
-  const { shops } = atOnce(pavilions(scene, finishes, leaves.atlas, built))
-  return { ...built, advanceTrees: atOnce(planted(scene, finishes, leaves, shops)) }
+  return { ...built, advanceTrees: atOnce(pavilions(scene, finishes, leaves, built)) }
 }
 
-// Everything else, in seeded order: first what needs no trees, so that it is built while they are on their way.
-export function* pavilions(scene: T.Scene, finishes: Finishes, atlas: T.Texture, { first }: Promenade) {
+// Everything else, in seeded order.
+export function* pavilions(
+  scene: T.Scene,
+  finishes: Finishes,
+  leaves: FoliageTextures,
+  { first }: Promenade,
+) {
   probe?.begin('city')
   // The shops stay last in the scene, out of reach of the shared finish below.
   const shops = scene.children.splice(first)
@@ -117,7 +121,7 @@ export function* pavilions(scene: T.Scene, finishes: Finishes, atlas: T.Texture,
   yield
   pomoneGarden(scene, finishes.limestone, finishes.galerie)
   yield
-  pomone(scene, { ...finishes, stucco: finishes.limestone }, atlas)
+  pomone(scene, { ...finishes, stucco: finishes.limestone }, leaves.atlas)
   probe?.mark?.('Pomone')
   yield
   life()
@@ -126,30 +130,18 @@ export function* pavilions(scene: T.Scene, finishes: Finishes, atlas: T.Texture,
   strayFlags()
   probe?.mark?.('furniture')
   yield
-  probe?.end()
-  return { shops }
-}
-
-/** Trees, lawns and beds, the halls behind them, and the finishes. `shops` were set aside by `pavilions`. */
-export function* planted(
-  scene: T.Scene,
-  finishes: Finishes,
-  leaves: FoliageTextures,
-  shops: T.Object3D[],
-) {
-  probe?.begin('gardens')
   const advanceGrove = yield* landscape(scene, leaves, finishes.bank, finishes.border)
   function advanceTrees(
     seconds: number,
     eye: T.Vector3,
     frustum: T.Frustum,
     hidden?: (bounds: T.Box3) => boolean,
-    mirrored?: (bounds: T.Box3) => boolean,
     rests?: boolean,
-    forPool?: ForPool,
+    mirror?: PlantsFor,
+    inner?: number,
   ) {
     wave(seconds, eye)
-    advanceGrove(seconds, eye, frustum, hidden, mirrored, rests, forPool)
+    advanceGrove(seconds, eye, frustum, hidden, rests, mirror, inner)
   }
   probe?.mark?.('landscape')
   yield

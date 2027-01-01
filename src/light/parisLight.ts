@@ -5,8 +5,9 @@ import { sunAt } from '../renderer/sky.ts'
 // on 26 December that photographs are compared in it too. The hours at which they were taken are in
 // tools/light/photoHours.ts. The bridge axis faces 4 degrees east of true north (research/README.md).
 // Change bounceGrid.json with the strengths, and trace all light again.
-export const parisLight = () => ({
-  sun: sunAt(172, 8.5, 48.863646, 2.313536, 4),
+/** At another hour (UTC) only for trials: what is traced and stored knows the sun of this one. */
+export const parisLight = (hour = 8.5) => ({
+  sun: sunAt(172, hour, 48.863646, 2.313536, 4),
   haze: 0,
   strength: 4.9,
   // The sky used to give twice its part against the sun, and every shade looked lit from within.

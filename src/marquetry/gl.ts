@@ -2,6 +2,7 @@
 // the same on its first day, then its costly parts can go straight to the card one by one.
 // It keeps the state that WebGL keeps and hands over a pass when something is drawn.
 import { stockOf, type Stock } from './stock.ts'
+import { patient, type Patient } from './patient.ts'
 import { cornered, dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
 import { blockPacker, fewerBlocks, layBlocks, type Loose, type Off, type Packing } from './blocks.ts'
@@ -18,11 +19,10 @@ import {
   type Shows,
 } from './shows.ts'
 import { noWebGPU } from './support.ts'
-import { mayBeSmall, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
+import { KeepsDots, mostReads, toVulkan, type Reflection, type Taken } from './glsl.ts'
 import { nameOf } from './kept.ts'
 import { partIn, sharedCorners } from './shared.ts'
-import { ofItself, standing, type Stand, type Standing } from './stands.ts'
-import { answerTo, once as answered } from './told.ts'
+import { asked as answersAsked, isTold, once as answered } from './told.ts'
 import { shelfOfTexts, type Text } from './texts.ts'
 
 /** Turns one stage, as `toVulkan` writes it, into WGSL. */
@@ -139,6 +139,8 @@ export type Card = {
     kept?: { by: Repeats; as: number; shows?: Shows },
     /** Its corners are listed in blocks (`blockOf` in shows.ts). */
     inBlocks?: boolean,
+    /** How many triangles it had when that was last told. */
+    triangles?: number,
     // Whether only what shows of it could be drawn, or nothing while its program is made.
   ): boolean | undefined
   repeats(likely?: string[], shows?: Shows): Repeats
@@ -146,6 +148,8 @@ export type Card = {
   shows(): Shows
   /** Forget what can no longer be drawn. To be called before asking what it needs. */
   fresh(list: Repeats): void
+  /** Whether a list was written down for the kind of picture that is drawn into now. */
+  fits(list: Repeats): boolean
   repeat(list: Repeats, shows?: Shows): void
   /** From now on draws that cost much wait for the next `repeat`, which draws what shows. */
   catches(shows: Shows): void
@@ -158,6 +162,18 @@ export type Card = {
    * if somebody wants to read it afterwards.
    */
   straight(on: boolean): boolean
+  /** The way to it, which can be held (patient.ts). */
+  way: Patient
+  /** With true, what comes before a list of draws, to find out what shows of it, is a part of its own there. */
+  apart(on: boolean): void
+  /**
+   * With true, what is drawn to the page stays in a picture that `sheet` returns, its lowest row first, and
+   * somebody else shows it (between.ts).
+   */
+  withholds(on: boolean): void
+  sheet(): GPUTexture
+  /** The page itself, for whoever shows it. */
+  page?: { next(): GPUTexture; format: GPUTextureFormat }
 }
 /** Four numbers for each copy: a centre in the world, and how far from it the copy reaches. */
 /** Four numbers a copy. Of `at` only the first `used` numbers count, or all. */
@@ -238,14 +254,7 @@ type Program = {
   /** Which pictures its dots write to. */
   writes: Set<number>
   stages: Map<string, Code>
-  /** `turn` goes up with every change. */
-  data: { f: Float32Array; i: Int32Array; b: Uint8Array; dirty: boolean; turn: number }[]
-  /** Its two shaders by name. */
-  named?: string
-  /** What draws for it while the card still makes it (stands.ts), or nothing if there is none. */
-  stand?: Program | null
-  /** For whom it stands in, how, and which of the numbers there it has taken over. */
-  standsFor?: { program: Program; how: Standing; name: string; turns: number[] }
+  data: { f: Float32Array; i: Int32Array; b: Uint8Array; dirty: boolean }[]
   /** Where its numbers are in the ring, and how much room they may take. */
   at: Uint32Array
   need: number
@@ -253,6 +262,8 @@ type Program = {
   holes?: boolean
   /** Whether its small triangles may be finished at their corners. */
   parts?: boolean
+  /** Whether its first stage sees all that the second does, for that. */
+  wide?: boolean
   /** Where a dot lies in the picture, if its dots ask, and for which part it was said. */
   dots?: Location
   view?: unknown
@@ -348,14 +359,14 @@ export async function glOver(
     say = console.warn,
     show = true,
     known,
-    stands = [],
+    worthCorners = 25000,
   }: {
     say?: (text: string) => void
     show?: boolean
     /** What the card can make already, with the text of a shader by its name (ahead.ts). */
     known?: { ways: Ways; text: (name: string) => string | undefined }
-    /** Programs that stand in for several while the card makes those (stands.ts). */
-    stands?: Stand[]
+    /** From how many triangles on a finish gets a second program for its small ones (corners.ts). */
+    worthCorners?: number
   } = {},
 ) {
   const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
@@ -393,6 +404,7 @@ export async function glOver(
     .catch((cause) => {
       throw Error(noWebGPU, { cause })
     })
+  const way = patient(device)
   const { queue } = device
   const told = new Set<string>()
   const once = (text: string) => {
@@ -421,8 +433,11 @@ export async function glOver(
     passMean: Side | undefined
   const doomed: { destroy(): void }[] = []
   const later: (() => void)[] = []
-  // What the card has to do before the present work.
+  // What the card has to do before the present work, and whether that is a part of its own (patient.ts).
   const ahead: GPUCommandBuffer[] = []
+  let apart = false
+  // Whether the page itself is shown what was drawn for it.
+  let withheld = false
   const count = {
     draws: 0,
     passes: 0,
@@ -430,8 +445,6 @@ export async function glOver(
     pipelines: 0,
     groups: 0,
     waited: 0,
-    /** Draws of a program that stood in for another. */
-    stood: 0,
     /** Groups of pictures that are kept for the next time. */
     kept: () => [...programs].reduce((sum, { bounds }) => sum + bounds, 0),
   }
@@ -540,6 +553,10 @@ export async function glOver(
     }
     const from = ringNow
     if (ringAt && from) queue.writeBuffer(from.gpu, 0, ring, 0, ringAt)
+    if (apart && ahead.length) {
+      queue.submit(ahead.splice(0))
+      way.part()
+    }
     queue.submit([...ahead.splice(0), encoder.finish()])
     if (from) {
       from.free = false
@@ -555,7 +572,7 @@ export async function glOver(
     for (const f of later.splice(0)) f()
   }
   const drop = (thing?: { destroy(): void }) =>
-    void (thing && (encoder ? doomed.push(thing) : thing.destroy()))
+    void (thing && (encoder || ahead.length ? doomed.push(thing) : thing.destroy()))
   const stock = stockOf(device, drop)
 
   // ---------------------------------------------------------------- pictures
@@ -1446,21 +1463,28 @@ export async function glOver(
         }
     return seen
   }
-  type Translated = { wgsl: string[]; reflection: Reflection; holes: boolean; names: string[] }
-  function translate(vertex: string, fragment: string): Translated {
+  // At its corners the first stage reads all of its pictures. A card takes 48 of them there or fewer, and
+  // samplers for 16. What is only fetched dot by dot, as our own lists are, needs none.
+  const canBeSmall = ({ small, pictures }: Reflection) =>
+    small &&
+    pictures.length <= limits.maxSampledTexturesPerShaderStage &&
+    pictures.filter((x) => x.samples).length <= limits.maxSamplersPerShaderStage
+  type Translated = { wgsl: string[]; reflection: Reflection; holes: boolean }
+  function translate(vertex: string, fragment: string): Translated & { names: string[] } {
     const { stages, reflection } = toVulkan(vertex, fragment)
     // glslang tells only what is really used, as WebGL does.
     const wgsl = stages.map((text, i) => compile(text, stageNames[i]))
     const seen = wgsl.map(reached)
     for (const x of reflection.pictures) {
-      x.stages = 0
-      wgsl.forEach((text, i) => {
-        const v = text.match(RegExp(`@group\\(1\\)\\s*@binding\\(${x.binding}\\)\\s*var\\s+(\\w+)`))?.[1]
-        if (v && seen[i].has(v)) x.stages |= 1 << i
-      })
+      const usedBy = (binding: number) =>
+        wgsl.reduce((stages, text, i) => {
+          const v = text.match(RegExp(`@group\\(1\\)\\s*@binding\\(${binding}\\)\\s*var\\s+(\\w+)`))?.[1]
+          return v && seen[i].has(v) ? stages | (1 << i) : stages
+        }, 0)
+      x.stages = usedBy(x.binding)
+      x.samples = wholeNumbers(x.type) ? 0 : usedBy(x.binding + 1)
     }
     reflection.pictures = reflection.pictures.filter((x) => x.stages)
-    if (mayBeSmall.test(fragment)) for (const x of reflection.pictures) x.stages |= 1
     const holes = /\b(discard|gl_FragDepth)\b/.test(stages[1])
     return { wgsl, reflection, holes, names: stages.map((text, i) => nameOf(text, stageNames[i])) }
   }
@@ -1469,122 +1493,14 @@ export async function glOver(
     let made: Translated | undefined
     const [about, ...names] = answered(`${vertex}\n// and\n${fragment}`, () => {
       const { wgsl, reflection, holes, names } = translate(vertex, fragment)
-      made = { wgsl, reflection, holes, names }
+      made = { wgsl, reflection, holes }
       return [JSON.stringify({ reflection, holes }), ...names]
     })
     if (made) return made
     const wgsl = names.map((name) => compile.recall?.(name))
     // An answer without its shaders is of no use.
     if (wgsl.includes(undefined)) return translate(vertex, fragment)
-    return { ...JSON.parse(about), wgsl, names }
-  }
-  function roomFor(p: Program, { loose }: Reflection) {
-    p.data = loose.map(({ size }) => {
-      const f = new Float32Array(size / 4)
-      return { f, i: new Int32Array(f.buffer), b: new Uint8Array(f.buffer), dirty: true, turn: 1 }
-    })
-    p.at = new Uint32Array(p.data.length)
-    p.need = p.data.reduce((n, d) => n + d.b.length + 256, 0)
-  }
-  function numbersOf(p: Program, { loose, blocks }: Reflection) {
-    p.numbers = groupLayout({
-      entries: [
-        ...loose.map((_, i) => ({
-          binding: i,
-          visibility: p.parts ? 3 : 1 << i,
-          buffer: { hasDynamicOffset: true },
-        })),
-        ...blocks.map((b) => ({ binding: b.binding, visibility: b.stages, buffer: {} })),
-      ],
-    })
-  }
-  const newProgram = (): Program => ({
-    id: ++ids,
-    shaders: [],
-    asked: new Map(),
-    sources: [],
-    writes: new Set(),
-    stages: new Map(),
-    data: [],
-    units: new Map(),
-    active: [],
-    locations: new Map(),
-    points: [],
-    ways: { next: new Map() },
-    bounds: 0,
-    at: new Uint32Array(),
-    need: 0,
-  })
-  // Whom each stands in for, by the names of its shaders.
-  const standsFor = new Map(
-    stands.flatMap((s) => Object.entries(s.for).map(([n, how]) => [n, { s, how }])),
-  )
-  /** The program that draws for this one for now, if the file knows one. */
-  function standOf(p: Program) {
-    if (p.stand !== undefined || p.standsFor || !p.about) return p.stand
-    p.stand = null
-    if (probe?.stands === 'never') return null
-    const found = standsFor.get(p.named!)
-    if (!found || p.about.blocks.length) return null
-    const {
-      s: of,
-      how: [kind, called],
-    } = found
-    if (of.texts && !of.names) {
-      const { names, reflection } = translated(...of.texts)
-      Object.assign(of, { names, about: JSON.stringify(reflection) })
-    }
-    const { names, about, texts } = of
-    if (!names || !about) return null
-    const [v, f] = names.map((name) => compile.recall?.(name))
-    if (v === undefined || f === undefined) return null
-    const there = JSON.parse(about) as Reflection
-    const how = standing(p.about, there, called)
-    if (!how) return null
-    const q = newProgram()
-    q.about = how.about
-    q.standsFor = { program: p, how, name: 'stands ' + names, turns: [] }
-    q.named = names.join()
-    // Only while the file is made it can write what is not there yet.
-    q.sources = (texts ?? []).map((text) => ({ read: () => text }))
-    q.stages.set('', shader(v)).set('fragment', shader(f))
-    q.writes = p.writes
-    q.holes = p.holes
-    q.units = p.units
-    roomFor(q, there)
-    how.kinds.forEach((at, stage) => {
-      if (at !== undefined) q.data[stage].i[at / 4] = kind
-    })
-    const own = there.loose.flatMap(({ list }, stage) =>
-      list.filter(({ name }) => name === ofItself).map((l) => ({ ...l, stage })),
-    )
-    for (const [name, places] of [...how.places, ...(own.length ? [[ofItself, own] as const] : [])])
-      q.locations.set(name, {
-        program: q,
-        places: places.map((l) => ({ ...l, ...sidesOf(l.type) })),
-        whole: !/^(float|vec|mat)/.test(places[0].type),
-      })
-    q.dots = q.locations.get(ofItself)
-    numbersOf(q, there)
-    programs.add(q)
-    return (p.stand = q)
-  }
-  /** Gives a stand-in the numbers that changed. */
-  function handOn(p: Program, q: Program) {
-    const { how, turns } = q.standsFor!
-    how.moves.forEach((moves, stage) => {
-      const to = q.data[stage],
-        turn = p.data.reduce((sum, d) => sum + d.turn, 0)
-      if (turns[stage] === turn) return
-      turns[stage] = turn
-      for (const [from, a, b, n] of moves) to.i.set(p.data[from].i.subarray(a, a + n), b)
-      to.dirty = true
-      to.turn++
-    })
-  }
-  const sidesOf = (type: string) => {
-    const columns = type.startsWith('mat') ? +type[3] : 1
-    return { columns, rows: columns > 1 ? columns : +(type.match(/\d/)?.[0] ?? 1) }
+    return { ...JSON.parse(about), wgsl }
   }
   function link(p: Program) {
     const kept = [C.VERTEX_SHADER, C.FRAGMENT_SHADER].map(
@@ -1596,15 +1512,18 @@ export async function glOver(
       [...fragment.matchAll(/layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*out/g)].map((m) => +m[1]),
     )
     if (!p.writes.size) p.writes.add(0)
-    const { wgsl, reflection, holes, names } = translated(vertex, fragment)
-    p.named = names.join()
-    p.stand = undefined
+    const { wgsl, reflection, holes } = translated(vertex, fragment)
     p.about = reflection
     p.holes = holes
-    p.parts = !probe?.atDots && !reflection.blocks.length && mayBeSmall.test(fragment)
+    p.wide = p.parts = !probe?.atDots && !reflection.blocks.length && canBeSmall(reflection)
     p.stages.set('fragment', shader(wgsl[1]))
     p.stages.set('', shader(wgsl[0]))
-    roomFor(p, reflection)
+    p.data = reflection.loose.map(({ size }) => {
+      const f = new Float32Array(size / 4)
+      return { f, i: new Int32Array(f.buffer), b: new Uint8Array(f.buffer), dirty: true }
+    })
+    p.at = new Uint32Array(p.data.length)
+    p.need = p.data.reduce((n, d) => n + d.b.length + 256, 0)
     reflection.loose.forEach(({ list }, stage) => {
       for (const l of list) {
         let known = p.locations.get(l.name)
@@ -1616,10 +1535,16 @@ export async function glOver(
           )
           if (l.name.endsWith('[0]')) p.locations.set(l.name.slice(0, -3), known)
         }
-        known.places.push({ stage, ...l, ...sidesOf(l.type) })
+        const columns = l.type.startsWith('mat') ? +l.type[3] : 1
+        known.places.push({
+          stage,
+          ...l,
+          columns,
+          rows: columns > 1 ? columns : +(l.type.match(/\d/)?.[0] ?? 1),
+        })
       }
     })
-    p.dots = p.locations.get(ofItself)
+    p.dots = p.locations.get('dotView')
     p.view = undefined
     for (const x of reflection.pictures) {
       const called = x.name + (x.list ? '[0]' : '')
@@ -1628,23 +1553,27 @@ export async function glOver(
       p.locations.set(x.name, at).set(called, at)
       p.units.set(x.name, 0)
     }
-    numbersOf(p, reflection)
+    p.numbers = groupLayout({
+      entries: [
+        ...reflection.loose.map((_, i) => ({
+          binding: i,
+          visibility: p.wide ? 3 : 1 << i,
+          buffer: { hasDynamicOffset: true },
+        })),
+        ...reflection.blocks.map((b) => ({ binding: b.binding, visibility: b.stages, buffer: {} })),
+      ],
+    })
   }
   const textsOf = (p: Program) => p.sources.map((text) => text.read()) as [string, string]
   // A stage that is only needed for some draws.
   // `text` hangs on the sources, on the key and on `also`.
+  const wordsOf = (p: Program, key: string, also = '') => [key, also, ...textsOf(p)].join('\n// and\n')
   function extra(p: Program, key: string, text: () => string, turn = (wgsl: string) => wgsl, also = '') {
     const found = p.stages.get(key)
     if (found) return found
     const stage = key === 'cover' || key === 'small dots' ? 'fragment' : 'vertex'
     let wgsl: string | undefined
-    const words = [key, also, ...(p.standsFor ? [p.standsFor.name] : textsOf(p))].join('\n// and\n')
-    // One that stands in has no texts, only what the file knows of it. For any other draw nobody stands in.
-    if (p.standsFor && !p.sources.length) {
-      const [name] = answerTo(words) ?? []
-      if (!name || compile.recall?.(name) === undefined) return
-    }
-    const [name] = answered(words, () => {
+    const [name] = answered(wordsOf(p, key, also), () => {
       const written = text()
       wgsl = compile(written, stage)
       return [nameOf(written, stage)]
@@ -1678,8 +1607,8 @@ export async function glOver(
       () => toVulkan(...textsOf(p), new Set(cast), false, 'numbered').stages[0],
     )
   // For corners that the card has picked from a draw with copies (shows.ts).
-  const takenStage = (p: Program, { layout, from }: Feed, picked = false) => {
-    const reads: Taken['reads'] = new Map(
+  const readsFrom = ({ layout, from }: Feed, picked: boolean): Taken['reads'] =>
+    new Map(
       layout.flatMap(({ arrayStride: stride, stepMode, attributes }, buffer) =>
         attributes.map(({ shaderLocation, offset, format }) => [
           shaderLocation,
@@ -1694,6 +1623,8 @@ export async function glOver(
         ]),
       ),
     )
+  const takenStage = (p: Program, feed: Feed, picked = false) => {
+    const reads = readsFrom(feed, picked)
     return extra(
       p,
       'taken ' + picked + JSON.stringify([...reads]),
@@ -1701,12 +1632,98 @@ export async function glOver(
     )
   }
   // Its small triangles, finished at their corners (corners.ts).
-  const smallStage = (p: Program, cast: string[], stage: 0 | 1) =>
+  // `reads` for corners that the card has picked from a draw with copies.
+  type Kind_ = { cast: string[]; reads?: Taken['reads'] }
+  const smallNames = ({ cast, reads }: Kind_) =>
+    ['small ' + (reads ? 'taken ' + JSON.stringify([...reads]) : cast), 'small dots'] as const
+  const smallStage = (p: Program, how: Kind_, stage: 0 | 1) =>
     extra(
       p,
-      stage ? 'small dots' : 'small ' + cast,
-      () => toVulkan(...textsOf(p), new Set(cast), false, 'small').stages[stage],
+      smallNames(how)[stage],
+      () =>
+        toVulkan(
+          ...textsOf(p),
+          new Set(how.reads ? [] : how.cast),
+          false,
+          'small',
+          true,
+          how.reads && { picked: true, reads: how.reads },
+        ).stages[stage],
     )
+  /**
+   * A finish for the small triangles that some groups draw with one way of drawing. It is a program more
+   * for the card, so it is only made where it finishes many, and behind all that a picture needs.
+   */
+  type Small = {
+    made?: GPURenderPipeline
+    /** How many triangles each group had when it was last drawn, until there are enough. */
+    many: Map<number | Feed, number>
+    how: Kind_
+    texts: () => Code[] | undefined
+    /** Has it made, once its words are known. */
+    make?: () => void
+    /** How many files of answers there were when it was asked for. The next may have what it lacked. */
+    asked: number
+  }
+  const smalls = new Map<string, Small>()
+  /** Both stages, or nothing for a finish that needs its dots. */
+  function smallTexts(p: Program, how: Kind_) {
+    if (!p.parts) return
+    try {
+      return ([0, 1] as const).map((stage) => smallStage(p, how, stage))
+    } catch (e) {
+      // It goes on at the dots, but words that nobody can translate are a fault.
+      if (!(e instanceof KeepsDots)) once('A finish at the corners: ' + (e as Error).message)
+      p.parts = false
+    }
+  }
+  /** That of what was last made ready, for a group `as` of so many triangles. */
+  function smallOf(as: number | Feed, triangles: number, picked = false): Small | undefined {
+    const p = s.program!
+    if (!p.parts) return
+    const key = (picked ? 'taken ' : '') + pipelineOfWhat.join(' ')
+    let one = smalls.get(key)
+    if (one && one.asked >= answersAsked.files) return one
+    if (!one) {
+      const how = { cast: feed.cast, reads: picked ? readsFrom(feed, true) : undefined }
+      smalls.set(key, (one = { many: new Map(), how, texts: () => smallTexts(p, how), asked: -1 }))
+    }
+    one.many.set(as, triangles)
+    if ([...one.many.values()].reduce((sum, n) => sum + n, 0) < worthCorners) return one
+    one.asked = answersAsked.files
+    // All as the usual one has it, so that both take the same numbers and pictures.
+    const f = s.draw,
+      as_ = picked ? ('taken' as const) : undefined,
+      way = pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), as_)
+    if (!way?.fragment) return one
+    const { vertex, fragment } = way,
+      it = one,
+      { texts } = one
+    one.make = () => {
+      it.make = undefined
+      it.asked = Infinity
+      it.many.clear()
+      makes.extra(
+        () => {
+          const both = texts()
+          if (!both) return
+          return {
+            ...way,
+            vertex: { ...vertex, module: both[0] },
+            fragment: { ...fragment, module: both[1], constants: {} },
+          }
+        },
+        (made) => {
+          it.made = made
+        },
+      )
+    }
+    // To work the words out takes a tenth of a second. The site has a file with those of all finishes, and
+    // whoever writes that file has them worked out at the end (`writeSmall`).
+    if (!known || p.stages.has('small dots') || smallNames(one.how).every((n) => isTold(wordsOf(p, n))))
+      one.make()
+    return one
+  }
   const vertexStage = (p: Program, cast: string[]) =>
     extra(p, cast.join(), () => toVulkan(...textsOf(p), new Set(cast)).stages[0])
 
@@ -1880,16 +1897,13 @@ export async function glOver(
       }
       feed.layout[at].attributes.push(attribute)
     }
-    const stood = p.standsFor?.how
     for (const { name: n, type, location } of p.about!.attributes) {
       const columns = type.startsWith('mat') ? +type[3] : 1
       for (let k = 0; k < columns; k++) {
         const shaderLocation = location + k,
-          // A stand-in has its attributes at other places.
-          given = stood ? (stood.from.get(shaderLocation) ?? -1) : shaderLocation,
-          a: Attribute | undefined = v.at[given]
-        if (!a?.on || !a.buffer?.gpu) {
-          const gpu = fixedAt(v.fixed.get(given) ?? unsaid)
+          a = v.at[shaderLocation]
+        if (!a.on || !a.buffer?.gpu) {
+          const gpu = fixedAt(v.fixed.get(shaderLocation) ?? unsaid)
           let at = blanks.get(gpu)
           if (at === undefined) {
             blanks.set(gpu, (at = feed.layout.length))
@@ -1905,7 +1919,7 @@ export async function glOver(
           step = a.divisor ? 'instance' : 'vertex'
         if (!a.whole && !a.normal && a.type !== C.FLOAT && a.type !== C.HALF_FLOAT) {
           feed.cast.push(
-            (stood?.there.get(n) ?? n) +
+            n +
               (a.type === C.UNSIGNED_BYTE || a.type === C.UNSIGNED_SHORT || a.type === C.UNSIGNED_INT
                 ? '+'
                 : ''),
@@ -2005,35 +2019,20 @@ export async function glOver(
   }
   const samplesOf = (f: Frame) => (f.color.find((c) => c) ?? f.depth)!.picture.samples
   const pipelines = new Map<string, GPURenderPipeline | Coming>()
-  type Shown = 'bare' | 'numbered' | 'small' | 'taken'
   /**
-   * The one of this name for the present draw, made if there is none. Where the draw may be left out for
-   * now, it may still be on its way.
+   * The one of this name, which `make` makes if there is none. Where the draw may be left out for
+   * now, it may still be on its way. The sooner, the more triangles of it would show.
    */
-  function pipelineBy(key: string, waits: boolean, p: Program, mode: number, as?: Shown) {
+  function pipelineBy(key: string, waits: boolean, make: () => WayToDraw | undefined, shows = Infinity) {
     let made = pipelines.get(key)
     if (!made || (isComing(made) && (made.over || !waits))) {
-      const f = s.draw
-      const wayOf = (p: Program) => pipelineOf(p, mode, boundOf(p).how, colorsOf(f), f, samplesOf(f), as)
-      const way = wayOf(p)
-      if (standsAlways && p.standsFor && way) {
-        const { program } = p.standsFor,
-          was = feed
-        feed = feedOf(program, s.vertices)
-        const own = wayOf(program)
-        feed = was
-        if (own) makes.pair(own, way)
-      }
-      // One that stands in saves time only where the card has it already.
-      const none = p.standsFor && !standsAlways && !(way && makes.has(way))
-      made = none ? absent : way && makes.pipeline(way, waits)
+      const way = make()
+      made = way && makes.pipeline(way, waits)
       if (made) pipelines.set(key, made)
     }
+    if (made && isComing(made)) makes.leave(made, shows)
     return made
   }
-  const absent: Coming = { over: false }
-  // While the file of stand-ins is made, they draw all they can (tools/makeStands.mjs).
-  const standsAlways = probe?.stands === 'always'
   const layouts = new Map<
     string,
     { group: GPUBindGroupLayout; whole: GPUPipelineLayout; bare?: GPUPipelineLayout }
@@ -2126,7 +2125,7 @@ export async function glOver(
   // The pictures of a program that are bound at present.
   /** The picture that is there for one that a program reads, or a blank one if it can't be read. */
   function fitting(p: Program, { name, type, kind, shadow, unsigned }: Wanted) {
-    const t = units[p.units.get(name) ?? -1]?.[kind]
+    const t = units[p.units.get(name)!][kind]
     if (!t?.gpu) return blankOf(kind, type)
     const is = made(t.format)
     return (shadow && !is.depth) || unsigned !== is.unsigned ? blankOf(kind, type) : t
@@ -2200,28 +2199,11 @@ export async function glOver(
   /**
    * `waits` says that the draw may be left out while the card makes its program. So may all that
    * goes into the picture of the eye, which has several samples a dot and is soon drawn again. What
-   * has one may be drawn only once, such as the light of the sky.
+   * has one may be drawn only once, such as the light of the sky. `shows` is how many of its triangles are
+   * in the picture. Without it three.js found that it is in sight, and it goes before all others.
    */
-  function ready(mode: number, waits = false): GPURenderPassEncoder | undefined {
-    return readyFor((drawing = s.program!), mode, waits)
-  }
-  /** The program of the last draw, or the one that stood in for it. */
-  let drawing: Program | undefined,
-    // What the card has yet to make for the last draw, where one stood in.
-    insteadOf: Coming | undefined
-  /** Has another program draw for one that the card still makes. */
-  function readyInstead(p: Program, mode: number, until?: Coming) {
-    const q = standOf(p)
-    if (!q) return
-    handOn(p, q)
-    drawing = q
-    insteadOf = until
-    if (until) until.stood = true
-    const pass = readyFor(q, mode, true)
-    if (!pass) drawing = p
-    return pass
-  }
-  function readyFor(p: Program, mode: number, waits: boolean): GPURenderPassEncoder | undefined {
+  function ready(mode: number, waits = false, shows?: number) {
+    const p = s.program!
     const f = s.draw
     if (p.failed || !p.about) return
     // Whoever only asks what a picture needs draws it into nothing, and that is no work.
@@ -2242,6 +2224,15 @@ export async function glOver(
     if (p.dots && p.view !== s.viewport) {
       const [x, y, w, h] = (p.view = s.viewport)
       setNumbers(p.dots, [x, y, 2 / w, 2 / h])
+    }
+    let moved = false
+    for (let i = 0; i < p.data.length; i++) {
+      const d = p.data[i]
+      if (!d.dirty) continue
+      p.at[i] = room(d.b.length)
+      ring.set(d.b, p.at[i])
+      d.dirty = false
+      moved = true
     }
     if (changed) {
       stateId = numberOf(
@@ -2278,32 +2269,15 @@ export async function glOver(
     ) {
       const what = [p.id, mode, bound.howId, stateId, feed.id, set.target],
         key = what.join(' ')
-      const may = waits || samplesOf(f) > 1,
-        other = !p.standsFor && standOf(p)
-      if (other && standsAlways) {
-        const pass = readyInstead(p, mode)
-        if (pass) return pass
-      }
-      let made = pipelineBy(key, may || !!other, p, mode)
-      if (made && isComing(made)) {
-        const pass = other && readyInstead(p, mode, made)
-        if (pass) return pass
-        if (p.standsFor) return
-        if (may) return void makes.leave(made)
-        made = pipelineBy(key, false, p, mode)
-      }
+      const made = pipelineBy(
+        key,
+        waits || samplesOf(f) > 1,
+        () => pipelineOf(p, mode, bound.how, colorsOf(f), f, samplesOf(f)),
+        shows,
+      )
       if (!made || isComing(made)) return
       pipeline = made
       pipelineOfWhat = what
-    }
-    let moved = false
-    for (let i = 0; i < p.data.length; i++) {
-      const d = p.data[i]
-      if (!d.dirty) continue
-      p.at[i] = room(d.b.length)
-      ring.set(d.b, p.at[i])
-      d.dirty = false
-      moved = true
     }
     if (set.pipeline !== pipeline) pass.setPipeline((set.pipeline = pipeline))
     if (!set.listed) {
@@ -2343,7 +2317,6 @@ export async function glOver(
     if (on.has(C.STENCIL_TEST) && set.stencil !== s.stencilFunc[1])
       pass.setStencilReference((set.stencil = s.stencilFunc[1]))
     count.draws++
-    if (p.standsFor) count.stood++
     return pass
   }
   /** What says where a program finds its numbers in the present buffer. */
@@ -2413,9 +2386,8 @@ export async function glOver(
   }
   // The pipeline that draws what `ready` was last asked for without its finish, if it hides
   // what is behind it and has no holes.
-  function bareOf(as: 'bare' | 'numbered' | 'small' = 'bare') {
-    const p = drawing!
-    if (as === 'small' && !p.parts) return
+  function bareOf(as: 'bare' | 'numbered', shows?: number) {
+    const p = s.program!
     const whole =
       !p.holes &&
       !p.about!.blocks.length &&
@@ -2426,7 +2398,13 @@ export async function glOver(
       ![C.BLEND, C.STENCIL_TEST, C.SAMPLE_ALPHA_TO_COVERAGE].some((x) => on.has(x))
     if (!whole) return
     const key = as + ' ' + pipelineOfWhat.join(' ')
-    return pipelineBy(key, true, p, C.TRIANGLES, as)
+    const f = s.draw
+    return pipelineBy(
+      key,
+      true,
+      () => pipelineOf(p, C.TRIANGLES, boundOf(p).how, colorsOf(f), f, samplesOf(f), as),
+      shows,
+    )
   }
   // Buffers that a program looks its vertices up in.
   const lookedUps = new Map<string, GPUBindGroupLayout>()
@@ -2457,6 +2435,8 @@ export async function glOver(
     f: Frame
     bare: GPURenderPipeline
     whole: GPURenderPipeline
+    /** Its finish at the corners, for its small triangles. */
+    small?: GPURenderPipeline
     data: Uint8Array[]
     program: Program
     pictures: GPUBindGroup
@@ -2494,7 +2474,7 @@ export async function glOver(
   function ballsFor(list: Balls, copies: number): Alone['balls'] {
     if (!list.by) return list.at.length >= 4 * copies ? { gpu: ballsOf(list) } : undefined
     const { name, bits } = list.by
-    const at = drawing!.about!.attributes.find((a) => a.name === name)?.location
+    const at = s.program!.about!.attributes.find((a) => a.name === name)?.location
     for (const [i, { arrayStride: stride, stepMode, attributes }] of feed.layout.entries()) {
       const one = attributes.find(({ shaderLocation }) => shaderLocation === at)
       if (!one) continue
@@ -2546,7 +2526,7 @@ export async function glOver(
     const triangles = Math.floor(corners / 3),
       all = triangles * copies
     if (!catching || catching.f !== s.draw || mode !== C.TRIANGLES || all < fewest) return false
-    const p = drawing!
+    const p = s.program!
     const { shows, list } = catching
     if (
       p.about!.lists ||
@@ -2571,11 +2551,12 @@ export async function glOver(
     const shift = Math.ceil(Math.log2(Math.max(2, vertices)))
     if (!(copies * 2 ** shift <= 2 ** 32) || shift > 31) return false
     const bare = bareOf('numbered')
-    if (bare && isComing(bare) && !p.standsFor) makes.leave(bare)
     if (!bare || isComing(bare)) return false
     const key = 'taken ' + pipelineOfWhat.join(' ')
-    const whole = pipelineBy(key, true, p, mode, 'taken')
-    if (whole && isComing(whole) && !p.standsFor) makes.leave(whole)
+    const f = s.draw
+    const whole = pipelineBy(key, true, () =>
+      pipelineOf(p, mode, boundOf(p).how, colorsOf(f), f, samplesOf(f), 'taken'),
+    )
     if (!whole || isComing(whole)) return false
     const index = type ? s.vertices.index! : undefined
     if (index) index.used = epoch
@@ -2598,6 +2579,7 @@ export async function glOver(
       f: s.draw,
       bare,
       whole,
+      small: smallOf(feed, all, true)?.made,
       data: p.data.map(({ b }) => b.slice()),
       program: p,
       pictures: boundOf(p).group,
@@ -2634,7 +2616,7 @@ export async function glOver(
   /** Draws of this frame that wait until it is known what shows of them. */
   let late: { drawn: Drawn; shows: Shows; data: Uint8Array[]; program: Program }[] = []
   function drawn(index: GPUBuffer, args: GPUBuffer, offset: number): Drawn {
-    const p = drawing!
+    const p = s.program!
     const pictures = p.pictures!.map((wants) => {
       const picture = fitting(p, wants),
         { shadow } = wants
@@ -2643,20 +2625,54 @@ export async function glOver(
     })
     const { from } = feed
     const { how, group } = boundOf(p)
-    const instead = p.standsFor && insteadOf
+    return drawnOf(
+      {
+        program: p,
+        pipeline: pipeline!,
+        pictures: group,
+        list: listGroup,
+        vertices: from.map(({ gpu, offset }) => ({ gpu, offset })),
+        index,
+        args,
+        offset,
+        into: intoOf(s.draw),
+        uses: pictures.map((x) => x.picture),
+      },
+      p,
+      from,
+      how,
+      pictures,
+    )
+  }
+  function drawnOf(
+    what: Omit<Drawn, 'holds' | 'with'>,
+    p: Program,
+    from: Feed['from'],
+    how: string,
+    pictures: { picture: Picture; shadow: boolean; id: number }[],
+  ): Drawn {
     const again: Drawn = {
-      program: p,
-      pipeline: pipeline!,
-      pictures: group,
-      list: listGroup,
-      vertices: from.map(({ gpu, offset }) => ({ gpu, offset })),
-      index,
-      args,
-      offset,
-      into: intoOf(s.draw),
-      uses: pictures.map((x) => x.picture),
+      ...what,
+      with({ index, args, pictures: others }) {
+        const own = pictures.map(({ picture, shadow }) => ({
+          picture: (others.get(picture) as Picture | undefined) ?? picture,
+          shadow,
+        }))
+        if (p.failed || own.some(({ picture }) => !picture.gpu)) return
+        const reads = own.map(({ picture, shadow }) => readOf(picture, shadow))
+        if (reads.map((r) => r.type + ',').join('') !== how) return
+        const uses = own.map(({ picture }) => picture)
+        for (const picture of uses) picture.listed = true
+        return drawnOf(
+          { ...what, index, args, pictures: boundBy(p, reads).group, uses },
+          p,
+          from,
+          how,
+          own.map((one, i) => ({ ...one, id: reads[i].id })),
+        )
+      },
       holds() {
-        if (p.failed || instead?.over) return false
+        if (p.failed) return false
         for (const { gpu, room } of from) if (room && room.gpu !== gpu) return false
         // Asked of every draw that repeats, in every picture. Most hold as they are.
         let same = true
@@ -2687,7 +2703,7 @@ export async function glOver(
   ) {
     indexed(p, type)
     const wide = wideOf(type)
-    const own = drawing!.about!.lists && feed.layout.some((l) => l.stepMode === 'instance')
+    const own = s.program!.about!.lists && feed.layout.some((l) => l.stepMode === 'instance')
     if (own && n > listMost) once('A list of more draws than there are numbers for')
     for (let i = 0; i < n; i++) {
       if (!counts[ca + i]) continue
@@ -2711,7 +2727,7 @@ export async function glOver(
         entries: about.pictures.flatMap((x, i): GPUBindGroupLayoutEntry[] => [
           {
             binding: x.binding,
-            visibility: x.stages,
+            visibility: p.wide ? x.stages | 1 : x.stages,
             texture: {
               sampleType: types[i] as GPUTextureSampleType,
               viewDimension: kindOfSampler(x.type),
@@ -2722,7 +2738,7 @@ export async function glOver(
             : [
                 {
                   binding: x.binding + 1,
-                  visibility: x.stages,
+                  visibility: p.wide ? x.samples && x.samples | 1 : x.stages,
                   sampler: {
                     type:
                       types[i] === 'depth'
@@ -2750,11 +2766,10 @@ export async function glOver(
     colors: (Side | undefined)[],
     f: Frame,
     samples: number,
-    as?: Shown,
+    as?: 'bare' | 'numbered' | 'taken',
   ): WayToDraw | undefined {
     const bare = as === 'bare',
       bareLike = bare || as === 'numbered',
-      small = as === 'small',
       taken = as === 'taken',
       // Without numbers for triangles on the card, their corners are counted instead.
       pulls = as === 'numbered' && !names().counts
@@ -2806,21 +2821,15 @@ export async function glOver(
             ? names().counts
               ? numberedStage(p, feed.cast)
               : takenStage(p, feed)
-            : small
-              ? smallStage(p, feed.cast, 0)
-              : as
-                ? takenStage(p, feed, true)
-                : vertexStage(p, feed.cast),
-      fragment = small
-        ? smallStage(p, feed.cast, 1)
-        : covers && !keepsOpacity
-          ? coverStage(p)
-          : p.stages.get('fragment')
+            : as
+              ? takenStage(p, feed, true)
+              : vertexStage(p, feed.cast),
+      fragment = covers && !keepsOpacity ? coverStage(p) : p.stages.get('fragment')
     if (!vertex || !fragment) return
     return {
       layout: bare
         ? (layout.bare ??= pipelineLayout([p.numbers!, layout.group, listing, names().layout]))
-        : as && !small
+        : as
           ? pipelineLayout([
               p.numbers!,
               layout.group,
@@ -2873,7 +2882,7 @@ export async function glOver(
         : {
             module: fragment,
             entryPoint: 'main',
-            constants: turns && p.about!.turns && !small ? { 7: 1 } : {},
+            constants: turns && p.about!.turns ? { 7: 1 } : {},
             targets: colors.map((c, i) => {
               if (!c) return null
               const { format } = c.picture
@@ -2908,11 +2917,17 @@ export async function glOver(
   let handed = 0,
     unread = 0
   function present() {
-    if (!encoder) return
+    // Whoever has handed the picture over already leaves nothing to do here but this.
+    if (!encoder) return weigh()
     rest()
     forget()
     // What went right onto the page is there.
-    if (shows && ground.color[0]?.picture.used === epoch && sheet.color[0]!.picture.used !== epoch) {
+    if (
+      !withheld &&
+      shows &&
+      ground.color[0]?.picture.used === epoch &&
+      sheet.color[0]!.picture.used !== epoch
+    ) {
       presenter ??= device.createRenderPipeline({
         layout: 'auto',
         vertex: { module: back },
@@ -3199,7 +3214,6 @@ export async function glOver(
         for (let c = 0; c < columns; c++)
           for (let r = 0; r < rows; r++) to[(offset + k * stride) / 4 + c * 4 + r] = v[i++]
       d.dirty = true
-      d.turn++
     }
   }
   const pointer = (
@@ -3345,38 +3359,29 @@ export async function glOver(
         offset: number,
         kept?: { by: Repeats; as: number; shows?: Shows },
         inBlocks = false,
+        triangles = 0,
       ) {
-        let p = ready(C.TRIANGLES, true)
+        const p = ready(C.TRIANGLES, true, triangles)
         if (!p) return undefined
-        let program = drawing!
-        let bare = kept?.shows && bareOf()
-        let small = inBlocks && bare && bareOf('small')
-        const lacks = () => [bare, small].find((way) => way && isComing(way)) as Coming | undefined
-        const lacking = lacks()
-        if (lacking) {
-          p = program.standsFor ? undefined : readyInstead(program, C.TRIANGLES, lacking)
-          // As if it had no program yet.
-          if (!p) return void makes.leave(lacking)
-          program = drawing!
-          bare = kept?.shows && bareOf()
-          small = inBlocks && bare && bareOf('small')
-          if (lacks()) return undefined
-        }
+        const program = s.program!
         const { data, about } = program
+        const bare = kept?.shows && bareOf('bare', triangles)
+        // As if it had no program yet.
+        if (bare && isComing(bare)) return undefined
         if (inBlocks) {
           // Its list has no corners, so it can only be drawn by way of what shows of it.
           if (!bare) return void once('A group in blocks was drawn in another way')
           const what = Object.assign(drawn(index, args, offset), {
-            bare: bare as GPURenderPipeline,
-            small: (small || undefined) as GPURenderPipeline | undefined,
+            bare,
+            small: smallOf(kept!.as, triangles),
           })
           late.push({
             drawn: what,
-            shows: kept!.shows!,
+            shows: kept.shows!,
             data: data.map(({ b }) => b.slice()),
             program,
           })
-          kept!.by.note(kept!.as, what)
+          kept.by.note(kept.as, what)
           return true
         }
         p.setIndexBuffer(index, 'uint32')
@@ -3386,13 +3391,22 @@ export async function glOver(
         return !!bare
       },
       /** A list of draws that are written down and repeated, for one camera. */
-      repeats: againOn(device),
+      repeats: againOn(device, drop),
       shows: () => showsOf(device, names(), (then) => void later.push(then)),
       fresh,
+      fits: (list) => list.into === intoOf(s.draw),
       catches: (shows: Shows) => void (catching = { shows, f: s.draw, triangles: 0, list: [] }),
       stays: (list: Balls) => void (within = list),
+      way,
+      apart: (on: boolean) => void (apart = on),
+      withholds: (on: boolean) => void (withheld = on),
+      sheet() {
+        makeGround()
+        return ground.color[0]!.picture.gpu!
+      },
+      page: shows && { next: () => shows.getCurrentTexture(), format: shown },
       straight(on: boolean) {
-        if (on && (!shows || keeps)) return false
+        if (on && (!shows || keeps || withheld)) return false
         if (s.draw === (on ? ground : sheet)) s.draw = on ? sheet : ground
         return on
       },
@@ -3452,8 +3466,8 @@ export async function glOver(
             if (bare) return shows!.draw(pass, drawn.offset, second)
             pass.setIndexBuffer(shows!.to.index, 'uint32')
             pass.drawIndexedIndirect(shows!.to.draws, drawn.offset)
-            if (!drawn.small) return
-            pass.setPipeline(drawn.small)
+            if (!drawn.small?.made) return
+            pass.setPipeline(drawn.small.made)
             pass.drawIndexedIndirect(shows!.to.draws, shows!.small(drawn.offset))
           })
         // Copies that tell their balls are drawn bare in two goes too (`sifting` in shows.ts).
@@ -3470,6 +3484,9 @@ export async function glOver(
               pass.setBindGroup(3, one.looked)
               pass.setIndexBuffer(out, 'uint32')
               pass.drawIndexedIndirect(draws, 20 * i)
+              if (!one.small) return
+              pass.setPipeline(one.small)
+              pass.drawIndexedIndirect(draws, 20 * (i + mostAlone))
               return
             }
             const { index, wide, first, triangles, copies, shared } = one.draw
@@ -3512,7 +3529,7 @@ export async function glOver(
           // Written down apart and handed over first. So the pass that is open can stay so: to
           // put away four samples a dot and take them up again moves a lot of memory.
           const encoder = device.createCommandEncoder()
-          shows.alone(alone.map(({ draw }) => draw))
+          shows.alone(alone.map(({ draw, small }) => ({ ...draw, split: !!small })))
           const pass = shows.begin(encoder, size, samplesOf(s.draw), turned(s.draw))
           frame(pass)
           const bare = bundles.flatMap(({ bare }) => bare ?? [])
@@ -3532,7 +3549,7 @@ export async function glOver(
           }
           shows.split([
             ...(list.told.repeated ? list.smalls() : []),
-            ...mine.flatMap(({ drawn }) => (drawn.small ? [drawn.offset] : [])),
+            ...mine.flatMap(({ drawn }) => (drawn.small?.made ? [drawn.offset] : [])),
           ])
           shows.end(encoder)
           ahead.push(encoder.finish())
@@ -3771,7 +3788,23 @@ export async function glOver(
     getShaderParameter: () => true,
     getShaderInfoLog: () => '',
     createProgram(): Program {
-      const p = newProgram()
+      const p: Program = {
+        id: ++ids,
+        shaders: [],
+        asked: new Map(),
+        sources: [],
+        writes: new Set(),
+        stages: new Map(),
+        data: [],
+        units: new Map(),
+        active: [],
+        locations: new Map(),
+        points: [],
+        ways: { next: new Map() },
+        bounds: 0,
+        at: new Uint32Array(),
+        need: 0,
+      }
       programs.add(p)
       return p
     },
@@ -3787,10 +3820,7 @@ export async function glOver(
       }
     },
     validateProgram: none,
-    deleteProgram(p: Program | null) {
-      if (p) programs.delete(p)
-      if (p?.stand) programs.delete(p.stand)
-    },
+    deleteProgram: (p: Program | null) => void (p && programs.delete(p)),
     useProgram: (p: Program | null) => void (s.program = p ?? undefined),
     getProgramInfoLog: (p: Program) => p.failed ?? '',
     getProgramParameter: (p: Program, k: number) =>
@@ -4202,6 +4232,20 @@ export async function glOver(
     device,
     count,
     makes,
+    /**
+     * Puts all finishes for small triangles into words, for a file, and has those made that finish many. Gives
+     * how many were written, and how many ways of drawing asked for one. The others were refused.
+     */
+    async writeSmall() {
+      let written = 0
+      for (const one of smalls.values()) {
+        if (!one.texts()) continue
+        written++
+        one.make?.()
+      }
+      while (makes.owes()) await new Promise((done) => setTimeout(done))
+      return [written, smalls.size]
+    },
     stock,
     /** Ends when the card has made what it was asked for in advance. */
     prepared,
@@ -4222,14 +4266,7 @@ export async function glOver(
         return bytes
       },
     }),
-    idle: () => queue.onSubmittedWorkDone(),
-    /** The texts of every program, and those that stood in, for the file of the latter. */
-    written: () =>
-      [...programs].flatMap((p) => {
-        if (p.standsFor || !p.about) return []
-        const [vertex, fragment] = textsOf(p)
-        return [{ named: p.named!, vertex, fragment }]
-      }),
-    stands: () => stands.filter(({ names }) => names).map(({ texts: _, ...s }) => s),
+    /** Once the card is through with what reached it. What is held is nobody's to wait for. */
+    idle: () => way.now.onSubmittedWorkDone(),
   }
 }

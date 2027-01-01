@@ -40,11 +40,11 @@ const put = (shaders, ahead, answers) => {
 const known = answersOf(told.walk),
   answered = new Set(known.map(([name]) => name))
 const shaders = put(all, told.walk.ahead, known)
-// What is first needed farther on, or only by photographs, comes after the opening, in a file
-// that needs no other.
-const { layouts, ways } = told.all.ahead
+// What only photographs need, or only saves time, comes after the opening, in a file that needs no other.
+const { layouts, ways, door } = told.all.ahead
 const early = new Set(told.walk.ahead.ways.map((way) => JSON.stringify(way)))
-const rest = ways.filter((way) => !early.has(JSON.stringify(way)))
+const unknown = (way) => !early.has(JSON.stringify(way))
+const rest = ways.filter(unknown)
 const read = reader(told.all)
 const names = new Set(
   rest.flatMap(({ vertex, fragment }) => [vertex, fragment ?? vertex]).map((s) => s.module),
@@ -52,7 +52,7 @@ const names = new Set(
 for (const name of Object.keys(told.all.shaders)) if (!all.has(name)) names.add(name)
 const later = put(
   [...names].map((name) => [name, read(name)]),
-  { layouts, ways: rest },
+  { layouts, ways: rest, door: ways.slice(0, door).filter(unknown).length },
   answersOf(told.all).filter(([name]) => !answered.has(name)),
 )
 writeFileSync(list, JSON.stringify({ ...made, shaders, later, ways: drawers() }))

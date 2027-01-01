@@ -30,12 +30,25 @@ export type Jet = {
 const all: Jet[] = []
 export const addJet = (jet: Jet) => void all.push(jet)
 
+/** Where water runs, indoors too, and how much of it against Lalique's fountain, for what one hears. */
+export function runningWater() {
+  const places: { x: number; y: number; z: number; flow: number; inside: boolean }[] = []
+  for (const { from, bore, room } of all) {
+    const inside = !!room
+    let place = places.find((p) => p.inside === inside && Math.hypot(p.x - from.x, p.z - from.z) < 10)
+    if (!place) places.push((place = { x: from.x, y: from.y, z: from.z, flow: 0, inside }))
+    place.flow += bore * bore
+  }
+  const most = Math.max(...places.map((p) => p.flow))
+  return places.map((p) => ({ ...p, flow: p.flow / most }))
+}
+
 const pull = 9.81
 const flight = (rise: number, fall: number) => (rise + Math.sqrt(rise * rise + 2 * pull * fall)) / pull
 // Splashes of one jet at a time. From farther than `near` metres fewer are drawn, and each
 // counts for more.
 const soon = 150
-const splashes = 52,
+const splashes = 26,
   near = 16
 // A thread that only drips splashes less than a jet of this bore.
 const full = 0.005
@@ -276,83 +289,53 @@ const splashMaterial = (shared: Shared) =>
       vec4 jetFrom=texelFetch(jets,ivec2(0,row),0),jetPush=texelFetch(jets,ivec2(1,row),0);
       float one=float(gl_InstanceID/many),own=floor(jetPush.w*.5),hard=(jetPush.w-2.*own)/.99,drop=jetFrom.y-jetFrom.w;
       // One in two is a crown, the others are beads. Each lives, ends and starts elsewhere.
-            // How hard it lands. Drops that fell from a house's height throw up as much again as a
-      // hand is long, and a mist that hangs over the place.
-      vec3 rough=jetPush.xyz;
-      float lands=(rough.y+sqrt(rough.y*rough.y+2.*g*drop))/g;
-      float force=hard*smoothstep(8.,15.,length(vec3(rough.xz,rough.y-g*lands)));
-      // Where it lands hard one in four is a crown, and larger. The rest is spray.
-      float crown=1.-step(.5,mod(one,force>.3?4.:2.));
-      float mist=step(one,.5)*step(.25,force)*step(.5,mod(own,2.));
-      float life=mix(mix(.42,.75,force),mix(.17,.26,force),crown);
-      if(mist>.5){life=1.5;crown=1.;}
+      float crown=mod(one,2.),life=mix(.42,.17,crown);
       float turn=breeze/life+fract(one*.618034+own*.37),s=fract(turn);
       vec3 dice=jetDice(vec3(one,own*7.,mod(floor(turn),977.))),more=jetDice(dice*91.+vec3(one,own,5.));
       life*=.75+.25*more.z;
       vec3 go=jetGo(jetPush.xyz,breeze,own);
-      lands=(go.y+sqrt(go.y*go.y+2.*g*drop))/g;
-      float astray=6.283*dice.x,far=(.34*sqrt(dice.y)+.5*pow(dice.y,6.))*(1.+.9*force)*(.034+.016*min(3.4,length(go)))*lands*2.;
+      float lands=(go.y+sqrt(go.y*go.y+2.*g*drop))/g;
+      float astray=6.283*dice.x,far=(.34*sqrt(dice.y)+.5*pow(dice.y,6.))*(.034+.016*min(3.4,length(go)))*lands*2.;
       vec3 transformed=jetFrom.xyz+go*lands+vec3(cos(astray),0.,sin(astray))*far;
       transformed.y=jetFrom.w;
       float pixel=2.*max(.05,-(viewMatrix*vec4(transformed,1.)).z)/(projectionMatrix[1][1]*picture);
       vec3 toEye=normalize(cameraPosition-transformed),across=normalize(vec3(toEye.z,0.,-toEye.x)+vec3(1e-5,0.,0.));
       float here=weight;
-      if(mist>.5){
-        float wide=(.2+.38*s)*(.7+.6*more.x);
-        transformed+=vec3(cos(turn),0.,sin(turn*1.3))*.3*s+across*position.x*wide;
-        transformed+=normalize(cross(across,toEye)+vec3(0.,1e-4,0.))*(position.y-.35)*wide*1.5;
-        transformed.y+=.12+.35*s;
-        vShown=vec4(position.x,position.y*2.-1.,dice.z,more.z);
-        here=.36*force*smoothstep(0.,.25,s)*smoothstep(1.,.35,s);
-      }else if(crown>.5){
-        float wide=(.02+.05*more.y*more.y)*(.7+.5*s)*(.35+.65*hard)*(1.+2.2*force),high=wide*(2.+.5*force)*(.75+.5*more.x);
+      if(crown>.5){
+        float wide=(.02+.05*more.y*more.y)*(.7+.5*s)*(.35+.65*hard),high=wide*2.*(.75+.5*more.x);
         // From above a crown is lower than it is wide.
         vec3 up=normalize(cross(toEye,across)*-1.);up=normalize(mix(up,vec3(0.,1.,0.),.7));
         transformed+=across*position.x*wide+up*position.y*high-up*.05*high;
         float age=min(3.,floor(s*4.)),kind=floor(more.z*7.99);
         vec2 at=vec2(mod(kind,4.)*4.+age,floor(kind/4.));
         vec2 in_=vec2(position.x*.5*(dice.z<.5?-1.:1.)*.96+.5,position.y*.96+.02);
-        vShown=vec4((at.x+in_.x)*${(cell / long).toFixed(5)},${((heart + stray) / tall).toFixed(5)}+(at.y+in_.y)*${(cell / tall).toFixed(5)},1.+force,mix(1.,mix(.25,1.5,more.y),force));
+        vShown=vec4((at.x+in_.x)*${(cell / long).toFixed(5)},${((heart + stray) / tall).toFixed(5)}+(at.y+in_.y)*${(cell / tall).toFixed(5)},1.,1.);
         here*=smoothstep(1.,.75,s)*smoothstep(0.,.08,s);
       }else{
         // A bead that leaps up beside it and falls back.
-        float hop=s*mix(.42,.75,force);
-        vec3 speed=vec3(cos(astray*3.),0.,sin(astray*3.))*(.1+.55*more.y)*(1.+1.2*force);
-        speed.y=(.5+1.3*more.x*mix(more.x,1.,.5*force))*(1.+1.1*force);speed*=.5+.5*hard;
+        float hop=s*.42;
+        vec3 speed=vec3(cos(astray*3.),0.,sin(astray*3.))*(.1+.55*more.y);
+        speed.y=.5+1.3*more.x*more.x;speed*=.5+.5*hard;
         here*=step(hop*g,2.*speed.y);
         transformed+=speed*hop;transformed.y-=.5*g*hop*hop;speed.y-=g*hop;
-        float size=mix(.0016+.0028*dice.y*dice.y,.0011+.0042*pow(dice.z,5.),force),reach=size+mix(.006,.011,force)*length(speed);
+        float size=.0016+.0028*dice.y*dice.y,reach=size+.006*length(speed);
         vec3 up=normalize(cross(cross(toEye,speed)+vec3(1e-5,0.,0.),toEye));
         float wide=max(size,.65*pixel),long_=max(reach,.65*pixel);
         here*=min(1.,size/wide)*min(1.,reach/long_);
         transformed+=normalize(cross(up,toEye))*position.x*wide*1.3+up*(position.y*2.-1.)*long_*1.2;
         vShown=vec4(position.x,position.y*2.-1.,.5*step(.55,more.z),1.);
       }
-      // Hard falls tear their crowns to spray, so more of what stands behind shows.
-      here*=(.3+.7*hard)*mix(1.,mix(1.5,.62,min(1.,crown)),mist>.5?0.:force);
+      here*=.3+.7*hard;
       if(here<=0.) transformed=jetFrom.xyz;
       vJetAt=transformed;
-      vJet=vec4(here,crown+mist,more.xy);`,
+      vJet=vec4(here,crown,more.xy);`,
     ],
-    `if(vJet.y>1.5){
-      // Mist: crowns seen so far out of focus that only their clouds are left.
-      float soft=textureLod(jetWater,vec2(vShown.x*.03+vShown.z,.87+vShown.y*.05),4.).x
-        +textureLod(jetWater,vec2(vShown.x*.06+vShown.w,.87-vShown.y*.1),3.).x;
-      float puff=smoothstep(1.,0.,length(vShown.xy))*vJet.x*(.35+1.4*soft);
-      wet=vec3(puff,0.,.8*puff);
-    }else if(vJet.y>.5) {
-      // Spray melts together, a crown on calm water stands clear.
-      // Its place in the picture ends softly, or a square shows where the melting takes from outside.
-      vec2 in_=fract(vec2(vShown.x*${(long / cell).toFixed(3)},(vShown.y-${((heart + stray) / tall).toFixed(5)})*${(tall / cell).toFixed(3)}));
-      vec2 edge=smoothstep(vec2(0.),vec2(.16,.1),min(in_,1.-in_));
-      wet=texture(jetWater,vShown.xy,.9*(vShown.z-1.)).xyz*min(1.,vJet.x)*mix(1.,edge.x*edge.y,min(1.,vShown.z-1.));
-      wet.z*=(.7+.3*vShown.z)*vShown.w;
-    }
+    `if(vJet.y>.5) wet=texture2D(jetWater,vShown.xy).xyz*min(1.,vJet.x);
     else{
       float round_=length(vShown.xy);
       float body=smoothstep(1.,.5,round_)*min(1.,vJet.x);
       vec2 spot=vShown.xy-vec2(-.25,.3);
-      wet=vec3(.62,(.15+vShown.z)*exp(-9.*dot(spot,spot)),.35+.5*smoothstep(-.6,.9,vShown.y))*body;
+      wet=vec3(.8,(.15+vShown.z)*exp(-9.*dot(spot,spot)),.35+.5*smoothstep(-.6,.9,vShown.y))*body;
       wet.z*=.8;
     }`,
   )

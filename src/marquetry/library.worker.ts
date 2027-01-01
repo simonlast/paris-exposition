@@ -28,6 +28,8 @@ export type Ask =
   | { id: number; shape: number; where?: number[]; cut: Cut; by: number }
   | { id: number; by: number }
   | { ahead: number }
+  /** Whether what nobody asked for waits, as nobody looks at the page. */
+  | { pause: boolean }
   /** Places that somebody may go to next. */
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
@@ -116,6 +118,15 @@ let around: ReturnType<typeof nearby> | undefined
 let onLine = 0
 // Several at a time, or most of it would be waiting for answers.
 const hands = 6
+// While nobody looks at the page, what ends as soon as somebody does again.
+let paused: Promise<void> | undefined,
+  goOn = () => {}
+function pause(on: boolean) {
+  goOn()
+  paused = on ? new Promise((done) => (goOn = done)) : undefined
+}
+/** What nobody asked for asks again after this whether it may come. */
+const aMoment = () => paused ?? new Promise<void>((done) => setTimeout(done, 20))
 // So long may a part take that nobody asked for. Whoever asks for something waits no longer.
 const moment = 120
 /**
@@ -139,7 +150,7 @@ async function ahead(bytes: number) {
   const some = async (hand: number) => {
     // What a full disk can't take would be fetched for nothing.
     while (!shelf || shelf.open()) {
-      while (onLine || likely.length) await new Promise((done) => setTimeout(done, 20))
+      while (paused || onLine || likely.length) await aMoment()
       const near = hand % 3 < (quarter > 0 ? 1 : 2)
       const part = around!.next(shelf ? Math.round(run) : Infinity, near)
       // As the visitor walks on there is more to fetch.
@@ -189,7 +200,7 @@ async function bringLikely() {
   const kept = await store
   while (likely.length) {
     if (!kept) likely = []
-    else if (onLine) await new Promise((done) => setTimeout(done, 20))
+    else if (paused || onLine) await aMoment()
     else {
       const file = likely[0]
       const more = await fetchHead(file, kept, picture, { priority: 'low' }).catch(() => false)
@@ -331,7 +342,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     library = openLibrary((i) => (i ? fetched(files[i]) : first), {
       // Blocks stay as they are packed, for two readers that need the same one, and for whoever
       // comes back: a place has some 60 MB, and to read those from the disk took longer than all else.
-      keep: 192e6,
+      keep: 128e6,
       // Without a store of its own, or with a full one, the browser's has to do.
       spans: (i, from, to) => {
         onLine++
@@ -359,6 +370,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   }
   if ('place' in data) return void goTo(data.place, data.of, data.later)
   if ('looks' in data) return looks()
+  if ('pause' in data) return pause(data.pause)
   if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))
   if ('rest' in data) return release()
   if ('rush' in data) return void hurry()

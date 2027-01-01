@@ -18,7 +18,7 @@ A cell asks several places inside it. One inside a body mostly sees the backs of
 
 Cells with little light are asked a second time, with 16 places and 64 rays each as in rooms (`COVERED` in air.py). Under a roof most rays end on dark walls, and with 6 places of 24 rays cells beside each other differed by up to a stop: smoky smudges on the inner wall of Saint-Pons' arcade.
 
-What ground and walls throw back is traced with the walk's own sun (`walkSun`), the whole fair anew on 28 December 2026. Until then it held the warm sun of the photographs, and the page had to take half of that warmth back.
+What ground and walls throw back is traced with the warm sun of the photographs. The walk's sun is whiter since 26 December 2026 (`walkSun`), so `softLight` takes half of the warmth back that is above white, and leaves the brightness.
 
 ## Levels
 
@@ -46,9 +46,7 @@ The page draws with it at `?air=<name>`.
 
 `[send air of RUN with 176_-128_32,-576_-48_32 of OTHER]` lays the finest cells of those squares of run OTHER over the older trace, so a better corner needs no new trace of the fair.
 
-`[lay air of RUN]` lays the small cells of a second trace of some squares over the light that `src/baked/softLight.json` names. A cell on a wall that stands aslant to the grid can by chance be asked only behind the wall. On Pomone's garden side (A45587S) four such cells held a thirtieth of the light of those over and under them, and each was a round dark spot of 60 cm on smooth plaster. A second trace alone cleared those and made a new one. What is laid over counts wherever it has light (`both`), so lay only what was asked with more care.
-
-`[trace air of RUN apart ONE.light OTHER.light]` asks once more only the cells that two traces of the same fair put over a stop apart, 64 places spread evenly in each (`again`). That is one small cell in sixteen. The whole second trace of 29 December 2026 had round spots of its own on Pomone: neither the older nor the newer of two is right by rule. Of 16 places thrown at random, all miss a strip as wide as a twentieth of the cell 44 times in 100. `[lay air of RUN]` then lays the result over the light that `src/baked/softLight.json` names. Smooth only after laying: cells smoothed alone, without those round them, left 10,000 dark spots. A cell a stop away from all that touch it is never right, and `lonely` finds them. Those of the whole fair can be counted in 30 seconds: 1,600 in the light of 28 December, 35 in that of the 29th.
+`[lay air of RUN]` lays the small cells of a second trace of some squares over the light that `src/baked/softLight.json` names. A cell on a wall that stands aslant to the grid can by chance be asked only behind the wall. On Pomone's garden side (A45587S) four such cells held a thirtieth of the light of those over and under them, and each was a round dark spot of 60 cm on smooth plaster. A second trace alone cleared those and made a new one. But chance strikes one trace, and true shade shows in both: so the second counts, except where the first is over a stop brighter (`both`).
 
 **Do not mend such cells from their neighbours.** That was tried on 28 December 2026: a dark cell between two bright ones of the same wall took their light. It cleared Pomone, but held against seven squares traced afresh, half of the 2,400 cells it changed became more than a stop and a half too bright. They were rightly dark, under sills, cornices and shelves.
 

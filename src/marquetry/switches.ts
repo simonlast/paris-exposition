@@ -1,10 +1,6 @@
 // What a test may set on `window.renderProbe` before the page starts, to compare one
 // way of drawing with another.
 export interface Switches {
-  /** Has programs draw for others wherever they can (stands.ts). 'never': nowhere. */
-  stands?: 'always' | 'never'
-  /** Those that may, instead of what the file of shaders has, while that file is made. */
-  standsBy?: import('./stands.ts').Stand[]
   // Pack all pieces before the card gets them, also those that no worker has read.
   packs?: boolean
   // How far off a piece may be, in pixels.
@@ -22,8 +18,6 @@ export interface Switches {
   mixed?: boolean
   /** Nothing that went to the card stays in memory. */
   forgetful?: boolean
-  /** Shapes go to the card only with a picture, also after a leap. */
-  unfed?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean
   /** While the eye moves a copy of many equal things is drawn in parts, those that showed lately. */
@@ -84,6 +78,12 @@ export interface Switches {
   listsFrom?: number
   /** How many pictures may wait at the card behind the one it draws (1), 0 for no limit. Can change any time. */
   queued?: number
+  /**
+   * In how many turns of the screen the card draws a picture while the eye moves. With 2 or 3 the newest one is
+   * moved in between (beats.ts). With 0 the page finds out by itself how many are needed. Without it, or with 1,
+   * none is moved. Can change any time.
+   */
+  every?: number
   // After how many pictures without use a view gives its room back (600).
   rest?: number
   // How often groups of pictures that nobody needs any more are looked for, in epochs (1200).
@@ -100,6 +100,8 @@ export interface Switches {
   shared?: boolean
   // For timing: numbers go over those that the last picture is still drawn with, as before.
   waits?: boolean
+  // Lets what comes late pass over into the picture (arrivals.ts), which leaves echoes of thin things so far.
+  dissolves?: boolean
   // For timing: which things not to draw at all, to see what the rest costs.
   leaveOut?: (object: import('three').Object3D) => boolean
 }

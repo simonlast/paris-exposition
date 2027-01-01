@@ -3,10 +3,10 @@ import { group, within } from '../kit.ts'
 import { coursFrames } from '../../places/cours/index.ts'
 import { christofleCraft, christofleEnd, christofleFront } from './christofle.ts'
 import { form as crystal, front as porch } from '../../places/south/christofleSites.ts'
-import { shop } from '../../places/south/goldscheiderSites.ts'
+import { ahead, nameBox, shop } from '../../places/south/goldscheiderSites.ts'
 import { poland as polish } from '../../places/cours/poland.ts'
 import { czechSite } from '../../places/cours/plan.ts'
-import { bannerTop, form, site } from '../../places/south/louvreSites.ts'
+import { bannerFoot, bannerTop, form, site } from '../../places/south/louvreSites.ts'
 import {
   czechKiosk,
   czechName,
@@ -42,11 +42,12 @@ import { inscribe, type Sign } from './relief.ts'
 // can hang signs, so their walls carry no letters of their own.
 function louvre() {
   const k = site.scale
+  const nameOnBanner = () => louvreBannerName((x) => bannerFoot(x / k) * k)
   group(site.x, 0, site.z, site.turn, () => {
     for (let side = 0; side < 8; side++)
       group(0, 0, 0, side * 45 + 180, () => {
         inscribe('louvre-banner', louvreBanner, 0, bannerTop * k, (form.wall - 0.12) * k)
-        inscribe('louvre-banner-name', louvreBannerName, 0, bannerTop * k, (form.wall - 0.12) * k)
+        inscribe('louvre-banner-name', nameOnBanner, 0, bannerTop * k, (form.wall - 0.12) * k)
         if (side === 1)
           inscribe('louvre-name', louvreName, 0, 3.32 * k, (form.wall - 0.12) * k, 0xf6dfa6)
       })
@@ -55,15 +56,15 @@ function louvre() {
 function goldscheider() {
   const k = shop.scale
   group(shop.x, 0, shop.z, 0, () =>
-    group((shop.front - shop.x) * k, 0, 0, 270, () => {
+    group(ahead, 0, 0, 270, () => {
       for (const i of [-1, 1]) {
         // A thin film sits just off the box, on its front and both flanks.
         const [key, make] =
           i > 0 ? (['evolution', evolution] as const) : (['la-stele', laStele] as const)
-        const x = i * 3.44 * k,
-          y = 1.7 * k,
-          z = 0.5 * k,
-          half = 0.135 * k + 0.002
+        const x = i * nameBox.x * k,
+          y = nameBox.y * k,
+          z = nameBox.z * k,
+          half = (nameBox.wide / 2) * k + 0.002
         inscribe(key, make, x, y, z + half)
         for (const side of [-1, 1]) inscribe(key, make, x + side * half, y, z, undefined, side * -90)
       }

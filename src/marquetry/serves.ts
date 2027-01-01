@@ -6,7 +6,7 @@
 type Numbers = ArrayLike<number>
 /** An eye: from the world to it, and its lens. Matrices by columns, as three.js has them. */
 export type Sight = { view: Numbers; projection: Numbers }
-/** How far a view reaches to the left, the right, down and up, a metre before the eye. */
+/** How far a view reaches to the left, the right, down and up, as a share of the distance. */
 type Reach = [number, number, number, number]
 
 /** How much further than it is going to turn, and at least so much. */
@@ -54,8 +54,8 @@ function seenBy(m: number[], [l, r, d, u]: Reach): Reach | undefined {
 }
 const lens = ({ projection }: Sight) => Array.from(projection).join()
 
-/** Follows one eye from picture to picture. */
-export function servesOf() {
+/** Follows one eye from picture to picture. `metre` is how long one is in the scene. */
+export function servesOf(metre = 1) {
   let before: Sight | undefined
   let chosen: { sight: Sight; reach: Reach; far: number; lens: string } | undefined
   const kept = ({ view, projection }: Sight): Sight => ({
@@ -98,7 +98,7 @@ export function servesOf() {
       if (Math.max(...more) > quick) return undefined
       const reach = own.map((n, k) => n + (k % 2 ? 1 : -1) * (spare * more[k] + least)) as Reach
       const [a, b] = [standOf(sight), standOf(before)]
-      const far = spare * many * Math.hypot(...a.map((n, k) => n - b[k])) + step
+      const far = spare * many * Math.hypot(...a.map((n, k) => n - b[k])) + step * metre
       chosen = { sight: kept(sight), reach, far, lens: lens(sight) }
       const { view: v } = sight
       const side = (x: number, y: number, z: number) => {

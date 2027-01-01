@@ -4,8 +4,7 @@
 // comes first (library.worker.ts), so nothing here waits for a line or keeps an order.
 
 import type { Cut } from './drawn.ts'
-import { reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
-import { readTogether } from './once.ts'
+import { readAlone, reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { blockSize } from './library.ts'
 import { packUp, type Parcel } from './packed.ts'
 
@@ -82,7 +81,7 @@ export function steps({
   /** Whether a file comes in packed blocks. */
   blocks: (file: number) => boolean
   packs?: boolean
-  /** How many unpacked bytes stay for the next step, and as many read ones. */
+  /** How many bytes of read steps stay for finer ones, and a quarter as many of unpacked blocks. */
   keep?: number
 }) {
   let needs = 0
@@ -101,6 +100,9 @@ export function steps({
       tell({ need, ...what } as Need)
     })
 
+  // A step read anew takes all the simpler ones it is written against, but a block that has gone is only
+  // unpacked again: with a quarter, an eighth more of them in a visit to four places of a large scene.
+  const room = keep / 4
   const held = new Map<string, { bytes: Promise<Bytes>; size: number }>()
   let used = 0
   function kept(name: string, bring: () => Promise<Bytes>, failed: () => void) {
@@ -112,7 +114,7 @@ export function steps({
         ({ length }) => {
           used += one.size = length
           for (const [other, { size }] of held) {
-            if (used <= keep) break
+            if (used <= room) break
             if (!size || other === name) continue
             held.delete(other)
             used -= size
@@ -192,7 +194,7 @@ export function steps({
   /** Pieces from the file of a place. Nothing is written against them, so none stay. */
   async function cutOf(where: Where, { of, part, from, which }: Cut) {
     const { told } = await shapeOf(where)
-    return handed(readTogether(told, which, await partOf(of, part), from), told)
+    return handed(readAlone(told, which, await partOf(of, part), from), told)
   }
   function handed(list: Piece[], told: Pieces): Read {
     if (packs) {

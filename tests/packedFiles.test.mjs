@@ -9,7 +9,6 @@ import {
   planesOfTrees,
   runsOf,
   softOf,
-  stepped,
   thinned,
 } from '../tools/packedFiles.mjs'
 import { farFrom } from '../src/light/around.ts'
@@ -161,45 +160,8 @@ test('trees without their wood have the same leaves, also where they are pruned'
   const bytes = ({ buffer, byteOffset, byteLength }) => Buffer.from(buffer, byteOffset, byteLength)
   for (const [form, tree] of as.entries()) {
     const { nodes, leaves, ...rest } = was[form]
-    // In the same order, told in steps that nobody can see.
-    assert.ok(bytes(tree.leaves).equals(stepped(bytes(leaves))), `leaves of form ${form}`)
+    assert.ok(bytes(tree.leaves).equals(bytes(leaves)), `leaves of form ${form}`)
     assert.equal(tree.nodes.length, 0)
-    for (const key of Object.keys(rest))
-      assert.ok(
-        Math.abs(tree[key] - rest[key]) <= (key === 'base' ? 0.001 : 0),
-        `${key} of form ${form}`,
-      )
+    for (const key of Object.keys(rest)) assert.equal(tree[key], rest[key], `${key} of form ${form}`)
   }
-})
-
-test('no step of a leaf on its way to the visitor can be seen', () => {
-  const leaves = new DataView(new ArrayBuffer(20 * 512))
-  let seed = 7
-  const any = () => (seed = (seed * 48271) % 2147483647) / 2147483647
-  for (let i = 0; i < 512; i++) {
-    for (let k = 0; k < 3; k++) leaves.setInt16(20 * i + 2 * k, 46000 * (any() - 0.5), true)
-    leaves.setUint16(20 * i + 6, 900 + 5300 * any(), true)
-    for (let k = 8; k < 20; k++) leaves.setUint8(20 * i + k, 256 * any())
-  }
-  const out = stepped(Buffer.from(leaves.buffer))
-  const now = new DataView(out.buffer, out.byteOffset, out.length)
-  const worst = { place: 0, length: 0, way: 0, light: 0, sun: 0 }
-  const far = (kind, a, b) => (worst[kind] = Math.max(worst[kind], Math.abs(a - b)))
-  for (let o = 0; o < out.length; o += 20) {
-    for (const k of [0, 2, 4])
-      far('place', leaves.getInt16(o + k, true) / 2000, now.getInt16(o + k, true) / 2000)
-    far('length', leaves.getUint16(o + 6, true) / 10000, now.getUint16(o + 6, true) / 10000)
-    for (const k of [8, 9, 10, 12, 13, 14])
-      far('way', leaves.getInt8(o + k) / 127, now.getInt8(o + k) / 127)
-    for (const k of [11, 15]) far('light', leaves.getUint8(o + k) / 255, now.getUint8(o + k) / 255)
-    for (let k = 16; k < 20; k++) {
-      far('sun', leaves.getUint8(o + k) / 255, now.getUint8(o + k) / 255)
-      assert.equal(now.getUint8(o + k) >> 2, leaves.getUint8(o + k) >> 2)
-    }
-  }
-  assert.ok(worst.place < 0.00101 && worst.length < 0.00041, JSON.stringify(worst))
-  assert.ok(
-    worst.way <= 2.01 / 127 && worst.light <= 2.01 / 255 && worst.sun <= 2.01 / 255,
-    JSON.stringify(worst),
-  )
 })

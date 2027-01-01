@@ -205,7 +205,7 @@ function entrance() {
   }
   box(0, 1.836, 1.111, 1.176, 1.863, 0.397, coffee)
   for (let i = -4; i <= 4; i++) box(i * 0.24, 1.86, 1.313, 0.194, 1.27, 0.067, plaster)
-  inscribe('gant-stair', gantStair, 0, 3.363, 1.303, edge)
+  inscribe('gant-stair', gantStair, 0, 3.363, 1.31, edge)
   // One continuous curved soffit and a narrow lip. Leave the slots
   // between the eleven parapet blocks open, as in the avenue oblique.
   relief('gant-hood', gantHood, 0, 3.635, 0, 1, 0.342, 1, coffee)

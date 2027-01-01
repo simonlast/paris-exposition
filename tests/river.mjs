@@ -48,7 +48,7 @@ async function open(hash) {
   await page.goto(site + hash)
   await page.waitForSelector('#load[hidden]', { state: 'attached' })
   if (hash !== plate) await page.keyboard.press('h')
-  else await page.waitForSelector('#fromHere')
+  else await page.waitForSelector('#closePair')
   await page.waitForTimeout(450)
 }
 async function fixedEye(name, animate = false) {

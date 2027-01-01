@@ -1,0 +1,171 @@
+[
+  {
+    "id": "gate",
+    "title": "The main gate",
+    "view": {
+      "x": 0.4,
+      "z": -220,
+      "y": 1.62,
+      "yaw": 180,
+      "pitch": 6
+    },
+    "photos": ["A46137S", "A46338S", "696"],
+    "text": [
+      "This is the main entrance to the 1925 fair. It was designed by two architects, Henri Favier and André Ventre.",
+      "They planned sixteen pillars of polished granite, with iron grilles between them and bronze bowls on top. The bowls would have glass pouring out of them, lit up at night.",
+      "In the end the whole gate was made of plaster, and painted to look like the real materials.",
+      "If you look at the grilles, you’ll see the same small fountain repeated again and again. The architects wanted them made by machine, from strips of iron. They wanted to show that a machine could make something beautiful too, and more cheaply than by hand.",
+      "The fair opened on the twenty-eighth of April 1925 and ran until November. Almost sixteen million people came. The style we call Art Deco got its name from this fair, but people only started using that name in the nineteen-sixties."
+    ],
+    "sources": [
+      ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"],
+      [
+        "Cité de l’architecture",
+        "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-11/web_v2_paris1925.pdf"
+      ]
+    ]
+  },
+  {
+    "id": "soviet",
+    "title": "The Soviet pavilion",
+    "photos": ["A45540S", "CNAM-II-94", "RP-F-2012-96-158"],
+    "text": [
+      "This is the pavilion of the Soviet Union. The architect was Konstantin Melnikov. He was young, and he’d won a competition to build it.",
+      "He didn’t have much money, so he used wood and glass. The staircase cuts right through the middle of the building, from one corner to the other. As you walked up, you could look down into the pavilion.",
+      "Above the stairs there’s no normal roof, just boards set at an angle. The idea was to let air in and keep the rain out.",
+      "The stairs were hard to climb, and the boards didn’t keep all of the rain off. But the building did its job. It was cheap, and people noticed it.",
+      "Before this, Melnikov had built the central market halls in Moscow. He also designed the sarcophagus for Lenin."
+    ],
+    "sources": [
+      ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"]
+    ]
+  },
+  {
+    "id": "esprit",
+    "title": "Le Corbusier’s house",
+    "photos": ["CNAM-II-65"],
+    "text": [
+      "This house is by Le Corbusier and his cousin, Pierre Jeanneret. The organisers of the fair were shocked by it.",
+      "The fair was about decorative art, and Le Corbusier was against decorative art. He wanted homes that could be built in a factory, with mass-produced furniture.",
+      "This is one apartment from a big block he had in mind, with about a hundred of them, all the same, on five floors.",
+      "There was a tree on the site, and they weren’t allowed to cut it down. So they left a hole in the roof of the terrace, and the tree grew up through it.",
+      "The organisers put up a fence to hide part of it. Le Corbusier complained to the ministry, and the fence was taken down. The house opened in July, almost three months after the rest of the fair. It was torn down in 1926, but there’s a copy in Bologna, in Italy, built in 1977."
+    ],
+    "sources": [
+      [
+        "Fondation Le Corbusier",
+        "https://www.fondationlecorbusier.fr/en/work-architecture/achievements-esprit-nouveau-pavilion-paris-france-1924-1925/"
+      ],
+      ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"]
+    ]
+  },
+  {
+    "id": "bridge",
+    "title": "The bridge of shops",
+    "photos": ["A45530", "CH-Simultane", "A47154"],
+    "text": [
+      "This is the Pont Alexandre the Third, and during the fair it was full of shops.",
+      "The fair was on both sides of the river. The organisers were worried that on a hot day people wouldn’t want to walk across. So they put a row of shops along each side of the bridge, and turned it into a street.",
+      "Maurice Dufrène designed it. There were forty-four shops, each about four or five metres wide. The tall pillars between them are eleven metres high. It’s all made of plaster, like the main gate.",
+      "One of the shops was run by the painter Sonia Delaunay, together with Jacques Heim, who sold furs. They had coats, scarves and bags in bright colours and bold patterns, a lot like her paintings."
+    ],
+    "sources": [
+      ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"],
+      [
+        "Camille Napolitano, École des chartes",
+        "https://www.chartes.psl.eu/sites/default/files/public/media/document/2026-02/08-napolitano_cjm2020-02-2026.pdf"
+      ],
+      [
+        "Musée des Tissus, Lyon",
+        "https://museedestissus.fr/pret/227:pret-musee-des-tissus-exposition-les-tissus-simultanes-sonia-delaunay"
+      ]
+    ]
+  },
+  {
+    "id": "barges",
+    "title": "Paul Poiret’s barges",
+    "view": {
+      "x": -19.5,
+      "z": 39.2,
+      "y": 1.62,
+      "yaw": -117,
+      "pitch": -6
+    },
+    "photos": ["A45420S", "A47104S"],
+    "text": [
+      "Down on the river are three barges that belonged to Paul Poiret. He was one of the most famous fashion designers in Paris.",
+      "They were called Amours, Délices and Orgues, which means loves, delights and organs. All three words are masculine when you’re talking about one, and feminine when you’re talking about more than one.",
+      "Each barge had its own use. Amours showed his furniture and interiors. Orgues was for his fashion collections. Délices had his perfumes, and a restaurant.",
+      "Poiret paid for all of this himself, and he was already short of money. He’d sold his fashion house the year before. The barges made things worse, and in late 1925 he sold a hundred and ten pieces from his art collection.",
+      "He wrote about it in his memoirs five years later. He said that mostly working people came, in the evenings, because they liked the lights and the noise. The people who could afford his things stayed away."
+    ],
+    "sources": [
+      ["Apollo, September 2025", "https://apollo-magazine.com/?p=1030337"],
+      ["Académie française", "https://www.academie-francaise.fr/questions-de-langue"]
+    ]
+  },
+  {
+    "id": "primavera",
+    "title": "The Printemps pavilion",
+    "photos": ["A47102S"],
+    "text": [
+      "This pavilion belonged to Printemps, one of the big department stores in Paris. The architect was Henri Sauvage.",
+      "It looks like this because of a building rule. The organisers wanted to protect the view of the Invalides, the big dome at the end of the esplanade. So nothing here could be taller than five metres at the edge. From there it had to slope back at forty-five degrees.",
+      "Sauvage wanted to use all the space he was allowed, so he made the whole roof follow that slope. It’s made of concrete, and the pebbles set into it are glass. They lit up at night.",
+      "There’s a railway station right under your feet. Because of that, they couldn’t dig deep here. The whole pavilion stands on four of the iron columns in the station below."
+    ],
+    "sources": [
+      ["Official report, vol. II", "https://cnum.cnam.fr/pgi/redir.php?ident=4XAE94.2&onglet=i"],
+      [
+        "Camille Napolitano, École des chartes",
+        "https://www.chartes.psl.eu/sites/default/files/public/media/document/2026-02/08-napolitano_cjm2020-02-2026.pdf"
+      ]
+    ]
+  },
+  {
+    "id": "collector",
+    "title": "The collector’s house",
+    "photos": ["A45494", "A46723S", "A45579S"],
+    "text": [
+      "Visitors to the fair loved this house. It was made by Jacques-Émile Ruhlmann, who designed furniture and interiors.",
+      "He imagined a rich art collector, and built the house that this person would live in. The architect was Pierre Patout, and almost forty artists and craftsmen worked on it.",
+      "Inside there was a large oval living room with silver-grey fabric on the walls. There was also a dining room, and a bedroom with furniture made of rare woods.",
+      "Ruhlmann had started his company only six years earlier, and not many people knew him yet. He used the fair to make a name for himself.",
+      "The sculpture in front shows the goddess Diana with a deer, and a nymph on each side. It’s by Alfred Janniot. The house is gone, but the sculpture still exists. You can see it in Lisbon, at the Gulbenkian Museum."
+    ],
+    "sources": [
+      [
+        "L’Histoire par l’image",
+        "https://histoire-image.org/etudes/hotel-collectionneur-pavillon-ruhlmann"
+      ],
+      ["Gulbenkian Museum", "https://gulbenkian.pt/museu/en/works/spring-homage-to-jean-goujon/"]
+    ]
+  },
+  {
+    "id": "fountain",
+    "title": "Lalique’s fountain",
+    "view": {
+      "x": -1.15,
+      "z": 478,
+      "y": 1.62,
+      "yaw": 180,
+      "pitch": 20
+    },
+    "photos": ["A45486"],
+    "text": [
+      "This fountain is by René Lalique, who was famous for his glass. It’s fifteen metres tall, and he called it The Springs of France.",
+      "If you look closely, you’ll see small glass figures of women standing all the way up. There are a hundred and twenty-eight of them. At night the fountain was lit from the inside.",
+      "A lot of people used it as a meeting point, or came here when they’d lost their friends.",
+      "Some critics made fun of it. One said it looked like a rack for medicine bottles.",
+      "When the fair was over, Lalique offered the fountain to the city of Paris. The city said no. They thought it would look wrong here on its own, in front of the Invalides. So he took it down and kept the figures. He put each one on a wooden base and gave it a name. Some of them are in museums today."
+    ],
+    "sources": [
+      ["Grand Curtius, Liège", "https://www.grandcurtius.be/en/node/166"],
+      ["Musée Lalique", "https://www.musee-lalique.com/en/?p=14470"],
+      [
+        "Cité de l’architecture",
+        "https://www.citedelarchitecture.fr/sites/default/files/documents/2025-11/web_v2_paris1925.pdf"
+      ]
+    ]
+  }
+]

@@ -83,7 +83,7 @@ function wood(seed) {
 }
 
 /** The valley with old trees without leaves round the green, and a town on the hills. */
-function fair() {
+export function fair() {
   const world = valley({ trees: 20, grass: 600, houses: 4, walkers: 0 })
   const { finishes, scene } = world
   for (let kind = 0; kind < 3; kind++) {
@@ -287,7 +287,38 @@ function judge(a, b, last) {
     for (let i = 0; i < off.length; i++) if (last[0][i] === thick[i] && last[1][i] !== thick[i]) flips++
   last.push(thick)
   if (last.length > 2) last.shift()
-  return { thick: sum, largest, at, flips, stray, gone }
+  return { thick: sum, off: off.reduce((a, b) => a + b, 0), largest, at, flips, stray, gone }
+}
+
+/** A bed of plants before the eye, each of many small leaves. */
+export function bed({ finishes, scene }) {
+  const roll = dice(9),
+    place = []
+  const at = new T.Vector3(),
+    way = new T.Quaternion(),
+    corner = new T.Vector3()
+  for (let leaf = 0; leaf < 2400; leaf++) {
+    at.set(roll() - 0.5, roll(), roll() - 0.5).multiplyScalar(0.8)
+    way.setFromEuler(new T.Euler(6 * roll(), 6 * roll(), 6 * roll()))
+    for (const [x, y] of [
+      [-0.02, 0],
+      [0.02, 0],
+      [0, 0.09],
+    ])
+      place.push(...corner.set(x, y, 0).applyQuaternion(way).add(at))
+  }
+  const plant = new T.BufferGeometry()
+  plant.setAttribute('position', new T.Float32BufferAttribute(place, 3))
+  plant.computeVertexNormals()
+  plant.userData.massed = true
+  const plants = new T.InstancedMesh(plant, finishes.leaf, 600),
+    m = new T.Matrix4()
+  for (let i = 0; i < plants.count; i++) {
+    const [x, z] = [-12 + 0.6 * (i % 30), -2 - 0.6 * Math.floor(i / 30)]
+    plants.setMatrixAt(i, m.makeRotationY(6 * roll()).setPosition(x, ground(x, z), z))
+  }
+  plants.computeBoundingSphere()
+  scene.add(plants)
 }
 
 const smooth = (t) => T.MathUtils.smoothstep(t, 0, 1)
@@ -299,7 +330,11 @@ const slow = [30, 240]
  * `at` says where the visitor is in a frame: x, z, yaw, metres above the ground and pitch.
  * `late` is how many frames a file takes, and `room` how much the card may hold. It rests
  * before the first frame unless it is `unrested`. If it `shows`, it only waits as the fair does.
- * `step` may do more before a frame.
+ * `step` may do more before a frame. With `fewer` no picture at rest may draw a larger share of
+ * the triangles that the last view has in all. If it is `even`, no picture from there on may have more dots
+ * off than those at rest have, by that factor: nothing comes late after a jump. From the frame `known` on
+ * all has been seen before, and nothing may be sent to the card again. From `back` on no picture may be further off
+ * than the first one: what is there stays while the rest comes.
  */
 export const cases = {
   'close to a trunk, as the page opens': {
@@ -354,6 +389,33 @@ export const cases = {
     },
   },
   'leaps, all at hand': { frames: 100, at: (k) => leap(Math.floor(k / 10)) },
+  // At rest leaves are not all drawn in one picture. Just after a jump they are: blades and far flowers
+  // that were rougher for eight pictures were gone, and grew in one by one.
+  'standing among leaves after a jump': {
+    frames: 50,
+    fewer: 0.6,
+    even: { from: 5, by: 2 },
+    planted: true,
+    at: (k) => (k < 5 ? [36, 36, 2.4, 1.7, 0] : [-3, 6, 0, 2.2, -0.15]),
+  },
+  // One looks at something else for a while and comes back. All must be there in the first picture.
+  'away for a while and back': {
+    frames: 90,
+    known: 70,
+    even: { from: 70, by: 2 },
+    planted: true,
+    at: (k) => (k < 10 || k >= 70 ? [-3, 6, 0, 2.2, -0.15] : [-30, -34, 2.4, 1.7, 0]),
+  },
+  // The same where the store can't hold all the places on the way. What is still there of the first may not go
+  // while the rest comes.
+  'round and back with a full store': {
+    frames: 100,
+    back: 75,
+    room: 44 * MB,
+    late: [1, 3],
+    planted: true,
+    at: (k) => (k < 15 || k >= 75 ? [-3, 6, 0, 2.2, -0.15] : leap(3 + Math.floor((k - 15) / 15))),
+  },
   'jumps into what is new': {
     frames: 100,
     late: [2, 10],
@@ -482,12 +544,29 @@ function mirror({ joined, renderer, world: { scene, camera } }) {
 }
 
 export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) {
-  const { frames, at, make, step, late = [0, 0], unrested, shows, trades, mirrored, leafy } = cases[name]
+  const {
+    frames,
+    at,
+    make,
+    step,
+    late = [0, 0],
+    unrested,
+    shows,
+    trades,
+    mirrored,
+    leafy,
+    planted,
+    fewer,
+    even,
+    known,
+    back,
+  } = cases[name]
   const place = make?.(seed) ?? at
   const files = line(seed, late)
   const open = async (plain) => {
     const world = fair()
     if (leafy) crowns(world)
+    if (planted) bed(world)
     if (trades) world.trade = trading(world)
     world.trade?.(new T.Vector3(...circle(8, 0)))
     const shown = await stage(document.createElement('canvas'), world, {
@@ -574,11 +653,12 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
     await step?.(k, { joined, size: resize, files })
     look(now.world.camera, ...place(k))
     now.world.trade?.(now.world.camera.position)
-    now.renderer.shadowMap.needsUpdate ||= k % 6 === 0
+    // A picture that draws the shadows too is drawn the usual way, with all there is. The fair draws them before.
+    now.renderer.shadowMap.needsUpdate ||= !fewer && k % 6 === 0
     shown = k
     if (mirrored) mirror(now)
     now.draw()
-    const { rough, seen, missed, short, served } = joined.told()
+    const { rough, seen, missed, short, served, triangles } = joined.told()
     const store = joined.store()
     const told = {
       rough,
@@ -586,6 +666,8 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
       missed,
       short,
       served,
+      triangles,
+      sent: store.sent,
       waits: store.waits(),
       strain: +store.strain.toFixed(2),
     }
@@ -595,5 +677,29 @@ export async function run(name, { seed = 1, only, behind = 3, phase = 0 } = {}) 
     await settle(behind)
   }
   await settle(0)
+  if (fewer) {
+    Object.assign(window.renderProbe, { turns: 1 })
+    for (let i = 0; i < 8; i++) {
+      now.draw()
+      await turn()
+    }
+    const whole = joined.told().triangles
+    for (const one of all) {
+      const share = one.triangles / whole
+      one.crowded = one.frame > frames - 15 && share > fewer && share
+    }
+  }
+  if (even) {
+    const rest = Math.max(...all.slice(-10).map((one) => one.off))
+    for (const one of all)
+      one.late = one.frame >= even.from && one.off > even.by * rest && one.off / rest
+  }
+  if (back)
+    for (const one of all)
+      one.lost = one.frame > back && one.off > 1.5 * all[back].off && one.off / all[back].off
+  if (known) {
+    const before = all[known - 1].sent
+    for (const one of all) one.again = one.frame >= known && one.sent - before
+  }
   return all
 }

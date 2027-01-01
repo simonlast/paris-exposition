@@ -2,7 +2,7 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
 import { mkdirSync } from 'node:fs'
-import { comparisonViews, departure, photoPath } from '../src/archive/matches.ts'
+import { comparisonViews, findMatch, photoPath, strolling } from '../src/archive/matches.ts'
 import { walkable } from '../src/world/model.ts'
 import { publishedSite, revision, sceneFile } from '../tools/site.mjs'
 import { address } from './address.mjs'
@@ -16,7 +16,10 @@ const server = remote
   ? null
   : await preview({ base: '/paris-exposition/', preview: { host: '127.0.0.1', port: 4205 } })
 const url = remote || server.resolvedUrls.local[0]
-const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
+const browser = await chromium.launch({
+  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }),
+  args: ['--enable-unsafe-swiftshader'],
+})
 if (process.env.CI) {
   const page = await browser.newPage()
   console.log(
@@ -30,6 +33,45 @@ if (process.env.CI) {
 const errors = []
 mkdirSync('.test', { recursive: true })
 
+/** Has the page draw on a recorder of camera poses in place of the 3D scene. */
+async function standIn(page) {
+  await page.route(/\/world-[^/]*\.js/, async (r) => {
+    // The bundler names the exports, and wraps them once another page shares the file.
+    const names = /export\s*\{([^{}]*)\}\s*;?\s*$/.exec(await (await r.fetch()).text())?.[1] ?? 'world'
+    const as = names.split(',').map((n) =>
+      n
+        .trim()
+        .split(/\s+as\s+/)
+        .at(-1),
+    )
+    // It counts its frames, and asks for some more while it draws, as pictures on their way do.
+    const body = `window.drawn = window.wanted = 0
+const paint = document.getElementById('view').getContext('2d')
+// Like the renderer it puts its picture on the page once the page's own work is done.
+const draw = (view, time, lens, crop, fov) => {
+  window.clock = time
+  window.poses?.push([view.y, view.yaw, view.pitch, fov ?? (innerWidth < innerHeight ? 70 : 55)])
+  paint.clearRect(0, 0, 9999, 9999)
+  Promise.resolve().then(() => { paint.fillStyle = '#9ab'; paint.fillRect(0, 0, 9999, 9999) })
+  window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
+const world = async () => Object.assign(draw, { expect() {}, push() {}, still() {},
+  // As the renderer has it where the card takes several turns for a picture (src/app/moved.ts).
+  turns: () => window.every, turning: () => window.part > 0,
+  step(view, time, now, fov, every, news, full, handed) {
+    window.steps.push([view.x, view.z])
+    if (full) return window.fulls++, false
+    const drew = news && !window.part
+    window.part = drew ? every - 1 : Math.max(0, (window.part ?? 0) - 1)
+    if (drew) window.drawn++
+    setTimeout(() => handed(drew))
+    return drew
+  },
+  part: () => 1, idle: () => new Promise((done) => setTimeout(done, window.busy ?? 0)), pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => window.sharp !== false, finished: () => window.whole !== false, resting: () => true, calm: () => true, tune: async (look) => { window.tuned = look }, rests: () => undefined }); Object.assign(world, { world })
+export { ${as.map((n) => `world as ${n}`).join(', ')} }`
+    await r.fulfill({ contentType: 'text/javascript', body })
+  })
+}
+
 async function exercise(mobile, part = 'all') {
   const page = await browser.newPage({
     viewport: mobile ? { width: 393, height: 852 } : { width: 1440, height: 900 },
@@ -41,28 +83,7 @@ async function exercise(mobile, part = 'all') {
     isMobile: mobile,
   })
   page.setDefaultTimeout(process.env.CI ? 300000 : 45000)
-  if (quick)
-    await page.route(/\/world-[^/]*\.js/, async (r) => {
-      // The bundler names the exports, and wraps them once another page shares the file.
-      const names = /export\s*\{([^{}]*)\}\s*;?\s*$/.exec(await (await r.fetch()).text())?.[1] ?? 'world'
-      const as = names.split(',').map((n) =>
-        n
-          .trim()
-          .split(/\s+as\s+/)
-          .at(-1),
-      )
-      // It counts its frames, and asks for some more while it draws, as pictures on their way do.
-      const body = `window.drawn = window.wanted = 0
-const paint = document.getElementById('view').getContext('2d')
-// Like the renderer it puts its picture on the page once the page's own work is done.
-const draw = () => {
-  paint.clearRect(0, 0, 9999, 9999)
-  Promise.resolve().then(() => { paint.fillStyle = '#9ab'; paint.fillRect(0, 0, 9999, 9999) })
-  window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
-const world = async () => Object.assign(draw, { expect() {}, push() {}, clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => true, finished: () => window.whole !== false, resting: () => true, calm: () => true }); Object.assign(world, { world })
-export { ${as.map((n) => `world as ${n}`).join(', ')} }`
-      await r.fulfill({ contentType: 'text/javascript', body })
-    })
+  if (quick) await standIn(page)
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (msg) => {
     // Large scans come from the museum's own server. The held copy stays if one fails.
@@ -83,6 +104,8 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
   console.log(name, part, 'starting')
   const click = (selector) => (mobile ? page.tap(selector) : page.click(selector))
   const title = () => page.textContent('#title')
+  // The next comparison has no button, only the arrow keys.
+  const other = (by) => page.keyboard.press(by > 0 ? 'ArrowRight' : 'ArrowLeft')
   const shot = (stage) => page.screenshot({ path: '.test/' + name + '-' + stage + '.jpg', quality: 90 })
   const ready = async () => {
     await page.waitForSelector('#load[hidden]', { state: 'attached' })
@@ -127,6 +150,7 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
   )
   await shot('initial')
   if (!['archive', 'notes'].includes(part)) await move()
+  if (part === 'all' && !mobile) await tunes()
   if (part !== 'tour') {
     if (part !== 'notes') await browse()
     await readNotes()
@@ -204,7 +228,7 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     assert.ok(Math.abs((await top()) - line) < 2, 'same line')
     await click(link)
     await at('A47154')
-    await click('#backNotes')
+    await page.goBack()
     await at('A45530')
     await page.waitForSelector(link)
     // One without a comparison opens over it, and both ways out lead back.
@@ -219,10 +243,12 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await click('#openNotes')
     assert.ok(await page.isHidden('#notes'))
     // A photograph without notes has no control.
-    await click('#otherPlate')
-    await click('#otherPlate')
+    await other(1)
+    await other(1)
     await page.waitForSelector('#openNotes', { state: 'hidden' })
+    // Closing a comparison leads back to its postcard, and that to the page it lay on.
     await click('#closePair')
+    await click('#closePhoto')
     await page.waitForSelector('#pair', { state: 'hidden' })
   }
 
@@ -482,6 +508,60 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     console.log(name, 'movement passed')
   }
 
+  // The panel that turns the look: L opens it, and nothing is changed before somebody turns something.
+  async function tunes() {
+    assert.equal(await page.locator('#tuning').count(), 0, 'nothing of it is there before')
+    await page.keyboard.press('l')
+    await page.waitForSelector('#tuning', { state: 'visible' })
+    await shot('look')
+    if (!quick) return void (await page.keyboard.press('Escape'))
+    const shows = (check, what) =>
+      page.waitForFunction(check).catch(() => assert.fail(`the scene gets ${what}`))
+    const field = (key) => page.locator(`#tuning [data-key=${key}] input[type=text]`)
+    await shows(() => window.tuned === undefined, 'nothing at first')
+    await field('hour').fill('18:15')
+    await field('bloom').fill('0.4')
+    await page.keyboard.press('Enter')
+    await shows(() => tuned?.dials.hour === 18.25 && tuned.finish?.bloom === 0.4, 'both')
+    assert.ok(await page.isVisible('#tuning p'), 'it says what does not follow the hour')
+    // The keys walk on.
+    const from = await pose()
+    await page.keyboard.down('w')
+    await page.waitForTimeout(400)
+    await page.keyboard.up('w')
+    assert.notDeepEqual(await pose(), from)
+    await click('#tuning [data-do=before]')
+    await shows(() => window.tuned === undefined, 'the fair as it is made')
+    await click('#tuning [data-do=before]')
+    await shows(() => tuned?.finish?.bloom === 0.4, 'the look again')
+    await page.fill('#tuning form input', 'Mine')
+    await page.keyboard.press('Enter')
+    await click('#tuning [data-do=reset]')
+    await shows(() => window.tuned === undefined, 'nothing after a reset')
+    await page.getByRole('button', { name: 'Mine', exact: true }).click()
+    await shows(() => tuned?.dials.hour === 18.25, 'the kept look')
+    await page.getByRole('button', { name: 'Delete Mine' }).click()
+    await page.locator('#tuning [data-key=bloom] button').dblclick()
+    await shows(() => tuned && !tuned.finish, 'no bloom after a double click')
+    await page.keyboard.press('Escape')
+    assert.ok(await page.isHidden('#tuning'))
+    // A link shows a look without the panel, and a plain visit shows none.
+    const link = new URL(await address(page))
+    const plain = link.href
+    link.searchParams.set('look', 'hour:8,haze:3')
+    for (const [to, check] of [
+      [link.href, () => window.tuned?.dials.haze === 3 && tuned.dials.hour === 8],
+      [plain, () => window.tuned === undefined],
+    ]) {
+      await page.goto('about:blank')
+      await page.goto(to)
+      await ready()
+      await shows(check, to)
+      assert.equal(await page.locator('#tuning:visible').count(), 0)
+    }
+    console.log(name, 'tuning passed')
+  }
+
   async function browse() {
     await click('#archiveBtn')
     await page.waitForFunction(() => document.querySelector('.tile img')?.naturalWidth > 0)
@@ -525,14 +605,99 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await sourced('#lightbox .credit a', single)
     await shot('photograph')
     await click('#closePhoto')
-    // One with a camera opens straight into the comparison.
+    // The tour hardly covers the fair, and its text waits to be asked for.
+    await click('#exploreBtn')
+    await click('#tourBtn')
+    await page.waitForSelector('#tour')
+    assert.ok(await page.isHidden('#tourBtn'))
+    const strip = await page.locator('#tour').boundingBox()
+    assert.ok(strip.height < 90 && strip.x >= 0 && strip.x + strip.width <= page.viewportSize().width)
+    assert.ok(await page.isHidden('#tourText'))
+    await click('#tourRead')
+    assert.ok(await page.isVisible('#tourText'))
+    await click('#tourNext')
+    await page.waitForFunction(() => /melnikov/i.test(document.querySelector('#tourText').textContent))
+    // Its photographs open as postcards. Once it is quiet and one is elsewhere, only the small bar stays.
+    await click('#tourPhotos button')
+    await click('#closePhoto')
+    await click('#listen')
+    if (!mobile) {
+      await page.keyboard.down('s')
+      await page.waitForSelector('#tour', { state: 'detached' })
+      await page.keyboard.up('s')
+    } else await page.evaluate(() => (location.hash = '#0,0,94,1.62,0,0,1,-1,explore'))
+    await page.waitForSelector('#tour', { state: 'detached' })
+    await page.waitForSelector('#tourBtn')
+    await click('#archiveBtn')
+    // Until the fair can be drawn from behind a card, what was there stays, and is never black.
+    if (quick) {
+      await page.evaluate(() => {
+        window.sharp = false
+        location.hash += '&card=A45530'
+      })
+      await page.waitForSelector('#lastly:visible')
+      const dot = () =>
+        page
+          .locator('#lastly')
+          .evaluate((c) => [...c.getContext('2d').getImageData(9, 9, 1, 1).data].join())
+      assert.equal(await dot(), '153,170,187,255')
+      assert.ok(await page.isHidden('#lightbox.live'))
+      await page.evaluate(() => (window.sharp = true))
+      await page.waitForSelector('#lightbox.live')
+      await page.waitForSelector('#lastly', { state: 'hidden' })
+      await click('#closePhoto')
+      await click('#archiveBtn')
+      await page.evaluate(() => (window.sharp = false))
+      await click('.tile[data-photo="A45530"]')
+      await page.waitForFunction(() => location.hash.includes('card=A45530'))
+      await page.waitForTimeout(900)
+      assert.ok(await page.isVisible('#archive'), 'the wall stays behind it')
+      await page.evaluate(() => (window.sharp = true))
+      await page.waitForSelector('#archive', { state: 'hidden' })
+      await click('#closePhoto')
+      assert.ok(await page.isVisible('#archive'))
+    }
+    // Behind one with a camera stands the fair. Its corner is up from the start, and one steps in there.
     await click('.tile[data-photo="A45530"]')
+    await page.waitForSelector('#lightbox.curling')
+    await page.waitForSelector('#lightbox.live')
+    await sourced('#lightbox .credit a', 'A45530')
+    assert.match(await address(page), /archive&card=A45530/)
+    if (quick) await page.evaluate(() => (window.poses = []))
+    await click('#stepIn')
+    await page.waitForSelector('#lightbox', { state: 'hidden' })
+    if (quick) {
+      // Every picture on the way follows the last one closely, and so do those after its end.
+      await page.waitForTimeout(400)
+      const poses = await page.evaluate(() => window.poses)
+      const turned = Math.max(...poses.map((p) => Math.abs(p[3] - poses[0][3])))
+      assert.ok(turned > 3, 'the lens widens on the way')
+      const tail = poses.slice(-6)
+      for (const p of tail) assert.deepEqual(p, tail[0], 'it rests where the way ended')
+      const last = poses.findIndex((p) => p.every((n, i) => n === tail[0][i]))
+      const off = poses[last - 1].map((n, i) => Math.abs(n - tail[0][i]))
+      assert.ok(Math.max(...off) < 0.5, `no leap at its end, not ${off}`)
+    }
+    const inside = await pose()
+    const spot = strolling(findMatch('A45530'), mobile ? 70 : 55, () => true)
+    assert.ok(Math.hypot(inside.x - spot.x, inside.z - spot.z) < 0.01, 'inside the photograph')
+    assert.ok(Math.abs(inside.pitch - spot.pitch) < 0.01, 'as one walks there')
+    assert.equal(inside.y, 1.62, 'at eye level')
+    assert.doesNotMatch(await address(page), /fov=/, 'with the usual lens')
+    // Back returns to the card that was stepped into.
+    await page.waitForFunction(() => !location.hash.includes('card='))
+    await page.goBack()
+    await page.waitForSelector('#lightbox[open]')
+    await click('#closePhoto')
+    await click('#archiveBtn')
+    await click('.tile[data-photo="A45530"]')
+    await click('#comparePhoto')
     await page.waitForSelector('#pair[data-photo="A45530"]')
     const start = comparisonViews.findIndex((m) => m.id === 'A45530')
     for (const m of [...comparisonViews.slice(start), ...comparisonViews.slice(0, start)]) {
       // The last name printed is the view that stopped the scene.
       process.stdout.write(m.id + ' ')
-      if (m.id !== 'A45530') await click('#otherPlate')
+      if (m.id !== 'A45530') await other(1)
       await page.waitForSelector('#pair[data-photo="' + m.id + '"]')
       await page.locator('#original').evaluate((img) => img.decode())
       await page.waitForFunction(() => document.getElementById('pairCredit').textContent)
@@ -546,7 +711,7 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
       assert.ok(photo.y >= close.y + close.height - 1 && scene.y + scene.height <= footer.y, m.id)
       assert.ok(footer.x >= 0 && footer.x + footer.width <= page.viewportSize().width)
     }
-    await click('#otherPlate')
+    await other(1)
     await page.waitForSelector('#pair[data-photo="A45530"]')
     await shot('match')
     // A comparison is drawn once, and as often as the scene still asks while it draws.
@@ -564,14 +729,16 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
         window.wanted = Infinity
         dispatchEvent(new Event('picture'))
       })
-      await click('#otherPlate')
+      await other(1)
       const next = await page.locator('#pair').getAttribute('data-photo')
       await page.waitForFunction((id) => location.hash.includes('match=' + id), next, { timeout: 3000 })
       await page.evaluate(() => (window.wanted = 0))
-      await click('#previousPlate')
+      await other(-1)
       await page.waitForSelector('#pair[data-photo="A45530"]')
     }
     // Both sides share one zoom, which a link keeps.
+    await page.waitForSelector('body:not(.unready)')
+    await page.waitForTimeout(200)
     await click('#frame')
     await page.waitForSelector('body.enlarged')
     const crop = () => page.locator('#original').evaluate((e) => e.style.transform)
@@ -627,27 +794,11 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     assert.equal(await crop(), zoomed)
     await click('#frame')
     await page.waitForSelector('body:not(.enlarged)')
-    // Going there keeps the photographer's spot, height, direction and lens.
-    const { width, height } = page.viewportSize()
-    for (const m of comparisonViews) {
-      const { view, fov } = departure(m, width / height)
-      await page.evaluate((id) => (location.hash = '#0,0,94,29,0,0,1,-1,comparisons&match=' + id), m.id)
-      await page.waitForSelector('#pair[data-photo="' + m.id + '"]')
-      await click('#fromHere')
-      assert.ok(await page.isHidden('#pair'))
-      const at = await pose()
-      for (const k of ['x', 'z', 'y', 'pitch'])
-        assert.ok(Math.abs(at[k] - view[k]) < 0.01, m.id + ' ' + k)
-      const link = await page.evaluate(() => location.hash)
-      assert.ok(
-        Math.abs(Number(link.match(/fov=([\d.]+)/)?.[1]) - fov) < 0.01,
-        m.id + ' lens in ' + link,
-      )
-    }
     // Coming down from the highest one starts there, without a jump.
     await page.evaluate(() => (location.hash = '#0,0,94,29,0,0,1,-1,comparisons&match=A-144_0025'))
     await page.waitForSelector('#pair[data-photo="A-144_0025"]')
-    await click('#fromHere')
+    await click('#closePair')
+    await click('#closePhoto')
     const top = await pose()
     await page.evaluate(() =>
       document.getElementById('view').dispatchEvent(new WheelEvent('wheel', { deltaY: 1 })),
@@ -659,8 +810,11 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await click('#archiveBtn')
     await page.waitForSelector('.tile')
     await click('.tile >> nth=0')
+    await click('#comparePhoto')
     await page.waitForSelector('#pair:not([hidden])')
     await click('#closePair')
+    await page.waitForSelector('#lightbox[open]')
+    await click('#closePhoto')
     assert.ok(await page.isVisible('#archive'))
     // The former comparison page and its close-ups.
     await page.evaluate(
@@ -672,6 +826,144 @@ export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await page.waitForSelector('#archive:not([hidden])')
     assert.ok(await page.isHidden('#pair'))
   }
+}
+/** Nothing is drawn while another tab or window is the active one, and then it goes on from there. */
+async function lookAway() {
+  const page = await browser.newPage({ viewport: { width: 900, height: 600 } })
+  await standIn(page)
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.addInitScript(() => {
+    // As in a visitor's browser. A page that a test drives goes on whoever looks.
+    Object.defineProperty(navigator, 'webdriver', { get: () => false })
+    window.active = true
+    window.pauses = []
+    document.hasFocus = () => window.active
+  })
+  const turn = (active) =>
+    page.evaluate((active) => {
+      window.active = active
+      dispatchEvent(new Event(active ? 'focus' : 'blur'))
+    }, active)
+  const now = () =>
+    page.evaluate(() => {
+      const paint = document.getElementById('view').getContext('2d')
+      const { drawn, clock, pauses } = window
+      return { drawn, clock, pauses, dot: [...paint.getImageData(5, 5, 1, 1).data], at: location.hash }
+    })
+  // Whoever leaves while it opens finds it open, and waiting.
+  await page.goto(url + '#0,0.4,-220,1.62,180,6,0,-1,explore', { waitUntil: 'commit' })
+  await page.waitForFunction(() => window.active)
+  await turn(false)
+  await page.waitForSelector('#poster.ready', { state: 'attached' })
+  await page.waitForTimeout(200)
+  const opened = await now()
+  assert.deepEqual(opened.pauses, [true])
+  await page.waitForTimeout(500)
+  assert.equal((await now()).drawn, opened.drawn, 'nothing is drawn behind another window')
+  await turn(true)
+  await page.keyboard.down('w')
+  await page.waitForTimeout(600)
+  const walking = await now()
+  assert.ok(walking.drawn > opened.drawn + 5, 'it goes on')
+  await turn(false)
+  await page.waitForTimeout(100)
+  const left = await now()
+  await page.waitForTimeout(1500)
+  const later = await now()
+  assert.equal(later.drawn, left.drawn, 'nothing is drawn while nobody looks')
+  assert.deepEqual(later.dot, [153, 170, 187, 255], 'the last picture stays')
+  // Another size empties the canvas, so it is drawn for as long as that takes.
+  await page.setViewportSize({ width: 700, height: 500 })
+  await page.waitForTimeout(1500)
+  const resized = await now()
+  assert.ok(resized.drawn > later.drawn)
+  assert.deepEqual(resized.dot, [153, 170, 187, 255], 'a window of another size keeps its picture')
+  await page.waitForTimeout(500)
+  assert.equal((await now()).drawn, resized.drawn, 'then it rests again')
+  // Back and forth quickly, it still draws one picture a turn. Held keys were let go.
+  for (let i = 0; i < 10; i++) {
+    await turn(false)
+    await page.waitForTimeout(5)
+    await turn(true)
+  }
+  await page.evaluate(() => (window.wanted = 1e9))
+  const [turns, drawn] = await page.evaluate(async () => {
+    const before = window.drawn
+    let turns = 0
+    while (turns < 30) await new Promise((next) => requestAnimationFrame(() => next(turns++)))
+    return [turns, window.drawn - before]
+  })
+  assert.ok(drawn <= turns + 2, `one picture a turn, not ${drawn} in ${turns}`)
+  const back = await now()
+  assert.equal(back.at, resized.at, 'nobody walks on by themselves')
+  // 1.5 s, 0.5 s and 0.5 s without a look are no time for clouds and leaves.
+  const passed = back.clock - left.clock
+  const spent = (await page.evaluate(() => performance.now())) - left.clock
+  assert.ok(
+    passed < spent - 2000,
+    `the clock stood still, ${Math.round(passed)} of ${Math.round(spent)} ms`,
+  )
+  await page.close()
+  console.log('pausing passed')
+}
+/** Where the card takes two turns of the screen for a picture, each turn shows where one is by then. */
+async function between() {
+  const page = await browser.newPage({ viewport: { width: 900, height: 600 } })
+  await standIn(page)
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.addInitScript(() => ((window.steps = []), (window.fulls = 0)))
+  await page.goto(url + '#0,0.4,-220,1.62,180,6,0,-1,explore')
+  await page.waitForSelector('#poster.gone', { state: 'attached' })
+  await page.evaluate(() => (window.every = 2))
+  await page.keyboard.down('w')
+  await page.waitForTimeout(300)
+  const [steps, drawn] = await page.evaluate(async () => {
+    const [from, before] = [window.steps.length, window.drawn]
+    for (let i = 0; i < 40; i++) await new Promise((next) => requestAnimationFrame(next))
+    return [window.steps.slice(from), window.drawn - before]
+  })
+  // The card is behind. Then no new part goes to it, but what one sees goes on.
+  const slow = await page.evaluate(async () => {
+    window.busy = 60
+    const [from, fulls] = [window.steps.length, window.fulls]
+    for (let i = 0; i < 40; i++) await new Promise((next) => requestAnimationFrame(next))
+    window.busy = 0
+    return { turns: window.steps.length - from, fulls: window.fulls - fulls }
+  })
+  await page.keyboard.up('w')
+  assert.ok(slow.fulls > 5, `it was behind in ${slow.fulls} turns`)
+  assert.ok(slow.turns >= 38, `something new at each of 40 turns, not ${slow.turns}`)
+  assert.ok(steps.length >= 38, `something new at each of 40 turns, not ${steps.length}`)
+  assert.ok(Math.abs(drawn - steps.length / 2) <= 2, `half of ${steps.length} are drawn, not ${drawn}`)
+  const stood = steps.filter(([x, z], i) => i && x === steps[i - 1][0] && z === steps[i - 1][1])
+  assert.ok(stood.length <= 2, `${stood.length} turns showed no step`)
+  // For whoever stands still, leaves and fountains go on evenly, as fast as while one walks and in no slower steps.
+  await page.waitForTimeout(1500)
+  const stirred = await page.evaluate(async () => {
+    const before = window.drawn
+    for (let i = 0; i < 60; i++) await new Promise((next) => requestAnimationFrame(next))
+    return window.drawn - before
+  })
+  assert.ok(
+    stirred >= 17 && stirred <= 21,
+    `standing, a third of 60 turns brings a picture, not ${stirred}`,
+  )
+  // Who wants no motion gets none, and nothing is left on its way.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForTimeout(500)
+  const now = () => page.evaluate(() => [window.drawn, window.part])
+  const rested = await now()
+  await page.waitForTimeout(300)
+  assert.deepEqual(await now(), [rested[0], 0])
+  await page.emulateMedia({ reducedMotion: null })
+  // And it goes on the usual way.
+  await page.evaluate(() => (window.every = undefined))
+  await page.keyboard.down('w')
+  await page.waitForTimeout(300)
+  await page.keyboard.up('w')
+  assert.ok((await page.evaluate(() => window.drawn)) > rested[0] + 5)
+  await page.close()
+  console.log('pictures moved in between passed')
 }
 try {
   console.log('Checking', url)
@@ -688,6 +980,10 @@ try {
   if (!suite || suite === '--touch') runs.push([true])
   // Its pages differ on a phone, so this part runs on both.
   if (part === 'notes') runs.push([true, part])
+  if (quick && !suite) {
+    await lookAway()
+    await between()
+  }
   if (quick) await Promise.all(runs.map((r) => exercise(...r)))
   else for (const r of runs) await exercise(...r)
   assert.deepEqual(errors, [])

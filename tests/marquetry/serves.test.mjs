@@ -99,3 +99,15 @@ test('nothing holds after a leap, a very quick turn or with another lens', () =>
   assert.equal(serves.holds(sightOf(near)), false)
   assert.equal(serves.widened(sightOf(eyeAt(0, 0, 0.6)), sidesOf(eyeAt(0, 0, 0.6))), undefined)
 })
+test('a scene of another size is served alike, once told how long a metre is there', () => {
+  // Rests, then sets out: how far the choice holds is a small step of whoever looks.
+  const holds = (size, metre) => {
+    const serves = servesOf(metre)
+    serves.goes(sightOf(eyeAt(0, 0, 0)))
+    serves.widened(sightOf(eyeAt(0, 0, 0)), sidesOf(eyeAt(0, 0, 0)))
+    return [0.005, 0.015, 0.025, 0.3].map((far) => serves.holds(sightOf(eyeAt(far * size, 0, 0))))
+  }
+  assert.deepEqual(holds(1), [true, true, false, false])
+  assert.deepEqual(holds(1024, 1024), holds(1))
+  assert.notDeepEqual(holds(1024), holds(1))
+})

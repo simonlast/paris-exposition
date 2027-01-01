@@ -3,10 +3,8 @@
 // never been missing. For tests/marquetry/webgpu.mjs.
 import * as T from 'three'
 import { joinParts } from '/src/marquetry/joined.ts'
+import { readBeside } from '/src/marquetry/keptBeside.ts'
 import { cutShape } from '/src/marquetry/shape.ts'
-
-import { together } from '/tools/together/index.mjs'
-import { withStands } from '/tools/together/file.mjs'
 
 const wide = 480,
   high = 270
@@ -39,48 +37,89 @@ function sceneOn(canvas, context) {
   return { renderer, scene, camera }
 }
 
-/** Draws the scene until nothing changes, and once more after `meanwhile`. */
-async function page(openWebGPU, { kept, meanwhile, joins = true } = {}) {
+/** So many milliseconds at most until nothing changes any more. */
+const patience = 60_000
+
+/** A page of its own, with the shaders of a file or without, as it stands before and after `meanwhile`. */
+async function page(openWebGPU, kept, meanwhile, more) {
   const canvas = document.createElement('canvas')
-  const over = await openWebGPU(canvas, { show: false, kept })
+  const over = await openWebGPU(canvas, { show: false, kept, ...more })
   await over.prepared
   const { renderer, scene, camera } = sceneOn(canvas, over.gl)
-  const joined = joins && joinParts(renderer, scene, { fine: true })
-  if (joined) {
-    while (joined.send(48e6));
-    await joined.refine((job) => cutShape(job))
-  }
+  const joined = joinParts(renderer, scene, { fine: true })
+  while (joined.send(48e6));
+  await joined.refine((job) => cutShape(job))
   const settle = async () => {
-    if (!joined) {
-      for (let k = 0; k < 4; k++) {
-        renderer.render(scene, camera)
-        await over.idle()
-      }
-      return (await over.read()).rows
-    }
+    // By the clock, as a quick card is through with any number of pictures before the finishes are worked out.
+    const until = performance.now() + patience
     for (let still = 0, k = 0; still < 3; k++) {
-      if (k > 200) throw Error('The pieces never settle')
+      if (performance.now() > until)
+        throw Error(
+          `The pieces never settle: finishes ${over.makes.owes()}, waiting ${joined.store().waits()}, sent ${joined.store().sent}, picture ${k}`,
+        )
       const from = joined.store().sent
       joined.prepare(camera, () => false, false)
       renderer.render(scene, camera)
       joined.done()
       await over.idle()
-      still = k < 20 || joined.store().waits() || joined.store().sent > from ? 0 : still + 1
+      still =
+        k < 20 || over.makes.owes() || joined.store().waits() || joined.store().sent > from
+          ? 0
+          : still + 1
     }
     return (await over.read()).rows
   }
   const early = await settle()
-  if (!meanwhile) return { over, whole: early }
+  const small = () => joined.told().small
+  if (!meanwhile) return { over, whole: early, small }
+  const before = small()
   await meanwhile(over)
-  return { over, early, whole: await settle() }
+  return { over, early, before, whole: await settle(), small }
 }
-const off = (a, b) => {
-  let n = 0
-  for (let i = 0; i < a.length; i += 4) if ([0, 1, 2].some((k) => a[i + k] !== b[i + k])) n++
-  return n
+/**
+ * The finishes for small triangles come in a file behind the door. Until it is there nobody works them out,
+ * as that would hold up a picture, and then nobody has to.
+ */
+export async function writeFiles(openWebGPU) {
+  const files = []
+  for (const small of [false, true]) {
+    // As when the site is built: that for later comes from a page that begins with the first one.
+    const { over } = await page(openWebGPU, small ? JSON.parse(files[0]) : undefined, undefined, {
+      worthCorners: small ? 0 : Infinity,
+    })
+    if (small) await over.writeSmall()
+    files.push(JSON.stringify(over.keep(small)))
+  }
+  return files
 }
-/** The card takes its time over them: until the answer is called none is made. */
-function hold() {
+/** Has to be another page than the one that wrote the files, or it would know all that they say. */
+export async function drawLater(openWebGPU, [door, later]) {
+  const url = URL.createObjectURL(new Blob([later]))
+  // How many the card has to make once somebody may move. Each of those can hold up a picture.
+  let late = 0
+  const { prototype } = GPUDevice,
+    make = prototype.createRenderPipelineAsync
+  const { over, before, small } = await page(
+    openWebGPU,
+    JSON.parse(door),
+    async (over) => {
+      await over.makes.ahead(await readBeside(url, over.shaders), (name) => over.shaders.get(name))
+      await over.makes.behind()
+      prototype.createRenderPipelineAsync = function (how) {
+        late++
+        return make.call(this, how)
+      }
+    },
+    { worthCorners: 0 },
+  )
+  prototype.createRenderPipelineAsync = make
+  return { before, small: small(), made: over.makes.told.extra, translated: over.translating.made, late }
+}
+
+export async function drawBehind(openWebGPU) {
+  const first = await page(openWebGPU)
+  const kept = JSON.parse(JSON.stringify(first.over.keep()))
+  // The card takes its time over them.
   let go
   const held = new Promise((done) => (go = done))
   const { prototype } = GPUDevice
@@ -88,59 +127,17 @@ function hold() {
   prototype.createRenderPipelineAsync = function (how) {
     return held.then(() => make.call(this, how))
   }
-  return () => {
+  kept.ahead.door = 0
+  const { over, early, whole } = await page(openWebGPU, kept, async (over) => {
     prototype.createRenderPipelineAsync = make
     go()
-  }
-}
-
-export async function drawBehind(openWebGPU) {
-  const first = await page(openWebGPU)
-  const kept = JSON.parse(JSON.stringify(first.over.keep()))
-  const go = hold()
-  kept.ahead.door = 0
-  const { over, early, whole } = await page(openWebGPU, {
-    kept,
-    meanwhile: async (over) => {
-      go()
-      await over.makes.behind()
-    },
+    await over.makes.behind()
   })
+  const off = (a, b) => {
+    let n = 0
+    for (let i = 0; i < a.length; i += 4) if ([0, 1, 2].some((k) => a[i + k] !== b[i + k])) n++
+    return n
+  }
   const { told } = over.makes
   return { missing: off(early, first.whole), wrong: off(whole, first.whole), ...told }
-}
-
-/**
- * Where one program stands in for several (src/marquetry/stands.ts), nothing is missing before the
- * door's others are there, and each takes over without a dot changing.
- */
-export async function drawInstead(openWebGPU) {
-  // A joined group is one program already.
-  const joins = false
-  const first = await page(openWebGPU, { joins })
-  const stands = together(first.over.written())
-  const probe = (window.renderProbe ??= {})
-  Object.assign(probe, { stands: 'always', standsBy: stands })
-  const second = await page(openWebGPU, { joins })
-  delete probe.stands
-  delete probe.standsBy
-  const [own, stood] = [first, second].map(({ over }) => JSON.parse(JSON.stringify(over.keep())))
-  const kept = JSON.parse(JSON.stringify(withStands(own, stood)))
-  let before
-  const { over, early, whole } = await page(openWebGPU, {
-    ...{ kept, joins },
-    meanwhile: async (over) => {
-      before = over.count.stood
-      await over.makes.behind()
-    },
-  })
-  return {
-    for: stands.map((s) => Object.keys(s.for).length),
-    door: [kept.ahead.door, kept.ahead.ways.length],
-    early: off(early, first.whole),
-    late: off(whole, first.whole),
-    stood: before,
-    after: over.count.stood - before,
-    ...over.makes.told,
-  }
 }

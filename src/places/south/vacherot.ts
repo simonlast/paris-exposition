@@ -22,7 +22,6 @@ import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, placement, relief } from '../../kit/kit.ts'
 import { court, lawnHeight } from './gardenSites.ts'
 import { addJet } from '../../renderer/jets.ts'
-import { stirBasins } from './fountainWater.ts'
 import {
   ball,
   blend,
@@ -2165,7 +2164,6 @@ function thread(x: number, y: number, z: number, floor: number, bore: number) {
     push: new T.Vector3(x, 0, z).transformDirection(frame).multiplyScalar(0.07),
     floor: new T.Vector3(x, floor, z).applyMatrix4(frame).y,
     bore,
-    basin: stirBasins,
   })
 }
 // A46722S and A46721S: water runs over the rim of the lowest disc all round and falls into the

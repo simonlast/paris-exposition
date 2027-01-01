@@ -140,16 +140,25 @@ export function stretches(g: T.BufferGeometry, channel: string, long = 512): Pla
     let across = Infinity,
       up = Infinity,
       more = Infinity,
-      any = false
+      any = false,
+      dotted = false
     for (let i = 0; i < many; i += 3) {
       // Slivers show nothing.
       if (!(found[i] > 1e-4 * largest)) continue
+      // One that shows a single dot of the picture all over says nothing about how fine its
+      // neighbours have to be. As a picture drawn endlessly wide it kept that whole from anywhere.
+      if (!(Math.max(found[i + 1], found[i + 2]) > 1e-6)) {
+        dotted = true
+        continue
+      }
       any = true
       across = Math.min(across, found[i + 1])
       up = Math.min(up, found[i + 2])
       more = Math.min(more, Math.max(found[i + 1], found[i + 2]))
     }
     if (any) list.push({ box, across, up, more })
+    // Where nothing else hangs, nobody knows what lies round that dot, and the picture stays whole.
+    else if (dotted) list.push({ box, across: 0, up: 0, more: 0 })
   }
   return list
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { drawnAt, ratioFor, restOf, stagesOf } from '../src/renderer/dots.ts'
+import { drawnAt, paceOf, ratioFor, restOf, stagesOf } from '../src/renderer/dots.ts'
 
 const dots = (w, h, screen, rests) => Math.round((ratioFor(w, h, screen, rests) ** 2 * w * h) / 1e5) / 10
 test('a MacBook gets all of its dots at rest, and a third of them in motion', () => {
@@ -178,4 +178,91 @@ test('after a leap the first pictures of a walk tell whether half the dots have 
       0,
     )
   }
+})
+
+/** A picture with so many turns, and so many that the screen missed. Every turn tells of itself. */
+function picture(pace, now, turns, missed, given = turns, at = { x: 0, z: 0 }) {
+  for (let i = 1; i <= turns; i++) pace.turned(now + 16.7 * (i === turns ? turns + missed : i))
+  const ms = 16.7 * (turns + missed)
+  pace.took(ms, given, now + ms, at)
+  return now + ms
+}
+/** A walk of so many metres. `cost` is how long the largest part of a picture takes with that many turns and dots. */
+function paced(cost, { can = true, metres = 400 } = {}) {
+  const pace = paceOf(() => can)
+  const seen = []
+  let now = 0
+  for (let x = 0; x < metres; x += 10) {
+    pace.setsOff(1512, 982, 2, now, { x, z: 0 })
+    for (let i = 0; i < 100; i++) {
+      const every = pace.every()
+      // Each part comes with a turn of the screen.
+      const missed = Math.ceil(cost(every, pace.stage(), x) / 16.7) - 1
+      now = picture(pace, now, every, missed, every, { x: x + 0.05 * i, z: 0 })
+      seen.push(`${every}, ${pace.stage()}`)
+    }
+  }
+  const last = seen.slice(-1000)
+  const most = [...new Set(last)].sort(
+    (a, b) => last.filter((v) => v === b).length - last.filter((v) => v === a).length,
+  )
+  return { most: most[0], changes: last.filter((v, i) => i && v !== last[i - 1]).length, seen }
+}
+test('a card that falls behind gets three turns for a picture before it gets fewer dots', () => {
+  const card = (one) => (every, stage) => ({ 1: 2, 2: 1.1, 3: 0.7 })[every] * one[stage]
+  const quick = paced(card([8, 11, 14, 20]))
+  assert.equal(quick.most, '2, 2', 'two turns, and more dots than usual')
+  assert.ok(quick.changes <= 4, `it stays there, ${quick.changes} changes`)
+  const laptop = paced(card([14, 19, 28, 40]))
+  assert.equal(laptop.most, '3, 1', 'three turns with all dots')
+  assert.ok(laptop.changes <= 4, `it stays there, ${laptop.changes} changes`)
+  assert.equal(paced(card([20, 30, 40, 60])).most, '3, 0', 'fewer dots where that is not enough')
+  assert.equal(paced(card([7, 14, 20, 30]), { can: false }).most, '1, 0', 'as before without it')
+})
+test('three turns stay only where they bring more, and two come back', () => {
+  const { seen } = paced((every, stage, x) => (x < 100 && every < 3 ? 20 : 10 + 4 * (stage - 1)))
+  assert.equal(seen[900], '3, 1')
+  assert.match(seen.at(-1), /^2/)
+  // The page is late now and then, however many turns there are.
+  const pace = paceOf(() => true)
+  let now = 0,
+    three = 0
+  for (let i = 0; i < 4000; i++) {
+    const every = pace.every()
+    if (every === 3) three++
+    now = picture(pace, now, every, i % 4 ? 0 : 1)
+  }
+  assert.equal(pace.every(), 2)
+  assert.ok(three < 200, `${three} of 4000 pictures with three turns`)
+  assert.ok(pace.stage() >= 1, 'and no dots are taken away for it')
+})
+test('one late picture now and then changes nothing', () => {
+  const pace = paceOf(() => true)
+  let now = 0
+  for (let i = 0; i < 400; i++) now = picture(pace, now, 2, i % 15 ? 0 : 1)
+  assert.equal(pace.every(), 2)
+})
+test('a picture may take longer than its turns where the screen misses none', () => {
+  const pace = paceOf(() => true)
+  let now = 0
+  // Two and a half turns each, and what one sees goes on.
+  for (let i = 0; i < 2000; i++) {
+    now = picture(pace, now, i % 2 ? 2 : 3, 0, pace.every())
+    assert.equal(pace.every(), 2)
+    if (i % 100 === 0) pace.setsOff(1512, 982, 2, now, { x: i, z: 0 })
+  }
+  assert.equal(pace.stage(), 1, 'neither fewer dots nor more')
+})
+test('a card that is behind misses turns, though the page has them all', () => {
+  const pace = paceOf(() => true)
+  for (let i = 0; i < 100 && pace.every() === 2; i++) pace.turned(16.7 * i, i % 6 === 0)
+  assert.equal(pace.every(), 3)
+  // Whoever stands for a while has missed nothing.
+  const other = paceOf(() => true)
+  for (let i = 0; i < 100; i++) {
+    other.turned(500 * i)
+    other.turned(500 * i + 16.7)
+    other.turned()
+  }
+  assert.equal(other.every(), 2)
 })

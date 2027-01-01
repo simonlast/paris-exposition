@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url'
 import { withDoor } from './door.mjs'
 import { halfFiles } from './halfFiles.mjs'
 import { apart, layAway } from './home.mjs'
-import { firstThings } from './leanFiles.mjs'
 import { outlineFile } from './outlineFile.mjs'
 import { opening } from './packedFiles.mjs'
 import { roughShade } from './roughShade.mjs'
@@ -85,22 +84,6 @@ export const drawers = () =>
       .map(digestOf)
       .join(),
   )
-/** What decides on the programs that stand in for several (makeStands.mjs), besides those. */
-export const standers = () => {
-  const { shaders } = JSON.parse(readFileSync(shadeList))
-  return digest(
-    [
-      ...['blend', 'dots', 'gl', 'glsl', 'stands'].map((name) => `src/marquetry/${name}.ts`),
-      ...['door', 'makeStands', 'together/file', 'together/index'].map((name) => `tools/${name}.mjs`),
-      'tools/standsPage.js',
-      'tools/together/lay.ts',
-    ]
-      .map(digestOf)
-      .join() +
-      shaders +
-      firstNeeds('behind').join(),
-  )
-}
 // What the first view needs, in one file (makeFirst.mjs). It tells shapes by where they lie in the
 // first file of the library, which is named by all that is in it. What decides which are needed and
 // how they are written is told apart, as a list may come from another machine.
@@ -110,11 +93,8 @@ export const firstMark = () =>
     [
       'src/marquetry/chooser.ts',
       'src/marquetry/drawn.ts',
-      'src/marquetry/once.ts',
       'tools/drawnFile.mjs',
-      'tools/togetherFile.mjs',
       'tools/door.mjs',
-      'tools/farStatues.js',
       'tools/firstPage.js',
       'tools/makeFirst.mjs',
       'tools/shown.mjs',
@@ -269,28 +249,11 @@ export function library() {
             code !== 0 ? reject(Error('Could not list what the first view needs')) : resolve(),
           )
         })
-      // The door opens sooner with them, and without them as it always did.
-      if (
-        !near &&
-        !process.env.CI &&
-        !process.env.WITHOUT_SHADE &&
-        !process.env.WITHOUT_WAYS &&
-        !process.env.WITHOUT_FIRST &&
-        shadeOf().standsBy !== standers()
-      )
-        await new Promise((resolve, reject) => {
-          const child = fork(join(root, 'tools/makeStands.mjs'), {
-            env: { ...process.env, SHAPES: '', WITHOUT_WAYS: '1' },
-          })
-          child.on('exit', (code) =>
-            code !== 0 ? reject(Error('No program stands in for others in this build')) : resolve(),
-          )
-        })
       const first = process.env.WITHOUT_FIRST ? undefined : firstFile()
       const { files: squares, ...texts } = process.env.WITHOUT_SHADE ? { files: [] } : shadeOf()
       // While the ways are listed, no page may wait for an old list.
       if (process.env.WITHOUT_WAYS) delete texts.later
-      else texts.shaders = withDoor(texts.shaders, firstNeeds('behind'), texts.stands)
+      else texts.shaders = withDoor(texts.shaders, firstNeeds('behind'))
       const drawn = squares.map((file) => 'shade/' + file)
       const rough = drawn.length
         ? roughShade(
@@ -305,14 +268,11 @@ export function library() {
       // would look for plants that are not among them.
       const own = !near || (laidOut() && unchanged(cutFrom()))
       const lists = own ? JSON.parse(readFileSync(join(folder, 'lean/list.json'))) : []
-      const lean = firstThings(join(folder, 'lean'), lists).map(({ file, ...told }) => ({
+      const lean = lists.map(({ file, jobs }) => ({
         file: 'lean/' + file,
-        ...told,
+        jobs,
       }))
-      for (const { file, first } of lean) {
-        opening.scene.add(join(folder, file))
-        if (!first) opening.behind.add(join(folder, file))
-      }
+      for (const { file } of lean) opening.scene.add(join(folder, file))
       const halves = first && (await halfFiles(join(folder, files[0]), firstNeeds('late'), early))
       const names = files.map((file) => join(folder, file))
       if (halves) names[0] = halves[0]

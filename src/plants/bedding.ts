@@ -1,6 +1,7 @@
 import { atOnce } from '../marquetry/turns.ts'
 import { cutting } from '../renderer/cutting.ts'
 import * as T from 'three'
+import { opening, opensGLSL } from './opening.ts'
 import { annualPhlox, calendula, crumbs, lowLeaves } from './calendula.ts'
 import { cineraria } from './cineraria.ts'
 import { groundPicture } from '../places/city/groundPicture.ts'
@@ -14,7 +15,7 @@ import type { ForPool } from '../renderer/around.ts'
 import { NearLeaves, reached, type Plant } from './nearLeaves.ts'
 import { nearShape } from './nearShapes.ts'
 import { needles } from './sprigs.ts'
-import { closeCity, placement, reflectedCity } from '../kit/kit.ts'
+import { closeCity, leavesInGlass, placement, roughPlants } from '../kit/kit.ts'
 import { lampShadow } from '../places/bridge/bridgeLights.ts'
 import {
   ageratum,
@@ -2721,11 +2722,12 @@ function beddingMaterial(clock: { value: number }) {
   m.defines = { ...m.defines, SUN_TAPS: 12, SUN_STEP: '0.' }
   m.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
+    shader.uniforms.opening = opening
     shader.uniforms.reached = reached
     shader.uniforms.tussocks = { value: tussocks() }
     shader.uniforms.cityPlan = { value: groundPicture.value ?? tussocks() }
     shader.vertexShader =
-      `attribute vec4 tone, data, dim, seat; uniform float summerTime; uniform vec4 reached;
+      `${opensGLSL}attribute vec4 tone, data, dim, seat; uniform float summerTime; uniform vec4 reached;
        varying vec3 vTone; varying vec4 vPlant; varying vec2 vStrand;\n` +
       '#define TUFT_LOD(s) 0.\nuniform sampler2D cityPlan;\n' +
       tussockGLSL +
@@ -2805,7 +2807,7 @@ function beddingMaterial(clock: { value: number }) {
         if(dim.y>0.) {
           // Every leaf has a rank. Those above the share that belongs to this
           // distance have closed, and the others have grown to cover for them.
-          float lens=clamp(1.921/projectionMatrix[1][1],.12,1.4);
+          float lens=clamp(OPENS,.12,1.4);
           float away=lens*distance(cameraPosition,instanceMatrix[3].xyz);
           float left=pow(127.5*dim.y/clamp(away,.1,${remote}.),3.984*dim.z);
           float size=pow(min(1.,left),-.46)*(1.-smoothstep(.85*left,left,seat.w));
@@ -2814,7 +2816,7 @@ function beddingMaterial(clock: { value: number }) {
         // Leaves within arm's reach have a mesh of their own.
         if(dim.w>.25 && seat.w>=0. && (kind<.5 || (dim.w<.75 && seat.w>0.)) && data.y>0. && distance((instanceMatrix*vec4(root,1.)).xyz,reached.xyz)<reached.w) transformed=root;
         // Farther off the wind moves a leaf by less than half a dot, and it need not be worked out.
-        float still=smoothstep(30.,45.,distance(cameraPosition,instanceMatrix[3].xyz)*1.921/projectionMatrix[1][1]);
+        float still=smoothstep(30.,45.,distance(cameraPosition,instanceMatrix[3].xyz)*OPENS);
         if(summerTime>0. && still<1.){
           vec3 world=(instanceMatrix*vec4(transformed,1.)).xyz;
           float phase=dot(world.xz,vec2(-.16,.07))+.74*summerTime;
@@ -2832,9 +2834,9 @@ function beddingMaterial(clock: { value: number }) {
         if(stand<=0.) transformed-=vec3(.0024*normal.x,.3,.0024*normal.z);`,
         )
         .replace('#include <color_vertex>', '')
-    // Most leaves are smaller than a dot (src/marquetry/glsl.ts).
+    // Most leaves are smaller than a dot (src/marquetry/corners.ts).
     shader.fragmentShader =
-      '#pragma centroid\n#define SMALL_AT_CORNERS\n#define SOFT_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
+      '#define SMALL_AT_CORNERS\n#define SOFT_TURF abs(vPlant.y-4.)<.5\nvarying vec2 vStrand;\n' +
       dapple +
       veins +
       rootSun +
@@ -3311,6 +3313,7 @@ const always = (
   mesh.geometry.setAttribute('dim', new T.InstancedBufferAttribute(dim, 4, true))
   // As no leaf grows, only the wind carries it: .4 times .03 and .004 along each axis.
   mesh.geometry.userData.moves = 0.016
+  if (!small.has(kind)) mesh.layers.enable(leavesInGlass)
   scene.add(mesh)
   return {
     /** Nothing of it is asked for from farther than this. */
@@ -3481,7 +3484,9 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
     // The sun and the mirrors only need the lightest plant. Clipped tiles lie
     // on a core that already casts.
     sketches[0].castShadow = kind !== 'box' && kind !== 'dwarfBox' && kind !== 'yew'
-    if (!small.has(kind)) sketches[1].layers.enable(reflectedCity)
+    if (!small.has(kind)) sketches[1].layers.enable(roughPlants)
+    // Glass mirrors the plants themselves, which get simpler with their size in the mirror.
+    if (!small.has(kind) && !pieces) sketches[0].layers.enable(leavesInGlass)
     sketches[0].layers.enable(lampShadow)
     const ball = sketches[0].boundingSphere!
     const plot: Plot = {

@@ -2,9 +2,7 @@ name: Trace the soft light in the air
 # The soft light of the walk in cells of the air (docs/soft-light.md), and that of the leaves. In the message of a
 # commit that changes a file named below:
 # [trace air] writes down the fair as it stands and traces all of it, square by square on eight machines.
-# [write fair] only writes it down, for a trace to come.
 # [trace air of 123] takes the fair that run 123 wrote down. [air squares 0,-64,64 64,-64,64] takes only those.
-# [trace air of 123 apart ONE.light OTHER.light] asks only the cells whose light those two traces put over a stop apart.
 # [send air of 456] joins what run 456 traced and sends it to the bucket. Its log tells the names for
 # src/baked/softLight.json, which ?air=NAME also takes.
 # [lay air of 456] lays what run 456 traced over the light that src/baked/softLight.json names, and sends that.
@@ -21,7 +19,7 @@ env:
   GH_TOKEN: ${{ github.token }}
 jobs:
   scene:
-    if: contains(github.event.head_commit.message, '[trace air]') || contains(github.event.head_commit.message, '[write fair]')
+    if: contains(github.event.head_commit.message, '[trace air]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -76,26 +74,14 @@ jobs:
           wc -l < .test/squares
           [ -s .test/squares ]
           mkdir -p .test/air
-          apart=$(grep -oP '\[trace air of \d+ apart \K\S+ [^\]\s]+' <<< "$TOLD" || true)
-          two=
-          if [ -n "$apart" ]; then
-            home=$(python3 -c "import json; print(json.load(open('src/baked/softLight.json'))['home'])")
-            mkdir -p .test/kept
-            for name in $apart; do
-              curl -fsS -o ".test/kept/$name" "$home$name"
-              store=$(python3 -c "import gzip, json, sys; a = gzip.open(sys.argv[1]).read(); print(json.loads(a[4:4 + int.from_bytes(a[:4], 'little')])['file'])" ".test/kept/$name")
-              curl -fsS -o ".test/kept/$store" "$home$store"
-              two="$two${two:+,}.test/kept/$name,.test/kept/$store"
-            done
-          fi
           # Every eighth, so that each machine has easy ones and hard ones.
           awk 'NR % 8 == ${{ matrix.share }}' .test/squares | while read square; do
             # What is left when the time is up can be asked for by itself.
             [ $SECONDS -gt 19000 ] && echo "left out: $square" && continue
             echo "== $square, $SECONDS s"
             to=.test/air/${square//[:,]/_}
-            python3 $air .test/layout/eyes.npy $to.npz --square=$square ${two:+--apart=$two} < /dev/null || echo "failed: $square"
-            [ -n "$two" ] || python3 tools/light/air/crowns.py .test/layout/eyes.npy $to --square=$square < /dev/null || echo "failed, leaves: $square"
+            python3 $air .test/layout/eyes.npy $to.npz --square=$square < /dev/null || echo "failed: $square"
+            python3 tools/light/air/crowns.py .test/layout/eyes.npy $to --square=$square < /dev/null || echo "failed, leaves: $square"
           done
       - uses: actions/upload-artifact@v7
         with:
@@ -106,7 +92,6 @@ jobs:
           retention-days: 14
   join:
     needs: trace
-    if: ${{ !failure() && !cancelled() && needs.trace.result == 'success' && !contains(github.event.head_commit.message, ' apart ') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

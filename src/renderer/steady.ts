@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { farGLSL, lasts, partsOf, tiles } from '../marquetry/arrivals.ts'
 
 export const squeezing = `
    // Compare and blend in display-like brightness. In linear light one glint
@@ -23,6 +24,50 @@ export const freshness = `
    }
 `
 
+/**
+ * Tells where in the picture something has just come that one would see change, for each tile (joined.ts).
+ * There what was seen before passes over into it, instead of being taken for something that has moved.
+ */
+export const comers: {
+  ask?: (eye: T.PerspectiveCamera, time: number) => Uint8Array<ArrayBuffer> | undefined
+} = {}
+
+/** A part of the picture in rectangles, which can be others in each picture. */
+function partOf(material: T.Material) {
+  const most = 512
+  const corners = new T.BufferAttribute(new Float32Array(12 * most), 3).setUsage(T.DynamicDrawUsage)
+  const squares = new T.BufferGeometry().setAttribute('position', corners)
+  squares.setIndex(
+    Array.from({ length: most }, (_, n) => [0, 1, 2, 2, 1, 3].map((k) => 4 * n + k)).flat(),
+  )
+  const mesh = new T.Mesh(squares, material)
+  mesh.frustumCulled = false
+  const [wide, high] = tiles
+  let laid: number[][] | undefined
+  return {
+    mesh,
+    most,
+    lay(parts: number[][]) {
+      mesh.visible = parts.length > 0
+      squares.setDrawRange(0, 6 * parts.length)
+      if (!parts.length || parts === laid) return
+      laid = parts
+      parts.forEach(([x0, y0, x1, y1], n) => {
+        for (let k = 0; k < 4; k++)
+          corners.setXY(
+            4 * n + k,
+            (2 * (k & 1 ? x1 : x0)) / wide - 1,
+            (2 * (k & 2 ? y1 : y0)) / high - 1,
+          )
+      })
+      corners.clearUpdateRanges()
+      corners.addUpdateRange(0, 12 * parts.length)
+      corners.needsUpdate = true
+    },
+  }
+}
+const allOfIt = [[0, 0, ...tiles]]
+
 // Leaves, blades of grass and window bars thinner than a pixel light up and go
 // out as the eye moves. The scene stands still, so the depth of a pixel tells
 // where it was in the frame before. Blend with what was seen there.
@@ -36,6 +81,8 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     })
   let now = make(),
     past = make()
+  const came = new T.DataTexture(new Uint8Array(2 * tiles[0] * tiles[1]), ...tiles, T.RGFormat)
+  came.magFilter = came.minFilter = T.LinearFilter
   const uniforms = {
     ...shared,
     past: { value: past.texture },
@@ -49,15 +96,25 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     scarce: { value: 0 },
     // How many dots the scene lacked along each side for one it had, in what the picture still holds.
     lacked: { value: 0 },
+    // Where something has just come, and how much of the time it has this picture takes. 0 if nothing has.
+    arrived: { value: came as T.Texture },
+    takes: { value: 0 },
+    // From the last clip space to that of this frame, and whether they differ.
+    forth: { value: new T.Matrix4() },
+    walks: { value: false },
   }
-  const quad = new T.Mesh(
-    new T.PlaneGeometry(2, 2),
-    new T.ShaderMaterial({
-      uniforms,
-      depthTest: false,
-      depthWrite: false,
-      vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 st;uniform sampler2D drawn,past;uniform highp sampler2D calm;
+  // To pass over costs half a millisecond for a whole picture, and while one walks something comes nearly always,
+  // but only here and there. So each program draws its own part of the picture, and nothing is drawn twice.
+  const [plain, passing] = [false, true].map(
+    (comes) =>
+      new T.ShaderMaterial({
+        uniforms,
+        defines: comes ? { COMES: 1 } : {},
+        depthTest: false,
+        depthWrite: false,
+        vertexShader:
+          'varying vec2 st;void main(){st=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
+        fragmentShader: `varying vec2 st;uniform sampler2D drawn,past;uniform highp sampler2D calm;
    uniform vec2 depth,pixels;uniform float fresh,gain,scarce;
    ${squeezing}
    ${freshness}
@@ -78,6 +135,32 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
    }
    // A picture that was laid out larger is squeezed already, and holds the roots.
    vec3 light(vec3 c){return scarce>0.?c*c:squeeze(c);}
+#ifdef COMES
+   uniform highp sampler2D arrived,stood;uniform highp mat4 forth;uniform bool walks;uniform float takes;
+   ${farGLSL}
+   // How far off the nearest was that stood here in the last picture, and where. The picture before is read
+   // from two dots to each side, and each of these tells of one more.
+   vec3 before(vec2 u){
+    ivec2 size=textureSize(stood,0),at=ivec2(u*vec2(size));
+    vec3 near=vec3(u,0.);
+    for(int k=0;k<4;k++){
+     ivec2 one=clamp(at+ivec2(k&1,k>>1)*2-1,ivec2(0),size-1);
+     float z=texelFetch(stood,one,0).z;
+     if(z>near.z)near=vec3((vec2(one)+.5)/vec2(size),z);
+    }
+    return vec3(near.xy,1./max(1e-6,near.z));
+   }
+   // Whether that still stands, only elsewhere in this one: a post that one walks past. Then it is no older
+   // state of what shows here now. It is asked of every dot and not of fewer: a stem left a row of echoes.
+   bool walkedPast(vec2 u,float near,float expected){
+    if(abs(near-expected)<.03*expected)return false;
+    vec4 q=forth*vec4(u*2.-1.,(1./near-depth.y)/depth.x*2.-1.,1.);
+    if(q.w<=0.)return true;
+    float far=q.w*near;
+    ivec2 size=textureSize(calm,0);
+    return abs(texelFetch(calm,clamp(ivec2((q.xy/q.w*.5+.5)*vec2(size)),ivec2(0),size-1),0).z*far-1.)<.03;
+   }
+#endif
    void main(){
     // Occlusion belongs to skylight. Leave most of a sunlit surface alone.
     ivec2 at=ivec2(gl_FragCoord.xy),last=textureSize(drawn,0)-1;
@@ -105,15 +188,31 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
     vec3 mean=sum/5.,spread=sqrt(max(vec3(0.),square/5.-mean*mean))*(scarce>0.?1.7:1.5);
     vec4 kept=seen(u,vec2(last+1));
     vec3 old=squeeze(kept.rgb);
-    // What the surroundings do not show was hidden or has moved.
+    // What the surroundings do not show was hidden or has moved, or it is what stood here until now.
+    // That goes over evenly, in the time that is left for it.
+#ifdef COMES
+    vec2 come=textureLod(arrived,st,0.).rg;
+    float left=come.x,over=step(.004,left),far=farOf(come.y);
+    if(over>0.){
+     // Neither what shows here now nor what did before is as near as what has come.
+     vec3 near=before(u);
+     if((told.z*far<1.&&near.z>far)||(walks&&walkedPast(near.xy,near.z,was.z/told.z)))over=0.;
+    }
+#endif
     vec3 away=(old-mean)/max(spread,vec3(1e-4));
-    old=mean+(old-mean)/max(1.,max(away.x<0.?-away.x:away.x,max(abs(away.y),abs(away.z))));
+    vec3 bound=mean+(old-mean)/max(1.,max(away.x<0.?-away.x:away.x,max(abs(away.y),abs(away.z))));
     float held=clamp(kept.a,dim-.35,dim+.35);
+#ifdef COMES
+    bound=mix(bound,old,over);held=mix(held,kept.a,over);
+    part=mix(part,min(1.,takes/max(left,.004)),over);
+#endif
+    old=bound;
     gl_FragColor=vec4(expand(mix(old,here,part)),mix(held,dim,part));
    }`,
-    }),
+      }),
   )
-  quad.frustumCulled = false
+  const [rest, some] = [partOf(plain), partOf(passing)]
+  const quad = new T.Group().add(rest.mesh, some.mesh)
   // Matched to the same view drawn sixteen times finer.
   const sharpen = 0.7
   const screen = new T.OrthographicCamera()
@@ -179,9 +278,24 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
         : eases
           ? 1 - Math.exp(-T.MathUtils.clamp(time - then, 8, 50) / easing)
           : 0.5
+      const told = comers.ask?.(camera, time),
+        comes = known ? told : undefined
+      uniforms.takes.value = comes ? T.MathUtils.clamp(time - then, 4, 50) / lasts : 0
+      if (comes) {
+        came.image.data!.set(comes)
+        came.needsUpdate = true
+        uniforms.forth.value.copy(uniforms.back.value).invert()
+        uniforms.walks.value = !stands
+      }
       then = time
       // Pictures come slowly to an eye at rest, so ask for the next one until all is in.
-      if (known && eases) queueMicrotask(() => void globalThis.dispatchEvent?.(new Event('picture')))
+      if (known && (eases || comes))
+        queueMicrotask(() => void globalThis.dispatchEvent?.(new Event('picture')))
+      const parts = comes && partsOf(comes)
+      const many = !!parts && Math.max(parts[0].length, parts[1].length) > some.most
+      rest.lay(many ? [] : (parts?.[0] ?? allOfIt))
+      // The first picture after a cut takes that one as well, so that it is made before anything comes.
+      some.lay(many || (!known && comers.ask) ? allOfIt : (parts?.[1] ?? []))
       renderer.setRenderTarget(now)
       renderer.render(quad, screen)
       // At rest the blend settles on the plain picture, which is sharp by itself.

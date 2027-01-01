@@ -21,6 +21,7 @@ export const slow = [
   'flight',
   'mooredBoats',
   'lawns',
+  'signsRest',
   'acropole',
   'batik',
   'openings',

@@ -32,7 +32,7 @@ test('what shows nothing at the gate comes last, in its own order', () => {
 
 test('what a Mac counted decides on what comes behind the door', () => {
   const inEye = (name) => ({ ...wayOf(name), multisample: { count: 4 } })
-  const names = ['wall', 'floor', 'hidden', 'street']
+  const names = ['wall', 'floor', 'joined hidden', 'joined street']
   const ways = [...names.map(inEye), ...['light', 'joined', 'joined shade'].map(wayOf)]
   const read = (name) => (name.startsWith('joined') ? `${name} joinedShift` : name)
   const keys = (...some) => some.map((i) => keyOf(ways[i], read))
@@ -44,6 +44,15 @@ test('what a Mac counted decides on what comes behind the door', () => {
     standing: keys(0, 1),
   }
   assert.deepEqual(behindOf({ ways }, read, count), [ways[3], ways[2], ways[5]].map(markOf))
+  // What draws one thing alone comes before them, the short ones first: nothing stands in for it.
+  const alone = ['a long text for a statue', 'pool'].map((module) => ({
+    ...inEye(module),
+    fragment: { module, entryPoint: 'main', targets: [] },
+  }))
+  assert.deepEqual(
+    behindOf({ ways: [...ways.slice(0, 5), ...alone] }, read, count),
+    [alone[1], alone[0], ways[3], ways[2]].map(markOf),
+  )
   // A count that knows them by other names is of no use.
   assert.deepEqual(behindOf({ ways }, read, { ...count, standing: ['other'] }), [])
 })
@@ -101,70 +110,4 @@ test('a draw may be left out until its program is made, but never for good', asy
   assert.ok(sky.over)
   assert.deepEqual(drawn('sky', true), { code: 'sky' })
   assert.equal(drawn('lamp', true).at, 'once')
-})
-
-test('what a picture lacks is made first, and whoever waits has more made at a time', async () => {
-  const asked = []
-  let made = []
-  const device = {
-    createBindGroupLayout: (text) => ({ text }),
-    createPipelineLayout: () => ({}),
-    createShaderModule: ({ code }) => ({ code, getCompilationInfo: async () => ({ messages: [] }) }),
-    createRenderPipeline: () => ({ at: 'once' }),
-    createRenderPipelineAsync: ({ vertex }) => {
-      asked.push(vertex.module.code.split('\n').at(-1))
-      return new Promise((done) => made.push(() => done({ code: vertex.module.code })))
-    },
-  }
-  const makes = bench(device)
-  const names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
-  const turn = (ms = 20) => new Promise((done) => setTimeout(done, ms))
-  await makes.ahead({ layouts: file.layouts, ways: names.map(wayOf), door: 0 }, (name) => name)
-  assert.deepEqual(asked, [])
-  const asks = (name) =>
-    makes.pipeline(
-      {
-        ...wayOf(name),
-        layout: makes.layout([makes.group({ entries: [] })]),
-        vertex: { ...wayOf(name).vertex, module: makes.shader(name) },
-      },
-      true,
-    )
-  const drawn = (name) => {
-    const way = asks(name)
-    // Nobody stands in for it (stands.ts), so the picture lacks it.
-    if (isComing(way)) makes.leave(way)
-    return way
-  }
-  let ended = 0
-  const end = () => ended++
-  void makes.behind(1).then(end)
-  await turn()
-  assert.deepEqual(asked, ['a'])
-  // What a picture lacks goes before what another program draws for the time being.
-  asks('e').stood = true
-  const lacked = drawn('g')
-  assert.ok(isComing(lacked))
-  made.shift()()
-  await turn()
-  assert.deepEqual(asked, ['a', 'g'])
-  // Somebody waits: three at a time, and all at once.
-  void makes.behind(3, true).then(end)
-  await turn()
-  assert.deepEqual(asked, ['a', 'g', 'e', 'b'])
-  while (made.length) {
-    for (const one of made.splice(0)) one()
-    await turn()
-  }
-  assert.deepEqual([...asked].sort(), names)
-  assert.equal(ended, 2)
-  assert.ok(lacked.over && !isComing(drawn('g')))
-  // More that a second file knows.
-  await makes.ahead({ layouts: file.layouts, ways: ['h', 'i'].map(wayOf), door: 0 }, (name) => name)
-  void makes.behind().then(end)
-  await turn()
-  assert.equal(asked.at(-1), 'i')
-  made.shift()()
-  await turn()
-  assert.equal(ended, 3)
 })

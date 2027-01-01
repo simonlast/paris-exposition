@@ -6,7 +6,6 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { digest, folder } from './library.mjs'
 import { keyOf } from './shown.mjs'
-import { withStands } from './together/file.mjs'
 
 /** One way of drawing in a file of shaders, by all that it is made of. */
 export const markOf = (way) => digest(JSON.stringify(way)).slice(0, 16)
@@ -23,7 +22,9 @@ export function doorOf({ layouts, ways }, behind) {
 /**
  * The marks of those that a page need not wait for, by what a Mac counted (shown.mjs): `drawn` is
  * all that it drew with, `ever` what put a dot anywhere, `standing` what did so while one stands at
- * the open door. First what the walk from there needs, then what is hidden at the gate.
+ * the open door. First what draws one thing alone, such as the water of a pool: without it whoever leaps
+ * there sees a hole, and of a joined group others are there. The short ones come before the long, so that as
+ * few as possible are missing at any time. Then what the walk needs, then what is hidden at the gate.
  */
 export function behindOf({ ways }, read, { drawn, ever, standing }) {
   const [all, before, there] = [drawn, ever, standing].map((keys) => new Set(keys))
@@ -36,23 +37,25 @@ export function behindOf({ ways }, read, { drawn, ever, standing }) {
     // out of such a picture. The page would make any other on the spot.
     return !before.has(key) && read(vertex.module).includes('joinedShift')
   }
+  const alone = ({ vertex }) => !read(vertex.module).includes('joinedShift')
+  const long = ({ fragment }) => (fragment ? read(fragment.module).length : 0)
   const last = told.filter(waits)
-  return [...last.filter(({ key }) => !all.has(key)), ...last.filter(({ key }) => all.has(key))].map(
-    ({ way }) => markOf(way),
-  )
+  const joined = last.filter(({ way }) => !alone(way))
+  return [
+    ...last.filter(({ way }) => alone(way)).sort((a, b) => long(a.way) - long(b.way)),
+    ...joined.filter(({ key }) => !all.has(key)),
+    ...joined.filter(({ key }) => all.has(key)),
+  ].map(({ way }) => markOf(way))
 }
 
 /** Writes the file of shaders once more in that order, and tells where it lies from there. */
-export function withDoor(file, behind, stands) {
-  if (!file || !(behind?.length || stands)) return file
-  const read = (name) => JSON.parse(readFileSync(join(folder, 'shade', name)))
-  const plain = read(file)
-  if (!plain.ahead) return file
-  const inOrder = { ...plain, ahead: doorOf(plain.ahead, behind ?? []) }
-  const kept = stands ? withStands(inOrder, read(stands)) : inOrder,
-    { ahead } = kept
+export function withDoor(file, behind) {
+  if (!file || !behind?.length) return file
+  const kept = JSON.parse(readFileSync(join(folder, 'shade', file)))
+  if (!kept.ahead) return file
+  const ahead = doorOf(kept.ahead, behind)
   if (ahead.door === ahead.ways.length) return file
-  const text = JSON.stringify(kept)
+  const text = JSON.stringify({ ...kept, ahead })
   const name = `shaders-door-${digest(text).slice(0, 12)}.json`
   mkdirSync(join(folder, 'door'), { recursive: true })
   writeFileSync(join(folder, 'door', name), text)

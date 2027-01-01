@@ -15,11 +15,19 @@ export const core =
 export const cutting = !!core
 /** Whether the card is spoken to with WebGPU. */
 export const byWebGPU = !!asked?.has('gpu') || (usual && cutting && !asked?.has('core'))
+// Whoever was sent to the old way (`goOld`) is not kept there: the next load asks for the card again.
+if (asked?.has('fell') && typeof history !== 'undefined') {
+  const here = new URL(location.href)
+  here.searchParams.delete('core')
+  here.searchParams.delete('fell')
+  history.replaceState(history.state, '', here)
+}
 /** Go on in the old way, for a browser that has WebGPU but gets no card. False if a way was asked for. */
 export function goOld() {
   if (!byWebGPU || asked?.has('core')) return false
   const to = new URL(location.href)
   to.searchParams.set('core', 'old')
+  to.searchParams.set('fell', '')
   location.replace(to)
   return true
 }

@@ -26,8 +26,8 @@ import { probe } from './switches.ts'
 export interface Drawn {
   /** Draws only where it stands and which triangle it is (shows.ts). */
   bare?: GPURenderPipeline
-  /** The same finish at the corners, for its small triangles. */
-  small?: GPURenderPipeline
+  /** The same finish at the corners, for its small triangles. Until it is made they keep their dots. */
+  small?: { made?: GPURenderPipeline }
   program: {
     data: { i: Int32Array }[]
     numbers?: GPUBindGroupLayout
@@ -44,6 +44,8 @@ export interface Drawn {
   into: GPURenderBundleEncoderDescriptor
   /** The pictures it takes. */
   uses: object[]
+  /** The same draw for another list, which goes its own way from now on. None if something it takes is gone. */
+  with(own: Own): Drawn | undefined
   /** Whether all it takes is still there. A picture that was only made anew is taken up. */
   holds: () => boolean
 }
@@ -61,9 +63,7 @@ type Kept = {
   fields: Field[]
   /** Where its numbers are among all, in words, one place for each stage. */
   at: number[]
-  /** How often it was drawn the usual way. */
-  times: number
-  /** Known well enough to be repeated. */
+  /** Drawn the usual way in a picture before this one, so it can be repeated. */
   ripe: boolean
   /** The part that it is in. */
   part: number
@@ -88,6 +88,8 @@ type Kept = {
    * that it had, followed by the one it has.
    */
   changed: number[]
+  /** Whether it is written down with its finish at the corners too, for its small triangles. */
+  small: boolean
   /** The values it holds together with others, by field, while it is repeated. */
   holds?: (Held | undefined)[]
 }
@@ -96,6 +98,23 @@ type Held = { value: Int32Array; many: number; at: number }
 /** One name in a program: its number, and where its value is, in each stage that has it. */
 type Field = { id: number; stage: number; words: Uint32Array; places: Place[] }
 type Place = { stage: number; words: Uint32Array }
+/** What a camera has for itself: the corners it draws, how many, and a picture in place of another. */
+export type Own = { index: GPUBuffer; args: GPUBuffer; pictures: Map<object, object> }
+/** What one list knows, for another to begin with. */
+type Known = {
+  kept: [number, Kept][]
+  ways: number[]
+  numbers: Int32Array<ArrayBuffer>
+  used: number
+  frame: number
+  empty: [Drawn['program'], number[][]][]
+  /** Which draws are watched for each name, or nothing if that has to be found out anew. */
+  watched?: (Kept[] | undefined)[]
+  few: boolean
+  apart: Apart[]
+}
+/** Of a name whose values came apart: how often, when last, and when they are held together again. */
+type Apart = { times: number; last: number; until: number } | undefined
 /** What a name does: nobody saw it change, it changes for all alike, or for one alone. */
 const still = 0,
   shared = 1,
@@ -107,13 +126,22 @@ const quiet = 64
 // picture that sharpens does so in every frame for a while, so whatever shows it moves to these.
 // What gets another one only now and then stays, or these few parts would soon hold half of all.
 const restless = 8
+/** So many parts at most are written down again in one picture for finishes that only save time. */
+const refined = 2
 const parts = quiet + restless
+/**
+ * So many parts are written down in each picture for the side that has its turn when something moves. Without
+ * that the first picture after a rest wrote all of them at once, which took it some 40 ms in a large scene.
+ */
+const early = 2
 /** Within how many frames it has to change twice. */
 const often = 3
 /** For how many frames nothing of it may have changed before it goes back. */
 const settled = 20
 const block = 64
 const rest = 600
+/** Values may come apart so often, each time within `rest` frames of the last, before draws keep a name for themselves. */
+const patience = 3
 
 /** Where a value is among the numbers of its stage, in words. */
 function* wordsOf({ offset, stride, count, rows, columns }: Span) {
@@ -143,7 +171,8 @@ type Side = {
   buffer?: GPUBuffer
   /** Programs may share a layout, but each has blocks of its own size. */
   groups: Map<Drawn['program'], GPUBindGroup>
-  bundles: (Bundles | undefined)[]
+  /** Without `full` where only the finishes have to be written down again. */
+  bundles: ((Omit<Bundles, 'full'> & Partial<Bundles>) | undefined)[]
   /** What the card takes to write what many hold together. */
   writes?: GPUBindGroup
   /** Whether all numbers are others, those of which draws, and what is held together. */
@@ -152,7 +181,11 @@ type Side = {
   turned: boolean
 }
 
-export function againOn(device: GPUDevice) {
+export function againOn(
+  device: GPUDevice,
+  /** Destroys something once all is handed over that may still be drawn from it. */
+  drop: (thing?: { destroy(): void }) => void,
+) {
   let pipeline: GPUComputePipeline | undefined
   // Names get numbers, as there are a hundred in each program and a few draws are compared
   // whole in every frame.
@@ -184,20 +217,24 @@ export function againOn(device: GPUDevice) {
    * One list, for one camera. `likely` are names of numbers that will change. With `shows`
    * whatever can be drawn bare draws only the triangles that show.
    */
-  return function repeats(likely: string[] = [], shows?: Shows) {
-    const kept = new Map<number, Kept>()
+  return function repeats(likely: string[] = [], shows?: Shows, from?: Known) {
+    const kept = new Map<number, Kept>(from?.kept)
     /** What each name does. One that is not in it yet is still. */
-    const ways: number[] = []
+    const ways: number[] = [...(from?.ways ?? [])]
     for (const name of likely) ways[idOf(name)] = shared
     /** The draws that are watched for a name. */
-    let watched: (Kept[] | undefined)[] = []
-    let numbers = new Int32Array(1 << 16),
-      used = 0,
+    let watched: (Kept[] | undefined)[] = from?.watched ?? []
+    const apart: Apart[] = [...(from?.apart ?? [])]
+    /** When all were last asked for a name that nobody watches, and how long that is not done again. */
+    let asked = -rest,
+      pause = settled
+    let numbers = from?.numbers ?? new Int32Array(1 << 16),
+      used = from?.used ?? 0,
       turn = 0,
-      frame = 0,
-      watching = false,
+      frame = from?.frame ?? 0,
+      watching = !!from?.watched,
       /** Whether a name is watched by fewer than two, so that whoever comes may be needed. */
-      few = true,
+      few = from?.few ?? true,
       /** Everything is drawn the usual way: in this frame, and in the next one. */
       whole = false,
       wholeNext = false,
@@ -260,8 +297,9 @@ export function againOn(device: GPUDevice) {
     const anewWith = (part: number) => sides.forEach(({ bundles }) => (bundles[part] = undefined))
     const anewAll = () => sides.forEach((one) => (one.bundles = []))
     /** Places among the numbers that nobody has any more. */
-    const empty = new Map<Drawn['program'], number[][]>()
-    const told = { repeated: 0, usual: 0, own: 0, watched: 0, made: 0 }
+    const empty = new Map<Drawn['program'], number[][]>(from?.empty)
+    /** `searched` is how often it was found out whom to watch, which goes through every number of all. */
+    const told = { repeated: 0, usual: 0, own: 0, watched: 0, made: 0, searched: 0 }
     const repeated = (k: Kept) => k.ripe && !k.own && !k.watched && !k.asked
     function join(k: Kept) {
       k.holds = k.fields.map(({ id, stage, words }) => {
@@ -284,14 +322,17 @@ export function againOn(device: GPUDevice) {
       listed = false
       touch(k)
     }
+    /** Puts a value where a draw has it, in each stage. */
+    function lie(k: Kept, f: number, value: Int32Array, into = numbers) {
+      for (const { stage, words } of k.fields[f].places)
+        for (let i = 0; i < words.length; i++) into[k.at[stage] + words[i]] = value[i]
+    }
     // It takes back what it held together with others.
     function part(k: Kept) {
       k.holds!.forEach((one, f) => {
         if (!one) return
-        const { id, places } = k.fields[f]
-        for (const { stage, words } of places)
-          for (let i = 0; i < words.length; i++) numbers[k.at[stage] + words[i]] = one.value[i]
-        const all = held[id]
+        lie(k, f, one.value)
+        const all = held[k.fields[f].id]
         if (--one.many || !all?.includes(one)) return
         all.splice(all.indexOf(one), 1)
         wasted += one.value.length
@@ -332,7 +373,7 @@ export function againOn(device: GPUDevice) {
       targets = n / 2
       const room = (old: GPUBuffer | undefined, bytes: number) => {
         if (old && old.size >= bytes && old.size < 4 * bytes) return old
-        old?.destroy()
+        drop(old)
         return device.createBuffer({
           size: Math.max(256, 8 * Math.ceil((1.5 * bytes) / 8)),
           usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -368,6 +409,19 @@ export function againOn(device: GPUDevice) {
       device.queue.submit([encoder.finish()])
     }
 
+    /** Where the numbers of a side lie. With a larger place all that draws from it is written down anew. */
+    function roomFor(side: Side) {
+      if (side.buffer && side.buffer.size >= numbers.byteLength) return side.buffer
+      drop(side.buffer)
+      side.writes = undefined
+      side.groups.clear()
+      side.bundles = []
+      side.moved = true
+      return (side.buffer = device.createBuffer({
+        size: numbers.byteLength,
+        usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      }))
+    }
     /** Give the card all numbers that it lacks. */
     function send() {
       const lacks = ({ buffer, moved, touched, turned }: Side) =>
@@ -375,18 +429,7 @@ export function againOn(device: GPUDevice) {
       if (!lacks(side)) return
       if (side.buffer && !probe?.waits) side = sides[1 - sides.indexOf(side)]
       const { touched } = side
-      if (!side.buffer || side.buffer.size < numbers.byteLength) {
-        side.buffer?.destroy()
-        side.buffer = device.createBuffer({
-          size: numbers.byteLength,
-          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
-        })
-        side.writes = undefined
-        side.groups.clear()
-        side.bundles = []
-        side.moved = true
-      }
-      const { buffer } = side
+      const buffer = roomFor(side)
       // Each call costs as much as sixteen kilobytes and more.
       if (side.moved || 4 * touched.size > kept.size)
         device.queue.writeBuffer(buffer, 0, numbers, 0, used)
@@ -430,6 +473,7 @@ export function againOn(device: GPUDevice) {
       if (a.words.length !== b.words.length) return false
       const mine = k.holds?.[f]?.value,
         other = l.holds?.[g]?.value
+      if (mine && mine === other) return true
       const at = k.at[a.stage],
         to = l.at[b.stage]
       for (let i = 0; i < a.words.length; i++)
@@ -439,10 +483,21 @@ export function againOn(device: GPUDevice) {
           return false
       return true
     }
+    /** A number that is the same for equal values, and seldom for others. */
+    function markOf(k: Kept, f: number) {
+      const { stage, words } = k.fields[f]
+      const mine = k.holds?.[f]?.value,
+        at = k.at[stage]
+      let mark = words.length
+      for (let i = 0; i < words.length; i++)
+        mark = Math.imul(mark ^ (mine ? mine[i] : numbers[at + words[i]]), 0x01000193) ^ (mark >>> 15)
+      return mark
+    }
     // Two for each value that several draws have for a name, and few in all. A camera's matrix is
     // one value for all that stands as it was built, and another for all that is mirrored.
     function watch() {
       watching = true
+      told.searched++
       const before = new Set([...kept.values()].filter((k) => k.watched))
       for (const k of before) k.watched = false
       watched = []
@@ -450,46 +505,64 @@ export function againOn(device: GPUDevice) {
         if (way === shared) watched[id] = []
       })
       for (const id of common()) watched[id] = []
-      type Group = { id: number; in: Kept; f: number; many: number; by: number }
+      type Group = { id: number; in: Kept; f: number; many: number; by: number; asks: boolean }
       const groups: Group[][] = []
-      const members: { k: Kept; groups: Group[] }[] = []
+      /** By name: those whose values have the same mark. */
+      const marked: Map<number, Group[]>[] = []
+      // Those that hold a value together are alike, so only the first of them is looked at.
+      const holding = new Map<Held, Group>()
+      const members: { k: Kept; groups: Group[]; most: number }[] = []
       for (const k of kept.values()) {
         if (k.own) continue
         const mine: Group[] = []
         for (let f = 0; f < k.fields.length; f++) {
           const { id } = k.fields[f]
           if (!watched[id]) continue
+          const value = k.holds?.[f]
+          const known = value && holding.get(value)
+          if (known) {
+            known.many++
+            mine.push(known)
+            continue
+          }
           const all = (groups[id] ??= [])
-          let one = all.find((group) => same(k, f, group.in, group.f))
+          const marks = (marked[id] ??= new Map())
+          const mark = markOf(k, f)
+          const alike = marks.get(mark)
+          let one = alike?.find((group) => same(k, f, group.in, group.f))
           if (!one) {
             if (all.length > 63) continue
-            all.push((one = { id, in: k, f, many: 0, by: 0 }))
+            all.push((one = { id, in: k, f, many: 0, by: 0, asks: false }))
+            if (alike) alike.push(one)
+            else marks.set(mark, [one])
           }
+          if (value) holding.set(value, one)
           one.many++
           mine.push(one)
         }
-        members.push({ k, groups: mine })
+        members.push({ k, groups: mine, most: mine.length })
       }
-      const asks = new Set<Group>()
       groups.forEach((all, id) => {
         all.sort((a, b) => b.many - a.many)
         all.forEach((one, i) => {
-          if (!i || (ways[id] === shared && i < 6 && one.many > 3)) asks.add(one)
+          if (!i || (ways[id] === shared && i < 6 && one.many > 3)) one.asks = true
         })
       })
       for (;;) {
         let best: (typeof members)[number] | undefined,
           most = 0
         for (const member of members) {
-          if (member.k.watched) continue
+          // Fewer and fewer are left to ask for, so nobody has more than when last counted.
+          if (member.most <= most || member.k.watched) continue
           let has = 0
-          for (const one of member.groups) if (one.by < 2 && asks.has(one)) has++
+          for (const one of member.groups) if (one.by < 2 && one.asks) has++
+          member.most = has
           if (has > most) [best, most] = [member, has]
         }
         if (!best) break
         best.k.watched = true
         for (const one of best.groups)
-          if (one.by < 2 && asks.has(one)) {
+          if (one.by < 2 && one.asks) {
             one.by++
             watched[one.id]!.push(best.k)
           }
@@ -537,6 +610,21 @@ export function againOn(device: GPUDevice) {
       wholeNext = true
       for (const k of kept.values()) k.asks = false
     }
+    /**
+     * Draws that held one value for a name have several from now on. It may have been for a single picture, as when
+     * something came between two draws, or one of them moves by itself. So whoever told of it goes its own way
+     * for a while, and all others are asked. Only a name that comes apart again and again is left to each draw, and
+     * not for good: what nobody watches stays as it was until a draw has its turn, a second or two after a leap.
+     */
+    function tear(id: number, by: Kept[]) {
+      const had = apart[id]
+      const times = had && frame - had.last < rest ? had.times + 1 : 1
+      const alone = times > patience
+      apart[id] = { times, last: frame, until: alone ? frame + rest : 0 }
+      if (alone) ways[id] = single
+      else for (const k of by) k.leaves = true
+      watching = joined = false
+    }
     // Carry over what changed.
     function carry() {
       /** By name: each value that changed, as it was and as it is. */
@@ -566,8 +654,8 @@ export function againOn(device: GPUDevice) {
         for (const k of here)
           if (!changeOf(k, id) && all.some(({ at }) => stands(k, id, at))) torn = true
         if (torn) {
-          ways[id] = single
-          watching = joined = false
+          tear(id, here)
+          unsaid[id] = true
         } else news[id] = all
       })
       for (const k of found) {
@@ -587,6 +675,13 @@ export function againOn(device: GPUDevice) {
             continue
           // Those that are watched did not come, so this may be a change for all.
           if (unsaid[id] && !all) continue
+          // Nobody watches such a name, so the others may have changed as well.
+          if (ways[id] === single && !k.own && !k.asked && frame - asked >= pause) {
+            // Where they really move one by one, asking tells little, so it is done ever more seldom.
+            pause = frame - asked < rest ? Math.min(rest, 2 * pause) : settled
+            asked = frame
+            unsaid[id] = true
+          }
           if (ways[id]) k.leaves = true
           else {
             ways[id] = shared
@@ -659,6 +754,26 @@ export function againOn(device: GPUDevice) {
       anewWith(to)
       k.part = to
     }
+    /**
+     * Has those written down again whose finish for small triangles has come since. One finish serves
+     * many draws, and to write them all in one picture took it up to 0.14 s. So only a few parts have their
+     * turn in each picture, and the other draws keep their dots until then.
+     */
+    function refine() {
+      const open = new Set<number>()
+      for (const k of kept.values()) {
+        const { drawn, part } = k
+        const small = !!drawn.bare && !!drawn.small?.made
+        if (small === k.small) continue
+        // Those that are written in this picture anyway, or lost their finish, don't wait.
+        const now = !small || open.has(part) || sides.every(({ bundles }) => !bundles[part])
+        if (!now && open.size === refined) continue
+        k.small = small
+        if (!now) open.add(part)
+        // What finds out which triangles show knows no finish, so that stays as it is.
+        for (const { bundles } of sides) if (bundles[part]) bundles[part].full = undefined
+      }
+    }
     /** It got other pictures. If that happens again soon, few others are written down with it. */
     function stir(k: Kept) {
       if (k.stirred !== frame) k.before = k.stirred
@@ -701,8 +816,13 @@ export function againOn(device: GPUDevice) {
           k.leaves = false
           k.asked = k.asks
           k.asks = false
-          k.ripe = k.times > 1
+          k.ripe = true
           if (before !== repeated(k)) anewWith(k.part)
+        })
+        apart.forEach((one, id) => {
+          if (ways[id] !== single || frame < one!.until) return
+          ways[id] = shared
+          watching = joined = false
         })
         if (!watching) watch()
         if (whole) joined = false
@@ -744,7 +864,7 @@ export function againOn(device: GPUDevice) {
         const old = kept.get(n)
         if (old?.drawn.program === program) {
           // While everything is drawn anyway there is nothing to find out.
-          if (!whole && old.times > 1)
+          if (!whole)
             for (let f = 0; f < old.fields.length; f++) {
               const { stage, words } = old.fields[f]
               const now = program.data[stage].i,
@@ -777,7 +897,6 @@ export function againOn(device: GPUDevice) {
             joined = false
             moveAll()
           }
-          old.times++
           old.noted = frame
           const { drawn: before } = old
           const same =
@@ -818,7 +937,6 @@ export function againOn(device: GPUDevice) {
           before: -rest,
           fields: fieldsOf(program),
           at,
-          times: 1,
           ripe: false,
           leaves: false,
           asked: false,
@@ -828,6 +946,7 @@ export function againOn(device: GPUDevice) {
           watched: false,
           noted: frame,
           changed: [],
+          small: false,
         }
         kept.set(n, one)
         // Only its own numbers are new. All of them are some megabytes in a large scene.
@@ -837,7 +956,7 @@ export function againOn(device: GPUDevice) {
       },
       /** Where the draws stand that are kept with a second one for their small triangles. */
       *smalls() {
-        for (const { drawn } of kept.values()) if (drawn.bare && drawn.small) yield drawn.offset
+        for (const { drawn, small } of kept.values()) if (small) yield drawn.offset
       },
       /** What repeats all that was not drawn the usual way. */
       play(): Bundles[] {
@@ -846,6 +965,7 @@ export function againOn(device: GPUDevice) {
           if (!listed) lay()
           send()
         }
+        if (shows) refine()
         const { bundles } = side
         // How many are in each part, and which, where it has to be written down again.
         const many = new Int32Array(parts)
@@ -858,7 +978,7 @@ export function againOn(device: GPUDevice) {
           if (!repeated(k)) continue
           if (!whole && part !== turn) told.repeated++
           many[part]++
-          if (bundles[part] || part === turn) continue
+          if (bundles[part]?.full || part === turn) continue
           const some = anew.get(part)
           if (some) some.push(k)
           else anew.set(part, [k])
@@ -867,17 +987,10 @@ export function againOn(device: GPUDevice) {
         if (whole) return play
         for (let part = 0; part < parts; part++) {
           if (part === turn || !many[part]) continue
-          if (!bundles[part]) {
-            const some = anew.get(part)!
-            const able = shows ? some.filter(({ drawn }) => drawn.bare) : []
-            bundles[part] = {
-              full: bundleOf(some),
-              bare: able.length ? bundleOf(able, true) : undefined,
-              second: able.length ? bundleOf(able, true, true) : undefined,
-            }
-          }
-          play.push(bundles[part]!)
+          if (!bundles[part]?.full) writeDown(side, part, anew.get(part)!)
+          play.push(bundles[part] as Bundles)
         }
+        if (!probe?.waits) writeEarly(many)
         return play
       },
       /** Leave out what can no longer be drawn. It is drawn the usual way and kept anew. */
@@ -887,6 +1000,41 @@ export function againOn(device: GPUDevice) {
           if (!k.drawn.holds()) leave(n)
           else if (pictures !== k.drawn.pictures) stir(k)
         }
+      },
+      /**
+       * A list for another camera that knows all that this one does. What belongs to a camera is
+       * found out as if this one had leapt, by the same draws. `own` is what the other draws from.
+       */
+      copy(own: Own) {
+        const theirs = numbers.slice()
+        const all: [number, Kept][] = []
+        const twins = new Map<Kept, Kept>()
+        for (const [n, k] of kept) {
+          const drawn = k.drawn.with(own)
+          if (!drawn) continue
+          k.holds?.forEach((one, f) => one && lie(k, f, one.value, theirs))
+          const twin: Kept = { ...k, drawn, holds: undefined, changed: [] }
+          twins.set(k, twin)
+          all.push([n, twin])
+        }
+        const whole = watching && watched.every((some) => !some || some.every((k) => twins.has(k)))
+        if (!whole) for (const [, k] of all) k.watched = false
+        const same = whole ? watched.map((some) => some?.map((k) => twins.get(k)!)) : undefined
+        const places = Array.from(empty, ([program, some]): [Drawn['program'], number[][]] => [
+          program,
+          [...some],
+        ])
+        return repeats([], shows, {
+          kept: all,
+          ways,
+          numbers: theirs,
+          used,
+          frame,
+          empty: places,
+          watched: same,
+          few,
+          apart,
+        })
       },
       /** Drop one, as it will be drawn in another way. The others go on. */
       leave,
@@ -911,10 +1059,32 @@ export function againOn(device: GPUDevice) {
         watching = false
       },
       end() {
-        for (const one of [...sides.map(({ buffer }) => buffer), places, values]) one?.destroy()
+        for (const one of [...sides.map(({ buffer }) => buffer), places, values]) drop(one)
       },
     }
-    function bundleOf(some: Kept[], bare = false, second = false) {
+    /** Writes down one part for one side, or only its finishes if the rest still holds. */
+    function writeDown(side: Side, part: number, some: Kept[]) {
+      const able = shows ? some.filter(({ drawn }) => drawn.bare) : []
+      side.bundles[part] = {
+        ...(side.bundles[part] ?? {
+          bare: able.length ? bundleOf(side, able, true) : undefined,
+          second: able.length ? bundleOf(side, able, true, true) : undefined,
+        }),
+        full: bundleOf(side, some),
+      }
+    }
+    /** Writes down a few parts for the side that comes next. The restless ones would not last until then. */
+    function writeEarly(many: Int32Array) {
+      const other = sides[1 - sides.indexOf(side)]
+      roomFor(other)
+      const soon = new Map<number, Kept[]>()
+      for (let part = 0; part < quiet && soon.size < early; part++)
+        if (many[part] && !other.bundles[part]?.full) soon.set(part, [])
+      if (!soon.size) return
+      for (const k of kept.values()) if (repeated(k)) soon.get(k.part)?.push(k)
+      for (const [part, some] of soon) writeDown(other, part, some)
+    }
+    function bundleOf(side: Side, some: Kept[], bare = false, second = false) {
       told.made++
       const to = device.createRenderBundleEncoder(
         bare ? shows!.into(some[0].drawn.into.sampleCount) : some[0].drawn.into,
@@ -922,7 +1092,7 @@ export function againOn(device: GPUDevice) {
       some.sort((a, b) => (a.drawn.pipeline.label < b.drawn.pipeline.label ? -1 : 1))
       let [pipeline, pictures, index]: [Drawn['pipeline']?, GPUBindGroup?, GPUBuffer?] = []
       to.setBindGroup(2, some[0].drawn.list, [0])
-      for (const { drawn, at } of some) {
+      for (const { drawn, at, small } of some) {
         const { program } = drawn
         let group = side.groups.get(program)
         if (!group)
@@ -952,8 +1122,8 @@ export function againOn(device: GPUDevice) {
         const from = shows && drawn.bare ? shows.to : { index: drawn.index, draws: drawn.args }
         if (index !== from.index) to.setIndexBuffer((index = from.index), 'uint32')
         to.drawIndexedIndirect(from.draws, drawn.offset)
-        if (!shows || !drawn.bare || !drawn.small) continue
-        to.setPipeline((pipeline = drawn.small))
+        if (!shows || !small) continue
+        to.setPipeline((pipeline = drawn.small!.made!))
         to.drawIndexedIndirect(from.draws, shows.small(drawn.offset))
       }
       return to.finish()

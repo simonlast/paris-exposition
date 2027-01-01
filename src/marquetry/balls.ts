@@ -33,6 +33,20 @@ export function ballPages(pages: number, name: string, bits: number) {
   return {
     own,
     touch,
+    /**
+     * Has all balls from one place to another be the same one, for copies that nobody has measured yet.
+     * Whoever arrives somewhere asks for very many at once, and `set` for each takes twelve times as long.
+     */
+    fill([x, y, z, r]: number[], from: number, to: number) {
+      const { at } = own
+      for (let i = 4 * from; i < 4 * to; i += 4) {
+        at[i] = x
+        at[i + 1] = y
+        at[i + 2] = z
+        at[i + 3] = r
+      }
+      touch(from, to)
+    },
     /** Where a page begins, or 0 for one that has no room. */
     begins: (page: number) => own.at[page],
     /** How many balls it has room for. */

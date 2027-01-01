@@ -18,9 +18,20 @@ Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then dr
 - [blend.ts](../src/marquetry/blend.ts) lets joined finishes share a program even when their code differs. It lays the shaders beside each other statement by statement and puts what only some of them say behind a switch. Builders write `onBeforeCompile` as before. A finish keeps a program of its own when it is see-through, `BackSide`, flat-shaded or physical, when its vertex layout differs, when it drops pixels and the others do not, when more than 160 statements differ, or when one name means two things in two finishes.
 - Data that steps every few instances belongs in a texture, as in [treeCrown.ts](../src/plants/treeCrown.ts). Each step rate is a layout of its own.
 
+## A picture for every turn of the screen
+
+**Off since 30 December, evening:** Simon saw looking around and rising jitter. Every picture is drawn, unless a trial sets `renderProbe.every` to 0, 2 or 3 ([why](history/log/2026-12-30-only-drawn-pictures.md)). With it the card gets two or three turns of the screen for a picture, and the newest one is moved to where the eye is at each turn ([why and what it is worth](history/log/2026-12-30-a-picture-for-every-turn.md)).
+
+- `src/marquetry/patient.ts` holds back what goes to the card and lets it go in parts. The answers wait as well, and so does what is destroyed.
+- `src/marquetry/between.ts` keeps the last two pictures with their depth and shows them for another projection. What one lacks the other has, as long as the eye is between the two.
+- `src/marquetry/beats.ts` says what each turn does. First comes what one sees, then the card's next part.
+- `src/app/moved.ts` foresees by the clock where the eye will be in the last turn that shows a picture, has a little more drawn beyond each edge, and lets the eye no farther than was drawn.
+- A new way of drawing that reads an answer from the card gets it one or two pictures later there. Don't count in turns of the screen.
+- Moved pictures are never told as drawn ones, in no log and no measurement.
+
 ## What walls hide
 
-About half the triangles of a street view stood behind walls. [cover.ts](../src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun.
+About half the triangles of a street view stood behind walls. [cover.ts](../src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun. A mirror is often a narrow strip or a few panes: it tells its windows ([windows.ts](../src/renderer/windows.ts)), and bunches of leaves that stand in none of them are left out.
 
 - A plain `box` part of the kit with at least 5 m² of wall hides things without further work. Transparent and alpha tested materials do not. A surface shader must not cut holes in such a box.
 - Fixed meshes and batches are tested whole, so keep a batch compact. One that spans the site is never hidden.

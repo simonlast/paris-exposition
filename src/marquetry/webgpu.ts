@@ -5,12 +5,11 @@
 import { spreading } from './again.ts'
 import { programs as choosing } from './chooser.ts'
 import { glOver, weaving, type Compile } from './gl.ts'
-import { alike, lists, numbered, remainders } from './glsl.ts'
+import { alike, lists, numbered, remainders, whereCovered } from './glsl.ts'
 import { answersOf, keep, nameOf, reader, type Kept } from './kept.ts'
 import { layingOut } from './packed.ts'
 import { programsOn, type Program } from './programs.ts'
 import { programs as showing } from './shows.ts'
-import { probe } from './switches.ts'
 import { learn, learned } from './told.ts'
 
 type Glslang = { compileGLSL(text: string, stage: 'vertex' | 'fragment'): Uint32Array }
@@ -45,7 +44,7 @@ async function translators() {
     try {
       const module = naga.parseSpirv(glslang.it.compileGLSL(text, stage))
       const info = naga.validate(module)
-      const made = lists(numbered(remainders(naga.writeWgsl(module, info))))
+      const made = lists(numbered(remainders(whereCovered(naga.writeWgsl(module, info), text, stage))))
       info.free()
       module.free()
       return stage === 'vertex' ? alike(made) : made
@@ -97,8 +96,7 @@ export async function openWebGPU(
   if (kept) learn(answersOf(kept))
   const { compile, known, told } = await translator(kept)
   const ways = kept?.ahead && { ways: kept.ahead, text: compile.recall }
-  const stands = probe?.standsBy ?? kept?.stands
-  const over = await glOver(canvas, compile, { known: ways, stands, ...options })
+  const over = await glOver(canvas, compile, { known: ways, ...options })
   const { mark, farthest, ...others } = showing()
   // Pictures have one dot a point or four, and depth in them is 1 near by.
   const each = [1, 4].flatMap((samples) => [mark(samples), farthest(samples, true)])
@@ -107,17 +105,19 @@ export async function openWebGPU(
   return Object.assign(over, {
     shaders: known,
     translating: told,
-    /** What was drawn with so far, for a file that spares the next page the work. */
-    keep() {
+    /**
+     * What was drawn with so far, for a file that spares the next page the work. `small` says that the
+     * finishes for small triangles belong to it, which no first picture waits for. `writeSmall` finds them.
+     */
+    keep(small = false) {
       const all = new Map(known)
       const names = new Map([...known].map(([name, wgsl]) => [wgsl, name]))
       const ahead = over.makes.ways((wgsl) => {
         let name = names.get(wgsl)
         if (!name) all.set((name = nameOf(wgsl, 'wgsl')), wgsl)
         return name
-      })
-      const stands = over.stands()
-      return { ...keep(all, ahead, learned()), ...(stands.length && { stands }) }
+      }, small)
+      return keep(all, ahead, learned())
     },
   })
 }

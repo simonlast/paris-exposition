@@ -8,7 +8,8 @@ import { readAlone, reader, readPieces, ready } from '../../src/marquetry/file.t
 import { readingApart } from '../../src/marquetry/reading.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
-import { storeOf } from '../../src/marquetry/store.ts'
+import { offWithout, storeOf } from '../../src/marquetry/store.ts'
+import { filled } from '../../tools/filled.mjs'
 import { outlinesOf } from '../../tools/outlineFile.mjs'
 import { card } from './card.mjs'
 
@@ -365,4 +366,209 @@ test('What very many copies draw too fine does not wait until the card tells of 
     assert.ok(had)
     assert.equal(store.gaps(), copies === 1 || !mends || arriving)
   }
+})
+
+// A page three times slower has a third of the pictures, and in each a third of the work gets done.
+// What a view misses once waited for eight seconds behind a large file there.
+async function slowly(t, costs, each) {
+  const { drawn, part } = await open()
+  const { store, shape: other } = await shop()
+  // Fifty shapes whose pieces are all at hand, and one that a view misses far more.
+  const cut = async ({ part: n, from, which }) => readAlone(pieces, which, await part(n), from)
+  const files = []
+  for (let i = 0; i < 50; i++)
+    files.push(await store.add(head.slice(), Object.assign(inMemory.bind(null), { cut })))
+  let asked = 0
+  other.source.steps = undefined
+  other.read = async (s) => (asked++, stepOf(s))
+  store.bringDrawn(0, (shape) => (files.includes(shape) ? drawn.get(7) : undefined))
+  await new Promise((done) => setTimeout(done, 20))
+  // From here on the clock moves only by what is laid in.
+  let now = 0
+  t.mock.method(performance, 'now', () => now)
+  const { land } = costs
+  const heard = store.reader.moved
+  store.reader.moved = (...all) => ((now += land), heard?.(...all))
+  const picture = async () => {
+    each?.(store, other)
+    store.load(2e6, 2)
+    now += 80
+    await new Promise((done) => setTimeout(done))
+  }
+  return { store, other, files, picture, asked: () => asked }
+}
+test('What a view misses is asked for and laid in while a large file comes', async (t) => {
+  const { store, other, files, picture, asked } = await slowly(t, { land: 1 }, (store, shape) => {
+    for (const s of rough) store.ask(shape, s, 40)
+  })
+  const wanted = rough.filter((s) => !other.here[s]).length
+  assert.ok(wanted)
+  await picture()
+  assert.equal(asked(), wanted, 'asked for with the first picture')
+  let n = 0
+  while (!rough.every((s) => other.here[s]) && n < 1000) (await picture(), n++)
+  const rest = files.filter((shape) => !all.every((s) => shape.here[s])).length
+  assert.ok(rest > 30, `it came after ${50 - rest} shapes of the file`)
+  // And the file still gets on meanwhile.
+  assert.ok(rest < 50)
+  store.reader = undefined
+})
+test('What somebody might need next is fetched only once nothing else fills the picture', async (t) => {
+  const { store, other, files, picture } = await slowly(t, { land: 1 })
+  const [missed, might] = rough.filter((s) => !other.here[s])
+  const read = []
+  other.read = async (s) => (read.push(s), stepOf(s))
+  store.ask(other, missed, 2, 'eye')
+  let n = 0
+  for (; !read.includes(might) && n < 1000; n++) {
+    store.ask(other, might, 40, 'ahead')
+    await picture()
+    assert.ok(read.includes(missed), 'what a view misses is fetched with the first picture')
+  }
+  // Each of the shapes takes a picture of its own.
+  assert.ok(n >= files.length && n < 1000, `fetched after ${n} pictures`)
+  store.reader = undefined
+})
+test('What waits for its turn is given up only after a while without anybody who misses it', async (t) => {
+  let now = 0
+  t.mock.method(performance, 'now', () => now)
+  const { store } = await shop()
+  const never = Object.assign((from) => (from ? new Promise(() => {}) : inMemory(0, body.length)), {})
+  const shapes = []
+  while (shapes.length * all.length < 700) shapes.push(await store.add(head.slice(), never))
+  const last = shapes.at(-1)
+  const [s] = rough.filter((s) => !last.here[s])
+  // The line is full with others before its turn comes.
+  for (const shape of shapes.slice(0, -1)) for (const s of all) store.ask(shape, s, 9)
+  store.ask(last, s, 2)
+  const pictures = (n, each) => {
+    for (let i = 0; i < n; i++) (store.load(4e6), (now += each))
+  }
+  // Forty pictures are two thirds of a second, or two seconds where the page is slow.
+  pictures(40, 45)
+  assert.equal(last.state[s], 1)
+  pictures(40, 45)
+  assert.equal(last.state[s], 0)
+  store.reader = undefined
+})
+
+test('A tiled roof has its tiles in the file of outlines, though it is off by little without them', async () => {
+  const roof = new T.BufferGeometry()
+  const tile = new T.BoxGeometry(0.4, 0.02, 0.3).toNonIndexed()
+  const places = [],
+    normals = []
+  for (let i = 0; i < 900; i++) {
+    const at = tile.clone().translate(0.42 * (i % 30), 0, 0.32 * Math.floor(i / 30)).attributes
+    places.push(...at.position.array)
+    normals.push(...at.normal.array)
+  }
+  roof.setAttribute('position', new T.Float32BufferAttribute(places, 3))
+  roof.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
+  roof.setIndex([...Array(places.length / 3).keys()])
+  const cut = await cutShape(jobOf(roof, 0, roof.index.count, 1, sheetOf(roof).layout))
+  const own = readPieces(cut.head.slice())
+  assert.ok(!own.begin.slice(1).some((_, s) => offWithout(own, s)), 'its outline is right')
+  const more = await filled(
+    own,
+    reader()(own, (from, to) => cut.body.subarray(from, to)),
+  )
+  assert.ok(more.steps.length > 0)
+  const costs = (steps) =>
+    steps.reduce((sum, s) => sum + own.at[own.begin[s + 1]] - own.at[own.begin[s]], 0)
+  assert.ok(costs(more.steps) < own.at.at(-1), 'and not all of it')
+  // Those it needs come along, or it could not be drawn.
+  assert.deepEqual(more.steps, standing(own, more.steps))
+  // A ball shows all of itself at its simplest.
+  assert.equal(await filled(pieces, stepOf), undefined)
+  const library = {
+    named: () => [[mark, [7]]],
+    where: whereOf,
+    at: () => ({ head: cut.head.slice(), source: (from, to) => cut.body.subarray(from, to) }),
+  }
+  const bytes = await outlinesOf(library, [], { marks: [], metres: [], door: [] })
+  const { drawn } = await readDrawn(
+    new Blob([bytes]).stream(),
+    whereOf,
+    async (packed) => new Uint8Array(gunzipSync(packed)),
+  )
+  assert.deepEqual(
+    drawn.get(7).map(({ steps }) => steps),
+    [more.steps],
+  )
+})
+
+test('What somebody might need next is given up after thirty pictures, unless a view misses it by then', async (t) => {
+  let now = 0
+  t.mock.method(performance, 'now', () => now)
+  const { store } = await shop()
+  const never = Object.assign((from) => (from ? new Promise(() => {}) : inMemory(0, body.length)), {})
+  const shapes = []
+  while (shapes.length * all.length < 900) shapes.push(await store.add(head.slice(), never))
+  const [ahead, course, seen] = shapes.slice(-3)
+  const [s] = rough.filter((s) => !seen.here[s])
+  // The line is full with others before their turn comes.
+  for (const shape of shapes.slice(0, -3)) for (const s of all) store.ask(shape, s, 9)
+  store.ask(ahead, s, 2, 'ahead')
+  store.ask(course, s, 2, 'course')
+  store.ask(seen, s, 2, 'ahead')
+  store.ask(seen, s, 1, 'eye')
+  for (let i = 0; i < 40; i++) (store.load(4e6), (now += 17))
+  assert.deepEqual(
+    [ahead, course, seen].map(({ state }) => state[s]),
+    [0, 0, 1],
+  )
+  store.reader = undefined
+})
+test('What a view asked for is not fetched again once the file of the place has brought it', async () => {
+  const { drawn, part, whole } = await open()
+  await whole
+  const { store, shape } = await shop(async ({ part: n, from, which }) =>
+    readAlone(pieces, which, await part(n), from),
+  )
+  store.mends = false
+  const read = []
+  shape.source.steps = undefined
+  shape.read = async (s) => (read.push(s), stepOf(s))
+  // The line is full with others at first.
+  const free = []
+  const later = Object.assign(
+    (from, to) =>
+      from ? new Promise((done) => free.push(() => done(inMemory(from, to)))) : inMemory(from, to),
+    {},
+  )
+  const others = []
+  while (others.length * all.length < 700) others.push(await store.add(head.slice(), later))
+  for (const one of others) for (const s of all) store.ask(one, s, 9)
+  for (const s of all) store.ask(shape, s, 2)
+  store.bringDrawn(1, (one) => (one === shape ? drawn.get(7) : undefined))
+  await settled(store)
+  assert.ok(all.every((s) => shape.here[s]) && store.gaps())
+  // Now there is room on the line.
+  others.forEach((one) => store.remove(one))
+  while (free.length) {
+    free.splice(0).forEach((done) => done())
+    await settled(store)
+  }
+  assert.deepEqual(read, [])
+  assert.ok(store.gaps())
+  store.reader = undefined
+})
+test('Whatever is given up can be asked for again, however late the clock is looked at', async (t) => {
+  // It goes on while the queue is gone through, as a real one does.
+  let now = 0
+  t.mock.method(performance, 'now', () => (now += 0.01))
+  const { store } = await shop()
+  const never = Object.assign((from) => (from ? new Promise(() => {}) : inMemory(0, body.length)), {})
+  const shapes = []
+  while (shapes.length * all.length < 1400) shapes.push(await store.add(head.slice(), never))
+  for (const shape of shapes) {
+    for (const s of all) store.ask(shape, s, 9)
+    now += 3
+  }
+  for (let i = 0; i < 1000; i++) (store.load(4e6), (now += 2))
+  assert.ok(store.forgotten > 0)
+  const { asked, away, came } = store.queue()
+  const marked = shapes.reduce((sum, { state }) => sum + state.filter((v) => v === 1).length, 0)
+  assert.equal(marked, asked + away + came, 'steps that say they come and are on no list')
+  store.reader = undefined
 })

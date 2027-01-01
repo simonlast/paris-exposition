@@ -1,6 +1,9 @@
 :root {
   --ink: #161514;
   --paper: #f4efe6;
+  /* Uncoated card: a warm white with a very fine grain, the same as in curl.ts. Nothing on it shines. */
+  --card: #f3eee2
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .18 .55 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
   --serif: 'Cormorant Garamond Variable', Georgia, serif;
   font:
     14px 'DM Sans Variable',
@@ -155,6 +158,31 @@ header::before {
   text-align: center;
   background: var(--ink);
 }
+/* The tour waits here, small, until somebody plays it. Then its card takes the place, see tour.css. */
+#tourBtn {
+  position: absolute;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px 0 11px;
+  color: #2a2724;
+  background: var(--card);
+  border-radius: 1px;
+  box-shadow: 0 2px 10px #0003;
+  opacity: 0.88;
+  transition: opacity 0.2s;
+  touch-action: none;
+}
+#tourBtn:hover {
+  opacity: 1;
+}
+.touring #tourBtn {
+  visibility: hidden;
+}
 #stick {
   display: none;
 }
@@ -193,7 +221,7 @@ header::before {
 .quiet:hover {
   opacity: 1;
 }
-:is(#closePair, #closePhoto) {
+#closePair {
   position: fixed;
   z-index: 1;
   top: calc(8px + env(safe-area-inset-top));
@@ -303,11 +331,6 @@ body.paired {
   justify-items: center;
   gap: 2px;
 }
-#pair footer div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 #historical {
   min-width: 170px;
   text-align: center;
@@ -321,12 +344,12 @@ small {
   min-height: 17px;
   text-align: center;
 }
-#pair :is(#fromHere, #openNotes),
+#openNotes,
 #goPhoto {
   padding: 8px;
   opacity: 0.85;
 }
-:is(#fromHere, #goPhoto, #openNotes):hover,
+:is(#goPhoto, #openNotes):hover,
 #openNotes[aria-expanded='true'] {
   opacity: 1 !important;
   text-decoration: underline;
@@ -337,11 +360,6 @@ small {
   #pairCredit {
     max-width: calc(100% - 230px);
     text-wrap: balance;
-  }
-  #pair #fromHere {
-    position: absolute;
-    right: 0;
-    bottom: 0;
   }
 }
 @media (max-height: 479px) {
@@ -360,10 +378,6 @@ small {
   #pair:has(#notes:not([hidden])) #pairCredit {
     order: 1;
     width: 100%;
-  }
-  #pair #fromHere {
-    white-space: nowrap;
-    position: static;
   }
 }
 
@@ -410,9 +424,6 @@ small {
 #notes .dots {
   list-style: disc;
   padding-left: 16px;
-}
-#backNotes {
-  margin: -12px 0 4px -14px;
 }
 .mention {
   text-decoration: underline;
@@ -469,11 +480,13 @@ small {
   content: '';
   flex: 100000 1 0;
 }
+/* Each photograph is a postcard with a white edge. */
 .tile {
+  padding: clamp(5px, 0.5vw, 8px);
   flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
   aspect-ratio: var(--ratio);
   max-width: calc(var(--ratio) * var(--row) * 1.8);
-  background: #24221f;
+  background: #fbf9f4;
   cursor: zoom-in;
   overflow: hidden;
 }
@@ -482,11 +495,14 @@ small {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: filter 0.2s;
+  background: #e6e1d6;
 }
-@media (hover: hover) {
-  .tile:hover img {
-    filter: brightness(1.12);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tile {
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .tile:hover {
+    transform: translateY(-3px) rotate(-0.4deg);
   }
 }
 #credits {
@@ -495,41 +511,6 @@ small {
   text-align: center;
   font-size: 12px;
   opacity: 0.55;
-}
-
-#lightbox[open] {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  border: 0;
-  padding: 52px 16px 14px;
-  background: var(--ink);
-  color: inherit;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 14px;
-}
-#lightbox .plate {
-  display: grid;
-  place-items: center;
-  min-height: 0;
-  container-type: size;
-}
-#lightbox img {
-  display: block;
-  width: min(100cqw, 100cqh * var(--ratio));
-  aspect-ratio: var(--ratio);
-  /* The large scans keep the taped edges that the small ones lost. */
-  object-fit: cover;
-}
-#lightbox footer {
-  text-align: center;
-  display: grid;
-  justify-items: center;
-  gap: 3px;
 }
 
 body.immersive :is(header, #explore) {

@@ -2,7 +2,7 @@
 // its own, and far ones that share pictures of the street, drawn there or from files. Silvered at
 // first, so that all shows.
 import * as T from 'three'
-import { shopWindows, windowMirrors } from '/src/renderer/glass.ts'
+import { shopWindows, windowMirrors, silver } from '/src/renderer/glass.ts'
 import * as street from '/src/renderer/opposite.ts'
 import { renderStatic } from '/src/renderer/staticBatches.ts'
 
@@ -26,7 +26,7 @@ export async function drawWindows(canvas, context, read) {
   // Behind the glass it is dark.
   box(0, 2, -9, 120, 4, 1, 0x101418)
   const plane = new T.PlaneGeometry()
-  plane.setAttribute('silver', new T.BufferAttribute(new Float32Array(4).fill(1), 1))
+  silver(plane, { middle: 0.65, grey: 0.75, gentle: 0.4, blur: 0.004 })
   const glass = new T.MeshBasicMaterial()
   const row = new T.InstancedMesh(plane, glass, 16)
   for (let i = 0; i < 16; i++)
@@ -50,18 +50,16 @@ export async function drawWindows(canvas, context, read) {
     const frustum = new T.Frustum().setFromProjectionMatrix(
       new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
     )
-    let drawn = 0
     for (let i = 0, more = true; more; i++) {
       if (i > 600) throw Error('The windows never come to rest')
-      const update = { renderer, scene, eye, frustum, light: 'walk', still }
-      if (mirrors.plan(update)) drawn++
+      const update = { renderer, scene, eye, frustum, light: 'walk', still, plant() {} }
+      mirrors.plan(update)
       more = mirrors(update)
       // Files come from beside the page.
       if (i % 8 === 7) await new Promise((done) => setTimeout(done, 20))
     }
     renderStatic(renderer, scene, eye)
     pictures[name] = Array.from(await read(wide, high))
-    return drawn
   }
   const along = [[-34, 1.7, -3], [0, 1.7, -8.5], false],
     across = [[4, 1.7, 9], [3, 1.7, -8], false]
@@ -90,10 +88,13 @@ export async function drawWindows(canvas, context, read) {
   }
   scene.remove(...scene.children.filter((o) => o.name === 'shop window'))
   scene.add(clear)
-  const kept = windowMirrors(scene, shopWindows(scene, glass, white, daylight, streets))
-  const drawn = await look('clear windows, their street from files', ...across, kept)
-  // Once for the true mirror that the windows of a front share, and never for the files' own pictures.
-  if (drawn > 1) console.error(`The street was drawn ${drawn} times for windows that have their files`)
+  const sheets = shopWindows(scene, glass, white, daylight, streets)
+  // A window close by draws its own mirror. Only drawings of the street count.
+  const { draw } = sheets.street
+  let drawn = 0
+  sheets.street.draw = (...how) => (drawn++, draw(...how))
+  await look('clear windows, their street from files', ...across, windowMirrors(scene, sheets))
+  if (drawn) console.error(`The street was drawn ${drawn} times for windows that have their files`)
   const [a, b] = ['drawn', 'from files'].map((how) => pictures[`clear windows, their street ${how}`])
   const off = a.filter((v, i) => Math.abs(v - b[i]) > 2).length
   if (off) console.error(`${off} numbers differ between a street that is drawn and one from files`)

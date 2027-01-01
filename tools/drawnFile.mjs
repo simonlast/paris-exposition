@@ -1,23 +1,20 @@
+import { gzipSync } from 'node:zlib'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
-import { drawnOf, standing } from '../src/marquetry/drawn.ts'
+import { drawnOf, standing, writeDrawn } from '../src/marquetry/drawn.ts'
 import { reader, readPieces, ready } from '../src/marquetry/file.ts'
-import { writeTogether } from './togetherFile.mjs'
 
 await Promise.all([ready, MeshoptEncoder.ready])
 
-/**
- * Count this up when files made by it from the same list are other ones. Those that stand at the shapes'
- * home from before `writeTogether` are larger, but the page reads both, so they need not be sent anew.
- */
+/** Count this up when files made by it from the same list are other ones. */
 export const form = 1
 
 // The first picture is so many times rougher than the full one, or more where it would take longer
 // than most of a second on a line of 100 Mbit/s.
 const rough = 4,
-  firstBytes = 6.4e6
+  firstBytes = 9e6
 // What a vertex and a triangle take in such a file, about.
 export const bytesOf = ({ vertices, count, stride }, i) =>
-  (6 * vertices[i] * stride) / 32 + 0.19 * count[i]
+  (8.5 * vertices[i] * stride) / 32 + 0.19 * count[i]
 
 /**
  * Whether a shape that comes roughly first and then as `then` sends more than a third as much twice as
@@ -38,29 +35,6 @@ function twice(pieces, rough, then) {
   return 3 * again > at - first
 }
 /**
- * The list with every mark once. Two shapes at different places of the library can have the same mark, and
- * the lots of a shape stand on one another, so both lists become one with the steps of either.
- */
-export function oncePerMark(steps) {
-  const all = new Map()
-  for (const one of steps) {
-    const key = JSON.stringify(one[0])
-    all.set(key, [...(all.get(key) ?? []), one])
-  }
-  return [...all.values()].map((same) => {
-    if (same.length === 1) return same[0]
-    const mine = new Map()
-    for (const [, listed, told] of same)
-      listed.forEach((s, i) => mine.set(s, Math.max(mine.get(s) ?? 0, told?.[i] ?? 0)))
-    const listed = [...mine.keys()].sort((a, b) => a - b)
-    return [
-      same[0][0],
-      listed,
-      same.every(([, , told]) => told) ? listed.map((s) => mine.get(s)) : undefined,
-    ]
-  })
-}
-/**
  * The file of a place (src/marquetry/drawn.ts): the pieces that are drawn there when everything is a
  * little rougher, for all shapes, and then those of the full picture. `steps` has for each shape
  * its mark, which steps it needs, and how much each of them is missed, if a card told that. With
@@ -70,7 +44,7 @@ export function oncePerMark(steps) {
 export async function drawnFile(library, steps, shown = []) {
   const shapes = []
   const read = reader()
-  for (const [mark, listed, told] of oncePerMark(steps)) {
+  for (const [mark, listed, told] of steps) {
     const { head, source } = library.find(mark)
     const pieces = readPieces(head)
     const stepOf = read(pieces, source)
@@ -131,5 +105,5 @@ export async function drawnFile(library, steps, shown = []) {
     }
   }
   lots.sort((a, b) => a.order - b.order || b.by - a.by)
-  return writeTogether(lots)
+  return writeDrawn(lots, MeshoptEncoder, (bytes) => gzipSync(bytes, { level: 9 }))
 }

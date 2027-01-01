@@ -1,8 +1,8 @@
 // The card is told what to compute in passes. Each begins and ends with a pause, and those that
 // choose what is drawn were some twenty for every picture. Steps that follow each other share one.
 // What one of them writes the next one reads all the same: the card sees to that between any two.
-// On the Mac mini sharing gained nothing (29 December: 22.4 ms a picture shared and 20.6 apart, walking
-// in a garden, and the same on a bridge), so each has its own unless `probe.shared` asks otherwise.
+// On the Mac mini sharing gained nothing (29 December: 22.4 ms a picture shared and 20.6 apart, and
+// the same in a second place), so each has its own unless `probe.shared` asks otherwise.
 
 import { probe } from './switches.ts'
 

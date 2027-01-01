@@ -21,12 +21,11 @@ declare module 'virtual:statues' {
 
 // Small versions of all large pictures behind each other, from tools/smallPictures.mjs.
 // For each: where it starts, its length, how often it was halved, the full width and
-// height, and whether it was averaged as colour, then the first three again for the file `rest`. The first
-// file has only what is asked for before the door opens, tiny where the gate needs less, and the others
-// start there at -1. The second has all of them in their usual size. Empty while developing.
+// height, and whether it was averaged as colour. Those of which the gate needs
+// less are tiny there, and what follows tells the same three of the small one in the file `more`. Empty while developing.
 declare module 'virtual:small-pictures' {
   export const url: string
-  export const rest: string
+  export const more: string
   export const places: Record<string, number[]>
 }
 

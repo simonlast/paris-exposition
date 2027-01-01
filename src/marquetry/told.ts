@@ -5,8 +5,8 @@
 import { nameOf } from './kept.ts'
 
 const known = new Map<string, string[]>()
-/** What was asked here and how much of that was in the file. */
-export const asked = { made: 0, read: 0 }
+/** What was asked here, how much of that was in a file, and how many of those there were. */
+export const asked = { made: 0, read: 0, files: 0 }
 
 /** `words` must hold everything that the answer hangs on. */
 export function once(words: string, make: () => string[]): string[] {
@@ -19,10 +19,11 @@ export function once(words: string, make: () => string[]): string[] {
   }
   return answer
 }
-/** The answer if somebody has found it already. */
-export const answerTo = (words: string) => known.get(nameOf(words, 'told'))
+/** Whether that needs no working out. */
+export const isTold = (words: string) => known.has(nameOf(words, 'told'))
 /** Takes what a file knows. */
 export function learn(answers: Iterable<[name: string, answer: string[]]>) {
+  asked.files++
   for (const [name, answer] of answers) known.set(name, answer)
 }
 export const learned = (): Iterable<[name: string, answer: string[]]> => known

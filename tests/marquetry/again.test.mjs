@@ -5,12 +5,16 @@ import { againOn } from '../../src/marquetry/again.ts'
 globalThis.GPUBufferUsage = { UNIFORM: 1, COPY_DST: 2, STORAGE: 4 }
 
 // A card that only remembers what it was told.
-function stage(count, rare = () => false, mirrored = () => false) {
+function stage(count, rare = () => false, mirrored = () => false, { shows, small } = {}) {
   let written = 0
   /** All that the card was told to write into. */
   const filled = new Set()
   const device = {
-    createBuffer: ({ size }) => ({ size, words: new Int32Array(size / 4), destroy() {} }),
+    createBuffer: ({ size }) => ({
+      size,
+      words: new Int32Array(size / 4),
+      destroy: () => assert.fail('destroyed while a picture may still draw from it'),
+    }),
     queue: {
       writeBuffer(to, at, from, start, many) {
         filled.add(to)
@@ -49,8 +53,8 @@ function stage(count, rare = () => false, mirrored = () => false) {
         setBindGroup(i, g, offsets) {
           if (i === 0) [group, at] = [g, offsets]
         },
-        drawIndexedIndirect: (_args, n) =>
-          ++written && draws.push({ n, buffer: group.buffer, at, index }),
+        drawIndexedIndirect: (args, n) =>
+          ++written && draws.push({ n, args, buffer: group.buffer, at, index }),
         finish: () => draws,
       }
     },
@@ -72,7 +76,10 @@ function stage(count, rare = () => false, mirrored = () => false) {
         : []),
     ]),
   }))
-  const list = againOn(device)(['view'])
+  /** What nobody needs once the picture is handed over. */
+  const dropped = []
+  let list = againOn(device, (thing) => thing && dropped.push(thing))(['view'], shows)
+  let own = {}
   const pictures = Array.from({ length: count }, () => ({}))
   const pipelines = kinds.map((_, i) => ({ label: `${i}` }))
   const viewOf = ({ view: [x, y, z] }, n) => (mirrored(n) ? [-x, y, 0] : [x, y, z])
@@ -80,6 +87,14 @@ function stage(count, rare = () => false, mirrored = () => false) {
   return {
     list,
     filled,
+    dropped,
+    now: () => list,
+    /** From now on another camera is drawn, which knows what this one did. */
+    copy() {
+      const before = list
+      list = list.copy((own = { index: 'its own corners', args: 'its own counts' }))
+      return () => ((list = before), (own = {}))
+    },
     frame(world) {
       const due = pictures.map((_, n) => list.due(n))
       list.next()
@@ -101,13 +116,17 @@ function stage(count, rare = () => false, mirrored = () => false) {
         program.data[0].i[4] = truth[3]
         program.data[1].i[0] = kind > 2 ? world.rare : kind ? world.time : 0
         const drawn = {
+          with: ({ index, args }) => ({ ...drawn, index, args }),
           program,
           pipeline: pipelines[kind],
           pictures: pictures[n],
           vertices: [],
-          index: world.list,
+          index: own.index ?? world.list,
+          args: own.args,
           uses: [],
           offset: n,
+          ...(shows && { bare: {}, small }),
+          into: {},
           holds: () => ((drawn.pictures = pictures[n]), true),
         }
         list.note(n, drawn)
@@ -115,9 +134,22 @@ function stage(count, rare = () => false, mirrored = () => false) {
       }
       const usual = shown.size
       let wrong = 0
-      for (const { full: draws } of list.play())
-        for (const { n, buffer, at, index } of draws) {
-          assert.equal(index, world.list, `${n} draws from a list that is gone`)
+      // The card takes the small triangles of these out of the usual draw, so each needs its second one.
+      const bundles = list.play(),
+        apart = new Set(shows && list.smalls()),
+        second = new Set()
+      for (const { full: draws } of bundles)
+        for (const { n, args, buffer, at, index } of draws) {
+          if (n < 0) {
+            second.add(~n)
+            continue
+          }
+          assert.equal(index, own.index ?? world.list, `${n} draws from a list that is gone`)
+          assert.equal(
+            args,
+            shows ? shows.to.draws : own.args,
+            `${n} goes by the counts of another camera`,
+          )
           assert.ok(!shown.has(n), `${n} is drawn twice`)
           shown.set(n, 'again')
           const [a, b] = at.map((x) => x / 4)
@@ -128,7 +160,9 @@ function stage(count, rare = () => false, mirrored = () => false) {
           wrong += is.join() !== should.join()
         }
       if (!world.away) assert.equal(shown.size, count, 'every one is drawn')
-      return { usual, wrong, written }
+      for (const [n, how] of shown)
+        if (how === 'again') assert.equal(second.has(n), apart.has(n), `small triangles of ${n}`)
+      return { usual, wrong, written, apart: apart.size }
     },
   }
 }
@@ -239,6 +273,52 @@ test('Values that draws hold together split and stay right', () => {
   assert.equal(list.told.own, 0)
 })
 
+test('Numbers that came apart in one picture are right again after it, also when one leaps', () => {
+  // As when something comes between two draws of one picture. Then all is as before.
+  let odd = false
+  const count = 300
+  const s = stage(count, undefined, (n) => odd && n % 2 === 1)
+  const world = { view: [1, 2, 3], time: 0, looks: new Array(count).fill(5), list: {} }
+  const frames = (many) => Array.from({ length: many }, () => s.frame(world))
+  frames(90)
+  odd = true
+  world.view = [4, 5, 6]
+  frames(1)
+  odd = false
+  const settles = frames(20)
+  assert.deepEqual(settles.filter(({ wrong }) => wrong).length, 0, 'the very next picture is right')
+  for (let leap = 1; leap < 4; leap++) {
+    world.view = [1000 * leap, 7, leap]
+    const after = frames(100)
+    assert.equal(
+      after.filter(({ wrong }) => wrong).length,
+      0,
+      `leap ${leap}: no draw keeps the old view`,
+    )
+    const usual = after.reduce((sum, one) => sum + one.usual, 0) / after.length
+    assert.ok(usual < 0.1 * count, `leap ${leap}: ${usual} of ${count} are drawn the usual way`)
+  }
+})
+
+test('A name that comes apart again and again does not have all drawn the usual way', () => {
+  const count = 300
+  const s = stage(count)
+  const looks = new Array(count).fill(5)
+  const world = { view: [1, 2, 3], time: 0, looks, list: {} }
+  let usual = 0
+  const many = 1200
+  for (let i = 0; i < many; i++) {
+    // Every few pictures another one begins to move by itself, and goes on.
+    for (let n = 0; n < Math.min(100, i / 10); n++) looks[3 * n] = i + n
+    usual += s.frame(world).usual
+  }
+  assert.ok(usual / many < 0.5 * count, `${usual / many} of ${count} in a picture`)
+  // And once nothing moves any more, a leap finds all of them right.
+  for (let i = 0; i < 700; i++) s.frame(world)
+  world.view = [9, 8, 7]
+  for (let i = 0; i < 100; i++) assert.equal(s.frame(world).wrong, 0)
+})
+
 test('Draws that stay away for a while are repeated again once they are back', () => {
   for (const away of [() => true, (n) => n < 3, (n) => n % 2, (n) => n % 64 === 5]) {
     const { frame, list } = stage(300)
@@ -296,6 +376,24 @@ test('With another list all is written down again, and nothing drawn the usual w
   const { usual, wrong } = frame(world)
   assert.equal(wrong, 0)
   assert.ok(usual < 20, `${usual} the usual way`)
+})
+
+test('What draws while something moves is written down before, not in the first moving picture', () => {
+  const { frame } = stage(640)
+  const looks = Array.from({ length: 640 }, (_, n) => n % 7)
+  const world = { view: [1, 2, 3], time: 0, looks }
+  for (let i = 0; i < 40; i++) {
+    const { wrong, written } = frame(world)
+    assert.equal(wrong, 0)
+    if (i > 3) assert.ok(written <= 60, `${written} written down at rest in picture ${i}`)
+  }
+  for (let i = 1; i < 20; i++) {
+    world.view = [i, 2 * i, 3]
+    world.time = i
+    const { wrong, written } = frame(world)
+    assert.equal(wrong, 0)
+    assert.ok(written <= 60, `${written} of 640 written down in moving picture ${i}`)
+  }
 })
 
 test('What gets other pictures in every frame does not have the others written down again', () => {
@@ -365,4 +463,80 @@ test('Few of the draws that are repeated are due with the next frame', () => {
     if (i >= 100) for (let n = 0; n < 400; n++) due += +list.due(n)
   }
   assert.ok(due < 100 * 60, `${due / 100} of 400`)
+})
+
+test('What was drawn once is repeated, also if the eye and the clock moved meanwhile', () => {
+  const { frame } = stage(300)
+  const looks = Array(300).fill(1)
+  assert.equal(frame({ view: [1, 2, 3], time: 0, looks }).usual, 300)
+  const { usual, wrong } = frame({ view: [4, 5, 6], time: 1, looks })
+  assert.equal(wrong, 0)
+  assert.ok(usual < 24, `${usual} the usual way in the second picture`)
+})
+
+test('Another camera begins with what one knows, and leaves that one as it is', () => {
+  const count = 300
+  const { frame, copy, now } = stage(count, (n) => n % 50 === 7)
+  const world = {
+    view: [1, 2, 3],
+    time: 0,
+    rare: 5,
+    looks: Array.from({ length: count }, (_, n) => n % 7),
+  }
+  for (let i = 0; i < 6; i++) frame({ ...world, view: [i, 2, 3], time: i })
+  const back = copy()
+  for (let i = 0; i < 8; i++) {
+    const { usual, wrong } = frame({ ...world, view: [90 + i, 7, i], time: 40 + i })
+    assert.equal(wrong, 0, `picture ${i}`)
+    assert.equal(now().told.searched, 0, 'it looks anew for whom to watch')
+    assert.ok(usual < 0.2 * count, `${usual} of ${count} drawn the usual way in picture ${i}`)
+  }
+  back()
+  const { usual, wrong } = frame({ ...world, view: [6, 2, 3], time: 6 })
+  assert.equal(wrong, 0)
+  assert.ok(usual < 0.2 * count)
+})
+
+// `destroy` of any buffer fails above, so growing is held by every test in here.
+test('A camera that ends in the middle of a picture leaves its numbers until that is handed over', () => {
+  const { frame, list, filled, dropped } = stage(300)
+  const world = { view: [1, 2, 3], time: 0, looks: Array.from({ length: 300 }, (_, n) => n % 7) }
+  for (let i = 0; i < 5; i++) frame({ ...world, time: i })
+  list.end()
+  for (const buffer of filled) assert.ok(dropped.includes(buffer))
+})
+
+test('A finish for small triangles that comes late is taken up a few parts at a time, and none goes missing', () => {
+  const shows = {
+    to: { index: 'what shows', draws: 'how much of it' },
+    into: () => ({}),
+    draw() {},
+    small: (n) => ~n,
+  }
+  const small = {}
+  const { frame, list } = stage(600, undefined, undefined, { shows, small })
+  const world = { view: [1, 2, 3], looks: Array.from({ length: 600 }, (_, n) => n % 7) }
+  // What it draws from are the lists of what shows.
+  Object.assign(world, { list: shows.to.index })
+  let time = 0
+  const next = () => frame({ ...world, time: time++ })
+  for (let i = 0; i < 100; i++) next()
+  // Some are written now and then, as each part has its turn.
+  let before = list.told.made,
+    calm = 0
+  for (let i = 0; i < 80; i++) {
+    assert.equal(next().apart, 0)
+    calm = Math.max(calm, list.told.made - before)
+    before = list.told.made
+  }
+  small.made = { label: 'at the corners' }
+  let most = 0,
+    apart = 0
+  for (let i = 0; i < 60; i++) {
+    ;({ apart } = next())
+    most = Math.max(most, list.told.made - before)
+    before = list.told.made
+  }
+  assert.equal(apart, 600, 'all have it in the end')
+  assert.ok(most <= calm + 4, `${most} lists written in one picture, ${calm} before`)
 })

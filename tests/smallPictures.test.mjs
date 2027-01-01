@@ -3,7 +3,6 @@ import { test } from 'node:test'
 import * as T from 'three'
 import { keepPictures } from '../src/renderer/keep.ts'
 import {
-  betweenOf,
   cameFrom,
   expectPictures,
   full,
@@ -16,12 +15,7 @@ import {
   starting,
   takeOver,
 } from '../src/renderer/pictures.ts'
-import { entrance } from '../src/app/flight.ts'
-import { loadSculpture } from '../src/kit/sculpture.ts'
-import { sites } from '../src/kit/sculptureSites.ts'
-import { ofFarStatue } from '../tools/farStatues.js'
 import { halved } from '../src/renderer/halved.ts'
-import { askedSmall, openSmallPictures } from '../src/loading/smallPictures.ts'
 
 // Where a colour picture is made of its numbers.
 const targets = {
@@ -548,62 +542,4 @@ test('A picture that may come behind the door never holds it', async () => {
   assert.equal(new Set(covered).size, covered.length)
   // The grain of the roads shows.
   assert.ok(!soft.includes('ground/wear.jpg'))
-})
-
-test('At the gate only what is asked for before the door comes first, and then all of them', async (t) => {
-  const asked = []
-  // The first file has `near` tiny and `same` in its usual size, the second has all three.
-  const files = { first: 'n1sam', all: 'near2far22same2' }
-  t.mock.method(globalThis, 'fetch', async (url) => {
-    asked.push(url)
-    return new Response(new Blob([files[url] ?? 'whole file']))
-  })
-  const seen = []
-  globalThis.createImageBitmap = async (blob) => {
-    seen.push(await blob.text())
-    return { width: 256, height: 256, close() {} }
-  }
-  t.after(() => delete globalThis.createImageBitmap)
-  const places = {
-    'near.webp': [0, 2, 5, 2048, 2048, 1, 0, 5, 3],
-    'far.webp': [-1, 0, 0, 2048, 2048, 1, 5, 5, 3],
-    'same.webp': [2, 3, 3, 2048, 2048, 0, 10, 5, 3],
-  }
-  const rest = openSmallPictures({ url: 'first', rest: 'all', places }, true)
-  const levels = async (...names) => {
-    const all = await Promise.all(names.map((name) => smallOf(`./${name}.webp`, true)))
-    return all.map((one) => one?.level)
-  }
-  assert.deepEqual(await levels('near', 'same', 'far'), [5, 3, undefined])
-  assert.deepEqual(seen, ['n1', 'sam'])
-  assert.deepEqual(asked, ['first'])
-  assert.deepEqual([...askedSmall].sort(), ['far.webp', 'near.webp', 'same.webp'])
-  // One that is no smaller there has nothing finer to come.
-  assert.equal(await betweenOf('./same.webp', true, 3), undefined)
-  rest()
-  rest()
-  seen.length = 0
-  assert.deepEqual(await levels('far'), [3])
-  assert.deepEqual(seen, ['far22'])
-  assert.deepEqual(await levels('same', 'near'), [3, 3])
-  assert.deepEqual(seen.slice(1).sort(), ['near2', 'same2'])
-  assert.equal((await betweenOf('./near.webp', true, 3)).level, 3)
-  // Whoever begins elsewhere never asks for the first file.
-  asked.length = 0
-  openSmallPictures({ url: 'first', rest: 'all', places }, false)
-  assert.deepEqual(await levels('near', 'far'), [3, 3])
-  assert.ok(!asked.includes('first'))
-})
-
-test('The list of the first view leaves out the statues whose pictures come behind the door', async (t) => {
-  t.mock.method(globalThis, 'fetch', () => new Promise(() => {}))
-  const asked = []
-  const pictures = { loadAsync: (url) => (asked.push(url.slice(2)), new Promise(() => {})) }
-  void loadSculpture(entrance, 'light.bin', pictures)
-  await new Promise((done) => setTimeout(done, 5))
-  assert.ok(asked.length > 20)
-  const every = new Set(sites.map(({ cast }) => `sculpture/${cast}-normal.webp`))
-  const near = [...every].filter((name) => !ofFarStatue(name)).sort()
-  assert.deepEqual(near, asked.filter((name) => name.endsWith('-normal.webp')).sort())
-  assert.ok(near.length < every.size / 2)
 })

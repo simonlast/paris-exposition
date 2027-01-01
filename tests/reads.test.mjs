@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { readsOf, slots } from '../src/renderer/reads.ts'
+import { reads, readsOf, slots } from '../src/renderer/reads.ts'
+import { stockMaterials } from '../src/places/bridge/shops/shopStock.ts'
 import { levelAgain, levelFor, stretches } from '../src/renderer/keep.ts'
 
 const { vertexShader, fragmentShader } = T.ShaderLib.physical
@@ -56,6 +57,14 @@ test('what cannot be told is not guessed', () => {
   assert.ok(read('', 'map', 'vMapUv+=vec2(.3);'))
 })
 
+test('goods behind the windows of a shop tell how fine their picture has to be', () => {
+  // A single finish that does not keeps the whole picture on the card, however far away.
+  const finishes = ['cloth', 'velvet', 'silk', 'goods', 'gloss', 'crystal', 'fur', 'tulle', 'silver']
+  stockMaterials(new T.Texture(), finishes).forEach((material, i) =>
+    assert.ok(reads(material).how('map')?.length, finishes[i]),
+  )
+})
+
 test('a picture may shrink with distance, and is whole near by', () => {
   // Two metres wide, one high.
   const [{ across, up, more }] = stretches(new T.PlaneGeometry(2, 1), 'uv')
@@ -83,6 +92,24 @@ test('one stretched part of a large shape counts, a sliver does not', () => {
   const list = stretches(g, 'uv').map(({ up }) => up)
   assert.equal(list.length, 4)
   assert.ok(Math.abs(list[3] - flat[3]) < 1e-9 && list[1] < 0.8 * flat[1])
+})
+
+test('faces that show a single dot leave the choice to their neighbours', () => {
+  const g = new T.PlaneGeometry(10, 10, 10, 10)
+  const usual = stretches(g, 'uv')
+  const { uv } = g.attributes
+  const dot = (count) => {
+    for (let i = 0; i < count; i++) uv.setXY(i, 0.6, 0.58)
+    return stretches(g, 'uv')
+  }
+  // Three rows of eleven corners: two rows of faces show one dot, the next is stretched.
+  const [some] = dot(33)
+  assert.ok(some.more > 0.5 * usual[0].more)
+  // Where all do, nobody knows what lies round the dot, and the picture stays whole.
+  assert.deepEqual(
+    dot(uv.count).map(({ across, up, more }) => [across, up, more]),
+    [[0, 0, 0]],
+  )
 })
 
 test('a picture that is asked about again gets the same answer as if nobody had asked before', () => {

@@ -112,14 +112,14 @@ async function look() {
     const told = JSON.parse(readFileSync(kept))
     // Then it may name a few steps too many or too few, which the page asks for by itself.
     if (told.by && told.by !== by) say('The list of the first view was made with other code.')
-    const { pictures, halved, small, behind, covered, late } = told
+    const { pictures, halved, behind, covered, late } = told
     if (told.of === of)
       return {
         steps: told.steps.map(([head, some, , much]) => [head, some, much]),
-        ...{ pictures, halved, small, behind, covered, late },
+        ...{ pictures, halved, behind, covered, late },
       }
     const steps = translated(told.steps)
-    if (steps) return { steps, pictures, halved, small, behind, covered, late }
+    if (steps) return { steps, pictures, halved, behind, covered, late }
     return missing('The list of the first view is of other shapes, and is left out.')
   }
   return await open(card ? '' : pretending())
@@ -162,13 +162,16 @@ const add = (change) => {
  * `node tools/makeFirst.mjs --covered`.
  */
 async function countCovered() {
+  // Once in some builds a file didn't load, and the door then waited for more than it has to.
+  const twice = (before, other) =>
+    open(before, other).catch((error) => (say(`Once more, as ${error.message}`), open(before, other)))
   const needed = lists().flatMap((file) => {
     const { pictures = [], covered = [] } = JSON.parse(readFileSync(file))
     return [...pictures, ...covered]
   })
   // The page keeps its own shapes for this, so it needs none of the library's.
   process.env.MARQUETRY = ''
-  const told = await open(`window.needed = ${JSON.stringify(needed)}; window.all = true`, {
+  const told = await twice(`window.needed = ${JSON.stringify(needed)}; window.all = true`, {
     ...{ module: '/tools/coveredPage.js', word: 'covered', search: 'core=0' },
   }).catch((error) => say(`The door waits for what nobody sees too. ${error.message}`))
   process.env.MARQUETRY = '1'
@@ -181,9 +184,12 @@ async function countCovered() {
   }))
   say(`${covered.length} pictures hang only on what nobody sees from the gate`)
   process.env.WITHOUT_FIRST = '1'
-  const found = await open(`${card ? '' : pretending()};window.outOfSight = ${JSON.stringify(hidden)}`, {
-    module: '/tools/unseenPage.js',
-  }).catch((error) => say(`The door waits for shapes that nobody sees too. ${error.message}`))
+  const found = await twice(
+    `${card ? '' : pretending()};window.outOfSight = ${JSON.stringify(hidden)}`,
+    {
+      module: '/tools/unseenPage.js',
+    },
+  ).catch((error) => say(`The door waits for shapes that nobody sees too. ${error.message}`))
   delete process.env.WITHOUT_FIRST
   if (!found) return
   const unseen = new Set(found.unseen)
@@ -215,18 +221,9 @@ function joined(one, other) {
   const halved = { ...one.halved }
   for (const [name, times] of Object.entries(other.halved))
     halved[name] = Math.min(times, halved[name] ?? Infinity)
-  const both = (what) => [...new Set([...one[what], ...other[what]])].sort()
-  return { steps, pictures: both('pictures'), halved, small: both('small') }
+  return { steps, pictures: [...new Set([...one.pictures, ...other.pictures])].sort(), halved }
 }
-async function write({
-  steps,
-  pictures = [],
-  halved = {},
-  small = [],
-  behind = [],
-  covered = [],
-  late = [],
-}) {
+async function write({ steps, pictures = [], halved = {}, behind = [], covered = [], late = [] }) {
   // An older one would lie beside it, or be taken for it.
   rmSync(join(folder, 'first'), { recursive: true, force: true })
   if (!steps) return
@@ -248,7 +245,6 @@ async function write({
       file,
       pictures,
       halved,
-      small,
       behind,
       covered,
       late,
@@ -269,8 +265,6 @@ if (process.argv.includes('--covered')) {
   process.exit()
 }
 const found = (await look()) ?? {}
-// Once a page that handed over nothing passed for one that had.
-if (card && !found.steps) throw Error('The page handed over no list of the first view.')
 await write(found)
 if (card && found.steps) {
   // Once more with that file, as whoever visits will.

@@ -66,3 +66,14 @@ test('What lies ahead is likelier than what is behind, and the place itself is l
   // Whoever has turned round may want to see that again.
   assert.deepEqual(likely(places, { ...at, yaw: 180 }, 2), ['here', 'behind'])
 })
+test('In a larger scene the same places are near', () => {
+  const size = 1000
+  const from = (scale, metre) =>
+    [0, 4, 9, 70].map((x) => {
+      const at = { x: x * scale, y: 0, z: 0, yaw: 0 }
+      const places = [0, 12, 100].map((x) => [x * scale, 0, 0, 0, `${x}.json`, `${x}`])
+      return [nearest(places, at, metre)?.[4], likely(places, at, 3, metre)]
+    })
+  assert.deepEqual(from(size, size), from(1))
+  assert.notDeepEqual(from(size), from(1))
+})
