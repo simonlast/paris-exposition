@@ -56,6 +56,8 @@ export interface RenderProbe extends Switches {
   joined?: ReturnType<typeof import('./joined.ts').joinParts>
   // Leaves the pictures that were taken ahead for pools and windows, and draws them on the way.
   drawMirrors?: boolean
+  // Lays the leaves of crowns with blanks between their triangles, as all else.
+  paired?: boolean
   // Draws none at all, for a visitor who only looks round so that shapes come.
   withoutMirrors?: boolean
   // Takes those pictures, for tools/makeMirrors.mjs.
