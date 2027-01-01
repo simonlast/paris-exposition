@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { calm } from './calm.ts'
 import { fetchPictures, filesOf } from './mirrorFiles.ts'
 import { renderStatic } from './staticBatches.ts'
 import { viewTarget } from './viewTarget.ts'
@@ -62,36 +63,8 @@ export const streetCode = `
     return vec4(pow(l/(l+2.),vec3(${f(1 / 2.2)})),n/255.);
   }`
 
-export const oppositeGLSL = `uniform sampler2D opposite;uniform highp sampler2D oppositeSpots;
-  // Where a point seen from the seat lies in the picture, in dots, and whether it does.
-  vec2 oppositePlace(vec3 q,vec2 right,out bool inside){
-    float along=dot(q.xz,vec2(right.y,-right.x));
-    vec2 p=vec2(dot(q.xz,right),q.y)/(max(1e-4,along)*vec2(${f(open)},${f(rise)}));
-    inside=along>0.&&max(abs(p.x),abs(p.y))<1.;
-    return clamp((p*.5+.5)*vec2(${wide}.,${high}.),vec2(.5),vec2(${wide - 0.5},${high - 0.5}));
-  }
-  vec2 oppositeCorner(float tile){ return vec2(mod(tile,${across}.),floor(tile/${across}.))*vec2(${wide}.,${high}.); }
-  // How far away the thing is that stands there.
-  float oppositeAway(vec2 p,vec2 corner){
-    float n=floor(texelFetch(opposite,ivec2(corner+p),0).a*255.+.5);
-    return n<.5?1e5:${f(least)}*exp2((n-1.)*${f(octaves / 254)});
-  }
-  vec3 oppositeSight(vec2 p,vec2 corner){
-    vec3 v=pow(textureLod(opposite,(corner+p)/vec2(${wide * across}.,${high * down}.),0.).rgb,vec3(2.2));
-    return 2.*v/(1.005-min(v,vec3(1.)));
-  }
-  // The light that comes back along a ray from a window, and in \`known\` how far its picture
-  // has faded in.
-  vec3 oppositeLight(vec3 at,vec3 ray,int spot,out float known){
-    vec4 seat=texelFetch(oppositeSpots,ivec2(spot,0),0),halves=texelFetch(oppositeSpots,ivec2(spot,1),0);
-    vec2 normal=vec2(cos(seat.w),sin(seat.w)),side=vec2(-normal.y,normal.x);
-    bool right=dot(ray.xz,side)>0.;
-    vec2 tile=right?halves.zw:halves.xy;
-    known=tile.y;
-    if(known<=0.) return vec3(0.);
-    // The way that half looks lies between the two, and this is what is to its right.
-    vec2 aside=(right?side-normal:side+normal)*.70711,corner=oppositeCorner(tile.x),p;
-    // The first steps from the glass, where only its own frame stands, would take most of them.
+/** To the very thing that a ray meets in the picture, by how far away each dot of it is. */
+const fullWay = `    // The first steps from the glass, where only its own frame stands, would take most of them.
     vec3 from=at-seat.xyz+.6*ray;
     float off=max(.02,length(from)),b=dot(from,ray); bool inside;
     // Even steps as seen from the seat, a few dots each, until the ray is behind something.
@@ -123,7 +96,52 @@ export const oppositeGLSL = `uniform sampler2D opposite;uniform highp sampler2D 
     else for(int k=0;k<3;k++){
       float s=max(oppositeAway(oppositePlace(way,aside,inside),corner),off+.01);
       way=from+ray*(sqrt(max(0.,b*b-off*off+s*s))-b);
+    }`
+/**
+ * The calm fair takes all that stands opposite as if it were equally far away: as the mean of 24 places all over the
+ * picture. What is close then lies a little beside its true place, but nothing ever tears.
+ */
+const plainWay = `    vec3 from=at-seat.xyz+.6*ray;
+    float off=length(from),b=dot(from,ray),close=0.; bool inside;
+    // Both halves count for either, or a seam would show where they meet.
+    vec2 other=right?halves.xy:halves.zw,beside=other.y>0.?oppositeCorner(other.x):corner;
+    for(int i=0;i<12;i++){
+      vec2 at=(vec2(i%4,i/4)+.5)/vec2(4.,3.)*vec2(${wide}.,${high}.);
+      close+=1./oppositeAway(at,corner)+1./oppositeAway(at,beside);
     }
+    float s=max(24./close,1.5*off+.01);
+    vec3 way=from+ray*(sqrt(max(0.,b*b-off*off+s*s))-b);`
+
+export const oppositeGLSL = `uniform sampler2D opposite;uniform highp sampler2D oppositeSpots;
+  // Where a point seen from the seat lies in the picture, in dots, and whether it does.
+  vec2 oppositePlace(vec3 q,vec2 right,out bool inside){
+    float along=dot(q.xz,vec2(right.y,-right.x));
+    vec2 p=vec2(dot(q.xz,right),q.y)/(max(1e-4,along)*vec2(${f(open)},${f(rise)}));
+    inside=along>0.&&max(abs(p.x),abs(p.y))<1.;
+    return clamp((p*.5+.5)*vec2(${wide}.,${high}.),vec2(.5),vec2(${wide - 0.5},${high - 0.5}));
+  }
+  vec2 oppositeCorner(float tile){ return vec2(mod(tile,${across}.),floor(tile/${across}.))*vec2(${wide}.,${high}.); }
+  // How far away the thing is that stands there.
+  float oppositeAway(vec2 p,vec2 corner){
+    float n=floor(texelFetch(opposite,ivec2(corner+p),0).a*255.+.5);
+    return n<.5?1e5:${f(least)}*exp2((n-1.)*${f(octaves / 254)});
+  }
+  vec3 oppositeSight(vec2 p,vec2 corner){
+    vec3 v=pow(textureLod(opposite,(corner+p)/vec2(${wide * across}.,${high * down}.),0.).rgb,vec3(2.2));
+    return 2.*v/(1.005-min(v,vec3(1.)));
+  }
+  // The light that comes back along a ray from a window, and in \`known\` how far its picture
+  // has faded in.
+  vec3 oppositeLight(vec3 at,vec3 ray,int spot,out float known){
+    vec4 seat=texelFetch(oppositeSpots,ivec2(spot,0),0),halves=texelFetch(oppositeSpots,ivec2(spot,1),0);
+    vec2 normal=vec2(cos(seat.w),sin(seat.w)),side=vec2(-normal.y,normal.x);
+    bool right=dot(ray.xz,side)>0.;
+    vec2 tile=right?halves.zw:halves.xy;
+    known=tile.y;
+    if(known<=0.) return vec3(0.);
+    // The way that half looks lies between the two, and this is what is to its right.
+    vec2 aside=(right?side-normal:side+normal)*.70711,corner=oppositeCorner(tile.x),p;
+${calm ? plainWay : fullWay}
     return oppositeSight(oppositePlace(way,aside,inside),corner);
   }`
 

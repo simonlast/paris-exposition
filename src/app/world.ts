@@ -946,10 +946,13 @@ export async function world(
     if (!turn?.part) {
       // In steps, or each turn of the head would ask the card for a new picture.
       const steps = (most: number, share: number) => 64 * Math.ceil((most * share) / 64)
-      target.setSize(
-        steps(Math.min(1280, canvas.width * 0.72), part.w),
-        steps(Math.min(800, canvas.height * 0.72), part.h),
-      )
+      // The calm fair always has as many, and no more than its pools.
+      if (calmFair) target.setSize(Math.round(1.6 * calmFair.mirrors), calmFair.mirrors >> 1)
+      else
+        target.setSize(
+          steps(Math.min(1280, canvas.width * 0.72), part.w),
+          steps(Math.min(800, canvas.height * 0.72), part.h),
+        )
       if (riverFarFromDeck(eye)) reflection.layers.set(skyline)
       else {
         reflection.layers.set(0)
@@ -1297,7 +1300,7 @@ export async function world(
       cover = eyeCover(scene, camera)
     const hidden = (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box)
     // What stands round the nearest pools, for the water to mirror.
-    if (!probe?.withoutMirrors && (moved || relit || poolsLeft)) {
+    if (!probe?.withoutMirrors && (calmFair || moved || relit || poolsLeft)) {
       probe?.begin('pools', gl)
       water.material.uniforms.indirect.value = true
       for (let n = 0; n < goes && (!n || poolsLeft); n++) poolsLeft = stepPools(light, hidden)
@@ -1351,14 +1354,15 @@ export async function world(
     // even when the eye rests. Beside a photograph, and with reduced motion, time stands still.
     const reflects = riverInView(frustum) && !riverBehindBank(camera) && !riverBehindDeck(camera, true)
     const asks = !lens && riverGlimpse.awaited(camera)
-    // The calm fair's river mirrors the sky alone.
-    const hides = reflects && (!!calmFair || (!lens && (asks || !riverGlimpse.likely(camera))))
+    const hides = reflects && !lens && (asks || !riverGlimpse.likely(camera))
     if (reflects && asks) queueMicrotask(() => window.dispatchEvent(new Event('picture')))
     water.material.uniforms.indirect.value = hides
     riverAhead.follow(camera)
     const waterFrom = reflects && !hides ? riverFrom(frustum, camera.position) : 0
     const mirrorServes = () => !moved || riverLasts.serves(camera, waterFrom)
-    const mirrorStale = relit || again || unmirrored || Math.abs(seconds - mirrorTime) >= 0.5
+    // The calm fair's river is drawn for every picture, and for just this eye.
+    const mirrorStale =
+      !!calmFair || relit || again || unmirrored || Math.abs(seconds - mirrorTime) >= 0.5
     if (!reflects || hides || mirrorStale || !moved) nextMirror = undefined
     if (reflects && !hides) {
       if (!nextMirror && moved && !mirrorStale && mirrorServes()) {

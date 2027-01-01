@@ -30,6 +30,11 @@ const usual = {
   each: 1.5e6,
   /** So many bytes of what lies on the card are kept in the page as well. */
   recalls: 6.4e7,
+  /**
+   * How many dots high a mirror of the whole view is. Every picture draws the pools and the river that it shows, for
+   * just this eye, so their mirrors never lag, jump or tear.
+   */
+  mirrors: 560,
   /** Whether corners take light of the sky from what stands close, 1 or 0. */
   corners: 0,
   /**

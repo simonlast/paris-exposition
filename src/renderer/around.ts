@@ -48,6 +48,8 @@ const calm = { wide: 2048, high: 1024, rows: 2 }
 // the card writes and reads all of it for every picture, however little of it is used. It grows at once
 // and shrinks after so many pictures in which half of it would do.
 const sheetNow = { wide: 2048, high: 1408, rows: 1000, step: 128, shrinks: 120 }
+// The mirrors of the calm fair, all in one.
+const freshSize = { wide: 1536, high: 896 }
 const storeHigh = slots * tall + calm.rows * calm.high
 // The picture runs from a little below the horizon to straight up. Its rows lie closest
 // just over the horizon, where a pool looks from most places.
@@ -1330,6 +1332,51 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
   }
   let rested = 0,
     lit = ''
+  /**
+   * In the calm fair every picture draws the mirrors that it shows, for just this eye. So none is ever old, moved or
+   * half joined with another one. They have fewer dots for that, and always as many.
+   */
+  let fresh: T.WebGLRenderTarget | undefined
+  function freshMirrors(update: AroundUpdate, pools: Water[]) {
+    const { eye, renderer } = update,
+      shown = aroundUniforms.mirrorShown
+    const jobs = layMirrors(update, pools.slice(0, mirrors), dots(eye))
+    dropMirrors()
+    if (!jobs.length) return
+    const share = calmFair!.mirrors / sheetNow.rows,
+      fit = Math.min(
+        share,
+        freshSize.high / jobs.reduce((sum, { h }) => sum + h, 0),
+        freshSize.wide / jobs.reduce((sum, { w }) => sum + w, 0),
+      )
+    let y = 0
+    for (const job of jobs) {
+      const h = Math.max(2, Math.floor(job.h * fit))
+      Object.assign(job, { w: Math.max(2, Math.floor(job.w * fit)), h, y })
+      y += h
+    }
+    fresh ??= mirrorTarget([{ w: freshSize.wide, h: freshSize.high, y: 0 }])
+    const pieces = jobs.map((job, i) => {
+      drawMirror(update, fresh!, job)
+      return { ...job, job: i, x: 0, target: fresh, back: glass.projectionMatrixInverse.clone() }
+    })
+    const project = jobs.map(({ pool, part }) => {
+      aimAt(eye, pool, part)
+      return new T.Matrix4().multiplyMatrices(glass.projectionMatrix, glass.matrixWorldInverse)
+    })
+    rows[0] = {
+      ...{ pools: jobs.map(({ pool }) => pool), project, stood: eye.position.clone() },
+      ...{
+        part: copyMirrors(renderer, 0, jobs, pieces),
+        ahead: false,
+        counts: 1,
+        joined: 1,
+        old: false,
+      },
+    }
+    shown.value = 1
+    layNow(update, pools)
+  }
   function trueMirrors(update: AroundUpdate, wanted: { pool: Water }[]) {
     const { eye, frustum, light, hidden } = update,
       shown = aroundUniforms.mirrorShown
@@ -1346,6 +1393,10 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     const large = pools.filter(
       (pool) => fills(pool, eye) > (rows.some((row) => row?.pools.includes(pool)) ? 2e-3 : 3e-3),
     )
+    if (calmFair) {
+      freshMirrors(update, large)
+      return false
+    }
     onTheWay(update, large)
     weigh(eye)
     const has = there(eye)
@@ -1496,7 +1547,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
         .sort((p, q) => p.away - q.away)
         .slice(0, slots)
       half = false
-      const resting = !calmFair && !update.busy && trueMirrors(update, wanted)
+      const resting = (calmFair || !update.busy) && trueMirrors(update, wanted)
       // One thing at a time.
       if (coming && rested >= patience) return true
       let fading = resting
