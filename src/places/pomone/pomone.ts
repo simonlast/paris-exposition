@@ -257,7 +257,7 @@ function stairCaps() {
   return caps
 }
 
-export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
+export function pomone(scene: T.Scene, finishes: Surfaces) {
   const site = places.find((p) => p.kind === 'pomone')!
   const hall = new T.Group()
   hall.position.set(site.x, 0, site.z)
@@ -589,15 +589,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
   // Reuse one finish for the framing metal and the cast lead strips.
   // The archive resolves relative tints more clearly than polish.
   const lead = new T.MeshStandardMaterial({ roughness: 0.519, metalness: 0.467 })
-  const leaf = new T.MeshStandardMaterial({
-    alphaTest: 0.38,
-    map: foliage,
-    side: T.DoubleSide,
-    roughness: 0.84,
-  })
-  const frond = new T.PlaneGeometry()
-  const uv = frond.attributes.uv
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.013 + 0.471 * uv.getX(i), 0.514 + 0.469 * uv.getY(i))
+  const glazing = new T.PlaneGeometry()
 
   // Use the same plaster batch for the facing and the plain reveals. The chart
   // belongs to each box. Leave the roof cap, planting beds and inside faces bare.
@@ -1544,10 +1536,9 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     box(1.54, 1.42, 7.035, 0.98, 2.18, 0.027, 0x212022)
     // A reflective surface slightly in front of each solid glazing unit.
     // Keep it in closeCity to exclude it from its own local sky capture.
-    place(frond, door, 1.54, 2.51, 7.051, 0.98, 2.18, 0.002, 0xffffff)
+    place(glazing, door, 1.54, 2.51, 7.051, 0.98, 2.18, 0.002, 0xffffff)
     for (const s of both)
-      for (const x of [0.721, 2.349])
-        place(frond, door, s * x, 2.81, 7.059, 0.536, 2.73, 0.002, 0xffffff)
+      for (const x of [0.721, 2.349]) place(glazing, door, s * x, 2.81, 7.059, 0.536, 2.73, 0.002, 0xffffff)
     box(1.54, 1.42, 7.06, 0.989, 0.191, 0.058, grille)
     // ENTREE is shut. A fine dark joint runs round its leaf.
     for (const x of [1.095, 1.985]) box(x, 1.44, 7.075, 0.085, 2.13, 0.046, grille)

@@ -19,16 +19,12 @@ const cases = { x: 26.24, z: 109.75, yaw: 134, pitch: 20 }
 T.Mesh.prototype.raycast = acceleratedRaycast
 function wallPairs(view, panel = false) {
   const scene = new T.Scene()
-  pomone(
-    scene,
-    {
-      stucco: new T.MeshStandardMaterial(),
-      bronze: new T.MeshStandardMaterial(),
-      pomonePaint: new T.Texture(),
-      glass: { pomone: { material: new T.ShaderMaterial() } },
-    },
-    new T.Texture(),
-  )
+  pomone(scene, {
+    stucco: new T.MeshStandardMaterial(),
+    bronze: new T.MeshStandardMaterial(),
+    pomonePaint: new T.Texture(),
+    glass: { pomone: { material: new T.ShaderMaterial() } },
+  })
   scene.updateMatrixWorld()
   scene.traverse(({ geometry: g }) => {
     if (g && !g.boundsTree && g.attributes.position.count > 128)

@@ -374,7 +374,7 @@ export async function world(
     renderer.capabilities.maxVertexTextures + renderer.capabilities.maxTextures
   probe?.end()
   probe?.begin('assets')
-  const green = building.then(() => foliageTexture(renderer, growing))
+  const green = building.then(() => foliageTexture(growing))
   green.catch(() => {})
   // The two shops with a light of their own stand far from the gate.
   const later = fromTheGate && loadLighting === loadWalkLighting
@@ -665,7 +665,7 @@ export async function world(
   while (!filled && !goesIn()) await Promise.race([full, new Promise((done) => setTimeout(done, 50))])
   // The first garden reflection sees the shops even from a blank plaza.
   // Transfer their display maps while the driver compiles the shaders.
-  for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.bark])
+  for (const map of [finishes.paintedGlass.map, finishes.marble.map, finishes.satin, leaves.plants.bark])
     if (map) renderer.initTexture(map)
   // The card gets all shapes together, so the first view asks for every picture there is.
   probe?.begin('pictures to the card', gl)

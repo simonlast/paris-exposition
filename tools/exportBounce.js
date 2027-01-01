@@ -120,13 +120,7 @@ export async function assembled() {
   await Promise.all([loadForms(), loadCity().houses])
   const renderer = new T.WebGLRenderer()
   const scene = new T.Scene()
-  district(
-    scene,
-    await streetMaterials(),
-    await foliageTexture(renderer),
-    await loadGilding(),
-    castIron(),
-  )
+  district(scene, await streetMaterials(), await foliageTexture(), await loadGilding(), castIron())
   await statues(scene)
   await plainPlants(scene)
   scene.updateMatrixWorld(true)

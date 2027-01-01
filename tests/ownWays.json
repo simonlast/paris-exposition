@@ -12,7 +12,6 @@
     "src/places/galerie/threads.ts": 1,
     "src/places/pomone/pomone.ts": 2,
     "src/places/vitrail/gallery.ts": 1,
-    "src/plants/foliage.ts": 1,
     "src/renderer/glimpse.ts": 1,
     "src/renderer/jets.ts": 1,
     "src/renderer/shadow.ts": 1
@@ -35,14 +34,9 @@
   },
   "soft edges": {
     "src/places/bridge/shops/shopStock.ts": 3,
-    "src/places/city/frontMaterial.ts": 1,
-    "src/plants/foliage.ts": 1,
-    "src/renderer/canopy.ts": 1
+    "src/places/city/frontMaterial.ts": 1
   },
-  "cut out by a picture": {
-    "src/places/pomone/pomone.ts": 1,
-    "src/plants/foliage.ts": 1
-  },
+  "cut out by a picture": {},
   "other quality while moving": {
     "src/app/world.ts": 7,
     "src/renderer/around.ts": 2,

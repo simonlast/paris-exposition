@@ -13,15 +13,11 @@ import { pomoneReceiver } from '../src/light/walkProbes.ts'
 import { groundHeight, pomoneFront, rad, walkable } from '../src/world/model.ts'
 function build() {
   const scene = new T.Scene()
-  pomone(
-    scene,
-    {
-      stucco: new T.MeshStandardMaterial(),
-      glass: { pomone: { material: new T.ShaderMaterial({ transparent: true, depthWrite: false }) } },
-      bronze: new T.MeshStandardMaterial(),
-    },
-    new T.Texture(),
-  )
+  pomone(scene, {
+    stucco: new T.MeshStandardMaterial(),
+    glass: { pomone: { material: new T.ShaderMaterial({ transparent: true, depthWrite: false }) } },
+    bronze: new T.MeshStandardMaterial(),
+  })
   scene.updateMatrixWorld()
   assert.equal(scene.children.length, 1)
   return scene.children[0]
@@ -863,15 +859,11 @@ test('Pomone · never feed the shared entrance cube into its own capture', () =>
   const material = new T.ShaderMaterial({
     uniforms: { env: { value: target.texture }, centre: { value: new T.Vector3() } },
   })
-  pomone(
-    scene,
-    {
-      stucco: new T.MeshStandardMaterial(),
-      bronze: new T.MeshStandardMaterial(),
-      glass: { pomone: { material, target } },
-    },
-    new T.Texture(),
-  )
+  pomone(scene, {
+    stucco: new T.MeshStandardMaterial(),
+    bronze: new T.MeshStandardMaterial(),
+    glass: { pomone: { material, target } },
+  })
   const cuts = scene.children[0].children.find((m) => m.material.defines?.POMONE_MOSAIC).material
   const shader = { ...T.ShaderLib.standard, uniforms: {} }
   cuts.onBeforeCompile(shader)
