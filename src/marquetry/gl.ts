@@ -664,8 +664,7 @@ export async function glOver(
   }
   /** The picture lets go of what it is on the card. Another one may have it at once. */
   function leave(p: Picture) {
-    if (p.gpu && p.target) stock.give(p.gpu)
-    else drop(p.gpu)
+    if (p.gpu) stock.give(p.gpu)
     p.gpu = undefined
   }
   function empty(p: Picture) {
@@ -1145,7 +1144,7 @@ export async function glOver(
     if (ground.color[0]?.picture.w === w && ground.color[0].picture.h === h) return
     const color = ground.color[0]?.picture ?? pictureOf('2d'),
       depth = ground.depth?.picture ?? pictureOf('2d')
-    allot(color, 'rgba8unorm', w, h, 1, 1)
+    allot(color, 'rgba8unorm', w, h, 1, 1, 1, true)
     hold(depth, 'depth32float', w, h)
     ground.color = [{ picture: color, level: 0, layer: 0 }]
     ground.depth = { picture: depth, level: 0, layer: 0 }
@@ -3392,7 +3391,7 @@ export async function glOver(
       },
       /** A list of draws that are written down and repeated, for one camera. */
       repeats: againOn(device, drop),
-      shows: () => showsOf(device, names(), (then) => void later.push(then)),
+      shows: () => showsOf(device, names(), (then) => void later.push(then), stock),
       fresh,
       fits: (list) => list.into === intoOf(s.draw),
       catches: (shows: Shows) => void (catching = { shows, f: s.draw, triangles: 0, list: [] }),
