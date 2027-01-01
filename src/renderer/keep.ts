@@ -327,7 +327,13 @@ const together = (a: Place | undefined, b: Place): Place => ({
   more: Math.min(a?.more ?? Infinity, b.more),
 })
 
-export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
+/**
+ * With `lasting` each picture has all its dots for good: they come before the first view (`open`), and nothing
+ * changes on the card after that, wherever the eye goes. Only where they all fit there at once.
+ */
+export function keepPictures(renderer: T.WebGLRenderer, room = 350e6, lasting = false) {
+  const levelOf = (kept: Kept, eyes: T.Vector3[], focal: number, ahead: number) =>
+    lasting ? 0 : levelAgain(kept, eyes, focal, ahead)
   const gl = renderer.getContext() as WebGL2RenderingContext
   const { state, properties } = renderer
   const parts = carrier(renderer)
@@ -483,7 +489,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     if (!kept || kept.whole || !kept.width) return 0
     const lack = kept.level - levelFor(kept, [eye, soon], near * Math.SQRT2, 5)
     const there = ahead ? kept.level - levelFor(kept, [ahead], near * Math.SQRT2, 5) : 0
-    if (lack <= 0 && there <= 0) return
+    if (lack <= 0 && there <= 0) return lasting ? 0 : undefined
     if (lack > 0 && kept.places.some(({ box }) => view.intersectsBox(box))) return 200 + lack
     return there > 0 ? 100 + there : lack
   }
@@ -750,14 +756,14 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
       let lack = level
       const judged = kept && !kept.whole && alike
       // One that can't be judged stays small while it is far away, and doesn't hold up the door.
-      if (kept && !judged && distant(kept, eyes, focal, Math.max(width, height) >> level)) {
+      if (!lasting && kept && !judged && distant(kept, eyes, focal, Math.max(width, height) >> level)) {
         remote++
         continue
       }
       starting.delete(source)
       if (judged) {
         measure(kept)
-        const needed = levelFor(kept, eyes, focal * Math.SQRT2, 5)
+        const needed = lasting ? 0 : levelFor(kept, eyes, focal * Math.SQRT2, 5)
         lack -= needed
         // With room for a window half as tall again as the one it is counted in.
         if (all)
@@ -767,10 +773,10 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         if (needed > 0 && !all) continue
       }
       // The door doesn't wait for what nobody sees through it.
-      const beside = all && !!gaze && !!kept && aside(kept, eyes[0], gaze)
+      const beside = !lasting && all && !!gaze && !!kept && aside(kept, eyes[0], gaze)
       if (beside) outside.add(kept)
-      const hidden = beside || !!covered?.has(nameOf(originOf(map)!.url))
-      lacking.push({ map, lack, wait: !hidden && (judged || !late) })
+      const hidden = beside || (!lasting && !!covered?.has(nameOf(originOf(map)!.url)))
+      lacking.push({ map, lack, wait: lasting || (!hidden && (judged || !late)) })
     }
     lacking.sort((a, b) => b.lack - a.lack)
     const waited: Promise<void>[] = []
@@ -918,7 +924,8 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
         const colour = formatOf([...kept.maps][0]) === gl.SRGB8_ALPHA8
         // A side of an odd number of dots is halved in another way on the card.
         const even = [kept.width, kept.height].every((n) => n % 2 ** level === 0)
-        const less = level + cut > 0 && even && (await halvedBeside({ file, flip, times: level + cut, colour }))
+        const less =
+          level + cut > 0 && even && (await halvedBeside({ file, flip, times: level + cut, colour }))
         // What was halved beside the page begins at the size that is wanted.
         jobs.set(kept, {
           ...{ kept, level, held: less ? level : 0 },
@@ -1068,7 +1075,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     const spare: { kept: Kept; level: number; saves: number }[] = []
     for (const kept of ready) {
       // Half a size more than needed, and five metres ahead.
-      const level = levelAgain(kept, eyes, focal * Math.SQRT2, 5)
+      const level = levelOf(kept, eyes, focal * Math.SQRT2, 5)
       bytes += sizeOf(kept, kept.level)
       if (jobs.has(kept)) continue
       if (level < kept.level) wanted.push({ kept, level, lack: kept.level - level })
@@ -1089,7 +1096,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     }
     spare.sort((a, b) => b.saves - a.saves)
     for (const { kept, level, saves } of spare.slice(0, 4)) {
-      if (bytes <= keeper.room) break
+      if (bytes <= keeper.room || lasting) break
       // One in blocks stays so.
       const card = oneCard(kept.maps)
       if (card && blocks?.shrink(card, level - kept.level)) kept.level = level

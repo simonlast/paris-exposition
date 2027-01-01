@@ -37,3 +37,10 @@ test('No shadow of a block shows, however long the shapes take and wherever one 
   assert.equal(circle.share(31_000, { ...usual, crude: true }), 0)
   assert.equal(walk(circle, 31_020, 32_000, () => usual).at(-1), 1)
 })
+test('While something stands before the scene they come at once, as nobody sees it', () => {
+  const circle = sunCircle()
+  circle.share(0, { ...usual, crude: true })
+  const seen = walk(circle, 20, 400, () => ({ ...usual, covered: true }))
+  assert.deepEqual([...new Set(seen)], [0, 1])
+  assert.equal(circle.moves(), false)
+})

@@ -15,7 +15,10 @@ const usual = {
   shade: 2,
   /** What is less than so many of those dots wide is left out. */
   least: 0.4,
-  /** No picture is longer than so many dots, from the start and for good. */
+  /**
+   * No picture is longer than so many dots. All of them come before the door opens, 0.5 GB once they are packed, and
+   * keep this size, so nothing grows, shrinks or sharpens on the way.
+   */
   picture: 1024,
   /** So many bytes on the card for shapes, and for pictures before those far away get smaller. */
   shapes: 2 ** 31,
@@ -30,6 +33,8 @@ const usual = {
   from: 90,
   /** Whether the door waits until the card has made all ways of drawing, 1 or 0. Then none is made while one moves. */
   ways: 1,
+  /** Whether the last picture stays before a place one has jumped to until that is whole, 1 or 0. */
+  cover: 1,
   /** Every picture takes in so many bytes of shapes, whether one moves or stands. */
   each: 1.5e6,
   /** So many bytes of what lies on the card are kept in the page as well. */
