@@ -84,8 +84,7 @@ const glimpse = 20
 // street taken from its bay, which moves rightly with whoever walks by. Each fold of a bay window
 // stands in a plane of its own. When they took turns for a mirror, each had an old one, and what was
 // missing in it came from the street: smudges at L'Acropole that changed at every turn.
-// In the calm fair nobody waits for a mirror until one rests, so there it begins much smaller.
-const own = [0.02, 0.04].map((share) => share * counted ** 2)
+const own = [0.07 * counted ** 2, 0.12 * counted ** 2]
 // How wide of the same, from which a clear pane that keeps to the picture of its bay gets a true mirror once
 // the visitor stands still. It fades in over what is there already, softer, in the same place, and
 // out again at the next step.
@@ -120,7 +119,7 @@ const outlived = 0.5
 const pace = { mirror: 4, street: 2, crowded: 8, landing: 6, silver: 2 }
 // Large windows that may be drawn in one frame, those first whose picture is farthest off. The
 // others keep what they have until it is their turn.
-const atOnce = 3
+const atOnce = calmFair ? 1 : 3
 // Bent glass that still waits for its picture mirrors dim surroundings instead, as under trees or
 // between houses. Plain daylight made it shine like a lamp.
 const dim = 0.12

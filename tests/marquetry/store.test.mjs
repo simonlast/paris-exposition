@@ -1002,6 +1002,52 @@ test('While a new place comes the eye is heard about what others had asked for, 
   assert.equal(waits.get(shapes[2]), 90)
 })
 
+test('Whatever others ask for and however often one leaps, what the eye misses comes while it has its turn', async () => {
+  // The last three and 2 each found a way of their own in which something stayed missing.
+  for (const seed of [...Array(20).keys(), 133, 139, 355].map((k) => k || 2)) {
+    let state = seed
+    const any = (n) => Math.floor(((state = (state * 48271) % 2147483647) / 2147483647) * n)
+    const { store, shapes, open, rest } = await onALine()
+    const waits = new Map()
+    const name = (shape, step) => shapes.indexOf(shape) * 1000 + step
+    store.reader = {
+      moved() {},
+      turned: (shape, step) => waits.set(name(shape, step), shape.state[step] === 1 ? 1e30 : 0),
+      waits: (shape, step, by) => waits.set(name(shape, step), by),
+      uses: () => true,
+      usedAt: () => 0,
+      clock: () => 0,
+      unsure: () => false,
+      heard: () => 0,
+      wants: () => ({ above: new Float64Array(37), floor: 1, around: new Float64Array(37) }),
+    }
+    // As the card does it: it keeps quiet about what somebody else misses more (`sooner` in chooser.ts).
+    const look = (who, seen, by, rank) => {
+      for (const [shape, step] of seen)
+        if (!shape.here[step] && by * rank > 2 * (waits.get(name(shape, step)) ?? 0))
+          store.ask(shape, step, by * rank, who)
+    }
+    const some = (n) => Array.from({ length: n }, () => [shapes[any(shapes.length)], any(4)])
+    const go = async (place, answers) => {
+      look('eye', place, 1.5, 1)
+      look('cast', some(2), 2, 1 / 4)
+      store.load(1e9)
+      for (let k = 0; k < answers; k++) [...open.values()][any(open.size)]?.ends()
+      await rest()
+    }
+    for (let leap = 0; leap < 4; leap++) {
+      store.only(false)
+      for (const [shape, step] of some(6)) store.ask(shape, step, 20 + any(9), 'outline')
+      for (let k = any(3); k > 0; k--) await go(some(2), any(2))
+      store.only(true, true)
+      const place = some(5)
+      for (let k = 0; k < 40; k++) await go(place, 1)
+      const lacks = place.filter(([shape, step]) => !shape.here[step]).map(([s, i]) => name(s, i))
+      assert.deepEqual(lacks, [], `seed ${seed}, leap ${leap}`)
+    }
+  }
+})
+
 test('What the page writes itself waits for no line, and a picture takes in no more of it than it may', async () => {
   const { store, shapes, rest } = await onALine()
   const slow = shapes.slice(0, 6),
