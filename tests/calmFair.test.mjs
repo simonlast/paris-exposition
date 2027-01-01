@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 // The address is read once, as the first of these is loaded.
 globalThis.location = { search: '?calm' }
 const { calmFrom } = await import('../src/renderer/calm.ts')
+const { asShown } = await import('../src/renderer/pictures.ts')
 const { ratioFor, drawnAt, restOf } = await import('../src/renderer/dots.ts')
 delete globalThis.location
 
@@ -35,4 +36,24 @@ test('in the calm fair a picture has as many dots in motion as at rest', () => {
   const eye = restOf()
   for (let i = 0; i < 20; i++)
     assert.deepEqual(eye([i % 7], 16 * i, i < 9), { rests: true, soon: false })
+})
+
+test('a picture that is cut for good keeps its shape, and its sides come in fours so that the card can pack it', () => {
+  const size = (width, height, level) => asShown({ width, height, level }, 1024)
+  assert.deepEqual(size(2048, 2048, 3), { width: 1024, height: 1024, level: 2, cut: 1 })
+  assert.deepEqual(size(1000, 700, 2), { width: 1000, height: 700, level: 2, cut: 0 })
+  assert.deepEqual(size(1, 1, 0), { width: 1, height: 1, level: 0, cut: 0 })
+  for (const [w, h] of [
+    [1620, 486],
+    [1475, 1101],
+    [4096, 1629],
+    [3120, 2],
+  ]) {
+    const { width, height, level, cut } = size(w, h, 4)
+    assert.ok(Math.max(width, height) <= 1024 && !(width % 4 || height % 4), `${width} x ${height}`)
+    assert.equal(level + cut, 4)
+    assert.ok(Math.abs(width - w / 2 ** cut) <= 2)
+  }
+  // It is there in full already, so nothing is cut.
+  assert.equal(size(6144, 2048, 0).width, 6144)
 })

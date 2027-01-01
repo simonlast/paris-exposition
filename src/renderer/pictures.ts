@@ -18,19 +18,16 @@ export const cameFrom = (
   { width, height, level = 0, colour, cut = 0 }: Size = { width: 0, height: 0 },
 ) => void origins.set(map.source, { url, flip, width, height, level, colour, cut })
 /**
- * What is taken for the full size of a picture that came small. The calm fair has none longer than so many
- * dots: `cut` says how often what lies in the file is halved for it, before all else.
+ * What is taken for the full size of a picture that came small, where none is to be longer than `most` dots:
+ * `cut` says how often what lies in the file is halved for it, before all else. Its sides come out in fours,
+ * or the card can't pack it.
  */
-function asShown(size: Size): Size {
-  let { width, height, level = 0, cut = 0 } = size
-  const most = calm?.picture ?? Infinity
-  while (level && Math.max(width, height) > most && !(width % 8 || height % 8)) {
-    width /= 2
-    height /= 2
-    level--
-    cut++
-  }
-  return { ...size, width, height, level, cut }
+export function asShown(size: Size, most = calm?.picture ?? Infinity): Size {
+  const { width, height, level = 0, cut = 0 } = size
+  const times = Math.min(level, Math.max(0, Math.ceil(Math.log2(Math.max(width, height) / most))))
+  if (!times) return { ...size, level, cut }
+  const [w, h] = [width, height].map((n) => Math.max(4, 4 * Math.round(n / 2 ** times / 4)))
+  return { ...size, width: w, height: h, level: level - times, cut: cut + times }
 }
 
 // Small versions of all large pictures, in one file. See tools/smallPictures.mjs. Of those that all

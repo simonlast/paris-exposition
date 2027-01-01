@@ -19,6 +19,7 @@ export function sunCircle(most = 8000, opens = 500, longest = 60_000) {
      * `ready` whether the large map has all it can show close by, `lacks` whether a crisp shadow
      * would still get finer, and `crude` whether something would throw the shadow of a block. That
      * must never be seen, however long it takes, not even where the large map has nothing yet.
+     * While something stands before the scene (`covered`) nobody sees it open, so it does at once.
      */
     share(
       now: number,
@@ -27,7 +28,8 @@ export function sunCircle(most = 8000, opens = 500, longest = 60_000) {
         ready,
         lacks,
         crude = false,
-      }: { fresh: boolean; ready: boolean; lacks: boolean; crude?: boolean },
+        covered = false,
+      }: { fresh: boolean; ready: boolean; lacks: boolean; crude?: boolean; covered?: boolean },
     ) {
       if ((fresh && ready) || crude) {
         shut = now
@@ -42,7 +44,7 @@ export function sunCircle(most = 8000, opens = 500, longest = 60_000) {
         opening = now
       }
       if (opening === undefined) return 1
-      const share = Math.min(1, (now - opening) / opens)
+      const share = covered ? 1 : Math.min(1, (now - opening) / opens)
       if (share === 1) opening = undefined
       return share
     },

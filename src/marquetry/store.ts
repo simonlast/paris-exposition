@@ -325,6 +325,8 @@ export function storeOf(
   // Steps of what stands everywhere, but for those that are among the outlines.
   let often: { shape: Inner; step: number; error: number }[] = []
   // The first of them that may still be away, and the first of `worst`.
+  // And those of them that any shadow near by needs.
+  let shading: typeof often = []
   let oftenFrom = 0,
     worstFrom = 0
   // Which steps of a shape stay wherever the eye goes, if that was told.
@@ -1180,6 +1182,10 @@ export function storeOf(
       }
     }
   }
+  /** Asked in every picture, and most of them have long come. */
+  function skipWhatIsHere() {
+    while (worst?.[worstFrom]?.shape.state[worst[worstFrom].step] === 2) worstFrom++
+  }
   function withoutOutline() {
     if (worst) return worst
     outlines.clear()
@@ -1201,6 +1207,7 @@ export function storeOf(
     }
     often.sort((a, b) => b.error - a.error)
     oftenFrom = worstFrom = 0
+    shading = often.filter(({ shape }) => shape.everywhere?.shade)
     if (stayed) {
       let bytes = 0
       const end = often.findIndex(
@@ -1230,15 +1237,18 @@ export function storeOf(
    */
   function shapeless(counts: (shape: Shape) => boolean, quiet: boolean) {
     let some = false
-    for (const { shape, step, off } of withoutOutline()) {
+    const all = withoutOutline()
+    skipWhatIsHere()
+    for (let i = worstFrom; i < all.length; i++) {
+      const { shape, step, off } = all[i]
       if (shape.state[step] === 2) continue
       if (shape.everywhere?.outline === undefined && !counts(shape)) continue
       if (quiet) return true
       some = true
       ask(shape, step, beforehand * (1 + off), 'outline')
     }
-    for (const { shape, step } of often) {
-      if (!shape.everywhere?.shade || shape.state[step] === 2 || !counts(shape)) continue
+    for (const { shape, step } of shading) {
+      if (shape.state[step] === 2 || !counts(shape)) continue
       if (quiet) return true
       some = true
       ask(shape, step, beforehand, 'outline')
@@ -1253,7 +1263,7 @@ export function storeOf(
     for (const { who } of pending.values()) if (who === 'outline') free--
     let left = 0
     const all = withoutOutline()
-    while (all[worstFrom]?.shape.state[all[worstFrom].step] === 2) worstFrom++
+    skipWhatIsHere()
     for (let i = worstFrom; i < all.length; i++) {
       const { shape, step, off } = all[i]
       if (shape.state[step] === 2) continue
