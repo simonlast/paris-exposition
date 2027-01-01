@@ -139,7 +139,8 @@ async function openCard(canvas: HTMLCanvasElement) {
   // In the calm fair the door waits for all ways of drawing (`ways` in calm.ts).
   if (calmFair?.ways && kept?.ahead) kept.ahead.door = undefined
   await cardThere()
-  return openWebGPU(canvas, { show: !probe?.unseen, kept, worthCorners: probe?.worthCorners })
+  const small = calmFair?.small !== 0
+  return openWebGPU(canvas, { show: !probe?.unseen, kept, small, worthCorners: probe?.worthCorners })
 }
 
 // What is first needed farther on in the fair, or only by photographs. They would wait for up to a

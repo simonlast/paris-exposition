@@ -31,3 +31,7 @@ that is under the plane through that eye and the farthest water in view, or over
 It loses nothing. Counted with the crowns as they were before calm-9: .9 million triangles for 2.8 at 30 m,
 .5 for 2.5 at 60 m. See-through panes are left
 out there too (`seenThrough`): four draws of them took a third of the mirror's colour.
+
+Of 201 ways to lay colour on, 65 lit tiny triangles at their corners. They were made for the full fair's light,
+and each is one more way at the door and one more draw for every group of its finish. The short light goes without
+(`small`).

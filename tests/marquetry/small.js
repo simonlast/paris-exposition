@@ -62,7 +62,7 @@ export const finishes = {
 export const finer = ['stone', 'painted', 'leaf']
 export async function draw(moves, small, alone, strips) {
   const canvas = document.createElement('canvas')
-  const over = await openWebGPU(canvas, { show: false, worthCorners: small ? 0 : Infinity })
+  const over = await openWebGPU(canvas, { show: false, worthCorners: 0, small: !!small })
   const renderer = new T.WebGLRenderer({ canvas, context: over.gl })
   renderer.setSize(wide, high, false)
   const scene = new T.Scene()

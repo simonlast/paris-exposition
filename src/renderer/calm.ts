@@ -28,6 +28,11 @@ const usual = {
   /** Whether all surfaces are lit in the short way (plainLight.ts), 1 or 0. */
   plain: 1,
   /**
+   * Whether tiny triangles have programs of their own, which light them at their corners, 1 or 0. The short light
+   * is cheap enough at a dot, and they were a third of all ways to lay colour on and half of its draws.
+   */
+  small: 0,
+  /**
    * All that anybody in the fair (`within`) needs of what is so many metres away or more comes in the first half
    * minute and stays: 1.6 GB, 330 MB on the line. Whoever rises or flies finds it there, and only what is closer
    * still comes.

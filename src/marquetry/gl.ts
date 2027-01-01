@@ -362,6 +362,7 @@ export async function glOver(
     show = true,
     known,
     worthCorners = 25000,
+    small = true,
   }: {
     say?: (text: string) => void
     show?: boolean
@@ -369,6 +370,11 @@ export async function glOver(
     known?: { ways: Ways; text: (name: string) => string | undefined }
     /** From how many triangles on a finish gets a second program for its small ones (corners.ts). */
     worthCorners?: number
+    /**
+     * Whether finishes get such second programs at all. Where the light is cheap at a dot they save nothing:
+     * each is one way more to make, and one draw more for every group of its finish, which is mostly empty.
+     */
+    small?: boolean
   } = {},
 ) {
   // Lists of numbers lie in a block as src/marquetry/glsl.ts counts on.
@@ -1554,7 +1560,7 @@ export async function glOver(
     const { wgsl, reflection, holes } = translated(vertex, fragment)
     p.about = reflection
     p.holes = holes
-    p.wide = p.parts = !probe?.atDots && !reflection.blocks.length && canBeSmall(reflection)
+    p.wide = p.parts = small && !probe?.atDots && !reflection.blocks.length && canBeSmall(reflection)
     p.stages.set('fragment', shader(wgsl[1]))
     p.stages.set('', shader(wgsl[0]))
     p.data = reflection.loose.map(({ size }) => {
