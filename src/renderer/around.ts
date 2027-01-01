@@ -2,6 +2,7 @@ import * as T from 'three'
 import { closeGround } from '../ground/ground.ts'
 import { closeCity } from '../kit/kit.ts'
 import { freely, type Allowance } from '../marquetry/allowance.ts'
+import { calm as calmFair } from './calm.ts'
 import { joinedIn } from './joined.ts'
 import { behind, covers, narrow as cutTo, spread } from './glass.ts'
 import { poolFiles, strip, stripCopier, type Strips, type TakenPool } from './poolFiles.ts'
@@ -1495,13 +1496,13 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
         .sort((p, q) => p.away - q.away)
         .slice(0, slots)
       half = false
-      const resting = !update.busy && trueMirrors(update, wanted)
+      const resting = !calmFair && !update.busy && trueMirrors(update, wanted)
       // One thing at a time.
       if (coming && rested >= patience) return true
       let fading = resting
       for (const { pool, away } of wanted) {
         // What comes from files costs nothing that the view waits for.
-        if (busy && !takenOf(pool, light)) continue
+        if ((busy || calmFair) && !takenOf(pool, light)) continue
         let slot = held.findIndex((own) => own?.pool === pool)
         if (slot < 0) {
           // Take an empty place, or that of the farthest pool nobody wants. A pool gives way

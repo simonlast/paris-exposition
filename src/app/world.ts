@@ -54,6 +54,7 @@ import {
   waterPart,
 } from '../renderer/riverCamera'
 import { airLight } from '../renderer/air'
+import { calm as calmFair } from '../renderer/calm.ts'
 import { drawnAt, ratioFor, paceOf, restOf } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
 import { finishReady, prepareLate, prepareSurfaces, sendAhead } from '../renderer/prepare.ts'
@@ -1349,7 +1350,8 @@ export async function world(
     // even when the eye rests. Beside a photograph, and with reduced motion, time stands still.
     const reflects = riverInView(frustum) && !riverBehindBank(camera) && !riverBehindDeck(camera, true)
     const asks = !lens && riverGlimpse.awaited(camera)
-    const hides = reflects && !lens && (asks || !riverGlimpse.likely(camera))
+    // The calm fair's river mirrors the sky alone.
+    const hides = reflects && (!!calmFair || (!lens && (asks || !riverGlimpse.likely(camera))))
     if (reflects && asks) queueMicrotask(() => window.dispatchEvent(new Event('picture')))
     water.material.uniforms.indirect.value = hides
     riverAhead.follow(camera)
@@ -1392,7 +1394,7 @@ export async function world(
       renderer,
       scene,
       camera,
-      1,
+      calmFair?.corners ?? 1,
       !lens ? 'eases' : crop && metered === lens.id ? 'stays' : 'at once',
       air.uniforms.solarDirection.value,
       1 - air.uniforms.cloudCover.value,

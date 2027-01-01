@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { reflectedCity } from '../kit/kit.ts'
 import { freely, type Allowance } from '../marquetry/allowance.ts'
+import { calm as calmFair } from './calm.ts'
 import { softer } from './joined.ts'
 import { oppositeGLSL, oppositePictures, type TakenStreet } from './opposite.ts'
 import { paneMasks } from './paneMask.ts'
@@ -494,10 +495,11 @@ function streetOnly(scene: T.Scene, sheets: Sheets) {
     'shop windows with the street',
     (s, size, away, eye) => {
       const across = (s.widest * size) / Math.max(away, 1e-3)
+      if (across < least) return
+      // The calm fair has no other mirrors than these.
       if (
-        across < least ||
-        across > (s.coat ? ownCoat[0] : atRest) ||
-        (!s.coat && fills(s, eye, size) > own[0])
+        !calmFair &&
+        (across > (s.coat ? ownCoat[0] : atRest) || (!s.coat && fills(s, eye, size) > own[0]))
       )
         return
       return T.MathUtils.smoothstep(across, least, full)
@@ -1067,7 +1069,8 @@ export function windowMirrors(scene: T.Scene, sheets: Sheets) {
     let room = opening ? 0 : rests ? 2 : 1
     const crowded = must.length > 0 && !rests
     street.ask(light, from, frame)
-    const next = street.due(light, from)
+    // The calm fair shows what was taken ahead, and plain daylight where nothing was.
+    const next = calmFair ? undefined : street.due(light, from)
     if (
       next !== undefined &&
       room &&
@@ -1248,8 +1251,10 @@ void main(){${bend}
     stale = false,
     whole = false
   function prepare({ renderer, scene, eye, frustum, light: now, hidden }: WindowUpdate) {
-    near = eye.position.distanceTo(camera.position) < 40
     const seen = (material.visible = frustum.intersectsSphere(bounds) && !hidden?.(extent))
+    // It shows plain daylight then.
+    if (calmFair) return
+    near = eye.position.distanceTo(camera.position) < 40
     // Each side is a drawing of the whole fair, for whoever comes near or looks from afar.
     near ||= seen
     if (light !== now) {

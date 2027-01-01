@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { farGLSL, lasts, partsOf, tiles } from '../marquetry/arrivals.ts'
+import { calm as calmFair } from './calm.ts'
 
 export const squeezing = `
    // Compare and blend in display-like brightness. In linear light one glint
@@ -263,6 +264,8 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
         facing.angleTo(camera.quaternion) > 0.52
       )
         known = false
+      // The calm fair may make each picture out of itself alone.
+      if (calmFair && !calmFair.keeps) known = false
       uniforms.back.value
         .copy(camera.matrixWorld)
         .multiply(camera.projectionMatrixInverse)
@@ -270,9 +273,10 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       uniforms.past.value = past.texture
       uniforms.fresh.value = Number(!known)
       const since = time - finer,
-        eases = since >= 0 && since < 4 * easing
+        eases = !calmFair && since >= 0 && since < 4 * easing
       // Whoever stops sees no more than before until all dots are drawn, so nothing changes till then.
-      const moves = scarce || !stands
+      // The calm fair does at rest what it does in motion, for good.
+      const moves = scarce || !stands || !!calmFair
       uniforms.rest.value = moves
         ? 0
         : eases
@@ -303,7 +307,7 @@ export function steadyPass(shared: Record<string, T.IUniform>) {
       if (!known || crisp < 0.02) crisp = 0
       // What is sharpened less has to be sharp by then, or the picture is soft for a moment.
       const stays = eases ? 1 - uniforms.rest.value : 0.6
-      crisp = known && moves ? sharpen : crisp * stays
+      crisp = calmFair ? calmFair.crisp : known && moves ? sharpen : crisp * stays
       uniforms.lacked.value = scarce ? 1 / across - 1 : moves ? 0 : uniforms.lacked.value * stays
       before.copy(view)
       eye.copy(camera.position)

@@ -21,6 +21,7 @@ import * as T from 'three'
 import { roomEye } from '../light/roomEyes.ts'
 import { softHere, softUnit } from '../light/air.ts'
 import { lightKept } from '../light/name.ts'
+import { calm as calmFair } from './calm.ts'
 import { freshness, squeezing, steadyPass } from './steady.ts'
 import { viewTarget } from './viewTarget.ts'
 import { probe } from './profiling'
@@ -922,7 +923,9 @@ export function contactPass() {
     const { share, opened } = roomEye(camera.position)
     uniforms.indoors.value = share
     // An eye that follows less stays nearer to what suits a street half in the sun.
-    const holds = finish && uniforms.looked.value.x > 0 ? (1 - finish.adapts) * (1 - share) : 0
+    // In the calm fair it follows nothing, so the place alone sets it.
+    const follows = calmFair ? 0 : (finish?.adapts ?? 1)
+    const holds = uniforms.looked.value.x > 0 ? (1 - follows) * (1 - share) : 0
     const fixed = share + holds
     const street = sunnyEye / uniforms.looked.value.x
     iris.material.uniforms.settled.value.set(
@@ -935,6 +938,7 @@ export function contactPass() {
         renderer.setRenderTarget(spots)
         renderer.render(spotted, screen)
       }
+      if (calmFair) uniforms.lapse.value = -1
       renderer.setRenderTarget(next)
       renderer.render(iris, screen)
     }
