@@ -53,6 +53,11 @@ test('what a Mac counted decides on what comes behind the door', () => {
     behindOf({ ways: [...ways.slice(0, 5), ...alone] }, read, count),
     [alone[1], alone[0], ways[3], ways[2]].map(markOf),
   )
+  // What shows as soon as one rises is needed before all of them.
+  assert.deepEqual(
+    behindOf({ ways: [...ways.slice(0, 5), ...alone] }, read, { ...count, soon: keys(2) }),
+    [ways[2], alone[1], alone[0], ways[3]].map(markOf),
+  )
   // A count that knows them by other names is of no use.
   assert.deepEqual(behindOf({ ways }, read, { ...count, standing: ['other'] }), [])
 })

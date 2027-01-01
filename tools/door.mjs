@@ -22,12 +22,13 @@ export function doorOf({ layouts, ways }, behind) {
 /**
  * The marks of those that a page need not wait for, by what a Mac counted (shown.mjs): `drawn` is
  * all that it drew with, `ever` what put a dot anywhere, `standing` what did so while one stands at
- * the open door. First what draws one thing alone, such as the water of a pool: without it whoever leaps
+ * the open door, turns round there and takes the first steps, and `soon` what shows as they rise. That comes
+ * first of all behind the door. Then what draws one thing alone, such as the water of a pool: without it whoever leaps
  * there sees a hole, and of a joined group others are there. The short ones come before the long, so that as
  * few as possible are missing at any time. Then what the walk needs, then what is hidden at the gate.
  */
-export function behindOf({ ways }, read, { drawn, ever, standing }) {
-  const [all, before, there] = [drawn, ever, standing].map((keys) => new Set(keys))
+export function behindOf({ ways }, read, { drawn, ever, standing, soon = [] }) {
+  const [all, before, there, next] = [drawn, ever, standing, soon].map((keys) => new Set(keys))
   const told = ways.map((way) => ({ way, key: keyOf(way, read) }))
   // With other names for them the door would open on nothing.
   if (told.filter(({ key }) => there.has(key)).length < ways.length / 4) return []
@@ -40,9 +41,12 @@ export function behindOf({ ways }, read, { drawn, ever, standing }) {
   const alone = ({ vertex }) => !read(vertex.module).includes('joinedShift')
   const long = ({ fragment }) => (fragment ? read(fragment.module).length : 0)
   const last = told.filter(waits)
-  const joined = last.filter(({ way }) => !alone(way))
+  const rising = last.filter(({ key }) => next.has(key))
+  const others = last.filter(({ key }) => !next.has(key))
+  const joined = others.filter(({ way }) => !alone(way))
   return [
-    ...last.filter(({ way }) => alone(way)).sort((a, b) => long(a.way) - long(b.way)),
+    ...rising,
+    ...others.filter(({ way }) => alone(way)).sort((a, b) => long(a.way) - long(b.way)),
     ...joined.filter(({ key }) => !all.has(key)),
     ...joined.filter(({ key }) => all.has(key)),
   ].map(({ way }) => markOf(way))

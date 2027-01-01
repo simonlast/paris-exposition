@@ -71,8 +71,9 @@ class Vertices {
   readonly given: number
   readonly size: number
   readonly like: number[] = []
-  // Which given vertex each of them stood on at first.
+  // Which given vertex each of them stood on at first, and which vertex it was made from.
   readonly home: number[] = []
+  readonly made: number[] = []
   /** Of a mass of leaves, how much of its part shows from anywhere, for each given vertex. */
   shows?: Float32Array
   constructor(position: Float32Array, extra: Float32Array, size: number) {
@@ -127,6 +128,7 @@ class Vertices {
     this.place[to] = places.get(at)!
     this.like.push(v < this.given ? v : this.like[v - this.given])
     this.home.push(v < this.given ? v : this.home[v - this.given])
+    this.made.push(v)
     return to
   }
   /** One that stands where `v` does and looks like another. */
@@ -954,6 +956,82 @@ function surface(index: Uint32Array, p: Float32Array) {
   return sum
 }
 
+/** How far it is through a part from one end to the other, along its sides, give or take a little. */
+function reachOf({ from }: Bit, index: Uint32Array, { position: p, place }: Vertices) {
+  const beside = new Map<number, number[]>()
+  for (const t of from)
+    for (let j = 0; j < 3; j++) {
+      const a = place[index[t + j]],
+        b = place[index[t + ((j + 1) % 3)]]
+      for (const [v, w] of [
+        [a, b],
+        [b, a],
+      ]) {
+        const some = beside.get(v)
+        if (some) some.push(w)
+        else beside.set(v, [w])
+      }
+    }
+  // From anywhere to the far end, and from there to the other.
+  let at = place[index[from[0]]],
+    far = 0
+  for (let k = 0; k < 2; k++) {
+    const away = new Map([[at, 0]])
+    let line = [at]
+    while (line.length) {
+      const next = new Set<number>()
+      for (const v of line)
+        for (const w of beside.get(v)!) {
+          const long =
+            away.get(v)! +
+            Math.hypot(p[3 * v] - p[3 * w], p[3 * v + 1] - p[3 * w + 1], p[3 * v + 2] - p[3 * w + 2])
+          if (long >= (away.get(w) ?? Infinity) * (1 - 1e-6)) continue
+          away.set(w, long)
+          next.add(w)
+        }
+      line = [...next]
+    }
+    far = 0
+    for (const [v, long] of away) if (long > far) ((far = long), (at = v))
+  }
+  return far
+}
+/**
+ * How far off thin lines are: wires, strokes of letters, rails. One that moves by half its width no longer
+ * lies where it did, sinks into what it lies on and has gaps, long before the same shift would show on a wall.
+ * So for a line a shift counts up to three times. `error` is how far off all of it is.
+ */
+function lines(all: Bits, whole: Uint32Array, less: Uint32Array, vertices: Vertices, error: number) {
+  const left = new Map<Bit, number[]>()
+  for (let t = 0; t < less.length; t += 3) {
+    // A step may have added its corners.
+    let v = less[t],
+      bit = all.of(v)
+    while (!bit && v >= vertices.given) bit = all.of((v = vertices.made[v - vertices.given]))
+    if (!bit) continue
+    const some = left.get(bit)
+    if (some) some.push(t)
+    else left.set(bit, [t])
+  }
+  const cornersOf = (from: number[], of: Uint32Array) =>
+    Uint32Array.from(from.flatMap((t) => [of[t], of[t + 1], of[t + 2]]))
+  let most = error
+  for (const bit of all.bits.values()) {
+    // Both sides of it count, so this is never too narrow. It may run to and fro, though.
+    if (!bit.area || error < 0.02 * (bit.area / (2 * long(bit)))) continue
+    const wide = bit.area / (2 * reachOf(bit, whole, vertices))
+    // Nothing that is wide is off by more than it was told.
+    if (Math.min(1.5 * wide, 3 * error) <= most || error < 0.05 * wide) continue
+    const own = left.get(bit)
+    const off = own
+      ? Math.min(wide, strays(cornersOf(bit.from, whole), cornersOf(own, less), vertices.position))
+      : wide
+    // Thinner than a dot hardly anybody misses it, where a shape may be a dot and a half off.
+    most = Math.max(most, Math.min(1.5 * wide, off * (1 + 2 * Math.min(1, (2 * off) / wide))))
+  }
+  return most
+}
+
 /** How far the corners of a shape lie from a simpler one at most, by some two hundred of them. */
 function strays(whole: Uint32Array, less: Uint32Array, p: Float32Array) {
   const from = [...new Set(whole)]
@@ -1315,8 +1393,9 @@ export function clusters(
       const { index: less } = best
       // Nobody can tell in a mass of leaves that one grew by a few dots, but one as large as its
       // plant is a blot.
-      const error =
+      const moved =
         massed && !judged ? best.error : Math.max(best.error, (judged ? blot : 1) * vertices.drift(less))
+      const error = massed || !enough(best) ? moved : lines(bits, whole, less, vertices, moved)
       const found = enough(best) ? cutUp(less, position, place) : []
       if (!found.length) {
         // Try again beside other neighbours, or its rim would open.

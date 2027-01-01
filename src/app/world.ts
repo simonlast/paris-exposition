@@ -834,10 +834,12 @@ export async function world(
   // The first pictures after it have enough to do as well.
   const allMade = risen.then(async () => {
     for (let i = 0; over && i < 10; i++) await new Promise((done) => requestAnimationFrame(done))
-    await over?.makes.behind(() => {
+    const came = () => {
       complete = true
       window.dispatchEvent(new Event('picture'))
-    })
+    }
+    // Each takes time from the pictures of whoever moves, and nothing from whoever looks at one that is whole.
+    await over?.makes.behind(came, calmFair ? () => (moves() ? 1 : 8) : undefined)
   })
   // Whether the last frame went without a mirror for the river.
   let unmirrored = false

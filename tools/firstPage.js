@@ -3,6 +3,7 @@
 // it would only hold up the rest. A shape is told by where it lies in the library.
 import { entrance } from '/src/app/flight.ts'
 import { coarse, soft } from '/src/marquetry/chooser.ts'
+import { viewsAlong, wayThrough } from '/tools/proof/roam.mjs'
 
 export async function handOver() {
   const none = () => {}
@@ -72,8 +73,38 @@ export async function handOver() {
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
   const begun = performance.now()
-  await world(document.querySelector('#view'), undefined, undefined, entrance)
+  const draw = await world(document.querySelector('#view'), undefined, undefined, entrance)
+  if (list?.shows) await around(draw, list.shows)
   return list
+}
+
+/**
+ * Adds what shows as one turns round at the gate and takes the first steps, as nobody waits there until the
+ * card has made what those need. What shows as one rises is told apart: that is needed next.
+ */
+async function around(draw, shows) {
+  const look = async (views) => {
+    for (const view of views)
+      // Until all that it needs has come, and a few pictures more, as what hides what is only known by then.
+      for (let i = 0, whole = 0; whole < 12 && i < 120; i++) {
+        draw(view, performance.now())
+        await new Promise((done) => setTimeout(done, 16))
+        if (!window.renderProbe.joined.told().missed) whole++
+      }
+    return (await window.shown.told()).showed
+  }
+  const turned = (view, ...by) => by.map((yaw) => ({ ...view, yaw: view.yaw + yaw }))
+  const steps = viewsAlong(wayThrough(), 8).slice(0, 6)
+  shows.standing = await look([
+    ...turned(entrance, 0, 45, 90, 135, 180, 225, 270, 315),
+    ...steps.flatMap((view) => turned(view, 0, 90, -90)),
+  ])
+  // Less than 20 m at a time: after a leap the last picture stays for a while.
+  shows.soon = await look([10, 25, 40, 55, 70, 85].map((y) => ({ ...steps.at(-1), y, pitch: -25 })))
+  shows.drawn = (await window.shown.told()).drawn
+  console.info(
+    `first: ${shows.standing.length} ways show on the first steps, ${shows.soon.length} once one rises`,
+  )
 }
 
 // The pages of common laptops, beside the one that tools/makeFirst.mjs opens.
