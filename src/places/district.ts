@@ -9,7 +9,6 @@ import { britishLamp } from './britain/lamp.ts'
 import { delicesFinish } from './quays/delices.ts'
 import { carnationFinish } from '../plants/carnations.ts'
 import { bowFinish } from './quays/bowSeat.ts'
-import { canopyFinish } from '../renderer/canopy.ts'
 import { wireMaterial } from '../kit/wire.ts'
 import { britishBanners } from './britain/banners.ts'
 import { britishCrown } from './britain/crown.ts'
@@ -119,7 +118,7 @@ export function* pavilions(
   yield
   pomoneGarden(scene, finishes.limestone, finishes.galerie)
   yield
-  pomone(scene, { ...finishes, stucco: finishes.limestone }, leaves.atlas)
+  pomone(scene, { ...finishes, stucco: finishes.limestone })
   probe?.mark?.('Pomone')
   yield
   life()
@@ -158,7 +157,7 @@ export function* pavilions(
     polygonOffsetUnits: 1,
   })
   const amberShadow = paleShadow()
-  let canopy: ReturnType<typeof canopyFinish> | undefined
+  let canvas: T.MeshStandardMaterial | undefined
   const mapped = new Map<string, T.MeshStandardMaterial>()
   const processed = new Set<T.Material>([finishes.bank])
   scene.traverse((obj) => {
@@ -168,16 +167,14 @@ export function* pavilions(
       obj.userData.customFinish = true
       return
     }
-    // Rooted sprays share the grove atlas, light response and clock.
-    if (obj.geometry.hasAttribute('bend')) {
-      obj.material = advanceGrove.material
-      obj.userData.customFinish = true
-      obj.renderOrder = 1
-      return
-    }
     if (obj.geometry.name === 'Poiret canopy') {
-      canopy ??= canopyFinish(obj.material as T.MeshStandardMaterial)
-      obj.material = canopy
+      // Cloth has no grain of stone.
+      canvas ??= Object.assign((obj.material as T.MeshStandardMaterial).clone(), {
+        side: T.DoubleSide,
+        roughness: 0.94,
+        color: new T.Color().setScalar(0.73),
+      })
+      obj.material = canvas
       obj.customDepthMaterial = sheetDepth
       return
     }

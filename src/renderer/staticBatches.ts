@@ -37,7 +37,7 @@ function includeInstance(target: T.Box3, shape: T.Box3, m: T.TypedArray, row: nu
  */
 export function standsStill(mesh: T.InstancedMesh) {
   const g = mesh.geometry
-  if (!mesh.count || g.hasAttribute('bend') || g.hasAttribute('wire')) return
+  if (!mesh.count || g.hasAttribute('wire')) return
   if (!g.boundingBox) g.computeBoundingBox()
   if (g.boundingBox!.isEmpty()) return
   const box = new T.Box3()

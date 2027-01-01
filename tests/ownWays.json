@@ -5,14 +5,11 @@
     "src/renderer/glass.ts": 1
   },
   "does something of its own when drawn": {
-    "src/plants/foliage.ts": 1,
     "src/renderer/glimpse.ts": 1
   },
   "draws a part of a shape": {},
   "a second shape for mirrors or shadows": {},
   "put away by the page": {},
-  "cut out by a picture": {
-    "src/plants/foliage.ts": 1
-  },
+  "cut out by a picture": {},
   "other quality while moving": {}
 }

@@ -50,7 +50,7 @@ export const designNames = Object.keys(designs) as DesignName[]
 // One finish for every flag of the fair: wool bunting, sewn in strips, thin
 // enough that the sun shines through it. The points move in the vertex shader.
 /** So many flags of a kind at most. */
-export const most = 48
+export const most = 256
 /** `beats` has two numbers for each flag: the moment of its recording, and its size. */
 export function buntingMaterial(kind: Kind, beats: { value: Float32Array }) {
   const { moves, seen, rest } = recording(kind)

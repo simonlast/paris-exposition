@@ -1,13 +1,12 @@
 import * as T from 'three'
 import { globe } from './gardens.ts'
-import { branchGeometry } from './treeGeometry.ts'
+import { woodwork } from './wood.ts'
 
 function stock() {
-  const { wood, finish } = branchGeometry('core')
+  const { limb, finish } = woodwork()
   const p = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
-  // Taper the stock over the last part of the collar. Both open sleeves
-  // overlap, with their rims inside the opposing surface.
-  wood(
+  // It darkens where it goes into the clipped head.
+  limb(
     [
       p(0, 0, 0),
       p(0, 0.062, 0),
@@ -19,14 +18,9 @@ function stock() {
     ],
     [0.039, 0.026, 0.023, 0.021, 0.019, 0.0175, 0.0078],
     9,
+    { tone: (t) => (t > 0.6 ? 0.5 : 0.96) },
   )
-  const g = finish()
-  const { position, color } = g.attributes
-  for (let i = 0; i < position.count; i++) {
-    const c = color.getX(i) * (1 - 0.58 * T.MathUtils.smoothstep(position.getY(i), 0.78, 1))
-    color.setXYZ(i, c, c, c)
-  }
-  return g
+  return finish()
 }
 
 type Standard = {
@@ -58,7 +52,6 @@ export function standards(scene: T.Scene, bark: T.MeshStandardMaterial) {
       )
     })
     stems.castShadow = stems.receiveShadow = true
-    stems.renderOrder = 1
     stems.userData.customFinish = true
     scene.add(stems)
   }

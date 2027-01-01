@@ -107,7 +107,7 @@ try {
           const [m, g, t] = await Promise.all([
             streetMaterials(),
             loadGilding(),
-            foliageTexture(renderer),
+            foliageTexture(),
             loadForms(),
           ])
           const scene = new Scene()

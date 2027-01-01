@@ -65,7 +65,7 @@ function collect(scene, slab, toMap, region, parts) {
   for (const mesh of scene.children) {
     const g = mesh.geometry
     // The flags are groups. They move, so they leave no shade.
-    if (!g || mesh === slab || g.hasAttribute('bend')) continue
+    if (!g || mesh === slab) continue
     if (!g.boundingBox) g.computeBoundingBox()
     const flat = g.index ? g.toNonIndexed() : g
     for (let i = 0; i < mesh.count; i++) {

@@ -6,7 +6,7 @@ import { quayGeraniums, quayIvy, sprayBoxes } from '../../plants/planter.ts'
 import { launch } from '../river/launch.ts'
 import { sternGallery } from './sternGallery.ts'
 import { carnationDrop, carnationSides } from '../../plants/carnations.ts'
-import { blueTerrace, risers, stage, thinSpray, tub } from './blueTerrace.ts'
+import { blueTerrace, risers, stage, tub } from './blueTerrace.ts'
 import * as T from 'three'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { group, box, beam, drum, oval, relief, finish, both } from '../../kit/kit.ts'
@@ -1302,7 +1302,7 @@ export function quayBoat(p: Place) {
           [accessX + 0.77, right],
         ]
         for (const [start, end] of side > 0 ? parts : [[-14.95, right]])
-          sprayBoxes(start, end, deck - carnationDrop, side * 2.51, thinSpray, 0.17)
+          sprayBoxes(start, end, deck - carnationDrop, side * 2.51)
         // The river side has wire screens instead, in blueTerrace.
         if (side > 0) {
           rails(-14.95, accessX - 0.77, z, deck + stage)

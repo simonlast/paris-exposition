@@ -209,43 +209,17 @@ function checkWestBank(meshes, ray, trees, plants) {
   const planted = new Set(),
     delicesSides = new Set()
   for (const o of [...meshes, ...trees])
-    if (
-      o.isInstancedMesh &&
-      (/^Trees \d+ · wood$/.test(o.name) ||
-        (o.geometry.hasAttribute('bend') && /Planter spray|Thin spray/.test(o.geometry.name)))
-    ) {
+    if (o.isInstancedMesh && /^Trees \d+ · wood$/.test(o.name)) {
       for (let i = 0; i < o.count; i++) {
         o.getMatrixAt(i, matrix)
         const { x, y, z } = p.setFromMatrixPosition(matrix.premultiply(o.matrixWorld))
-        // Planter sprays share the leaf shader. Their origins must meet the
-        // tops of the actual boat troughs, not the ground beside the boats.
-        if (/Planter spray|Thin spray/.test(o.geometry.name)) {
-          ray.set(p.set(x, y + 0.08, z), down)
-          ray.far = 0.1
-          const [hit] = ray.intersectObjects(troughs, false)
-          const root = y + o.geometry.boundingBox.min.y * matrix.elements[5]
-          assert.ok(
-            hit && root < hit.point.y && Math.abs(hit.point.y - y) < 0.003,
-            'Unseated boat spray at ' + [x, y, z],
-          )
-          // Délices merges both troughs and the lower cabin. Require a
-          // hit on the up-facing top of each bed, never a window head.
-          if (hit.object.geometry.name === 'Délices paint') {
-            const local = hit.point.clone().applyMatrix4(hit.object.matrixWorld.clone().invert())
-            assert.ok(hit.face.normal.y > 0.99 && Math.abs(Math.abs(local.z) - 2.51) < 0.16)
-            assert.ok(Math.abs(local.y - 2.82) < 0.001)
-            delicesSides.add(Math.sign(local.z))
-          }
-          planted.add(hit.object)
-          continue
-        }
         if (x > -180 && x < -65 && z > 60 && z < 98) {
           if (y > -1) rooted.add(x.toFixed(2) + ',' + z.toFixed(2))
           assert.ok(Math.abs(height(x, z) - y) < 0.08, 'SW floating tree or shrub ' + [x, z])
         }
       }
     }
-  // The dark boxes of the red and white barges are bedding, listed as it is sown.
+  // The boxes of the barges are bedding, listed as it is sown.
   for (const { x, y, z } of plants) {
     if (y > -3.8 || Math.hypot(x, z - 70) > 120) continue
     ray.set(p.set(x, y + 0.08, z), down)

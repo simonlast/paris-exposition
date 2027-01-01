@@ -746,7 +746,7 @@ export function shorn(
 // A small ball of box on a pot. y is the underside. A45420S.
 export function ball(x: number, z: number, y: number, size = 1) {
   const turn = 6.3 * dice(x, z)()
-  grow('ball', [{ x, y: y + ballRadius * size, z, size, height: size, turn, shade: 0.15 }])
+  grow('ball', [{ x, y: y + ballRadius * size, z, size, height: size, turn }])
 }
 
 // A loose shrub of several leaders, no two the same height. A47096S. `broad` is how wide its twigs

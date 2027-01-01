@@ -9,4 +9,4 @@
   (`src/kit/flags/net.ts`): patches of four by four squares, which become two by two at 45 m and one at 140 m for a flag of size 1, as
   before, but each patch by its own distance. The moment of its recording comes to the shader in a list for the kind.
 - `changesAlways` is gone from the renderer, as nothing used it any more.
-- `tests/ownWays.json` is down to six.
+- `tests/ownWays.json` is down to four, with the old foliage gone as well.
