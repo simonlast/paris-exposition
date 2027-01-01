@@ -20,7 +20,7 @@ const usual = {
    */
   fine: 1.5,
   /**
-   * The same for all shadows but those of lines, in dots of the map, which are 23 mm wide. They are never finer
+   * The same for all shadows but those of lines, in dots of the map round the visitor, 23 mm wide. They are never finer
    * either, or a place would look other on the way back. At 2 a jump to Moser's garden asks for 27 MB more.
    */
   shade: 4,

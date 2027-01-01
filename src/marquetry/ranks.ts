@@ -1,4 +1,6 @@
-// Who comes first where somebody has leapt to. Nobody has seen anything there yet, so the picture is
+// Who comes first and who has to be how fine.
+//
+// Where somebody has leapt to nobody has seen anything there yet, so the picture is
 // finished before all else, whether it shows already or something stands before it meanwhile.
 
 /** How much less than the eye's own picture all else counts until that is there: next to nothing. With
@@ -21,3 +23,11 @@ export const weightOf = (view: 'eye' | 'sun' | 'mirror', unfinished: boolean, wa
  */
 export const gapsWait = (unfinished: boolean, since: number, covered: boolean) =>
   unfinished && (covered || since <= settles)
+
+/**
+ * How many dots of its map a shape may be off in a shadow. A map that is drawn part by part (`byParts`) is
+ * kept for good or even comes from a file, so it is always fine. Its dots are large too, and what is
+ * off by several of them throws another shadow and stands in its own.
+ */
+export const offInShade = (kept: boolean, shade: number | undefined, rougher: number) =>
+  kept ? 0.2 : (shade ?? 0.2 * rougher)

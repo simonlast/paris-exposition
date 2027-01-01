@@ -4,7 +4,7 @@ import { roundTheEye } from './roundTheEye.ts'
 import { allowanceOf } from './allowance.ts'
 import { renewals } from './renewals.ts'
 import { budgetOf } from './budget.ts'
-import { gapsWait, waiting, weightOf } from './ranks.ts'
+import { gapsWait, offInShade, waiting, weightOf } from './ranks.ts'
 import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
 import { cornered, dull, probe } from './switches.ts'
@@ -2212,8 +2212,11 @@ export function* joining(
       thinnest: (thinnest / error) * (sparser.get(camera) ?? 1),
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
-      flat: (probe?.flat ?? shade ?? (0.2 * error) / usual) * texel * (softer.get(camera) ?? 1),
-      lax: shade && 1,
+      flat:
+        (probe?.flat ?? offInShade(byParts.has(camera), shade, error / usual)) *
+        texel *
+        (softer.get(camera) ?? 1),
+      lax: byParts.has(camera) ? undefined : shade && 1,
       rougher: shade && shadeRough && shadeRough / shade,
       passing: !!texel && byParts.has(camera),
       weight: weightOf(
