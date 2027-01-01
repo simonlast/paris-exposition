@@ -130,6 +130,17 @@ export function bed(x: number, w: number, deck: Deck, reflected = false) {
     colour.setXYZ(i, ao, ao, ao)
   }
   setSmoothNormals(geo)
+  // The drop behind the kerbstones would bend the light on both walks, so each side keeps its own.
+  if (footway) {
+    const { normal } = geo.attributes
+    for (let i = 0; i < position.count; i++) {
+      const col = i % (cols + 1),
+        out = x > 0 ? col : cols - col
+      if (out !== step && out !== step + 1) continue
+      const from = i + (out === step ? -1 : 1) * Math.sign(x)
+      normal.setXYZ(i, normal.getX(from), normal.getY(from), normal.getZ(from))
+    }
+  }
   packNormals(geo)
   geo.setAttribute('uv', uv).setAttribute('color', colour)
   return geo
