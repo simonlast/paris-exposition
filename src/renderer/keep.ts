@@ -500,6 +500,11 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   const alone = few(1)
   // As many bytes in blocks as a frame sends of a picture that comes the usual way.
   const aFrame = 4 * portion
+  // The size to unpack a picture to, where that isn't the one in its file.
+  const sizeIn = (map: T.Texture) => {
+    const { width, height, cut } = originOf(map)!
+    return cut ? { width, height } : undefined
+  }
   // Put the full picture where the small one is, on the card or still on its way there.
   // It goes to the card at once, and a part a frame when visitors look. If it waited
   // for the first thing that draws it, all pictures of a place would go in the frame in
@@ -514,16 +519,16 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     })
     const hidden = opening && !walked
     const hands = hidden ? behindPoster : later
-    await hands(async () => replace(map, await again(() => decoded(file, flip)), hidden))
+    await hands(async () => replace(map, await again(() => decoded(file, flip, sizeIn(map))), hidden))
     if (known === 'no') for (const one of found.get(map.source)?.maps ?? [map]) never(one)
   }
   // Pictures that were packed on an earlier visit. One that is read both as colour and as
   // numbers comes the usual way.
   const kindOf = (maps: T.Texture[]) => {
     const kinds = new Set(maps.map(formatOf))
-    const { url, flip, width, height } = originOf(maps[0])!
+    const { url, flip, width, height, cut } = originOf(maps[0])!
     if (!blocks || kinds.size > 1 || !maps.every(usual) || !width) return
-    return { url, flip, width, height, colour: kinds.has(gl.SRGB8_ALPHA8) }
+    return { url, flip, width, height, cut, colour: kinds.has(gl.SRGB8_ALPHA8) }
   }
   async function blocksFor(maps: T.Texture[]) {
     const which = kindOf(maps)
@@ -549,7 +554,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   // As `replace`, but the picture comes in blocks. What three.js holds stays the same.
   async function layInstead(map: T.Texture, bytes: Uint8Array<ArrayBuffer>, opening: boolean) {
     const hung = () => [...(found.get(map.source)?.maps ?? [map])]
-    const { url, flip, width, height, colour } = kindOf(hung())!
+    const { url, flip, width, height, cut, colour } = kindOf(hung())!
     const { level } = originOf(map)!
     // The small version goes first if it is still on its way. The blocks take its place.
     const small = map.source.data as ImageBitmap
@@ -581,7 +586,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     }
     small.close()
     lay.place(card)
-    cameFrom(map, url, flip, { width, height })
+    cameFrom(map, url, flip, { width, height, cut })
     if (!opening) blurred.set(card, level)
     globalThis.dispatchEvent?.(new Event('picture'))
     return true
@@ -593,7 +598,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   }
   async function replace(map: T.Texture, image: ImageBitmap, opening: boolean) {
     const { source } = map
-    const { url, flip, level } = originOf(map)!
+    const { url, flip, level, cut } = originOf(map)!
     // A closed picture has no size any more.
     const { width, height } = image
     const hung = () => [...(found.get(source)?.maps ?? [map])]
@@ -619,7 +624,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
     source.dataReady = !sent
     source.needsUpdate = true
     small.close()
-    cameFrom(map, url, flip, image)
+    cameFrom(map, url, flip, { width, height, cut })
     // Those of one kind share what is on the card, and only the first of them is told.
     const kinds = new Set(maps.map(formatOf))
     for (const one of maps) {
@@ -893,7 +898,7 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
   async function fetch(kept: Kept, level: number) {
     jobs.set(kept, undefined)
     try {
-      const { url, flip } = originOf([...kept.maps][0])!
+      const { url, flip, cut } = originOf([...kept.maps][0])!
       const known = blocks && (await blocksFor([...kept.maps]))
       let between: Awaited<ReturnType<typeof betweenOf>>
       if (known instanceof Uint8Array) {
@@ -904,20 +909,20 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6) {
           level: whole,
           lay: blocks!.lay(known, width, height, colour, whole),
         })
-      } else if ((between = await betweenOf(url, flip, level))) {
+      } else if ((between = await betweenOf(url, flip, level + cut))) {
         // One that came tiny does with the small version.
         const { image, level: held } = between
-        jobs.set(kept, { kept, level, image, held })
+        jobs.set(kept, { kept, level, image, held: held - cut })
       } else {
         const file = await packed(url)
         const colour = formatOf([...kept.maps][0]) === gl.SRGB8_ALPHA8
         // A side of an odd number of dots is halved in another way on the card.
         const even = [kept.width, kept.height].every((n) => n % 2 ** level === 0)
-        const less = level > 0 && even && (await halvedBeside({ file, flip, times: level, colour }))
+        const less = level + cut > 0 && even && (await halvedBeside({ file, flip, times: level + cut, colour }))
         // What was halved beside the page begins at the size that is wanted.
         jobs.set(kept, {
           ...{ kept, level, held: less ? level : 0 },
-          image: less || (await decoded(file, flip)),
+          image: less || (await decoded(file, flip, sizeIn([...kept.maps][0]))),
         })
       }
     } catch (e) {

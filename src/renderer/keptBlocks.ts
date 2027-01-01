@@ -33,9 +33,22 @@ export function keepBlocks() {
     waiting.clear()
   }
 }
-export type Which = { url: string; flip: boolean; colour: boolean; width: number; height: number }
-function ask({ url, flip, colour, width: w, height: h }: Which, only: boolean) {
+export type Which = {
+  url: string
+  flip: boolean
+  colour: boolean
+  width: number
+  height: number
+  /** How often what lies in the file was halved to come to this size. Each size is kept by itself. */
+  cut?: number
+}
+function nameOf({ url, flip, colour, cut }: Which) {
   const name = worker && lastingName(url, flip, colour)
+  return name && cut ? `${name} ${cut}` : name
+}
+function ask(which: Which, only: boolean) {
+  const { width: w, height: h } = which
+  const name = nameOf(which)
   if (!name) return Promise.resolve(undefined)
   const id = asked++
   worker!.postMessage({ name, w, h, id, only } satisfies Ask)
@@ -46,10 +59,8 @@ export const blocksOf = (which: Which) =>
   ask(which, false) as Promise<Uint8Array<ArrayBuffer> | 'no' | undefined>
 /** Whether they are there. */
 export const hasBlocks = async (which: Which) => (await ask(which, true)) === 'yes'
-export function putBlocks(
-  { url, flip, colour, width: w, height: h }: Which,
-  keep: Uint8Array<ArrayBuffer> | 'no',
-) {
-  const name = worker && lastingName(url, flip, colour)
+export function putBlocks(which: Which, keep: Uint8Array<ArrayBuffer> | 'no') {
+  const { width: w, height: h } = which
+  const name = nameOf(which)
   if (name) worker!.postMessage({ name, w, h, keep } satisfies Ask, keep === 'no' ? [] : [keep.buffer])
 }

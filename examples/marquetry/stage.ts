@@ -1,6 +1,6 @@
 import * as T from 'three'
 // The one place where the example meets the library.
-import { joinParts, movesAlone } from '../../src/marquetry/joined.ts'
+import { joinParts, movesAlone, type Options } from '../../src/marquetry/joined.ts'
 export { movesAlone }
 import { cutters, type Cutter } from '../../src/marquetry/shape.ts'
 import { openWebGPU } from '../../src/marquetry/webgpu.ts'
@@ -12,13 +12,15 @@ type Settings = {
   /** Put the picture on the page. Software cannot always do that. */
   show?: boolean
   cut?: Cutter
+  /** How things are joined, where that is to differ. */
+  join?: Options
 }
 
 /** Opens a scene on a canvas, with Marquetry or without. */
 export async function stage(
   canvas: HTMLCanvasElement,
   world: Valley,
-  { plain, show = true, cut }: Settings = {},
+  { plain, show = true, cut, join }: Settings = {},
 ) {
   const { scene, camera, sun, moving } = world
   const over = plain ? undefined : await openWebGPU(canvas, { show })
@@ -29,7 +31,7 @@ export async function stage(
   Object.assign(renderer.shadowMap, { enabled: true, autoUpdate: false, needsUpdate: true })
   scene.updateMatrixWorld(true)
   if (!plain) for (const one of moving) movesAlone(one)
-  const joined = plain ? undefined : joinParts(renderer, scene, { fine: true, more: true })
+  const joined = plain ? undefined : joinParts(renderer, scene, { fine: true, more: true, ...join })
   let ready = Promise.resolve()
   if (joined) {
     while (joined.send(48e6)) await new Promise((next) => setTimeout(next))

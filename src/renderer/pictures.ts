@@ -2,20 +2,36 @@ import * as T from 'three'
 import { file } from '../loading/files.ts'
 import { again, arrive, few } from '../loading/arrive.ts'
 import { hasBlocks } from './keptBlocks.ts'
+import { calm } from './calm.ts'
 
 // Where a picture came from, so that it can be had again. One that is still on its
 // way has no size yet. `level` says how often the version that arrived was halved,
 // and `colour` whether that was done as the card does for colours.
-type Size = { width: number; height: number; level?: number; colour?: boolean }
-type Origin = Size & { url: string; flip: boolean; level: number }
+type Size = { width: number; height: number; level?: number; colour?: boolean; cut?: number }
+type Origin = Size & { url: string; flip: boolean; level: number; cut: number }
 const origins = new WeakMap<T.Texture['source'], Origin>()
 export const originOf = (map: T.Texture) => origins.get(map.source)
 export const cameFrom = (
   map: T.Texture,
   url: string,
   flip: boolean,
-  { width, height, level = 0, colour }: Size = { width: 0, height: 0 },
-) => void origins.set(map.source, { url, flip, width, height, level, colour })
+  { width, height, level = 0, colour, cut = 0 }: Size = { width: 0, height: 0 },
+) => void origins.set(map.source, { url, flip, width, height, level, colour, cut })
+/**
+ * What is taken for the full size of a picture that came small. The calm fair has none longer than so many
+ * dots: `cut` says how often what lies in the file is halved for it, before all else.
+ */
+function asShown(size: Size): Size {
+  let { width, height, level = 0, cut = 0 } = size
+  const most = calm?.picture ?? Infinity
+  while (level && Math.max(width, height) > most && !(width % 8 || height % 8)) {
+    width /= 2
+    height /= 2
+    level--
+    cut++
+  }
+  return { ...size, width, height, level, cut }
+}
 
 // Small versions of all large pictures, in one file. See tools/smallPictures.mjs. Of those that all
 // hang far from the gate it has tiny ones, and a second file has the small ones: where that lies there,
@@ -171,12 +187,15 @@ export async function smallOf(url: string, flip: boolean) {
   const [at, length, level] = later ? second : place
   const file = await (later ? small!.more!() : small!.slice)(at, length)
   if (!file) return
+  const shown = asShown({ width, height, level, colour: !!colour })
   const name = nameOf(url)
   if (expected?.names.has(name) && !early.has(name)) {
     // One that an earlier visit packed isn't fetched again.
+    const { width, height, cut } = shown
+    const shownSize = { width, height, cut }
     const kept = async () => {
       for (const colour of [true, false])
-        if (await hasBlocks({ url, flip, colour, width, height })) return true
+        if (await hasBlocks({ url, flip, colour, ...shownSize })) return true
     }
     early.set(
       name,
@@ -186,7 +205,7 @@ export async function smallOf(url: string, flip: boolean) {
     )
   }
   const image = await decoded(file, flip)
-  return { image, width, height, level, colour: !!colour }
+  return { image, ...shown }
 }
 
 // A drop-in TextureLoader that decodes away from the main thread. An <img>
@@ -321,8 +340,10 @@ export async function packed(url: string) {
   if (!response.ok) throw Error('Cannot load ' + url)
   return response.blob()
 }
-export const decoded = (data: Blob, flip: boolean) =>
+/** Unpacks a picture, to another size than it has if one is told. */
+export const decoded = (data: Blob, flip: boolean, size?: { width: number; height: number }) =>
   createImageBitmap(data, {
+    ...(size && { resizeWidth: size.width, resizeHeight: size.height, resizeQuality: 'high' }),
     imageOrientation: flip ? 'flipY' : 'from-image',
     premultiplyAlpha: 'none',
     colorSpaceConversion: 'none',

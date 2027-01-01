@@ -18,6 +18,8 @@ export function readingApart(
   first: Promise<Uint8Array<ArrayBuffer>>,
   /** Whether the card lays packed pieces out by itself. */
   packs = false,
+  /** Whether the first complete picture of a place is all that is ever wanted of its file. */
+  rough = false,
 ) {
   const worker = new Worker(new URL('./library.worker.ts', import.meta.url), { type: 'module' })
   const post = (ask: Ask, move: Transferable[] = []) => worker.postMessage(ask, move)
@@ -151,7 +153,7 @@ export function readingApart(
         arrived()
         seen = new Promise((done) => (complete = done))
         way = new Promise((done) => (arrived = done))
-        post({ place: whole(file), of: places, later })
+        post({ place: whole(file), of: places, later, rough })
       })
       const mine = (last = { file, known })
       // One that didn't come is asked for again.
