@@ -12,6 +12,7 @@ import { onePass } from './onePass.ts'
 import { pairOf, pairOrder } from './pairs.ts'
 import { programsOn, type Program } from './programs.ts'
 import { inTurn, past, placeOf, rowsFor, rowWords } from './recalled.ts'
+import type { Stock } from './stock.ts'
 import { probe } from './switches.ts'
 
 const most = 1024
@@ -657,7 +658,12 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
 export type Names = ReturnType<typeof namesOn>
 
 /** What shows of one list of corners, for one view. */
-export function showsOf(device: GPUDevice, names: Names, after: (then: () => void) => void) {
+export function showsOf(
+  device: GPUDevice,
+  names: Names,
+  after: (then: () => void) => void,
+  stock: Stock,
+) {
   const { STORAGE, INDEX, INDIRECT, COPY_DST, COPY_SRC } = GPUBufferUsage
   const make = (size: number, usage: number) => device.createBuffer({ size, usage })
   const sums = make(4 * (2 * most + 1 + most / 32), STORAGE | COPY_DST),
@@ -680,7 +686,8 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
   // How far the farthest thing is that showed in the last picture, and whose picture it was.
   const lens = make(16, GPUBufferUsage.UNIFORM | COPY_DST)
   let far:
-      { size: string; picture: GPUTexture; all: GPUTextureView; steps: GPUTextureView[] } | undefined,
+      | { size: string; id: string; picture: GPUTexture; all: GPUTextureView; steps: GPUTextureView[] }
+      | undefined,
     // How many such pictures were made.
     fars = 0,
     looks: GPUBindGroup[] = [],
@@ -736,6 +743,13 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
         resource: x instanceof GPUBuffer ? { buffer: x } : x,
       })),
     })
+  // Each bare pass clears them and nobody looks at them after it, so the next one may have them at once.
+  const giveBack = () => [picture, depth].forEach((x) => x && stock.give(x))
+  // Others may still look for hidden things in this one, until the picture is through.
+  const giveFar = () => {
+    const picture = far?.picture
+    if (picture) after(() => stock.give(picture))
+  }
   /** How far one sees in the picture as it is by now. */
   function measure(encoder: GPUCommandEncoder) {
     if (measured) return
@@ -747,19 +761,17 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       // Powers of two, so that a step holds all of the one before.
       const size = half.map((n) => 2 ** Math.ceil(Math.log2(n)))
       if (far?.size !== '' + size) {
-        drop(far?.picture)
+        giveFar()
         const mipLevelCount = 1 + Math.log2(Math.max(...size))
-        const picture = device.createTexture({
-          // Whoever keeps groups with it goes by its name. One of the same size as an earlier one, which is
-          // gone by now, must not be taken for that.
-          label: `farthest ${size}, ${++fars}`,
-          size,
-          mipLevelCount,
-          format: 'r32float',
-          usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
-        })
+        const { STORAGE_BINDING, TEXTURE_BINDING } = GPUTextureUsage
+        const [w, h] = size
+        const usage = STORAGE_BINDING | TEXTURE_BINDING
+        const picture = stock.texture('r32float', w, h, 1, usage, mipLevelCount).thing
         far = {
           size: '' + size,
+          // Whoever keeps groups with it goes by this. One of the same size as an earlier one, which is
+          // gone by now, must not be taken for that.
+          id: `farthest ${size}, ${++fars}`,
           picture,
           all: picture.createView(),
           steps: Array.from({ length: mipLevelCount }, (_, i) =>
@@ -866,7 +878,7 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     },
     /** What showed last, and for whom. Its steps hold the farthest of four, again and again. */
     get last() {
-      return last && { ...last, far: far!.all, id: far!.picture.label }
+      return last && { ...last, far: far!.all, id: far!.id }
     },
     /** Take a list of corners, as large as it is now. Tells whether it is another one. */
     take(list: List) {
@@ -996,19 +1008,12 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
     /** Begin the pass for the bare draws. With `turned`, near is 1. */
     begin(encoder: GPUCommandEncoder, [width, height]: number[], samples: number, turned: boolean) {
       if (picture?.width !== width || picture.height !== height || picture.sampleCount !== samples) {
-        drop(picture, depth)
+        giveBack()
         const { RENDER_ATTACHMENT, TEXTURE_BINDING } = GPUTextureUsage
-        const size = { size: [width, height], sampleCount: samples }
-        picture = device.createTexture({
-          ...size,
-          format: names.format,
-          usage: RENDER_ATTACHMENT | TEXTURE_BINDING,
-        })
-        depth = device.createTexture({
-          ...size,
-          format: names.depth,
-          usage: RENDER_ATTACHMENT | TEXTURE_BINDING,
-        })
+        const room = (format: GPUTextureFormat) =>
+          stock.texture(format, width, height, samples, RENDER_ATTACHMENT | TEXTURE_BINDING).thing
+        picture = room(names.format)
+        depth = room(names.depth)
         binds = []
         looks = []
       }
@@ -1152,7 +1157,9 @@ export function showsOf(device: GPUDevice, names: Names, after: (then: () => voi
       measure(encoder)
     },
     close() {
-      drop(sums, args, draws, index, bits, picture, depth, lens, far?.picture, ...eyes)
+      giveBack()
+      giveFar()
+      drop(sums, args, draws, index, bits, lens, ...eyes)
       drop(theirs?.its, theirs?.out, theirs?.draws, theirs?.args, theirs?.kept)
     },
   }

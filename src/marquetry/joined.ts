@@ -773,6 +773,8 @@ function shortNormals(shapes: [T.BufferGeometry, Place][], vertices: number) {
   }
   return data
 }
+const nameOfMesh = ({ name, parent, material }: T.Mesh) =>
+  [name, parent?.name, (material as T.Material).name].filter(Boolean).join(', ')
 const layoutOf = (g: T.BufferGeometry) =>
   vertexNames(g)
     .map((k) => k + kind(g.attributes[k]))
@@ -906,7 +908,9 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     }
     probe?.whole?.(g)
     if (isEmptied(g.attributes.position as T.BufferAttribute))
-      throw Error('The numbers of a shape are needed that stayed behind: ' + g.name)
+      throw Error(
+        `The numbers of a shape are needed that stayed behind: ${g.name || nameOfMesh(makers.get(g)!.mesh)}`,
+      )
     const place: Place = {
       start: corners,
       count,
