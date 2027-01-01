@@ -23,11 +23,13 @@ import {
   crownNumbers,
   leafRows,
   leafShape,
+  leavesLoose,
   leafWriter,
   speciesOf,
   type CrownLevel,
   offAt,
 } from './crownNumbers.ts'
+import { leavesRough } from '../renderer/calm.ts'
 
 // Crowns with every leaf modelled, grown by tools/plants/grow.mjs. Leaves are
 // opaque, so the front of a crown hides the rest at no cost, and no cutout or
@@ -589,6 +591,8 @@ export function plantCrowns(
     }
     const { shape, plain: byLevel } = grownShape(pieces, levels, write, about)
     shape.userData.everywhere = crownStays
+    shape.userData.rough = leavesRough
+    shape.userData.loose = leavesLoose
     const wood = limbsFrom(tree, limbsOf(form), woodOff)
     wood.userData.everywhere = woodStays
     const place = (g: T.BufferGeometry, material: T.Material, shade: T.Material, name: string) => {

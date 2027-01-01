@@ -9,6 +9,12 @@
 export const pairOf = 6
 /** Which of those six are drawn. The second triangle begins where no other does. */
 export const pairOrder = [0, 1, 2, 2, 4, 0]
+/**
+ * The same for lists of loose triangles (`userData.loose` of a shape), where hardly any two share an edge. Each
+ * triangle has its own corners there and follows right behind the one before. Two by two, every second
+ * one would be empty. Lists laid two by two are right in this order too, but work out six corners for two.
+ */
+export const looseOrder = [0, 1, 2, 3, 4, 5]
 
 /**
  * The corners of a piece with triangles that share an edge next to each other. One that finds no

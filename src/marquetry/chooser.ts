@@ -1161,6 +1161,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     .createView()
   const begins: number[] = []
   const solid: boolean[] = []
+  const singles: boolean[] = []
   const facing: ('both' | 'front' | 'mirrored')[] = []
 
   // Goes up when what was chosen before can't be drawn any more, as pieces of it may be gone or
@@ -1458,6 +1459,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   function listsOf(share: number, bare = false) {
     // Finds out which of the chosen triangles show, so that no others get their finish.
     const shows = bare ? card.shows() : undefined
+    shows?.apart((group) => singles[group])
     const look = make(lookSize, UNIFORM | COPY_DST)
     // The same for the second go, and the list of chunks, with room for what waits for it.
     let lookAgain: GPUBuffer | undefined, left: GPUBuffer | undefined
@@ -2687,10 +2689,12 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
      * `opaque` it may hide others: nothing shines through it, its shader leaves every
      * vertex where the shape has it, and a vertex begins with that place in three floats.
      * With `still`, triangles that make no dot are left out, unless the shader moves them.
+     * `single` says that all its lists are of loose triangles (pairs.ts).
      */
-    add(some: Stood[], opaque = false, still?: Still) {
+    add(some: Stood[], opaque = false, still?: Still, single = false) {
       if (groups === most) throw Error('More groups than there is room for')
       const group = groups++
+      singles[group] = single
       begins[group] = 0
       begins[group] = this.join(group, some, opaque, still)
       return group

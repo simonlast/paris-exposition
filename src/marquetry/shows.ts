@@ -9,7 +9,7 @@
 import type { Bench } from './ahead.ts'
 import { own } from './lists.ts'
 import { onePass } from './onePass.ts'
-import { pairOf, pairOrder } from './pairs.ts'
+import { looseOrder, pairOf, pairOrder } from './pairs.ts'
 import { programsOn, type Program } from './programs.ts'
 import { inTurn, past, placeOf, rowsFor, rowWords } from './recalled.ts'
 import type { Stock } from './stock.ts'
@@ -599,13 +599,16 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
   const list = new Uint32Array(numbers.getMappedRange())
   for (let g = 0; g < 2 * most; g++) list[64 * g] = g
   numbers.unmap()
+  // Once two by two, then once for loose triangles.
+  const inBlocks = blockOf * inOneGo
   const pairs = device.createBuffer({
-    size: 2 * blockOf * inOneGo,
+    size: 2 * 2 * inBlocks,
     usage: GPUBufferUsage.INDEX,
     mappedAtCreation: true,
   })
   new Uint16Array(pairs.getMappedRange()).forEach(
-    (_, i, all) => (all[i] = i - (i % pairOf) + pairOrder[i % pairOf]),
+    (_, i, all) =>
+      (all[i] = (i % inBlocks) - (i % pairOf) + (i < inBlocks ? pairOrder : looseOrder)[i % pairOf]),
   )
   pairs.unmap()
   const shelf = programsOn(device)
@@ -625,6 +628,8 @@ export function namesOn(device: GPUDevice, shader: Bench['shader'], group: Bench
     layout,
     numbers,
     pairs,
+    /** Where the order for loose triangles begins in `pairs`. */
+    loose: 2 * inBlocks,
     fragment: shader(naming(counts)),
     format: 'rg16uint' as const,
     depth: 'depth32float' as const,
@@ -708,6 +713,7 @@ export function showsOf(
       }
     | undefined
   let several: Alone[] = []
+  let loose: ((group: number) => boolean) | undefined
   const parted = new Uint32Array(most / 32)
   // Those come twice, once for each go.
   const its = new Uint32Array(2 * 64 * mostAlone),
@@ -850,8 +856,8 @@ export function showsOf(
     draw(pass: GPURenderPassEncoder | GPURenderBundleEncoder, offset: number, second = false) {
       const at = offset + (second ? 20 * most : 0)
       pass.setBindGroup(3, group!, [(256 * at) / 20])
-      // Two triangles share two corners. All blocks go by the same numbers.
-      pass.setIndexBuffer(names.pairs, 'uint16')
+      // Two triangles share two corners, or none if they are loose. All blocks go by the same numbers.
+      pass.setIndexBuffer(names.pairs, 'uint16', loose?.(offset / 20) ? names.loose : 0)
       pass.drawIndexedIndirect(from!.goes, at)
     },
     /**
@@ -864,6 +870,10 @@ export function showsOf(
       device.queue.writeBuffer(sums, 4 * (2 * most + 1), parted)
     },
     small: (offset: number) => offset + 20 * most,
+    /** Told which groups hold lists of loose triangles (pairs.ts). That never changes for a group. */
+    apart(which: typeof loose) {
+      loose = which
+    },
     /** Told what to do before the second go, if anything of the list is left for it. */
     follow(then: typeof follows) {
       follows = then

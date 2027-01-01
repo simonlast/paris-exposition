@@ -7,6 +7,8 @@ import { bendsAtMost, habitOf, limbsOf } from '../src/plants/treeCrown.ts'
 import {
   crownGeometry,
   crownLevels,
+  leafWriter,
+  leavesLoose,
   crownPieces,
   crownShare,
   leafRows,
@@ -173,6 +175,30 @@ test('The pieces of a crown hold each leaf of a level once, and lie close togeth
       // The first by rank, as those cover the whole crown.
       assert.equal(held.length, many)
       assert.ok(held.every((leaf, i) => leaf === i))
+    })
+  }
+})
+
+test('The list of a leaf holds its triangles without blanks, and each begins an even place', () => {
+  assert.ok(leavesLoose)
+  for (const form of [0, 2, 4, 5, 7]) {
+    const levels = crownLevels(form, 2000)
+    const write = leafWriter(levels)
+    levels.forEach(({ shape, corners, vertices, paired }, k) => {
+      const corner = new Uint16Array(2 * corners)
+      write(k, Uint32Array.of(3, 9), new ArrayBuffer(2 * 16 * vertices), corner)
+      assert.equal(corners % 6, 0)
+      assert.ok(corners - shape.index.length <= 3)
+      for (const at of [0, 1]) {
+        const own = Array.from(
+          corner.subarray(at * corners, (at + 1) * corners),
+          (v) => v - at * vertices,
+        )
+        assert.deepEqual(own.slice(0, shape.index.length), shape.index)
+        assert.equal(new Set(own.slice(shape.index.length)).size, corners - shape.index.length ? 1 : 0)
+      }
+      // Two slivers were four triangles.
+      if (k === levels.length - 1 && shape.index.length === 6) assert.equal(paired, 2 * corners)
     })
   }
 })

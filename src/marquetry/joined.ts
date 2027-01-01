@@ -659,8 +659,12 @@ type Place = {
   bends?: Bends
   // Whether it is made of many small loose parts, as leaves are.
   massed?: boolean
+  /** Whether its lists are of loose triangles (pairs.ts). Such shapes have groups of their own. */
+  loose?: boolean
   // Copies of it stand everywhere, so it is there and stays wherever one goes.
   everywhere?: Everywhere
+  // How many times as far off as others it may be, if all that share this place say so.
+  rough?: number
 }
 // How wide a mass of leaves is, for the store.
 const massOf = ({ massed, cuts }: Place) => {
@@ -948,8 +952,11 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     const { userData } = g
     const moves: number | undefined = userData.moves
     place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
+    const rough: number = userData.rough ?? 1
+    place.rough = told.has(place) ? Math.min(rough, place.rough!) : rough
     told.add(place)
     place.bends ??= userData.bends
+    place.loose = !!userData.loose
     place.massed ||= !!userData.massed && !layersOf(userData.massed)
     place.everywhere = everywhereOf(place.everywhere, userData.everywhere)
   }
@@ -1723,6 +1730,7 @@ export function* joining(
         mesh.renderOrder,
         !!part.colour,
         part.own && part.own.name + part.own.size,
+        !!shape.userData.loose,
         ...vertexNames(shape).map((k) => k + kind(attributes[k])),
       ].join()
       const set = sets.get(key)
@@ -2736,7 +2744,12 @@ export function* joining(
       const first = all.add(items)
       cards.push(made)
       for (const one of copies) one.item += first
-      made.number = chooser.add(copies, hides(group), stillIn(group))
+      made.number = chooser.add(
+        copies,
+        hides(group),
+        stillIn(group),
+        group.items.some(({ whole }) => whole.loose),
+      )
       for (const [n, some] of lacking) {
         const thing = first + n
         some.item = thing
@@ -2805,7 +2818,7 @@ export function* joining(
         if (item.gone || !shown.has(group)) continue
         const { later, source } = ready
         if (!found.has(place))
-          found.set(place, store!.add(later!(), source, place.everywhere, massOf(place)))
+          found.set(place, store!.add(later!(), source, place.everywhere, massOf(place), place.rough))
         const shape = await found.get(place)!
         // Somebody may have taken it out meanwhile.
         if (item.gone || !shown.has(group)) continue
@@ -3102,7 +3115,10 @@ export function* joining(
                 wait(place, place.ready)
                 continue
               }
-              found.set(place, await store!.add(head, source, place.everywhere, massOf(place)))
+              found.set(
+                place,
+                await store!.add(head, source, place.everywhere, massOf(place), place.rough),
+              )
               continue
             }
             const made = await shapes.get(place)
@@ -3114,7 +3130,10 @@ export function* joining(
               wait(place, { head, source, later })
               continue
             }
-            found.set(place, await store!.add(head, source, place.everywhere, massOf(place)))
+            found.set(
+              place,
+              await store!.add(head, source, place.everywhere, massOf(place), place.rough),
+            )
           }
           const sheet = some[0].sheet!
           const then = function* () {

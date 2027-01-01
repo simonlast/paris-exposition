@@ -11,7 +11,12 @@ const usual = {
    * have gaps. The first part of a place's file has what 3 needs, and the views ask for what else they miss.
    */
   error: 1.5,
-  /** The same for a shadow, in dots of its map. It is never finer either, or a place would look other on the way back. */
+  /** The same for leaves, flowers and grass. At 3 they are large splinters and crowns look torn, where walls do not. */
+  leaves: 1.5,
+  /**
+   * The same for the shadow of leaves, in dots of its map. That of others may be off as many times more as they may
+   * themselves. It is never finer either, or a place would look other on the way back.
+   */
   shade: 2,
   /** What is less than so many of those dots wide is left out. */
   least: 0.4,
@@ -91,3 +96,5 @@ export function calmFrom(search: string, path = ''): typeof usual | undefined {
 }
 export const calm =
   typeof location === 'undefined' ? undefined : calmFrom(location.search, location.pathname)
+/** How many times as far off as all else leaves, flowers and grass may be (`rough` in a geometry's `userData`). */
+export const leavesRough = calm ? calm.leaves / calm.error : 1

@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { grow, type Grown, type Level, type Writer } from '../marquetry/grown.ts'
+import { loosely } from '../marquetry/loosely.ts'
 import { twoByTwo } from '../marquetry/pairs.ts'
+import { probe } from '../renderer/profiling.ts'
 import type { Tree } from './treeMesh.ts'
 
 // Everything about a crown that hangs on the grown tree alone. A worker works it out at every
@@ -622,7 +624,13 @@ export const swellOf = (share: number) => Math.max(share, few) ** -0.46 * Math.m
 /** How far a shape may be off that is seen from so far: what the chooser takes for right (marquetry/chooser.ts). */
 export const offAt = (distance: number) => (0.75 / 1354) * distance
 
-export type CrownLevel = Level & { shape: Shape; swell: number }
+/**
+ * Whether the triangles of leaves follow each other without blanks between them. Then the geometry of a crown has to
+ * say `loose`. Far off a leaf is two slivers that only meet at their foot, so half of such a list was blank.
+ */
+export const leavesLoose = !probe?.paired
+const laid = leavesLoose ? loosely : twoByTwo
+export type CrownLevel = Level & { shape: Shape; swell: number; paired: number }
 /**
  * The levels of a crown, from the finest to the simplest. A plainer leaf only gets one if the card has
  * fewer corners to work out with it.
@@ -636,15 +644,21 @@ export function crownLevels(form: number, count: number): CrownLevel[] {
   for (const from of [...starts, ...thinner].sort((a, b) => a - b)) {
     const { blade, whole } = outlines.find(({ to }) => from < to)!
     const shape = leafShape(blade, species, whole)
-    const corners = twoByTwo(Uint16Array.from(shape.index)).length
+    const index = Uint16Array.from(shape.index)
+    const corners = laid(index).length,
+      // With blanks. What a level costs and how many leaves lie in a piece goes by that, so both ways look the same
+      // and hide the same.
+      paired = twoByTwo(index).length
     const parts = Math.max(Math.min(count, 32), Math.round(count * crownShare(from))),
       swell = swellOf(parts / count)
     const last = levels.at(-1)
-    if (last && corners * parts >= last.corners * last.parts) continue
+    if (last && paired * parts >= last.paired * last.parts) continue
     levels.push({
       shape,
       swell,
       corners,
+      paired,
+      holds: Math.floor(768 / paired),
       vertices: shape.rib.length,
       parts,
       reach: swell,
@@ -694,7 +708,7 @@ export function leafRows({ position, normal, rib, along }: Shape, level = 0) {
 export function leafWriter(levels: CrownLevel[]): Writer {
   const made = levels.map(({ shape }, level) => ({
     rows: leafRows(shape, level),
-    index: twoByTwo(Uint16Array.from(shape.index)),
+    index: laid(Uint16Array.from(shape.index)),
     n: shape.rib.length,
   }))
   return (level, parts, buffer, corner) => {
