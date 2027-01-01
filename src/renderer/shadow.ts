@@ -9,6 +9,7 @@ import { castShadows } from './cast.ts'
 import { holds, shadowSteps } from './shadowSteps.ts'
 import { byParts, leavesOut, softer, type joinParts } from './joined.ts'
 import { lightKept } from '../light/name.ts'
+import { plainly, plainSun } from './plainLight.ts'
 import grid from '../baked/bounceGrid.json' with { type: 'json' }
 import { roomsAround } from '../light/roomEyes.ts'
 import { outline } from '../world/fair.ts'
@@ -1118,7 +1119,37 @@ function bindFade(
   // the conservative solid sections of the bridge and banks.
   // A face turned from the sun takes no light from it, so nothing needs to be read
   // there. Leaves and petals let light through from behind and always ask.
+  const plain = (through: boolean) => {
+    const point = 'cameraPosition + eyeOffset'
+    const face = 'nonPerturbedNormal * mat3(viewMatrix)'
+    return `
+      vec4 softGot = vec4(0.);
+      #ifndef CROWN_SUN
+        #define CROWN_SUN -1.
+      #endif
+      float softKnown = 0.;
+      #if defined(SOFT) && !defined(CROWN_LIGHT)
+        #define SOFT_READ
+        vec3 softFace = ${face};
+        #ifdef SOFT_TURF
+          if (SOFT_TURF) softFace = vec3(0., 1., 0.);
+        #endif
+        softKnown = softLight(${point}, softFace, softGot);
+      #endif
+      ${lights
+        .replace(
+          'vec3 geometryNormal = normal;',
+          through ? '$&' : 'vec3 geometryNormal = nonPerturbedNormal;',
+        )
+        .replace(
+          /getShadow\( directionalShadowMap[^)]+\)/,
+          `(CROWN_SUN >= 0. ? CROWN_SUN : ${
+            through ? '' : 'dot(nonPerturbedNormal, directLight.direction) <= 0. ? 0. : '
+          }plainSun(directionalShadowMap[ i ], vDirectionalShadowCoord[ i ], ${point}, ${face}, solarDirection, ${fade}))`,
+        )}`
+  }
   const distant = (through: boolean, fn?: string) => {
+    if (plainly) return plain(through)
     const point = 'cameraPosition + eyeOffset'
     const lit = through
       ? '1.'
@@ -1186,7 +1217,13 @@ function bindFade(
         'uniform vec3 shadowFocus;\nuniform vec4 shadowSpan;\n' +
         sunShadow +
         siteLight +
-        (deck ? deckLight : bank ? bankLight : '') +
+        (plainly
+          ? plainSun.replaceAll('SITE_SHARE', share.toFixed(2))
+          : deck
+            ? deckLight
+            : bank
+              ? bankLight
+              : '') +
         shader.fragmentShader.replace(
           '#include <lights_fragment_begin>',
           deck ? bridge : bank ? quay : chunk,

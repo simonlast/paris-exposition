@@ -18,6 +18,8 @@ const usual = {
   /** So many bytes on the card for shapes, and for pictures before those far away get smaller. */
   shapes: 2 ** 30,
   pictures: 7e8,
+  /** Whether all surfaces are lit in the short way (plainLight.ts), 1 or 0. */
+  plain: 1,
   /** Whether corners take light of the sky from what stands close, 1 or 0. */
   corners: 0,
   /**

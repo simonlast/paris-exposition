@@ -1,0 +1,59 @@
+import * as T from 'three'
+import { calm as calmFair } from './calm.ts'
+
+// The light of the calm fair. A finish of the full fair runs some 1,300 instructions for a dot and keeps nearly
+// all that a card has to keep for one, so only a third as many dots are at work at a time. In flight small
+// triangles ask for it again and again, and it takes most of a picture's time. This one knows the sun with one
+// shade, the soft light of the place, a plain gloss and the haze. Grain, joints and carving keep their colour and
+// no longer tilt the light, so nothing in it changes faster than the surface itself.
+
+/** Whether every finish is lit this way. */
+export const plainly = !!calmFair?.plain
+
+const equations = `
+#undef RE_Direct
+#define RE_Direct plainDirect
+#undef RE_IndirectSpecular
+#define RE_IndirectSpecular plainMirror
+void plainDirect(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){
+  vec3 struck=saturate(dot(geometryNormal,directLight.direction))*directLight.color;
+  float across=saturate(dot(geometryNormal,normalize(directLight.direction+geometryViewDir)));
+  float wide=max(material.roughness*material.roughness,.02),spread=wide*wide,d=across*across*(spread-1.)+1.;
+  reflectedLight.directSpecular+=struck*material.specularColorBlended*min(8.,.25*RECIPROCAL_PI*spread/(d*d*max(wide,.2)));
+  reflectedLight.directDiffuse+=struck*BRDF_Lambert(material.diffuseContribution);
+}
+void plainMirror(const in vec3 radiance,const in vec3 irradiance,const in vec3 clearcoatRadiance,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){
+  float rim=1.-saturate(dot(geometryNormal,geometryViewDir)),rim2=rim*rim;
+  vec3 back=material.specularColorBlended;
+  back+=max(vec3(1.-material.roughness)-back,vec3(0.))*rim2*rim2*rim;
+  reflectedLight.indirectSpecular+=radiance*back;
+}
+`
+if (plainly) T.ShaderChunk.lights_physical_pars_fragment += equations
+
+/** The sun on a spot: one look at the crisp map close by, one at that of the whole site beyond. */
+export const plainSun = `
+  float plainSite(vec3 p){
+    vec3 s=(siteMatrix*vec4(p,1.)).xyz;
+    vec2 rim=min(s.xy,1.-s.xy)/siteTexel.xy;
+    if(s.z>=0.&&s.z<=1.&&min(rim.x,rim.y)>4.)return textureLod(siteMap,vec3(s.x,SITE_SHARE*s.y,s.z-.06*siteTexel.z),0.);
+    s=(cityMatrix*vec4(p,1.)).xyz;
+    rim=min(s.xy,1.-s.xy)/cityTexel.xy;
+    if(s.z<0.||s.z>1.||min(rim.x,rim.y)<4.)return 1.;
+    return textureLod(siteMap,vec3(s.x,SITE_SHARE+(1.-SITE_SHARE)*s.y,s.z-.3*cityTexel.z),0.);
+  }
+  float plainSun(sampler2DShadow map,vec4 q,vec3 p,vec3 n,vec3 sun,float far){
+    float light=0.;
+    if(far<1.){
+      vec3 s=q.xyz/q.w;
+      s+=offSun(n,sun)*(.03+.09*grazing(n,sun));
+      s.z-=(SUN_CLEAR+SUN_OFF+.02)*shadowSpan.y;
+      vec2 wide=shadowSpan.x*vec2(.018);
+      s.xy+=shadowShift;
+      light=.25*(textureLod(map,vec3(s.xy+wide,s.z),0.)+textureLod(map,vec3(s.xy-wide,s.z),0.)
+        +textureLod(map,vec3(s.xy+vec2(wide.x,-wide.y),s.z),0.)+textureLod(map,vec3(s.xy+vec2(-wide.x,wide.y),s.z),0.));
+    }
+    if(far>0.)light=mix(light,plainSite(p+n*(.12+.25*grazing(n,sun))+sun*(SUN_CLEAR+.05)),far);
+    return light;
+  }
+`
