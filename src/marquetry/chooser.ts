@@ -1438,6 +1438,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   // room, or what is hidden, and so what is needed, would depend on how coarse all is just now.
   const hidesBy = () => Math.max(coarser, store.strain)
 
+  const slotsUsage = GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING
+  // A list of a hundred megabytes, made anew, holds a picture up. Mirrors come and go as one turns, so
+  // the next one gets what the last one left.
+  const handBack = (...old: (GPUBuffer | GPUTexture | undefined)[]) =>
+    card.after(() => old.forEach((x) => x && card.stock.give(x)))
   /** The lists that the card writes for one choice. `share` is how much of the first room they get. */
   function listsOf(share: number, bare = false) {
     // Finds out which of the chosen triangles show, so that no others get their finish.
@@ -1458,8 +1463,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     // What of each piece showed lately, once it draws in two goes. And how often it chose.
     let rows = make(4 * rowWords, STORAGE)
     let nth = 0
-    // For which size of the picture that is.
-    let rowsSize = ''
+    // For how many dots of the picture that is.
+    let rowsDots = 0
     let seen: GPUBuffer | undefined,
       out: GPUBuffer | undefined,
       // The one that is written down in what is repeated, while there is none.
@@ -1530,7 +1535,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       need: [(probe?.pieces ?? 262144) * share, first * share],
       picture: () => picture,
       end() {
-        const all = [look, lookAgain, left, tally, args, draws, goes, seen, out, slots, needs, rows]
+        const all = [look, lookAgain, left, tally, args, draws, goes, needs, rows]
+        handBack(seen, slots, out)
         lists.again?.end()
         shows?.close()
         card.after(() => all.forEach((x) => x?.destroy()))
@@ -1603,24 +1609,19 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       ready(points = Infinity) {
         const [a, b] = wanted()
         if (a > lists.seen) {
-          const old = [seen, slots]
-          card.after(() => old.forEach((x) => x?.destroy()))
+          handBack(seen, slots)
           lists.seen = a
-          seen = make(16 * a, STORAGE)
-          slots = device.createTexture({
-            size: [slotsWide, a / slotsWide],
-            format: 'rgba32float',
-            usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING,
-          })
+          seen = card.stock.buffer(16 * a, STORAGE)
+          slots = card.stock.texture('rgba32float', slotsWide, a / slotsWide, 1, slotsUsage).thing
           // The same picture for whoever draws with it, with another list in it.
           picture = card.pictureFrom(slots, picture)
           bound = ''
         }
         if (b > lists.corners) {
           const old = out
-          card.after(() => old?.destroy())
-          lists.corners = b
-          out = make(4 * b, STORAGE | INDEX)
+          handBack(old)
+          out = card.stock.room(4 * b, STORAGE | INDEX, Math.min(8 * b, 4 * mostCorners))
+          lists.corners = out.size / 4
           lists.again?.renew(old ?? gone, out)
           gone = undefined
           bound = ''
@@ -1629,8 +1630,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       },
       /** Give back the room for what was chosen, until it is wanted again. */
       rest() {
-        const old = [seen, slots, out]
-        card.after(() => old.forEach((x) => x?.destroy()))
+        handBack(seen, slots, out)
         // What is repeated is still known, and only draws from another list next time (`ready`).
         gone = out ?? gone
         seen = slots = out = undefined
@@ -1716,10 +1716,11 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
             rows = make(rowsFor.bytes, STORAGE | COPY_DST)
             bound = ''
           }
-          // Other dots meet other triangles, so what showed in a picture of another size tells little.
-          const size = String(to.picture?.size)
-          if (size !== rowsSize) encoder.clearBuffer(rows)
-          rowsSize = size
+          // More dots meet more triangles, and those are to show at once. Fewer dots meet hardly any others,
+          // and whoever sets off gets fewer: to forget all then had a hedge drawn whole just as it began.
+          const [w, h] = to.picture?.size ?? [0, 0]
+          if (w * h > rowsDots) encoder.clearBuffer(rows)
+          rowsDots = w * h
           whole.set([1, half, how.turns ?? 0, ++nth], 148)
           words[152] = how.moved ?? 0
         }

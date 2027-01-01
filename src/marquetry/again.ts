@@ -129,6 +129,11 @@ const restless = 8
 /** So many parts at most are written down again in one picture for finishes that only save time. */
 const refined = 2
 const parts = quiet + restless
+/**
+ * So many parts are written down in each picture for the side that has its turn when something moves. Without
+ * that the first picture after a rest wrote all of them at once, which took it some 40 ms in a large scene.
+ */
+const early = 2
 /** Within how many frames it has to change twice. */
 const often = 3
 /** For how many frames nothing of it may have changed before it goes back. */
@@ -404,6 +409,19 @@ export function againOn(
       device.queue.submit([encoder.finish()])
     }
 
+    /** Where the numbers of a side lie. With a larger place all that draws from it is written down anew. */
+    function roomFor(side: Side) {
+      if (side.buffer && side.buffer.size >= numbers.byteLength) return side.buffer
+      drop(side.buffer)
+      side.writes = undefined
+      side.groups.clear()
+      side.bundles = []
+      side.moved = true
+      return (side.buffer = device.createBuffer({
+        size: numbers.byteLength,
+        usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+      }))
+    }
     /** Give the card all numbers that it lacks. */
     function send() {
       const lacks = ({ buffer, moved, touched, turned }: Side) =>
@@ -411,18 +429,7 @@ export function againOn(
       if (!lacks(side)) return
       if (side.buffer && !probe?.waits) side = sides[1 - sides.indexOf(side)]
       const { touched } = side
-      if (!side.buffer || side.buffer.size < numbers.byteLength) {
-        drop(side.buffer)
-        side.buffer = device.createBuffer({
-          size: numbers.byteLength,
-          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
-        })
-        side.writes = undefined
-        side.groups.clear()
-        side.bundles = []
-        side.moved = true
-      }
-      const { buffer } = side
+      const buffer = roomFor(side)
       // Each call costs as much as sixteen kilobytes and more.
       if (side.moved || 4 * touched.size > kept.size)
         device.queue.writeBuffer(buffer, 0, numbers, 0, used)
@@ -980,20 +987,10 @@ export function againOn(
         if (whole) return play
         for (let part = 0; part < parts; part++) {
           if (part === turn || !many[part]) continue
-          const before = bundles[part]
-          if (!before?.full) {
-            const some = anew.get(part)!
-            const able = shows ? some.filter(({ drawn }) => drawn.bare) : []
-            bundles[part] = {
-              ...(before ?? {
-                bare: able.length ? bundleOf(able, true) : undefined,
-                second: able.length ? bundleOf(able, true, true) : undefined,
-              }),
-              full: bundleOf(some),
-            }
-          }
+          if (!bundles[part]?.full) writeDown(side, part, anew.get(part)!)
           play.push(bundles[part] as Bundles)
         }
+        if (!probe?.waits) writeEarly(many)
         return play
       },
       /** Leave out what can no longer be drawn. It is drawn the usual way and kept anew. */
@@ -1065,7 +1062,29 @@ export function againOn(
         for (const one of [...sides.map(({ buffer }) => buffer), places, values]) drop(one)
       },
     }
-    function bundleOf(some: Kept[], bare = false, second = false) {
+    /** Writes down one part for one side, or only its finishes if the rest still holds. */
+    function writeDown(side: Side, part: number, some: Kept[]) {
+      const able = shows ? some.filter(({ drawn }) => drawn.bare) : []
+      side.bundles[part] = {
+        ...(side.bundles[part] ?? {
+          bare: able.length ? bundleOf(side, able, true) : undefined,
+          second: able.length ? bundleOf(side, able, true, true) : undefined,
+        }),
+        full: bundleOf(side, some),
+      }
+    }
+    /** Writes down a few parts for the side that comes next. The restless ones would not last until then. */
+    function writeEarly(many: Int32Array) {
+      const other = sides[1 - sides.indexOf(side)]
+      roomFor(other)
+      const soon = new Map<number, Kept[]>()
+      for (let part = 0; part < quiet && soon.size < early; part++)
+        if (many[part] && !other.bundles[part]?.full) soon.set(part, [])
+      if (!soon.size) return
+      for (const k of kept.values()) if (repeated(k)) soon.get(k.part)?.push(k)
+      for (const [part, some] of soon) writeDown(other, part, some)
+    }
+    function bundleOf(side: Side, some: Kept[], bare = false, second = false) {
       told.made++
       const to = device.createRenderBundleEncoder(
         bare ? shows!.into(some[0].drawn.into.sampleCount) : some[0].drawn.into,
