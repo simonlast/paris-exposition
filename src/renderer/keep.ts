@@ -483,13 +483,16 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6, lasting = 
   const growing = new Map<T.Texture['source'], T.Texture>()
   // Hundreds of pictures come into reach at once where one lands. What is in view goes first, by what
   // it lacks, then what is where a flight ends. One that is out of reach by now waits until it is not.
+  const inSight = 200
+  // Whether only what is in view may be fetched (`alone`).
+  let onlySeen = false
   const wantedBy = (source: T.Texture['source']) => {
     const kept = found.get(source)
     if (!kept || kept.whole || !kept.width) return 0
     const lack = kept.level - levelFor(kept, [eye, soon], near * Math.SQRT2, 5)
     const there = ahead ? kept.level - levelFor(kept, [ahead], near * Math.SQRT2, 5) : 0
     if (lack <= 0 && there <= 0) return lasting ? 0 : undefined
-    if (lack > 0 && kept.places.some(({ box }) => view.intersectsBox(box))) return 200 + lack
+    if (lack > 0 && kept.places.some(({ box }) => view.intersectsBox(box))) return inSight + lack
     return there > 0 ? 100 + there : lack
   }
   const line = inTurn<T.Texture['source']>(12, wantedBy, (source) => {
@@ -1126,15 +1129,16 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6, lasting = 
         spare.push({ kept, level, saves: sizeOf(kept, kept.level) - sizeOf(kept, level) })
     }
     lacks = wanted.length > 0
+    const seen = new Set<(typeof wanted)[number]>()
     if (lacks) {
       // Those in view first, and of these the ones that lack most.
-      const seen = new Set(
-        wanted.filter(({ kept }) => kept.places.some(({ box }) => view.intersectsBox(box))),
-      )
+      for (const one of wanted)
+        if (one.kept.places.some(({ box }) => view.intersectsBox(box))) seen.add(one)
       wanted.sort((a, b) => +seen.has(b) - +seen.has(a) || b.lack - a.lack)
     }
-    for (const { kept, level } of wanted) {
-      if (jobs.size >= mostJobs) break
+    for (const one of wanted) {
+      const { kept, level } = one
+      if (jobs.size >= mostJobs || (onlySeen && !seen.has(one))) break
       void fetch(kept, level)
     }
     spare.sort((a, b) => b.saves - a.saves)
@@ -1160,6 +1164,11 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6, lasting = 
   const keeper = {
     expect,
     open,
+    /** While a new place has the line for itself, no picture is fetched that isn't in view. */
+    alone(on: boolean) {
+      onlySeen = on
+      line.only(on ? inSight : -Infinity)
+    },
     walked() {
       walked = true
       outside.clear()

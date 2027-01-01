@@ -8,11 +8,12 @@ const { fineRough } = await import('../src/renderer/calm.ts')
 const { Packer, portable, unpack } = await import('../src/loading/workshop/pack.ts')
 const { doorway } = await import('../src/places/honour/door.ts')
 const { frame } = await import('../src/places/honour/screen.ts')
+const { leaf } = await import('../src/places/south/laliqueHall.ts')
 
-test('rows of slots stay as fine as plants, also when the build made them', () => {
+test('rows of slots and of glass petals stay as fine as plants, also when the build made them', () => {
   assert.ok(fineRough < 1)
   // The build knows nothing of the calm fair, so the number it sees is 1.
-  for (const shape of [doorway(), doorway(undefined, true), frame()]) {
+  for (const shape of [doorway(), doorway(undefined, true), frame(), leaf(1, 1, 2, 2)]) {
     assert.equal(shape.userData.rough, fineRough)
     shape.userData.rough = 1
     assert.ok(portable(shape))

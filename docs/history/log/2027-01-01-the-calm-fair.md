@@ -51,6 +51,11 @@ all others. In the test 600 draws change it at most 150 times, 1,200 before.
 Where the card is the slow one, a picture was finished 36 ms after the page had begun it, and some 13 of those it
 lay ready and waited. Now the calm fair begins it just early enough to lie ready 4 ms before its turn, by what the
 last five took the card and the page (`until` in ahead.ts, `renderProbe.ready`, below 0 as before). If one comes
-late, 6 ms more are kept in hand at once, and bit by bit less again. A card that keeps up with the screen is left
+late, 4 ms more are kept in hand at once, and 2 % less with each picture after it. In the first try that hardly
+faded, so one long picture a second was enough and none was younger. A card that keeps up with the screen is left
 alone. Played by a made-up clock with a card of 18.5 ms and a page of 5: 28 ms and not 37 at the same pace. Begun
 sooner than there is room, as tried before this, nothing was won: the card had its work in time already.
+
+A million dots and a river without what is under six dots was tried for an hour and taken back: 95.3 for 94.8 % of
+the screen's turns is not worth a softer picture. Simon, on the page with 1.2: smooth, but it looks bad. So what
+time there is goes into looks now.

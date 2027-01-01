@@ -133,10 +133,15 @@ const without = (first: number) =>
 
 /**
  * An answer that breaks off goes on from where it stopped, up to so many times. Otherwise all that was
- * still to come of a large file is asked for step by step, and those who wait for it notice.
+ * still to come of a large file is asked for step by step, and those who wait for it notice. While somebody
+ * else is to have the line for themselves it is broken off on purpose, until what `held` gives is over.
  */
 export const lasting =
-  (bring: typeof fetch = fetch, pauses = [200, 1000, 3000]): typeof fetch =>
+  (
+    bring: typeof fetch = fetch,
+    pauses = [200, 1000, 3000],
+    held: () => Promise<unknown> | undefined = () => undefined,
+  ): typeof fetch =>
   async (url, init = {}) => {
     const [, first = 0, last = ''] =
       /(\d+)-(\d*)/.exec(new Headers(init.headers).get('Range') ?? '') ?? []
@@ -150,16 +155,23 @@ export const lasting =
       async pull(out) {
         for (;;)
           try {
+            const wait = held()
+            if (wait) {
+              await reader.cancel().catch(() => {})
+              await wait
+              throw new DOMException('It goes on now', 'AbortError')
+            }
             const { done, value } = await reader.read()
             if (done) return out.close()
             at += value.length
             return out.enqueue(value)
           } catch (error) {
-            const pause = left.shift()
+            const meant = (error as Error)?.name === 'AbortError' && !init.signal?.aborted
+            const pause = meant ? 0 : left.shift()
             // Whoever stops it wants no more.
             if (init.signal?.aborted || pause === undefined) throw error
-            console.warn(`Going on at ${at} of ${url}: ${error}`)
-            await new Promise((done) => setTimeout(done, pause))
+            if (!meant) console.warn(`Going on at ${at} of ${url}: ${error}`)
+            if (pause) await new Promise((done) => setTimeout(done, pause))
             const from = at
             // Where the line is still gone, the next try comes after the next pause.
             const more = await bring(url, {
@@ -168,7 +180,14 @@ export const lasting =
             }).catch(() => undefined)
             // It broke off right at its end.
             if (more?.status === 416) return out.close()
-            if (!more?.ok || !more.body) continue
+            if (!more?.ok || !more.body) {
+              // What was broken off on purpose would look as if it had come to its end.
+              if (meant)
+                reader = new ReadableStream<Bytes>({
+                  start: (out) => out.error(Error('The line is gone')),
+                }).getReader()
+              continue
+            }
             reader = (more.status === 206 ? more.body : more.body.pipeThrough(without(from))).getReader()
           }
       },

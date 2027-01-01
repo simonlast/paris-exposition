@@ -152,7 +152,9 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
 /** The geometry of a shape that brings its own levels (grown.ts), and what a page without WebGPU draws of it. */
 export function grownShape(grown: Grown, levels: Level[], write: Writer, about: About) {
   const source = Object.assign(() => new Uint8Array(0), {
-    steps: async (step: number) => piecesOf(grown, step, write),
+    // At once, so that a picture counts the time it takes and nobody waits for the line with it.
+    written: true,
+    steps: (step: number) => piecesOf(grown, step, write),
     top: () => piecesOf(grown, -1, write),
   })
   // A level that only has fewer parts than one before it is a stretch of that one.

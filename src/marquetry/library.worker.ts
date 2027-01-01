@@ -30,6 +30,8 @@ export type Ask =
   | { ahead: number }
   /** Whether what nobody asked for waits, as nobody looks at the page. */
   | { pause: boolean }
+  /** Whether what is asked for from now on has the line for itself (`fetcher`). */
+  | { alone: boolean }
   /** Places that somebody may go to next. */
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
@@ -95,7 +97,11 @@ async function serve(port: MessagePort, need: Need) {
     return port.postMessage({ got: need.need, bytes })
   }
   const all = await library!
-  if ('block' in need) around?.touch(need.file)
+  if ('block' in need) {
+    around?.touch(need.file)
+    // It may be on the line for somebody who has to wait now.
+    if (held) fetched.wake(files[need.file], startOf(all, need.file, need.block))
+  }
   if ('broken' in need) return all.broken(...need.broken)
   try {
     const bytes =
@@ -125,8 +131,43 @@ function pause(on: boolean) {
   goOn()
   paused = on ? new Promise((done) => (goOn = done)) : undefined
 }
+// While a new place has the line for itself, what ends with that.
+let held: Promise<void> | undefined,
+  letGo = () => {}
+function alone(on: boolean) {
+  if (!on) {
+    letGo()
+    held = undefined
+  } else held ??= new Promise((done) => (letGo = done))
+  begins.clear()
+  fetched.alone(on)
+  if (on) wanted.makeWay()
+}
+// Where the blocks of a file begin.
+const starts = new Map<number, number[]>()
+type Library = Awaited<ReturnType<typeof openLibrary>>
+function startOf({ packed }: Library, file: number, block: number) {
+  let all = starts.get(file)
+  if (!all) {
+    let sum = 0
+    starts.set(file, (all = packed[file].map((long) => (sum += long) - long)))
+  }
+  return all[block]
+}
+// Where the steps of a shape begin, for as long as somebody has the line for themselves.
+const begins = new Map<number, Pick<ReturnType<typeof readPieces>, 'at' | 'begin'>>()
+/** Has what a step needs go on, if somebody who has to wait now asked for it before. */
+async function wake(shape: number, step: number) {
+  const all = await library!
+  const where = places.get(shape)!
+  let told = begins.get(shape)
+  if (!told) begins.set(shape, (told = readPieces(await headOf(where))))
+  const { at, begin } = told
+  for (const [file, block] of all.blocksOf(where, at[begin[step]], at[begin[step + 1]]))
+    fetched.wake(files[file], startOf(all, file, block))
+}
 /** What nobody asked for asks again after this whether it may come. */
-const aMoment = () => paused ?? new Promise<void>((done) => setTimeout(done, 20))
+const aMoment = () => held ?? paused ?? new Promise<void>((done) => setTimeout(done, 20))
 // So long may a part take that nobody asked for. Whoever asks for something waits no longer.
 const moment = 120
 /**
@@ -150,7 +191,7 @@ async function ahead(bytes: number) {
   const some = async (hand: number) => {
     // What a full disk can't take would be fetched for nothing.
     while (!shelf || shelf.open()) {
-      while (paused || onLine || likely.length) await aMoment()
+      while (held || paused || onLine || likely.length) await aMoment()
       const near = hand % 3 < (quarter > 0 ? 1 : 2)
       const part = around!.next(shelf ? Math.round(run) : Infinity, near)
       // As the visitor walks on there is more to fetch.
@@ -200,7 +241,7 @@ async function bringLikely() {
   const kept = await store
   while (likely.length) {
     if (!kept) likely = []
-    else if (paused || onLine) await aMoment()
+    else if (held || paused || onLine) await aMoment()
     else {
       const file = likely[0]
       const more = await fetchHead(file, kept, picture, { priority: 'low' }).catch(() => false)
@@ -256,10 +297,7 @@ async function press(id: number) {
     })
   for (const s of needed)
     for (const [file, block] of all.blocksOf(where, at[begin[s]], at[begin[s + 1]]))
-      fetched.wake(
-        files[file],
-        all.packed[file].slice(0, block).reduce((a, b) => a + b, 0),
-      )
+      fetched.wake(files[file], startOf(all, file, block))
 }
 // What gives all shapes their outline.
 let outlines: ComingDrawn | undefined
@@ -291,7 +329,15 @@ async function outline(file: string) {
       file,
       await store,
       { priority: 'low' },
-      inTwo(plainest, rest, thenInTwo(withoutLooks, walks, lasting(inFront))),
+      inTwo(
+        plainest,
+        rest,
+        thenInTwo(
+          withoutLooks,
+          walks,
+          lasting(inFront, undefined, () => held),
+        ),
+      ),
     )
     outlines = await readDrawn(line, (await library!).where, unpackSmall)
     post({ steps: new Map(), drawn: outlines.drawn, of: 0 })
@@ -373,6 +419,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   }
   if ('place' in data) return void goTo(data.place, data.of, data.later, data.rough)
   if ('looks' in data) return looks()
+  if ('alone' in data) return alone(data.alone)
   if ('pause' in data) return pause(data.pause)
   if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))
   if ('rest' in data) return release()
@@ -426,6 +473,10 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   } else if (wanted.rank(id, by)) {
     gone(id)
     post({ id, dropped: true })
+  }
+  if (held && by > 0 && fetched.waits()) {
+    const one = asked.get(id)
+    if (one) void wake(...one).catch(() => {})
   }
   if (by >= foremost) void press(id).catch(() => {})
 }

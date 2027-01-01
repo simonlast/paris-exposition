@@ -315,6 +315,7 @@ export async function world(
       leave: apart.leave,
       outlines: apart.outlines,
       allOutlines: apart.allOutlines,
+      alone: apart.alone,
       looks: apart.looks,
       free: apart.free,
     }
@@ -803,6 +804,9 @@ export async function world(
   const circle = sunCircle()
   // Whether the picture of another place stands before the scene (`stays`).
   let stillLast = () => false
+  // The eye's turn on the line (`alone`), and whether the crisp shadows come before the door opens.
+  let eyesTurn = 0,
+    crispBefore = false
   let circleShut = false,
     freshSince: number | undefined
   // The squares of the large shadow map that hold the shade as far as the crisp shadows go.
@@ -1290,9 +1294,17 @@ export async function world(
     const { x, y, z } = camera.position
     soft?.follow([x, y, z], !shown || (!!probe && !probe.asVisited))
     if (joined) {
+      // What one sees here and now comes before all else, whatever that is.
+      const turn = joined.alone()
+      if (turn !== eyesTurn) {
+        eyesTurn = turn
+        library?.alone(!!turn)
+        kept?.alone(!!turn)
+        probe?.mark?.(turn ? 'the eye alone' : 'all may come')
+      }
       // Only at the entrance's own door. At the grove and in Moser's garden the large map has the shade of
       // the trees otherwise than the crisp one, and the change is plain to see.
-      const fresh = doorShut && !!fromTheGate
+      const fresh = doorShut && !!fromTheGate && !crispBefore
       const lacks = circle.moves() && (joined.shadeLacks() || joined.shadeUntold())
       const stands = shadeStands()
       // Whoever walks has all outlines long since. Only behind the door and after a leap some are missing.
@@ -1302,13 +1314,21 @@ export async function world(
       // Under the last picture the sun asks beside the eye, or its shade would come once that has gone.
       const covered = stillLast()
       joined.covered(covered)
-      const share = circle.share(performance.now(), { fresh, ready: stands, lacks, crude, covered })
+      const share = circle.share(performance.now(), {
+        fresh,
+        ready: stands,
+        lacks,
+        crude,
+        covered: covered || doorShut,
+      })
       // The first pictures are drawn before the squares of the large map have come. What the sun asked for in
       // those went before what is in view. If they don't come it asks after all.
       if (fresh) freshSince ??= performance.now()
       const comes = fresh && !!madeShade && performance.now() - freshSince! < 2500
       // With nothing on the large map either, the sun has to ask.
-      joined.shadeHeld(!covered && ((!share && !(crude && !stands)) || comes))
+      joined.shadeHeld(
+        !covered && !(doorShut && crispBefore) && ((!share && !(crude && !stands)) || comes),
+      )
       hush(hushed)
       crispness(share)
       if (!share !== circleShut) {
@@ -1572,7 +1592,17 @@ export async function world(
   // At the gate they were 15 of 100 triangles, and at that very limit the door waited up to 0.7 s for a few
   // small ones. Before the card has told anything all count as rough, so it doesn't open unasked.
   const touched = () => fromTheGate && !!firstView && stands && filled
-  const doorWaits = () => plain(touched() ? 0.4 : 0.01)
+  // In the calm fair nothing may sharpen behind the open door. There the file has no last touch, and what else is
+  // missing are mostly leaves, which the page writes in a moment. Both may hold the door for so long at the most.
+  const calmly = 3000
+  let passable: number | undefined
+  const doorWaits = () => {
+    if (!touched()) return plain(0.01)
+    if (plain(0.4)) return true
+    if (!calmFair) return false
+    passable ??= performance.now()
+    return performance.now() - passable < calmly && (plain(0.01) || !!joined?.store()?.writes())
+  }
   // The card answers a few pictures later.
   const answers = 5
   // The light of rooms far from the gate comes last, with the open air far off as fine as it is
@@ -1651,6 +1681,9 @@ export async function world(
       return joined?.outlines()
     }
     if (!thrifty) outlined = filed().catch((error) => console.warn('Outlines come one by one', error))
+    // The shade of leaves would else come a second after the leaves.
+    crispBefore = !!calmFair
+    const crispSince = performance.now()
     // Whoever wants to go need not wait for what is behind them. It comes as they walk.
     const all = () =>
       !meanwhile?.goes() && !goesIn() && (doorWaits() || !(touched() || joined?.surrounded()))
@@ -1665,7 +1698,8 @@ export async function world(
     const dim = () => {
       // What the large map shows is enough until the crisp shadows are whole.
       const lacks = farShadeLacks || (!(fromTheGate && shadeStands()) && !!joined?.shadeLacks())
-      return performance.now() - since < 6000 && (leafy < 5 || lacks)
+      const crisp = crispBefore && circle.moves() && performance.now() - crispSince < calmly
+      return performance.now() - since < 6000 && (leafy < 5 || lacks || crisp)
     }
     await wait('shade', dim, meanwhile?.view)
     await probe?.door?.(() => draw(opening, performance.now()))
@@ -1891,10 +1925,12 @@ export async function world(
     broughtFor = undefined
     library?.leave()
   }
+  const turnedTo = ({ pitch, yaw }: View) =>
+    new T.Quaternion().setFromEuler(new T.Euler(pitch * rad, -yaw * rad, 0, 'YXZ'))
   const expect = (v: View) => {
     expectAir(v)
     kept?.expect(v.x, v.y, v.z)
-    const lacks = joined?.expect(v.x, eyeLevel(v), v.z)
+    const lacks = joined?.expect(v.x, eyeLevel(v), v.z, turnedTo(v))
     if (!joined?.store() || !library) return
     if (lacks) library.rush()
     const mine = (going = awaited = { view: { ...v }, since: performance.now() })

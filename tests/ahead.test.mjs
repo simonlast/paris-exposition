@@ -199,5 +199,14 @@ test('After a picture that came late there is more in hand for a while', async (
   const now = await plays({ takes: wavers, page, ready: 4, many: 600 }),
     before = await plays({ takes: wavers, page, many: 600 })
   assert.ok(now.pace < before.pace + 0.05, `${now.pace} ms from one to the next, ${before.pace} before`)
+})
+
+test('A long picture a second does not hold all others back from being young', async () => {
+  // Nothing in hand could save that one. Once the care for it hardly faded, and no picture was younger.
+  const page = (k) => (k % 60 === 0 ? 25 : 5)
+  const now = await plays({ takes: wavers, page, ready: 4, many: 600 }),
+    before = await plays({ takes: wavers, page, many: 600 })
+  assert.ok(now.age < before.age - 4, `${now.age} ms old, ${before.age} before`)
+  assert.ok(now.pace < before.pace + 0.15, `${now.pace} ms from one to the next, ${before.pace} before`)
   assert.ok(now.late <= before.late, `${now.late} of 580 came late, ${before.late} before`)
 })

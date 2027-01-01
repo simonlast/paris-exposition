@@ -4,6 +4,7 @@ import { roundTheEye } from './roundTheEye.ts'
 import { allowanceOf } from './allowance.ts'
 import { renewals } from './renewals.ts'
 import { budgetOf } from './budget.ts'
+import { gapsWait, offInShade, waiting, weightOf } from './ranks.ts'
 import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
 import { cornered, dull, probe } from './switches.ts'
@@ -1326,6 +1327,8 @@ export function* joining(
         cast?: Seen
         /** What somebody who goes on like this sees in a second. */
         course?: Seen
+        /** What somebody sees who is on the way to a place, once there. */
+        goal?: Seen
         parts: Map<T.Camera, Seen>
         others: Map<T.Camera, { seen: Seen; used: number }>
         /** What those knew whose camera draws nothing any more, one list for each kind of picture. */
@@ -2211,20 +2214,18 @@ export function* joining(
       thinnest: (thinnest / error) * (sparser.get(camera) ?? 1),
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
-      flat: (probe?.flat ?? shade ?? (0.2 * error) / usual) * texel * (softer.get(camera) ?? 1),
-      lax: shade && 1,
+      flat:
+        (probe?.flat ?? offInShade(byParts.has(camera), shade, error / usual)) *
+        texel *
+        (softer.get(camera) ?? 1),
+      lax: byParts.has(camera) ? undefined : shade && 1,
       rougher: shade && shadeRough && shadeRough / shade,
       passing: !!texel && byParts.has(camera),
-      // After a leap mirrors wait for what one sees straight away, and so does the sun, whose map
-      // may need more than that: a shadow that is a little coarse shows less than a leaf that is. But while
-      // something stands before both, neither shows, and whoever asks last holds up the whole.
-      weight:
-        by !== views!.eye &&
-        !probe?.sameRank &&
-        !(sun && covered) &&
-        (unseen || unfinished() || (sun && leaps()))
-          ? (texel ? 1 : 0.5) * waits()
-          : 1,
+      weight: weightOf(
+        by === views!.eye ? 'eye' : texel ? 'sun' : 'mirror',
+        !probe?.sameRank && (unseen || unfinished() || (sun && leaps())),
+        waits(),
+      ),
       picture: probe?.uncut ? undefined : pictureOf(camera, faces, !!texel),
       // Mirrors are small, and the sun sees nearly everything.
       hide:
@@ -2261,7 +2262,7 @@ export function* joining(
   const behindOf = ({ came, short, strain }: Seen['told']) => came > 0 || short || strain > store!.strain
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
   const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3(), moves: false }
-  let going: { to: T.Vector3; until: number } | undefined
+  let going: { to: T.Vector3; until: number; look?: T.Quaternion } | undefined
   // What is a leap and no movement from one picture to the next, and whose outlines come first when
   // somebody goes to a place.
   const leap = 20 * metre,
@@ -2274,9 +2275,38 @@ export function* joining(
     const since = frames - landed
     return since < 20 || (since < 600 && rough > 0.01 * seen)
   }
-  // How much less than the eye's own picture all else counts until that is there: next to nothing. With
-  // a quarter, a new place had three times as many bytes sent before its picture was whole.
-  const waits = () => (probe?.mixed ? 1 / 4 : 1 / 64)
+  // Since when much that is in view is too rough, also where nobody has leapt, and whether the eye has the
+  // line for itself (`alone`).
+  let roughSince: number | undefined,
+    alone = false,
+    turns = 0,
+    sharedAt = -Infinity
+  // For so many pictures at the most, or a place that never gets whole would keep all else from coming.
+  const aloneAtMost = 600,
+    // Each time others break off what they were at, so not again and again.
+    notAgain = 30
+  /**
+   * Whether nothing but what the eye misses may come: after a leap, behind an open door, and where somebody
+   * turns or walks to what isn't there yet.
+   */
+  function onlyEye() {
+    if (!views || unseen || probe?.sameRank) return 0
+    const { rough, seen } = views.eye.told
+    roughSince = rough > 0.01 * seen ? (roughSince ?? frames) : undefined
+    const far = leaps()
+    const leapt = far || unfinished()
+    // Who is on the way sees less of what they pass than of where they come to.
+    const onTheWay = !!going?.look && frames < going.until && store!.brings('goal')
+    const lacks = onTheWay || (roughSince !== undefined && frames - roughSince < aloneAtMost)
+    const so = leapt || (lacks && (alone || frames - sharedAt > notAgain))
+    if (alone && !so) sharedAt = frames
+    if (so && (far || !alone)) {
+      turns++
+      store!.only(true, far)
+    } else if (!so) store!.only(false)
+    return (alone = so) ? turns : 0
+  }
+  const waits = () => (probe?.mixed ? 1 / 4 : waiting)
   // The same for what throws a shadow into that picture, unless another map has the shade meanwhile.
   const shades = 1 / 4
   let shadeHeld = false
@@ -2300,8 +2330,6 @@ export function* joining(
   let eager = 1
   // More triangles than are chosen anywhere once all shapes are whole: 7 million on the ground, 10 from the air.
   const tooMany = 12e6
-  // So many pictures after a leap a new place has first claim to the line and the card.
-  const settles = 60
   // The last picture of which much was too rough.
   let roughAt = -Infinity
   // What somebody who goes on like this sees in a second, as sharp as it has to be then. It is asked for now,
@@ -2319,23 +2347,40 @@ export function* joining(
     const way = at.clone().sub(passed.at)
     passed = { at, when: now, frame: frames }
     const goes = seconds > 0 && seconds < 1 && way.length() > 0.02 * metre && way.length() < leap
-    if (!goes || store!.crowded() || unfinished() || probe?.noForward) return
+    if (!going && views!.goal) {
+      views!.goal.end()
+      views!.goal = undefined
+    }
+    if (store!.crowded() || probe?.noForward) return
+    if (going?.look) return lookFrom(eye, going.to.clone(), 'goal', going.look)
+    if (!goes || unfinished()) return
     // Whoever is on the way to a place goes no further.
     const far = way.length() / seconds
     way.setLength(Math.min(far, going ? at.distanceTo(going.to) : Infinity))
+    lookFrom(eye, way.add(at), 'course')
+  }
+  /** Asks for what an eye like this lacks from another place. */
+  function lookFrom(
+    eye: T.PerspectiveCamera,
+    at: T.Vector3,
+    who: 'course' | 'goal',
+    turned?: T.Quaternion,
+  ) {
     course.copy(eye, false)
-    course.matrixWorld.copy(eye.matrixWorld).setPosition(way.add(at))
+    if (turned) course.matrixWorld.makeRotationFromQuaternion(turned)
+    else course.matrixWorld.copy(eye.matrixWorld)
+    course.matrixWorld.setPosition(at)
     course.matrixWorldInverse.copy(course.matrixWorld).invert()
     courseView.setFromProjectionMatrix(
       courseClip.multiplyMatrices(course.projectionMatrix, course.matrixWorldInverse),
     )
     sidesOf(courseView)
-    views!.course ??= chooser!.view(0.1, true, false, 'course')
-    views!.course.choose({
+    const seen = (views![who] ??= chooser!.view(0.1, true, false, who))
+    seen.choose({
       sides: planes,
-      eye: way.toArray(),
+      eye: at.toArray(),
       slope: slopeFor(eye),
-      weight: 1 / 2,
+      weight: who === 'goal' ? 1 : 1 / 2,
       shown: all.showing(eye.layers).bits,
       asks: true,
     })
@@ -3024,7 +3069,8 @@ export function* joining(
             const { rough = 0, seen = 0, triangles = 0 } = views?.eye.told ?? {}
             // Gaps cost time, but what a new place lacks shows, and that has the line for itself first.
             if (store) {
-              store.arriving = !probe?.gapsAtOnce && frames - landed <= settles && unfinished()
+              store.arriving =
+                !!views && !probe?.gapsAtOnce && gapsWait(unfinished(), frames - landed, covered)
               store.burdened = triangles > (store.burdened ? 0.85 : 1) * tooMany && !store.arriving
             }
             const rests = isEye(camera) && restedAt.equals(camera.matrixWorld)
@@ -3235,10 +3281,10 @@ export function* joining(
     },
     /**
      * Tell where the eye is about to go, so that what it needs there comes on the way. True if
-     * shapes lack their outline there, which all else should wait for.
+     * shapes lack their outline there, which all else should wait for. `look` is which way it will look there.
      */
-    expect(x: number, y: number, z: number) {
-      going = { to: new T.Vector3(x, y, z), until: frames + 600 }
+    expect(x: number, y: number, z: number, look?: T.Quaternion) {
+      going = { to: new T.Vector3(x, y, z), until: frames + 600, look }
       if (!visitor) return false
       const slope = slopeFor(visitor)
       store?.outline((shape, error) => {
@@ -3302,7 +3348,11 @@ export function* joining(
     shadeHeld(so: boolean) {
       shadeHeld = so
       if (unseen && so) store?.deaf.add('sun')
-      else store?.deaf.delete('sun')
+      else if (store?.deaf.delete('sun') && views) {
+        // It asked in vain until now, and a map that is kept asks only as it is drawn.
+        views.sun.told.came++
+        shadows.forget()
+      }
     },
     /** Has every shape of the scene get its outline, before what only gets finer. Ends once all have. */
     outlines: () => {
@@ -3343,6 +3393,12 @@ export function* joining(
      * the first picture from there, which else would draw all mirrors as well and take longest of all.
      */
     landing: () => !!views && (unfinished() || (!probe?.mirrorsAtOnce && leaps())),
+    /**
+     * Whether the eye has the line and all that reads for itself from here on, as what it sees lacks much.
+     * Asked once for each picture, before anything in it asks for shapes. 0 if it doesn't, and another number
+     * each time it begins anew, as after a leap nobody needs what was missed before.
+     */
+    alone: onlyEye,
     /** The same for the sun, whose picture is kept. */
     sunTold: () => views?.sun.told,
     /**

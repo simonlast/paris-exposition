@@ -81,6 +81,8 @@ export interface Switches {
    * it is begun as soon as there is room. Can change any time.
    */
   ready?: number
+  /** What `inTime` in ahead.ts keeps in hand, in milliseconds, and what it goes by. To be read only. */
+  hand?: () => { wary: number; waits: number; card: number[]; page: number[] }
   /**
    * In how many turns of the screen the card draws a picture while the eye moves. With 2 or 3 the newest one is
    * moved in between (beats.ts). With 0 the page finds out by itself how many are needed. Without it, or with 1,
