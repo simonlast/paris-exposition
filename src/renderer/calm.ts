@@ -21,7 +21,7 @@ const usual = {
   shapes: 2 ** 31,
   pictures: 7e8,
   /** Whether all surfaces are lit in the short way (plainLight.ts), 1 or 0. */
-  plain: 0,
+  plain: 1,
   /**
    * All that anybody in the fair (`within`) needs of what is so many metres away or more comes in the first half
    * minute and stays: 1.6 GB, 330 MB on the line. Whoever rises or flies finds it there, and only what is closer

@@ -7,7 +7,8 @@
 - **Windows** show the picture of the street from the build, all of it as if equally far away. Looked up by the depth of each dot it tore at every edge.
 - **The eye** opens as in the usual fair. Set by the place alone, for a street in the sun, shade had a third of its light. The light in the air at a place doesn't tell it either: before a black shop front the eye opens six times as far as in the street, and the air there has two thirds of the street's light.
 - **Steps left out:** the shade of corners, all that was taken from earlier pictures, the larger sheet, coarser copies of the picture. One step after the scene does the rest.
-- **A short light**, for now only with `?calm=plain:1`: the sun with one shade, the soft light of the air, a plain gloss and the haze (`src/renderer/plainLight.ts`). In one colour all surfaces of a view took .3 to 1.8 ms and not 2.4 to 7.9, so how they are worked out is what a picture costs.
+- **A short light** (`?calm=plain:0` has the full one): the sun with one shade, the soft light of the air, a plain gloss and the haze (`src/renderer/plainLight.ts`). In one colour all surfaces of a view took .3 to 1.8 ms and not 2.4 to 7.9, so how they are worked out is what a picture costs.
+- **Its own pack.** `CALM=1` before a build records the shaders and ways to draw of the calm fair and not of the usual one.
 - Its numbers stand in `src/renderer/calm.ts`. For trials others can stand in the address: `?calm=dots:1.6e6,corners:1`.
 
 Seen here at six places, drawn in software. Its time on a card comes from the Mac mini.
