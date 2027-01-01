@@ -48,6 +48,11 @@ const usual = {
   mirrors: 448,
   /** How many times as far off as in the view a shape may be in them, in dots of their own. */
   rough: 3,
+  /**
+   * How many times as wide something may be that the river's mirror leaves out: what is under three of its dots.
+   * It sees all that stands behind the banks as well, and sent three times the triangles of the view itself.
+   */
+  sparse: 2.5,
   /** Whether corners take light of the sky from what stands close, 1 or 0. */
   corners: 0,
   /**

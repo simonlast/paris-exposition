@@ -17,3 +17,8 @@ The river's mirror is left out only where the street hides all water in the view
 a matter of measure, so it can't come late or blink, unlike the card's own answer, which comes some pictures
 later. It used to ask of the whole river, 3 km long, whether the view holds it or not, so from a terrace at
 2.4 m by the Esplanade the mirror was drawn in every picture, 5 of 9 ms, with no water in sight.
+
+Going up, the river's mirror was sent 3.4 million triangles for 224 rows of dots, three times what the view
+itself draws: it sees all that stands behind the banks, and nothing in it hides anything. Shapes three times
+coarser don't help with what stands at its coarsest already. So it leaves out what is under three of its dots
+(`sparse`), and far trees have plainer steps. By count, at 30 m over the entrance: 3.6 million before, 1.3 after.

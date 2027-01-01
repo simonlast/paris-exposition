@@ -688,6 +688,8 @@ const eachLong = 2
 // Cameras whose picture is not looked at as closely as the view itself, and how many times
 // larger an error may be there.
 export const softer = new WeakMap<T.Camera, number>()
+/** How many times as wide as for others a thing may be that is left out in a camera's picture, if it isn't 1. */
+export const sparser = new WeakMap<T.Camera, number>()
 // Cameras of the sun whose map is drawn a part at a time. Each part is drawn until it has all
 // that it lacks, and then lets go of its shapes. See `partOf`.
 export const byParts = new WeakSet<T.Camera>()
@@ -2192,7 +2194,7 @@ export function* joining(
       sides: planes,
       eye: [at[12], at[13], at[14]],
       slope: slopeFor(eye, texel),
-      thinnest: thinnest / error,
+      thinnest: (thinnest / error) * (sparser.get(camera) ?? 1),
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
       flat: (probe?.flat ?? shade ?? (0.2 * error) / usual) * texel * (softer.get(camera) ?? 1),

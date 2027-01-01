@@ -10,7 +10,7 @@ import {
   waterPlane,
 } from '../archive/surveys/bridgeSurvey.ts'
 import { calm } from './calm.ts'
-import { softer } from './joined.ts'
+import { softer, sparser } from './joined.ts'
 export { waterLevel }
 // Leave a guard band, so wide that a picture lasts for some of the way. Ripples look beyond the visible
 // frustum and need this much of it.
@@ -108,6 +108,7 @@ export function waterPart(eye: T.PerspectiveCamera): Part {
 export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCamera, part = whole) {
   riverMirrors.add(mirror)
   softer.set(mirror, Math.min(8, Math.max(calm?.rough ?? 1, 1 / strengthOf(eye))))
+  if (calm) sparser.set(mirror, calm.sparse)
   mirror.copy(eye)
   mirror.position.y = 2 * waterLevel - eye.position.y
   mirror.rotation.x *= -1
