@@ -170,6 +170,8 @@ const fade = () => (still?.matches ? 0 : 600)
 // Orbs wait this far outside the picture, so that none has to appear at its edge.
 const margin = 140
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
+/** Where the visitor is: on foot, at rest in the air, or rising or flying. */
+export type Footing = 'foot' | 'air' | 'moving'
 
 export function photoOrbs(open: (m: Match, from: Element) => void) {
   const layer = document.createElement('div')
@@ -198,6 +200,7 @@ export function photoOrbs(open: (m: Match, from: Element) => void) {
   const visible: typeof orbs = []
   const previous = new Matrix4(),
     projection = new Matrix4()
+  let last: Footing = 'foot'
   let width = 0,
     height = 0
   type Orb = (typeof orbs)[number]
@@ -218,10 +221,11 @@ export function photoOrbs(open: (m: Match, from: Element) => void) {
         if (!orb.on && performance.now() >= orb.gone - 1) orb.button.hidden = true
       }, fade())
   }
-  return (camera: PerspectiveCamera) => {
+  return (camera: PerspectiveCamera, footing: Footing = 'foot') => {
     // While a photograph is open they fade where they were.
     if (document.body.classList.contains('paired')) return
     if (
+      last === footing &&
       width === innerWidth &&
       height === innerHeight &&
       previous.equals(camera.matrixWorld) &&
@@ -229,6 +233,7 @@ export function photoOrbs(open: (m: Match, from: Element) => void) {
     )
       return
     const from = previous.elements
+    last = footing
     const jump = Math.hypot(from[12] - camera.position.x, from[14] - camera.position.z) > 2
     previous.copy(camera.matrixWorld)
     projection.copy(camera.projectionMatrix)
@@ -271,7 +276,11 @@ export function photoOrbs(open: (m: Match, from: Element) => void) {
         clamp((y - 48) / 40),
       )
       const apart = orb.on ? 42 : 48
-      let on = light > 0.03 && !visible.some((o) => Math.hypot(x - o.x, y - o.y) < apart)
+      // From above a click goes to the ground, so nothing lies over it that would take the click. What is
+      // no lower than the eye stands before the sky or far away. While one rises or flies there is none,
+      // or one would open just because it came by under a hand at rest.
+      const free = footing === 'foot' || (footing === 'air' && point.y > eye.y - 1)
+      let on = free && light > 0.03 && !visible.some((o) => Math.hypot(x - o.x, y - o.y) < apart)
       // Rotation alone cannot change visibility from this eye position.
       if (on) {
         if (orb.checked.distanceToSquared(eye) > 0.04) {

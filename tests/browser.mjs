@@ -3,7 +3,7 @@ import { preview } from 'vite'
 import { strict as assert } from 'node:assert'
 import { mkdirSync } from 'node:fs'
 import { comparisonViews, findMatch, photoPath, strolling } from '../src/archive/matches.ts'
-import { walkable } from '../src/world/model.ts'
+import { groundHeight, walkable } from '../src/world/model.ts'
 import { publishedSite, revision, sceneFile } from '../tools/site.mjs'
 import { address } from './address.mjs'
 
@@ -48,13 +48,31 @@ async function standIn(page) {
     const body = `window.drawn = window.wanted = 0
 const paint = document.getElementById('view').getContext('2d')
 // Like the renderer it puts its picture on the page once the page's own work is done.
+let markers
+// Just enough of a camera for the photographs' circles to find their places.
+const camera = (view, fov) => {
+  const [a, b] = [-view.yaw, view.pitch].map((v) => v * Math.PI / 180)
+  const [s, c, p, q] = [Math.sin(a), Math.cos(a), Math.sin(b), Math.cos(b)]
+  const [x, y, z] = [view.x, view.y + (window.under ?? 0), view.z]
+  const rows = [[c, 0, -s], [s * p, q, c * p], [s * q, -p, c * q]]
+  const f = 1 / Math.tan(fov * Math.PI / 360)
+  const of = (elements) => ({ elements })
+  return {
+    position: { x, y, z },
+    matrixWorld: of([...rows[0], 0, ...rows[1], 0, ...rows[2], 0, x, y, z, 1]),
+    matrixWorldInverse: of([0, 1, 2].flatMap((i) => [...rows.map((r) => r[i]), 0])
+      .concat(rows.map((r) => -(r[0] * x + r[1] * y + r[2] * z)), 1)),
+    projectionMatrix: of([f * innerHeight / innerWidth, 0, 0, 0, 0, f, 0, 0, 0, 0, -1, -1, 0, 0, -0.2, 0]),
+  }
+}
 const draw = (view, time, lens, crop, fov) => {
+  markers?.(camera(view, fov ?? (innerWidth < innerHeight ? 70 : 55)))
   window.clock = time
   window.poses?.push([view.y, view.yaw, view.pitch, fov ?? (innerWidth < innerHeight ? 70 : 55)])
   paint.clearRect(0, 0, 9999, 9999)
   Promise.resolve().then(() => { paint.fillStyle = '#9ab'; paint.fillRect(0, 0, 9999, 9999) })
   window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
-const world = async () => Object.assign(draw, { expect() {}, push() {}, still() {},
+const world = async (canvas, place) => (markers = place, Object.assign(draw, { expect() {}, push() {}, still() {},
   // As the renderer has it where the card takes several turns for a picture (src/app/moved.ts).
   turns: () => window.every, turning: () => window.part > 0,
   step(view, time, now, fov, every, news, full, handed) {
@@ -66,7 +84,7 @@ const world = async () => Object.assign(draw, { expect() {}, push() {}, still() 
     setTimeout(() => handed(drew))
     return drew
   },
-  part: () => 1, idle: () => new Promise((done) => setTimeout(done, window.busy ?? 0)), pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => window.sharp !== false, finished: () => window.whole !== false, resting: () => true, calm: () => true, tune: async (look) => { window.tuned = look }, rests: () => undefined }); Object.assign(world, { world })
+  part: () => 1, idle: () => new Promise((done) => setTimeout(done, window.busy ?? 0)), pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => window.sharp !== false, finished: () => window.whole !== false, resting: () => true, calm: () => true, tune: async (look) => { window.tuned = look }, rests: () => undefined })); Object.assign(world, { world })
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await r.fulfill({ contentType: 'text/javascript', body })
   })
@@ -397,6 +415,52 @@ async function exercise(mobile, part = 'all') {
     await page.evaluate(() => document.getElementById('loose').remove())
   }
 
+  // Photographs hang over the ground one sees from above. A click there goes down all the same, and none
+  // opens under a hand that rests while one rises.
+  async function fromAbove() {
+    const m = findMatch('A47195'),
+      from = { x: m.x, z: 94 }
+    await page.evaluate((under) => (window.under = under), groundHeight(from.x, from.z))
+    const shown = () => page.evaluate(() => document.querySelectorAll('.photo-orb.on').length)
+    await page.evaluate((h) => (location.hash = h), `#0,${from.x},${from.z},1.62,0,0,1,-1,explore`)
+    await rest((p) => p.x === from.x && p.y === 1.62, 'on foot before the bridge')
+    await page.waitForFunction(() => document.querySelector('.photo-orb.on'))
+    await page.mouse.move(720, 450)
+    await page.evaluate(() => {
+      window.poses = []
+      window.seen = []
+      const look = () => {
+        if (!window.seen) return
+        const y = window.poses.at(-1)?.[0]
+        if (y > 1.7) window.seen.push(document.querySelectorAll('.photo-orb.on').length)
+        requestAnimationFrame(look)
+      }
+      look()
+    })
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, process.platform === 'darwin' ? 200 : -200)
+    await rest((p) => p.y > 12, 'rising before the bridge')
+    const seen = await page.evaluate(() => {
+      const all = window.seen
+      window.seen = window.poses = undefined
+      return all
+    })
+    assert.ok(seen.length > 3 && !seen.some(Boolean), 'no circle while rising: ' + seen)
+    // The circle of this photograph would lie right in the middle.
+    const high = 30
+    const fall = high + groundHeight(from.x, from.z) - groundHeight(m.x, m.z) - 1.55
+    const pitch = (-Math.atan2(fall, from.z - m.z) * 180) / Math.PI
+    await page.evaluate((h) => (location.hash = h), `#0,${from.x},${from.z},${high},0,${pitch},1,-1,explore`)
+    await rest((p) => p.y === high, 'above the bridge')
+    await page.waitForTimeout(700)
+    const size = page.viewportSize()
+    await page.mouse.click(size.width / 2, size.height / 2)
+    await rest((p) => p.y === 1.62 && p.z < from.z - 20, 'a click from above goes down to the bridge')
+    assert.ok(!(await page.locator('.carded, .paired').count()), 'and opens no photograph')
+    await page.waitForFunction(() => document.querySelector('.photo-orb.on'))
+    assert.ok(await shown(), 'on foot they are back')
+    await page.evaluate(() => (window.under = 0))
+  }
+
   async function move() {
     if (mobile) {
       const cd = await page.context().newCDPSession(page)
@@ -445,6 +509,7 @@ async function exercise(mobile, part = 'all') {
     }
     await overlays()
     if (!mobile) await thumbnails()
+    if (!mobile && quick) await fromAbove()
     // Over the river a scroll goes down to the water and stays there.
     await page.evaluate(() => (location.hash = '#0,-103,10,20,92,-8,1,-1,explore'))
     await rest((p) => p.y === 20, 'over the river')
@@ -455,7 +520,11 @@ async function exercise(mobile, part = 'all') {
       const low = await pose()
       assert.deepEqual([low.x, low.z, low.y, low.yaw], [-103, 10, -6.1, 92])
     }
-    await page.evaluate(() => (location.hash = '#0,0,590,620,0,-62,1,-1,explore'))
+    // A link leads there even when the place one left was just about to be written into the address.
+    await page.evaluate(() => {
+      location.hash = '#0,0,590,620,0,-62,1,-1,explore'
+      dispatchEvent(new Event('pagehide'))
+    })
     await rest(onMap, 'the view from the top')
     await page.waitForFunction(
       () => document.getElementById('title').textContent === 'The whole exhibition',
