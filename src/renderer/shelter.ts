@@ -4,6 +4,7 @@ import { openSky } from './bounce.ts'
 import { counts, lower, extent } from '../light/skyGrid.ts'
 import { unzipBeside } from '../loading/beside.ts'
 import { onlyOnCard } from './pictures.ts'
+import { plainly } from './plainLight.ts'
 
 // Store one trilinearly filtered visibility per cell. Start decoding alongside
 // the other textures, before constructing the district.
@@ -20,7 +21,7 @@ export async function loadShelter(url: string) {
 // Move into the air by a fraction of a cell to avoid self-occlusion. The
 // nonzero floor approximates reflected light from stone and paving. Fade the
 // correction out at the edge of the surveyed district.
-export const skyExposure = `
+const fullExposure = `
     #include <aomap_fragment>
     vec3 probeN=geometryNormal*mat3(viewMatrix);
     vec3 skyPoint=cameraPosition+eyeOffset;
@@ -178,3 +179,38 @@ export const skyExposure = `
       reflectedLight.indirectDiffuse*=dustedPaint;
     #endif
    `
+// What the calm fair keeps of it: how open the sky is here, and the light that was traced ahead where there is some.
+// Rooms have that of the air as well.
+const plainExposure = `
+    #include <aomap_fragment>
+    vec3 skyPoint=cameraPosition+eyeOffset;
+    vec3 uvw=(skyPoint+geometryNormal*mat3(viewMatrix)*.37-vec3(${lower}))/vec3(${extent});
+    vec3 skyBoundary=min(uvw,1.-uvw)*vec3(${extent});
+    float skyMix=smoothstep(0.,3.,min(min(skyBoundary.x,skyBoundary.y),skyBoundary.z));
+    float exposureSky=mix(1.,min(1.,.235+texture(skyVolume,uvw).r*1.24),skyMix),diffuseSky=exposureSky;
+    #ifdef LOCAL_SKY
+      if(localSky>=0.) diffuseSky=localSky;
+    #endif
+    #ifdef CROWN_LIGHT
+      vec3 leafDiffuse=reflectedLight.indirectDiffuse;
+      reflectedLight.indirectDiffuse*=max(diffuseSky,CROWN_LIGHT)*vec3(.92,1.06,.89);
+      #ifdef CROWN_LIT
+        reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,leafDiffuse,kept);
+      #endif
+      reflectedLight.indirectSpecular*=exposureSky;
+    #else
+      reflectedLight.indirectDiffuse*=diffuseSky*vec3(.975,1.02,1.11);
+      vec3 mirrored=vec3(exposureSky);
+      #ifdef SOFT_READ
+        #ifdef OWN_METAL
+          vec3 shadePaint=material.diffuseColor;
+        #else
+          vec3 shadePaint=material.diffuseContribution;
+        #endif
+        reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,softGot.rgb*BRDF_Lambert(shadePaint),softKnown);
+        mirrored=mix(mirrored,min(vec3(1.),softGot.rgb/${openSky}),softKnown);
+      #endif
+      reflectedLight.indirectSpecular*=mirrored;
+    #endif
+   `
+export const skyExposure = plainly ? plainExposure : fullExposure

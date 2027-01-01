@@ -20,6 +20,8 @@ const usual = {
   /** So many bytes on the card for shapes, and for pictures before those far away get smaller. */
   shapes: 2 ** 31,
   pictures: 7e8,
+  /** Whether all surfaces are lit in the short way (plainLight.ts), 1 or 0. */
+  plain: 1,
   /**
    * All that anybody in the fair (`within`) needs of what is so many metres away or more comes in the first half
    * minute and stays: 1.6 GB, 330 MB on the line. Whoever rises or flies finds it there, and only what is closer
@@ -32,6 +34,11 @@ const usual = {
   each: 1.5e6,
   /** So many bytes of what lies on the card are kept in the page as well. */
   recalls: 6.4e7,
+  /**
+   * How many dots high a mirror of the whole view is. Every picture draws the pools and the river that it shows, for
+   * just this eye, so their mirrors never lag, jump or tear.
+   */
+  mirrors: 560,
   /** Whether corners take light of the sky from what stands close, 1 or 0. */
   corners: 0,
   /**
