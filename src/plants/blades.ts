@@ -95,7 +95,7 @@ export function bladesOf(tile: T.BufferGeometry, places: Tile[] = [{ x: 0, z: 0,
     triangles: (count * corners) / 3,
   }
   const [p, n] = [wordOf('position'), wordOf('normal')]
-  return grownShape(
+  const all = grownShape(
     grow({ balls, levels, stride }),
     levels,
     (_, parts, buffer, corner) => {
@@ -119,6 +119,9 @@ export function bladesOf(tile: T.BufferGeometry, places: Tile[] = [{ x: 0, z: 0,
     },
     about,
   )
+  // The blades that stand 4 m away are always there, so a lawn that one comes to is never bare.
+  all.shape.userData.everywhere = { later: 0.99 * plainOff(4) }
+  return all
 }
 /** As a turn about the vertical has it. */
 function turned({ x, z, quarters }: Tile, u: number, v: number): [number, number] {

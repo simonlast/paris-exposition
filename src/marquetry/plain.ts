@@ -100,38 +100,48 @@ export function grownShape(grown: Grown, levels: Level[], write: Writer, about: 
     steps: async (step: number) => piecesOf(grown, step, write),
     top: () => piecesOf(grown, -1, write),
   })
-  const plain = levels.map((one, k): PlainLevel => ({
-    error: one.error,
-    shape: () => levelOf(grown, one, k, write, about),
-  }))
+  // A level that only has fewer parts than one before it is a stretch of that one.
+  const sample = (k: number) => {
+    const rows = new ArrayBuffer(levels[k].vertices * grown.stride)
+    write(k, Uint32Array.of(0), rows, new Uint16Array(levels[k].corners))
+    return new Uint8Array(rows).join()
+  }
+  const samples = levels.map((_, k) => sample(k))
+  const whole = new Map<number, T.BufferGeometry>()
+  const plain = levels.map(({ error, corners, parts }, k): PlainLevel => {
+    const like = samples.indexOf(samples[k])
+    const shape = () => {
+      if (!whole.has(like)) whole.set(like, levelOf(grown.stride, levels[like], like, write, about))
+      return whole.get(like)!
+    }
+    return { error, shape, range: [0, parts * corners] }
+  })
   return { shape: standIn(about, { head: grown.head, source }), plain }
 }
 
-/** All parts of one level of a shape that brings its own (grown.ts), as three.js draws them. */
+/** All parts of one level of a shape that brings its own (grown.ts) in their order, as three.js draws them. */
 export function levelOf(
-  { level, from, parts, stride }: Grown,
-  sizes: { vertices: number; corners: number },
+  stride: number,
+  { vertices, corners, parts }: Pick<Level, 'vertices' | 'corners' | 'parts'>,
   k: number,
   write: Writer,
   about: About,
 ) {
-  const some: number[] = []
-  level.forEach((own, c) => own === k && some.push(...parts.subarray(from[c], from[c + 1])))
   // A piece has short numbers for its corners, so the parts are written a few at a time.
-  const each = Math.floor(65535 / sizes.vertices)
-  const rows = new Uint8Array(some.length * sizes.vertices * stride),
-    index = new Uint32Array(some.length * sizes.corners)
-  for (let at = 0; at < some.length; at += each) {
-    const now = Uint32Array.from(some.slice(at, at + each))
-    const buffer = new ArrayBuffer(now.length * sizes.vertices * stride),
-      corner = new Uint16Array(now.length * sizes.corners)
+  const each = Math.floor(65535 / vertices)
+  const rows = new Uint8Array(parts * vertices * stride),
+    index = new Uint32Array(parts * corners)
+  for (let at = 0; at < parts; at += each) {
+    const now = Uint32Array.from({ length: Math.min(each, parts - at) }, (_, i) => at + i)
+    const buffer = new ArrayBuffer(now.length * vertices * stride),
+      corner = new Uint16Array(now.length * corners)
     write(k, now, buffer, corner)
-    rows.set(new Uint8Array(buffer), at * sizes.vertices * stride)
-    corner.forEach((v, i) => (index[at * sizes.corners + i] = v + at * sizes.vertices))
+    rows.set(new Uint8Array(buffer), at * vertices * stride)
+    corner.forEach((v, i) => (index[at * corners + i] = v + at * vertices))
   }
   const g = standIn(about)
   const { fields } = sheetOf(g).layout
-  const many = some.length * sizes.vertices
+  const many = parts * vertices
   for (const [name, list] of Object.entries(g.attributes) as [string, T.BufferAttribute][]) {
     const { word } = fields.find((f) => f.name === name)!
     const Kind = list.array.constructor as Uint8ArrayConstructor
@@ -147,5 +157,11 @@ export function levelOf(
         : new T.BufferAttribute(array, list.itemSize, list.normalized),
     )
   }
-  return g.setIndex(new T.BufferAttribute(index, 1))
+  g.setIndex(new T.BufferAttribute(index, 1))
+  // Millions of leaves need not lie in the page as well once the card has them.
+  for (const list of [g.index!, ...Object.values(g.attributes)] as T.BufferAttribute[])
+    list.onUpload(function (this: { array: unknown }) {
+      this.array = null
+    })
+  return g
 }

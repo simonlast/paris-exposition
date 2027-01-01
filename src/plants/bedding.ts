@@ -1004,11 +1004,8 @@ function yew(w: Weave) {
 }
 // Grass, on tiles 60 cm square. Every blade has a rank from 0 to 1, and the
 // shader lets the blades down one by one as the visitor walks away, last rank
-// first, while the others broaden to keep the same cover. A coarser level is
-// the same tile without the blades that are down by then, so nothing changes
-// when the levels do. The normal carries the side of the blade and its rank.
-const swathe = { near: 1, middle: 0.135, far: 0.041 }
-const share = (w: Weave) => (w.coarse > 9 ? swathe.far : w.coarse > 1 ? swathe.middle : swathe.near)
+// first, while the others broaden to keep the same cover. The simpler levels
+// are the same tile without the blades that are down by then (blades.ts). The normal carries the side of the blade and its rank.
 
 // Mown turf. It grows in tufts that lean together, some longer than others,
 // with dry blades among the green (A47096S).
@@ -1023,7 +1020,7 @@ function sward(w: Weave) {
   }))
   const shade: Rgb = [0.075, 0.085, 0.03]
   const count = 3400
-  for (let i = 0; i < count * share(w); i++) {
+  for (let i = 0; i < count; i++) {
     const rank = i / count
     const tuft = tufts[Math.floor(w.rnd() * tufts.length)]
     // A third stands between the tufts.
@@ -1095,7 +1092,7 @@ function rough(w: Weave) {
   }
   const inside = (v: number) => Math.min(0.31, Math.max(-0.31, v))
   const count = 2800
-  for (let i = 0; i < count * share(w); i++) {
+  for (let i = 0; i < count; i++) {
     const tuft = tufts[Math.floor(w.rnd() * tufts.length)]
     const loose = w.rnd() < 0.3
     const reach = 0.085 * Math.sqrt(w.rnd()),
@@ -1114,7 +1111,6 @@ function rough(w: Weave) {
     blade(at, h, bend, 0.0017 + 0.0011 * w.rnd(), c, i / count)
   }
   // Seed heads, a loose spindle on a thin stalk.
-  if (w.coarse > 1) return
   for (let i = 0; i < 7; i++) {
     const at = V(w.jit(0.3), 0, w.jit(0.3)),
       h = 0.11 + 0.09 * w.rnd()
@@ -2087,8 +2083,8 @@ const species = {
   gladiolus: { grow: gladiolus, fine: 1.8, near: 3.4, plain: 8, coarse: 2.2, forms: 6 },
   hollyhock: { grow: hollyhock, fine: 3, near: 7, coarse: 1.7, forms: 4 },
   nasturtium: { grow: nasturtium, fine: 3, near: 10, coarse: 3, forms: 3 },
-  sward: { grow: sward, near: 4, coarse: 4, forms: 2 },
-  rough: { grow: rough, near: 4, coarse: 4, forms: 3 },
+  sward: { grow: sward, near: Infinity, coarse: 1, forms: 2 },
+  rough: { grow: rough, near: Infinity, coarse: 1, forms: 3 },
   cypress: { grow: cypress, reach: 3, near: 15, whole: 10, coarse: 3, forms: 2 },
   weepingThuja: {
     grow: (w: Weave) => cypress(w, true),
@@ -3035,6 +3031,8 @@ type Level = {
   from?: number
 }
 const ladder = (kind: Species): Level[] => {
+  // Grass has its levels from blades.ts.
+  if (grasses.has(kind)) return [{ name: '', coarse: 1, until: Infinity }]
   const steady = habit(kind)
   if (steady) {
     // Within `reach` of the stem every leaf in the light has its full outline.
@@ -3068,9 +3066,7 @@ const ladder = (kind: Species): Level[] => {
     ...(plain ? [{ name: ' · plain', coarse: 1, plain: true, until: plain }] : []),
     { name: ' · middle', coarse, until: Infinity },
     { name: ' · distant', coarse: Math.max(10, 4 * coarse), until: Infinity },
-    ...(grasses.has(kind)
-      ? []
-      : [{ name: ' · far', coarse: Math.max(24, 9 * coarse), until: Infinity }]),
+    { name: ' · far', coarse: Math.max(24, 9 * coarse), until: Infinity },
   ]
 }
 // What the shader needs with every plant: its shade, then where its mesh begins
@@ -3115,7 +3111,7 @@ export const nursery = (Object.keys(species) as Species[]).flatMap((kind) =>
 // In pieces only the finest of a plant is drawn, and Marquetry makes the simpler ones out of it.
 const dealt = (share: number, of: number, fine?: boolean, whole = cutting) =>
   nursery
-    .filter(({ kind, level }) => !whole || grasses.has(kind) || level.name === ladder(kind)[0].name)
+    .filter(({ kind, level }) => !whole || level.name === ladder(kind)[0].name)
     .filter(({ level }) => fine === undefined || fine === !!level.fine)
     .filter((_, i) => i % of === share)
 export const raisePlants = (share = 0, of = 1, fine?: boolean, whole?: boolean) =>
@@ -3415,15 +3411,14 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
       whole = shape(kind, form, level)
     g.boundingSphere = whole.boundingSphere
     g.boundingBox = whole.boundingBox
-    // Its third number tells leaf, stem and petal apart. The shader picks blades of grass.
-    g.userData.massed = {
-      by: 'data',
-      at: 2,
-      stirred: grasses.has(kind),
-      // How much sky it sees, its colour and the way it faces. A blade of grass carries its
-      // rank there, and halfway between two ranks it would never stand.
-      mixes: grasses.has(kind) ? undefined : { data: 1, tone: 3, normal: 3 },
-    }
+    // Its third number tells leaf, stem and petal apart.
+    if (!grasses.has(kind))
+      g.userData.massed = {
+        by: 'data',
+        at: 2,
+        // How much sky it sees, its colour and the way it faces.
+        mixes: { data: 1, tone: 3, normal: 3 },
+      }
     for (const [k, a] of Object.entries(whole.attributes)) g.setAttribute(k, a)
     g.setIndex(whole.index)
     const mesh = new T.InstancedMesh(g, material, size)
@@ -3578,7 +3573,7 @@ export function* bedding(scene: T.Scene, clock: { value: number }) {
         colour: 0xffffff,
         shade: 0.15,
       })),
-      ladder('sward').slice(0, 1),
+      ladder('sward'),
     ).meshes[0],
   )
   const plotted = lawnPlots(scene, turf)

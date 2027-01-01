@@ -37,11 +37,11 @@ It hides that a thing changes, never that it is missing: the four rules hold wit
 
 Avoid it. A shape in pieces gets simpler by itself. Where it can't be avoided, the old shape stays until the new one can be drawn to within about 3 dots, and the new one is asked for some metres ahead.
 
-| Who swaps                                  | State on 29 December 2026                                                                      |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Trees (`treeCrown.ts`)                     | Nobody any more. Leaves and wood are pieces that bring their own levels                        |
-| Lawns and meadow (`lawns.ts`, `meadow.ts`) | Hold. A tile without its steps is bare, so all of its few shapes are always there (`looks.ts`) |
-| Beds (`bedding.ts`)                        | Hold. The new core gets one version of each plant                                              |
+| Who swaps                                  | State on 29 December 2026                                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trees (`treeCrown.ts`)                     | Nobody any more. Leaves and wood are pieces that bring their own levels                                                                                 |
+| Lawns and meadow (`lawns.ts`, `meadow.ts`) | Shapes that bring their own levels (`blades.ts`), as trees are. The coarsest level has a single blade and is always there, over turf of the same colour |
+| Beds (`bedding.ts`)                        | Hold. The new core gets one version of each plant                                                                                                       |
 
 ## Shadows
 

@@ -62,7 +62,7 @@ export async function exportFair() {
     // Trees come below, with all their leaves.
     if (/^Trees \d+ · /.test(m.name)) continue
     // The page draws beds and hedges in full close by.
-    const g = m.geometry
+    const g = m.userData.masses ?? m.geometry
     const { position, uv, color } = g.attributes
     const vc = mat.vertexColors ? color : null
     const toned = vc && mat.userData.toned

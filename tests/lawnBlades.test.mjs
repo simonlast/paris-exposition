@@ -52,9 +52,9 @@ test('Each tile of a lawn stands once, for everybody, and who walks changes noth
 
 const tiles = ['sward', 'rough'].map((kind) => raisePlants().find((g) => g.name === 'Bedding · ' + kind))
 /** The blades of a shape, each of so many vertices: where it has its root, and its rank. */
-function bladesIn({ index, attributes: { position, normal } }, vertices) {
+function bladesIn({ index, attributes: { position, normal } }, vertices, count = index.count) {
   const found = new Map()
-  for (let i = 0; i < index.count; i += 3) {
+  for (let i = 0; i < count; i += 3) {
     const three = [0, 1, 2].map((c) => index.getX(i + c))
     // Triangles are laid in pairs, and some have none beside them.
     if (new Set(three).size < 3) continue
@@ -69,9 +69,9 @@ test('From each distance on a lawn has every blade that stands there, and few ot
   for (const [i, tile] of tiles.entries()) {
     const vertices = [3, 5][i]
     const all = bladesIn(tile, vertices)
-    const levels = bladesOf(tile).plain.map(({ error, shape }) => ({
+    const levels = bladesOf(tile).plain.map(({ error, shape, range }) => ({
       from: error / plainOff(1),
-      own: bladesIn(shape(), vertices),
+      own: bladesIn(shape(), vertices, range[1]),
     }))
     levels.forEach(({ from, own }, k) => {
       // What is drawn up to the next level.
@@ -87,6 +87,17 @@ test('From each distance on a lawn has every blade that stands there, and few ot
     assert.equal(levels[0].own.size, all.size)
     assert.equal(levels.at(-1).own.size, 1)
   }
+})
+
+test("A lawn at one's feet is never bare", () => {
+  for (const tile of tiles) {
+    const { shape, plain } = bladesOf(tile)
+    const { later } = shape.userData.everywhere
+    const kept = plain.find(({ error }) => error >= later)
+    assert.ok(kept.range[1] > 0.12 * tile.index.count)
+  }
+  // The gardens beyond as well, and each lawn that stands.
+  for (const { geometry } of lawns) assert.ok(geometry.userData.everywhere)
 })
 
 test('A shape of many tiles has each of them turned and moved as a copy of it would be', () => {

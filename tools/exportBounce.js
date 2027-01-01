@@ -6,6 +6,7 @@ import { loadGilding } from '../src/kit/gilding'
 import { loadForms } from '../src/places/architectureForms'
 import { foliageTexture, grownTrees } from '../src/plants/foliage'
 import { crownGeometry, leafShape, speciesOf } from '../src/plants/crownNumbers'
+import { raisePlants } from '../src/plants/bedding'
 import { woodGeometry } from '../src/plants/treeMesh'
 import { insidePomone } from '../src/places/pomone/pomone'
 import { parisLight } from '../src/light/parisLight'
@@ -94,10 +95,20 @@ async function statues(scene) {
 // Trees further out than this give no shade on what is traced.
 const outside = (x, z) => x < -740 || x > 460 || z < -330 || z > 610
 
-/** The crowns are pieces that only the card has, and their wood holds its plainer versions as well. */
-async function plainTrees(scene) {
+/** Crowns and grass are pieces that only the card has, and wood holds its plainer versions as well. */
+async function plainPlants(scene) {
   const { trees } = await grownTrees()
+  const tiles = raisePlants()
   for (const m of scene.children) {
+    if (/^Bedding · (sward|rough)$/.test(m.name)) {
+      // The blades lie in the order in which they are let down. As many stand 22 m away.
+      const tile = tiles.find((g) => g.name === m.name)
+      m.userData.masses = tile.clone().setIndex(tile.index.clone())
+      m.userData.masses.index.array = tile.index.array.slice(
+        0,
+        3 * Math.round(0.0137 * tile.index.count),
+      )
+    }
     const [, form, part] = /^Trees (\d+) · (wood|leaves)$/.exec(m.name) ?? []
     if (part === 'wood') m.userData.masses = woodGeometry(trees[form], 0.055, true, 3)
     if (part === 'leaves')
@@ -117,7 +128,7 @@ export async function assembled() {
     castIron(),
   )
   await statues(scene)
-  await plainTrees(scene)
+  await plainPlants(scene)
   scene.updateMatrixWorld(true)
   return scene
 }
@@ -148,6 +159,8 @@ export function solid(scene) {
     if (!m.castShadow && !m.receiveShadow && !m.userData.lining) return
     // Coarse copies for the river and the window mirrors.
     if (m.userData.mirrorOnly) return
+    // Blades over ground that has their colour.
+    if (m.name.endsWith(' of the gardens')) return
     // Copies of the city that only the sun sees.
     if (m.name.startsWith('Shade of ')) return
     // Cloth that lets the day through, such as the British cotton ceiling.

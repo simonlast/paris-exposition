@@ -79,7 +79,7 @@ test('A level is written out whole, however many parts it has', () => {
       }
     })
   }
-  const g = levelOf(pieces, sizes, 0, write, about)
+  const g = levelOf(pieces.stride, sizes, 0, write, about)
   assert.equal(g.index.count, 3 * many)
   const { position } = g.attributes
   const parts = new Set()
