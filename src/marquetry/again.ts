@@ -134,6 +134,8 @@ const parts = quiet + restless
  * that the first picture after a rest wrote all of them at once, which took it some 40 ms in a large scene.
  */
 const early = 2
+/** And only for a view that has had so many pictures. */
+const lasting = 8
 /** Within how many frames it has to change twice. */
 const often = 3
 /** For how many frames nothing of it may have changed before it goes back. */
@@ -290,6 +292,7 @@ export function againOn(
       turned: false,
     }))
     let side = sides[0]
+    let played = 0
     const touch = (k: Kept) => sides.forEach(({ touched }) => touched.add(k))
     const turnAll = () => sides.forEach((one) => (one.turned = true))
     const moveAll = () => sides.forEach((one) => (one.moved = true))
@@ -990,7 +993,8 @@ export function againOn(
           if (!bundles[part]?.full) writeDown(side, part, anew.get(part)!)
           play.push(bundles[part] as Bundles)
         }
-        if (!probe?.waits) writeEarly(many)
+        // A mirror on the way may have no more than a few pictures, and would never draw from that.
+        if (!probe?.waits && ++played > lasting) writeEarly(many)
         return play
       },
       /** Leave out what can no longer be drawn. It is drawn the usual way and kept anew. */
