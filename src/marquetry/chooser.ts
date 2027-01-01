@@ -64,6 +64,8 @@ const smallest = 0.04
 // by the strain to this power, up to so many times coarser, and from there on like the rest.
 const yields = 6
 const dark = 32
+// So many times as far off as it may be drawn something may be in a shadow before it is asked for.
+const usuallyLax = 5
 const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yields))
 // The first picture of a page doesn't know yet what is hidden and would draw everything there is.
 // With all shapes there from the start that is several times what any later one draws, and a Mac's
@@ -116,6 +118,11 @@ export type Look = {
   slope: number
   /** For a view from the sun, where everything is equally far: how large an error may be. */
   flat?: number
+  /**
+   * How many times as large it may get before anything is asked for. What is there is drawn as fine as `flat` says
+   * all the same. With 1 a shadow has the same shape whatever came for other views.
+   */
+  lax?: number
   /**
    * From the world to the picture, as three.js has it, for a view that leaves out what is
    * behind something else. `sides` and `eye` must be of the same camera.
@@ -301,7 +308,7 @@ const standing =
   'fn stands(c:Copy,p:vec3f)->vec3f{let v=vec4f(p,1.);return vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));}'
 const chunked = 'struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};'
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,thin:f32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,thin:f32,lax:f32,};
 // Whether a group is written in blocks, see blockOf in shows.ts.
 fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 ${copied}
@@ -478,7 +485,7 @@ fn turnedAway(c:Copy,ball:vec4f,cone:u32)->bool{
 fn need(step:u32,by:f32){
   if(look.strain<=0.){return;}
   // Light can do with less, and gives way first.
-  let light=.2*by*look.strain;
+  let light=by*look.strain/look.lax;
   var all=select(by*look.strain,select(light,pow(light,1./${yields}.),light<${dark}.),look.flat>0.);
   // What is out of view has a measure of its own.
   if(look.around>0u){all=by*look.strain;}
@@ -545,7 +552,7 @@ fn consider(copy:u32,i:u32){
         // Rougher than was asked for, so it may cover what is in plain sight.
         if(look.solid>0u){return;}
         // Light takes what is there, and only asks for what its picture could show.
-        let asks=look.flat<=0.||by>5.;
+        let asks=look.flat<=0.||by>look.lax;
         if(asks){atomicAdd(&tally[4],1u);}
         if(by>select(${soft}.,${coarse}.,look.around>0u)){atomicAdd(&tally[5],1u);}
         // It may be on its way for a mirror, which can wait far longer. Each picture hears of a step once, and
@@ -1729,6 +1736,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           words[152] = how.moved ?? 0
         }
         words[153] = to.thinnest ?? 0
+        words[154] = to.lax ?? usuallyLax
         const chunksFor = how.twice ? left! : work!
         device.queue.writeBuffer(look, 0, words)
         const held = card.textureOf(store.texture())
@@ -2130,6 +2138,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
           ...Array.from(to.eye).slice(0, 3),
           to.slope,
           to.flat ?? 0,
+          to.lax ?? 0,
           ...(to.picture
             ? [
                 ...Array.from(to.picture.clip),

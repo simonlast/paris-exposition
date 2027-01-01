@@ -15,7 +15,8 @@ async function pictures(join) {
   await shown.ready
   const out = []
   const settled = async () => {
-    for (let i = 0; i < 30 || (i < 200 && joined.store().waits()); i++) {
+    // Once no shadow is drawn any more only what showed lately is drawn, which a dozen pictures have to tell.
+    for (let i = 0; i < (join?.shade ? 44 : 30) || (i < 200 && joined.store().waits()); i++) {
       if (i < 20) renderer.shadowMap.needsUpdate = true
       shown.draw()
       await over.idle()
@@ -71,7 +72,7 @@ export const risingWith = async () => ({ stays: await rising({ ...level, stays }
 export async function run() {
   const usual = await pictures()
   const rough = await pictures({ error: 3 })
-  const thin = await pictures({ error: 3, least: 0.4 })
+  const thin = await pictures({ error: 3, least: 0.4, shade: 2 })
   return {
     triangles: [usual, rough, thin].map((all) => all.map(({ triangles }) => triangles)),
     used: [usual, rough, thin].map((all) => all.at(-1).used),

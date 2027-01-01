@@ -5,3 +5,5 @@ Most draws of a picture are written down once and repeated. Those in which a num
 The list of outlines that are still to come was also gone through from its beginning in every picture, though all of them had long come.
 
 In the calm fair (`?calm`) shapes may now be off half as much as at first, as the thin strokes of small lettering fell apart; what comes unasked and stays is what is needed from 60 m. The pictures of the ground come in the size of their files again, which their stack on the card is made for. A file whose first part ends early isn't asked for a second part that lies beyond its end. And nothing looks for the river's mirrors there any more, which that fair doesn't draw.
+
+A place looked a little different there when one came back to it, as shadows took the finest shapes that were loaded by then, and were asked for only when five times as far off as that. Now one number (`shade`, two dots of the shadow's map) says both, so a shadow has the same shape wherever one was before. In a made-up valley the picture on the way back is the same to the last dot; before, .6 % of its numbers differed (`npm run test:renderer -- rough`).

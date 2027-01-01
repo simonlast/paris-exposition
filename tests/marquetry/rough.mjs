@@ -1,7 +1,7 @@
 // Whether a scene that is joined at a lower level (`error`, `least`) is whole, is drawn from far fewer triangles,
 // and whether nothing more goes to the card for whoever rises once all that is to stay (`stays`) is there.
-// How far a picture differs when one comes back to a place is only told. It is .6 % of its numbers on the usual
-// level as well, and nobody has found out why.
+// With `shade` the picture is the same when one comes back to a place. Without, shadows take the finest shapes that are
+// there by then, and some .6 % of its numbers differ.
 //   npm run test:renderer -- rough
 import { createServer } from 'vite'
 import { openBrowser } from './browser.mjs'
@@ -34,6 +34,7 @@ try {
     thin.some((n, i) => n > 1.01 * rough[i]) ||
     got.rough.some((share) => share > 0.02) ||
     got.thin.some((share) => share > 0.002) ||
+    got.again[2] > 1e-4 ||
     !(got.comes > 1e6) ||
     got.stays > 1e5
   console.log(failed ? 'WRONG' : 'right', JSON.stringify(got))
