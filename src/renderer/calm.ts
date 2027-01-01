@@ -7,10 +7,10 @@ const usual = {
   dots: 1.2e6,
   ratio: 1.5,
   /**
-   * How far off a shape may be, in dots of a picture of 1,300 lines. Four times what the full fair allows, which is
-   * what the first part of a place's file has: so that part is all that is fetched for a place, and nothing after it.
+   * How far off a shape may be, in dots of a picture of 1,300 lines. The full fair allows .75. From 3 on thin letters
+   * have gaps. The first part of a place's file has what 3 needs, and the views ask for what else they miss.
    */
-  error: 3,
+  error: 2,
   /** What is less than so many of those dots wide is left out. */
   least: 0.4,
   /** No picture is longer than so many dots, from the start and for good. */
@@ -20,10 +20,10 @@ const usual = {
   pictures: 7e8,
   /**
    * All that anybody in the fair (`within`) needs of what is so many metres away or more comes in the first half
-   * minute and stays: 1.5 GB, 320 MB on the line. Whoever rises or flies finds it there, and only what is closer
+   * minute and stays: 1.7 GB, 340 MB on the line. Whoever rises or flies finds it there, and only what is closer
    * still comes.
    */
-  from: 45,
+  from: 60,
   /** Every picture takes in so many bytes of shapes, whether one moves or stands. */
   each: 1.5e6,
   /** So many bytes of what lies on the card are kept in the page as well. */

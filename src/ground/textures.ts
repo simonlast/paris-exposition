@@ -32,7 +32,7 @@ function stack(name: string, colour: boolean) {
     if (image) show(image)
   }
   async function bring() {
-    const small = typeof createImageBitmap === 'undefined' ? undefined : await smallOf(url, false)
+    const small = typeof createImageBitmap === 'undefined' ? undefined : await smallOf(url, false, true)
     if (!small) return sharpen()
     // The card holds it at its full size from the start, so that nothing has to be made anew.
     const { image, width, height } = small

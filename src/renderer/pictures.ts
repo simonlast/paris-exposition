@@ -178,8 +178,11 @@ export async function full(url: string) {
   early.delete(name)
   return came ?? packed(url)
 }
-/** The small version of a picture and what it stands for, if there is one. */
-export async function smallOf(url: string, flip: boolean) {
+/**
+ * The small version of a picture and what it stands for, if there is one. `full` is for whoever needs the size in the
+ * file, also where no picture is shown that large (`asShown`).
+ */
+export async function smallOf(url: string, flip: boolean, full = false) {
   const place = small?.places[nameOf(url)]
   if (!place) return
   const [, , , width, height, colour, ...second] = place
@@ -187,7 +190,8 @@ export async function smallOf(url: string, flip: boolean) {
   const [at, length, level] = later ? second : place
   const file = await (later ? small!.more!() : small!.slice)(at, length)
   if (!file) return
-  const shown = asShown({ width, height, level, colour: !!colour })
+  const size: Size = { width, height, level, colour: !!colour }
+  const shown = full ? size : asShown(size)
   const name = nameOf(url)
   if (expected?.names.has(name) && !early.has(name)) {
     // One that an earlier visit packed isn't fetched again.
