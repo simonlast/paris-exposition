@@ -2641,8 +2641,6 @@ const rootSun = `
 function beddingMaterial(clock: { value: number }) {
   const m = new T.MeshStandardMaterial({ roughness: 0.58, side: T.DoubleSide })
   m.name = 'Garden'
-  // A leaf hides the grain of a few samples. Fifteen looks at the sun's map stand for up to sixty.
-  m.defines = { ...m.defines, SUN_TAPS: 12, SUN_STEP: '0.' }
   m.onBeforeCompile = (shader) => {
     shader.uniforms.summerTime = clock
     shader.uniforms.opening = opening

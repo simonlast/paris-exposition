@@ -1,126 +1,32 @@
-// The stored light of the whole fair in two files, so that nobody waits at the gate for that of
-// distant rooms. src/baked/bounce.bin itself stays as the bake writes it (tools/bounce.py).
+// Files that a build packs for the page out of what the bakes write.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gunzipSync, gzipSync } from 'node:zlib'
 
-// Rooms closer to the gate than this, in metres, come at once, and so does the open air as fine as it is.
-// Of all beyond, the first file has every second point each way, a seventh of the bytes.
-const near = 100
 const gate = [0, -220]
 
-/** Which slices of the volume come first and which later, as runs from one to another. */
-export function runsOf(grid) {
-  const main = grid.counts[2],
-    site = main + 2 * grid.wings
-  const wide = grid.extent[2] / main
-  const fine = Math.min(main, Math.max(1, Math.ceil((gate[1] + near - grid.lower[2]) / wide)))
-  const parts = [[[0, fine]], fine < site ? [[fine, site]] : []]
-  let from = site
-  for (const { at, slices } of grid.rooms) {
-    const part = parts[Math.hypot(at[0] - gate[0], at[2] - gate[1]) < near ? 0 : 1]
-    const last = part.at(-1)
-    if (last?.[1] === from) last[1] += slices
-    else part.push([from, from + slices])
-    from += slices
-  }
-  return parts
-}
-
-// The open air beyond comes in lengths of so many slices, and rooms that stand closer together than this,
-// in metres, come in one file.
-const length = 90
-const together = 60
 /**
- * The second of these in smaller files, each with the ground that it lights, `around`: from x and z to x and
- * z. So whoever wants to see one place waits only for its own.
+ * The stored light of the open air, every second point each way: what polished things mirror needs no more, and
+ * the card fills in between. The rooms behind it in src/baked/bounce.bin stay out, as their light is that of the
+ * air (src/light/air.ts). Plane by plane, each number as its step from the one before, which packs tighter.
  */
-export function farRunsOf(grid) {
-  const main = grid.counts[2],
-    site = main + 2 * grid.wings
-  const wide = grid.extent[2] / main
-  const [x, , z] = grid.lower
-  const parts = []
-  let from = site
-  const starts = grid.rooms.map(({ slices }) => (from += slices) - slices)
-  for (const [first, end] of runsOf(grid)[1]) {
-    for (let at = first; at < Math.min(end, main); at += length) {
-      const to = Math.min(end, main, at + length)
-      parts.push({ runs: [[at, to]], around: [x, z + at * wide, x + grid.extent[0], z + to * wide] })
-    }
-    // Both wings go on to the sides of the main block, the eastern one first.
-    for (const [at, away] of [
-      [main, grid.extent[0]],
-      [main + grid.wings, -grid.extent[0]],
-    ])
-      if (grid.wings && first <= at && end >= at + grid.wings)
-        parts.push({
-          runs: [[at, at + grid.wings]],
-          around: [x + away, z, x + away + grid.extent[0], z + grid.wings * wide],
-        })
-    grid.rooms.forEach(({ at, size = [0, 0, 0], slices }, i) => {
-      if (starts[i] < first || starts[i] >= end) return
-      const run = [starts[i], starts[i] + slices]
-      const reach = Math.hypot(size[0], size[2]) / 2
-      const box = [at[0] - reach, at[2] - reach, at[0] + reach, at[2] + reach]
-      const group = parts.find((p) => p.at && Math.hypot(p.at[0] - at[0], p.at[2] - at[2]) < together)
-      if (!group) return parts.push({ at, runs: [run], around: box })
-      const last = group.runs.at(-1)
-      if (last[1] === run[0]) last[1] = run[1]
-      else group.runs.push(run)
-      group.around = box.map((v, k) => Math[k < 2 ? 'min' : 'max'](v, group.around[k]))
-    })
-  }
-  return parts.map(({ runs, around }) => ({ runs, around: around.map((v) => Math.round(v)) }))
-}
-
-/** Slices that the first file has softened: what is beyond in the main block, and both wings. */
-export function softOf(grid) {
-  const main = grid.counts[2]
-  const [[, fine]] = runsOf(grid)[0]
-  return [
-    [fine, main],
-    [main, main + grid.wings],
-    [main + grid.wings, main + 2 * grid.wings],
-  ].filter(([from, to]) => to > from)
-}
-/** Every second point of such runs, as steps from one number to the next, plane by plane. */
-export function thinned(planes, grid, runs) {
-  const [nx, ny] = grid.counts
+export function thinned(planes, grid) {
+  const [nx, ny, main] = grid.counts
   const all = planes.length / 10
   const out = []
-  for (const [from, to] of runs)
-    for (let plane = 0; plane < 10; plane++) {
-      let last = 0
-      for (let z = from; z < to; z += 2)
-        for (let y = 0; y < ny; y += 2)
-          for (let x = 0; x < nx; x += 2) {
-            const v = planes[plane * all + (z * ny + y) * nx + x]
-            out.push((v - last) & 255)
-            last = v
-          }
-    }
-  return Uint8Array.from(out)
-}
-
-/** The runs of a volume, with each number as its step from the one before, which packs tighter. */
-export function cut(planes, grid, runs) {
-  const layer = grid.counts[0] * grid.counts[1]
-  const all = planes.length / 10
-  const many = runs.reduce((sum, [from, to]) => sum + to - from, 0) * layer
-  const out = new Uint8Array(10 * many)
-  let to = 0
   for (let plane = 0; plane < 10; plane++) {
     let last = 0
-    for (const [from, end] of runs)
-      for (let i = plane * all + from * layer; i < plane * all + end * layer; i++) {
-        out[to++] = planes[i] - last
-        last = planes[i]
-      }
+    for (let z = 0; z < main + 2 * grid.wings; z += 2)
+      for (let y = 0; y < ny; y += 2)
+        for (let x = 0; x < nx; x += 2) {
+          const v = planes[plane * all + (z * ny + y) * nx + x]
+          out.push((v - last) & 255)
+          last = v
+        }
   }
-  return out
+  return Uint8Array.from(out)
 }
 
 // The grown trees, with the same byte of every node and of every leaf behind each other. That
@@ -236,45 +142,24 @@ export { default as whole } from ${JSON.stringify(all + '?url&no-inline')}`
   }
 }
 
-export function lightParts() {
+export function lightFile() {
   const name = 'virtual:bounce'
-  let root, building
+  let root
   return {
-    name: 'light-parts',
-    configResolved(config) {
-      root = config.root
-      building = config.command === 'build'
-    },
+    name: 'light-file',
+    configResolved: (config) => void (root = config.root),
     resolveId: (id) => (id === name ? '\0' + name : undefined),
     load(id) {
       if (id !== '\0' + name) return
-      const whole = join(root, 'src/baked/bounce.bin')
-      if (!building)
-        return `import url from ${JSON.stringify(whole + '?url')}
-export default [{ url }]`
-      const packed = readFileSync(whole)
+      const packed = readFileSync(join(root, 'src/baked/bounce.bin'))
       const grid = JSON.parse(readFileSync(join(root, 'src/baked/bounceGrid.json'), 'utf8'))
-      const soft = softOf(grid)
-      const parts = [{ runs: runsOf(grid)[0], soft }, ...farRunsOf(grid)]
       const store = join(root, 'node_modules/.cache/light')
       mkdirSync(store, { recursive: true })
-      const mark = createHash('sha256')
-        .update(packed)
-        .update(JSON.stringify(parts))
-        .update(`${cut}${thinned}`)
-      const stem = join(store, mark.digest('hex').slice(0, 16))
-      let planes
-      const files = parts.map(({ runs }, i) => {
-        const path = `${stem}-${i}.bin`
-        if (!existsSync(path)) {
-          planes ??= gunzipSync(packed)
-          const some = [cut(planes, grid, runs), i ? new Uint8Array(0) : thinned(planes, grid, soft)]
-          writeFileSync(path, gzipSync(Buffer.concat(some), { level: 9 }))
-        }
-        return path
-      })
-      return `${files.map((path, i) => `import url${i} from ${JSON.stringify(path + '?url&no-inline')}`).join('\n')}
-export default [${parts.map((part, i) => `{ url: url${i}, ...${JSON.stringify(part)} }`)}]`
+      const mark = createHash('sha256').update(packed).update(JSON.stringify(grid)).update(`${thinned}`)
+      const path = join(store, `air-${mark.digest('hex').slice(0, 16)}.bin`)
+      if (!existsSync(path))
+        writeFileSync(path, gzipSync(thinned(gunzipSync(packed), grid), { level: 9 }))
+      return `export { default } from ${JSON.stringify(path + '?url&no-inline')}`
     },
   }
 }

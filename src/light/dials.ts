@@ -13,8 +13,6 @@ export const plainDials = {
   /** The light in the shade out of doors. */
   shade: 1,
   shadeWarmth: 0,
-  /** Metres by which the edges of shadows are softer. */
-  soft: 0,
   /** How much of the sky is veiled, from 0 to 1. */
   clouds: 0,
   sky: 1,
@@ -24,7 +22,6 @@ export const plainDials = {
   hazeFrom: 90,
   hazeLight: 1,
   hazeColour: '#ffffff',
-  mist: 0,
 }
 export type Dials = typeof plainDials
 

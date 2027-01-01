@@ -1,14 +1,9 @@
 import * as T from 'three'
-import { calm as calmFair } from './calm.ts'
 
-// The light of the calm fair. A finish of the full fair runs some 1,300 instructions for a dot and keeps nearly
-// all that a card has to keep for one, so only a third as many dots are at work at a time. In flight small
-// triangles ask for it again and again, and it takes most of a picture's time. This one knows the sun with one
-// shade, the soft light of the place, a plain gloss and the haze. Grain, joints and carving keep their colour and
-// no longer tilt the light, so nothing in it changes faster than the surface itself.
-
-/** Whether every finish is lit this way. */
-export const plainly = !!calmFair?.plain
+// The light of every finish: the sun with one shade, the soft light of the place, a plain gloss and the haze.
+// Grain, joints and carving keep their colour and don't tilt the light, so nothing in it changes faster than the
+// surface itself. A longer light ran some 1,300 instructions for a dot, kept nearly all that a card has to keep
+// for one, and took most of a picture's time in flight, where small triangles ask for it again and again.
 
 const equations = `
 #undef RE_Direct
@@ -33,7 +28,7 @@ void plainMirror(const in vec3 radiance,const in vec3 irradiance,const in vec3 c
   #endif
 }
 `
-if (plainly) T.ShaderChunk.lights_physical_pars_fragment += equations
+T.ShaderChunk.lights_physical_pars_fragment += equations
 
 /** The sun on a spot: ten looks at the crisp map close by, one at that of the whole site beyond. */
 export const plainSun = `

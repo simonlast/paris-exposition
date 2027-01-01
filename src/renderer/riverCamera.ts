@@ -12,10 +12,8 @@ import {
 import { calm } from './calm.ts'
 import { lasting, openings, softer, sparser } from './joined.ts'
 export { waterLevel }
-// Leave a guard band, so wide that a picture lasts for some of the way. Ripples look beyond the visible
-// frustum and need this much of it.
+// Ripples look beyond the visible frustum and need this much of a guard band.
 export const mirrorScale = 0.75
-const ripples = 0.92
 export const riverMirrors = new WeakSet<T.Camera>()
 const surface = new T.Plane(new T.Vector3(0, 1, 0), -waterLevel)
 const plane = new T.Plane(),
@@ -109,11 +107,9 @@ const wider = new T.Matrix4(),
 // vertical principal point, including any plate crop.
 export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCamera, part = whole) {
   riverMirrors.add(mirror)
-  softer.set(mirror, Math.min(8, Math.max(calm?.river ?? 1, 1 / strengthOf(eye))))
-  if (calm) {
-    sparser.set(mirror, calm.sparse)
-    lasting.add(mirror)
-  }
+  softer.set(mirror, Math.min(8, Math.max(1, 1 / strengthOf(eye))))
+  sparser.set(mirror, calm.sparse)
+  lasting.add(mirror)
   mirror.copy(eye)
   mirror.position.y = 2 * waterLevel - eye.position.y
   mirror.rotation.x *= -1
@@ -140,7 +136,7 @@ export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCam
   m[10] = clip.z + 1
   m[14] = clip.w
   inv.copy(proj).invert()
-  if (calm) {
+  {
     // As wide as the mirror, which holds more than the view.
     wider.copy(eye.projectionMatrix)
     wider.elements[0] *= mirrorScale
@@ -151,112 +147,6 @@ export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCam
     else openings.delete(mirror)
   }
   return true
-}
-
-/**
- * Remembers from where the river's mirror was drawn, and tells whether it serves another view.
- * What water mirrors hangs on where the eye is, not on where it looks. The river is never quite
- * still, and nothing in it is nearer than the quay, so a step of a hand's breadth doesn't show.
- * Water farther off allows more: what it mirrors is looked up by how far off that is (river.ts), so
- * only what one thing hides of another can be wrong. On the way through the air that is metres.
- */
-export function riverMirrorLasts() {
-  const place = new T.Vector3(),
-    way = new T.Quaternion(),
-    lens = new T.Matrix4()
-  let turn = -1
-  return {
-    drawn(eye: T.PerspectiveCamera) {
-      place.copy(eye.position)
-      way.copy(eye.quaternion)
-      lens.copy(eye.projectionMatrix)
-      turn = turnLeft(eye)
-    },
-    /** `from` is how far off the nearest water in the view is, or less. */
-    serves: (eye: T.PerspectiveCamera, from = 0) =>
-      way.angleTo(eye.quaternion) + leans(place.distanceTo(eye.position), from) < turn &&
-      place.distanceTo(eye.position) < stepLeft(from) &&
-      sameLens(lens.elements, eye.projectionMatrix.elements),
-  }
-}
-// The near side of the view changes with the height, and has no part in a mirror, which begins at the
-// water. What it does not change still differs by its rounding.
-const sameLens = (a: number[], b: number[]) => [0, 5, 8, 9].every((i) => Math.abs(a[i] - b[i]) < 1e-9)
-// How far a mirror may be from the eye it serves.
-const nearly = 0.12
-const stepLeft = (from: number) => Math.max(nearly, 0.08 * from - 0.8)
-// A step has the nearest water at another place in the picture, as a turn has. The guard band has
-// to do for both.
-const leans = (step: number, from: number) => Math.max(0, step - nearly) / Math.max(1, from)
-// What the guard band leaves over at the nearer edge of the picture, for a turn.
-function turnLeft(eye: T.PerspectiveCamera) {
-  const { elements } = eye.projectionMatrix
-  const half = 1 / Math.max(elements[0], elements[5])
-  return Math.atan(half / mirrorScale) - Math.atan(half / ripples)
-}
-
-// Each part takes the page nearly as long as a whole mirror, as it goes through the scene again.
-// Two spare the card its longest pictures.
-const parts = 2
-// How far ahead of its first picture a mirror is drawn, as a share of how far it may be from an eye.
-// The rest is for an eye that changes its pace.
-const lead = 0.75
-/**
- * A mirror drawn whole makes one picture in every few take much longer than its neighbours. Whoever
- * moves evenly is soon in a place that is known now. So the next mirror is drawn for a place on the
- * way ahead, in parts, just before the last one stops to serve. It then serves on the way to that
- * place and on the way from it.
- */
-export function riverMirrorAhead() {
-  const eye = new T.PerspectiveCamera()
-  const last = { place: new T.Vector3(), x: 0, y: 0 },
-    step = { place: new T.Vector3(), x: 0, y: 0 },
-    now = new T.Vector3()
-  let known = 0
-  // Where the camera will be some pictures later.
-  const later = (camera: T.PerspectiveCamera, on: number) => {
-    eye.copy(camera)
-    eye.position.addScaledVector(step.place, on)
-    eye.rotation.x += on * step.x
-    eye.rotation.y += on * step.y
-    eye.updateMatrixWorld()
-    return eye
-  }
-  return {
-    /** Where the mirror that is being drawn will serve best. */
-    eye,
-    /** Tells it of every picture. */
-    follow(camera: T.PerspectiveCamera) {
-      const { x, y } = camera.rotation
-      now.subVectors(camera.position, last.place)
-      const dx = x - last.x,
-        dy = Math.atan2(Math.sin(y - last.y), Math.cos(y - last.y))
-      // The way is known once two steps in a row are nearly the same.
-      const even =
-        now.distanceTo(step.place) <= 0.5 * Math.max(now.length(), step.place.length()) &&
-        Math.hypot(dx - step.x, dy - step.y) <= 0.001 + 0.5 * Math.hypot(dx, dy)
-      known = even ? known + 1 : 0
-      step.place.copy(now)
-      Object.assign(step, { x: dx, y: dy })
-      last.place.copy(camera.position)
-      Object.assign(last, { x, y })
-    },
-    /** In how many parts the next mirror is drawn from this picture on, and one if none is due. */
-    begin(camera: T.PerspectiveCamera, from: number, lasts: ReturnType<typeof riverMirrorLasts>) {
-      if (known < 2 || camera.rotation.order !== 'YXZ') return 1
-      // The share of its way that a mirror gives up in each picture.
-      const far = step.place.length()
-      const turns = Math.hypot(step.x, step.y) + (stepLeft(from) > nearly ? far / from : 0)
-      const share = Math.max(far / stepLeft(from), turns / turnLeft(camera))
-      // It has to serve while the next one is drawn, and the last one until it is there.
-      if (share > 1.2 || !lasts.serves(later(camera, parts - 2), from)) return 1
-      // It would be there too early. The water comes nearer, too.
-      const until = parts - 1
-      if (lasts.serves(later(camera, until), from - until * far)) return 1
-      later(camera, until + lead / Math.max(share, 1e-6))
-      return parts
-    },
-  }
 }
 
 // The central slab is higher than the approach. Get conservative x
@@ -288,10 +178,7 @@ const reaches = Array.from({ length: 22 }, (_, i) => {
 const waters = [...reaches, southeast, ...northeast]
 // Whether any of the river lies within the view, whatever stands before it.
 export const riverInView = (view: T.Frustum) => waters.some((box) => view.intersectsBox(box))
-/** No water in the view is nearer than this. */
-export const riverFrom = (view: T.Frustum, eye: T.Vector3) =>
-  Math.min(...waters.filter((box) => view.intersectsBox(box)).map((box) => box.distanceToPoint(eye)))
-/** And none in the view is farther than this. */
+/** No water in the view is farther than this. */
 function riverUpTo(view: T.Frustum, { x, y, z }: T.Vector3) {
   let far = 0
   for (const { min, max } of waters.filter((box) => view.intersectsBox(box)))

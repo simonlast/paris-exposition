@@ -41,7 +41,7 @@ export function beams(shared: Record<string, T.IUniform>, own: Record<string, T.
     }`,
   )
   return (renderer: T.WebGLRenderer) => {
-    const { width, height } = (shared.steady.value as T.Texture).image as T.WebGLRenderTarget
+    const { width, height } = (shared.frame.value as T.Texture).image as T.WebGLRenderTarget
     target.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
     march(renderer, target)
     own.finBeams.value = target.texture

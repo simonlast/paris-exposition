@@ -1,7 +1,6 @@
-// The calm fair, opened with `?calm` in the address or as the page calm.html: a picture that is a function of the
-// place alone. Whether one moves or stands it has the same dots, shapes, light and mirrors, so nothing changes as
+// A picture is a function of the place alone. Whether one moves or stands it has the same dots, shapes, light and mirrors, so nothing changes as
 // one sets off or stops.
-// It may show less than the other, and every number of it stands here. Never ask in it whether one moves.
+// Every number of it stands here. Never ask in it whether one moves.
 const usual = {
   /** So many dots at most, and so many to one of the page. */
   dots: 1.2e6,
@@ -41,29 +40,17 @@ const usual = {
   unpacked: 3e9,
   /** Whoever stands still for so many milliseconds leaves the card the time to pack them instead. */
   rests: 700,
-  /** Whether all surfaces are lit in the short way (plainLight.ts), 1 or 0. */
-  plain: 1,
   /**
    * From this roughness down a surface asks what stands on the side it mirrors, 0 for none: three looks at the traced
    * light. Without it dark polished columns mirrored open sky all the way down, in pale upright bars.
    */
   polish: 0.55,
   /**
-   * Whether tiny triangles have programs of their own, which light them at their corners, 1 or 0. They are a third
-   * of all ways to lay colour on, but without them the card takes .6 to 1.2 ms longer for a picture, short light or not.
-   */
-  small: 1,
-  /**
    * All that anybody in the fair (`within`) needs of what is so many metres away or more comes in the first half
    * minute and stays: 1.6 GB, 330 MB on the line. Whoever rises or flies finds it there, and only what is closer
    * still comes.
    */
   from: 90,
-  /**
-   * Whether the door waits until the card has made all ways of drawing, 1 or 0. It waits for those that show at the
-   * gate and on the first steps from there anyway (tools/firstPage.js), and the rest take 7 s more on a first visit.
-   */
-  ways: 0,
   /**
    * So many milliseconds the last picture stays at most before a place one has jumped to, until that is whole. 0 is
    * not at all. Places seen before take .05 to .45 s, first visits more than .6, and what shows then is in shreds.
@@ -81,36 +68,19 @@ const usual = {
   /** So many dots all shop windows and signs that have a mirror of their own share in a picture, 0 for none. */
   panes: 2e5,
   /**
-   * How many times as far off as in the view a shape may be in them, in dots of their own, which are larger already.
-   * At 3 a low hedge in a shop window was a bush with leaves as large as hands.
-   */
-  rough: 1,
-  /** The same for the river. At 3 posts of the bridge were missing in it, and a bank ended in a hard upright edge. */
-  river: 1,
-  /**
    * How many times as wide something may be that the mirrors of the river and the windows leave out: what is under
    * one of their dots. The river's had three times as rough shapes once, and then it was three dots.
    * It sees all that stands behind the banks as well, and sent three times the triangles of the view itself.
    */
   sparse: 2.5,
-  /** Whether corners take light of the sky from what stands close, 1 or 0. */
-  corners: 0,
-  /**
-   * Whether a picture takes in what the ones before have shown, 1 or 0. Without that the last one in motion is the one
-   * at rest, to a hundredth of a per cent of the dots, and it is sharper and no less steady in motion.
-   */
-  keeps: 0,
-  /** How much the last step sharpens, always. */
-  crisp: 0,
 }
 
 /** Where one can walk and fly, in metres: the least x, y and z and the largest. */
 export const within = [-700, 0, -420, 620, 130, 620]
 
 /** For trials other numbers can stand in the address, as in `?calm=dots:1.2e6,corners:0`. */
-export function calmFrom(search: string, path = ''): typeof usual | undefined {
-  const asked = new URLSearchParams(search).get('calm') ?? (path.endsWith('/calm.html') ? '' : null)
-  if (asked === null) return
+export function calmFrom(search: string): typeof usual {
+  const asked = new URLSearchParams(search).get('calm') ?? ''
   const found = { ...usual }
   for (const part of asked.split(',')) {
     const [name, value] = part.split(':')
@@ -118,7 +88,6 @@ export function calmFrom(search: string, path = ''): typeof usual | undefined {
   }
   return found
 }
-export const calm =
-  typeof location === 'undefined' ? undefined : calmFrom(location.search, location.pathname)
+export const calm = calmFrom(typeof location === 'undefined' ? '' : location.search)
 /** How many times as far off as all else what is fine may be (`rough` in a geometry's `userData`). */
-export const fineRough = calm ? calm.fine / calm.error : 1
+export const fineRough = calm.fine / calm.error
