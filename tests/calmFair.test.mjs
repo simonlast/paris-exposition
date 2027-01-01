@@ -8,11 +8,12 @@ const { asShown } = await import('../src/renderer/pictures.ts')
 const { ratioFor, drawnAt, restOf } = await import('../src/renderer/dots.ts')
 delete globalThis.location
 
-test('the calm fair is only there when asked for, and its numbers can stand in the address', () => {
-  assert.equal(calmFrom('?v=1'), undefined)
-  assert.equal(calmFrom('', '/paris-exposition/'), undefined)
+test('every visitor gets the calm fair, a page of the tools only when it asks, and its numbers can stand in the address', () => {
   const plain = calmFrom('?v=1&calm')
-  assert.deepEqual(calmFrom('?v=1', '/paris-exposition/calm.html'), plain)
+  for (const path of ['/paris-exposition/', '/paris-exposition/index.html', '/'])
+    assert.deepEqual(calmFrom('?v=1', path), plain)
+  assert.equal(calmFrom('?gpu&core=new', '/library.html'), undefined)
+  assert.equal(calmFrom('', '/assets/reading.worker.js'), undefined)
   assert.ok(plain.dots > 1e6)
   assert.deepEqual(calmFrom('?calm=dots:1.1e6,corners:1,unknown:3,error:'), {
     ...plain,

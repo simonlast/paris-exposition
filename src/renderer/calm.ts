@@ -1,4 +1,4 @@
-// The calm fair, opened with `?calm` in the address or as the page calm.html: a picture that is a function of the
+// The calm fair, which is what every visitor gets: a picture that is a function of the
 // place alone. Whether one moves or stands it has the same dots, shapes, light and mirrors, so nothing changes as
 // one sets off or stops.
 // It may show less than the other, and every number of it stands here. Never ask in it whether one moves.
@@ -107,9 +107,12 @@ const usual = {
 /** Where one can walk and fly, in metres: the least x, y and z and the largest. */
 export const within = [-700, 0, -420, 620, 130, 620]
 
-/** For trials other numbers can stand in the address, as in `?calm=dots:1.2e6,corners:0`. */
+/**
+ * For trials other numbers can stand in the address, as in `?calm=dots:1.2e6,corners:0`. Only pages that the tools and
+ * tests open under names of their own still have the older way without `?calm`, until that is gone.
+ */
 export function calmFrom(search: string, path = ''): typeof usual | undefined {
-  const asked = new URLSearchParams(search).get('calm') ?? (path.endsWith('/calm.html') ? '' : null)
+  const asked = new URLSearchParams(search).get('calm') ?? (/\/(index\.html)?$/.test(path) ? '' : null)
   if (asked === null) return
   const found = { ...usual }
   for (const part of asked.split(',')) {

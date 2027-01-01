@@ -48,11 +48,8 @@ export const cutFrom = () =>
 // For pictures to look at, take what lies there even if something changed since. The page cuts
 // a shape that is missing itself, and a shadow map from slightly other shapes is better than half
 // an hour of drawing one without a graphics card. Never for a site.
-/**
- * For a build of the calm fair (src/renderer/calm.ts): CALM=1 records its shaders and ways to draw, and not those of
- * the usual fair, which differ.
- */
-export const calmly = process.env.CALM ? '&calm' : ''
+/** Shaders and ways to draw are recorded as visitors have them (src/renderer/calm.ts). */
+export const calmly = '&calm'
 const near = process.env.LIBRARY === 'near' && !process.env.CI
 const unchanged = (files) => files.every(([file, mark]) => digestOf(file) === mark)
 // How the shapes are laid out in files. It changes no shape, so whatever was drawn from them stays.
