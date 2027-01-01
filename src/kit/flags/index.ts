@@ -91,6 +91,7 @@ export function hoistFlags(scene: T.Scene) {
     const mesh = new T.InstancedMesh(geometry, buntingMaterial(kind, beats), mine.length)
     mesh.name = 'Flags ' + name
     mesh.userData.customFinish = true
+    mesh.userData.beats = beats
     mesh.castShadow = mesh.receiveShadow = true
     const sewn = new Float32Array(4 * mine.length)
     const m = new T.Matrix4(),

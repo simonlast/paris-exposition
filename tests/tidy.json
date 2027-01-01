@@ -307,7 +307,6 @@
   "src/plants/plantAtlas.ts > src/places/city/groundPicture.ts",
   "src/renderer/air.ts > src/archive/surveys/bridgeSurvey.ts",
   "src/renderer/air.ts > src/places/bridge/bridgeProfile.ts",
-  "src/renderer/alike.ts > src/places/bridge/bridgeLights.ts",
   "src/renderer/around.ts > src/ground/ground.ts",
   "src/renderer/around.ts > src/kit/kit.ts",
   "src/renderer/facade.ts > src/kit/finishes.ts",

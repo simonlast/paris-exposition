@@ -389,7 +389,8 @@ test('Every corner lamp takes the reserved shapes, for the eye and the water', (
     const [, metal, glass] = lamp.children
     assert.ok(metal.geometry === slots[Number(sw)])
     assert.ok(glass.geometry === slots[2])
-    assert.equal(glass.material.transparent, true)
+    // Solid to the card, so that it is drawn in pieces.
+    assert.equal(glass.material.transparent, false)
     assert.equal(metal.castShadow, true)
   }
 })
