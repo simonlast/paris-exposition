@@ -4,7 +4,18 @@ import * as T from 'three'
 import { flush, group } from '../src/kit/kit.ts'
 import { standHeight, walkable } from '../src/world/model.ts'
 import { vitrail } from '../src/places/vitrail/gallery.ts'
-import { arm, levels, middle, panels, site, toLocal, toSite, works } from '../src/places/vitrail/plan.ts'
+import {
+  arm,
+  eyeInVitrail,
+  inVitrail,
+  levels,
+  middle,
+  panels,
+  site,
+  toLocal,
+  toSite,
+  works,
+} from '../src/places/vitrail/plan.ts'
 import { survey } from '../src/places/vitrail/survey.ts'
 
 const width = ({ a, b }) => Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -77,4 +88,22 @@ test('Pavillon du Vitrail · walls and roof keep the day out', () => {
       )
       assert.ok(ray.intersectObject(scene, true).length, 'open to the sky from ' + [x, z, i])
     }
+})
+
+test('Pavillon du Vitrail · its shaders know an eye in the hall as the page does', () => {
+  const text = eyeInVitrail
+    .replace('bool eyeInVitrail()', '')
+    .replace(/\b(float|bool) /g, 'let ')
+    .replace(/(?<![\w.])abs\(/g, 'Math.abs(')
+  const within = new Function('cameraPosition', text)
+  let inside = 0
+  for (let x = site.x - 22.03; x < site.x + 22; x += 0.37)
+    for (let z = site.z - 22.01; z < site.z + 22; z += 0.37) {
+      const is = inVitrail(x, z, 0) === true
+      assert.equal(within({ x, y: 1.6, z }), is, `${x}, ${z}`)
+      inside += is
+    }
+  assert.ok(inside > 1000)
+  assert.ok(!within({ x: site.x, y: levels.roof + 1, z: site.z }))
+  assert.ok(!within({ x: site.x + 300, y: 1.6, z: site.z }))
 })

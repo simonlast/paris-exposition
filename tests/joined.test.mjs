@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { joinParts, movesAlone, trimsOnly } from '../src/renderer/joined.ts'
+import { joinParts, movesAlone } from '../src/renderer/joined.ts'
 
 // Stands in for the card and keeps what it is asked to draw.
 function card() {
@@ -202,17 +202,12 @@ test('meshes with hooks of their own, glass and numbers that change stay apart',
     mesh((m) => (m.material.transparent = true)),
     mesh((m) => m.geometry.setAttribute('levelMix', m.geometry.attributes.normal)),
   ]
-  const trimmed = mesh((m) => {
-    m.onBeforeRender = () => {}
-    trimsOnly(m.onBeforeRender)
-  })
   scene.updateMatrixWorld()
   joinParts(card(), scene)
   assert.deepEqual(
     kept.map((m) => m.parent),
     [scene, scene, scene],
   )
-  assert.equal(trimmed.parent, null)
 })
 
 test('the normal map of a statue turns with its own piece', () => {

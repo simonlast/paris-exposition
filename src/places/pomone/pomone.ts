@@ -324,18 +324,11 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     prism.computeVertexNormals()
     return prism
   }
-  const door = finishes.glass.pomone.material
-  // Share the door's street capture with the glazed relief and the
-  // two stair towers, excluding the capture itself from its receivers.
-  const probe = { value: null as T.CubeTexture | null }
-  const enable = { value: false }
-  function bindGallery(renderer: T.WebGLRenderer) {
-    enable.value = door.visible && renderer.getRenderTarget() !== finishes.glass.pomone.target
-    probe.value = enable.value ? door.uniforms.env.value : null
-  }
+  // Share the door's street capture with the glazed relief and the two stair towers.
+  const { street, material: door } = finishes.glass.pomone
   function galleryUniforms(shader: { uniforms: Record<string, T.IUniform> }) {
-    shader.uniforms.localGallery = probe
-    shader.uniforms.useGallery = enable
+    shader.uniforms.localGallery = street.map
+    shader.uniforms.useGallery = street.on
     shader.uniforms.localCentre = door.uniforms.centre
   }
   const glass = new T.MeshStandardMaterial({ roughness: 0.147, metalness: 0.06 })
@@ -384,7 +377,6 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
       return mainGap;
     }
     `
-  glass.onBeforeRender = bindGallery
   glass.onBeforeCompile = (s) => {
     galleryUniforms(s)
     Object.assign(s.uniforms, finishes.sky)
@@ -1178,7 +1170,6 @@ export function pomone(scene: T.Scene, finishes: Surfaces, foliage: T.Texture) {
     const lightsMaterial = new T.MeshStandardMaterial({ roughness: 0.073 })
     lightsMaterial.defines = { POMONE_MOSAIC: 1 }
     lightsMaterial.vertexColors = true
-    lightsMaterial.onBeforeRender = bindGallery
     lightsMaterial.onBeforeCompile = (s) => {
       galleryUniforms(s)
       Object.assign(s.uniforms, finishes.sky)

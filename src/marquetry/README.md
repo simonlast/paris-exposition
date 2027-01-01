@@ -97,7 +97,7 @@ A Mac's card keeps the room for the triangles of its fullest pass for good. So s
 - Draw things from `add` in pieces.
 - Draw what bends, such as a walking person, in pieces. What moves as a whole works.
 
-A few marks have to be set before joining: `movesAlone(object)`, `whenLooking(mesh, tell)` to hear which camera looks, `trimsOnly(hook)` for a hook that only leaves out what cannot be seen, and `runsOn(name)` for an instanced attribute that counts on with the corners.
+A few marks have to be set before joining: `movesAlone(object)`, `whenLooking(mesh, tell)` to hear which camera looks, and `runsOn(name)` for an instanced attribute that counts on with the corners.
 
 ## Files
 

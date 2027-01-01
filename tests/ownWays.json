@@ -10,11 +10,8 @@
     "src/renderer/glass.ts": 1
   },
   "does something of its own when drawn": {
-    "src/places/pomone/pomone.ts": 2,
-    "src/places/vitrail/gallery.ts": 1,
     "src/plants/foliage.ts": 1,
-    "src/renderer/glimpse.ts": 1,
-    "src/renderer/shadow.ts": 1
+    "src/renderer/glimpse.ts": 1
   },
   "draws a part of a shape": {
     "src/kit/flags/index.ts": 1,

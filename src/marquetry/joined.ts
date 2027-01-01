@@ -151,9 +151,6 @@ const several = (mesh: T.Mesh): mesh is Several => !!(mesh as T.InstancedMesh).i
 const plain = T.Object3D.prototype
 const identity = new T.Matrix4()
 
-// Hooks that only leave out what cannot be seen. Joined drawing does that itself.
-const trims = new WeakSet<object>()
-export const trimsOnly = (hook: object) => void trims.add(hook)
 // Sets that hand in their parts themselves.
 export interface Versioned extends T.Object3D {
   takeParts(): Part[]
@@ -457,10 +454,7 @@ export function whyApart(mesh: T.Mesh): string | undefined {
   const hooks = [mesh.onBeforeRender, mesh.onAfterRender, mesh.onBeforeShadow, mesh.onAfterShadow]
   if (
     !hooks.every(
-      (h) =>
-        trims.has(h) ||
-        (h === mesh.onBeforeRender && watching.has(mesh)) ||
-        Object.values(plainHooks).includes(h),
+      (h) => (h === mesh.onBeforeRender && watching.has(mesh)) || Object.values(plainHooks).includes(h),
     )
   )
     return 'does something of its own when drawn'
