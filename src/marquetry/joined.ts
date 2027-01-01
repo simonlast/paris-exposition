@@ -4,6 +4,7 @@ import { roundTheEye } from './roundTheEye.ts'
 import { allowanceOf } from './allowance.ts'
 import { renewals } from './renewals.ts'
 import { budgetOf } from './budget.ts'
+import { atEase } from './floor.ts'
 import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
 import { cornered, dull, probe } from './switches.ts'
@@ -2185,6 +2186,10 @@ export function* joining(
     const focal = (eye.projectionMatrix.elements[5] * Math.min(viewHeight, high)) / 2
     return ((probe?.error ?? error) * (softer.get(eye) ?? 1)) / focal
   }
+  // What gives way while the card is behind (floor.ts).
+  let eased = atEase
+  /** What a slower page takes in more of with each picture is the first to go, down to what it is at sixty. */
+  const paced = () => Math.max(1, budget.pace() / eased.seldom)
   // What the present picture is made of. Shadows are drawn from the backs of things.
   const toPicture = new T.Matrix4()
   const size = new T.Vector2()
@@ -3009,7 +3014,7 @@ export function* joining(
             if (rough > leapt * seen) roughAt = frames
             // Whoever has just come down looks about, so there it is the same as in motion.
             const even = !probe?.untimed && !(rests && frames - roughAt > 120)
-            const pace = probe?.untimed ? 1 : budget.pace()
+            const pace = probe?.untimed ? 1 : paced()
             const least = (2 + 2 * eager) * pace
             const usual = 1.75 * part * pace
             const long = even ? Math.min(usual, budget.left(inTime, least) / 2) : usual
@@ -3161,9 +3166,10 @@ export function* joining(
     /** Look where all that moves stands now. `prepare` does it for each picture. */
     travel,
     /** To be told when the work on a picture begins, so that slow ones take less in. */
-    begin() {
+    begin(eases = atEase) {
+      eased = eases
       budget.begin()
-      allowance.begin(canWait * budget.gives() * budget.pace())
+      allowance.begin(canWait * budget.gives() * paced(), eased.seldom)
     },
     /** What the scene does beside its picture and could do with a later one asks here (allowance.ts). */
     allowance,

@@ -72,6 +72,9 @@ import type { FinishLook } from '../renderer/finish/look.ts'
 import { arrive } from '../loading/arrive.ts'
 import { entrance } from './flight.ts'
 import { edgeOf, movedOn, widen } from './moved.ts'
+import { onTheBeat } from './onTheBeat.ts'
+import { strained } from '../marquetry/beats.ts'
+import { floorOf } from '../marquetry/floor.ts'
 import { nearFrom } from './near.ts'
 import { daylight } from '../light/daylight'
 import { probe } from '../renderer/profiling'
@@ -851,7 +854,8 @@ export async function world(
       advanceTrees(seconds, eye, all, undefined, undefined, mirror, own)
     }
   /** What asks whether something may come in this picture. All but `pictures` draw a part of the fair. */
-  const laterOf = (name: string, draws = true) => joined?.allowance.of(name, draws) ?? freely
+  const laterOf = (name: string, draws = true, seen = false) =>
+    joined?.allowance.of(name, draws, seen) ?? freely
   const stepPools = (
     light: string,
     still: boolean,
@@ -868,7 +872,7 @@ export async function world(
       busy: making,
       landing: joined?.landing(),
       hidden,
-      allowance: still ? undefined : laterOf('pools'),
+      allowance: still ? undefined : laterOf('pools', true, true),
       plant: plantFor(seconds),
     })
   }
@@ -905,7 +909,11 @@ export async function world(
   // Whether pictures are moved in between now.
   let turned = false,
     // What the last turn showed was asked for from here.
-    went: View | undefined
+    went: View | undefined,
+    // Whether pictures are begun and shown on a beat now.
+    onBeat = false
+  const hard = strained(),
+    floor = floorOf(probe?.fewer)
   const eyeRests = restOf(),
     // Only a trial says how many turns of the screen a picture gets.
     // Moving pictures in between is off unless a trial asks for it (docs/rendering.md): on a card that needs
@@ -1039,21 +1047,30 @@ export async function world(
     )
     return false
   }
-  const mover =
-    card &&
-    movedOn(card, (to, v, fov, edge) => {
-      const w = canvas.clientWidth,
-        h = canvas.clientHeight
-      to.near = nearFrom(v.y)
-      to.far = camera.far
-      to.fov = fov ?? (w < h ? 70 : 55)
-      to.aspect = w / h
-      widen(to, canvas, edge)
-      to.updateProjectionMatrix()
-      to.position.set(v.x, eyeLevel(v), v.z)
-      to.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
-      to.updateMatrixWorld()
+  /** Puts a camera where a view has it, with so many more dots at each edge. */
+  const aim = (to: T.PerspectiveCamera, v: View, fov: number | undefined, edge: number) => {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight
+    to.near = nearFrom(v.y)
+    to.far = camera.far
+    to.fov = fov ?? (w < h ? 70 : 55)
+    to.aspect = w / h
+    widen(to, canvas, edge)
+    to.updateProjectionMatrix()
+    to.position.set(v.x, eyeLevel(v), v.z)
+    to.rotation.set(v.pitch * rad, -v.yaw * rad, 0, 'YXZ')
+    to.updateMatrixWorld()
+  }
+  const mover = card && movedOn(card, aim)
+  // For what lies over the scene, as it is shown and not as it is drawn next.
+  const looks = new T.PerspectiveCamera()
+  const beat =
+    card?.page &&
+    onTheBeat(card, async () => card.device.queue.onSubmittedWorkDone(), {
+      took: (ms) => rested || floor.took(ms),
     })
+  /** Whether each picture is shown for as many turns of the screen as the last. */
+  const steady = () => !!beat && (probe?.steady ?? hard.on())
   const textureOf = (picture: T.Texture) =>
     card!.textureOf(
       (renderer.properties.get(picture) as { __webglTexture: WebGLTexture }).__webglTexture,
@@ -1075,7 +1092,6 @@ export async function world(
       v = { ...v, y: lens.eye }
     }
     const begun = performance.now()
-    joined?.begin()
     if (probe) {
       probe.frame(v)
       renderer.info.reset()
@@ -1106,6 +1122,8 @@ export async function world(
     )
     // A photograph has them from the first. Nobody sees it while it is zoomed (src/archive/held.ts).
     const still = calmly || !!lens
+    const eases = floor.eases(still, probe?.press)
+    joined?.begin(eases)
     if (rested && !still) stages.setsOff(w, h, devicePixelRatio, begun, v)
     // Not while a place is still coming, as that takes time of its own.
     else if (!still && !lens && !joined?.landing()) stages.took(begun - before, every, begun, v)
@@ -1123,7 +1141,8 @@ export async function world(
         : sweep
           ? Math.min(devicePixelRatio, 2, Math.sqrt(sweep / (w * h)))
           : ratioFor(w, h, devicePixelRatio, true)
-    const drawn = still || sweep || stage === undefined ? 1 : drawnAt(stage, w, h, devicePixelRatio)
+    const drawn =
+      still || sweep || stage === undefined ? 1 : eases.dots * drawnAt(stage, w, h, devicePixelRatio)
     part = drawn
     const edge = every > 1 ? edgeOf(w * ratio, ratio) : 0
     fits(w, h, ratio, edge)
@@ -1360,7 +1379,7 @@ export async function world(
       landing: joined?.landing(),
       hidden,
       plant: plantFor(seconds, inner),
-      allowance: lens ? undefined : laterOf('windows'),
+      allowance: lens ? undefined : laterOf('windows', true, true),
     }
     // Windows have the leaves put out for each of their pictures, so the visitor's come after them.
     const mirroring = !probe?.withoutMirrors && (moved || relit || unsharp || again)
@@ -1389,7 +1408,7 @@ export async function world(
       probe?.begin('shop windows', gl)
       water.material.uniforms.indirect.value = true
       unsharp = mirrored
-        ? laterOf('windows').run(() => reflectWindows(mirrors))
+        ? laterOf('windows', true, true).run(() => reflectWindows(mirrors))
         : reflectWindows(mirrors)
       for (const pane of Object.values(finishes.bent)) {
         pane.prepare(mirrors)
@@ -1419,7 +1438,7 @@ export async function world(
       }
       if (nextMirror) {
         const next = nextMirror
-        laterOf('river').run(() => drawRiverMirror(riverPictures[1], riverAhead.eye, next))
+        laterOf('river', true, true).run(() => drawRiverMirror(riverPictures[1], riverAhead.eye, next))
         if (++nextMirror.part === nextMirror.of) {
           nextMirror = undefined
           riverPictures.reverse()
@@ -1430,7 +1449,7 @@ export async function world(
         nextMirror = undefined
         const scale = still ? mirrorScale : mirrorScaleMoving
         if (aimRiverMirror(riverPictures[0], camera, scale)) {
-          laterOf('river').run(() => drawRiverMirror(riverPictures[0], camera))
+          laterOf('river', true, true).run(() => drawRiverMirror(riverPictures[0], camera))
           showRiverMirror(camera, scale)
         }
       }
@@ -1489,7 +1508,7 @@ export async function world(
     if (!lens) metered = undefined
     else if (!crop && !rough()) metered = lens.id
     riverGlimpse.stop()
-    if (every === 1) markers?.(camera)
+    if (every === 1 && !onBeat) markers?.(camera)
     probe?.present(renderer.info.render.calls, renderer.info.render.triangles)
     if (prepareRest)
       void prepareRest(() => {
@@ -1558,6 +1577,37 @@ export async function world(
     })
     markers?.(camera)
     return draws
+  }
+  /**
+   * One turn of the screen where the card needs longer than that for a picture. They follow each other on an even
+   * beat (onTheBeat.ts), each as it was drawn. Tells whether a new one was begun.
+   */
+  const stepped = (
+    v: View,
+    time: number,
+    now: number,
+    fov: number | undefined,
+    news: boolean,
+    handed: (page: number) => void,
+  ) => {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight
+    const whole =
+      !fits(w, h, ratioFor(w, h, devicePixelRatio, true), 0, true) || !onBeat || beat!.leaps(v)
+    if (whole && !news) return false
+    onBeat = true
+    const { drew, shown } = beat!.turn(v, now, {
+      draw: news ? (v) => drawn(v, time, undefined, undefined, fov) : undefined,
+      whole,
+      counts: !rested && !joined?.landing(),
+      handed,
+    })
+    if (shown && markers) {
+      // Whatever lies over the scene goes by what is shown.
+      aim(looks, shown, fov, 0)
+      markers(looks)
+    }
+    return drew
   }
   // Programs that nothing showed with at the gate are made once the door is open. What needs one is
   // left out until then. The view asks again by itself, but shadows and mirrors that stay do not.
@@ -2010,9 +2060,22 @@ export async function world(
     },
     step,
     /** Whether something is still on its way to the screen. */
-    turning: () => turned && mover!.owes(),
+    turning: () => (turned && mover!.owes()) || (onBeat && beat!.owes()),
+    steady: () => !probe?.walkPixels && steady(),
+    stepped,
+    /** The card was at work on the last picture so long. */
+    took(ms: number) {
+      if (rested) return
+      hard.took(ms)
+      // On a beat the page's own work counts as well, and the beat tells that.
+      if (!onBeat) floor.took(ms)
+    },
     /** Each picture is shown as it was drawn again. */
     still() {
+      if (onBeat) {
+        onBeat = false
+        beat!.stop()
+      }
       if (!turned) return
       turned = false
       mover!.stop()

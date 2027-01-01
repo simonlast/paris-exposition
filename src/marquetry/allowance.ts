@@ -18,6 +18,8 @@ type Kind = {
   /** How many milliseconds it takes, rather too many than too few. At first nobody knows, and it goes alone. */
   cost: number
   draws: boolean
+  /** Whether one sees how old it is, as of a mirror. Then it is done as often on a slow card. */
+  seen: boolean
   /** Since how many pictures it has been told no. */
   waits: number
   asked: boolean
@@ -33,17 +35,23 @@ export function allowanceOf(clock = () => performance.now()) {
     spent = 0,
     // Whether something was drawn for later. The card takes long over that, which nobody here can see.
     drew = false,
+    // Since how many pictures nothing was drawn for later.
+    since = Infinity,
+    pauses = false,
+    thin = 1,
     /** Whether anybody was told yes. */
     went = false,
     /** Who has waited longest. It goes before the others. */
     first: Kind | undefined
   function may(kind: Kind) {
     const before = first !== kind ? first : undefined
-    const free = spent < room && !(kind.draws && drew)
+    const waits = pauses && !kind.seen
+    const free = spent < room && !(kind.draws && (drew || waits))
     // Something always goes on, even if there is less room than it takes.
-    const next = !went && !before && (free || kind.waits >= patience)
+    const next = !went && !before && (free || kind.waits >= patience * (kind.seen ? 1 : thin))
     const fits =
-      spent + kind.cost + (before?.cost ?? 0) <= room && !(kind.draws && (drew || before?.draws))
+      spent + kind.cost + (before?.cost ?? 0) <= room &&
+      !(kind.draws && (drew || waits || before?.draws))
     kind.asked = true
     kind.waits = next || fits ? 0 : kind.waits + 1
     went ||= next || fits
@@ -64,11 +72,17 @@ export function allowanceOf(clock = () => performance.now()) {
     }
   }
   return {
-    /** A picture begins. All of it together may take so many milliseconds. */
-    begin(long: number) {
+    /**
+     * A picture begins. All of it together may take so many milliseconds. What draws for later comes in one of
+     * `seldom` pictures (floor.ts).
+     */
+    begin(long: number, seldom = 1) {
       room = long
       spent = 0
+      since = drew ? 1 : since + 1
       drew = went = false
+      thin = seldom
+      pauses = since < thin
       first = undefined
       for (const kind of kinds.values()) {
         // Who no longer asks doesn't hold up the others.
@@ -78,11 +92,11 @@ export function allowanceOf(clock = () => performance.now()) {
       }
     },
     /** `draws` is for what draws a part of the scene once more: only one of those goes into a picture. */
-    of(name: string, draws = false): Allowance {
+    of(name: string, draws = false, seen = false): Allowance {
       let kind = kinds.get(name)
       if (!kind) {
         const mine: Kind = {
-          ...{ cost: Infinity, draws, waits: 0, asked: false },
+          ...{ cost: Infinity, draws, seen, waits: 0, asked: false },
           allowance: { may: () => may(mine), run: (work) => run(mine, work) },
         }
         kinds.set(name, (kind = mine))

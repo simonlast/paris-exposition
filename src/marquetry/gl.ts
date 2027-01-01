@@ -172,6 +172,8 @@ export type Card = {
    */
   withholds(on: boolean): void
   sheet(): GPUTexture
+  /** Lays what was drawn last onto the page, before all that waits. For pictures that are withheld. */
+  lays(): void
   /** The page itself, for whoever shows it. */
   page?: { next(): GPUTexture; format: GPUTextureFormat }
 }
@@ -2915,6 +2917,29 @@ export async function glOver(
   // What went to the card since the last picture, and what of older ones it still has to read.
   let handed = 0,
     unread = 0
+  /** Lays the picture that was drawn last onto the page. */
+  function onto(encoder: GPUCommandEncoder) {
+    presenter ??= device.createRenderPipeline({
+      layout: 'auto',
+      vertex: { module: back },
+      fragment: { module: back, targets: [{ format: shown }] },
+    })
+    const p = encoder.beginRenderPass({
+      colorAttachments: [
+        { view: shows!.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' },
+      ],
+    })
+    p.setPipeline(presenter)
+    p.setBindGroup(
+      0,
+      device.createBindGroup({
+        layout: presenter.getBindGroupLayout(0),
+        entries: [{ binding: 0, resource: sideView(ground.color[0]!) }],
+      }),
+    )
+    p.draw(3)
+    p.end()
+  }
   function present() {
     // Whoever has handed the picture over already leaves nothing to do here but this.
     if (!encoder) return weigh()
@@ -2927,26 +2952,7 @@ export async function glOver(
       ground.color[0]?.picture.used === epoch &&
       sheet.color[0]!.picture.used !== epoch
     ) {
-      presenter ??= device.createRenderPipeline({
-        layout: 'auto',
-        vertex: { module: back },
-        fragment: { module: back, targets: [{ format: shown }] },
-      })
-      const p = encoder.beginRenderPass({
-        colorAttachments: [
-          { view: shows.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' },
-        ],
-      })
-      p.setPipeline(presenter)
-      p.setBindGroup(
-        0,
-        device.createBindGroup({
-          layout: presenter.getBindGroupLayout(0),
-          entries: [{ binding: 0, resource: sideView(ground.color[0]) }],
-        }),
-      )
-      p.draw(3)
-      p.end()
+      onto(encoder)
     }
     submit()
     weigh()
@@ -3399,6 +3405,11 @@ export async function glOver(
       way,
       apart: (on: boolean) => void (apart = on),
       withholds: (on: boolean) => void (withheld = on),
+      lays() {
+        const steps = device.createCommandEncoder()
+        onto(steps)
+        way.now.submit([steps.finish()])
+      },
       sheet() {
         makeGround()
         return ground.color[0]!.picture.gpu!
