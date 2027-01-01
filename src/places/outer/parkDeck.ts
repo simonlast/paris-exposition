@@ -13,7 +13,7 @@ const stone = 0xc9c1b0
 // The stairs are painted a grey green in both photographs.
 const green = 0x8d9384
 const pickets = 0.49
-const rubbleTones = [0xc0b49d, 0xb6aa94, 0xc6baa4, 0xbbaf98, 0xcabea8, 0xafa38c, 0x8a806e]
+const rubbleTones = [0xd8ccb6, 0xb6aa94, 0xe2d8c4, 0xc4b8a2, 0xd2c5ae, 0xafa38c, 0x8a806e]
 export const every = 3.02
 const edgeAt = (x: number) => (x < deck.step ? deck.near : deck.far)
 
@@ -297,7 +297,7 @@ function footing(f: Form, x: number, y: number, z: number) {
 
 // Old squared stone in low courses, worn and stained: no two blocks alike, soot under the coping,
 // long runs from it and a dark foot where the river wets it.
-const aged = (tone: number, low: number, high: number, dirt: number) => {
+const aged = (tone: number, low: number, high: number, dirt: number, brown = 0) => {
   const base = new Color(tone)
   return ([x, y, z]: XYZ, k: number): XYZ => {
     const u = x + z * 0.8
@@ -305,17 +305,39 @@ const aged = (tone: number, low: number, high: number, dirt: number) => {
     const runs = noise(u * 2.6 + 5, y * 0.15) ** 2 * Math.exp((y - high) / 1.6)
     const wet = Math.max(0, 1 - (y - low) / 1.1)
     const q = k * (1.12 - dirt * (0.36 * patch + 0.42 * runs) - 0.5 * wet ** 1.5)
-    return [base.r * q ** 0.96, base.g * q, base.b * q ** 1.07]
+    // Brown where rust and soot have run, in small ragged spots, most of all under the edge.
+    const spot = Math.max(
+      0,
+      noise(u * 1.3 + 21, y * 2.1) * 0.6 + noise(u * 4.1, y * 3.7 + 2) * 0.4 - 0.56,
+    )
+    const rust = brown * Math.min(1, spot * 6) * (0.45 + 0.55 * Math.exp((y - high) / 0.8))
+    return [
+      base.r * q ** 0.96 * (1 - 0.34 * rust),
+      base.g * q * (1 - 0.46 * rust),
+      base.b * q ** 1.07 * (1 - 0.6 * rust),
+    ]
   }
 }
-type Stone = { tone: number; row?: number; turn?: number; dirt?: number }
+type Stone = {
+  tone: number
+  row?: number
+  turn?: number
+  dirt?: number
+  // Half the width of a joint, and how light its bed is beside the stones.
+  joint?: number
+  bed?: number
+  // How far brown runs and spots show on it.
+  brown?: number
+  // Where a stone is left out for a mooring.
+  recess?: (x: number, y: number, z: number) => boolean
+}
 export function courses(
   f: Form,
   [a, b]: [number, number],
   [c, d]: [number, number],
   low: number,
   high: number,
-  { tone, row = 0.34, turn = -1, dirt = 1 }: Stone,
+  { tone, row = 0.34, turn = -1, dirt = 1, joint = 0.004, bed = 0.62, brown = 0, recess }: Stone,
 ) {
   const long = Math.hypot(c - a, d - b)
   const rows = Math.max(1, Math.round((high - low) / row))
@@ -324,8 +346,8 @@ export function courses(
     const s = Math.min(1, Math.max(0, t / long))
     return [a + (c - a) * s - ((d - b) / long) * o, y, b + (d - b) * s + ((c - a) / long) * o]
   }
-  const tint = aged(tone, low, high, dirt)
-  f.use('stone', tone, 0.62)
+  const tint = aged(tone, low, high, dirt, brown)
+  f.use('stone', tone, bed)
   f.quad(p(0, low, 0), p(long, low, 0), p(long, high, 0), p(0, high, 0))
   f.use('stone', tone)
   const bent = turn >= 0
@@ -339,14 +361,16 @@ export function courses(
     if (!bent) cuts.push(long)
     for (let i = 1; i < cuts.length; i++) {
       const shut = (side: number) => bent && (turn + j + side) % 2 > 0
-      const l = cuts[i - 1] + (shut(0) ? 0 : 0.004)
-      const r = cuts[i] - (shut(1) ? 0 : 0.004)
+      const l = cuts[i - 1] + (shut(0) ? 0 : joint)
+      const r = cuts[i] - (shut(1) ? 0 : joint)
       const k = 0.92 + 0.14 * (bent ? ((Math.floor((turn + j) / 2) * 7 + j * 3) % 5) / 5 : f.random())
       const out = bent ? 0.015 : 0.01 + 0.014 * f.random()
-      const [foot, head] = [y + 0.004, y + h - 0.004]
+      const [foot, head] = [y + joint, y + h - joint]
       const n = Math.max(1, Math.round((r - l) / 0.4))
       for (let g = 0; g < n; g++) {
         const [u, v] = [l + ((r - l) * g) / n, l + ((r - l) * (g + 1)) / n]
+        const mid = p((u + v) / 2, (foot + head) / 2, 0)
+        if (recess?.(...mid)) continue
         const q = [p(u, foot, out), p(v, foot, out), p(v, head, out), p(u, head, out)]
         const t = q.map((at) => tint(at, k))
         f.tri(q[0], q[1], q[2], undefined, undefined, [t[0], t[1], t[2]])
@@ -364,10 +388,16 @@ function rubbleBank(f: Form, l: number, r: number) {
   const face = (x: number, y: number) =>
     rough + 0.05 * noise(x * 0.8, y * 1.1) + 0.03 * noise(x * 3.1, y * 3.3) - (0.03 * (y - water)) / 3
   const mortar = aged(0xc9bfab, water, level, 1.05)
-  const size = 0.2
+  const size = 0.15
+  // Pale where the mortar was made good, dark where it has washed out between the stones.
+  const pitted = (x: number, y: number) =>
+    1.02 +
+    0.55 * noise(x * 1.1 + 7, y * 1.6) +
+    0.42 * (noise(x * 5.3, y * 6.1 + 3) - 0.5) -
+    0.16 * hollow(x, y)
   f.use('roughcast', 0x94897a)
   const put = (q: XYZ[]) => {
-    const c = q.map((at) => mortar(at, 0.92 + 0.16 * noise(at[0] * 2.3, at[1] * 2.7)))
+    const c = q.map((at) => mortar(at, pitted(at[0], at[1])))
     f.tri(q[0], q[1], q[2], undefined, undefined, [c[0], c[1], c[2]])
     f.tri(q[0], q[2], q[3], undefined, undefined, [c[0], c[2], c[3]])
   }
@@ -386,8 +416,8 @@ function rubbleBank(f: Form, l: number, r: number) {
       const t = s / 3
       const y =
         lip(x) +
-        (level + 0.012 - lip(x)) * Math.sin((t * Math.PI) / 2) +
-        (s % 3 ? 0.04 * noise(x * 2.1, s * 5) - 0.02 : 0)
+        (level + 0.012 - lip(x)) * Math.sin((t * Math.PI) / 2) ** 0.55 +
+        (s % 3 ? 0.07 * noise(x * 2.1, s * 5) - 0.05 : 0)
       return [x, y, face(x, lip(x)) - 0.95 * t + (s ? 0 : 0.03)]
     }
     for (let s = 0; s < 3; s++) put([edge(i, s), edge(i + 1, s), edge(i + 1, s + 1), edge(i, s + 1)])
@@ -399,13 +429,16 @@ function rubbleBank(f: Form, l: number, r: number) {
       const w = 0.12 + 0.3 * f.random() ** 1.4
       const h = Math.min(row * (0.75 + 0.5 * f.random()), 0.34)
       const up = y + 0.09 * (f.random() - 0.4)
-      if (f.random() < 0.35 + 0.9 * noise(x * 0.7 + 4, y * 1.3) && up + h < lip(x + w / 2) - 0.03)
+      if (f.random() < 0.6 + 0.6 * noise(x * 0.7 + 4, y * 1.3) && up + h < lip(x + w / 2) - 0.03)
         flint(f, x + w / 2, up + h / 2, w / 2, h / 2, face)
       x += w + 0.015 + 0.06 * f.random()
     }
     y += row + 0.03
   }
 }
+// Stretches where stones have fallen out of the bank and left dark holes, in rows.
+const hollow = (x: number, y: number) =>
+  Math.min(1, Math.max(0, noise(x * 0.55 + 9, y * 1.4 + 2) * 3.2 - 1.55))
 function flint(
   f: Form,
   x: number,
@@ -418,10 +451,11 @@ function flint(
   const turn = f.random() * 6
   const ring = Array.from({ length: n }, (_, i): [number, number] => {
     const a = turn + ((i + 0.5 * (f.random() - 0.5)) / n) * 2 * Math.PI
-    const k = (0.8 + 0.28 * f.random()) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.6
+    const k = (0.72 + 0.42 * f.random()) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.6
     return [x + w * k * Math.cos(a), y + h * k * Math.sin(a)]
   })
-  const out = 0.004 + 0.02 * f.random()
+  const gone = f.random() < 0.36 * hollow(x, y)
+  const out = gone ? 0.002 : 0.006 + 0.03 * f.random()
   // Split faces lean a little, each its own way.
   const [sx, sy] = [0.12 * (f.random() - 0.5), 0.12 * (f.random() - 0.5)]
   const base = face(x, y)
@@ -430,7 +464,8 @@ function flint(
     y + (v - y) * t,
     Math.max(base, face(u, v)) + out + sx * (u - x) + sy * (v - y),
   ]
-  f.use('stone', rubbleTones[Math.floor(f.random() * rubbleTones.length)], f.vary(0.12))
+  const tone = rubbleTones[Math.floor(f.random() * rubbleTones.length)]
+  f.use('stone', gone ? 0x564e40 : tone, f.vary(0.16))
   for (let i = 0; i < n; i++) {
     const [a, b] = [ring[i], ring[(i + 1) % n]]
     f.quad([...a, base - 0.03], [...b, base - 0.03], top(b, 0.9), top(a, 0.9))
@@ -451,6 +486,11 @@ function lowQuay(f: Form) {
   }
   for (let x = from + r + 12; x < end; x += 12) line.push([x, edge])
   line.push([end, edge])
+  // Dark square holes for the moorings, read from A48037S.
+  const between = (i: number) => [(line[i][0] + line[i + 1][0]) / 2, (line[i][1] + line[i + 1][1]) / 2]
+  const moorings = [between(4), between(9), [from + r + 2.2, edge], [from + r + 15.4, edge]].map(
+    ([x, z]) => [x, level - 0.85, z] as const,
+  )
   f.use('roughcast', 0x99907f)
   // Top, in strips to the bank. Trodden and pale by the water, black with soot under the deck.
   const floor = new Color(0x99907f)
@@ -474,7 +514,16 @@ function lowQuay(f: Form) {
     const [[a, b], [c, d]] = [line[i - 1], line[i]]
     f.use('roughcast', 0x99907f)
     if (c - a > 1e-4) top(a, b, c, d)
-    courses(f, [a, b], [c, d], water, level - 0.2, { tone: 0xeae2d0, turn: i <= 13 ? i : -1, dirt: 1 })
+    courses(f, [a, b], [c, d], water, level - 0.2, {
+      tone: 0xeae2d0,
+      turn: i <= 13 ? i : -1,
+      dirt: 1.05,
+      joint: 0.007,
+      bed: 0.3,
+      brown: 1,
+      recess: (x, y, z) =>
+        moorings.some(([a, h, b]) => Math.hypot(x - a, z - b) < 0.24 && Math.abs(y - h) < 0.17),
+    })
     // The top course is flush with the wall and hardly shows (A48037S).
     f.use('stone', stone, 0.86)
     f.quad(

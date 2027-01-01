@@ -22,6 +22,7 @@ import {
 } from '../../kit/kit.ts'
 import { pomoneFront } from '../../world/model.ts'
 import { addJet } from '../../renderer/jets.ts'
+import { hallGlass } from './hallGlass.ts'
 import { pomoneReliefs } from './pomoneReliefs.ts'
 import { pomoneRooms } from './pomoneRooms.ts'
 import {
@@ -125,36 +126,22 @@ export class Extras {
     this.add('light', g)
   }
   pane(w: number, h: number, x: number, y: number, z: number) {
-    const g = new T.PlaneGeometry(w, h, 24, 1)
-    const p = g.attributes.position
-    const lean = 5 * (Math.sin(x * 9 + z * 5 + y) * 0.5)
-    this.glaze(g, (i) => {
-      const u = p.getX(i) / w + (0.35 * p.getY(i)) / h + lean
-      return (
-        0.005 + 0.06 * Math.max(0, Math.sin(u * 5)) ** 6 + 0.03 * Math.max(0, Math.sin(u * 11 + 1)) ** 9
-      )
-    })
-    this.add('glass', g.translate(x, y + h / 2, z))
+    this.add('glass', this.glaze(new T.PlaneGeometry(w, h).translate(x, y + h / 2, z), 0.08))
   }
-  glaze(g: T.BufferGeometry, alpha: (i: number) => number) {
+  // `sent` is the share of the light that a sheet gives back when seen square on.
+  glaze(g: T.BufferGeometry, sent: number) {
     const n = g.attributes.position.count
-    const c = new Float32Array(n * 4)
-    for (let i = 0; i < n; i++) c.set([0.62, 0.64, 0.58, alpha(i)], i * 4)
+    const c = new Float32Array(n * 4).fill(1)
+    for (let i = 0; i < n; i++) c[i * 4 + 3] = sent
     g.setAttribute('color', new T.BufferAttribute(c, 4))
     return g
   }
-  finish(scene: T.Object3D, pictures: { floor: T.Texture; rooms: T.Texture }) {
+  finish(scene: T.Object3D, pictures: { floor: T.Texture; rooms: T.Texture }, frame: T.Matrix4) {
     const looks: Record<string, T.Material> = {
       floor: new T.MeshStandardMaterial({ map: pictures.floor, roughness: 0.42 }),
       rooms: new T.MeshStandardMaterial({ map: pictures.rooms, roughness: 0.93 }),
       light: new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }),
-      // Plate glass, with a few pale streaks of the windows in it.
-      glass: new T.MeshBasicMaterial({
-        vertexColors: true,
-        transparent: true,
-        depthWrite: false,
-        side: T.DoubleSide,
-      }),
+      glass: hallGlass(frame),
     }
     // For the light bake: thin cloth passes about a third of the day.
     looks.light.userData = { sheer: true, albedo: [0.62, 0.52, 1] }
@@ -886,7 +873,7 @@ function fountain(extra: Extras) {
     'glass',
     extra.glaze(
       new T.CircleGeometry(0.86, 8, Math.PI / 8).rotateX(-Math.PI / 2).translate(0, 0.4, 0),
-      () => 0.05,
+      0.02,
     ),
   )
   relief('pomone-tiers', tiers, 0, 0.14, 0, 1, 1, 1, 0xffffff)
@@ -1187,7 +1174,7 @@ function showcase(extra: Extras, seed: number) {
     for (const turn of [45, 135]) box(0, y - 0.014, 0, 0.78, 0.01, 0.012, brass, turn)
     extra.add(
       'glass',
-      extra.glaze(new T.PlaneGeometry(0.62, 0.62).rotateX(-Math.PI / 2).translate(0, y, 0), () => 0.03),
+      extra.glaze(new T.PlaneGeometry(0.62, 0.62).rotateX(-Math.PI / 2).translate(0, y, 0), 0.08),
     )
     for (const turn of [0, 90, 180, 270])
       group(0, 0, 0, turn, () => box(0, y - 0.004, 0.31, 0.62, 0.008, 0.003, 0x6f8b7f))
@@ -1574,5 +1561,5 @@ export function pomoneHall(
   frame: T.Matrix4,
   pictures: { floor: T.Texture; rooms: T.Texture },
 ) {
-  within(frame, () => pomoneInside().finish(scene, pictures))
+  within(frame, () => pomoneInside().finish(scene, pictures, frame))
 }

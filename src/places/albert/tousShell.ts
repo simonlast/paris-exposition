@@ -41,6 +41,8 @@ export type Face = {
   bare?: readonly Gap[]
   thick?: number
   colour?: number
+  // Coarser at the foot of the front than above it (A47995).
+  coat?: 'tyrol' | 'clotted'
   lining?: number | false
   tone?: (x: number, y: number) => number
   // Water from the flower boxes: where it runs down, from what height, and how dark.
@@ -59,6 +61,7 @@ export function straight(f: Form, a: P, b: P, face: Face) {
     bare = [],
     thick = wall.thick,
     colour = ochre,
+    coat = 'tyrol',
     lining = inside,
     drips = [],
     seams = [],
@@ -79,8 +82,8 @@ export function straight(f: Form, a: P, b: P, face: Face) {
       ...drips.flatMap(([at, top]) => [gap(at - thin, at, top, top), gap(at, at + thin, top, top)]),
       ...seams.flatMap((y) => [-1.6, 0, 1.6].map((k) => gap(0, w, y + k * thin, y + k * thin))),
     ]
-    skin(outer, 'tyrol', colour, gap(0, w, low, high), [...gaps, ...bare, ...cuts])
-    f.use('tyrol', colour, 0.97)
+    skin(outer, coat, colour, gap(0, w, low, high), [...gaps, ...bare, ...cuts])
+    f.use(coat, colour, 0.97)
     for (const g of gaps) border(outer, g, -thick, 0)
   })
   if (lining !== false)
@@ -286,7 +289,7 @@ function roofs(f: Form) {
         [wall.east - 0.1, r.south],
         [r.east, r.south],
         [r.east, r.north],
-        [wall.east - 0.1, r.north],
+        [wall.east - 0.1, r.inner],
       ],
       r.under,
       r.top,
@@ -301,7 +304,7 @@ function roofs(f: Form) {
         [wall.east, r.south - 0.004],
         [r.east - 0.004, r.south - 0.004],
         [r.east - 0.004, r.north + 0.004],
-        [wall.east, r.north + 0.004],
+        [wall.east, r.inner + 0.004],
       ],
       r.under - 0.004,
       r.under + 0.004,
@@ -309,7 +312,7 @@ function roofs(f: Form) {
   eaves(f, [porch.east, wall.south], [porch.east, porch.north], low.under)
   eaves(f, [porch.east, porch.north], [wall.east - 0.13, porch.in], low.under)
   eaves(f, [wall.east + 0.05, wall.south], [porch.east, wall.south], low.under)
-  eaves(f, [high.east - 0.42, wall.south], [high.east - 0.42, high.north + 0.45], high.under)
+  eaves(f, [high.east - 0.42, wall.south], [high.east - 0.42, high.north], high.under)
   eaves(f, [wall.east + 0.05, wall.south], [high.east - 0.42, wall.south], high.under)
 }
 function eaves(f: Form, a: P, b: P, y: number) {

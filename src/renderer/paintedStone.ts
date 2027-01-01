@@ -87,6 +87,8 @@ export function paintedStone(material: T.Material, stone: T.Texture, wear: T.Tex
             // The dust that dims a pale ledge is far lighter than slate, and turned the flat last courses
             // of the roof of Mulhouse white (A45500). Glazed and dark things keep little of it.
             usedShare*=mix(.2,1.,smoothstep(.10,.32,hi));
+            // A fresh coat of lime is one even tone (the halls of Sèvres in A47976 and A47088S).
+            stainShare*=1.-.6*fresh;
             stoneSkin(stoneScans,wear,vWorld,out_,moved,much,diffuseColor.rgb,grainBump,grainDull);
             grainBump+=carved; grainDull*=much;
             diffuseColor.rgb*=(1.+.15*(own-.5)*vec3(1.,1.05,1.2))*(1.-.62*gap)*(1.-.42*hollow);

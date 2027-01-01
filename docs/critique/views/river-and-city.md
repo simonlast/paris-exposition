@@ -455,7 +455,7 @@ layout 1 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · be
 5. Ragged, saw-toothed boards hang under the landing of the stairs
 6. The cracks of the vault look drawn with a pen, and a pale block is cut off at the lower left
 
-**Next:** The mist is grey where the plate is sepia. The hour is a guess.
+**Next:** The round corner of the quay is about half as wide as here, and its joints are too even.
 
 ## A73796X
 

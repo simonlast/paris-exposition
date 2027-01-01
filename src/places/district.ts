@@ -18,6 +18,7 @@ import { britishSide } from './britain/side.ts'
 import { britishLantern } from './britain/lantern.ts'
 import * as T from 'three'
 import { paleShadow } from './south/cathedralGlass.ts'
+import { evenly as behindLight } from './south/diamantaires.ts'
 import type { Finishes } from '../kit/streetMaterials'
 import { bridgeLights } from './bridge/bridgeLights'
 import { coursLaReine } from './cours/index.ts'
@@ -167,6 +168,8 @@ export function* pavilions(
     polygonOffsetUnits: 1,
   })
   const amberShadow = paleShadow()
+  // Matt panes that the day fills from behind.
+  const frosted = new T.MeshStandardMaterial({ color: 0xcccccc, vertexColors: true, roughness: 0.7 })
   let canopy: ReturnType<typeof canopyFinish> | undefined
   const mapped = new Map<string, T.MeshStandardMaterial>()
   const processed = new Set<T.Material>([finishes.bank])
@@ -224,6 +227,11 @@ export function* pavilions(
       obj.customDepthMaterial = amberShadow
       drawTogether(obj)
       obj.userData.customFinish = true
+      return
+    }
+    if (name === behindLight) {
+      obj.material = frosted
+      obj.receiveShadow = false
       return
     }
     if (name === 'gallery marble') {

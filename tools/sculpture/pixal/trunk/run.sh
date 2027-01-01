@@ -1,0 +1,1 @@
+PY="nice python"; rm -f /tmp/t.jpg /tmp/t2.jpg; $PY join.py o/j.npz && $PY bark.py o/j.npz o/k.npz && $PY stone.py o/k.npz o/s0.npz -.045 && $PY shade.py o/s0.npz o/s.npz && $PY place.py o/s.npz o/p.npz && ($PY see.py o/s.npz & $PY round.py o/s.npz /tmp/t2.jpg 1.35 1.3 270 225 180 315 0 & wait)

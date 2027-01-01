@@ -1108,10 +1108,10 @@ function morocco(f: Form) {
 }
 // Mat of cords laid aslant, pale over a dark ground, bound at the edge (A47101S).
 function cordMat(f: Form, x: number, z: number, w: number, d: number, y = 0.07) {
-  const pitch = 0.047,
+  const pitch = 0.06,
     lean = 1.15
-  f.use('weave', 0x5f5a50)
-  f.box(x, y, z, w, 0.008, d, 0.002)
+  f.use('weave', 0x35312a)
+  f.box(x, y, z, w, 0.011, d, 0.002)
   f.use('weave', 0xaaa493)
   for (const e of both) {
     f.box(x, y, z + (e * d) / 2, w + 0.02, 0.016, 0.018, 0.005)
@@ -1122,14 +1122,18 @@ function cordMat(f: Form, x: number, z: number, w: number, d: number, y = 0.07) 
     const sway = 0.012 * (f.random() - 0.5)
     f.use('plaster', 0xb3ada0, f.vary(0.08))
     const line: XYZ[] = []
+    const run = (t: number) => k * pitch + lean * t + 0.16 * (w / 1.65) * Math.sin(Math.PI * t)
     for (let i = 0; i <= 24; i++) {
       const t = i / 24,
-        u = k * pitch + lean * t + 0.16 * (w / 1.65) * Math.sin(Math.PI * t)
-      if (u > 0 && u < w)
-        line.push([x - w / 2 + u, y + 0.007, z + d / 2 - d * t + sway * Math.sin(5 * t)])
+        // A cord that leaves the mat within this piece goes right up to its binding.
+        from = run(Math.max(0, t - 1 / 24)),
+        to = run(Math.min(1, t + 1 / 24)),
+        u = Math.min(w, Math.max(0, run(t)))
+      if (to > 0 && from < w)
+        line.push([x - w / 2 + u, y + 0.0095, z + d / 2 - d * t + sway * Math.sin(5 * t)])
     }
     if (line.length < 2) continue
-    f.tube(line, 0.0085, 5)
+    f.tube(line, 0.0065, 5)
   }
 }
 // Bracket of A47101S and A48006S: two cheeks cut to a quarter curve, and between

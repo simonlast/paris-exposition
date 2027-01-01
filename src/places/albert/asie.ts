@@ -12,6 +12,7 @@ import {
   post,
   posts,
   steps,
+  terrace,
   vases,
   windows,
   wingPanel,
@@ -22,7 +23,7 @@ import {
 // solved cameras. The other three sides are in no photograph we have: they keep
 // the plan's outline, the cornice and the eave, and stay plain.
 // Measured beside its own plinth and gravel, in three plates.
-const cream = 0xcdbf9f
+const cream = 0xcbbea4
 const grey = 0x85847c // cement plinth and steps
 const ash = 0x89877b // carved stone of the porch
 const both = [-1, 1]
@@ -92,25 +93,30 @@ function key(f: Form, x0: number, x1: number, y: number, z: number) {
 
 // Window of three lights, dark red, with rounded heads.
 function lights(f: Form, x: number, y: number, w: number, h: number, z: number, n = 3, wood = 0x3c2219) {
-  f.use('pane', 0x767d79)
-  f.quad(
-    [x - w / 2, y, z - 0.02],
-    [x + w / 2, y, z - 0.02],
-    [x + w / 2, y + h, z - 0.02],
-    [x - w / 2, y + h, z - 0.02],
-  )
-  // A dark room, with a drawn curtain behind the first light and half of the last (A46141S).
+  // Under the eaves a pane mirrors their dark underside and no sky, so nothing pale stands before
+  // the room: only its dark and the drawn curtains show (A46141S, A48004S).
+  if (y < 7) {
+    f.use('pane', 0x767d79)
+    f.quad(
+      [x - w / 2, y, z - 0.02],
+      [x + w / 2, y, z - 0.02],
+      [x + w / 2, y + h, z - 0.02],
+      [x - w / 2, y + h, z - 0.02],
+    )
+  }
   f.use('cloth', 0x191613)
   f.box(x, y - 0.05, z - 0.15, w + 0.4, h + 0.1, 0.04)
   if (n === 3) {
-    f.use('cloth', 0x5f5a4e)
+    // Each light has its curtain drawn back from the left, so that its own dark edge shows.
+    f.use('plaster', 0x5e6257)
     for (const [a, b] of [
-      [0.02, 0.27],
-      [0.8, 0.98],
+      [0.16, 0.33],
+      [0.38, 0.65],
+      [0.7, 0.98],
     ])
-      for (let i = 0; i < 8; i++) {
-        const at = (k: number) => x - w / 2 + w * (a + ((b - a) * k) / 8)
-        const deep = (k: number) => z - 0.075 - (k % 2 ? 0.02 : 0)
+      for (let i = 0; i < 10; i++) {
+        const at = (k: number) => x - w / 2 + w * (a + ((b - a) * k) / 10)
+        const deep = (k: number) => z - 0.075 - (k % 2 ? 0.012 : 0)
         f.quad(
           [at(i), y, deep(i)],
           [at(i + 1), y, deep(i + 1)],
@@ -150,7 +156,10 @@ const canopy: Roof = { out: 1.05, low: 6.27, high: 6.93, pitch: 0.232, lift: 0.2
 // Worn celadon, more grey than green in the sun (A45446S). It mirrors a bright sky in
 // A48004S. Against the sunlit wall it throws back .18 of the light in A46141S and .27 in A45449.
 // The gloss adds to the paint: a fifth paler than this, the walk showed .4.
-const glaze = [0x3e4534, 0x494d38, 0x363e2e, 0x52533c, 0x3a4637]
+// Tile by tile it leans a little to blue-black, green or ochre there, and the worn end tiles vary most.
+const glaze = [0x2f362e, 0x373e2d, 0x28322e, 0x3f3f2e, 0x2e3834, 0x363a2b]
+const lips = [0x4c4b38, 0x414735, 0x55513c, 0x3a4039]
+const any = (f: Form, from: readonly number[]) => from[Math.floor(f.random() * from.length)]
 function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const { out, low, high, pitch } = r
   const ends: P2 = [-a * out, long + b * out]
@@ -166,7 +175,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
   const far = (u: number) => Math.min(out, a < 0 ? u : out, b < 0 ? long - u : out)
   const n = Math.max(1, Math.round((ends[1] - ends[0]) / pitch)),
     p = (ends[1] - ends[0]) / n
-  const tone = () => f.use('tile', glaze[Math.floor(f.random() * 5)], f.vary(0.16))
+  const tone = () => f.use('tile', any(f, glaze), f.vary(0.2))
   for (let i = 0; i < n; i++) {
     const u = ends[0] + (i + 0.5) * p,
       d0 = near(u),
@@ -192,7 +201,7 @@ function eaves(f: Form, long: number, [a, b]: Ends, r: Roof, hip = true) {
       if (j === 0) {
         // The end tile hangs down as a shield, one beside the other without a gap.
         // Its lip is worn to the pale body of the tile.
-        f.use('tile', 0x4c4d3c, f.vary(0.3))
+        f.use('tile', any(f, lips), f.vary(0.3))
         const y = top(u, s) + 0.02
         const h = p * 0.485
         const rim = [
@@ -1281,6 +1290,72 @@ function stairs(f: Form) {
       )
   }
 }
+// The flight in the corner to the south, its landing and the railing of straight laths. How the
+// laths run in the return is inferred from the part that A46141S and A48004S show.
+function sideTerrace(f: Form) {
+  const { from, to, edge, post, rail, end, high } = terrace
+  const { floor } = heights
+  const rise = floor / (steps.count + 1),
+    back = asie.wing - 0.05
+  f.use('stone', 0xa19e93, 0.97)
+  f.box(
+    (rail + 0.12 + back) / 2,
+    -0.05,
+    (from + end + 0.15) / 2,
+    rail + 0.12 - back,
+    floor + 0.05,
+    end + 0.15 - from,
+    0.012,
+  )
+  for (let i = 0; i <= steps.count; i++) {
+    const out = edge + i * steps.tread,
+      [a, b] = [from - 0.1 * i, to + 0.1 * i],
+      n = 3
+    for (let k = 0; k < n; k++) {
+      const shift = i % 2 ? 0.1 : -0.1
+      const cut = (j: number) => a + (b - a) * (j % n ? (j + shift) / n : j / n)
+      const [l, r] = [cut(k) + 0.003, cut(k + 1) - 0.003]
+      f.use('stone', worn[Math.floor(f.random() * worn.length)], f.vary(0.14))
+      f.box(
+        (out + rail) / 2,
+        floor - (i + 1) * rise - 0.02,
+        (l + r) / 2,
+        out - rail,
+        rise + 0.02,
+        r - l,
+        0.012,
+      )
+    }
+  }
+  const run = (x: number, z: number, turn: number, long: number) =>
+    f.at(x, floor, z, turn, () => {
+      f.use('oak', 0x5a2f27, 0.95)
+      const t = 0.045
+      const bar = (u: number, y: number, w: number, h: number) => f.box(u, y, 0, w, h, t, 0.004)
+      const [low, mid, top] = [0.07, high - 0.27, high - 0.06]
+      for (const y of [low, mid, top]) bar(long / 2, y, long, t)
+      const n = Math.round(long / 0.42),
+        w = long / n
+      for (let i = 0; i < n; i++) {
+        const l = i * w
+        if (i) bar(l, low, t, high - low - 0.04)
+        bar(l + w / 2, mid, t, top - mid)
+        // Laths cross between two uprights, high and low by turns.
+        const y = low + (mid - low) * (i % 2 ? 0.36 : 0.64)
+        bar(l + w / 2, y, w, t * 0.8)
+        bar(l + w / 2, i % 2 ? y : low, t * 0.8, i % 2 ? mid - y : y - low)
+      }
+    })
+  // Local x runs with the railing: toward the south along the front, then to the wall.
+  run(rail, post, 90, end - post)
+  run(rail, end, 180, rail - asie.wing)
+  f.use('oak', 0x4a2620, 0.95)
+  for (const [z, y] of [
+    [post, high + 0.05],
+    [end, high],
+  ])
+    f.box(rail, floor, z, 0.1, y, 0.1, 0.006)
+}
 // The painted vases of A46202.
 const profile: P2[] = [
   [0, 0.13],
@@ -1344,6 +1419,7 @@ export function asiePavilion() {
   porch(f)
   vestibule(f)
   stairs(f)
+  sideTerrace(f)
   handles(f)
   return f
 }

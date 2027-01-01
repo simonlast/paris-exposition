@@ -362,30 +362,54 @@ def dragon():
     gone = np.zeros(a.shape, np.uint8)
     cv2.ellipse(gone, (138, 890), (62, 72), 0, 0, 360, 1, -1)
     a = np.float32(cv2.inpaint(np.uint8(a * 255), gone, 5, cv2.INPAINT_TELEA)) / 255
-    clear = crisp(np.mean(plates[:3], 0), 3)[t:b, l:r]
+    clear = crisp(np.average(plates, axis=0, weights=[1.2, 1, 1, 0.6]), 2.6)[t:b, l:r]
     # Its mirror image, the other lower corner, covers the flowers.
     w = blur(gone, 5)[..., None]
-    colour('dragon', np.float32((clear * (1 - w) + clear[:, ::-1] * w) / 255) ** 2.2, 0.062, 1.3, 2.3)
-    field = a[y0:y1, x0:x1]
+    clear = clear * (1 - w) + clear[:, ::-1] * w
+    light = np.float32(clear / 255) ** 2.2
+    # The plates show it a third as bright as the sunlit wall and far bluer. Under our sun that
+    # takes this dark paint (blue, green, red), with its hues kept to a hand's breadth.
+    tone = np.clip(light.mean(2) / light.mean(), 0.02, 6) ** 1.45
+    wide = blur(light, 7)
+    hue = wide / wide.mean(2, keepdims=True)
+    hue = hue / hue.mean((0, 1)) - 1
+    paint = tone[..., None] / tone.mean() * np.maximum(1 + 2.2 * hue, 0.2) * np.float32([0.98, 1.06, 0.84]) * 0.034
+    cv2.imwrite(
+        str(shapes / 'asie-dragon-colour.webp'),
+        np.uint8(np.clip(paint, 0, 1) ** (1 / 2.2) * 255),
+        [cv2.IMWRITE_WEBP_QUALITY, 93],
+    )
     h = np.full_like(a, 0.03)
-    form = heights(blur(clear.mean(2)[y0:y1, x0:x1] / 255, 1.6), ppm, 0.3)
-    h[y0:y1, x0:x1] = 0.014 + 0.016 * blur(form, 2.2)
-    # Two rows of studs all round, 0.16 m apart, broken by six square bosses.
+    low = calm(clear, ppm, 0.02)
+    # The two bends of the body that every plate shows whole: down from the tail, and the loop.
+    for body, thick in (
+        ([(262, 215), (263, 258), (226, 300), (192, 348), (184, 404), (198, 446)], 13),
+        ([(240, 552), (220, 604), (240, 636), (284, 624), (334, 604), (384, 594)], 13),
+    ):
+        k = np.zeros(a.shape, np.uint8)
+        t0 = np.linspace(0, 1, len(body))
+        t1 = np.linspace(0, 1, 60)
+        curve = np.polyfit(t0, np.array(body), min(4, len(body) - 1))
+        line = np.stack([sum(c[i] * t1 ** (len(curve) - 1 - j) for j, c in enumerate(curve)) for i in (0, 1)], 1)
+        cv2.polylines(k, [np.int32(np.round(line))], False, 1, 2 * thick)
+        low = low + 0.013 * blur(dome(k, thick), 2)
+    h[y0:y1, x0:x1] = low[y0:y1, x0:x1]
+    # Two rows of studs all round, 0.16 m apart, broken by six bosses, each a low pyramid whose
+    # upper face catches the sky.
     ys, xs = np.mgrid[0 : b - t, 0 : r - l]
-    pitch = 40.6
     bosses = [(237, 38), (35, 192), (433, 192), (35, 708), (433, 708), (237, 872)]
     for i in range(12):
         for j in range(23):
             if 1 < i < 10 and 1 < j < 21:
                 continue
-            cx, cy = 18 + i * (r - l - 36) / 11, 21 + j * (b - t - 42) / 22
+            cx, cy = 18 + i * (r - l - 36) / 11 + 5 * (i == 10), 21 + j * (b - t - 42) / 22
             if any(abs(cx - u) < 44 and abs(cy - v) < 40 for u, v in bosses):
                 continue
-            d = np.hypot(xs - cx, ys - cy) / 15.5
-            h = np.where(d < 1, 0.03 + 0.013 * np.sqrt(np.maximum(0, 1 - d**2)), h)
+            d = np.hypot(xs - cx, ys - cy) / 13.5
+            h = np.where(d < 1, 0.03 + 0.015 * np.sqrt(np.maximum(0, 1 - d**2)), h)
     for u, v in bosses:
         square = np.maximum(abs(xs - u), abs(ys - v))
-        h = np.where(square < 34, 0.03 + 0.009 * step(31 - square, 2), h)
+        h = np.where(square < 34, 0.03 + 0.022 * (1 - square / 34), h)
     # The studs shine pale on a dark ground in every plate. Their own shadows,
     # which differ from plate to plate, are left out.
     rim = np.ones(a.shape, bool)
@@ -451,7 +475,7 @@ def pictures(to):
             ink[-20:] = 0
             ink = ink * (abs(np.arange(ink.shape[1]) - ink.shape[1] / 2 + 2) < 0.3 * ink.shape[1])
             image = np.clip(np.float32([0.012, 0.014, 0.022]) * (1 - ink[..., None]) + np.float32([0.07, 0.24, 0.38]) * ink[..., None], 0, 1) ** (1 / 2.2) * 255
-        cv2.imwrite(str(Path(to) / f'{name}.webp'), image, [cv2.IMWRITE_WEBP_QUALITY, 88])
+        cv2.imwrite(str(Path(to) / f'{name}.webp'), np.uint8(image), [cv2.IMWRITE_WEBP_QUALITY, 88])
 
 
 if __name__ == '__main__':

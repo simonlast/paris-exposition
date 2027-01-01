@@ -3,7 +3,7 @@ import type { Form } from '../cours/form.ts'
 import { folding } from './folding.ts'
 import { chair } from '../../kit/furniture/index.ts'
 import { pot } from '../outer/bretagneGarden.ts'
-import { aubergeLevel, loft, open, outside, quay, wall } from './aubergePlan.ts'
+import { aubergeLevel, casks, loft, open, outside, quay, wall } from './aubergePlan.ts'
 
 // The terrace of the inn, from A45619S and A45441: slatted tables with crossed legs among many
 // folding chairs. The pots on the sills are from A47989S.
@@ -23,7 +23,72 @@ const pots: readonly (readonly [x: number, y: number, z: number, r: number, kind
   [-23.52, open.sill + 0.02, 9.2, 0.1, 'leggy'],
   [-23.55, open.sill + 0.02, 8.9, 0.09, 'foliage'],
 ]
+// Bellied oak, black with age, its head sunk below the ends of the staves. Three hoops to each half.
+function cask(f: Form, x: number, z: number) {
+  const [high, end, belly] = [0.8, 0.27, 0.335]
+  const at = (h: number) => belly - (belly - end) * ((2 * h) / high - 1) ** 2
+  const heights = Array.from({ length: 13 }, (_, i) => (i * high) / 12)
+  // Dark gaps show between the staves, no two of them quite the same brown.
+  f.use('wood', 0x15110e)
+  f.lathe(
+    x,
+    z,
+    heights.map((h) => [h, at(h) - 0.004]),
+    22,
+  )
+  const staves = 22
+  for (let i = 0; i < staves; i++) {
+    const [a, b] = [i + 0.03, i + 0.97].map((t) => (t * 2 * Math.PI) / staves)
+    f.use('wood', 0x382e25, f.vary(0.2))
+    const on = (t: number, h: number): [number, number, number] => [
+      x + at(h) * Math.sin(t),
+      h,
+      z + at(h) * Math.cos(t),
+    ]
+    for (let k = 1; k < heights.length; k++) {
+      const [h, g] = [heights[k - 1], heights[k]]
+      f.quad(on(a, h), on(b, h), on(b, g), on(a, g))
+    }
+  }
+  f.use('wood', 0x342b23)
+  f.lathe(
+    x,
+    z,
+    [
+      [high, end],
+      [high, end - 0.022],
+      [high, end - 0.022],
+      [high - 0.035, end - 0.025],
+    ],
+    26,
+  )
+  f.lathe(
+    x,
+    z,
+    [
+      [high - 0.035, end - 0.025],
+      [high - 0.035, 0],
+    ],
+    26,
+  )
+  f.use('metal', 0x2f2b29)
+  for (const h of [0.012, 0.13, 0.25, 0.51, 0.63, 0.746])
+    f.lathe(
+      x,
+      z,
+      [
+        [h, at(h) + 0.001],
+        [h, at(h) + 0.005],
+        [h, at(h) + 0.005],
+        [h + 0.042, at(h + 0.042) + 0.005],
+        [h + 0.042, at(h + 0.042) + 0.005],
+        [h + 0.042, at(h + 0.042)],
+      ],
+      26,
+    )
+}
 export function terraceTables(f: Form) {
+  for (const [x, z] of casks) cask(f, x, z)
   for (const [x, z, turn] of outside) f.at(x, aubergeLevel(x, z), z, turn, () => folding(f))
   for (const [x, y, z, r] of pots) pot(f, x, y, z, r, 0x7a5140)
 }
@@ -78,6 +143,10 @@ export function aubergeGarden() {
     [-21.85, 17.8, 248],
     [-21.3, 18.12, 352],
     [-22.45, 21.5, 172],
+    // By the casks (A45440).
+    [-26.62, 18.24, 250],
+    [-30.3, 17.98, 95],
+    [-23.36, 18.05, 80],
   ])
     chair('slat', x, z, facing, aubergeLevel(x, z))
   for (const [i, [x, y, z, r, kind]] of pots.entries())

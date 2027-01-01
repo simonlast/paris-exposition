@@ -19,8 +19,8 @@ const V = (y: number) => H - y / size
 // The frame laps a finger over the plaster. The leaves stand back behind it.
 const face = maghreb.south + 0.007
 const back = -0.03
-const strap = 0x867a69
-const rivet = 0xb4ad97
+const strap = 0x5e554d
+const rivet = 0x948e7a
 
 // Bronze sheet nailed on by hand is never flat.
 function buckle(x: number, y: number) {
@@ -203,7 +203,7 @@ function lattice(f: Form, [l, t, r, b]: Box, z: number, column: number) {
     )
   }
   // A thin beading holds the sheets round the panel.
-  f.use('metal', 0x84806c, f.vary(0.06))
+  f.use('metal', 0x625f4f, f.vary(0.06))
   const lip = 0.005
   for (const y of [t, b])
     f.box(U(x), V(y) - lip / 2, z + 0.0045, (r - l) / size + lip, lip, 0.013, 0.0012)
@@ -228,7 +228,7 @@ const along = (a: number, b: number, n: number) =>
 
 // Boss, hinged strap and the pierced rosette that knocks.
 function knocker(f: Form, x: number, y: number, z: number) {
-  const bronze = 0x9c967f
+  const bronze = 0x716c5a
   const [u, v] = [U(x), V(y)]
   f.use('metal', bronze)
   turned(
@@ -292,7 +292,7 @@ function knocker(f: Form, x: number, y: number, z: number) {
       ],
     ],
   )
-  f.use('metal', 0x47443a)
+  f.use('metal', 0x2b2923)
   f.quad(
     [u - 0.014, eye - 0.016, z + 0.056],
     [u + 0.014, eye - 0.016, z + 0.056],
@@ -402,11 +402,11 @@ export function morocDoor(f: Form) {
       ['C', 1622, 1876],
     ] as const)
       raised(f, roman(c, U(190 + a * s), U(190 + b * s), y0, y1, cut), 0.003, 0.0062)
-    f.use('metal', 0x84806c)
+    f.use('metal', 0x625f4f)
     for (const y of [42, 268]) f.box(0, V(y), 0.006, 865 / size, 0.005, 0.008, 0.001)
     for (const x of [195, 1060]) f.box(U(x), V(268), 0.006, 0.005, 226 / size, 0.008, 0.001)
     // Edges of the frame towards the leaves.
-    f.use('metal', 0x4c493d)
+    f.use('metal', 0x2f2d26)
     f.box(0, V(318), back / 2, 862 / size, 0.008, 0.028, 0.001)
     for (const x of [195, 1057]) f.box(U(x), 0, back / 2, 0.007, V(316), 0.028, 0.001)
     // Leaves.
@@ -433,7 +433,7 @@ export function morocDoor(f: Form) {
         z,
       )
       for (const y of tops) lattice(f, [l, y, r, y + tall], back + 0.001, 1)
-      f.use('metal', 0x55523f)
+      f.use('metal', 0x35332a)
       for (const x of [from + 1, to - 1]) f.box(U(x), 0, back, 0.004, V(320), 0.012, 0.001)
       knocker(f, (l + r) / 2 + (from < 600 ? -5 : 1), 952, back + 0.006)
     }
@@ -503,5 +503,5 @@ export function morocSheets() {
   }
   // Lintel with the name.
   sheet([195, 0, 1057, 318], 0.0033, torn)
-  paper('maroc-door', p, uv, index, { tone: 0x5f5f4c, glaze: true })
+  paper('maroc-door', p, uv, index, { tone: 0x4b4b3c, glaze: true })
 }

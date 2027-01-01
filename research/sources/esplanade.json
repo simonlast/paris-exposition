@@ -1210,7 +1210,15 @@
    "sculpture/classe-seven-right-normal.webp",
    "sculpture/classe-seven-right-shade.webp",
    "sculpture/classe-seven-right-tone.webp",
-   "sculpture/classe-seven-right.bin"
+   "sculpture/classe-seven-right.bin",
+   "sculpture/court-garland.bin",
+   "sculpture/court-garland-normal.webp",
+   "sculpture/court-garland-shade.webp",
+   "sculpture/court-garland-tone.webp",
+   "sculpture/court-trunk.bin",
+   "sculpture/court-trunk-normal.webp",
+   "sculpture/court-trunk-shade.webp",
+   "sculpture/court-trunk-tone.webp"
   ]
  },
  "A47966S": {
@@ -1224,9 +1232,15 @@
    "sculpture/classe-seven-right-shade.webp",
    "sculpture/classe-seven-right-tone.webp",
    "sculpture/classe-seven-right.bin",
+   "sculpture/court-door-woman.bin",
    "sculpture/court-garland.bin",
    "sculpture/court-garland-normal.webp",
-   "sculpture/court-garland-shade.webp"
+   "sculpture/court-garland-shade.webp",
+   "sculpture/court-garland-tone.webp",
+   "sculpture/court-trunk.bin",
+   "sculpture/court-trunk-normal.webp",
+   "sculpture/court-trunk-shade.webp",
+   "sculpture/court-trunk-tone.webp"
   ]
  },
  "A47973": {
@@ -1258,11 +1272,31 @@
   ],
   "shows": "The front of class 7 from the side, with its left relief close, the beds, wire fences and the column.",
   "files": [
+   "sculpture/court-door-right.bin",
+   "sculpture/court-door-right-normal.webp",
+   "sculpture/court-door-right-shade.webp",
+   "sculpture/court-door-right-tone.webp",
    "sculpture/classe-seven-left-normal.webp",
    "sculpture/classe-seven-left-shade.webp",
    "sculpture/classe-seven-left-tone.webp",
    "sculpture/classe-seven-left.bin",
-   "paintings/court-plaster.webp"
+   "sculpture/court-door-woman-normal.webp",
+   "sculpture/court-door-woman-shade.webp",
+   "sculpture/court-door-woman-tone.webp",
+   "sculpture/court-door-woman.bin",
+   "paintings/court-plaster.webp",
+   "sculpture/court-garden-left.bin",
+   "sculpture/court-garden-left-normal.webp",
+   "sculpture/court-garden-left-shade.webp",
+   "sculpture/court-garden-left-tone.webp",
+   "sculpture/court-garden-middle.bin",
+   "sculpture/court-garden-middle-normal.webp",
+   "sculpture/court-garden-middle-shade.webp",
+   "sculpture/court-garden-middle-tone.webp",
+   "sculpture/court-garden-right.bin",
+   "sculpture/court-garden-right-normal.webp",
+   "sculpture/court-garden-right-shade.webp",
+   "sculpture/court-garden-right-tone.webp"
   ]
  },
  "A48001S": {
@@ -1393,13 +1427,20 @@
   "link": "https://github.com/naver/anny",
   "licence": "Apache 2.0",
   "colour": false,
-  "shows": "Hands, feet, face, seat and thighs of a measured adult, fitted to the points that the 1937 photograph of the Lambert garden bronze shows. Also the head, foot and hand of the draped woman across the way, on points read in the photographs of 1925.",
+  "shows": "Hands, feet, face, seat and thighs of a measured adult, fitted to the points that the 1937 photograph of the Lambert garden bronze shows. Also the head, foot and hand of the draped woman across the way, on points read in the photographs of 1925, and the head, left arm and right hand of the woman left of the door of class 7. Also the skull, left hand, right arm and feet of the woman with the garland in the same court, and the arms of the woman with the tree trunk and of the figure right of the door.",
   "supports": [
    "garden-lambert"
   ],
   "files": [
    "sculpture/lambert-mother.bin",
-   "sculpture/lambert-woman.bin"
+   "sculpture/lambert-woman.bin",
+   "sculpture/court-door-woman.bin",
+   "sculpture/court-garland.bin",
+   "sculpture/court-trunk.bin",
+   "sculpture/court-door-right.bin",
+   "sculpture/court-garden-left.bin",
+   "sculpture/court-garden-middle.bin",
+   "sculpture/court-garden-right.bin"
   ]
  },
  "bernard-danse-marble": {
@@ -1424,7 +1465,19 @@
    "sculpture/bernard-right.bin",
    "sculpture/bernard-right-normal.webp",
    "sculpture/bernard-right-shade.webp",
-   "sculpture/bernard-right-tone.webp"
+   "sculpture/bernard-right-tone.webp",
+   "sculpture/bernard-round-left.bin",
+   "sculpture/bernard-round-left-normal.webp",
+   "sculpture/bernard-round-left-shade.webp",
+   "sculpture/bernard-round-left-tone.webp",
+   "sculpture/bernard-round-middle.bin",
+   "sculpture/bernard-round-middle-normal.webp",
+   "sculpture/bernard-round-middle-shade.webp",
+   "sculpture/bernard-round-middle-tone.webp",
+   "sculpture/bernard-round-right.bin",
+   "sculpture/bernard-round-right-normal.webp",
+   "sculpture/bernard-round-right-shade.webp",
+   "sculpture/bernard-round-right-tone.webp"
   ]
  },
  "bernard-danse-nantes": {
@@ -1442,15 +1495,7 @@
    "8"
   ],
   "files": [
-   "sculpture/bernard-round-left.bin",
-   "sculpture/bernard-round-left-normal.webp",
-   "sculpture/bernard-round-left-shade.webp",
-   "sculpture/bernard-round-middle.bin",
-   "sculpture/bernard-round-middle-normal.webp",
-   "sculpture/bernard-round-middle-shade.webp",
    "sculpture/bernard-round-right.bin",
-   "sculpture/bernard-round-right-normal.webp",
-   "sculpture/bernard-round-right-shade.webp",
    "sculpture/bernard-left.bin",
    "sculpture/bernard-left-normal.webp",
    "sculpture/bernard-left-shade.webp",
@@ -1476,9 +1521,6 @@
    "8"
   ],
   "files": [
-   "sculpture/bernard-round-left.bin",
-   "sculpture/bernard-round-middle.bin",
-   "sculpture/bernard-round-right.bin",
    "sculpture/bernard-middle.bin",
    "sculpture/bernard-middle-normal.webp",
    "sculpture/bernard-middle-shade.webp",

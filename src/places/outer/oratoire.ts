@@ -45,25 +45,28 @@ export function oratoire() {
 
 // The plate shows the timber uneven: warm where the bark came off, grey where rain ran, darker at
 // the foot. A grey stain drawn from corner to corner looks like smoke on the wood.
-// The steps being grey, the logs are 1.36 times as red as green. Paint above
+// Against the plaster in the same shade the logs are 1.2 times as red and .68 times as blue as
+// green (A47139), olive rather than honey; so is what the walk shows, measured on its picture, for
+// the finish itself warms the paint. Paint above
 // .3 also gets the brown pores of cours/materials.ts. Large faces are divided, for more corners.
 function aged(f: Form) {
   const oak = f.parts.get('oak')!
-  f.divide('oak', 0.45)
+  f.divide('oak', 0.24)
   const step = (a: number, b: number, v: number) => Math.min(1, Math.max(0, (v - a) / (b - a)))
   for (let i = 0; i < oak.count; i++) {
     const [x, y, z] = oak.p.subarray(3 * i, 3 * i + 3)
     const u = x * 1.31 + z * 1.13 + 60
     const broad = step(0.36, 0.64, cloud(u * 0.9, y * 0.7 + 4)),
-      run = step(0.4, 0.68, cloud(u * 4.2 + 7, y * 0.9 + 2)),
+      run = step(0.4, 0.68, cloud(u * 4.2 + 7, y * 0.6 + 2)),
       grey = step(0.45, 0.68, cloud(u * 1.7 + 21, y * 1.3 + 9)),
-      bark = step(0.5, 0.66, cloud(u * 5.3 + 3, y * 4.1 + 31))
-    // What is darker is browner too: rests of bark, not soot.
-    const brown = 0.35 * broad + 0.35 * run + 0.5 * bark
-    const k = 1.06 - 0.48 * brown - 0.16 * step(1.1, 0.62, y)
-    oak.c[3 * i] *= k * (1.26 - 0.1 * grey)
-    oak.c[3 * i + 1] *= k * (0.92 + 0.04 * grey - 0.14 * brown)
-    oak.c[3 * i + 2] *= k * (0.66 + 0.2 * grey - 0.24 * brown)
+      bark = step(0.52, 0.62, cloud(u * 5.1 + 3, y * 2.1 + 31))
+    // What is darker is browner too: rests of bark, not soot. The beams stay darker than the logs.
+    const brown = 0.42 * broad + 0.42 * run + 0.5 * bark
+    const k =
+      (1.14 - 0.62 * brown - 0.16 * step(1.1, 0.62, y)) * (1 - 0.2 * step(head - 0.08, head + 0.05, y))
+    oak.c[3 * i] *= k * (1.07 - 0.07 * grey)
+    oak.c[3 * i + 1] *= k * (0.905 + 0.03 * grey - 0.07 * brown)
+    oak.c[3 * i + 2] *= k * (0.82 + 0.13 * grey - 0.22 * brown)
   }
 }
 
@@ -83,7 +86,7 @@ function ground(f: Form) {
     const grime = Math.max(0, 1 - (y - foot) / 0.05)
     const wide = cloud(1.3 * x + 40, 1.7 * z + 3 * y + 11),
       fine = cloud(5.1 * x + 9, 6.3 * z + 9 * y + 27)
-    const k = 0.68 + 0.5 * wide + 0.2 * fine - 0.12 * grime
+    const k = 0.58 + 0.5 * wide + 0.2 * fine - 0.12 * grime
     for (let c = 0; c < 3; c++) cement.c[3 * i + c] *= k
   }
   f.use('stone', 0x8f8674)
@@ -141,8 +144,8 @@ function log(f: Form, x: number, z: number, r: number) {
         [collar - 0.017, r * 0.99],
         [collar - 0.012, r * 0.955],
         [collar - 0.005, r * 0.955],
-        [collar, r * 1.01],
-        [band.low - 0.004, r * 1.01],
+        [collar, r * 1.035],
+        [band.low - 0.006, r * 1.04],
         [band.low, sunk],
         [band.high, sunk],
         [band.high + 0.004, r * 1.005],
@@ -156,21 +159,21 @@ function log(f: Form, x: number, z: number, r: number) {
   })
   // Knots, a few to a log: faint brown ovals two or three fingers wide, flush with the wood and a
   // little darker at the heart.
-  for (let i = 0; i < 5; i++) {
-    const [a, y, wide] = [6.28 * f.random(), 0.98 + 2.1 * f.random(), 0.09 + 0.07 * f.random()]
+  for (let i = 0; i < 9; i++) {
+    const [a, y, wide] = [6.28 * f.random(), 0.98 + 2.1 * f.random(), 0.05 + 0.12 * f.random() ** 1.5]
     const on = (w: number, t: number): XYZ => {
       const b = a + wide * w * Math.sin(t)
       return [
         x + Math.sin(b) * r * 1.022,
-        y + 0.7 * r * wide * w * Math.cos(t),
+        y + 1.15 * r * wide * w * Math.cos(t),
         z + Math.cos(b) * r * 1.022,
       ]
     }
     for (let j = 0; j < 12; j++) {
       const [t, u] = [(j * Math.PI) / 6, ((j + 1) * Math.PI) / 6]
-      f.use('oak', 0x7e745a)
+      f.use('oak', 0x776a4f)
       f.quad(on(1, t), on(0.5, t), on(0.5, u), on(1, u))
-      f.use('oak', 0x685d47)
+      f.use('oak', 0x5f5139)
       f.tri(on(0.5, t), on(0, 0), on(0.5, u))
     }
   }
@@ -245,12 +248,14 @@ function bay(f: Form, a: P, b: P) {
   const w = Math.hypot(dx, dz) - 0.2
   f.at((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, (Math.atan2(dz, dx) * 180) / Math.PI, () => {
     const [rail, top] = [1.8, head - 0.02]
-    f.use('glass', 0x20262b)
+    // Nearly black by day, before a room without lamps (A47139). Small old panes, each a little askew, are dull
+    // from afar, so they don't mirror the trees as one sheet would.
+    f.use('metal', 0x0c0f14)
     f.quad([-w / 2, rail, -0.01], [w / 2, rail, -0.01], [w / 2, top, -0.01], [-w / 2, top, -0.01])
     f.at(0, 0, -0.0095, 0, () => leads(f, -w / 2, rail + 0.17, w / 2, top))
     // The same leads from within, where the open door shows them.
     f.at(0, 0, -0.0125, 180, () => leads(f, -w / 2, rail + 0.17, w / 2, top))
-    f.use('glass', 0x2c343a)
+    f.use('metal', 0x101418)
     f.quad([w / 2, rail, -0.012], [-w / 2, rail, -0.012], [-w / 2, top, -0.012], [w / 2, top, -0.012])
     f.board([1, 0, 0], () => {
       f.use('oak', honey, f.vary(0.08))
@@ -258,6 +263,9 @@ function bay(f: Form, a: P, b: P) {
     })
     f.use('stucco', 0xd9d8cf)
     f.box(0, floor, 0, w + 0.06, rail - floor, 0.05)
+    // Within, the plate shows no white through the open door, only the dark.
+    f.use('mud', 0x211a14)
+    f.box(0, floor, -0.035, w + 0.06, rail - floor, 0.02)
     flowers(f, w, rail)
   })
 }
@@ -270,8 +278,8 @@ function leads(f: Form, l: number, b: number, r: number, t: number) {
       const [p, q] = [f.random() - 0.5, f.random() - 0.5]
       const inside = j > 0 && j < ny ? 1 : 0
       return [
-        l + ((i + (i > 0 && i < nx ? 0.7 * p : 0)) * (r - l)) / nx,
-        b + ((j + inside * (0.17 * ((i + j) % 2 ? 1 : -1) + 0.34 * q)) * (t - b)) / ny,
+        l + ((i + (i > 0 && i < nx ? 0.95 * p : 0)) * (r - l)) / nx,
+        b + ((j + inside * (0.17 * ((i + j) % 2 ? 1 : -1) + 0.6 * q)) * (t - b)) / ny,
         0.004,
       ]
     }),
@@ -287,11 +295,13 @@ function leads(f: Form, l: number, b: number, r: number, t: number) {
     f.quad([a[0] - p, a[1] - q, 0], [b[0] - p, b[1] - q, 0], B, A)
     f.quad(A, B, [b[0] + p, b[1] + q, 0], [a[0] + p, a[1] + q, 0])
   }
-  // Old lead: it hardly shows in the shade and turns pale where the sun touches it (A47139).
-  f.use('metal', 0x6b7071)
+  // Old lead, a net on the dark, some pieces pale and most dull, as each lies otherwise to the sky (A47139).
+  const dull = () => f.use('metal', 0x7a7f7f, 0.35 + 0.95 * f.random() ** 1.5)
   for (let j = 0; j <= ny; j++)
     for (let i = 0; i <= nx; i++) {
+      dull()
       if (i < nx) lead(knots[j][i], knots[j][i + 1])
+      dull()
       if (j < ny && (i + j) % 2) lead(knots[j][i], knots[j + 1][i])
     }
 }
@@ -324,19 +334,17 @@ function flowers(f: Form, w: number, rail: number) {
       blue = (i + (turn > 0 ? 1 : 0)) % 2
     for (let j = 0; j < 6; j++) {
       const a = ((j + 0.3) * Math.PI) / 3
-      f.use('stucco', blue ? [0x9aa6b4, 0x8f9db0][j % 2] : [0xc9ccca, 0xb9c1c6][j % 2])
-      lens(x + 0.033 * k * Math.sin(a), y + 0.033 * k * Math.cos(a), a, 0.056 * k, 0.025 * k, 0.6)
+      f.use('stucco', blue ? [0x868f9c, 0x7a8595][j % 2] : [0xb3b9ba, 0x9aa6ae][j % 2])
+      lens(x + 0.033 * k * Math.sin(a), y + 0.033 * k * Math.cos(a), a, 0.066 * k, 0.034 * k, 0.6)
     }
     f.use('stucco', blue ? 0xc9b98a : 0xbd9a62)
     lens(x, y - 0.021, 0, 0.042, 0.017, 0.6)
     if (y - 0.27 < floor) break
     f.use('stucco', 0x544a45)
-    stick(x - 0.026 * side, y - 0.175, x - 0.004 * side, y - 0.082)
+    stick(x - 0.026 * side, y - 0.175, x - 0.004 * side, y - 0.104)
     stick(x - 0.008 * side, y - 0.275, x - 0.03 * side, y - 0.187)
-    // The leaf is split by a pale rib.
-    f.use('stucco', 0x5b5a4b)
-    for (const o of [-1, 1])
-      lens(x + (0.05 * side + 0.003 * o) * k, y - 0.28, 0.34 * side + 0.09 * o, 0.185, 0.028 * k)
+    f.use('stucco', 0x44463a)
+    lens(x + 0.036 * side * k, y - 0.28, 0.34 * side, 0.2, 0.044 * k)
   }
 }
 function walls(f: Form) {
@@ -452,7 +460,7 @@ function porchGable(f: Form) {
     for (const a of [1, 3, 5, 7]) {
       const [c, s] = [Math.cos((a * Math.PI) / 4), Math.sin((a * Math.PI) / 4)]
       const at = (t: number, o: number, out: number): XYZ => {
-        const [u, v] = [0.03 + 0.18 * t, o * 0.036 * Math.sin(Math.PI * Math.pow(t, 0.8))]
+        const [u, v] = [0.03 + 0.185 * t, o * 0.05 * Math.sin(Math.PI * Math.pow(t, 0.8))]
         return [c * u - s * v, eye.y + s * u + c * v, z + out]
       }
       for (let i = 0; i < 6; i++) {
@@ -509,8 +517,10 @@ function porchGable(f: Form) {
     }
   }
   // It is dark behind the arch and the round light: boards close the little roof before the plaster of the high gable.
+  // Nearly black, as on the plate, where little light comes in under the roof.
   f.board([0, 1, 0], () => {
-    f.use('oak', dark, 0.6)
+    // Matt, for the sheen of planed oak turned them pale from below.
+    f.use('mud', 0x15110c)
     const foot = beam
     const half = (slope(0) - foot) / small.fall
     f.slab(
@@ -1126,63 +1136,97 @@ function belfry(f: Form) {
   barge(f, roof, 0.16)
 }
 
-// Two leaves of open woodwork that turn outward: the right one lies back against the front.
+// Two leaves of open woodwork that turn outward. Measured on the museum's large scan of A47139: the
+// right one stands 19 degrees from the front, its bars and the gaps between them are a hand wide,
+// and boards close the first and third gap behind its rings.
 function doors(f: Form) {
   const [w, h] = [1, head - floor - 0.12]
+  const bar = 0.1,
+    gap = (w - 5 * bar) / 4
+  const middle = (i: number) => bar + gap / 2 + i * (bar + gap)
+  // Heights of the rings: the same above and below, in between by turns.
+  const near = [0.2, h - 0.215]
+  const high = [
+    [0.58, 1.02, 1.45, 1.88, 2.31],
+    [0.8, 1.23, 1.66, 2.1],
+  ]
+  // The upright that carries the right leaf is hidden behind it on the plate: inferred.
+  f.board([0, 1, 0], () => {
+    f.use('oak', honey, 0.8)
+    f.box(0.93, floor, porch.back - 0.04, 0.06, h + 0.1, 0.12, 0.006)
+  })
   for (const s of [-1, 1])
-    f.at(s > 0 ? 0.8 : -0.86, floor + 0.02, s > 0 ? 1.14 : 1, s > 0 ? 4 : 129, () => {
-      const x0 = 0
+    f.at(s > 0 ? 0.79 : -0.86, floor + 0.02, s > 0 ? 1.075 : 1, s > 0 ? 18.6 : 129, () => {
       f.board([0, 1, 0], () => {
-        f.use('oak', pale, 0.95)
-        for (const x of [0.045, w - 0.045]) f.box(x0 + x, 0, 0, 0.09, h, 0.055, 0.006)
+        f.use('oak', pale, 1.08)
+        for (const x of [bar / 2, w - bar / 2]) f.box(x, 0, 0, bar, h, 0.055, 0.006)
       })
-      const rails = [0, 0.3, h - 0.43, h - 0.085]
+      const rails = [0, 0.327, h - 0.485, h - 0.09]
       f.board([1, 0, 0], () => {
-        f.use('oak', pale)
-        for (const y of rails) f.box(w / 2, y, 0, w - 0.18, 0.085, 0.05, 0.006)
+        f.use('oak', pale, 1.1)
+        for (const y of rails) f.box(w / 2, y, 0, w - 2 * bar, 0.085, 0.05, 0.006)
       })
-      for (let i = 0; i < 4; i++) {
-        const x = 0.09 + ((i + 0.5) * (w - 0.18)) / 4
-        f.board([0, 1, 0], () => {
-          f.use('oak', honey, f.vary(0.06))
-          if (i < 3) f.box(x + (w - 0.18) / 8, rails[1], 0, 0.075, rails[2] - rails[1], 0.036, 0.004)
+      f.board([0, 1, 0], () => {
+        for (const i of [0, 2]) {
+          f.use('oak', 0x5f4f37, f.vary(0.08))
+          f.box(middle(i), 0.05, -0.013, gap + 0.02, rails[2] - 0.02, 0.012, 0.002)
+        }
+        for (let i = 0; i < 3; i++) {
+          const x = middle(i) + (gap + bar) / 2
+          f.use('oak', pale, f.vary(0.06) * 1.06)
+          // Both edges are hollowed where a ring rests between two bars. In short pieces, for in one
+          // long face the stains of the wood run from corner to corner.
+          const rests = [0, 1]
+            .flatMap((e) => high[(i + e) % 2].map((y) => ({ y, e: e ? 1 : -1 })))
+            .sort((a, b) => a.y - b.y)
+          rests.forEach(({ y, e }, k) => {
+            const from = k ? (rests[k - 1].y + y) / 2 : rails[1] + 0.08,
+              to = k + 1 < rests.length ? (rests[k + 1].y + y) / 2 : rails[2] + 0.005
+            const worn = [-0.034, -0.017, 0.017, 0.034].map((d, n) => [
+              x + e * (bar / 2 - (n % 3 ? 0.007 : 0)),
+              y + d,
+            ])
+            const line = [[x + (e * bar) / 2, from], ...worn, [x + (e * bar) / 2, to]]
+            line.push([x - (e * bar) / 2, to], [x - (e * bar) / 2, from])
+            f.slab(e > 0 ? line : line.reverse(), -0.02, 0.04, [], true)
+          })
           // Spindles sawn out of boards above and below, in line with the bars.
           for (const [y, Y] of [
-            [0.085, 0.3],
-            [h - 0.345, h - 0.085],
-          ])
-            if (i < 3) {
-              const side = (e: number) =>
-                Array.from({ length: 9 }, (_, k) => {
-                  const t = e > 0 ? k / 8 : 1 - k / 8
-                  return [
-                    x + (w - 0.18) / 8 + e * (0.014 + 0.036 * Math.sin(Math.PI * t)),
-                    y + (Y - y) * t,
-                  ]
-                })
-              f.slab([...side(1), ...side(-1)], -0.014, 0.028, [], true)
-            }
-        })
-      }
-      // Turned rings held between the bars, as pale as they are (A47139).
-      f.use('oak', honey, 0.86)
-      for (let i = 0; i < 4; i++)
-        for (const y of [0.19, 0.62, 1.02, 1.42, 1.82, 2.22, h - 0.215]) {
-          const x = 0.09 + ((i + 0.5) * (w - 0.18)) / 4
-          f.at(x, y + (y > 0.5 && y < 2.3 ? (i % 2) * 0.12 : 0), 0, 0, () =>
-            f.slab(round(0, 0, 0.06, 20), -0.009, 0.018, [round(0, 0, 0.045, 18)], true),
-          )
+            [0.085, rails[1]],
+            [rails[2] + 0.085, rails[3]],
+          ]) {
+            const edge = (e: number) =>
+              Array.from({ length: 13 }, (_, k): number[] => {
+                const t = e > 0 ? k / 12 : 1 - k / 12
+                return [x + e * (0.012 + 0.036 * Math.sin(Math.PI * t)), y + (Y - y) * t]
+              })
+            f.slab([...edge(1), ...edge(-1)], -0.014, 0.028, [], true)
+          }
         }
+      })
+      // Turned rings held between the bars, as pale as they are.
+      f.use('oak', honey, 1.02)
+      for (let i = 0; i < 4; i++)
+        for (const y of [...near, ...high[i % 2]])
+          f.at(middle(i), y, 0.004, 0, () =>
+            f.slab(
+              round(0, 0, gap / 2 + 0.004, 24),
+              -0.009,
+              0.018,
+              [round(0, 0, gap / 2 - 0.012, 20)],
+              true,
+            ),
+          )
     })
 }
 
 const potted = [
   [-1.08, 1.61],
-  [1.2, 1.69],
+  [1.44, 1.67],
 ] as const
 function pots(f: Form) {
   for (const [x, z] of potted) {
-    f.use('stucco', 0x927a64)
+    f.use('stucco', 0x877a69)
     f.lathe(
       x,
       z,
