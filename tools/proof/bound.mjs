@@ -61,6 +61,21 @@ if (process.argv.includes('--places')) await page.addInitScript(() => {
     return make.call(this, d)
   }
 })
+// --lately=1: all pieces draw only what showed lately, not only those of leaves. --lately=2: also those that are large on the picture. The most
+// that leaving out what doesn't show can win in motion. Not fit to be seen: what comes out from behind a wall may come in patches.
+const lately = option('lately', '')
+if (lately) await page.addInitScript((lately) => {
+  const make = GPUDevice.prototype.createShaderModule
+  GPUDevice.prototype.createShaderModule = function (d) {
+    const old = '(c.item&0x40000000u)==0u', large = />64\.\*f32\(n\)/
+    if (d.code.includes(old)) {
+      if (lately === '2' && !large.test(d.code)) throw Error('--lately: the limit for large pieces is not in the text')
+      window.latelyTexts = (window.latelyTexts ?? 0) + 1
+      d = { ...d, code: d.code.replace(old, 'true').replace(large, lately === '2' ? '>1e30' : '$&') }
+    }
+    return make.call(this, d)
+  }
+}, lately)
 // --wholeSun: the sun's map takes the pieces it chose whole, without looking at each of their triangles first (ask() in joined.ts).
 if (process.argv.includes('--wholeSun')) await page.route('**/assets/world-*.js', async (r) => {
   const a = await r.fetch(), text = await a.text(), old = /(\w+)=\w+===\w+\.sun;(.{0,300}?\.uncut)\?void 0:/s
@@ -117,6 +132,7 @@ for (const [name, at, how, mirror] of places) {
     if (told.wrong) console.log('WRONG:', told.wrong)
     if (told.wins) { console.log('finishes', JSON.stringify(told.of), 'as it is', JSON.stringify(told.sum['as it is'])); for (const [n, ms] of told.wins) if (Math.abs(ms) >= 0.08) console.log('WITHOUT', n.padEnd(40), ms, 'ms less') ; told.sum = {} }
     if (told.blocks) { console.log('table', JSON.stringify(told.table), 'texts changed', await page.evaluate(() => window.rowsTexts ?? 0)); console.log('stood at', await page.evaluate(() => location.hash), told.blocks, 'blocks'); for (const [k, v] of Object.entries(told.sum)) console.log(k.padEnd(75), JSON.stringify(v)); for (const [k, v] of Object.entries(told.small)) console.log('SIZE (every ' + told.step + 'th) |', k.padEnd(32), JSON.stringify(v)); for (const k of told.kinds) console.log('KIND', JSON.stringify(k)); for (const [k, v] of Object.entries(told.fates)) console.log('WHY NOT |', k.padEnd(50), JSON.stringify(v)) } else for (const [k, v] of Object.entries(told.sum ?? {})) console.log(k.padEnd(50), v.map((x) => x.toFixed(2)).join('  '))
+    if (lately) console.log('lately: texts changed', await page.evaluate(() => window.latelyTexts ?? 0), '(has to be 1 or more)')
     if (process.argv.includes('--direct')) console.log('direct: texts changed', await page.evaluate(() => window.direct ?? 0), '(has to be 1 or more)')
     if (told.refused) console.log('refused', told.refused.join('\n').slice(0, 600))
     
