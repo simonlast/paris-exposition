@@ -45,4 +45,6 @@ if [ -z "${found:-}" ]; then
     exit 1
   fi
 fi
-printf '{"build":"%s","commit":"%s"}' "$key" "$commit" > dist/release.json
+# The trial versions beside it (beside.sh), so that another one of those is published too.
+beside=$(sed '/^#/d' "$here/beside.txt" | sha256sum | cut -c1-12)
+printf '{"build":"%s","commit":"%s","beside":"%s"}' "$key" "$commit" "$beside" > dist/release.json
