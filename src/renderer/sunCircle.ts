@@ -39,7 +39,7 @@ export function sunCircle(most = 8000, opens = 500, longest = 60_000) {
       if (shut !== undefined) {
         calm = lacks || fresh ? 0 : calm + 1
         // It asks anew every few pictures, and between two of those nothing seems to be missing.
-        if (calm < 6 && now - shut < (ready ? longest : most)) return 0
+        if (calm < (covered ? 2 : 6) && now - shut < (ready ? longest : most)) return 0
         shut = undefined
         opening = now
       }
