@@ -207,8 +207,11 @@ const plainExposure = `
         #else
           vec3 shadePaint=material.diffuseContribution;
         #endif
-        reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,softGot.rgb*BRDF_Lambert(shadePaint),softKnown);
-        mirrored=mix(mirrored,min(vec3(1.),softGot.rgb/${openSky}),softKnown);
+        vec3 softFacing=geometryNormal*mat3(viewMatrix),gaze=reflect(-geometryViewDir,geometryNormal)*mat3(viewMatrix);
+        reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,softGot.rgb*softRelief(normal*mat3(viewMatrix),softFacing)*BRDF_Lambert(shadePaint),softKnown);
+        // What something smooth mirrors is as bright as the light that comes from there, and the ground is darker than the sky.
+        float smooth_=1.-smoothstep(.3,.6,material.roughness);
+        mirrored=mix(mirrored,min(vec3(1.),softGot.rgb/${openSky}*mix(1.,softRelief(gaze,softFacing)*mix(.4,1.,smoothstep(-.4,.2,gaze.y)),smooth_)),softKnown);
       #endif
       reflectedLight.indirectSpecular*=mirrored;
     #endif

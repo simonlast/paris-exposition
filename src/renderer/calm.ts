@@ -43,7 +43,9 @@ const usual = {
    * How many dots high a mirror of the whole view is. Every picture draws the pools and the river that it shows, for
    * just this eye, so their mirrors never lag, jump or tear.
    */
-  mirrors: 560,
+  mirrors: 448,
+  /** How many times as far off as in the view a shape may be in them, in dots of their own. */
+  rough: 3,
   /** Whether corners take light of the sky from what stands close, 1 or 0. */
   corners: 0,
   /**

@@ -3,6 +3,7 @@ import { closeGround } from '../ground/ground.ts'
 import { closeCity } from '../kit/kit.ts'
 import { freely, type Allowance } from '../marquetry/allowance.ts'
 import { calm as calmFair } from './calm.ts'
+import { softer } from './joined.ts'
 import { joinedIn } from './joined.ts'
 import { behind, covers, narrow as cutTo, spread } from './glass.ts'
 import { poolFiles, strip, stripCopier, type Strips, type TakenPool } from './poolFiles.ts'
@@ -1150,10 +1151,11 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
     const jobs = layMirrors(update, pools.slice(0, mirrors), dots(eye))
     if (!jobs.length) return
     // Never more than there is room for.
-    const fit = Math.min(1, sheetNow.high / jobs.reduce((sum, { h }) => sum + h, 0))
+    const share = calmFair ? calmFair.mirrors / sheetNow.rows : 1,
+      fit = Math.min(share, sheetNow.high / jobs.reduce((sum, { h }) => sum + h, 0))
     for (const job of jobs)
       Object.assign(job, {
-        w: Math.min(sheetNow.wide, job.w),
+        w: Math.ceil(Math.min(sheetNow.wide, job.w * share)),
         y: Math.ceil(job.y * fit),
         h: Math.floor(job.h * fit),
       })
@@ -1358,6 +1360,7 @@ export function poolPictures(scene: T.Scene, taken: TakenPool[] = [], side = sid
       y += h
     }
     fresh ??= mirrorTarget([{ w: freshSize.wide, h: freshSize.high, y: 0 }])
+    softer.set(glass, calmFair!.rough)
     const pieces = jobs.map((job, i) => {
       drawMirror(update, fresh!, job)
       return { ...job, job: i, x: 0, target: fresh, back: glass.projectionMatrixInverse.clone() }
