@@ -36,7 +36,8 @@ Of 201 ways to lay colour on, 65 lit tiny triangles at their corners. They were 
 and each is one more way at the door and one more draw for every group of its finish. The short light goes without
 (`small`).
 
-Each camera's choice went to the card in two pieces of its own, so a picture with the river in it took some five,
-and between two of them the card may stand still until the browser has read the next. What a camera sees is now
-copied over in its turn and not written at once, so a picture is one piece unless shapes arrive in it. Whatever is
-written while something before still needs the old numbers hands that over first, as before.
+Rising, the card stood still for 5 ms in every picture. The browser turns what it is handed into the card's own
+commands first, 6.5 ms for a picture, and nothing was left to do meanwhile. To find out what shows now goes off as
+soon as it is written and the colours after it: a picture every 16.7 ms rising at 30 m for 19, by the Mac mini.
+All in one piece was tried as well and is worse: then the card waits before each picture (21 ms). `together` in
+switches.ts brings the old way back for timing.

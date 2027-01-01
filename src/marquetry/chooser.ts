@@ -1050,10 +1050,6 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   const { STORAGE, COPY_SRC, COPY_DST, UNIFORM, INDIRECT, INDEX, MAP_READ } = GPUBufferUsage
   const tallySize = 4 * (header + most + 2 * asks)
   let marks: GPUBuffer | undefined, shown: GPUBuffer | undefined
-  // What `shown` holds once the card has come so far.
-  let showing: Uint32Array | undefined
-  // When each list was last chosen anew. Its numbers last until that has gone to the card.
-  const written = new WeakMap<object, number>()
   let work: GPUBuffer | undefined
   // What the ranges of pairs hold, and those that can matter to the view that chooses just now.
   const ranges = rangesOf()
@@ -1876,26 +1872,9 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   }
 
   // Have all lists on the card as they are now.
-  // `into` is where the choice is written that comes next.
-  function tell(items: Uint32Array<ArrayBuffer>, into: object) {
-    const boxes = Math.ceil(pairs.count / range)
-    // What was asked of the card before must not see what is written now, nor lose what is made anew.
-    if (
-      probe?.inPieces ||
-      written.get(into) === card.epoch() ||
-      all.some((list) => list.waits() || !list.buffer()) ||
-      !marks ||
-      marks.size < 4 * steps.count ||
-      !work ||
-      work.size < 8 * pairs.count ||
-      !ranged ||
-      ranged.size < rangeBytes * boxes ||
-      !shown ||
-      shown.size < items.byteLength
-    ) {
-      card.submit()
-      showing = undefined
-    }
+  function tell(items: Uint32Array<ArrayBuffer>) {
+    // What was asked of the card before must not see what is written now.
+    card.submit()
     if (all.some((list) => list.waits())) version++
     for (const list of all) list.send()
     const named = (buffer: GPUBuffer, name: string) =>
@@ -1908,6 +1887,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       work?.destroy()
       work = named(make(16 * Math.max(1024, pairs.count), STORAGE), 'work')
     }
+    const boxes = Math.ceil(pairs.count / range)
     if (!ranged || ranged.size < rangeBytes * boxes) {
       const old = ranged
       ranged = named(
@@ -1930,14 +1910,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       shown?.destroy()
       shown = named(make(2 * Math.max(64, items.byteLength), STORAGE | COPY_DST), 'shown')
     }
-    written.set(into, card.epoch())
-    // Each camera sees other things. So each list goes over in its turn, between what the cameras ask.
-    if (showing?.length === items.length && showing.every((n, i) => n === items[i])) return
-    showing = items.slice()
-    const list = card.stock.buffer(items.byteLength, COPY_SRC | COPY_DST)
-    device.queue.writeBuffer(list, 0, items)
-    card.encoder().copyBufferToBuffer(list, 0, shown, 0, items.byteLength)
-    card.after(() => card.stock.give(list))
+    device.queue.writeBuffer(shown, 0, items)
   }
 
   /** Boxes and errors of those ranges in which something is another now. */
@@ -2216,7 +2189,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         if (bare && moved > elsewhere * metre) leaptAt = frame
         last = { numbers, shown: to.shown.slice() }
         lastFrame = frame
-        tell(to.shown, lists)
+        tell(to.shown)
         lastVersion = version
         staleThen = stale
         heldThen = store.texture()
@@ -2334,7 +2307,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         if (twice) shows!.after(listen)
         else listen(encoder)
         // What shows is found out ahead of the picture, but after this.
-        if (shows) card.next()
+        if (shows) card.submit()
       },
       /**
        * Whether this eye will be served by the last choice. Then nothing that stands for something
@@ -2365,7 +2338,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       end() {
         views.delete(mine)
         views.delete(earlier)
-        card.after(() => past.destroy())
+        past.destroy()
         lists.end()
         before?.end()
         waiting.delete(follow)
@@ -2494,7 +2467,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       Object.assign(round, { eye, pairs: pairs.count, wide: store.wide, heard, found: 0, plain: 0 })
     }
     frame++
-    tell(to.shown, round)
+    tell(to.shown)
     round.lists ??= listsOf(0.01)
     const { lists } = round
     lists.ready()
@@ -2595,7 +2568,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
     }
     if (!pairs.count) return
     frame++
-    tell(to.shown, ahead)
+    tell(to.shown)
     beyond ??= listsOf(0.01)
     beyond.ready()
     const end = Math.min(pairs.count, next + Math.max(65536, Math.ceil(pairs.count / 16 / 64) * 64))

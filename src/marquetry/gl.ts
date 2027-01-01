@@ -115,11 +115,6 @@ export type Card = {
   device: GPUDevice
   epoch(): number
   submit(): void
-  /**
-   * What is written down apart from now on comes behind all that is written down by now, and all of it still goes
-   * to the card in one piece. Between two pieces it may stand still.
-   */
-  next(): void
   encoder(reads?: boolean): GPUCommandEncoder
   after(then: () => void): void
   /** Bytes handed over that the card has not worked through yet. */
@@ -472,6 +467,8 @@ export async function glOver(
   const rings: Ring[] = []
   const mostRings = 6
   let ringAt = 0,
+    // How much of it is on the card already.
+    ringSent = 0,
     ringNow: Ring | undefined
   /** The buffer that this work's numbers go into. */
   function ringOf() {
@@ -541,11 +538,27 @@ export async function glOver(
     if (passMean?.picture === p) endPass()
     meanOf.apart = true
   }
+  /** The numbers that were written for draws since this was last asked. */
+  function sendRing() {
+    if (ringNow && ringAt > ringSent)
+      queue.writeBuffer(ringNow.gpu, ringSent, ring, ringSent, ringAt - ringSent)
+    ringSent = ringAt
+  }
+  /**
+   * What is ahead goes off now, each by itself. The browser turns all that it is handed into the card's own
+   * commands first, which takes it milliseconds for the many draws of a picture, and the card had nothing to do
+   * meanwhile. Now it has: a picture's first steps are its longest and have the fewest commands.
+   */
+  function sendAhead() {
+    if (apart || probe?.together) return
+    sendRing()
+    for (const one of ahead.splice(0)) queue.submit([one])
+  }
   function submit() {
     settleClears()
     endPass()
-    if (!encoder && !ahead.length) return
-    if (encoder && asked.length) {
+    if (!encoder) return
+    if (asked.length) {
       const list = asked
       asked = []
       encoder.resolveQuerySet(asks, 0, list.length, answers, 0)
@@ -565,12 +578,12 @@ export async function glOver(
       )
     }
     const from = ringNow
-    if (ringAt && from) queue.writeBuffer(from.gpu, 0, ring, 0, ringAt)
+    sendRing()
     if (apart && ahead.length) {
       queue.submit(ahead.splice(0))
       way.part()
     }
-    queue.submit([...ahead.splice(0), ...(encoder ? [encoder.finish()] : [])])
+    queue.submit([...ahead.splice(0), encoder.finish()])
     if (from) {
       from.free = false
       void queue.onSubmittedWorkDone().then(() => (from.free = true))
@@ -578,20 +591,12 @@ export async function glOver(
     ringNow = undefined
     count.submits++
     encoder = undefined
-    ringAt = 0
+    ringAt = ringSent = 0
     epoch++
     for (const p of programs) for (const d of p.data) d.dirty = true
     for (const d of doomed.splice(0)) d.destroy()
     for (const f of later.splice(0)) f()
     if (outgoing.length && epoch - outgoing[0].since > lingers) letGo()
-  }
-  function next() {
-    // The answers to questions are fetched at the end of their own piece.
-    if (asked.length || probe?.inPieces) return submit()
-    settleClears()
-    endPass()
-    if (encoder) ahead.push(encoder.finish())
-    encoder = undefined
   }
   const drop = (thing?: { destroy(): void }) =>
     void (thing && (encoder || ahead.length ? doomed.push(thing) : thing.destroy()))
@@ -2505,7 +2510,7 @@ export async function glOver(
   }
   // The balls that the copies of the next draw stay in.
   let within: Balls | undefined
-  const balls = new WeakMap<Balls, { gpu: GPUBuffer; version: number; used: number }>()
+  const balls = new WeakMap<Balls, { gpu: GPUBuffer; version: number }>()
   function ballsOf(list: Balls) {
     const { at, version } = list
     let one = balls.get(list)
@@ -2515,13 +2520,10 @@ export async function glOver(
       one = {
         gpu: device.createBuffer({ size: at.byteLength, usage: card.STORAGE | card.COPY_DST }),
         version: NaN,
-        used: 0,
       }
       balls.set(list, one)
     }
     if (one.version !== version) {
-      // Another camera's draws are still to go by the old ones.
-      if (one.used === epoch) submit()
       const all = [0, list.used ?? at.length]
       const runs = isNaN(one.version) ? all : (list.changed ?? all)
       for (let i = 0; i < runs.length; i += 2)
@@ -2529,7 +2531,6 @@ export async function glOver(
       if (list.changed) list.changed.length = 0
     }
     one.version = version
-    one.used = epoch
     return one.gpu
   }
   /** The balls of the copies of a draw, and how a copy finds its own. */
@@ -2980,8 +2981,7 @@ export async function glOver(
     unread = 0
   function present() {
     // Whoever has handed the picture over already leaves nothing to do here but this.
-    if (!encoder && !ahead.length) return weigh()
-    encoder ??= device.createCommandEncoder()
+    if (!encoder) return weigh()
     rest()
     forget()
     // What went right onto the page is there.
@@ -3343,7 +3343,6 @@ export async function glOver(
       /** Goes up when what was asked of the card so far has been handed over. */
       epoch: () => epoch,
       submit,
-      next,
       /**
        * Where the work that belongs before the next draw is written down. With `reads`, what was
        * cleared and not drawn into yet is empty by then as well.
@@ -3630,6 +3629,7 @@ export async function glOver(
           ])
           shows.end(encoder)
           ahead.push(encoder.finish())
+          sendAhead()
         }
         const pass = openPass(s.draw)
         ask(pass)
