@@ -984,7 +984,15 @@ export async function glOver(
     doomed.push(packed.gpu!)
   }
   const pack = has('texture-compression-bc') ? blockPacker(device) : undefined
-  const packs = { pictures: 0, bytes: 0, saved: 0, left: 0, tried: 0, old: 0, refused: [] as (Off & Size)[] }
+  const packs = {
+    pictures: 0,
+    bytes: 0,
+    saved: 0,
+    left: 0,
+    tried: 0,
+    old: 0,
+    refused: [] as (Off & Size)[],
+  }
   type Size = { w: number; h: number; d: number }
   // Off by one step of 255 on average, in one of the three colours: 46 dB.
   // Slopes for the light may be off by more. Blocks of them are only far off where the slope
