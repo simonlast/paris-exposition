@@ -34,7 +34,8 @@ export const leafy = (mesh) => /^Trees \d+ · leaves$/.test(mesh.name)
 export function* drawn(scene, filter = () => true) {
   const matrix = new T.Matrix4()
   for (const mesh of scene.children) {
-    if (!mesh.count || !mesh.visible || !filter(mesh)) continue
+    // All leaves of a grove stand in one mesh that is itself never drawn where no pieces are chosen.
+    if (!mesh.count || !(mesh.visible || leafy(mesh)) || !filter(mesh)) continue
     const { index, attributes } = leafy(mesh) ? crown(parseInt(mesh.name.slice(6))) : mesh.geometry
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, matrix)
