@@ -23,7 +23,12 @@ function wallPairs(view, panel = false) {
     stucco: new T.MeshStandardMaterial(),
     bronze: new T.MeshStandardMaterial(),
     pomonePaint: new T.Texture(),
-    glass: { pomone: { material: new T.ShaderMaterial() } },
+    glass: {
+      pomone: {
+        material: new T.ShaderMaterial(),
+        street: { map: { value: null }, on: { value: false } },
+      },
+    },
   })
   scene.updateMatrixWorld()
   scene.traverse(({ geometry: g }) => {
