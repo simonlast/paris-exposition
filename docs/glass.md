@@ -51,6 +51,7 @@ A finish of its own that is glass asks `mirrorOn`, if its plane is one of those 
 ## Traps
 
 - A sheet that is to have softer copies has to be made with them. Made in a picture where nobody asked for any, it had no room for them, and every mirror was empty.
+- Glass writes no depth. The eye, the sun's glare and the haze of the distance go by what is seen through it. The shade in corners doesn't, so `seenThrough` tells it where panes are.
 - A pane without the `silver` attribute reads 0, 0, 0 and 1, not four noughts. Ask the first number. The last one is how blurred the glass is: clear panes read the softest copy of their mirror, which looked like the soft light and was hard to tell from it.
 - One look at a mirror is enough. Four looks close together made windows softer than they are and cost more.
 - Before 2 January 2027 windows had five ways: mirrors kept and followed for some steps, a picture of the street for each bay, made ahead, a sheen, a cube for bent ones. Each was cheaper for some windows, and where one took over from another something jumped, bent or stood in the wrong place (Simon, 29 December 2026 and 1 January 2027).

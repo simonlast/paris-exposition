@@ -72,6 +72,39 @@ const laying = `uniform sampler2D found;
     }
     gl_FragColor=vec4(sum/all,far,0.,1.);
   }`
+
+/**
+ * What light is seen through and that adds its own, such as the mirror of a pane. It stands in front of the depth that
+ * corners are found by, and only a part of that dot's light lies in the corner. So no shade is laid on there.
+ */
+const clear = new T.Scene()
+clear.matrixWorldAutoUpdate = false
+export function seenThrough(panes: T.InstancedMesh) {
+  // Its own copy, as the numbers of what joins the fair go once they are on the card.
+  const shape = new T.BufferGeometry()
+  shape.setAttribute('position', panes.geometry.attributes.position.clone())
+  shape.setIndex(panes.geometry.index?.clone() ?? null)
+  const same = new T.InstancedMesh(shape, undefined, 0)
+  same.instanceMatrix = new T.InstancedBufferAttribute(panes.instanceMatrix.array.slice(), 16)
+  same.count = panes.count
+  panes.updateWorldMatrix(true, false)
+  same.matrixWorld.copy(panes.matrixWorld)
+  same.frustumCulled = false
+  clear.add(same)
+}
+const standing = `varying float away;
+  void main(){
+    vec4 at=viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);
+    away=-at.z;
+    gl_Position=projectionMatrix*at;
+  }`
+const freeing = `varying float away;uniform highp sampler2D zBuffer;uniform sampler2D found;uniform vec2 depth,pixels;
+  void main(){
+    float z=textureLod(zBuffer,(2.*floor(gl_FragCoord.xy)+.5)*pixels,0.).x;
+    if(z<1.&&1./(depth.x*z+depth.y)<away) discard;
+    gl_FragColor=vec4(1.,texelFetch(found,ivec2(gl_FragCoord.xy),0).y,0.,1.);
+  }`
+
 /** For the last step: the light that a dot keeps, from the four around it that lie as far off. */
 export const hollowGLSL = looks
   ? `uniform sampler2D hollows;
@@ -104,7 +137,7 @@ export function hollowPass(shared: Record<string, T.IUniform>) {
   quad.frustumCulled = false
   const screen = new T.OrthographicCamera()
   // They are made with the first picture, as they read the light of the place, which has come by then.
-  let steps: [T.ShaderMaterial, T.ShaderMaterial] | undefined
+  let steps: [T.ShaderMaterial, T.ShaderMaterial, T.ShaderMaterial] | undefined
   const make = (): typeof steps => {
     const { zBuffer, ray, depth, pixels, turned, eye, solarDirection } = shared
     const view = { zBuffer, ray, depth, pixels, turned, eye, solarDirection }
@@ -116,11 +149,17 @@ export function hollowPass(shared: Record<string, T.IUniform>) {
         uniforms: { found: { value: found.texture } },
         fragmentShader: laying,
       }),
+      new T.ShaderMaterial({
+        ...plain,
+        uniforms: { zBuffer, depth, pixels, found: { value: found.texture } },
+        vertexShader: standing,
+        fragmentShader: freeing,
+      }),
     ]
   }
   return {
     texture: laid.texture,
-    draw(renderer: T.WebGLRenderer, width: number, height: number) {
+    draw(renderer: T.WebGLRenderer, camera: T.Camera, width: number, height: number) {
       if (!looks) return
       steps ??= make()
       const size = [width, height].map((n) => Math.ceil(n / 2)) as [number, number]
@@ -130,6 +169,11 @@ export function hollowPass(shared: Record<string, T.IUniform>) {
         renderer.setRenderTarget(into)
         renderer.render(quad, screen)
       }
+      const clears = renderer.autoClear
+      renderer.autoClear = false
+      clear.overrideMaterial = steps![2]
+      renderer.render(clear, camera)
+      renderer.autoClear = clears
     },
   }
 }
