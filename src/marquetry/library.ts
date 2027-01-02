@@ -307,6 +307,9 @@ export async function openLibrary(
     return found.bytes
   }
 
+  // Packed blocks on their way. Several may wait for the same one.
+  const coming = new Map<string, Bytes>()
+
   // What is asked for in one moment is fetched together.
   type Ask = { done: (bytes: Uint8Array<ArrayBuffer>) => void; failed: (error: unknown) => void }
   let asked = new Map<number, Map<number, Ask>>()
@@ -354,7 +357,6 @@ export async function openLibrary(
     (await (await kept)?.get(file, k, blocks[file][k])) ?? ask(file, k)
   // Whoever could not unpack it asks again and gets it anew.
   const broken = async (file: number, k: number) => {
-    parts.delete(`packed ${file} ${k}`)
     ;(await kept)?.drop?.(file, k)
   }
   /** Copies bytes of a file, from `from` on, into `out`. */
@@ -394,8 +396,13 @@ export async function openLibrary(
   return {
     /** How long each packed block of each file is. */
     packed: blocks,
-    /** One such block as it is, for whoever unpacks it elsewhere (steps.ts). It stays here a while. */
-    block: (file: number, k: number) => part(`packed ${file} ${k}`, () => packedOf(file, k)),
+    /** One such block as it is, for whoever unpacks it elsewhere (steps.ts) and keeps it there for a while. */
+    block(file: number, k: number) {
+      const name = `packed ${file} ${k}`
+      let found = coming.get(name)
+      if (!found) coming.set(name, (found = packedOf(file, k).finally(() => coming.delete(name))))
+      return found
+    },
     /** Tells that a block could not be unpacked. */
     broken,
     /** Where each shape lies that is cut, as `at` takes it. */

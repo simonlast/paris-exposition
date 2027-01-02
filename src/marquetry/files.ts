@@ -1,5 +1,6 @@
 // Fetches packed files in a worker. A page has only so much memory and so many requests, so
 // few files come at a time, and one that fails is asked for again.
+import { spent } from './handed.ts'
 import { gunzip } from './inflate.ts'
 
 const pauses = [400, 1200, 3000]
@@ -180,7 +181,9 @@ export function fetcher(most: number, pause = wait, patience = longest) {
       const bytes = await again(url, whole, past, come)
       if (!along.length) return bytes
       for (const { part } of along) part!.done(own(part!.span))
-      return own(span!)
+      const mine = own(span!)
+      spent(bytes.buffer)
+      return mine
     } catch (error) {
       if (error !== putOff) {
         for (const { part } of along) part!.failed(error)
