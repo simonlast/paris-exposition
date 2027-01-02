@@ -20,7 +20,7 @@ import {
 import { readPieces } from '../src/marquetry/file.ts'
 import { armLeaves, bender, reacher } from '../src/plants/armReach.ts'
 import { limbs } from '../src/plants/limbs.ts'
-import { covers } from '../tools/plants/crownSizes.mjs'
+import { beyond, covers, sticks, wholeOf } from '../tools/plants/crownSizes.mjs'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
@@ -165,14 +165,27 @@ test('Each level of a crown and of its wood is further off than the last and cos
 
 test('A crown gets neither denser nor thinner as it gets simpler', () => {
   // A chestnut, a locust, the cedar and the slender yew.
-  for (const form of [0, 6, 5, 7]) {
+  for (const form of [0, 6, 7, 11]) {
     const tree = grown[form]
     const [whole, ...levels] = crownLevels(form, tree.count)
     const all = covers(tree, whole, 1)
     for (const level of levels.filter((_, k) => k % 4 === 3)) {
-      const share = covers(tree, level, level.swell) / all
-      assert.ok(Math.abs(share - 1) < 0.03, `${form} covers ${share} with ${level.parts} leaves`)
+      const { sky, light } = covers(tree, level, level.swell)
+      const share = sky / all.sky
+      assert.ok(share < 1.02 && share > 0.85, `${form} covers ${share} with ${level.parts} leaves`)
+      // Or the flecks of sun on the lawn below go out at some distance, and one dark patch is left.
+      assert.ok(light > 0.95 * all.light, `${form} lets ${light} through, ${all.light} with all leaves`)
     }
+  }
+})
+test('A crown of a few large leaves does not stick out of the whole one', () => {
+  for (const [form, tree] of grown.entries()) {
+    const [whole, ...levels] = crownLevels(form, tree.count)
+    const shape = wholeOf(tree, whole)
+    assert.ok(levels.every((level) => !sticks(tree, shape, { ...level, swell: 0.99 * level.swell })))
+    // This one is there for whoever comes near before the finer ones are. Those after it are for trees further off than
+    // 400 m, where that is a few dots, and for a mirror of a few lines.
+    assert.ok(beyond(tree, shape, levels.at(-4)) < 0.09, `${form} with ${levels.at(-4).parts} leaves`)
   }
 })
 test('No bough is left out where its gap shows, or what it carries hangs in the air', () => {

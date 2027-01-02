@@ -47,8 +47,8 @@ export type Clusters = {
   step: Int32Array
   /** Ball and error of each step: x, y, z, radius, error. */
   steps: Float32Array
-  /** 1 for each step that is as far off as it is, or nearly, because of thin lines (`lines`). */
-  lines?: Uint8Array
+  /** Of each step the largest parts that go with it: x, y, z and how long each is, and how far off it is at most without. */
+  goes?: number[][]
   /** Pieces that each step replaces: where they begin in `from`, one more than there are steps. */
   begin: Uint32Array
   from: Uint32Array
@@ -62,7 +62,7 @@ export type Clusters = {
 }
 
 type Piece = { index: Uint32Array; ball: number[]; step: number; replaced: boolean }
-type Step = { ball: number[]; error: number; line: boolean; from: Piece[] }
+type Step = { ball: number[]; error: number; goes: number[]; from: Piece[] }
 
 // The vertices of a shape and those that its simpler steps add.
 class Vertices {
@@ -998,26 +998,10 @@ function reachOf({ from }: Bit, index: Uint32Array, { position: p, place }: Vert
   }
   return far
 }
-const nearly = 0.7
-/** What is so many times as long as wide is a line that a scene may be stricter with. */
-const slender = 5
-/** How much of its surface a part turns one way. Nothing if it is closed, and all if it is a piece of a wall. */
-function facing(index: Uint32Array, p: Float32Array) {
-  const sum = [0, 0, 0]
-  for (let t = 0; t < index.length; t += 3) {
-    const [u, v] = [1, 2].map((k) => [0, 1, 2].map((c) => p[3 * index[t + k] + c] - p[3 * index[t] + c]))
-    for (let c = 0; c < 3; c++) {
-      const [a, b] = [(c + 1) % 3, (c + 2) % 3]
-      sum[c] += (u[a] * v[b] - u[b] * v[a]) / 2
-    }
-  }
-  return Math.hypot(...sum)
-}
 /**
  * How far off thin lines are: wires, strokes of letters, rails. One that moves by half its width no longer
  * lies where it did, sinks into what it lies on and has gaps, long before the same shift would show on a wall.
- * So for a line a shift counts up to three times. `error` is how far off all of it is. `line` tells whether
- * lines are at least nearly as far off, so that a scene can be stricter with them than with all else.
+ * So for a line a shift counts up to three times. `error` is how far off all of it is.
  */
 function lines(all: Bits, whole: Uint32Array, less: Uint32Array, vertices: Vertices, error: number) {
   const left = new Map<Bit, number[]>()
@@ -1033,19 +1017,14 @@ function lines(all: Bits, whole: Uint32Array, less: Uint32Array, vertices: Verti
   }
   const cornersOf = (from: number[], of: Uint32Array) =>
     Uint32Array.from(from.flatMap((t) => [of[t], of[t + 1], of[t + 2]]))
-  let most = error,
-    line = nearly * error
+  let most = error
   for (const bit of all.bits.values()) {
     // Both sides of it count, so this is never too narrow. It may run to and fro, though.
     if (!bit.area || error < 0.02 * (bit.area / (2 * long(bit)))) continue
     const reach = reachOf(bit, whole, vertices),
       wide = bit.area / (2 * reach)
-    const thin =
-      reach > slender * wide &&
-      reach > slender * (wide + facing(cornersOf(bit.from, whole), vertices.position) / (2 * reach))
     // Nothing that is wide is off by more than it was told.
-    if (Math.min(1.5 * wide, 3 * error) <= (thin ? Math.min(line, most) : most) || error < 0.05 * wide)
-      continue
+    if (Math.min(1.5 * wide, 3 * error) <= most || error < 0.05 * wide) continue
     const own = left.get(bit)
     const off = own
       ? Math.min(wide, strays(cornersOf(bit.from, whole), cornersOf(own, less), vertices.position))
@@ -1053,9 +1032,27 @@ function lines(all: Bits, whole: Uint32Array, less: Uint32Array, vertices: Verti
     // Thinner than a dot hardly anybody misses it, where a shape may be a dot and a half off.
     const counts = Math.min(1.5 * wide, off * (1 + 2 * Math.min(1, (2 * off) / wide)))
     most = Math.max(most, counts)
-    if (thin) line = Math.max(line, counts)
   }
-  return { error: most, line: line > nearly * error }
+  return most
+}
+
+const mostParts = 12
+/**
+ * The largest parts that are no longer there, or hardly. A stud of a clock or a stroke of a letter is next to
+ * nothing of all that a picture of the shape shows, and still one looks for it. So whoever judges a step looks there
+ * (measure.ts). Thinner than two thirds of a dot nobody misses it.
+ */
+function goes(all: Bits, less: Uint32Array, p: Float32Array) {
+  const left = areas(all, less, p)
+  const found: number[][] = []
+  for (const bit of all.bits.values()) {
+    if (!bit.area || (left.get(bit) ?? 0) >= 0.75 * bit.area) continue
+    found.push([...bit.lo.map((v, k) => (v + bit.hi[k]) / 2), long(bit), (0.75 * bit.area) / long(bit)])
+  }
+  return found
+    .sort((a, b) => b[4] - a[4])
+    .slice(0, mostParts)
+    .flat()
 }
 
 /** How far the corners of a shape lie from a simpler one at most, by some two hundred of them. */
@@ -1196,6 +1193,79 @@ function blend(
   return out
 }
 
+const slack = 0.003, // So little may they stick out, as a share of the size of the whole.
+  mostShrunk = 0.2 // One that is far too large for the whole shape would leave it bald.
+/**
+ * Loose parts that grew until they stick out of the whole shape go back in, whole as they are: a few large leaves that
+ * stand for a bush else make a star of it. Gives nothing if that can't be.
+ */
+function drawnIn(form: Form, index: Uint32Array, shared: Uint8Array, vertices: Vertices) {
+  let out: Uint32Array | undefined
+  for (const { from, stays, lo, hi } of bitsOf(index, shared, vertices).bits.values()) {
+    if (stays) continue
+    const reach = extentOf(
+      from.flatMap((t) => [...index.subarray(t, t + 3)]),
+      vertices.position,
+    )
+    if (reach.every((far, k) => far <= form.reach[k] + slack * form.size)) continue
+    const middle = lo.map((n, k) => (n + hi[k]) / 2)
+    const corners = new Map<number, number[]>()
+    for (const t of from)
+      for (const v of index.subarray(t, t + 3))
+        corners.set(
+          v,
+          [0, 1, 2].map((k) => vertices.position[3 * v + k] - middle[k]),
+        )
+    // One that is larger than the whole shape one way, as a tall leaf of a flat patch, gets as large as that, and wider
+    // the other ways, or the patch goes bald. If it is too large that way as well, all of it gets smaller.
+    for (const even of [false, true]) {
+      ways.forEach((way, k) => (reach[k] = Math.max(...[...corners.values()].map((p) => dot(way, p)))))
+      const fit = ways.map((_, k) => wideOf(form.reach, k) / (wideOf(reach, k) || 1))
+      const fits = Math.min(1, ...fit)
+      if (fits < mostShrunk) return
+      const way = ways[fit.indexOf(fits)]
+      if (fits < 1)
+        for (const [v, p] of corners) {
+          const far = even ? 0 : dot(way, p)
+          corners.set(
+            v,
+            p.map((n, k) => (even ? n * fits : (n - far * way[k]) / fits + far * fits * way[k])),
+          )
+        }
+    }
+    ways.forEach((way, k) => {
+      reach[k] = dot(way, middle) + Math.max(...[...corners.values()].map((p) => dot(way, p)))
+    })
+    const by = [0, 0, 0]
+    // What is pushed in from one side may come out at another, so it goes round a few times.
+    for (let n = 0; n < 12; n++) {
+      let most = 0,
+        way = ways[0]
+      ways.forEach((one, k) => {
+        const far = reach[k] + dot(one, by) - form.reach[k]
+        if (far > most) ((most = far), (way = one))
+      })
+      if (most < slack * form.size) break
+      for (let k = 0; k < 3; k++) by[k] -= most * way[k]
+    }
+    out ??= index.slice()
+    const made = new Map<number, number>(),
+      places = new Map<number, number>()
+    for (const t of from)
+      for (let j = t; j < t + 3; j++) {
+        let to = made.get(index[j])
+        if (to === undefined) {
+          made.set(index[j], (to = vertices.add(index[j], middle, 1, places)))
+          const p = corners.get(index[j])!
+          for (let k = 0; k < 3; k++) vertices.position[3 * to + k] = middle[k] + p[k] + by[k]
+        }
+        out[j] = to
+      }
+  }
+  return out ?? index
+}
+const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
 /**
  * Pieces and simpler steps of a shape. `extra` holds `size` further numbers a
  * vertex, such as normal and colour. `weights` says what a change of one is
@@ -1231,6 +1301,7 @@ export function clusters(
       return first.get(bit)!
     })
   }
+  const form = formOf(index, position)
   const steps: Step[] = []
   const cutUp = judged ? bunches : split
   let level: Piece[] = cutUp(index, position, place).map((index) => ({
@@ -1243,6 +1314,7 @@ export function clusters(
   // Leaves are too many for anyone to follow one, and are measured in pictures.
   const looks = shades.flatMap((n, k) => (n ? [k] : []))
   const rough = massed ? Infinity : likeness * around(level.map(({ ball }) => ball))[3]
+  let loose = false
   while (level.length > 1 || level[0].index.length > 3 * until) {
     const joined = groups(level, place)
     // A place used by two groups must stay where it is.
@@ -1259,7 +1331,7 @@ export function clusters(
       shared = new Uint8Array(owner.length)
     for (let v = 0; v < held.length; v++) {
       shared[v] = owner[place[v]] === -2 ? 1 : 0
-      held[v] = shared[v] || rim[place[v]] ? 1 : 0
+      held[v] = shared[v] || (!loose && rim[place[v]]) ? 1 : 0
     }
     const sofar = vertices.count
     const above: Piece[] = []
@@ -1415,17 +1487,18 @@ export function clusters(
         best.index = swell(best.of, whole, best.index, vertices, massed)
       if (mixes && enough(best))
         best.index = blend(bits, whole, best.index, shared, vertices, mixes, sorts)
+      const fitting = mayThin && enough(best) ? drawnIn(form, best.index, shared, vertices) : best.index
+      if (fitting) best.index = fitting
       ;({ position, extra, place } = vertices)
       const { index: less } = best
       // Nobody can tell in a mass of leaves that one grew by a few dots, but one as large as its
       // plant is a blot.
       const moved =
         massed && !judged ? best.error : Math.max(best.error, (judged ? blot : 1) * vertices.drift(less))
-      const { error, line } =
-        massed || !enough(best)
-          ? { error: moved, line: false }
-          : lines(bits, whole, less, vertices, moved)
-      const found = enough(best) ? cutUp(less, position, place) : []
+      const error = massed || !enough(best) ? moved : lines(bits, whole, less, vertices, moved)
+      // Whatever it is made of, it has to keep to the form of the whole shape.
+      const holds = fitting && enough(best) && sticksOut(form, less, position) <= mostBeyond
+      const found = holds ? cutUp(less, position, place) : []
       if (!found.length) {
         // Try again beside other neighbours, or its rim would open.
         kept.push(...parts)
@@ -1436,16 +1509,28 @@ export function clusters(
       const made = steps.push({
         ball: around(parts.map(({ ball }, i) => before[i]?.ball ?? ball)),
         error: Math.max(error, ...before.map((step) => (judged ? rung : 1) * (step?.error ?? 0))),
-        line,
+        goes: massed ? [] : goes(bits, less, position),
         from: parts,
       })
       for (const part of parts) part.replaced = true
       for (const index of found)
         above.push({ index, ball: ballOf(index, position), step: made - 1, replaced: false })
     }
-    if (kept.length === level.length || !above.length) break
+    if (!above.length) {
+      // With every edge in its place it gets no simpler: a grille is all edges. From afar those may go too.
+      if (loose) break
+      loose = true
+      continue
+    }
     all.push(...above)
     level = [...above, ...kept]
+  }
+  // The roughest of all stands for the whole shape alone. If there is too little of it, the one before does.
+  for (; steps.length;) {
+    const index = all.flatMap(({ replaced, index }) => (replaced ? [] : Array.from(index)))
+    if (covered(form, index, position) >= leastCovered * form.covers) break
+    for (const piece of steps.pop()!.from) piece.replaced = false
+    while (all[all.length - 1].step === steps.length) all.pop()
   }
   const number = new Map(all.map((piece, i) => [piece, i]))
   const out: Clusters = {
@@ -1455,7 +1540,7 @@ export function clusters(
     ball: Float32Array.from(all.flatMap(({ ball }) => ball)),
     step: Int32Array.from(all, ({ step }) => step),
     steps: Float32Array.from(steps.flatMap(({ ball, error }) => [...ball, error])),
-    lines: Uint8Array.from(steps, ({ line }) => +line),
+    goes: steps.map(({ goes }) => goes),
     begin: new Uint32Array(steps.length + 1),
     from: Uint32Array.from(steps.flatMap(({ from }) => from.map((piece) => number.get(piece)!))),
     top: Uint32Array.from(all.keys()).filter((i) => !all[i].replaced),
@@ -1474,25 +1559,86 @@ export function clusters(
   return out
 }
 
-/** How far any step reaches beyond the box of the whole shape, as a share of how large that is. */
-export function beyond({ index, first, count, step, stand, like }: Clusters, position: Float32Array) {
-  const given = position.length / 3
-  const lo = [Infinity, Infinity, Infinity],
-    hi = [-Infinity, -Infinity, -Infinity]
-  const each = (whole: boolean, does: (at: number, k: number) => void) =>
-    first.forEach((from, i) => {
-      if (step[i] < 0 !== whole) return
-      for (const v of index.subarray(from, from + count[i]))
-        for (let k = 0; k < 3; k++) does(v < given ? position[3 * v + k] : stand[3 * (v - given) + k], k)
-    })
-  each(true, (at, k) => {
-    lo[k] = Math.min(lo[k], at)
-    hi[k] = Math.max(hi[k], at)
-  })
-  let far = 0
-  if (like.length) each(false, (at, k) => (far = Math.max(far, lo[k] - at, at - hi[k])))
-  return far / (Math.hypot(...lo.map((n, k) => hi[k] - n)) || 1)
+// Sideways, along edges and along corners.
+const ways = [-1, 0, 1]
+  .flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z])))
+  .filter((way) => way.some(Boolean))
+  .map((way) => way.map((n) => n / Math.hypot(...way)))
+/** How far a shape reaches each way, how large it is, and how many dots it covers from three sides. */
+export type Form = { reach: number[]; size: number; covers: number }
+function extentOf(index: ArrayLike<number>, position: Float32Array) {
+  const reach = ways.map(() => -Infinity)
+  for (let i = 0; i < index.length; i++) {
+    const at = 3 * index[i]
+    for (let k = 0; k < ways.length; k++) {
+      const [x, y, z] = ways[k]
+      reach[k] = Math.max(reach[k], x * position[at] + y * position[at + 1] + z * position[at + 2])
+    }
+  }
+  return reach
 }
+// From one side to the other. The opposite way stands as far from the end of the list.
+const wideOf = (reach: number[], k: number) => reach[k] + reach[ways.length - 1 - k]
+export function formOf(index: ArrayLike<number>, position: Float32Array): Form {
+  const reach = extentOf(index, position)
+  const straight = ways.flatMap((way, k) =>
+    way.filter(Boolean).length === 1 && k < 13 ? [wideOf(reach, k)] : [],
+  )
+  const form = { reach, size: Math.hypot(...straight), covers: 0 }
+  return { ...form, covers: covered(form, index, position) }
+}
+const across = 128 // Dots from one end of a shape to the other.
+// Askew, so that a thin bar doesn't fall between two rows of dots.
+const views = [
+  [2, 2, 1],
+  [-2, 1, 2],
+  [1, -2, 2],
+].map((way) => way.map((n) => n / 3))
+/** How many dots some triangles cover in pictures of a shape from three sides. */
+export function covered(form: Omit<Form, 'covers'>, index: ArrayLike<number>, p: Float32Array) {
+  const middle = [0, 1, 2].map((c) => {
+    const k = ways.findIndex((way) => way[c] === 1)
+    return (form.reach[k] - form.reach[ways.length - 1 - k]) / 2
+  })
+  const scale = across / (form.size || 1)
+  const at = Array.from(index, (v) => {
+    const from = middle.map((n, c) => p[3 * v + c] - n)
+    return views.map((way) => dot(way, from) * scale + across / 2 - 0.5)
+  })
+  let many = 0
+  for (const [u, v] of [
+    [0, 1],
+    [2, 1],
+    [0, 2],
+  ]) {
+    const on = new Uint8Array(across * across)
+    for (let t = 0; t < index.length; t += 3) {
+      const [ax, ay, bx, by, cx, cy] = [t, t + 1, t + 2].flatMap((i) => [at[i][u], at[i][v]])
+      const area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay)
+      if (!area) continue
+      const last = Math.min(across - 1, Math.max(ay, by, cy)),
+        end = Math.min(across - 1, Math.max(ax, bx, cx))
+      for (let y = Math.max(0, Math.ceil(Math.min(ay, by, cy))); y <= last; y++)
+        for (let x = Math.max(0, Math.ceil(Math.min(ax, bx, cx))); x <= end; x++) {
+          const a = ((bx - x) * (cy - y) - (cx - x) * (by - y)) / area,
+            b = ((cx - x) * (ay - y) - (ax - x) * (cy - y)) / area
+          if (a >= 0 && b >= 0 && a + b <= 1) on[y * across + x] = 1
+        }
+    }
+    for (const one of on) many += one
+  }
+  return many
+}
+/**
+ * A rough step stands there until finer ones come, from wherever it is seen. So no step of anything, be it a wall or a
+ * tree, may stick out of the whole shape by more than this share of its size, and the roughest of all has to cover about
+ * as much as that.
+ */
+export const mostBeyond = 0.05,
+  leastCovered = 0.5
+/** By what share of its size something sticks out of a shape. */
+export const sticksOut = (form: Form, index: ArrayLike<number>, position: Float32Array) =>
+  Math.max(0, ...extentOf(index, position).map((far, k) => far - form.reach[k])) / (form.size || 1)
 
 /**
  * Every piece with vertices of its own, so that it can be kept or dropped alone:
@@ -1608,4 +1754,18 @@ export function cut(
       miss!(s, by)
       ahead.push(s)
     }
+}
+/** By what share of its size any step of a shape sticks out of the whole, and how much of that its roughest form covers. */
+export function keeps({ index, first, count, step, stand, top }: Clusters, position: Float32Array) {
+  const at = new Float32Array(position.length + stand.length)
+  at.set(position)
+  at.set(stand, position.length)
+  const of = (pieces: ArrayLike<number>) =>
+    Array.from(pieces, (i) => Array.from(index.subarray(first[i], first[i] + count[i]))).flat()
+  const all = Array.from(step, (_, i) => i)
+  const form = formOf(of(all.filter((i) => step[i] < 0)), at)
+  return {
+    beyond: sticksOut(form, of(all.filter((i) => step[i] >= 0)), at),
+    covers: covered(form, of(top), at) / (form.covers || 1),
+  }
 }

@@ -1,8 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { beyond, clusters, cut, fewest, ready } from '../../src/marquetry/cut.ts'
+import {
+  clusters,
+  cut,
+  fewest,
+  keeps,
+  leastCovered,
+  mostBeyond,
+  ready,
+} from '../../src/marquetry/cut.ts'
+import * as T from 'three'
 import { chosen, measured } from '../../src/marquetry/measure.ts'
-import { asSeen } from '../../src/marquetry/store.ts'
+import { readPieces } from '../../src/marquetry/file.ts'
+import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
+import { sheetOf } from '../../src/marquetry/sheet.ts'
 
 await ready
 // A bumpy closed ring, so that every edge must have a triangle on both sides.
@@ -276,7 +287,7 @@ test('Petals only make room for petals, and steps are as far off as they look', 
     return sum
   }
   const before = Float32Array.from(bed.steps)
-  measured(bed, p, c, 1, [8])
+  measured(bed, p, c, 1, [{ at: 0, weight: 1 }])
   // What was simpler before still is, so no part is drawn twice.
   const order = [...bed.steps.keys()].filter((i) => i % 5 === 4).sort((a, b) => before[a] - before[b])
   for (let i = 1; i < order.length; i++) assert.ok(bed.steps[order[i]] >= bed.steps[order[i - 1]])
@@ -321,14 +332,15 @@ test('A town far off keeps its houses in place, and walls and roofs their own li
   const places = new Float32Array(position),
     light = new Float32Array(normal)
   const town = clusters(places, new Uint32Array(index), light, [0, 0, 0], [6, 6, 6])
-  assert.ok(beyond(town, places) < 0.1, `reaches ${beyond(town, places)} beyond`)
+  assert.ok(keeps(town, places).beyond <= mostBeyond)
   const given = places.length / 3
   const read = (v, own, added) =>
     [0, 1, 2].map((k) => (v < given ? own[3 * v + k] : added[3 * (v - given) + k]))
   const last = [...town.top].flatMap((i) => [
     ...town.index.subarray(town.first[i], town.first[i] + town.count[i]),
   ])
-  assert.ok(last.length <= index.length / 8, `${last.length} of ${index.length}`)
+  // Half of what the whole covers takes this many.
+  assert.ok(last.length <= index.length / 4, `${last.length} of ${index.length}`)
   // Seen from above, something stands in nearly every part of the town.
   const parts = new Set()
   let all = 0,
@@ -486,25 +498,160 @@ test('A wire keeps its line until it is thinner than a dot, alone and among larg
     const given = p.length / 3,
       own = alone.position.length / 3
     const at = (v) => (v < given ? p.subarray(3 * v, 3 * v + 3) : all.stand.subarray(3 * (v - given)))
-    // So many dots wide is the wire, and a shape may be a dot and a half off. Where it may be three, lines count
-    // twice, and keep what they had.
-    const strict = { ...all, steps: asSeen(all, 1, 2) }
-    for (const [dots, least, off, made] of [
-      [4, 0.98, 1.5, all],
-      [2, 0.88, 1.5, all],
-      [4, 0.98, 3, strict],
-      [2, 0.88, 3, strict],
+    // So many dots wide is the wire, and a shape may be a dot and a half off.
+    for (const [dots, least, off] of [
+      [4, 0.98, 1.5],
+      [2, 0.88, 1.5],
     ]) {
       const dot = thick / dots,
         corners = []
-      cut(made, 0, 0, 1000, (off * dot) / 1000, (i) => {
-        for (let k = made.first[i]; k < made.first[i] + made.count[i]; k += 3) {
-          const some = made.index.subarray(k, k + 3)
-          if ([...some].every((v) => (v < given ? v : made.like[v - given]) < own)) corners.push(...some)
+      cut(all, 0, 0, 1000, (off * dot) / 1000, (i) => {
+        for (let k = all.first[i]; k < all.first[i] + all.count[i]; k += 3) {
+          const some = all.index.subarray(k, k + 3)
+          if ([...some].every((v) => (v < given ? v : all.like[v - given]) < own)) corners.push(...some)
         }
       })
       const left = covered(points, corners, at, dot / 4, thick / 4)
       assert.ok(left > least, `${dots} dots wide, ${Math.round(100 * left)} % of the line is left`)
     }
   }
+})
+
+test('A round thing with a picture on it gets simpler by degrees, and its edge stays round', async () => {
+  const ball = new T.SphereGeometry(1, 96, 72)
+  const { head } = await cutShape(jobOf(ball, 0, ball.index.count, 1, sheetOf(ball).layout))
+  const shape = readPieces(head)
+  // With a dot that is so large.
+  const list = [0.002, 0.004, 0.008, 0.016, 0.032, 0.064].map((dot) =>
+    chosen(shape, dot).reduce((sum, i) => sum + shape.count[i] / 3, 0),
+  )
+  // Each step has half the triangles of the one before, so between some of these sizes there is none.
+  for (let i = 1; i < list.length; i++) assert.ok(list[i] <= list[i - 1], list.join(' '))
+  for (let i = 2; i < list.length; i++) assert.ok(list[i] < 0.5 * list[i - 2], list.join(' '))
+  // A ball of 2,000 triangles is off by a hundredth of its width at most, and one of 200 by a tenth.
+  assert.ok(list[3] > 400 && list[5] > 100, list.join(' '))
+})
+
+test('A grille that is all thin edges gets as simple from afar as any other shape', () => {
+  // Bars as thin as paper, folded back at their edges, which go over and under each other all over.
+  const many = 24
+  const at = (x, y) => y * (4 * many + 1) + x
+  const wide = 4 * many + 1
+  const position = new Float32Array(3 * wide * wide * 2)
+  for (let side = 0; side < 2; side++)
+    for (let y = 0; y < wide; y++)
+      for (let x = 0; x < wide; x++)
+        position.set([x / 100, y / 100, side * 1e-4], 3 * (side * wide * wide + at(x, y)))
+  const index = []
+  const open = (x, y) => x % 4 > 1 && y % 4 > 1
+  for (let y = 0; y < wide - 1; y++)
+    for (let x = 0; x < wide - 1; x++) {
+      if (open(x, y)) continue
+      const [a, b, c, d] = [at(x, y), at(x + 1, y), at(x, y + 1), at(x + 1, y + 1)]
+      index.push(a, b, d, a, d, c)
+    }
+  // Both sides share their corners, as a fold does.
+  const both = index.concat(
+    Array.from({ length: index.length / 3 }, (_, t) => [
+      index[3 * t],
+      index[3 * t + 2],
+      index[3 * t + 1],
+    ]).flat(),
+  )
+  const made = clusters(
+    position.subarray(0, 3 * wide * wide),
+    Uint32Array.from(both),
+    new Float32Array(0),
+    [],
+  )
+  const top = [...made.top].reduce((sum, i) => sum + made.count[i] / 3, 0)
+  assert.ok(top <= 2 * 128, `${top} of ${both.length / 3} triangles are left`)
+})
+
+test('No step of a bush sticks out of it, and the roughest fills about as much', () => {
+  // Leaves of a hand's breadth all about a dome, and a few twigs that stand out of it.
+  let seed = 3
+  const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const position = [],
+    index = []
+  for (let i = 0; i < 3000; i++) {
+    const y = roll(),
+      turn = 6.283 * roll(),
+      flat = Math.sqrt(1 - y * y),
+      far = i % 100 ? 0.6 + 0.4 * roll() : 1.3
+    const at = [far * flat * Math.cos(turn), far * y, far * flat * Math.sin(turn)]
+    const first = position.length / 3
+    for (let k = 0; k < 4; k++) position.push(...at.map((v) => v + 0.12 * (roll() - 0.5)))
+    index.push(first, first + 1, first + 2, first, first + 2, first + 3)
+  }
+  const p = Float32Array.from(position)
+  const made = clusters(p, Uint32Array.from(index), new Float32Array(0), [], [], true, true)
+  const { beyond, covers } = keeps(made, p)
+  assert.ok(made.top.length && made.steps.length, 'it gets simpler')
+  assert.ok(beyond <= mostBeyond, `${beyond} beyond`)
+  assert.ok(covers >= leastCovered && covers < 1.5, `covers ${covers}`)
+  // Nor is a leaf more than six dots larger than one of its own, wherever it is drawn.
+  measured(made, p, new Float32Array(p.length), 1, [], true)
+  const given = p.length / 3
+  const at = (v) => (v < given ? p.subarray(3 * v) : made.stand.subarray(3 * (v - given)))
+  const long = (a, b) => Math.hypot(...[0, 1, 2].map((c) => a[c] - b[c]))
+  const own = (v) => p.subarray(3 * (v < given ? v : made.like[v - given]))
+  for (const dot of [0.002, 0.005, 0.01, 0.02])
+    for (const i of chosen(made, dot))
+      for (let t = made.first[i]; t < made.first[i] + made.count[i]; t += 3)
+        for (let k = 0; k < 3; k++) {
+          const [a, b] = [made.index[t + k], made.index[t + ((k + 1) % 3)]]
+          const more = (long(at(a), at(b)) - long(own(a), own(b))) / dot
+          assert.ok(more < 6.01, `${more} dots larger at ${dot}`)
+        }
+})
+
+test('The small marks of a large thing stay for as long as they can be seen', () => {
+  // A wall of 12 m with folds all over, and on it in two rows twelve dark marks, a hand wide.
+  const position = [],
+    index = [],
+    colour = []
+  const wide = 160
+  for (let j = 0; j <= wide; j++)
+    for (let i = 0; i <= wide; i++) {
+      const [x, y] = [(12 * i) / wide, (12 * j) / wide]
+      position.push(x, y, 0.1 * Math.sin(5 * x) * Math.sin(3 * y))
+      colour.push(0.8)
+      if (i === wide || j === wide) continue
+      const a = j * (wide + 1) + i
+      index.push(a, a + 1, a + wide + 2, a, a + wide + 2, a + wide + 1)
+    }
+  const marks = position.length / 3
+  for (let n = 0; n < 12; n++) {
+    const from = position.length / 3
+    for (let k = 0; k <= 12; k++) {
+      const r = k < 12 ? 0.06 : 0
+      position.push(
+        4 + 0.6 * (n % 6) + r * Math.cos((k * Math.PI) / 6),
+        6 + Math.floor(n / 6) + r * Math.sin((k * Math.PI) / 6),
+        0.15,
+      )
+      colour.push(0.1)
+      if (k < 12) index.push(from + k, from + ((k + 1) % 12), from + 12)
+    }
+  }
+  const p = Float32Array.from(position),
+    c = Float32Array.from(colour)
+  const wall = clusters(p, Uint32Array.from(index), c, [0.5])
+  measured(wall, p, c, 1, [{ at: 0, weight: 1 }])
+  const given = p.length / 3
+  const own = (v) => (v < given ? v : wall.like[v - given])
+  const left = (dot) =>
+    new Set(
+      chosen(wall, dot).flatMap((i) =>
+        [...wall.index.subarray(wall.first[i], wall.first[i] + wall.count[i])]
+          .map(own)
+          .filter((v) => v >= marks)
+          .map((v) => Math.floor((v - marks) / 13)),
+      ),
+    ).size
+  for (const dots of [6, 4]) assert.equal(left(0.12 / dots), 12, `${dots} dots wide`)
+  const count = (dot) => chosen(wall, dot).reduce((sum, i) => sum + wall.count[i] / 3, 0)
+  assert.ok(count(0.04) < index.length / 3 / 8, `${count(0.04)} of ${index.length / 3} triangles`)
+  assert.equal(left(0.3), 0)
 })

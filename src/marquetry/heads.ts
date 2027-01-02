@@ -8,9 +8,8 @@ import { headSize, startOf } from './file.ts'
 type Words = Uint32Array<ArrayBuffer>
 const bits = new Uint32Array(1)
 const real = new Float32Array(bits.buffer)
-/** The next larger number of those that need only half a word. What has a minus keeps it (`lines` in cut.ts). */
+/** The next larger number of those that need only half a word. */
 const up = (v: number): number => {
-  if (v < 0) return -up(-v)
   real[0] = v
   if (real[0] < v) bits[0]++
   bits[0] = Math.ceil(bits[0] / 65536) * 65536

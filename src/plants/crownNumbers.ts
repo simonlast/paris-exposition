@@ -616,10 +616,16 @@ export function crownShare(distance: number) {
   const [[a, p], [b, q]] = [shares[i - 1], shares[i]]
   return p * (q / p) ** (Math.log(distance / a) / Math.log(b / a))
 }
-/** From where on a crown shows fewer leaves than before. */
-const thinner = [78, 90, 110, 135, 170, 220, 300, 420, 600, 2400, 3600]
-/** How far a shape may be off that is seen from so far: what the chooser takes for right (marquetry/chooser.ts). */
-export const offAt = (distance: number) => (0.75 / 1354) * distance
+/**
+ * From afar a few large leaves stand for all. They grow towards the middle of the crown, by this share of what they gain,
+ * so their tips stay about where they were. Outwards they would make a star of it.
+ */
+export const growsInward = 0.3
+/** From where on a crown shows fewer leaves than before. The last is for a mirror of a
+ * few lines: so few leaves have to be so large that they stick out by metres, as far as may be off from there. */
+const thinner = [78, 90, 110, 135, 170, 220, 300, 420, 600, 10000]
+/** How far a shape may be off that is seen from so far: half a dot, which is as much as anybody can see. */
+export const offAt = (distance: number) => (0.5 / 1354) * distance
 
 /**
  * Whether the triangles of leaves follow each other without blanks between them. Then the geometry of a crown has to
@@ -751,7 +757,12 @@ function leafTexels({ leaves, count }: Tree) {
 }
 
 // The first leaves of a crown as one plain mesh, for trees nobody comes near.
-export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shape, swell = 1) {
+export function crownGeometry(
+  { leaves, count, top, base }: Tree,
+  some: number,
+  shape: Shape,
+  swell = 1,
+) {
   const n = shape.rib.length
   const position = new Float32Array(3 * n * some),
     normal = new Int8Array(4 * n * some),
@@ -759,7 +770,8 @@ export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shap
     beam = new Uint8Array(4 * n * some)
   const corners = shape.index.length
   const index = new (n * some > 65536 ? Uint32Array : Uint16Array)(some * corners)
-  const y = new T.Vector3(),
+  const middle = new T.Vector3(0, (top + base) / 2, 0),
+    y = new T.Vector3(),
     z = new T.Vector3(),
     x = new T.Vector3(),
     at = new T.Vector3(),
@@ -775,6 +787,8 @@ export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shap
     z.set(leaves.getInt8(o + 12), leaves.getInt8(o + 13), leaves.getInt8(o + 14)).normalize()
     x.crossVectors(y, z)
     const size = (swell * leaves.getUint16(o + 6, true) * (count / some) ** 0.46) / 10000
+    const own = leaves.getUint16(o + 6, true) / 10000
+    at.lerp(middle, Math.min(1, (growsInward * Math.max(0, size - own)) / at.distanceTo(middle)))
     const [sky, tone] = [leaves.getUint8(o + 11), leaves.getUint8(o + 15)]
     for (let k = 0; k < n; k++) {
       const q = n * i + k
