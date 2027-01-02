@@ -948,7 +948,7 @@ again(() => import('./world'))
     // Whoever opens a photograph by its address doesn't see what is behind them.
     const meanwhile = matched && { view: () => view, goes: () => !!matched }
     const orbs = photoOrbs((m, from) => void wall.view(m.id, from))
-    const scene = await world(canvas, (camera) => orbs(camera, footing()), undefined, view, meanwhile)
+    const scene = await world(canvas, (camera) => orbs(camera, footing()), view, meanwhile)
     draw = scene
     log.event('scene made')
     frame(performance.now())

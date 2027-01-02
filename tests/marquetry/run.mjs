@@ -9,6 +9,7 @@
 //   npm run test:renderer -- small        tiny triangles finished at their corners look as before
 //   npm run test:renderer -- recalled     a table on the card has a place for every piece in view
 //   npm run test:renderer -- roofGlass    sun past the thin bars of a roof light falls without stairs
+//   npm run test:renderer -- closer       a picture close by gets all its dots, and gives them back
 //   npm run test:renderer -- between      a picture moved to where the eye is looks like one drawn there
 // Without a name the first two run. What follows the name is handed on.
 import { spawnSync } from 'node:child_process'
@@ -24,6 +25,7 @@ const all = [
   'small',
   'scale',
   'between',
+  'closer',
   'recalled',
   'roofGlass',
 ]

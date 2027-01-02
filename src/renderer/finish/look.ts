@@ -36,5 +36,5 @@ export const plainFinish = {
 }
 export type FinishLook = typeof plainFinish
 /** The parts that draw something of their own, whose cost can be told. */
-export const passes = ['bloom', 'beams', 'motes'] as const
+export const passes = ['bloom', 'softness', 'beams', 'motes'] as const
 export type Pass = (typeof passes)[number]

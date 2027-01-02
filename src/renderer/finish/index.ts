@@ -31,6 +31,7 @@ export function finishing(sun: SunMap) {
     const material = make(gradeSteps, own)
     const parts = {
       bloom: bloom(shared, own),
+      softness: bloom(shared, own, true),
       beams: beams(shared, own, sun),
       motes: motes(shared, own, sun),
     }

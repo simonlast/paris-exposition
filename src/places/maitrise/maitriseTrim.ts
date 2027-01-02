@@ -5,7 +5,7 @@ import { clichyFloor } from '../../ground/clichyFloor.ts'
 import { trellisRun } from '../lambert/lambertStand.ts'
 import { courtFloor } from '../clichy/clichySites.ts'
 import { ragged, type Corner } from '../../ground/bank.ts'
-import { moulding, type Section } from '../../ground/masonry.ts'
+import { inOne, moulding, type Section } from '../../ground/masonry.ts'
 import {
   bowed,
   figureLawn,
@@ -76,7 +76,9 @@ function landing() {
     [head, wall],
   ]
   const outline = new Shape(ends.map(([x, z]) => new Vector2(x - head, north - z)))
-  return new ExtrudeGeometry(outline, { depth: height, bevelEnabled: false }).rotateX(-Math.PI / 2)
+  return inOne(
+    new ExtrudeGeometry(outline, { depth: height, bevelEnabled: false }).rotateX(-Math.PI / 2),
+  )
 }
 // Terracotta paint over square timber, on a low kerb. The posts have two
 // grooves under a flat head. A long run is divided by posts that stop at the
@@ -391,7 +393,7 @@ function jarAt(x: number, z: number, low = false) {
   jarPlants(x, z, height + foot + 0.092 + 1.34)
 }
 function terraceWorks() {
-  relief('flag-maitrise-terrace', landing, head, 0, north, 1, 1, 1, 0xf0e8d6)
+  relief('flag-maitrise-terrace', landing, head, 0, north, 1, 1, 1, 0xcfc8b9)
   flight(head, axis, half * 2, 0)
   for (const e of gardenEnds) {
     bowedFlight()
