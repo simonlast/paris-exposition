@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { shopWindows, silver } from '../src/renderer/glass.ts'
+import { shopGlass, shopWindows, silver } from '../src/renderer/glass.ts'
 import {
   laid,
   linesOf,
@@ -261,4 +261,9 @@ test('Water is taken by its outline, level by level, and a sunken one begins abo
       [1.7, true],
     ],
   )
+})
+
+test('glass stays out of the depth of the picture, by which the eye knows the sky', () => {
+  const glass = shopGlass(new T.Texture(), new T.Color(1, 1, 1))
+  assert.ok(glass.transparent && !glass.depthWrite)
 })

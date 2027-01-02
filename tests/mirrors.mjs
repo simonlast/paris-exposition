@@ -128,6 +128,14 @@ try {
     kept.sunny > kept.shaded + 0.08 && kept.foot < 0.97,
     `in the sun ${brief(kept.sunny)}, at the foot of the wall ${brief(kept.foot)}`,
   )
+  ok(
+    kept.paned > 0.995,
+    `behind a pane ${brief(kept.paned)} is left, as what it mirrors lies in no corner`,
+  )
+  ok(
+    Math.abs(kept.before - kept.foot) < 0.005,
+    `and a pane behind the wall leaves ${brief(kept.before)} at its foot`,
+  )
   ok(sun.beside > 0.95 && Math.min(...sun.lit) > 20, `and beside it ${brief(sun.beside)}`)
 } finally {
   await browser.close()
