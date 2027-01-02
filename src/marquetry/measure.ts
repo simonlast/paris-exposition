@@ -320,15 +320,19 @@ export function measured(
   }
   // In a mass of leaves others stand for the one that goes.
   if (shape.goes && !loose) missed(shape.goes)
-  if (loose) plates(shape, position)
+  // From here on all of it is in each picture (`partsOf`).
+  if (loose) plates(shape, position, (error * extent) / (2 * window))
 }
 
 // A large leaf that stands for many may fit their outline well, and still it is a plate. It has grown by no more than
 // this many dots from where it is drawn. With twice as many a geranium six metres away is made of shards.
-const plate = 6
+// Where all of the plant was held against its picture a little more will do: far off that saves a sixth of all leaves.
+const plate = 6,
+  small = 8
 function plates(
   { index, first, count, step, steps, from, begin, stand, like }: Clusters,
   position: Float32Array,
+  whole: number,
 ) {
   const given = position.length / 3
   const long = (list: Float32Array, a: number, b: number) =>
@@ -352,7 +356,8 @@ function plates(
     const made = Array.from(from.subarray(begin[s], begin[s + 1]), (i) =>
       step[i] < 0 ? 0 : steps[5 * step[i] + 4],
     )
-    steps[5 * s + 4] = Math.max(steps[5 * s + 4], wide / plate, ...made)
+    const fits = Math.min(wide / plate, Math.max(wide / small, whole))
+    steps[5 * s + 4] = Math.max(steps[5 * s + 4], fits, ...made)
   })
 }
 

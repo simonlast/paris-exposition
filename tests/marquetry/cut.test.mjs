@@ -590,20 +590,24 @@ test('No step of a bush sticks out of it, and the roughest fills about as much',
   assert.ok(made.top.length && made.steps.length, 'it gets simpler')
   assert.ok(beyond <= mostBeyond, `${beyond} beyond`)
   assert.ok(covers >= leastCovered && covers < 1.5, `covers ${covers}`)
-  // Nor is a leaf more than six dots larger than one of its own, wherever it is drawn.
+  // Nor is a leaf more than six dots larger than one of its own, or eight where all of the bush fits into a picture.
   measured(made, p, new Float32Array(p.length), 1, [], true)
   const given = p.length / 3
   const at = (v) => (v < given ? p.subarray(3 * v) : made.stand.subarray(3 * (v - given)))
   const long = (a, b) => Math.hypot(...[0, 1, 2].map((c) => a[c] - b[c]))
   const own = (v) => p.subarray(3 * (v < given ? v : made.like[v - given]))
-  for (const dot of [0.002, 0.005, 0.01, 0.02])
-    for (const i of chosen(made, dot))
+  const most = { 0.002: 6, 0.005: 6, 0.01: 6, 0.02: 6, 0.03: 8, 0.04: 8 }
+  let largest = 0
+  for (const [dot, allowed] of Object.entries(most))
+    for (const i of chosen(made, +dot))
       for (let t = made.first[i]; t < made.first[i] + made.count[i]; t += 3)
         for (let k = 0; k < 3; k++) {
           const [a, b] = [made.index[t + k], made.index[t + ((k + 1) % 3)]]
           const more = (long(at(a), at(b)) - long(own(a), own(b))) / dot
-          assert.ok(more < 6.01, `${more} dots larger at ${dot}`)
+          assert.ok(more < allowed + 0.01, `${more} dots larger at ${dot}`)
+          largest = Math.max(largest, more)
         }
+  assert.ok(largest > 6.01, `far off up to ${largest}`)
 })
 
 test('The small marks of a large thing stay for as long as they can be seen', () => {
