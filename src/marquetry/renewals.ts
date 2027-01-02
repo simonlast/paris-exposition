@@ -1,3 +1,6 @@
+// So often in a row in any case.
+const often = 6
+
 /**
  * When a picture that is kept, such as the map of the sun, is drawn again because finer shapes have come.
  *
@@ -15,12 +18,14 @@ export function renewals() {
     since: (now: number) => now - last,
     /** Whether it may be drawn again now, if one shall come after `pause` at the soonest. `holes` can't wait longer. */
     due(now: number, pause: number, crowded: boolean, holes = false) {
-      const least = holes || !crowded ? pause : pause * 2 ** Math.min(8, Math.max(0, row - 6))
+      const least = holes || !crowded ? pause : pause * 2 ** Math.min(8, Math.max(0, row - often))
       if (now - last < least) return false
       row = now - last > 4 * least || !crowded ? 1 : row + 1
       last = now
       return true
     },
+    /** Whether the next one comes as soon as it may, and not ever more seldom. Only then is it worth waiting for. */
+    soon: (crowded: boolean) => !crowded || row <= often,
     /** The eye is elsewhere all at once. */
     leapt: () => void (row = 0),
     /** The next one need not wait. */

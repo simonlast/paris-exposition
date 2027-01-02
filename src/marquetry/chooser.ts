@@ -1,3 +1,4 @@
+import { missesOf } from './misses.ts'
 import type { Repeats } from './again.ts'
 import type { Card } from './gl.ts'
 import { stretchOf, type Bends, type Stood } from './aim.ts'
@@ -1156,7 +1157,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
   // copies came, went or leapt. All else that changes can wait for the next choice.
   let stale = 0
   // Views that want to know when something they missed has come.
-  const waiting = new Set<(step: number) => void>()
+  const waiting = new Set<(step: number, state: number) => void>()
   store.reader = {
     moved(shape, i) {
       const one = known.get(shape)
@@ -1173,7 +1174,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       const state = shape.here[s] ? (shape.lean?.[s] ? 3 : 2) : shape.state[s] ? 1 : 0
       const was = steps.whole()[8 * (one.step + s) + 5]
       if ((was === 3) !== (state === 3)) binds(one, s)
-      if (state >= 2) for (const tell of waiting) tell(one.step + s)
+      for (const tell of waiting) tell(one.step + s, state)
       steps.whole()[8 * (one.step + s) + 5] = state
       // Until it says for whom it waits nobody has to ask for it.
       steps.real()[8 * (one.step + s) + 6] = state === 1 ? 1e30 : 0
@@ -1929,15 +1930,13 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
    * is chosen for one after the other all stays in use.
    */
   function view(share = 1, kept = false, bare = false, called = '', gathers = false) {
-    const missing = new Set<number>()
-    const follow = (step: number) => void (missing.delete(step) && told.came++)
-    if (kept) waiting.add(follow)
+    const missing = missesOf(() => void told.came++)
+    if (kept) waiting.add(missing.turned)
     function miss(got: Uint32Array) {
       for (let i = 0; i < Math.min(got[2], asks); i++) {
         const step = got[header + most + 2 * i]
-        const one = holder(step)
-        if (one.shape.here[step - one.step]) told.came++
-        else missing.add(step)
+        const { shape, step: first } = holder(step)
+        missing.miss(step, !!shape.here[step - first], shape.state[step - first])
       }
     }
     const lists = listsOf(share, bare)
@@ -2007,7 +2006,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       short: false,
       // Whether the last choice was larger than any list on this card, so that the rest is missing.
       cut: false,
-      // For a view that is kept: steps that were missed and have come since this was 0.
+      // For a view that is kept: steps that were missed and have come, or were given up, since this was 0.
       came: 0,
       /** How many times coarser everything was when it was chosen last. */
       strain: 1,
@@ -2320,8 +2319,8 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         slots: lists.picture(),
         need: lists.need,
       }),
-      /** How many steps that the last picture lacked have still not come. */
-      lacks: () => missing.size,
+      /** How many steps that the last picture lacked are still on their way. */
+      lacks: missing.many,
       /** Give back what it takes on the card. */
       end() {
         views.delete(mine)
@@ -2329,7 +2328,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         past.destroy()
         lists.end()
         before?.end()
-        waiting.delete(follow)
+        waiting.delete(missing.turned)
         idle.delete(giveBack)
       },
     }

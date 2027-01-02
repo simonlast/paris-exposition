@@ -2226,7 +2226,13 @@ export function* joining(
     // Most of the map throws its shadows where the picture doesn't show them. After a leap what does show comes
     // right behind the picture itself, and all else only then, also for whoever turns round meanwhile. It is chosen
     // before the map, as in one picture each step is asked for once, by whoever misses it first.
-    const shows = unfinished() || leaps() || (justLanded() && views!.sun.lacks() > 0)
+    // It stays for as long as the place counts as new, or what all of the map waits for would stand in for it.
+    const shows = leaps() || justLanded()
+    // What the last place lacked is nothing to this one.
+    if (sun && views!.cast && leaps()) {
+      views!.cast.end()
+      views!.cast = undefined
+    }
     if (sun && walker && !unseen && !probe?.sameRank && shows) {
       const all = planes.slice()
       onlyShadeOf(walker, camera)
@@ -2264,13 +2270,15 @@ export function* joining(
   // For so many pictures after a leap what stands elsewhere waits, or a place that never gets whole would keep it
   // from coming.
   const justLanded = () => frames - landed < aloneAtMost
-  /** Whether a shadow in the picture still lacks shapes after a leap, or the map hasn't been drawn with them. */
+  /** Whether shapes for a shadow in the picture are still on their way after a leap, or the map is yet to be drawn with them. */
   function castLacks() {
     const cast = views?.cast
     return (
       !!cast &&
       justLanded() &&
-      (cast.told.frame !== cast.told.chosen || cast.lacks() > 0 || cast.told.came > 0)
+      (cast.told.frame !== cast.told.chosen ||
+        cast.lacks() > 0 ||
+        (cast.told.came > 0 && shadows.soon(store!.crowded())))
     )
   }
   // Since when much that is in view is too rough, also where nobody has leapt, and whether the eye has the
@@ -3404,7 +3412,7 @@ export function* joining(
      * Whether a shadow in the picture may still get finer, before anybody sees it. The map is drawn
      * again every 15 pictures as long as it lacks something, and asks each time. If nothing is on its
      * way for it by the tenth, there is nothing more to wait for, whatever it may still lack.
-     * After a leap only what throws its shade into the picture counts.
+     * After a leap only what throws its shade into the picture counts, whatever else the map still asks for.
      */
     shadeLacks: () =>
       !!views &&
@@ -3417,7 +3425,8 @@ export function* joining(
      */
     shadeCrude() {
       const told = justLanded() ? views?.cast?.told : undefined
-      return told && told.rough > 0.01 * told.seen
+      // What only could be finer is waited for by `shadeLacks`.
+      return told && told.plain > 0.01 * told.seen
     },
     /** Whether shadows lacked something that has come since. */
     recast() {

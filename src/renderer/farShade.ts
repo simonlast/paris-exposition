@@ -9,18 +9,21 @@ export const shadeNear = 200
 const unseen = 6
 
 /**
- * Which of the squares that are still missing are asked for now: all whose shade is in view, in their
- * order, and while none of those is missing a few of the others, the nearest first. With `only` none of those.
+ * Which of the squares that are still missing are asked for now. `first` has those that come before others: all of
+ * a list at once, and the next list only once nothing in the one before is missing, as what is asked for together
+ * shares the line. Then a few of the others, the nearest first, or with `only` none of those.
  */
 export function squaresNext(
   missing: { i: number; away: number }[],
-  seen: number[],
+  first: number[][],
   underWay: Set<number>,
   only = false,
 ) {
   const lacks = new Set(missing.map(({ i }) => i))
-  const first = [...new Set(seen)].filter((i) => lacks.has(i))
-  if (first.length || only) return first.filter((i) => !underWay.has(i))
+  const now = first
+    .map((list) => [...new Set(list)].filter((i) => lacks.has(i)))
+    .find((list) => list.length)
+  if (now || only) return (now ?? []).filter((i) => !underWay.has(i))
   return [...missing]
     .sort((a, b) => a.away - b.away)
     .filter(({ i }) => !underWay.has(i))
