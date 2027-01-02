@@ -20,6 +20,7 @@ import {
 import { readPieces } from '../src/marquetry/file.ts'
 import { armLeaves, bender, reacher } from '../src/plants/armReach.ts'
 import { limbs } from '../src/plants/limbs.ts'
+import { covers } from '../tools/plants/crownSizes.mjs'
 import { everything, grown, plot } from './plants.mjs'
 
 const sample = (x, z) => ({ x, z, height: 12, width: 1, angle: 1.18 })
@@ -146,9 +147,6 @@ test('Each level of a crown and of its wood is further off than the last and cos
         one.error > last.error && one.corners * one.parts < last.corners * last.parts,
         form + ' ' + i,
       )
-      // Fewer leaves are so much larger that together they cover about as much, or a little less.
-      const cover = (one.parts * one.swell ** 2) / tree.count
-      assert.ok(cover > 0.65 && cover <= 1, `${form} covers ${cover}`)
     })
   }
   for (const form of [0, 4, 5]) {
@@ -165,6 +163,18 @@ test('Each level of a crown and of its wood is further off than the last and cos
   }
 })
 
+test('A crown gets neither denser nor thinner as it gets simpler', () => {
+  // A chestnut, a locust, the cedar and the slender yew.
+  for (const form of [0, 6, 5, 7]) {
+    const tree = grown[form]
+    const [whole, ...levels] = crownLevels(form, tree.count)
+    const all = covers(tree, whole, 1)
+    for (const level of levels.filter((_, k) => k % 4 === 3)) {
+      const share = covers(tree, level, level.swell) / all
+      assert.ok(Math.abs(share - 1) < 0.03, `${form} covers ${share} with ${level.parts} leaves`)
+    }
+  }
+})
 test('The pieces of a crown hold each leaf of a level once, and lie close together', () => {
   for (const form of [0, 2, 4, 5, 7]) {
     const tree = grown[form]
