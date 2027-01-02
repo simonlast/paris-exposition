@@ -55,7 +55,8 @@ export async function groundTextures() {
   const [colour, relief] = [stack('colour', true), stack('relief', false)]
   const [wearMap, zoneMap] = await Promise.all([
     loader.loadAsync('./ground/wear.jpg'),
-    loader.loadAsync(zonesURL, undefined, false),
+    // Distances that say where road, setts and walls begin. Blurred they would say something else.
+    loader.loadAsync(zonesURL, undefined, false, true),
   ])
   wearMap.wrapS = wearMap.wrapT = T.RepeatWrapping
   wearMap.anisotropy = 2
