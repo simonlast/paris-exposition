@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import * as T from 'three'
 import { treeLight } from '../src/plants/treeLight.ts'
 import { woodGeometry } from '../src/plants/treeMesh.ts'
-import { bendsAtMost, habitOf, limbsOf } from '../src/plants/treeCrown.ts'
+import { bendsAtMost, habitOf, limbsOf, woodOff } from '../src/plants/treeCrown.ts'
 import {
   crownGeometry,
   crownLevels,
@@ -174,6 +174,13 @@ test('A crown gets neither denser nor thinner as it gets simpler', () => {
       assert.ok(Math.abs(share - 1) < 0.03, `${form} covers ${share} with ${level.parts} leaves`)
     }
   }
+})
+test('No bough is left out where its gap shows, or what it carries hangs in the air', () => {
+  for (const form of grown.keys())
+    limbsOf(form).forEach(([thinnest], k) => {
+      // Twigs hide among leaves.
+      if (thinnest > 0.01) assert.ok(thinnest <= woodOff[k], `${form}: ${thinnest} at ${woodOff[k]}`)
+    })
 })
 test('The pieces of a crown hold each leaf of a level once, and lie close together', () => {
   for (const form of [0, 2, 4, 5, 7]) {
