@@ -867,7 +867,7 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1
 6. Some bars of the great screen end in mid-air, and its scraps of glass look scattered
 7. The steps have too few and too regular stripes, and the ground is blank and cloudy. At the right an urn and a blank wall stand where the photograph has a dark doorway and a fuller fence
 
-**Next:** The thin outlines of the sheets are weaker than in the photograph.
+**Next:** The screen is darker than on the plate. Since 2 January 2027 it mirrors what really stands opposite, and the plate was taken under an even, pale sky.
 
 ## A45532S
 
