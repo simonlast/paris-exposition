@@ -3,7 +3,7 @@
 import * as T from 'three'
 import { airLight } from '/src/renderer/air.ts'
 import { sunOnly } from '/src/renderer/cast.ts'
-import { hollowGLSL, hollowPass } from '/src/renderer/hollows.ts'
+import { hollowGLSL, hollowPass, seenThrough } from '/src/renderer/hollows.ts'
 import { streetShadows, sunUniforms } from '/src/renderer/shadow.ts'
 
 /** How much of the sun gets to some spots: 1 in the open, 0 in full shade. */
@@ -85,7 +85,7 @@ async function corners(renderer, scene, sun, read) {
   }
   sunUniforms.sunLight.value = 5
   const hollows = hollowPass(uniforms)
-  hollows.draw(renderer, side, side)
+  hollows.draw(renderer, camera, side, side)
   const shown = new T.Mesh(
     new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
@@ -96,15 +96,19 @@ async function corners(renderer, scene, sun, read) {
     }),
   )
   shown.frustumCulled = false
-  renderer.setRenderTarget(null)
-  renderer.render(shown, camera)
-  const rows = await read(side, side)
+  let rows
+  const look = async () => {
+    renderer.setRenderTarget(null)
+    renderer.render(shown, camera)
+    rows = await read(side, side)
+  }
   const at = (...spot) => {
     const { x, y } = new T.Vector3(...spot).project(camera)
     const [u, v] = [x, y].map((n) => Math.round((n / 2 + 0.5) * side - 0.5))
     return rows[4 * (side * v + u)] / 255
   }
-  return {
+  await look()
+  const open = {
     wall: at(-1, 1.3, 0),
     ground: at(0, 0, 0.9),
     shaded: at(0.46, 1.3, 0),
@@ -112,4 +116,12 @@ async function corners(renderer, scene, sun, read) {
     foot: at(-0.8, 0, 0.05),
     beyond: at(-0.8, 0, 0.7),
   }
+  // One pane before the right half, and one behind the whole wall.
+  const panes = new T.InstancedMesh(new T.PlaneGeometry(), new T.MeshBasicMaterial(), 2)
+  panes.setMatrixAt(0, new T.Matrix4().makeScale(1, 3, 1).setPosition(0.7, 1, 0.5))
+  panes.setMatrixAt(1, new T.Matrix4().makeScale(9, 9, 1).setPosition(0, 1, -1))
+  seenThrough(panes)
+  hollows.draw(renderer, camera, side, side)
+  await look()
+  return { ...open, paned: at(0.46, 1.3, 0), before: at(-0.8, 0, 0.05) }
 }
