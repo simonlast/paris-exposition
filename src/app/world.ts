@@ -267,11 +267,10 @@ export async function world(
         .then((steps) => steps && apart.expect(steps))
         .catch(() => {})
     const { all, late, room } = await apart.opened
-    // Most of what any place needs comes to this machine from now on, the roughest first, whenever nobody needs the
-    // line: while the page builds it is empty for seconds, and as long as somebody looks about. The shade of the
-    // whole fair goes before it, 24 MB, as a place without it looks wrong and not only coarse. An eye sees as far
-    // across as up in 0.96 of the distance.
-    if (!thrifty) apart.ahead((quality.ahead * quality.error) / (viewHeight * 0.96), shadeFiles)
+    // What stays on the card (`stays`) comes to this machine from now on, whenever nobody needs the line. While
+    // the page builds the line is empty for seconds. The shade of the whole fair goes first, 24 MB, as a place
+    // without it looks wrong and not only coarse. An eye sees as far across as up in 0.96 of the distance.
+    if (!thrifty) apart.ahead((quality.from * quality.error) / (viewHeight * 0.96), shadeFiles)
     // What neither shows from the gate nor stands near it comes once the first view is there. Whoever
     // begins elsewhere, or draws without the card's lists, needs all of it now.
     const bringRest = () => apart.fill(half)

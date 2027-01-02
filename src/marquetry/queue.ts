@@ -72,7 +72,10 @@ const together = 400_000
 // What is missed so many times as much goes ahead of the rest also on the line.
 const sooner = 8
 const guess = 300_000
-export class Dropped extends Error {}
+/** Nothing is wrong then, so it goes by the name of a fetch that was called off. */
+export class Dropped extends Error {
+  name = 'AbortError'
+}
 
 export function lineOf({
   flight = 4_000_000,

@@ -11,6 +11,9 @@ export const foremost = 1e5
 /** How much less than the eye's own picture all else counts until that is there: next to nothing. With
  * a quarter, a new place had three times as many bytes sent before its picture was whole. */
 export const waiting = 1 / 64
+/** How much is missed what nobody misses yet but may some day: less than all that any view asks for, a mirror beside an
+ * unfinished picture too (`weightOf`). At 2 it took the line from the shade that the door waited for. */
+export const someday = 0.005
 /** So many pictures after a leap a new place has first claim to the line and the card. */
 const settles = 60
 

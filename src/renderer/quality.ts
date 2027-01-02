@@ -43,12 +43,6 @@ const at = (dial: number) => ({
    * minute and stays: 1.6 GB, some 200 MB on the line. Twice as fine from twice as far off is as much.
    */
   from: 90 * dial,
-  /**
-   * And what anybody needs of what is this far away or more comes to the visitor's disk while the line is free,
-   * some 560 MB. A place needs 34 MB of shapes, and with 90 m only 7 would be left to fetch where somebody goes, with
-   * this less than 1 (the middle of 289 places).
-   */
-  ahead: 10 * dial,
   /** Every picture takes in so many bytes of shapes, whether one moves or stands. */
   each: 1.5e6,
   /** So many bytes of what lies on the card are kept in the page as well. */
