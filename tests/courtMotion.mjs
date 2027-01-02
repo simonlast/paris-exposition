@@ -1,6 +1,5 @@
 // Run from the project root. A frozen frame should reproduce exactly after
 // submillimetre strafing. Also bound the high-frequency tail on the full image.
-import { checkPane } from './reflectedPane.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
@@ -26,7 +25,6 @@ function wallPairs(view, panel = false) {
     glass: {
       pomone: {
         material: new T.ShaderMaterial(),
-        street: { map: { value: null }, on: { value: false } },
       },
     },
   })
@@ -139,7 +137,6 @@ try {
         const line = (j) => get(x, j) * (1 - t) + get(x + 1, j) * t
         return line(y) * (1 - r) + line(y + 1) * r
       }
-      window.paneTest = { draw, read, luma }
       let prior
       return views.flatMap(({ view, pairs, name }) =>
         Array.from({ length: 10 }, (_, i) => {
@@ -188,7 +185,6 @@ try {
       ],
     },
   )
-  await checkPane(page)
   assert.equal(samples.length, 40)
   assert.deepEqual(errors, [])
   console.table(samples)

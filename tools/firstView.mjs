@@ -168,7 +168,7 @@ try {
       const { world } = await import('/src/app/world.ts')
       const { parts } = await import('/tools/perfScene.js')
       const view = { x: 0, z: 55, y: 1.62, yaw: 0, pitch: 3 }
-      const draw = await world(document.querySelector('#view'), undefined, undefined, view)
+      const draw = await world(document.querySelector('#view'), undefined, view)
       for (const { meshes } of Object.values(parts()))
         for (const o of meshes) {
           let own = o.onBeforeRender
