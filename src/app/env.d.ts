@@ -51,12 +51,6 @@ declare module 'virtual:crowns' {
   export default parts
 }
 
-// The volume of bounced light in the open air, from tools/packedFiles.mjs.
-declare module 'virtual:bounce' {
-  const url: string
-  export default url
-}
-
 // All shapes in pieces (src/marquetry/library.ts), from tools/library.mjs. Empty unless
 // the site is built with MARQUETRY=1.
 declare module 'virtual:library' {

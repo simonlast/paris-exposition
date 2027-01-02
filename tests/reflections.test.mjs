@@ -107,6 +107,22 @@ test('Those planes come first that send most light to the eye, whatever they are
   const { eye, view } = look([0, 1.7, 5], [0, 2, 20])
   assert.equal(wishes(planes, eye, view).length, 0, 'nothing is behind the eye')
 })
+test('Close to a row a pane keeps its mirror though another of its plane stands further out', () => {
+  const planes = planesOf(
+    street([
+      [8.5, 2, 0, 3, 3, -Math.PI / 2],
+      [8.8, 2, 5, 3, 3, -Math.PI / 2],
+    ]).shiny,
+  )
+  assert.equal(planes.length, 1)
+  for (const x of [8.4, 8.49, 8.51, 8.6, 8.7]) {
+    const { eye, view } = look([x, 1.7, 3], [8.9, 1.8, 4.5])
+    const [wish] = wishes(planes, eye, view)
+    assert.ok(wish?.gives > 0.01, `${x}: ${wish?.gives}`)
+    // And it lies where that pane is, so that its mirrored world isn't cut off behind the eye.
+    assert.ok(Math.abs(wish.offset + 8.8) < 1e-6)
+  }
+})
 test('A mirror comes and goes by how much it sends, little by little', () => {
   const room = 2
   let before

@@ -10,7 +10,7 @@ Held against light traced for every dot, on the bridge at (3, -5) looking north-
 
 ## What a cell holds
 
-Eight bytes: how bright and which colour the light is, whether the cell is known, where most of the light comes from, and how much bluer it is from above. A face takes `mean × (1 + 2 × way · normal)`, the first two bands of a sphere's harmonics. A dot asks half a cell before its face, or what lies behind the wall shines through.
+Eight bytes: how bright and which colour the light is, whether the cell is known, where most of the light comes from, and how much bluer it is from above. A face takes `mean × (1 + 2 × way · normal)`, the first two bands of a sphere's harmonics. A dot asks a whole cell before its face, so that only cells in front of it answer. At half a cell, as until 2 January 2027, a dark room made a black smudge over a shop on the bridge, and the day came through the walls of rooms (`npm run test:mirrors` keeps a wall of 10 cm).
 
 Two bands cannot hold a whole sphere of light, so they are made to be right where somebody asks. For each cell the light on faces towards all six sides is traced, and each side counts as much as faces stand there that look that way. The ground has the light of the ground to a tenth of a stop, and undersides of arches are as dark as they should be. In a cell with a wall in it, the side of the street comes from places in the street and the other from the room behind, so rooms no longer make dark spots on walls.
 
@@ -52,7 +52,13 @@ The page draws with it at `?air=<name>`.
 
 ## In rooms
 
-Rooms keep the few points of their own bake, except those named in `traced` in `src/renderer/bounce.ts`: so far only the Polish painted hall. The points there left its frieze and ceiling black, the cells fill them. All 45 rooms were drawn both ways on 27 December. Where a wall is thinner than a cell of half a metre, the day from behind it comes through in patches (Lalique's rooms, Pomone, the church, and as pale smudges under the ceiling of the Hall of Algeria), so those are worse with the cells. Look at a room both ways before naming it, and trace its square with this version of `air.py`, which asks indoor cells more often.
+Rooms have the light of the same cells as everything else. Until 2 January 2027 they had some volumes of their own (`tools/bounce.py`), which were traced with many more rays. When the page went over to the cells alone, the salon of the Collectionneur got a black cloud on one wall and a white-hot one beside it: few rays find the windows of a room, so neighbours differed by up to three times.
+
+So the light of the 48 rooms was carried over from those volumes into the cells of half a metre, one metre and two, with nothing traced anew. A cell with its middle in a room has the light of that room on all six sides, every other keeps what the street gives it. The sides with a wall close behind them count nine times, as they are the ones that faces ask for. Where a wall stands aslant to the cells, those in its notches belong to the room too.
+
+**Before a new trace of the fair** carry the rooms over again: their cells in the older store are better than what 16 places with 64 rays give. The volumes are still in `src/baked/bounce.bin`, and what read them in `git show 5616b3510:src/renderer/bounce.ts`.
+
+What something smooth mirrors comes from these cells as well: the light that comes from that side. It is stored as what falls on a face, so a direction has a part in π of it. Water and glass without a mirror of their own forgot that until 2 January 2027 and were three times too bright, milky. Held against the fair drawn in all directions from 25 pools and panes, the sum is now within a fifth of the truth, and a single direction mostly within a factor of two. A second store with the light of the street did that before, which knew nothing of rooms and laid a pale film on the polished wood of the dining room.
 
 ## Leaves
 

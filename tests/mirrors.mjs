@@ -1,5 +1,6 @@
 // Whether everything flat and shiny mirrors what really stands there: a pool, a window and a door in a made-up street,
-// held against the street itself on the far side of each. Needs a browser, but neither the fair nor a card: some
+// held against the street itself on the far side of each. And whether what has no mirror is as bright as it should be,
+// also beside a thin wall. Needs a browser, but neither the fair nor a card: some
 // seconds. `--webgpu` draws as a Mac does, `--gpu` on its card.
 //   node tests/mirrors.mjs [--webgpu] [--gpu]
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -60,6 +61,45 @@ try {
   for (const { name, share, all } of told)
     ok(share < 0.02, `${name}: ${(100 * share).toFixed(1)} % of ${all} dots show something else`)
   ok(told.length > 3, `${told.length} planes looked at`)
+
+  // What has no mirror shows the light of its place, and that never comes through a wall.
+  const room = await browser.newPage()
+  room.on('pageerror', (e) => ok(false, e.message))
+  await room.route('**/room.html*', (r) =>
+    r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Thin wall</title>' }),
+  )
+  await room.goto(server.resolvedUrls.local[0] + 'room.html?air=thin-wall')
+  const files = await room.evaluate(async () => {
+    const { storeOfLight } = await import('/tests/marquetry/thinWall.js')
+    const { start, store } = await storeOfLight()
+    return [Array.from(start), Array.from(store)]
+  })
+  for (const [i, name] of ['air.gz', 'store'].entries())
+    await room.route(`**/light/air/thin-wall/${name}`, (r) =>
+      r.fulfill({ contentType: 'application/octet-stream', body: Buffer.from(files[i]) }),
+    )
+  const { light, seen } = await room.evaluate(async () => {
+    const { besideThinWall, light } = await import('/tests/marquetry/thinWall.js')
+    const canvas = document.createElement('canvas')
+    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
+    const read = async (w, h) => {
+      const rows = new Uint8Array(4 * w * h)
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rows)
+      return rows
+    }
+    return { light, seen: await besideThinWall(canvas, gl, read) }
+  })
+  const near = (a, b) => Math.abs(Math.log2(a / b)) < 0.35
+  const brief = (v) => v.toFixed(3)
+  ok(
+    near(seen.inner, light.room),
+    `in a dark room a thin wall has ${brief(seen.inner)} of ${light.room}`,
+  )
+  ok(near(seen.outer, light.street), `in the street behind it ${brief(seen.outer)} of ${light.street}`)
+  ok(
+    near(seen.mirror, seen.white),
+    `under an even sky a mirror shows ${brief(seen.mirror)}, white paint ${brief(seen.white)}`,
+  )
 } finally {
   await browser.close()
   await server.close()

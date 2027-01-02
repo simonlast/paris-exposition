@@ -38,11 +38,6 @@ const at = (dial: number) => ({
   mirrors: 640 * Math.sqrt(dial),
   /** In how many planes of water or glass a picture is mirrored at most. Each is a pass through the fair. */
   planes: Math.max(1, Math.round(2 * Math.sqrt(dial))),
-  /**
-   * From this roughness down a surface asks what stands on the side it mirrors: three looks at the traced light.
-   * Without it dark polished columns mirrored open sky all the way down, in pale upright bars.
-   */
-  polish: 0.55,
   /** So many bytes on the card for shapes, and for pictures before those far away get smaller. */
   shapes: 2 ** 31,
   pictures: 7e8 * Math.max(1, dial),

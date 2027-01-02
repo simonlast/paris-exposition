@@ -95,11 +95,6 @@ try {
         /vec3 iblRadiance = getIBLRadiance\([^;]*;/,
         'vec3 iblRadiance=geometryNormal;',
       )
-    const bounce = (f) =>
-      f.replace(
-        /vec4 traced=indirectLight\([^;]*;/,
-        'vec4 traced=vec4(probeN,1.);covered=1.;mirrored=vec3(1.);',
-      )
     const air = (f) => {
       const at = f.lastIndexOf('void main')
       return f.slice(0, at) + f.slice(at).replace(/gl_FragColor\.rgb=throughAir\([^;]*;/, '')
@@ -113,9 +108,8 @@ try {
       'as drawn': (f) => f,
       'no sun shadow': shadow,
       'no reflections': mirror,
-      'no bounced light': bounce,
       'no haze': air,
-      'none of these': (f) => air(bounce(mirror(shadow(f)))),
+      'none of these': (f) => air(mirror(shadow(f))),
       'flat colour': plain,
     }
     let salt = 1000 + Math.floor(Math.random() * 8000)

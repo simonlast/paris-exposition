@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { airLightGLSL, airUniforms } from '../light/air.ts'
 import { lasting, openings, softer, sparser } from './joined.ts'
+import bounceGrid from '../baked/bounceGrid.json' with { type: 'json' }
 import { paneMasks } from './paneMask.ts'
 import { quality } from './quality.ts'
 import { renderStatic } from './staticBatches.ts'
@@ -55,7 +56,7 @@ const rows = even(quality.mirrors)
 const sheet = { wide: even(quality.mirrors * 2.4), high: even(quality.mirrors * 1.4) }
 // What sends less than so much of the picture's light shows the soft light of the place alone, and from twice as much on
 // its mirror alone.
-const least = 0.001
+const least = 0.0005
 
 const list = <V>(make: () => V) => Array.from({ length: most }, make)
 export const mirrorUniforms = {
@@ -69,6 +70,7 @@ export const mirrorUniforms = {
   mirrorHas: { value: list(() => new T.Vector3()) },
 }
 
+const { sky } = bounceGrid
 /** For fragment shaders. Ask \`mirrored\`, or the pieces that it is made of. */
 const mirrorGLSL = `
 uniform sampler2D mirrorSheet,mirrorDeep;
@@ -104,15 +106,17 @@ vec2 mirrorMeets(int i,vec3 at,vec3 straight,vec3 ray){
 #ifndef SOFT
 //STORED
 #endif
-// The light of the place from one side.
+const vec3 openSky=vec3(${sky.join()});
+// What stands on one side, from the light of the place: as bright as all that falls on a face turned there, spread
+// over the half round that it comes from.
 vec3 storedLight(vec3 at,vec3 ray){
+  vec3 falls=openSky;
   #ifdef SOFT
     vec4 got;
     float known=softLight(at,ray,got);
-    return mix(vec3(.42,.5,.6),got.rgb,known);
-  #else
-    return vec3(.42,.5,.6);
+    falls=mix(falls,got.rgb,known);
   #endif
+  return falls*.3183;
 }
 // How many dots of its mirror so many metres of it are, or 0 without one.
 float mirrorSoft(vec3 at,vec3 face,float wide){
@@ -276,7 +280,15 @@ export function narrow(
 /** Schlick's approximation: how much of the light comes back at this angle. */
 const sent = (straight: number, head: number) => straight + (1 - straight) * (1 - Math.min(1, head)) ** 5
 
-type Wish = { one: Own; part: T.Box2; parts: T.Box2[]; gives: number; sends: number }
+type Wish = {
+  one: Own
+  /** Where the foremost of its pieces that the eye sees lies. Close to a row of panes some stand behind the eye. */
+  offset: number
+  part: T.Box2
+  parts: T.Box2[]
+  gives: number
+  sends: number
+}
 /** What each plane gives to a picture, those first that give most. */
 export function wishes(
   planes: Own[],
@@ -291,21 +303,26 @@ export function wishes(
     beyond = new T.Vector2()
   const found: Wish[] = []
   for (const one of planes) {
-    const ahead = from.dot(one.normal) - one.offset
-    if (ahead < 0.01 || !view.intersectsBox(one.box) || one.hidden?.(eye, view)) continue
+    const stands = from.dot(one.normal)
+    if (!view.intersectsBox(one.box) || one.hidden?.(eye, view)) continue
     beyond.set(1 + one.astray * elements[0], 1 + one.astray * elements[5])
     const part = new T.Box2(),
       parts: T.Box2[] = []
     let gives = 0,
-      fills = 0
+      fills = 0,
+      offset = -Infinity
     one.pieces.forEach((piece, i) => {
       const box = one.boxes[i]
-      if (!view.intersectsBox(box) || hidden(box)) return
+      // Panes of a row lie a little in front of and behind each other, and close by only some are seen.
+      const lies = piece[0].dot(one.normal),
+        ahead = stands - lies
+      if (ahead < 0.01 || !view.intersectsBox(box) || hidden(box)) return
       const seen = seenOf(piece, clip, beyond)
       if (!seen) return
       const away = Math.max(ahead, box.getCenter(middle).distanceTo(from))
       gives += seen.share * sent(one.sends[i], ahead / away)
       fills += seen.share
+      offset = Math.max(offset, lies)
       // In the mirror left and right have changed places.
       const { min, max } = seen.box
       const own = new T.Box2(new T.Vector2(-max.x, min.y), new T.Vector2(-min.x, max.y))
@@ -316,7 +333,7 @@ export function wishes(
       parts.push(own)
       part.union(own)
     })
-    if (gives > least) found.push({ one, part, parts, gives, sends: gives / fills })
+    if (gives > least) found.push({ one, offset, part, parts, gives, sends: gives / fills })
   }
   return found.sort((a, b) => b.gives - a.gives)
 }
@@ -407,21 +424,21 @@ export function reflections(all: Shiny[], layers: number[]) {
     const onto = room(renderer),
       clears = renderer.autoClear
     renderer.autoClear = true
-    const ends = chosen.map(({ one, part, parts, sends, has }, n) => {
+    const ends = chosen.map(({ one, offset, part, parts, sends, has }, n) => {
       const i = held.indexOf(one),
         camera = cameras[i],
         { w, h, y } = sizes[n],
-        from = one.offset + (one.rim ?? 0)
+        from = offset + (one.rim ?? 0)
       // Between two windows of a row stands a wall. What only that could show isn't sent.
       parts.forEach((own, k) => {
-        behind(eye, one.normal, one.offset, camera)
+        behind(eye, one.normal, offset, camera)
         narrow(camera, own, one.normal, from)
         ;(windows[i][k] ??= new T.Frustum()).setFromProjectionMatrix(
           lens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
           camera.coordinateSystem,
         )
       })
-      behind(eye, one.normal, one.offset, camera)
+      behind(eye, one.normal, offset, camera)
       narrow(camera, part, one.normal, from)
       const looks = windows[i].slice(0, parts.length)
       const image = new T.Vector3().setFromMatrixPosition(camera.matrixWorld)
@@ -446,7 +463,7 @@ export function reflections(all: Shiny[], layers: number[]) {
       renderStatic(renderer, scene, camera)
       return () => {
         mirrorProject.value[i].multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-        mirrorPlane.value[i].set(one.normal.x, one.normal.y, one.normal.z, one.offset)
+        mirrorPlane.value[i].set(one.normal.x, one.normal.y, one.normal.z, offset)
         mirrorPart.value[i].set(0, y / sheet.high, w / sheet.wide, h / sheet.high)
         mirrorHas.value[i].set(has, one.stepped, (h / 2) * camera.projectionMatrix.elements[5])
       }

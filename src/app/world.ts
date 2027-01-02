@@ -18,10 +18,8 @@ import { loadReliefs } from '../places/italy/reliefs'
 import lightStatues from 'virtual:statues'
 import * as smallPictures from 'virtual:small-pictures'
 import { lateStatues, loadSculpture, sculpture } from '../kit/sculpture'
-import { loadBounce } from '../renderer/bounce'
 import { airWalk, expectAir, loadAir, softTone } from '../light/air.ts'
 import { crownLight, loadCrownLight } from '../light/crowns'
-import bounceURL from 'virtual:bounce'
 import crownParts from 'virtual:crowns'
 import treesURL, { whole as wholeTrees } from 'virtual:trees'
 import { withEarly } from '../loading/early'
@@ -246,7 +244,7 @@ export async function world(
     const go = async (place: string): Promise<Known> => {
       // Behind most of what the page can't begin without, but beside the heads of all shapes: one file
       // alone comes at half the speed of the line while the page is busy.
-      if (fromTheGate) await Promise.all([fair, volumes])
+      if (fromTheGate) await Promise.all([fair, sheltered])
       const known = await apart.goTo(place, fromTheGate)
       if (known.drawn) return known
       return { steps: (await stepsAt(knownPlaces, opening!)) ?? new Map() }
@@ -287,7 +285,7 @@ export async function world(
       free: apart.free,
     }
   })
-  const volumes = behind(() => Promise.all([loadShelter(shelterURL), loadBounce(bounceURL)]))
+  const sheltered = behind(() => loadShelter(shelterURL))
   // It comes after the shapes of the first picture, and until it is there the leaves have live light. The
   // door waits for that of all trees in view, so at the gate it goes before the last touch of the shapes.
   // Trees behind the visitor and far to the sides get theirs once the door is open, while the pictures of
@@ -308,11 +306,11 @@ export async function world(
       firstPictures,
       Promise.all([
         opened.then((all): Promise<unknown> | undefined => (firstView ? all?.known : all?.came)),
-        volumes,
+        sheltered,
       ]),
     )
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
-  for (const one of [growing, begins, ground, fair, carved, opened, volumes]) one.catch(() => {})
+  for (const one of [growing, begins, ground, fair, carved, opened, sheltered]) one.catch(() => {})
   // The shade of the whole fair, asked for early: the first pictures need it, and the line is half empty now.
   const madeShade = core && shadeFiles.length ? shadeFromFiles(shadeFiles, roughShade) : undefined
   probe?.begin('renderer')
@@ -416,11 +414,11 @@ export async function world(
   )
   await turn()
   await inTurns(drawingAlike(scene))
-  probe?.begin('volumes wait')
-  const [shelter, bounce] = await volumes
+  probe?.begin('sky waits')
+  const shelter = await sheltered
   const install = await lighting
   probe?.end()
-  air.bind(scene, shelter, bounce)
+  air.bind(scene, shelter)
   const previous = new T.Matrix4()
   const frustum = new T.Frustum(),
     projection = new T.Matrix4()
