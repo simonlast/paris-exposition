@@ -233,18 +233,22 @@ export async function world(
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
   // All that is fetched from here on stands in one line, which is in a worker (queue.ts).
   const inLine = gathering()
-  picturesIn(lineAt(inLine.join()))
+  // Pictures join it once it is open. The trees need some of theirs before that, and it opens only behind the trees.
+  const open = (into: Parameters<typeof inLine.open>[0]) => {
+    inLine.open(into)
+    picturesIn(lineAt(inLine.join()))
+  }
   const opened = behind(async () => {
     if (!core || !pieces.length) {
       const line = lineOf()
-      inLine.open((port) => letIn(line, port))
+      open((port) => letIn(line, port))
       return
     }
     const first = unzipBeside(pieces[0])
     // Some places have a file with all that is drawn there.
     const place = fromTheGate ? firstView : opening && nearest(knownPlaces, opening)?.[5]
     const apart = readingApart(pieces, first, byWebGPU && !probe?.lists, true)
-    inLine.open(apart.join)
+    open(apart.join)
     // Whoever comes back to where they stood last has a list of their own. The site has some for
     // where others often come.
     const go = async (place: string): Promise<Known> => {
