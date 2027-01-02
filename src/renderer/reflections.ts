@@ -73,6 +73,20 @@ export const mirrorUniforms = {
 }
 
 const { sky } = bounceGrid
+/** The second answer alone, for finishes that have the light of their place already. */
+export const storedGLSL = `const vec3 openSky=vec3(${sky.join()});
+// What stands on one side, from the light of the place: as bright as all that falls on a face turned there, spread
+// over the half round that it comes from.
+vec3 storedLight(vec3 at,vec3 ray){
+  vec3 falls=openSky;
+  #ifdef SOFT
+    vec4 got;
+    float known=softLight(at,ray,got);
+    falls=mix(falls,got.rgb,known);
+  #endif
+  return falls*.3183;
+}
+`
 /** For fragment shaders. Ask \`mirrored\`, or the pieces that it is made of. */
 const mirrorGLSL = `
 uniform sampler2D mirrorSheet,mirrorDeep;
@@ -112,19 +126,7 @@ vec2 mirrorMeets(int i,vec3 at,vec3 straight,vec3 ray){
 #ifndef SOFT
 //STORED
 #endif
-const vec3 openSky=vec3(${sky.join()});
-// What stands on one side, from the light of the place: as bright as all that falls on a face turned there, spread
-// over the half round that it comes from.
-vec3 storedLight(vec3 at,vec3 ray){
-  vec3 falls=openSky;
-  #ifdef SOFT
-    vec4 got;
-    float known=softLight(at,ray,got);
-    falls=mix(falls,got.rgb,known);
-  #endif
-  return falls*.3183;
-}
-// How many dots of its mirror so many metres of it are, or 0 without one.
+${storedGLSL}// How many dots of its mirror so many metres of it are, or 0 without one.
 float mirrorSoft(vec3 at,vec3 face,float wide){
   int i=mirrorOf(at,face);
   return i<0 ? 0. : wide*mirrorHas[i].z/max(.1,distance(at,cameraPosition));

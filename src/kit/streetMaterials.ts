@@ -1,8 +1,6 @@
 import { Pictures } from '../renderer/pictures.ts'
 import veneerURL from '../places/bridge/shops/rosewood.webp?url'
 import { skyChart } from '../renderer/sky.ts'
-import diningURL from '../places/quays/dining-field.webp?url'
-import type { ProbeLayout } from '../renderer/probeAtlas'
 import acropoleURL from '../places/bridge/shops/acropole.webp?url'
 import bannerURL from './flags/badges.webp?url'
 import { createSoffitPaint } from '../places/bridge/shops/soffitPaint'
@@ -84,7 +82,6 @@ import {
   weilFinishes,
 } from '../places/bridge/shops/shopStock.ts'
 import linaSkyURL from '../baked/lina-sky.png?url'
-import { closeCity } from './kit'
 import { front } from '../ground/ground'
 import { scans } from '../ground/masonry.ts'
 import { mineral } from '../renderer/mineral'
@@ -97,10 +94,8 @@ import { cathedralGlass } from '../places/south/cathedralGlass.ts'
 import { sevresMarble } from '../places/south/sevresMarble.ts'
 import { mirrorStreet, polishScans } from '../places/south/galleryPolish.ts'
 import { shopGlass } from '../renderer/glass.ts'
-import { deck, eastAxis, eastCentral } from '../world/model'
 import { loadFalls, type Fall } from '../places/bridge/shops/closedShops.ts'
 import { archChart, archTile } from '../places/bridge/galleryOrnament.ts'
-import { pomoneReceiver } from '../light/walkProbes.ts'
 
 export async function streetMaterials(
   coats = loadFacade(),
@@ -175,7 +170,6 @@ export async function streetMaterials(
     pomonePaint,
     fascia,
     fasciaRelief,
-    diningField,
     veneer,
     facade,
     galleryStone,
@@ -234,7 +228,6 @@ export async function streetMaterials(
     loader.loadAsync(paintURL),
     loader.loadAsync(fasciaURL),
     loader.loadAsync(fasciaReliefURL),
-    loader.loadAsync(diningURL),
     loader.loadAsync(veneerURL),
     coats,
     loader.loadAsync('./south/gallery.webp'),
@@ -304,9 +297,6 @@ export async function streetMaterials(
       ),
     )
   }
-  diningField.colorSpace = T.SRGBColorSpace
-  diningField.generateMipmaps = false
-  diningField.minFilter = T.LinearFilter
   silk.colorSpace = T.SRGBColorSpace
   silk.anisotropy = 8
   banner.colorSpace = T.SRGBColorSpace
@@ -867,23 +857,12 @@ export async function streetMaterials(
   const border = mineral(groundMaps, front, 'border')
   veneer.wrapS = veneer.wrapT = T.RepeatWrapping
   veneer.anisotropy = 4
-  const delzaWall = eastAxis - eastCentral.half
   const daylight = new T.Color(0.42, 0.5, 0.6)
   const shopPane = shopGlass(smudge, daylight)
-  const probes = {
-    pomone: showcase(pomoneReceiver.x, pomoneReceiver.z, {
-      exposure: 0.4,
-      blur: 3.4,
-      fade: true,
-      receiver: new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius),
-    }),
-    // Only the metal of the sign uses this one.
-    delza: showcase(11.25, delzaWall + 0.06, { exposure: 0.43, size: 512, far: 2500, lift: 1.64 }),
-  }
   // What each shop glazes its window with. The flat ones share one glass.
   const pane = { material: secondaryGlass }
   const glass = {
-    pomone: probes.pomone,
+    pomone: pane,
     // Theirs is bent, so nothing collects it into the planes that mirror.
     delza: { material: shopPane },
     weil: { material: shopPane },
@@ -904,7 +883,6 @@ export async function streetMaterials(
     signStrip,
     glass,
     shopPane,
-    probes,
     facade,
     jambStone,
     linaStock,
@@ -969,7 +947,6 @@ export async function streetMaterials(
     ceramic,
     opal,
     sky: skyChart(sky),
-    diningField,
     relief,
     fold,
     cast,
@@ -986,136 +963,6 @@ export async function streetMaterials(
   }
 }
 export type Finishes = Awaited<ReturnType<typeof streetMaterials>>
-// A soft picture of the surroundings of one spot, for metal and for panes that
-// are not shop windows. Those are in renderer/glass.ts.
-export function showcase(
-  x: number,
-  z: number,
-  {
-    exposure,
-    blur = 0,
-    fade = false,
-    receiver,
-    size = 256,
-    far = 220,
-    lift,
-  }: {
-    fade?: boolean
-    receiver?: T.Sphere
-    /** Texels along each cube face. */
-    size?: number
-    far?: number
-    /** Height above the deck of the bridge. */
-    lift?: number
-    exposure: number
-    blur?: number
-  },
-) {
-  const target = new T.WebGLCubeRenderTarget(size, {
-    generateMipmaps: true,
-    minFilter: T.LinearMipMapLinearFilter,
-    colorSpace: T.SRGBColorSpace,
-  })
-  const camera = new T.CubeCamera(0.1, far, target)
-  camera.position.set(x, lift === undefined ? 3.22 : deck(x, z) + lift, z)
-  camera.layers.enable(closeCity)
-  const material = new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    uniforms: {
-      exposure: { value: exposure },
-      blur: { value: blur },
-      env: { value: target.texture },
-      cubeX: { value: 1 },
-      centre: { value: camera.position },
-    },
-    vertexShader: `varying vec3 p,n;
-   void main(){
-    mat4 t=modelMatrix*instanceMatrix;
-    p=(t*vec4(position,1.)).xyz;
-    n=normalize(mat3(t)*normal);
-    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
-   }`,
-    fragmentShader: `uniform float exposure, blur; uniform samplerCube env;uniform vec3 centre; uniform float cubeX;
-   varying vec3 p,n;
-   void main(){
-    vec3 eye=normalize(p-cameraPosition);
-    vec3 ripple=.00031*vec3(sin(p.y*9.+p.z),cos(p.x*15.+p.y*7.),sin(p.z*11.));
-    vec3 r=reflect(eye,normalize(n+ripple));
-    float d=min(14.,max(.01,p.y-1.48)/max(.0001,-r.y));
-    // A fixed level, not a bias: close to, a bias still shows the texels.
-    vec3 col=textureLod(env,(p+r*d-centre)*vec3(cubeX,1.,1.),blur).rgb;
-    col*=exposure;
-    float light=dot(col,vec3(.21,.72,.07));
-    float grazing=pow(1.-min(1.,abs(dot(eye,normalize(n)))),3.);
-    gl_FragColor=vec4(col*vec3(.84,.94,.99)+vec3(.012,.015,.015),clamp(.16+.54*grazing+.27*light,.12,.73));
-    ${fade ? 'gl_FragColor.a*=1.-smoothstep(28.,32.,distance(cameraPosition,centre));' : ''}
-    #include <colorspace_fragment>
-   }`,
-  })
-  const metals: T.MeshStandardMaterial[] = []
-  // The street as it was taken here, for other glass beside this one. None while it is being taken,
-  // so that no picture draws from itself, and none where this glass is out of sight.
-  const street = { map: { value: null as T.CubeTexture | null }, on: { value: false } }
-  function share() {
-    street.on.value = material.visible
-    street.map.value = material.visible ? material.uniforms.env.value : null
-  }
-  let captured = ''
-  function walking(cube: T.CubeTexture, layout: ProbeLayout) {
-    captured = 'walk'
-    material.uniforms.env.value = cube
-    // Three reflects X for prefiltered file environments. A raw
-    // camera atlas already has the handedness of a live capture.
-    material.uniforms.cubeX.value = layout === 'environment' ? -1 : 1
-    if (metals.length && layout !== 'environment')
-      throw Error('Prefiltered metals require environment layout')
-    for (const mat of metals) mat.envMap = cube
-  }
-  function prepare(
-    renderer: T.WebGLRenderer,
-    scene: T.Scene,
-    eye: T.PerspectiveCamera,
-    frustum: T.Frustum,
-    lighting: string,
-  ) {
-    material.visible =
-      camera.position.distanceToSquared(eye.position) < 32 * 32 && frustum.intersectsSphere(bounds)
-    look(renderer, scene, lighting)
-    share()
-  }
-  function look(renderer: T.WebGLRenderer, scene: T.Scene, lighting: string) {
-    const { visible } = material
-    // The shop metal can still be seen through a distant opening after
-    // the glass retires. A previous photograph's cube has a different sun.
-    if (!visible && lighting !== 'walk') {
-      for (const mat of metals) mat.envMap = scene.environment
-      return
-    }
-    if (captured === lighting) {
-      for (const mat of metals) mat.envMap = material.uniforms.env.value
-      return
-    }
-    if (!visible) return
-    material.uniforms.cubeX.value = 1
-    material.uniforms.env.value = target.texture
-    // Capture only the incident street light. Never feed the result back
-    // into its own cube capture when the archive changes the sun.
-    for (const mat of metals) mat.visible = false
-    street.on.value = false
-    street.map.value = null
-    try {
-      camera.update(renderer, scene)
-    } finally {
-      for (const mat of metals) mat.visible = true
-    }
-    for (const mat of metals) mat.envMap = target.texture
-    captured = lighting
-  }
-  const bounds = receiver ?? new T.Sphere(camera.position, 3.1)
-  return { material, prepare, metals, walking, street }
-}
-
 // A fine longitudinal grain follows the changing circumference of the folds.
 // Reuse one filtered field for surface relief, colour and specular breakup.
 function passementerie() {

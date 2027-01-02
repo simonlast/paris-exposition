@@ -28,6 +28,13 @@ export function silver(
   const each = Float32Array.from({ length: 4 * count }, (_, i) => [middle, grey, gentle, blur][i % 4])
   return pane.setAttribute('silver', new T.BufferAttribute(each, 4))
 }
+/** How much of the light a clear sheet sends back at an angle, from both its faces and again inside it. */
+export const sheetGLSL = `
+float sheetReflectance(float cosine){
+  float f=.04+.96*pow(1.-clamp(cosine,0.,1.),5.);
+  return 2.*f/(1.+f);
+}
+`
 // Panes of a row that hang a hand's breadth in front of or behind each other still share a mirror. It is right for
 // both, but ends where its own pieces end: when this was .6, glass under a shelf had that of the pane above it, and
 // was torn off at the shelf.
@@ -158,6 +165,34 @@ function describe(mesh: T.InstancedMesh, index: number) {
   return { facing, corners }
 }
 
+/** Glass with a relief, for `userData.relief` of its mesh: where its flat sheet lies along its own z, and how far the relief turns a ray. */
+export type Relief = { z: number; astray: number }
+/** The sheets of a scene that have a finish of their own, because they are pressed or cut. */
+function* reliefs(scene: T.Scene): Generator<Shiny> {
+  const found: T.InstancedMesh[] = []
+  scene.updateMatrixWorld()
+  scene.traverse((o) => {
+    if (o instanceof T.InstancedMesh && o.userData.relief) found.push(o)
+  })
+  for (const mesh of found) {
+    const { z, astray } = mesh.userData.relief as Relief
+    mesh.geometry.computeBoundingBox()
+    const { min, max } = mesh.geometry.boundingBox!
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m)
+      m.premultiply(mesh.matrixWorld)
+      const piece = [
+        [min.x, min.y],
+        [max.x, min.y],
+        [max.x, max.y],
+        [min.x, max.y],
+      ].map(([x, y]) => new T.Vector3(x, y, z).applyMatrix4(m))
+      const normal = new T.Vector3(0, 0, 1).transformDirection(m)
+      yield { normal, offset: piece[0].dot(normal), pieces: [piece], stepped, sends: 0.06, astray }
+    }
+  }
+}
+
 // Most shops made a plain sheet of their own. Whatever holds the same numbers counts as one shape.
 function sameShapes() {
   const found = new Map<string, T.BufferGeometry>(),
@@ -188,7 +223,7 @@ function sameShapes() {
  * shape. Returns the planes that they mirror in.
  */
 export function shopWindows(scene: T.Scene, glass: T.Material, material: T.Material) {
-  const shiny: Shiny[] = []
+  const shiny = [...reliefs(scene)]
   const taken = scene.children.flatMap((o) =>
     o instanceof T.Mesh && !(o instanceof T.InstancedMesh) && o.userData.shopGlass ? takePanes(o) : [],
   )
