@@ -8,7 +8,7 @@ import { addWater } from '../renderer/water.ts'
 import { rad } from '../world/model.ts'
 import { recordRelief } from '../loading/workshop/made.ts'
 import { quayStone } from '../places/city/quayStone.ts'
-import { flagstones, slabForm } from '../ground/masonry.ts'
+import { flagstones, knowsItsEdges, slabForm } from '../ground/masonry.ts'
 import { classify, tag, type Finish } from './finishes.ts'
 
 export const cream = 0xf3e6cd,
@@ -235,6 +235,12 @@ function place(
       paints.set(key, share && !share(key) ? blank : make())
       if (seed !== before) seeded.add(key)
       else if (key.startsWith('relief:')) recordRelief(key.slice(7), paints.get(key)!)
+      if (
+        key.startsWith('relief:flag-') &&
+        paints.get(key) !== blank &&
+        !knowsItsEdges(paints.get(key)!)
+      )
+        throw Error(key + ' has no measure of its own, see inOne in masonry.ts')
     }
     bins.set(id, {
       shape: paints.get(key)!,

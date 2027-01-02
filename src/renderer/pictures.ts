@@ -88,11 +88,6 @@ export async function betweenOf(url: string, flip: boolean, enough: number) {
   if (image?.width === width >> level && image.height === height >> level) return { image, level }
   image?.close()
 }
-/** How large a picture is where none is longer than `most` dots, or nothing for one that never comes small. */
-export function sizeUpTo(url: string, most: number) {
-  const [, , , width, height] = small?.places[nameOf(url)] ?? []
-  return width ? asShown({ width, height, level: 16 }, most) : undefined
-}
 /** Hands out what lies in a file as soon as it is there. A file that broke off is fetched again. */
 function asItComes(url: string): Slice {
   const parts: { from: number; bytes: Uint8Array<ArrayBuffer> }[] = []
