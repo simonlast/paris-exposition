@@ -1,18 +1,14 @@
-// Whether what windows mirror moves rightly with whoever walks past sideways. A made-up street, a
-// silvered pane and a clear one. After each step the picture is held against one whose mirrors were
-// all drawn from that very place. Needs a browser, but neither the fair nor a card: a minute or so. `--webgpu`
-// draws as a Mac does, `--gpu` on its card.
-//   node tests/mirrors.mjs [--webgpu] [--gpu] [--only=windows|pools] [--each]
+// Whether everything flat and shiny mirrors what really stands there: a pool, a window and a door in a made-up street,
+// held against the street itself on the far side of each. And whether what has no mirror is as bright as it should be,
+// also beside a thin wall. Needs a browser, but neither the fair nor a card: some
+// seconds. `--webgpu` draws as a Mac does, `--gpu` on its card.
+//   node tests/mirrors.mjs [--webgpu] [--gpu]
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { openBrowser } from './marquetry/browser.mjs'
 
 const gpu = process.argv.includes('--gpu') || process.argv.includes('--webgpu')
 mkdirSync('.test/mirrors', { recursive: true })
-const keep = (pictures) => {
-  for (const [name, picture] of Object.entries(pictures))
-    writeFileSync(`.test/mirrors/${name.replaceAll(' ', '-')}.jpg`, Buffer.from(picture, 'base64'))
-}
 const browser = await openBrowser()
 const server = await createServer({
   cacheDir: '.test/perf/vite-mirrors',
@@ -27,59 +23,83 @@ const ok = (fine, what) => {
 }
 try {
   const page = await browser.newPage()
-  page.setDefaultTimeout(300000)
   page.on('pageerror', (e) => ok(false, e.message))
   page.on('console', (m) => m.type() === 'error' && ok(false, m.text().slice(0, 600)))
+  page.on('console', (m) => m.type() === 'info' && console.log('    ', m.text()))
   await page.route('**/mirrors.html', (r) =>
     r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Mirrors</title>' }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'mirrors.html')
-  const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7)
-  for (const kind of only === 'pools' ? [] : ['large', 'front', 'folds']) {
-    const { panes, pictures } = await page.evaluate(
-      async ([gpu, kind]) => (await import('/tests/mirrors.js')).walkPast(gpu, kind),
-      [gpu, kind],
-    )
-    keep(pictures)
-    for (const { name, strays, dark, pale } of panes) {
-      const most = Math.max(...strays)
-      ok(
-        most < (name === 'a door' ? 0.06 : 0.04),
-        `${name}: at most ${(100 * most).toFixed(1)} % of it stands wrong after a step`,
-      )
-      // While each fold waited for its turn to be drawn, what was missing in it came and went.
-      const leap = Math.max(...strays.slice(1).map((v, i) => Math.abs(v - strays[i])))
-      if (name === 'a fold') ok(leap < 0.015, `${name}: ${(100 * leap).toFixed(1)} % changes at once`)
-      if (process.argv.includes('--each')) console.log(strays.map((v) => (100 * v).toFixed(1)).join(' '))
-      if (name !== 'silvered') continue
-      // On the plate of Chaussures Cécil the sky in the letters is 1.1 to 1.2 times as pale as the
-      // frosted glass round them, and the houses are half as bright. Live they were 0 and white.
-      ok(pale < 1.35, `silvered: the sky is ${pale.toFixed(2)} times as pale as the frosted glass`)
-      ok(dark > 0.42, `silvered: the houses are ${dark.toFixed(2)} times as bright`)
+  const { told, pictures } = await page.evaluate(async (gpu) => {
+    const { drawMirrors } = await import('/tests/marquetry/mirrors.js')
+    const canvas = document.createElement('canvas')
+    const over =
+      gpu && (await (await import('/src/marquetry/webgpu.ts')).openWebGPU(canvas, { show: false }))
+    const gl = over ? over.gl : canvas.getContext('webgl2', { antialias: false, alpha: false })
+    const read = async (w, h) => {
+      if (over) return (await over.read()).rows
+      const rows = new Uint8Array(4 * w * h)
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rows)
+      return rows
     }
-  }
-  const pool =
-    only === 'windows'
-      ? { pictures: {}, ways: [] }
-      : await page.evaluate(async (gpu) => (await import('/tests/mirrors.js')).roundPool(gpu), gpu)
-  keep(pool.pictures)
-  // One dot in a hundred lies at an edge that a photograph draws sharper. Before both mirrors were laid
-  // into one sheet, 1.5 to 1.7 % changed at once.
-  for (const { name, wrong, came } of pool.ways) {
-    const share = (v) => (100 * v).toFixed(1) + ' %'
-    const mean = wrong.reduce((sum, v) => sum + v, 0) / wrong.length
-    ok(
-      Math.max(...wrong) < 0.03,
-      `${name}: ${share(Math.max(...wrong))} of the water wrong at most, ${share(mean)} on average`,
+    const { told, pictures } = await drawMirrors(canvas, gl, read)
+    const shown = {}
+    for (const [name, dots] of Object.entries(pictures)) {
+      const flat = Object.assign(document.createElement('canvas'), { width: 320, height: 200 }),
+        over = flat.getContext('2d'),
+        image = over.createImageData(320, 200)
+      for (let y = 0; y < 200; y++)
+        image.data.set(dots.slice(1280 * y, 1280 * (y + 1)), 1280 * (199 - y))
+      for (let i = 3; i < image.data.length; i += 4) image.data[i] = 255
+      over.putImageData(image, 0, 0)
+      shown[name] = flat.toDataURL('image/png').split(',')[1]
+    }
+    return { told, pictures: shown }
+  }, gpu)
+  for (const [name, picture] of Object.entries(pictures))
+    writeFileSync(`.test/mirrors/${name.replaceAll(' ', '-')}.png`, Buffer.from(picture, 'base64'))
+  for (const { name, share, all } of told)
+    ok(share < 0.02, `${name}: ${(100 * share).toFixed(1)} % of ${all} dots show something else`)
+  ok(told.length > 3, `${told.length} planes looked at`)
+
+  // What has no mirror shows the light of its place, and that never comes through a wall.
+  const room = await browser.newPage()
+  room.on('pageerror', (e) => ok(false, e.message))
+  await room.route('**/room.html*', (r) =>
+    r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Thin wall</title>' }),
+  )
+  await room.goto(server.resolvedUrls.local[0] + 'room.html?air=thin-wall')
+  const files = await room.evaluate(async () => {
+    const { storeOfLight } = await import('/tests/marquetry/thinWall.js')
+    const { start, store } = await storeOfLight()
+    return [Array.from(start), Array.from(store)]
+  })
+  for (const [i, name] of ['air.gz', 'store'].entries())
+    await room.route(`**/light/air/thin-wall/${name}`, (r) =>
+      r.fulfill({ contentType: 'application/octet-stream', body: Buffer.from(files[i]) }),
     )
-    ok(Math.max(...came) < 0.014, `${name}: ${share(Math.max(...came))} changes at once in one picture`)
-    if (process.argv.includes('--each'))
-      console.log(
-        wrong.map((v) => (100 * v).toFixed(1)).join(' '),
-        '\n',
-        came.map((v) => (100 * v).toFixed(1)).join(' '),
-      )
-  }
+  const { light, seen } = await room.evaluate(async () => {
+    const { besideThinWall, light } = await import('/tests/marquetry/thinWall.js')
+    const canvas = document.createElement('canvas')
+    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
+    const read = async (w, h) => {
+      const rows = new Uint8Array(4 * w * h)
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rows)
+      return rows
+    }
+    return { light, seen: await besideThinWall(canvas, gl, read) }
+  })
+  const near = (a, b) => Math.abs(Math.log2(a / b)) < 0.35
+  const brief = (v) => v.toFixed(3)
+  ok(
+    near(seen.inner, light.room),
+    `in a dark room a thin wall has ${brief(seen.inner)} of ${light.room}`,
+  )
+  ok(near(seen.outer, light.street), `in the street behind it ${brief(seen.outer)} of ${light.street}`)
+  ok(
+    near(seen.mirror, seen.white),
+    `under an even sky a mirror shows ${brief(seen.mirror)}, white paint ${brief(seen.white)}`,
+  )
 } finally {
   await browser.close()
   await server.close()

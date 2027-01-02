@@ -61,7 +61,7 @@ import {
   sideCenterAt,
 } from '../../world/model'
 import type { Finishes } from '../../kit/streetMaterials'
-import { both, inMirrors } from '../../kit/kit'
+import { both } from '../../kit/kit'
 
 // A47154 resolves four 0.52 m intervals after the plain corner return.
 // Keep the deepest part of the last cut 5 mm clear of the end wall.
@@ -184,7 +184,6 @@ function batch(scene: T.Scene, layer: number, walls: ReturnType<typeof shopOcclu
     if (mat.transparent) return
     walls.register(mesh)
     standsStill(mesh)
-    inMirrors(mesh)
   }
   // Each panel retains its own projected-error decision and placement
   // in the render list, even when its immutable grid is shared.

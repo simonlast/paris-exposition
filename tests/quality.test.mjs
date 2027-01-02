@@ -22,15 +22,15 @@ test('one turn of the dial changes all together, and lower is never finer in any
     assert.ok(a <= b && b <= c, name)
     if (a < c) turned.push(name)
   }
-  for (const name of ['dots', 'error', 'shade', 'picture', 'mirrors', 'panes'])
+  for (const name of ['dots', 'error', 'shade', 'picture', 'mirrors', 'planes'])
     assert.ok(turned.includes(name), name)
 })
 test('at every place of the dial the sizes are ones that a card takes', () => {
   for (let dial = 0.25; dial <= 4; dial += 0.05) {
     const of = qualityFrom(`?quality=${dial}`)
     assert.ok(Number.isInteger(Math.log2(of.picture)) && of.picture >= 256 && of.picture <= 4096)
-    // The sheet of mirrors has rows of 1,024 dots.
-    assert.ok(of.mirrors <= 1024)
+    // The sheet that all mirrors lie in, a good two views wide (reflections.ts).
+    assert.ok(of.mirrors * 2.4 <= 4096)
     for (const n of Object.values(of)) assert.ok(Number.isFinite(n) && n > 0)
   }
   assert.deepEqual(qualityFrom('?quality=100'), qualityFrom('?quality=4'))

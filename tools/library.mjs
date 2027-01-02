@@ -125,7 +125,6 @@ export const soft = [
   'bridge/stucco-Diffuse.jpg',
   'bridge/stucco-nor_gl.jpg',
   'cecil.webp',
-  'city/kerbs.webp',
   'city/outskirts.webp',
   'plants/bark-slope.webp',
   'plants/bark.webp',

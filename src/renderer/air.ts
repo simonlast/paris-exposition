@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { skyExposure } from './shelter.ts'
-import { bounceUniforms, plainReflection } from './bounce.ts'
 import { airLightGLSL, airUniforms } from '../light/air.ts'
 import { airName } from '../light/name.ts'
 
@@ -68,11 +67,6 @@ vec3 veilLight(vec3 d){
   float down=smoothstep(.02,.45,-d.y)*smoothstep(12.,130.,cameraPosition.y);
   return skyHeld*horizonLight(d)*mix(vec3(1.),vec3(.66,.74,.86),down);
 }
-// The bright haze is outdoors. Air inside a room is as dim as the room, so a
-// surface that takes its light from a room's own probes has no veil before it.
-float roomAir=0.;
-// The share of a room's lantern that a surface reflects.
-float roomSky=0.;
 float aloft(){ return smoothstep(12.,130.,cameraPosition.y); }
 ${plainAir}`
 
@@ -85,7 +79,7 @@ export function airLight() {
     clearFor = { value: 90 },
     smoke = { value: 1 }
   const uniforms = { solarDirection, cloudCover, fairness, skyHeld, clearFor, smoke }
-  function bind(scene: T.Scene, shelter: T.Data3DTexture, bounce?: T.Data3DTexture) {
+  function bind(scene: T.Scene, shelter: T.Data3DTexture) {
     const processed = new Set<T.Material>()
     scene.traverse((obj) => {
       if (!(obj instanceof T.Mesh)) return
@@ -102,8 +96,8 @@ export function airLight() {
       const key = mat.customProgramCacheKey()
       const local = obj.geometry.hasAttribute('skyDiffuse')
       // Leaf cards integrate light through the blade themselves.
-      const traced = !!bounce && !(mat.alphaTest > 0)
-      mat.customProgramCacheKey = () => key + (local ? '-air-local' : '-air') + (traced ? '-bounce' : '')
+      const traced = !(mat.alphaTest > 0)
+      mat.customProgramCacheKey = () => key + (local ? '-air-local' : '-air') + (traced ? '-soft' : '')
       mat.onBeforeCompile = (s, renderer) => {
         previous.call(mat, s, renderer)
         Object.assign(s.uniforms, uniforms)
@@ -120,15 +114,10 @@ export function airLight() {
             s.fragmentShader = '#define LOCAL_SKY\nvarying float localSky;\n' + s.fragmentShader
           }
           s.uniforms.skyVolume = { value: shelter }
-          if (traced) {
-            s.uniforms.bounceVolume = { value: bounce }
-            if (airName) Object.assign(s.uniforms, airUniforms)
-          }
+          if (traced) Object.assign(s.uniforms, airUniforms)
           s.fragmentShader =
             'uniform highp sampler3D skyVolume;\n' +
-            (traced
-              ? '#define BOUNCE\n' + bounceUniforms + plainReflection + (airName ? airLightGLSL() : '')
-              : '') +
+            (traced ? airLightGLSL() : '') +
             s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)
         }
         s.vertexShader =
@@ -142,7 +131,7 @@ export function airLight() {
           )
         // Below zero the page asks for bare paint, to lay a photograph's own light on it. A finish that
         // brings its own daylight or cut-out leaves has paint like any other.
-        const paint = `#ifdef ${traced && !key.includes('-daylight') ? 'BOUNCE' : 'STANDARD'}
+        const paint = `#ifdef ${traced && !key.includes('-daylight') ? 'SOFT' : 'STANDARD'}
        if(smoke<0.) outgoingLight=diffuseColor.rgb*-smoke;
        #endif`
         s.fragmentShader =

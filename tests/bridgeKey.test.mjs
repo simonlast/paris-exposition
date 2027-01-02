@@ -160,7 +160,7 @@ test('Flower, apron, lower frame and upper rim each seat in the existing west ir
 test('Downstream allegories stand in the eye and in the water with one pose and surface', async () => {
   const { decodeGilding } = await import('../src/kit/gilding.ts')
   const { attachAllegories } = await import('../src/places/bridge/bridgeKey.ts')
-  const { closeCity, reflectedCity } = await import('../src/kit/kit.ts')
+  const { closeCity } = await import('../src/kit/kit.ts')
   const bytes = readFileSync(new URL('../src/kit/gilding.bin', import.meta.url))
   const { nymphs } = decodeGilding(
     bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
@@ -174,7 +174,7 @@ test('Downstream allegories stand in the eye and in the water with one pose and 
   assert.equal(figures.material, key.material)
   assert.deepEqual(figures.position.toArray(), [-21, 0, 2.2])
   assert.equal(figures.scale.x, 5.25)
-  assert.equal(figures.layers.mask, (1 << closeCity) | (1 << reflectedCity))
+  assert.equal(figures.layers.mask, 1 << closeCity)
   assert.ok(figures.castShadow && figures.receiveShadow)
   {
     const mesh = figures

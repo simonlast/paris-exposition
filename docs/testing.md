@@ -23,7 +23,7 @@ Test what the change touches, once. The whole set runs when branches are joined 
 | A building or garden                                    | `npm test -- <place>`, `npm run test:geometry`, `closeups.mjs --around`                               |
 | A shape built by a worker                               | `npm run check:ready`: the ready-made shapes are those the builders make                              |
 | `src/marquetry`                                         | `npm test -- marquetry`, `npm run test:renderer`, `npm run test:renderer -- hard`                     |
-| `src/renderer/glass.ts`                                 | `npm test -- glass`, `npm run test:mirrors`                                                           |
+| `reflections.ts`, `glass.ts`, `water.ts`, `river.ts`    | `npm test -- reflections`, `npm run test:mirrors`                                                     |
 | `src/renderer`, shaders                                 | `npm run test:renderer`, `node tools/pictures.mjs`, then pictures and times on the Mac mini           |
 | Interface                                               | `npm run build && npm run test:browser -- --quick` (1 min), `-- --touch`, `-- --archive`, `-- --tour` |
 | Loading, files of the build                             | `npm run build && node tests/stale.mjs`: as somebody who still has the last release's files           |
