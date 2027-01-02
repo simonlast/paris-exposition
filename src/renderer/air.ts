@@ -5,6 +5,7 @@ import { airName } from '../light/name.ts'
 
 // One horizon colour for the sky, water and solid geometry. The solar lobe
 // represents forward scattering by dust. Work in linear light.
+const bareTrial = typeof location === 'undefined' || !/[?&]own=1/.test(location.search)
 export const horizonGLSL = `
 uniform vec3 solarDirection;
 uniform float cloudCover;
@@ -99,7 +100,26 @@ export function airLight() {
       const traced = !(mat.alphaTest > 0)
       mat.customProgramCacheKey = () => key + (local ? '-air-local' : '-air') + (traced ? '-soft' : '')
       mat.onBeforeCompile = (s, renderer) => {
+        const { vertexShader, fragmentShader } = s
         previous.call(mat, s, renderer)
+        // TRIAL: nobody has a finish of their own. What moves corners stays.
+        if (
+          bareTrial &&
+          mat instanceof T.MeshStandardMaterial &&
+          traced &&
+          !/\bkept\b/.test(s.fragmentShader)
+        ) {
+          s.fragmentShader = fragmentShader
+          const had = new Set(vertexShader.split('\n').map((l) => l.trim()))
+          const moves = s.vertexShader
+            .split('\n')
+            .some(
+              (l) =>
+                !had.has(l.trim()) &&
+                /(transformed|mvPosition|gl_Position)(\.\w+)?\s*[-+*]?=[^=]/.test(l),
+            )
+          if (!moves) s.vertexShader = vertexShader
+        }
         Object.assign(s.uniforms, uniforms)
         // DELZA has its own finer per-vertex daylight integration.
         if (mat instanceof T.MeshStandardMaterial && !key.includes('-daylight')) {
