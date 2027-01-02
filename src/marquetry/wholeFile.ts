@@ -1,3 +1,4 @@
+import type { Line, Span } from './queue.ts'
 import type { Shelf } from './shelf.ts'
 
 // A browser keeps no file in its own store that would take more than an eighth of it, some 40 MB.
@@ -73,28 +74,6 @@ export async function wholeFile(
   })
 }
 
-/**
- * The same, but it goes on coming while nobody reads yet. A browser takes only so much of an answer that
- * waits to be read, and then the line stands still.
- */
-export function atOnce(stream: ReadableStream<Bytes>): ReadableStream<Bytes> {
-  const reader = stream.getReader()
-  return new ReadableStream<Bytes>({
-    start(out) {
-      const go = async () => {
-        for (;;) {
-          const { done, value } = await reader.read()
-          if (done) return out.close()
-          out.enqueue(value)
-        }
-      }
-      // What has come but was not read by then is lost with it, and comes step by step.
-      go().catch((error) => out.error(error))
-    },
-    cancel: (why) => reader.cancel(why),
-  })
-}
-
 /** Puts a file down from this part on as it passes. */
 function putting(url: string, shelf: Keeps, i: number) {
   const held = new Uint8Array(part)
@@ -132,143 +111,53 @@ const without = (first: number) =>
   })
 
 /**
- * An answer that breaks off goes on from where it stopped, up to so many times. Otherwise all that was
- * still to come of a large file is asked for step by step, and those who wait for it notice. While somebody
- * else is to have the line for themselves it is broken off on purpose, until what `held` gives is over.
+ * Brings a file in this line, part after part, which to whoever reads it is one answer. It goes on coming while
+ * nobody reads yet. `by` tells how much the part that begins there is missed.
  */
-export const lasting =
-  (
-    bring: typeof fetch = fetch,
-    pauses = [200, 1000, 3000],
-    held: () => Promise<unknown> | undefined = () => undefined,
-  ): typeof fetch =>
-  async (url, init = {}) => {
-    const [, first = 0, last = ''] =
-      /(\d+)-(\d*)/.exec(new Headers(init.headers).get('Range') ?? '') ?? []
-    const answer = await bring(url, init)
-    if (!answer.ok || !answer.body) return answer
-    const { status, headers } = answer
-    let at = status === 206 ? Number(first) : 0,
-      reader = answer.body.getReader() as ReadableStreamDefaultReader<Bytes>
-    const left = [...pauses]
+export const inLine =
+  (line: Line, by: (at: number) => number): typeof fetch =>
+  async (input, { headers, signal, cache } = {}) => {
+    const url = String(input),
+      range = /(\d+)-/.exec(new Headers(headers).get('Range') ?? '')
+    let next = range ? Number(range[1]) : 0
+    const ask = () => {
+      const span: Span = [next, (next += part)]
+      const one = line.ask(url, by(span[0]), { span, past: cache === 'no-store', open: true })
+      one.bytes.catch(() => {})
+      return one
+    }
+    // The next is asked for before one is there, as an answer takes a journey.
+    const coming = [ask(), ask()]
+    const stop = () => coming.forEach((one) => one.drop())
+    signal?.addEventListener('abort', stop)
+    const first = await coming[0].bytes
     const body = new ReadableStream<Bytes>({
-      async pull(out) {
-        for (;;)
-          try {
-            const wait = held()
-            if (wait) {
-              await reader.cancel().catch(() => {})
-              await wait
-              throw new DOMException('It goes on now', 'AbortError')
-            }
-            const { done, value } = await reader.read()
-            if (done) return out.close()
-            at += value.length
-            return out.enqueue(value)
-          } catch (error) {
-            const meant = (error as Error)?.name === 'AbortError' && !init.signal?.aborted
-            const pause = meant ? 0 : left.shift()
-            // Whoever stops it wants no more.
-            if (init.signal?.aborted || pause === undefined) throw error
-            if (!meant) console.warn(`Going on at ${at} of ${url}: ${error}`)
-            if (pause) await new Promise((done) => setTimeout(done, pause))
-            const from = at
-            // Where the line is still gone, the next try comes after the next pause.
-            const more = await bring(url, {
-              ...init,
-              headers: { Range: `bytes=${from}-${last}` },
-            }).catch(() => undefined)
-            // It broke off right at its end.
-            if (more?.status === 416) return out.close()
-            if (!more?.ok || !more.body) {
-              // What was broken off on purpose would look as if it had come to its end.
-              if (meant)
-                reader = new ReadableStream<Bytes>({
-                  start: (out) => out.error(Error('The line is gone')),
-                }).getReader()
-              continue
-            }
-            reader = (more.status === 206 ? more.body : more.body.pipeThrough(without(from))).getReader()
+      start(out) {
+        const go = async () => {
+          for (let bytes = first; ; bytes = await coming[0].bytes) {
+            if (bytes.length) out.enqueue(bytes)
+            coming.shift()
+            // Only the last one is shorter.
+            if (bytes.length < part || signal?.aborted) break
+            coming.push(ask())
           }
-      },
-      cancel: (why) => reader.cancel(why),
-    })
-    return new Response(body, { status, headers })
-  }
-
-/**
- * Asks for the first `bytes` of a file at once, and for the rest only `until` something has come that
- * is needed sooner. To whoever reads it that is one answer.
- */
-export const inTwo =
-  (bytes: number, until: Promise<unknown>, bring: typeof fetch = fetch): typeof fetch =>
-  async (url, init = {}) => {
-    const from = Number(/\d+/.exec(new Headers(init.headers).get('Range') ?? '')?.[0] ?? 0)
-    const ask = (Range: string, more?: RequestInit) =>
-      bring(url, { ...init, ...more, headers: { Range } })
-    const head = from < bytes ? await ask(`bytes=${from}-${bytes - 1}`) : undefined
-    // A server that knows nothing of parts sends all of it, and one that fails says so.
-    if (head && head.status !== 206) return head
-    let reader = head?.body?.getReader(),
-      came = 0,
-      free = false,
-      last = false
-    until.then(
-      () => (free = true),
-      () => (free = true),
-    )
-    const body = new ReadableStream<Bytes>({
-      async pull(out) {
-        while (true) {
-          const { done, value } = (await reader?.read()) ?? { done: true }
-          if (!done) {
-            came += value!.length
-            return out.enqueue(value!)
-          }
-          // The first part may have been all of it.
-          if (last || (head && came < bytes - from)) return out.close()
-          if (!free) {
-            await Promise.race([until.catch(() => {}), new Promise((done) => setTimeout(done, 5000))])
-            // Nothing is wrong with the line, so nobody should give it up as silent.
-            if (!free) return out.enqueue(new Uint8Array(0))
-          }
-          last = true
-          const rest = await ask(`bytes=${Math.max(from, bytes)}-`, { priority: 'low' })
-          // It ended just there.
-          if (rest.status === 416) return out.close()
-          if (!rest.ok || !rest.body) throw Error(`${rest.status} for ${url}`)
-          reader = (
-            rest.status === 206 ? rest.body : rest.body.pipeThrough(without(Math.max(from, bytes)))
-          ).getReader()
+          stop()
+          out.close()
         }
+        // What has come but was not read by then is lost with it, and comes step by step.
+        go().catch((error) => out.error(error))
       },
-      cancel: (why) => reader?.cancel(why),
+      cancel: stop,
     })
-    return new Response(body, { status: 206 })
-  }
-
-/** For the rest of a file in two: has its end wait once more, from `bytes` on. */
-export const thenInTwo =
-  (bytes: number, until: Promise<unknown>, bring: typeof fetch = fetch): typeof fetch =>
-  (url, init = {}) => {
-    const open = new Headers(init.headers).get('Range')?.endsWith('-')
-    return (open ? inTwo(bytes, until, bring) : bring)(url, init)
+    return new Response(body, { status: range ? 206 : 200 })
   }
 
 /** Fetches the next part that the shelf lacks among the first `bytes`. False if there is none. */
-export async function fetchHead(
-  url: string,
-  shelf: Keeps,
-  bytes: number,
-  init: RequestInit = {},
-  bring: typeof fetch = fetch,
-) {
+export async function fetchHead(url: string, shelf: Keeps, bytes: number, line: Line, by: number) {
   const { n, all } = await partsOf(url, shelf)
   if (all || n * part >= bytes || !shelf.open()) return false
-  const headers = { Range: `bytes=${n * part}-${(n + 1) * part - 1}` }
-  const answer = await bring(url, { ...init, cache: 'no-store', headers })
-  if (answer.status !== 206) return false
-  const got = new Uint8Array(await answer.arrayBuffer())
+  const span: Span = [n * part, (n + 1) * part]
+  const got = await line.ask(url, by, { span, past: true, open: true }).bytes
   // The last one of a file is shorter, and then nothing is left to fetch in advance.
   if (got.length !== part) return false
   shelf.put(nameOf(url, n), got)

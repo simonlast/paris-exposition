@@ -3,7 +3,10 @@
 // Where somebody has leapt to nobody has seen anything there yet, so the picture is
 // finished before all else, whether it shows already or something stands before it meanwhile.
 
-import { foremost } from './wishes.ts'
+/**
+ * From here on something is so plainly wrong where somebody goes that all else waits for it.
+ */
+export const foremost = 1e5
 
 /** How much less than the eye's own picture all else counts until that is there: next to nothing. With
  * a quarter, a new place had three times as many bytes sent before its picture was whole. */

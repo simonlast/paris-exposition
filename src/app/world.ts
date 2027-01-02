@@ -82,7 +82,7 @@ import { lateShapes, type Late } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
 import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
-import { bringMore, expectPictures, openSmall } from '../renderer/pictures'
+import { bringMore, expectPictures, openSmall, picturesIn } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
@@ -93,6 +93,7 @@ import { byWebGPU, core, cutting } from '../renderer/cutting'
 import { aside } from './aside.ts'
 import { cardThere } from '../marquetry/support.ts'
 import { sunCircle } from '../renderer/sunCircle'
+import { gathering, letIn, lineAt, lineOf } from '../marquetry/queue'
 import { shadeFromFiles, shadeNear } from '../renderer/farShade'
 import { shadeAround, shadeInView } from '../renderer/shadeInView'
 import { inTurns, turn } from '../marquetry/turns.ts'
@@ -230,12 +231,20 @@ export async function world(
   const carved = there('statues', loadSculpture(opening, lightStatues))
   const behind = <R>(get: () => Promise<R>) => behindTrees.then(() => get())
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
+  // All that is fetched from here on stands in one line, which is in a worker (queue.ts).
+  const inLine = gathering()
+  picturesIn(lineAt(inLine.join()))
   const opened = behind(async () => {
-    if (!core || !pieces.length) return
+    if (!core || !pieces.length) {
+      const line = lineOf()
+      inLine.open((port) => letIn(line, port))
+      return
+    }
     const first = unzipBeside(pieces[0])
     // Some places have a file with all that is drawn there.
     const place = fromTheGate ? firstView : opening && nearest(knownPlaces, opening)?.[5]
     const apart = readingApart(pieces, first, byWebGPU && !probe?.lists, true)
+    inLine.open(apart.join)
     // Whoever comes back to where they stood last has a list of their own. The site has some for
     // where others often come.
     const go = async (place: string): Promise<Known> => {
@@ -274,15 +283,11 @@ export async function world(
       whole: Promise.resolve(expected).then(apart.free),
       near: apart.near,
       goTo: apart.goTo,
-      rest: apart.rest,
-      rush: apart.rush,
       pause: apart.pause,
       leave: apart.leave,
       outlines: apart.outlines,
-      allOutlines: apart.allOutlines,
-      alone: apart.alone,
-      beside: apart.beside,
-      looks: apart.looks,
+      leap: apart.leap,
+      stands: apart.stands,
       free: apart.free,
     }
   })
@@ -313,7 +318,8 @@ export async function world(
   // Whoever waits for them hears what went wrong. Until then nobody else need complain.
   for (const one of [growing, begins, ground, fair, carved, opened, sheltered]) one.catch(() => {})
   // The shade of the whole fair, asked for early: the first pictures need it, and the line is half empty now.
-  const madeShade = core && shadeFiles.length ? shadeFromFiles(shadeFiles, roughShade) : undefined
+  const madeShade =
+    core && shadeFiles.length ? shadeFromFiles(shadeFiles, roughShade, inLine.join()) : undefined
   probe?.begin('renderer')
   const reverse = import.meta.env.DEV && new URLSearchParams(location.search).has('reverseLight')
   const over = byWebGPU ? await openCard(canvas) : undefined
@@ -433,11 +439,7 @@ export async function world(
     renewSite,
     stepSite,
     site,
-  } = streetShadows(
-    scene,
-    sun,
-    madeShade && { sun: parisLight().sun.clone().normalize(), tile: madeShade.tile },
-  )
+  } = streetShadows(scene, sun, madeShade && { ...madeShade, sun: parisLight().sun.clone().normalize() })
   // The squares close by, which the door waits for in full, come meanwhile too. For that the map has to know
   // how it lies. The first picture lays it out anew.
   if (madeShade && opening) {
@@ -455,8 +457,7 @@ export async function world(
   }))
   const keptShadows = keptMaps.map(({ draw }) => draw)
   const stale: (() => void)[] = []
-  let siteWaits = false,
-    linesShared = false
+  let siteWaits = false
   // Whether anybody sees what is drawn. A photograph's view waits until it is complete.
   let shown = true
   // Who may not ask for shapes just now, see `hush`.
@@ -480,8 +481,6 @@ export async function world(
   probe?.end()
   probe?.begin('joining')
   const library = await opened
-  // The page is built, so all that it is built from has come. Now the line is free for finer shapes.
-  if (fromTheGate) library?.rest()
   // What gives large shapes their outline is asked for here. Whoever jumps as the door opens sees
   // houses as triangles if it isn't on the card by then. The rest waits for the first view, as the
   // line gives a share to whatever is on it. So at the gate the first part waits as well, until all
@@ -959,7 +958,12 @@ export async function world(
         doorShut && roughShade
           ? seen.filter(({ middle }) => middle.distanceTo(camera.position) < shadeNear)
           : seen
-      site.first([shadeClose(), first.map(({ i }) => i)], behindDoor, doorShut ? Infinity : 1)
+      site.first(
+        shadeClose(),
+        first.map(({ i }) => i),
+        behindDoor,
+        doorShut ? Infinity : 1,
+      )
       if (site.fromFiles())
         farShadeLacks = !!madeShade?.fill(
           renderer,
@@ -989,8 +993,6 @@ export async function world(
       const turn = joined.alone()
       if (turn !== eyesTurn) {
         eyesTurn = turn
-        library?.alone(!!turn)
-        kept?.alone(!!turn)
         probe?.mark?.(turn ? 'the eye alone' : 'all may come')
       }
       // Only at the entrance's own door. At the grove and in Moser's garden the large map has the shade of
@@ -998,9 +1000,6 @@ export async function world(
       const fresh = doorShut && !!fromTheGate && !crispBefore
       const lacks = circle.moves() && (joined.shadeLacks() || joined.shadeUntold())
       const stands = shadeStands()
-      // A hundred parts of shapes would leave the few squares close by next to nothing of the line.
-      const shareLine = !!madeShade && site.fromFiles() && !stands && !doorShut
-      if (shareLine !== linesShared) library?.beside((linesShared = shareLine))
       // Whoever walks has all outlines long since. Only behind the door and after a leap some are missing.
       // After a leap only what throws its shade into the picture counts, as all else comes later.
       const crude =
@@ -1200,7 +1199,6 @@ export async function world(
     search()
     await wait('first view', () => doorWaits() && !goesIn() && (broken() || !meanwhile?.goes()))
     // Outlines that the file didn't bring come next, one by one.
-    void Promise.resolve(mayOutline).then(library.allOutlines)
     const filed = async () => {
       await outlining
       return joined?.outlines()
@@ -1234,7 +1232,7 @@ export async function world(
       shows = undefined
       shapesFirst = false
       joined?.unseen(false)
-      void library.whole.then(library.looks)
+      void library.whole.then(library.stands)
       window.dispatchEvent(new Event('picture'))
     }
     if (meanwhile?.goes()) shows()
@@ -1436,8 +1434,14 @@ export async function world(
   }
   const turnedTo = ({ pitch, yaw }: View) =>
     new T.Quaternion().setFromEuler(new T.Euler(pitch * rad, -yaw * rad, 0, 'YXZ'))
-  const expect = (v: View) => {
+  /** Has what is needed there come. It may be no more than a `guess`. */
+  const expect = (v: View, guess = false) => {
     expectAir(v)
+    // What was asked for where somebody stood steps back. What they still see there is asked for anew.
+    if (!guess) {
+      library?.leap()
+      joined?.store()?.leap()
+    }
     kept?.expect(v.x, v.y, v.z)
     const there = new T.Vector3(v.x, eyeLevel(v), v.z)
     if (madeShade && site.comes()) {
@@ -1447,11 +1451,13 @@ export async function world(
       eye.quaternion.copy(turnedTo(v))
       eye.updateMatrixWorld()
       const seen = shadeSeen(there, eye.projectionMatrix.clone().multiply(eye.matrixWorldInverse))
-      madeShade.expect([...shadeAround(site.uniforms, there, 48), ...seen.map(({ i }) => i)])
+      madeShade.expect(
+        shadeAround(site.uniforms, there, 48),
+        seen.map(({ i }) => i),
+      )
     }
-    const lacks = joined?.expect(v.x, there.y, v.z, turnedTo(v))
+    joined?.expect(v.x, there.y, v.z, turnedTo(v))
     if (!joined?.store() || !library) return
-    if (lacks) library.rush()
     const mine = (going = awaited = { view: { ...v }, since: performance.now() })
     // Where a list tells what the view there needs, that comes on the way. It is kept meanwhile, as
     // nothing on the way needs it. Some places have a file with the shapes too, in one go.
@@ -1502,7 +1508,7 @@ export async function world(
       if (!on()) return
     }
     const { x, y, z, yaw, pitch } = next
-    expect({ x, y, z, yaw, pitch })
+    expect({ x, y, z, yaw, pitch }, guess)
     for (let n = 0; n < 120 && mine === fetching && shown; n++) {
       joined?.fetchAhead()
       await Promise.all([over?.idle(), new Promise((done) => setTimeout(done, 16))])

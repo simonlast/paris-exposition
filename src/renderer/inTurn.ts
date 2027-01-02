@@ -11,11 +11,10 @@ export function inTurn<K>(most: number, judge: (key: K) => number | undefined, b
   // The one that is wanted most stands last.
   let line: Waits<K>[] = [],
     busy = 0,
-    planned = false,
-    least = -Infinity
+    planned = false
   function go() {
     planned = false
-    while (busy < most && line.length && line.at(-1)!.by >= least) {
+    while (busy < most && line.length) {
       const { start } = line.pop()!
       busy++
       const over = () => {
@@ -48,12 +47,6 @@ export function inTurn<K>(most: number, judge: (key: K) => number | undefined, b
         else line.push({ ...one, by })
       }
       order()
-      plan()
-    },
-    /** From now on only what is wanted that much begins. */
-    only(from: number) {
-      if (from === least) return
-      least = from
       plan()
     },
     waiting: () => line.length,

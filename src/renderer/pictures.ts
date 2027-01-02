@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { file } from '../loading/files.ts'
 import { again, arrive, few } from '../loading/arrive.ts'
+import type { Line, Wanted } from '../marquetry/queue.ts'
 import { hasBlocks } from './keptBlocks.ts'
 import { quality } from './quality.ts'
 
@@ -174,11 +175,11 @@ export function opened() {
   early.clear()
 }
 /** The full file of a picture, which may be here already. */
-export async function full(url: string) {
+export async function full(url: string, by?: number, hear?: (wanted: Wanted) => void) {
   const name = nameOf(url)
   const came = await early.get(name)
   early.delete(name)
-  return came ?? packed(url)
+  return came ?? packed(url, by, hear)
 }
 /**
  * The small version of a picture and what it stands for, if there is one. `full` is for whoever needs the size in the
@@ -340,8 +341,19 @@ export const roomToSend = (bytes: number) =>
     under += bytes
   }))
 export const picture = async (url: string, flip = false) => decoded(await packed(url), flip)
-/** A picture as it lies in its file. Unpacked it takes up to twenty times as much. */
-export async function packed(url: string) {
+let online: Line | undefined
+/** The line that all else on the page is fetched in. Without one each picture comes as it is asked for. */
+export const picturesIn = (line?: Line) => void (online = line)
+/**
+ * A picture as it lies in its file. Unpacked it takes up to twenty times as much. `by` is how much it is missed, and
+ * `hear` gets what it takes to tell how much by now.
+ */
+export async function packed(url: string, by = 1000, hear?: (wanted: Wanted) => void) {
+  if (online) {
+    const wanted = online.ask(new URL(file(url), document.baseURI).href, by)
+    hear?.(wanted)
+    return new Blob([await wanted.bytes], { type: 'image/webp' })
+  }
   const response = await arrive(file(url))
   if (!response.ok) throw Error('Cannot load ' + url)
   return response.blob()

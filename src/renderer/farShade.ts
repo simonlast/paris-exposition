@@ -5,30 +5,28 @@ import type { Answer, Ask } from '../marquetry/depth.worker.ts'
 /** Metres from the eye beyond which a square of the large shadow map may be rough at first. */
 export const shadeNear = 200
 
-// So many squares come side by side that nobody sees yet.
-const unseen = 6
+// How much a square is missed: close by its steps of a third of a metre show as blocks, and further off in view they
+// still show, on more of the picture than any one shape. What nobody sees comes once all that somebody does is there.
+const close = 10_000,
+  seen = 1000,
+  unseen = 0.5
 
-/**
- * Which of the squares that are still missing are asked for now. `first` has those that come before others: all of
- * a list at once, and the next list only once nothing in the one before is missing, as what is asked for together
- * shares the line. Then a few of the others, the nearest first, or with `only` none of those.
- */
-export function squaresNext(
+/** How much each of the missing squares is missed. With `only` no more than what is close or in view is told. */
+export function squaresMissed(
   missing: { i: number; away: number }[],
-  first: number[][],
-  underWay: Set<number>,
+  near: number[],
+  inView: number[],
   only = false,
-) {
-  const lacks = new Set(missing.map(({ i }) => i))
-  const now = first
-    .map((list) => [...new Set(list)].filter((i) => lacks.has(i)))
-    .find((list) => list.length)
-  if (now || only) return (now ?? []).filter((i) => !underWay.has(i))
-  return [...missing]
-    .sort((a, b) => a.away - b.away)
-    .filter(({ i }) => !underWay.has(i))
-    .slice(0, Math.max(0, unseen - underWay.size))
-    .map(({ i }) => i)
+): Map<number, number> {
+  const [by, rest] = [new Set(near), new Set(inView)]
+  return new Map(
+    missing.flatMap(({ i, away }): [number, number][] => {
+      if (by.has(i)) return [[i, close]]
+      // Which of two comes first is told by how far away they are.
+      const less = 1 + Math.min(away, 1e5) / 1e3
+      return rest.has(i) ? [[i, seen / less]] : only ? [] : [[i, unseen / less]]
+    }),
+  )
 }
 
 /**
@@ -36,8 +34,8 @@ export function squaresNext(
  * come in one small file, so nothing far away is ever without its shade, and the line is free for what
  * stands close by. That file is asked for at once, as the first pictures would else wait for it.
  */
-export function shadeFromFiles(files: string[], rough: string) {
-  const full = depthFiles(files)
+export function shadeFromFiles(files: string[], rough: string, port: MessagePort) {
+  const full = depthFiles(files, port)
   const write = depthPainter(true)
   // The rough pictures that have come. All of them take 8 MB, and the map may have to be filled again.
   const come: Uint16Array<ArrayBuffer>[] = []
@@ -54,31 +52,40 @@ export function shadeFromFiles(files: string[], rough: string) {
   let there = new Set<number>(),
     fine = new Set<number>()
   // Full squares that were asked for before the map itself asks, and those that it waits for.
-  const asked = new Set<number>()
+  const asked = new Map<number, ReturnType<typeof full>>()
   const ahead = new Map<number, ReturnType<typeof full>>()
   return {
-    /** Fetches these in full before they are asked for one by one. */
-    expect(squares: number[]) {
-      for (const i of squares) {
-        if (ahead.has(i) || asked.has(i) || fine.has(i)) continue
-        const one = full(i)
-        // Whoever asks for it hears what went wrong.
-        one.catch(() => {})
-        ahead.set(i, one)
-      }
+    /** Fetches these in full before they are asked for one by one: what is close, and what is in view. */
+    expect(near: number[], inView: number[] = []) {
+      for (const [list, by] of [
+        [near, close],
+        [inView, seen],
+      ] as const)
+        for (const i of list) {
+          const other = ahead.get(i) ?? asked.get(i)
+          if (other) other.rank(by)
+          if (other || fine.has(i)) continue
+          const one = full(i, by)
+          // Whoever asks for it hears what went wrong.
+          one.depths.catch(() => {})
+          ahead.set(i, one)
+        }
     },
-    async tile(i: number) {
+    async tile(i: number, by: number) {
       const now = there,
         whole = fine
-      const one = ahead.get(i) ?? full(i)
+      const one = ahead.get(i) ?? full(i, by)
+      one.rank(by)
       // Its numbers are given away with the first use.
       ahead.delete(i)
-      asked.add(i)
-      const depths = await one.finally(() => asked.delete(i))
+      asked.set(i, one)
+      const depths = await one.depths.finally(() => asked.get(i) === one && asked.delete(i))
       now.add(i)
       whole.add(i)
       return depths
     },
+    /** How much one that is on its way is missed by now. */
+    rank: (i: number, by: number) => asked.get(i)?.rank(by),
     /** The map is empty again. */
     begin() {
       there = new Set()
@@ -121,5 +128,6 @@ function roughFrom(
     else fails()
     if (!--left) worker.terminate()
   }
-  for (let i = 0; i < many; i++) worker.postMessage({ id: i, url, among: [i, many] } satisfies Ask)
+  for (let i = 0; i < many; i++)
+    worker.postMessage({ id: i, url, by: 1, among: [i, many] } satisfies Ask)
 }

@@ -1,7 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { firstly, gapsWait, last, offInShade, turnFor, weightOf } from '../../src/marquetry/ranks.ts'
-import { foremost } from '../../src/marquetry/wishes.ts'
+import {
+  firstly,
+  foremost,
+  gapsWait,
+  last,
+  offInShade,
+  turnFor,
+  weightOf,
+} from '../../src/marquetry/ranks.ts'
 
 test('where somebody has leapt to, what the eye misses least goes before nearly all the sun misses', () => {
   const eye = 1.1 * weightOf('eye', true)

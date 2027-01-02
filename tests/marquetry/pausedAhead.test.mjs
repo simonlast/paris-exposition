@@ -63,7 +63,7 @@ test('What is rough comes ahead in long parts, the first file first, and only wh
   t.after(() => ports.forEach((port) => port.close()))
   const asked = []
   globalThis.fetch = async (file, { headers }) => {
-    if (!headers) {
+    if (!headers.Range) {
       asked.push(file)
       return new Response(new Uint8Array(4))
     }
