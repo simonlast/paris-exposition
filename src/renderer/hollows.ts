@@ -84,9 +84,8 @@ export function seenThrough(panes: T.InstancedMesh) {
   const shape = new T.BufferGeometry()
   shape.setAttribute('position', panes.geometry.attributes.position.clone())
   shape.setIndex(panes.geometry.index?.clone() ?? null)
-  const same = new T.InstancedMesh(shape, undefined, 0)
-  same.instanceMatrix = new T.InstancedBufferAttribute(panes.instanceMatrix.array.slice(), 16)
-  same.count = panes.count
+  const same = new T.InstancedMesh(shape, undefined, panes.count)
+  same.instanceMatrix.array.set(panes.instanceMatrix.array.subarray(0, 16 * panes.count))
   panes.updateWorldMatrix(true, false)
   same.matrixWorld.copy(panes.matrixWorld)
   same.frustumCulled = false
