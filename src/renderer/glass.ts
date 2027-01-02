@@ -28,8 +28,10 @@ export function silver(
   const each = Float32Array.from({ length: 4 * count }, (_, i) => [middle, grey, gentle, blur][i % 4])
   return pane.setAttribute('silver', new T.BufferAttribute(each, 4))
 }
-// Panes set a little in front of or behind each other still share a mirror.
-const stepped = 0.6
+// Panes of a row that hang a hand's breadth in front of or behind each other still share a mirror. It is right for
+// both, but ends where its own pieces end: when this was .6, glass under a shelf had that of the pane above it, and
+// was torn off at the shelf.
+const stepped = 0.1
 // Twice the most that a pane leans, in radians. See `tilt` in the shader.
 const astray = 0.0135
 

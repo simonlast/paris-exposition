@@ -49,7 +49,7 @@ const recorder = () => {
 }
 const row = [
   [8.5, 2, 0, 3, 3, -Math.PI / 2],
-  [8.8, 2, 5, 3, 3, -Math.PI / 2],
+  [8.58, 2, 5, 3, 3, -Math.PI / 2],
   [14, 2, 0, 3, 3, Math.PI / 2],
   [11, 2, 7, 3, 3, 0],
 ]
@@ -63,6 +63,14 @@ test('Panes of a row are one plane, and panes facing elsewhere have their own', 
   )
   // Nothing in front of the foremost pane may be cut away.
   assert.ok(Math.abs(planes[0].offset + 8.5) < 1e-6)
+})
+test('Panes share a mirror only where they truly lie in one plane, and no chain of neighbours joins others', () => {
+  const at = (...xs) => planesOf(street(xs.map((x, i) => [x, 2, 4 * i, 3, 3, -Math.PI / 2])).shiny)
+  assert.equal(at(8.5, 8.8).length, 2)
+  assert.deepEqual(
+    at(8.5, 8.56, 8.62, 8.68).map((p) => p.pieces.length),
+    [2, 2],
+  )
 })
 test('Bent glass has no plane, because a flat mirror would show it wrong', () => {
   const bent = new T.CylinderGeometry(1, 1, 2, 8, 1, true, 0, 1)
@@ -111,16 +119,16 @@ test('Close to a row a pane keeps its mirror though another of its plane stands 
   const planes = planesOf(
     street([
       [8.5, 2, 0, 3, 3, -Math.PI / 2],
-      [8.8, 2, 5, 3, 3, -Math.PI / 2],
+      [8.58, 2, 5, 3, 3, -Math.PI / 2],
     ]).shiny,
   )
   assert.equal(planes.length, 1)
-  for (const x of [8.4, 8.49, 8.51, 8.6, 8.7]) {
+  for (const x of [8.4, 8.49, 8.51, 8.53, 8.55]) {
     const { eye, view } = look([x, 1.7, 3], [8.9, 1.8, 4.5])
     const [wish] = wishes(planes, eye, view)
     assert.ok(wish?.gives > 0.01, `${x}: ${wish?.gives}`)
     // And it lies where that pane is, so that its mirrored world isn't cut off behind the eye.
-    assert.ok(Math.abs(wish.offset + 8.8) < 1e-6)
+    assert.ok(Math.abs(wish.offset + 8.58) < 1e-6)
   }
 })
 test('A mirror comes and goes by how much it sends, little by little', () => {
