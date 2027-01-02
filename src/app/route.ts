@@ -1,6 +1,7 @@
 import { standHeight, walkable } from '../world/model.ts'
 import type { Ground } from './flight.ts'
 import { passages } from '../places/outer/plan.ts'
+import { whole } from '../world/whole.ts'
 
 // The way on foot between two open spots, around buildings and hedges. A search
 // on a grid finds it, then every corner that can be cut is cut.
@@ -76,33 +77,41 @@ function pop(heap: Step[]) {
 // when it is too long a detour to be worth walking.
 // It pauses now and then, so that a picture can come in between. Of 351 walks between random spots none took more than
 // 2,700 steps to find, and where there is none it asks `limit` of them.
-export function* route(from: Ground, to: Ground, limit = 3000): Generator<void, Ground[] | undefined> {
+export const route = (from: Ground, to: Ground, limit?: number) => whole(seekRoute(from, to, limit))
+export function* seekRoute(
+  from: Ground,
+  to: Ground,
+  limit = 3000,
+): Generator<void, Ground[] | undefined> {
   if (direct(from, to)) return [from, to]
   for (const steps of passages) {
-    const near = (p: Ground) => {
+    const near = function* (p: Ground) {
       if (Math.hypot(p.x - steps[0].x, p.z - steps[0].z) > 25) return -1
       let at = steps.length - 1
-      while (at > 0 && !direct(steps[at], p)) at--
+      for (; at > 0; at--) {
+        yield
+        if (direct(steps[at], p)) break
+      }
       return at === 1 && direct(steps[0], p) ? 0 : at
     }
-    const a = near(from),
-      b = near(to)
+    const a = yield* near(from),
+      b = yield* near(to)
     if (a <= 0 && b <= 0) continue
     // One end is indoors. Follow the doors, and search only the open ground.
     if (a > 0 && b > 0) {
       const way = a < b ? steps.slice(a, b + 1) : steps.slice(b, a + 1).reverse()
-      return round([from, ...way, to])
+      return yield* round([from, ...way, to])
     }
     const outside = yield* a > 0 ? search(steps[0], to, limit) : search(from, steps[0], limit)
     if (!outside) return
-    return round(
+    return yield* round(
       a > 0
         ? [from, ...steps.slice(1, a + 1).reverse(), ...outside]
         : [...outside, ...steps.slice(1, b + 1), to],
     )
   }
   const way = yield* search(from, to, limit)
-  return way && round(way)
+  return way && (yield* round(way))
 }
 
 function* search(from: Ground, to: Ground, limit: number): Generator<void, Ground[] | undefined> {
@@ -144,21 +153,24 @@ function* search(from: Ground, to: Ground, limit: number): Generator<void, Groun
   for (let s: Step | undefined = end; s?.from; s = s.from) way.push({ x: s.i * cell, z: s.j * cell })
   way.push(from)
   way.reverse()
-  // Pull the string tight.
+  // Pull the string tight. A look along a long line takes as long as many steps.
   const tight = [way[0]]
   for (let i = 0; i < way.length - 1;) {
     let far = i + 1,
       stride = 1
     while (i + stride < way.length) {
+      yield
       if (!direct(way[i], way[i + stride])) break
       far = i + stride
       stride *= 2
     }
-    for (let j = Math.min(way.length - 1, i + stride - 1); j > far; j--)
+    for (let j = Math.min(way.length - 1, i + stride - 1); j > far; j--) {
+      yield
       if (direct(way[i], way[j])) {
         far = j
         break
       }
+    }
     // The grid allows a step that the finer line test refuses. Give up there.
     if (far === i + 1 && !direct(way[i], way[far])) return
     tight.push(way[far])
@@ -168,7 +180,7 @@ function* search(from: Ground, to: Ground, limit: number): Generator<void, Groun
 }
 
 // Round the corners where the ground allows it, so the walk bends.
-function round(way: Ground[]) {
+function* round(way: Ground[]): Generator<void, Ground[]> {
   for (let pass = 0; pass < 3; pass++) {
     const next = [way[0]]
     for (let i = 1; i < way.length - 1; i++) {
@@ -179,6 +191,7 @@ function round(way: Ground[]) {
       }
       const p = near(a),
         q = near(c)
+      yield
       if (direct(p, q)) next.push(p, q)
       else next.push(b)
     }

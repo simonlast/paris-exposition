@@ -17,10 +17,11 @@ import {
   type Spot,
   type View,
 } from '../world/model.ts'
-import { lowerWay, onQuay, wayOut } from '../world/passage.ts'
+import { onQuay, seekLower, seekOut, wayOut } from '../world/passage.ts'
 import { quayHeight, underHeight, underRoom } from '../world/quayFloor.ts'
 import { beyond, edge, inFair, riseBeyond } from '../world/fair.ts'
-import { route } from './route.ts'
+import { whole } from '../world/whole.ts'
+import { seekRoute } from './route.ts'
 
 // The map is the scene itself. A scroll rises straight from the pavement to
 // this height, where the whole site is in view. Old map links open here.
@@ -259,13 +260,6 @@ function within(x: number, z: number, y: number) {
 const courts = new Set<number>()
 const square = (x: number, z: number) => Math.round(x * 10) * 16384 + Math.round(z * 10)
 export const leads = (x: number, z: number, far = 25) => whole(leading(x, z, far))
-// Searches pause now and then, so that a picture can come in between.
-function whole<T>(search: Generator<void, T>) {
-  for (;;) {
-    const { done, value } = search.next()
-    if (done) return value as T
-  }
-}
 function* leading(x: number, z: number, far = 25): Generator<void, boolean> {
   if (courts.has(square(x, z))) return false
   if (!(yield* shutIn(x, z, far, 0.25))) return true
@@ -366,11 +360,11 @@ function descend(from: View, to: View, roof: number) {
 }
 export const flight = (from: View, to: View) => whole(seekFlight(from, to))
 export function* seekFlight(from: View, to: View): Generator<void, Flight> {
-  const lower = from.y < 4 && below(from) && below(to) && lowerWay(from, to)
+  const lower = from.y < 4 && below(from) && below(to) && (yield* seekLower(from, to))
   if (lower) return walk(from, to, lower)
   if (from.low) {
     // Out from under the bridge first, then as from anywhere else.
-    const way = wayOut(from)
+    const way = yield* seekOut(from)
     const mouth = way?.at(-1) ?? from
     const gate = { x: mouth.x, z: mouth.z, y: walkingEye, yaw: from.yaw, pitch: from.pitch }
     const first = walk(from, gate, way ?? [from, gate]),
@@ -386,7 +380,7 @@ export function* seekFlight(from: View, to: View): Generator<void, Flight> {
 }
 // Between two spots on the ground, a fast walk around whatever is in the way.
 function* stroll(from: View, to: View): Generator<void, Flight | undefined> {
-  const way = yield* route(from, to)
+  const way = yield* seekRoute(from, to)
   return way && walk(from, to, way)
 }
 function walk(from: View, to: View, way: Ground[]): Flight {
