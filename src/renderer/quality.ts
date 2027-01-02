@@ -11,21 +11,16 @@ const at = (dial: number) => ({
   /** So many dots at most, and so many to one of the page. */
   dots: 1.2e6 * dial,
   ratio: 1.5 * Math.sqrt(dial),
-  /** How far off a shape may be, in dots of a picture of 1,300 lines. */
-  error: 3 / dial,
-  /** The same for thin lines, such as strokes of letters. From 2 on they have gaps. */
-  lines: 1.5 / dial,
   /**
-   * The same for plants, with their trunks and boughs, for carvings, and for walls with rows of narrow slots and
-   * reeds. At 3 leaves are large splinters, thin boughs go and thick ones end in mid-air, and of a row of slots some
-   * are there and some are not. Plain walls show none of that.
+   * How far off a shape may be, in dots of a picture of 1,300 lines, whatever it is: a wall, a leaf, a letter. Nobody
+   * can see half a dot.
    */
-  fine: 1.5 / dial,
+  error: 1 / dial,
   /**
-   * The same for all shadows but those of lines, in dots of the map round the visitor, 23 mm wide. They are never finer
-   * either, or a place would look other on the way back. At 2 a jump to Moser's garden asks for 27 MB more.
+   * The same for all shadows, in dots of the map round the visitor, 23 mm wide. They are never finer either, or a
+   * place would look other on the way back.
    */
-  shade: 4 / dial,
+  shade: 2.5 / dial,
   /** What is less than so many dots wide is left out, and in the mirrors of the river and the windows. */
   least: 0.4,
   sparse: 2.5,
@@ -86,5 +81,3 @@ export function qualityFrom(search: string): ReturnType<typeof at> {
   return found
 }
 export const quality = qualityFrom(typeof location === 'undefined' ? '' : location.search)
-/** How many times as far off as all else what is fine may be (`rough` in a geometry's `userData`). */
-export const fineRough = quality.fine / quality.error

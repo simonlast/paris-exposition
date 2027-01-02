@@ -2,7 +2,7 @@
 import type * as T from 'three'
 import { joining, type Find } from '../marquetry/joined.ts'
 import { atOnce } from '../marquetry/turns.ts'
-import { quality, fineRough, within } from './quality.ts'
+import { quality, within } from './quality.ts'
 import { sunOnly } from './cast.ts'
 
 export * from '../marquetry/joined.ts'
@@ -29,8 +29,6 @@ export const joinInTurns = (
     error: quality.error,
     least: quality.least,
     shade: quality.shade,
-    shadeRough: quality.shade / fineRough,
-    strict: Math.max(1, quality.error / quality.lines),
     room: quality.shapes,
     stays: { from: quality.from, within },
     each: quality.each,

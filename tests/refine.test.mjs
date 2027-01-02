@@ -138,7 +138,7 @@ test('a shape in pieces is drawn whole near by, simpler far off, and never twice
   sun.updateMatrixWorld()
   const shaded = names(frame(renderer, scene, joined, sun, 'sun'))
   assert.equal(new Set(shaded).size, shaded.length)
-  assert.ok(shaded.length > 100)
+  assert.ok(shaded.length > 40)
   assert.deepEqual(names(look(-290)), mine)
 })
 

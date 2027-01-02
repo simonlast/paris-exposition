@@ -662,16 +662,6 @@ type Place = {
   loose?: boolean
   // Copies of it stand everywhere, so it is there and stays wherever one goes.
   everywhere?: Everywhere
-  // How many times as far off as others it may be, if all that share this place say so.
-  rough?: number
-}
-// How wide a mass of leaves is, for the store.
-const massOf = ({ massed, cuts }: Place) => {
-  if (!massed) return
-  const { x, y, z } = cuts
-    .reduce((all, { box }) => all.union(box), new T.Box3())
-    .getSize(new T.Vector3())
-  return Math.max(x, y, z)
 }
 const longest = 3 * 2048
 // A shorter stretch of pieces left out costs less than another call.
@@ -841,10 +831,6 @@ export type Options = {
    * whoever came by before. Without it the finest is taken that is there, up to a fifth of a dot.
    */
   shade?: number
-  /** The same for shapes that say how `rough` they may be, as views have them. */
-  shadeRough?: number
-  /** How many times as strict all views are with thin lines, such as strokes of letters, as with all else (1). */
-  strict?: number
   /** What is less than so many of them wide is left out (0). */
   least?: number
   /** At most so many bytes on the card for shapes, where it would have room for more. */
@@ -959,8 +945,6 @@ function* join(members: Part[], least?: number, find?: Find, standsAt?: Places, 
     const { userData } = g
     const moves: number | undefined = userData.moves
     place.moves = told.has(place) ? moves && place.moves && Math.max(moves, place.moves) : moves
-    const rough: number = userData.rough ?? 1
-    place.rough = told.has(place) ? Math.min(rough, place.rough!) : rough
     told.add(place)
     place.bends ??= userData.bends
     place.loose = !!userData.loose
@@ -1287,8 +1271,6 @@ export function* joining(
     height: viewHeight = 1300,
     error = usual,
     shade,
-    shadeRough = shade,
-    strict,
     least: thinnest = 0,
     room = Infinity,
     stays,
@@ -2220,7 +2202,6 @@ export function* joining(
         texel *
         (softer.get(camera) ?? 1),
       lax: byParts.has(camera) ? undefined : shade && 1,
-      rougher: shade && shadeRough && shadeRough / shade,
       passing: !!texel && byParts.has(camera),
       weight: weightOf(
         by === views!.eye ? 'eye' : texel ? 'sun' : 'mirror',
@@ -2761,8 +2742,7 @@ export function* joining(
     const lacking: [number, Omit<Stood, 'shape'>][] = []
     const items = mine.map((item, n): Item => {
       const shape = laid.get(item.whole)
-      const { moves, bends, massed, cuts } = item.whole,
-        rough = item.whole.rough !== 1
+      const { moves, bends, massed, cuts } = item.whole
       const travels = !!(item.carried || item.refill)
       begins.push(before)
       const each = item.whole.cuts.length
@@ -2776,7 +2756,7 @@ export function* joining(
         if (chooser) {
           const from = 4 * Math.abs(base)
           const step = 4 * wide
-          const some = { data, from, step, many, base, moves, bends, massed, rough, travels, item: n }
+          const some = { data, from, step, many, base, moves, bends, massed, travels, item: n }
           if (!shape) {
             lacking.push([n, some])
             continue
@@ -2901,8 +2881,7 @@ export function* joining(
         if (pause) await pause
         if (item.gone || !shown.has(group)) continue
         const { later, source } = ready
-        if (!found.has(place))
-          found.set(place, store!.add(later!(), source, place.everywhere, massOf(place), place.rough))
+        if (!found.has(place)) found.set(place, store!.add(later!(), source, place.everywhere))
         const shape = await found.get(place)!
         // Somebody may have taken it out meanwhile.
         if (item.gone || !shown.has(group)) continue
@@ -3157,7 +3136,7 @@ export function* joining(
       const most = Math.min(probe?.room ?? roomFor(!!card), room)
       const layer = card ? layerOf(card) : undefined
       if (layer && probe?.packs) layer.pack = packUp
-      store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share, metre, strict, recalls)
+      store ??= storeOf(renderer, unit, most, !!card, layer, probe?.share, metre, recalls)
       store.expect(later)
       if (card && !probe?.lists) {
         chooser ??= chooserOf(card, store, probe?.corners, metre)
@@ -3200,10 +3179,7 @@ export function* joining(
                 wait(place, place.ready)
                 continue
               }
-              found.set(
-                place,
-                await store!.add(head, source, place.everywhere, massOf(place), place.rough),
-              )
+              found.set(place, await store!.add(head, source, place.everywhere))
               continue
             }
             const made = await shapes.get(place)
@@ -3215,10 +3191,7 @@ export function* joining(
               wait(place, { head, source, later })
               continue
             }
-            found.set(
-              place,
-              await store!.add(head, source, place.everywhere, massOf(place), place.rough),
-            )
+            found.set(place, await store!.add(head, source, place.everywhere))
           }
           const sheet = some[0].sheet!
           const then = function* () {

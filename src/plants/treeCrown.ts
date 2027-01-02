@@ -19,6 +19,7 @@ import type { Limb } from './treeMesh.ts'
 import type { Tree } from './treeMesh.ts'
 import {
   crownLevels,
+  growsInward,
   crownLists,
   crownNumbers,
   leafRows,
@@ -29,7 +30,6 @@ import {
   type CrownLevel,
   offAt,
 } from './crownNumbers.ts'
-import { fineRough } from '../renderer/quality.ts'
 
 // Crowns with every leaf modelled, grown by tools/plants/grow.mjs. Leaves are
 // opaque, so the front of a crown hides the rest at no cost, and no cutout or
@@ -95,8 +95,10 @@ const leafBegin = `
   int siteNo=int(standing.z+.5);
   vec2 site=texelFetch(sites,ivec2(siteNo&255,siteNo>>8),0).xy;
   // What its neighbours leave of it.
-  float size=b0.w*leafGrowth(b0.xyz,stand.y,stand.z)*swells[int(levelAt)];
-  vec3 bud=b0.xyz, twig=bent(bud);
+  float own=b0.w*leafGrowth(b0.xyz,stand.y,stand.z), size=own*swells[int(levelAt)];
+  // A few large leaves stand for all from afar. They grow inwards, or the crown would be a star.
+  vec3 bud=b0.xyz, inside=vec3(0.,crown.x,0.)-bud;
+  vec3 twig=bent(bud+inside*min(1.,${growsInward}*max(0.,size-own)/max(length(inside),.001)));
   // Leaves within reach of the eye have a mesh of their own.
   bool within=site.y>0.&&distance((instanceMatrix*vec4(twig,1.)).xyz,armEye)<site.y;
   #ifdef SINGLE
@@ -481,8 +483,8 @@ const crownOf = (tree: Tree, form: number) =>
 
 // The trees of the whole fair are a few shapes, so they come early and stay, and whoever jumps anywhere
 // finds them there. In metres of error.
-const crownStays: Everywhere = { outline: 0.3, later: 0.15 }
-const woodStays: Everywhere = { outline: 0.5, later: 0.05 }
+const crownStays: Everywhere = { outline: 0.1, later: 0.1 }
+const woodStays: Everywhere = { outline: 0.33, later: 0.033 }
 
 // Trees whose outline was fitted to a photograph keep the form as grown.
 export const habitOf = ({ x, z, exact, garden, lean, wall, clipped }: Planting) =>
@@ -589,11 +591,9 @@ export function plantCrowns(
     }
     const { shape, plain: byLevel } = grownShape(pieces, levels, write, about)
     shape.userData.everywhere = crownStays
-    shape.userData.rough = fineRough
     shape.userData.loose = leavesLoose
     const wood = limbsFrom(tree, limbsOf(form), woodOff)
     wood.userData.everywhere = woodStays
-    wood.userData.rough = fineRough
     const place = (g: T.BufferGeometry, material: T.Material, shade: T.Material, name: string) => {
       const mesh = new T.InstancedMesh(g, material, stands.length)
       stands.forEach(({ matrix }, i) => mesh.setMatrixAt(i, matrix))
