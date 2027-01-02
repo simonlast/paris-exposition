@@ -55,8 +55,8 @@ const rows = even(quality.mirrors)
 /** The sheet has room for a whole view, and for half of one more beside it. */
 const sheet = { wide: even(quality.mirrors * 2.4), high: even(quality.mirrors * 1.4) }
 // What sends less than so much of the picture's light shows the soft light of the place alone, and from twice as much on
-// its mirror alone.
-const least = 0.0005
+// its mirror alone. Half as much let a pool that fills a thousandth of the picture cost a whole second pass.
+const least = 0.001
 
 const list = <V>(make: () => V) => Array.from({ length: most }, make)
 export const mirrorUniforms = {
