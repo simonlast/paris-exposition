@@ -1353,13 +1353,16 @@ export function* joining(
         const [[oldest]] = [...others].sort(([, a], [, b]) => a.used - b.used)
         letGo(oldest)
       }
-      const seen = chooser!.view(0.1, true, false, 'mirror')
+      // A mirror finds out what shows in it before it lays any finish on, as the eye does. Without that it coloured
+      // each of its dots 2 to 13 times. A small map has one finish for all, and nothing to find out.
+      const bare = !isMap(camera)
+      const seen = chooser!.view(0.1, true, bare, 'mirror')
       // The one drawn last most likely stands close by, and needs about as much.
       const from = [...others.values()]
         .sort((a, b) => b.used - a.used)
         .map(({ seen }) => seen.knows(withCamera))
         .concat(known)
-        .find(({ again }) => card!.fits(again))
+        .find((one) => !!one.written === bare && card!.fits(one.again))
       // With one finish for all nothing is written down.
       if (from && !scene.overrideMaterial) seen.learn(from)
       if (lasting.has(camera)) seen.lasts()

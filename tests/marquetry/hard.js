@@ -736,6 +736,25 @@ export const cases = {
       const picture = new Uint8Array(4 * wide * high)
       await renderer.readRenderTargetPixelsAsync(target, 0, 0, wide, high, picture)
       pictures['mirror ' + k] = Array.from(picture)
+      // Several lie in one sheet, so a mirror fills only a part of what it is drawn into.
+      const part = [56, 40, 320, 200]
+      target.viewport.set(...part)
+      target.scissor.set(...part)
+      target.scissorTest = true
+      for (let n = 0; n < (plain ? 1 : 3); n++) {
+        renderer.setRenderTarget(target)
+        renderer.clear()
+        joined?.prepare(eye, () => false, false)
+        renderer.render(scene, eye)
+        joined?.done()
+        renderer.setRenderTarget(null)
+        await it.turn()
+      }
+      await renderer.readRenderTargetPixelsAsync(target, 0, 0, wide, high, picture)
+      pictures['a part of a sheet, mirror ' + k] = Array.from(picture)
+      target.viewport.set(0, 0, wide, high)
+      target.scissor.set(0, 0, wide, high)
+      target.scissorTest = false
     }
     if (joined) {
       Object.assign(told, { usual, anew, rooms, bytes })

@@ -1288,7 +1288,7 @@ export async function glOver(
       ? [Math.max(1, side.picture.w >> side.level), Math.max(1, side.picture.h >> side.level)]
       : [1, 1]
   }
-  const boxIn = ([x, y, w, h]: number[], [W, H]: number[]) => {
+  const boxIn = ([x, y, w, h]: number[], [W, H]: number[]): [number, number, number, number] => {
     const a = Math.min(W, Math.max(0, x)),
       b = Math.min(H, Math.max(0, y))
     return [a, b, Math.max(0, Math.min(W, x + w) - a), Math.max(0, Math.min(H, y + h) - b)]
@@ -2619,7 +2619,16 @@ export async function glOver(
         const uses = own.map(({ picture }) => picture)
         for (const picture of uses) picture.listed = true
         return drawnOf(
-          { ...what, index, args, pictures: boundBy(p, reads).group, uses },
+          // How it is drawn to find out what shows, and its small triangles, was added to it later.
+          {
+            ...what,
+            bare: again.bare,
+            small: again.small,
+            index,
+            args,
+            pictures: boundBy(p, reads).group,
+            uses,
+          },
           p,
           from,
           how,
@@ -3394,6 +3403,11 @@ export async function glOver(
           pass.setViewport(x, y, wide, high, 0, 1)
           pass.setScissorRect(box[0], box[1], box[2], box[3])
         }
+        // The names of what is drawn stand in a picture of their own, from its first corner on.
+        const first = (pass: GPURenderPassEncoder) => {
+          pass.setViewport(0, 0, wide, high, 0, 1)
+          pass.setScissorRect(...boxIn([box[0] - x, box[1] - y, box[2], box[3]], [wide, high]))
+        }
         for (const p of pictures) {
           ;(p as Picture).used = epoch
           readsInto(s.draw, p as Picture)
@@ -3486,8 +3500,8 @@ export async function glOver(
           // put away four samples a dot and take them up again moves a lot of memory.
           const encoder = device.createCommandEncoder()
           shows.alone(alone.map(({ draw, small }) => ({ ...draw, split: !!small })))
-          const pass = shows.begin(encoder, size, samplesOf(s.draw), turned(s.draw))
-          frame(pass)
+          const pass = shows.begin(encoder, size, [wide, high], samplesOf(s.draw), turned(s.draw))
+          first(pass)
           const bare = bundles.flatMap(({ bare }) => bare ?? [])
           if (bare.length) pass.executeBundles(bare)
           single(pass, true)
@@ -3496,7 +3510,7 @@ export async function glOver(
           // Pieces and copies that did not show in the last picture, but may in this one.
           if (shows.twice) {
             const pass = shows.more(encoder)
-            frame(pass)
+            first(pass)
             const second = bundles.flatMap(({ second }) => second ?? [])
             if (second.length) pass.executeBundles(second)
             single(pass, true, true)
