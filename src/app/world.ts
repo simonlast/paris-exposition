@@ -3,8 +3,6 @@ import { leaveCloth, loadCloth } from '../kit/flags/cloth.ts'
 import { drawingAlike } from '../renderer/alike.ts'
 import { eyeCover } from '../renderer/cover.ts'
 import { eyeOccluders } from '../renderer/staticBatches.ts'
-import { loadWalkLighting, type InstallLighting } from '../light/walkLighting'
-import { lightingAfter } from '../light/laterLighting'
 import { beginIron } from '../loading/ironTask'
 import { beginBeforehand } from '../loading/beforehand/index.ts'
 import { expectShapes } from '../loading/workshop/arrivals.ts'
@@ -26,7 +24,7 @@ import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
 import { foliageTexture, grownTrees, standing } from '../plants/foliage'
 import { sunOnly } from '../renderer/cast'
-import { fairBand, prepareCasterPrograms, streetShadows } from '../renderer/shadow'
+import { fairBand, prepareCasterPrograms, streetShadows, sunUniforms } from '../renderer/shadow'
 import * as T from 'three'
 import { shopWindows } from '../renderer/glass.ts'
 import { joinSeeThrough } from '../renderer/seeThrough.ts'
@@ -159,7 +157,6 @@ const thrifty =
 export async function world(
   canvas: HTMLCanvasElement,
   markers?: (camera: T.PerspectiveCamera) => void,
-  loadLighting: () => Promise<InstallLighting> = loadWalkLighting,
   // Where the visitor starts. Without it, every shader is ready before the first view.
   opening?: View,
   // Someone who looks at a photograph or at pictures meanwhile: which way, whether they want to go, and whether the
@@ -337,12 +334,6 @@ export async function world(
   probe?.begin('assets')
   const green = building.then(() => foliageTexture(growing))
   green.catch(() => {})
-  // The two shops with a light of their own stand far from the gate.
-  const later = fromTheGate && loadLighting === loadWalkLighting
-  const lighting = reverse
-    ? undefined
-    : there('lighting', later ? Promise.resolve(lightingAfter(inside)) : behind(loadLighting))
-  lighting?.catch(() => {})
   const [finishes, [gilding]] = await begins
   probe?.end()
   probe?.begin('setup')
@@ -420,7 +411,6 @@ export async function world(
   await inTurns(drawingAlike(scene))
   probe?.begin('sky waits')
   const shelter = await sheltered
-  const install = await lighting
   probe?.end()
   air.bind(scene, shelter)
   const previous = new T.Matrix4()
@@ -480,7 +470,9 @@ export async function world(
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
-  const kept = opening && keepPictures(renderer, quality.pictures, true)
+  const kept =
+    opening &&
+    keepPictures(renderer, quality.pictures, true, { most: quality.close, room: quality.closer })
   probe?.begin('pictures')
   await turn()
   if (kept) await inTurns(kept.looking(scene))
@@ -572,8 +564,6 @@ export async function world(
   // and lights as the scene pass. The canvas has a different colour space.
   probe?.begin('shader preparation')
   renderer.setRenderTarget(mirrors.sheet(renderer))
-  const restoreLight = install?.(renderer, finishes.probes)
-  restoreLight?.()
   const ready = Promise.all([
     prepareSurfaces(renderer, scene, camera, opening),
     prepareCasterPrograms(renderer, scene, camera),
@@ -902,7 +892,6 @@ export async function world(
         kept?.step(camera, canvas.height, performance.now(), !!lens && !shown),
       )
     late.step()
-    const light = 'walk'
     const relit = !lit
     if (relit) {
       const again = lit !== undefined
@@ -924,6 +913,7 @@ export async function world(
       sun.intensity = lighting.strength
       const colour = walkSun.map((v, i) => (v * light.sun[i]) / Math.max(1e-6, light.sun[1]))
       sun.color.setRGB(colour[0], colour[1], colour[2])
+      sunUniforms.sunLight.value = sun.intensity
       softTone.value.set(...light.shade)
       airTone.set(...light.air)
       domeLight = dials.sky * light.sky
@@ -1059,10 +1049,6 @@ export async function world(
     const hidden = (box: T.Box3) => cover.hidden(box) || !!walls?.hidden(box)
     if (moved || relit || mirrorsWait) {
       previousHeight = canvas.height
-      probe?.begin('surroundings', gl)
-      for (const pane of Object.values(finishes.probes))
-        pane.prepare(renderer, scene, camera, frustum, light)
-      probe?.end()
       previous.copy(projection)
     }
     if (!probe?.withoutMirrors) {

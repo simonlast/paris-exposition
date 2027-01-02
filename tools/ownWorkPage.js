@@ -23,7 +23,7 @@ export async function ready(metres, each, asks = 0, at = undefined) {
   Object.assign(probe, window.renderProbe)
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
-  const draw = await world(document.querySelector('#view'), undefined, undefined, entrance)
+  const draw = await world(document.querySelector('#view'), undefined, entrance)
   const { over } = probe
   // The pretend card misses nothing. So steps are asked for by chance, as many as `asks` says.
   const store = probe.joined.store()

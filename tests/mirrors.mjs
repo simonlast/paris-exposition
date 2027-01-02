@@ -121,6 +121,13 @@ try {
   })
   ok(sun.ledge < 0.4, `beside a ledge on a wall in grazing sun ${brief(sun.ledge)} of the sun is left`)
   ok(sun.bar < 0.35, `3 m below a bar of 5 cm ${brief(sun.bar)}`)
+  const { kept } = sun
+  ok(Math.min(kept.wall, kept.ground, kept.beyond) > 0.98, 'what stands free keeps all its soft light')
+  ok(kept.shaded < 0.8, `in the shade beside a ledge ${brief(kept.shaded)} of the light is left`)
+  ok(
+    kept.sunny > kept.shaded + 0.08 && kept.foot < 0.97,
+    `in the sun ${brief(kept.sunny)}, at the foot of the wall ${brief(kept.foot)}`,
+  )
   ok(sun.beside > 0.95 && Math.min(...sun.lit) > 20, `and beside it ${brief(sun.beside)}`)
 } finally {
   await browser.close()

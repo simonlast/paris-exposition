@@ -5,7 +5,8 @@ import { lightTarget, sheet } from './sheet.ts'
 const levels = 6
 // What is much brighter than white spreads into its surroundings, as in a lens or in the eye. The bright parts are
 // halved over and over, and then laid over each other from the widest down, after Jimenez (Call of Duty, 2014).
-export function bloom(shared: Record<string, T.IUniform>, own: Record<string, T.IUniform>) {
+// With `all` the whole picture spreads, for a soft one.
+export function bloom(shared: Record<string, T.IUniform>, own: Record<string, T.IUniform>, all = false) {
   const down = Array.from({ length: levels }, () => lightTarget())
   const up = Array.from({ length: levels - 1 }, () => lightTarget())
   const uniforms = {
@@ -46,7 +47,7 @@ export function bloom(shared: Record<string, T.IUniform>, own: Record<string, T.
         gl_FragColor=vec4(sum.rgb/sum.a,1.);
       }`,
     )
-  const begin = halve(true),
+  const begin = halve(!all),
     goOn = halve(false)
   const widen = sheet(
     uniforms,
@@ -61,7 +62,7 @@ export function bloom(shared: Record<string, T.IUniform>, own: Record<string, T.
   return (renderer: T.WebGLRenderer, _: T.Camera, look: FinishLook) => {
     const source = shared.frame.value as T.Texture
     const { width, height } = source.image as { width: number; height: number }
-    uniforms.size.value = T.MathUtils.clamp(0.35 + 0.6 * look.bloomSize, 0, 0.95)
+    uniforms.size.value = all ? 0.6 : T.MathUtils.clamp(0.35 + 0.6 * look.bloomSize, 0, 0.95)
     uniforms.bright.value = Math.max(0.05, look.bloomFrom)
     down.forEach((target, i) => {
       const by = 2 ** (i + 1)
@@ -80,6 +81,6 @@ export function bloom(shared: Record<string, T.IUniform>, own: Record<string, T.
       widen(renderer, up[i])
       wider = up[i]
     }
-    own.finBloom.value = wider.texture
+    own[all ? 'finSoft' : 'finBloom'].value = wider.texture
   }
 }

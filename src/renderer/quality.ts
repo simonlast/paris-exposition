@@ -34,8 +34,16 @@ const at = (dial: number) => ({
    * door opens, all others right behind it. Then they keep this size, and nothing grows or shrinks on the way.
    */
   picture: 1024 * 2 ** Math.round(Math.log2(dial)),
+  /**
+   * The same for a picture so close that it would look blurred. It comes after all that is in view, some metres
+   * before anybody can tell, and so many bytes of such are on the card at most, counted as if none were packed.
+   */
+  close: 2048 * 2 ** Math.round(Math.log2(dial)),
+  closer: 1.2e9 * Math.max(1, dial),
   /** How many dots high a mirror of the whole view is. */
   mirrors: 640 * Math.sqrt(dial),
+  /** How many looks around a dot find the shade of a corner (hollows.ts). */
+  hollows: Math.max(6, Math.round(10 * Math.sqrt(dial))),
   /** In how many planes of water or glass a picture is mirrored at most. Each is a pass through the fair. */
   planes: Math.max(1, Math.round(2 * Math.sqrt(dial))),
   /** So many bytes on the card for shapes, and for pictures before those far away get smaller. */

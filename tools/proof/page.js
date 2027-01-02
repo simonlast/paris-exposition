@@ -1,5 +1,5 @@
 // Runs beside one version of the scene. Knows nothing of how it draws: a version
-// has to offer world(canvas, , , opening) from src/app/world.ts, which returns
+// has to offer world(canvas, , opening) from src/app/world.ts, which returns
 // draw(view, milliseconds). WebGL and WebGPU both work.
 import * as T from 'three'
 import { world } from '/src/app/world.ts'
@@ -183,7 +183,7 @@ async function wait() {
 window.proof = {
   async open(opening) {
     const began = performance.now()
-    draw = await world(canvas, undefined, undefined, opening)
+    draw = await world(canvas, undefined, opening)
     const load = performance.now() - began
     draw(opening, 0)
     await finished()

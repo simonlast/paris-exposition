@@ -49,12 +49,7 @@ export const skyExposure = `
           vec3 shadePaint=material.diffuseContribution;
         #endif
         vec3 softFacing=geometryNormal*mat3(viewMatrix),gaze=reflect(-geometryViewDir,geometryNormal)*mat3(viewMatrix);
-        // A statue's own picture of its hollows darkens that light too. Without it carving looked flat in the shade.
-        float hollowed=1.;
-        #ifdef USE_AOMAP
-          hollowed=min(1.,ambientOcclusion*(1.+.13*softKnown));
-        #endif
-        reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,softGot.rgb*hollowed*softRelief(normal*mat3(viewMatrix),softFacing)*BRDF_Lambert(shadePaint),softKnown);
+        reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,softGot.rgb*softRelief(normal*mat3(viewMatrix),softFacing)*BRDF_Lambert(shadePaint),softKnown);
         // What something smooth mirrors is as bright as the light that comes from there, and the ground is darker than the sky.
         // A ceiling is lit by the ground alone, which counts that already.
         float smooth_=(1.-smoothstep(.3,.6,material.roughness))*(1.-saturate(-1.5*softFacing.y));
