@@ -97,8 +97,8 @@ const leafBegin = `
   // What its neighbours leave of it.
   float own=b0.w*leafGrowth(b0.xyz,stand.y,stand.z), size=own*swells[int(levelAt)];
   // A few large leaves stand for all from afar. They grow inwards, or the crown would be a star.
-  vec3 bud=b0.xyz, inside=vec3(0.,crown.x,0.)-bud;
-  vec3 twig=bent(bud+inside*min(1.,${growsInward}*max(0.,size-own)/max(length(inside),.001)));
+  vec3 bud=b0.xyz, inwards=vec3(0.,crown.x,0.)-bud;
+  vec3 twig=bent(bud+inwards*min(1.,${growsInward}*max(0.,size-own)/max(length(inwards),.001)));
   // Leaves within reach of the eye have a mesh of their own.
   bool within=site.y>0.&&distance((instanceMatrix*vec4(twig,1.)).xyz,armEye)<site.y;
   #ifdef SINGLE

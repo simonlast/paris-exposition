@@ -31,3 +31,5 @@ Tried: covering 60 % made three times as many triangles of the first forms of wa
 one share left a clump of giant leaves in its middle.
 
 Tests: `cut.test.mjs`, `layered.test.mjs`, `foliage.test.mjs`, `farPlants.test.mjs`.
+
+The card refused the crowns on the first build: `inside` was made twice in one program, as a tree puts its leaves together from several texts. Renamed, and `tests/crownShader.test.mjs` looks for such names.
