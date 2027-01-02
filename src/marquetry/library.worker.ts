@@ -6,7 +6,7 @@ import { begun } from './halves.ts'
 import { openLibrary } from './library.ts'
 import type { Parcel } from './packed.ts'
 import { letIn, lineOf, unpacked, type Wanted } from './queue.ts'
-import { foremost } from './ranks.ts'
+import { foremost, someday } from './ranks.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
 import { fetchHead, inLine, wholeFile } from './wholeFile.ts'
@@ -87,33 +87,31 @@ async function serve(port: MessagePort, need: Need) {
     under.get(need.read)?.()
     return void under.delete(need.read)
   }
-  if ('part' in need) {
-    const bytes = await (need.of ? (need.of === goal?.of ? goal.coming : undefined) : outlines)?.part(
-      need.part,
-    )
-    return port.postMessage({ got: need.need, bytes })
-  }
   const all = await library!
   if ('broken' in need) return all.broken(...need.broken)
   try {
+    const of = 'part' in need && (need.of ? (need.of === goal?.of ? goal.coming : undefined) : outlines)
     const bytes =
-      'head' in need
-        ? new Uint8Array((await headOf(need.head)).buffer)
-        : 'block' in need
-          ? await (blocks.get(nameOf(all, need.file, need.block))?.bytes ??
-              all.block(need.file, need.block))
-          : await all.at(need.where).source(need.from, need.to)
+      'part' in need
+        ? await (of || undefined)?.part(need.part)
+        : 'head' in need
+          ? new Uint8Array((await headOf(need.head)).buffer)
+          : 'block' in need
+            ? await (blocks.get(nameOf(all, need.file, need.block))?.bytes ??
+                all.block(need.file, need.block))
+            : await all.at(need.where).source(need.from, need.to)
     port.postMessage({ got: need.need, bytes })
   } catch (error) {
-    console.warn(`A part of the library did not come: ${error}`)
+    // The file of a place that somebody has left again is no fault.
+    if ((error as Error)?.name !== 'AbortError')
+      console.warn(`A part of the library did not come: ${error}`)
     port.postMessage({ got: need.need })
   }
 }
 
-// How much is missed what nobody asked for: the rest of the library, and places that somebody may go to next. All that a
-// view misses at all is missed more.
-const likely = 0.02,
-  someday = 0.01
+// How much is missed what nobody asked for at places that somebody may go to next. The rest of the library is missed
+// less still (`someday`), and nearly all that a view misses more.
+const likely = 0.02
 type Library = Awaited<ReturnType<typeof openLibrary>>
 // Where the blocks of a file begin.
 const starts = new Map<number, number[]>()

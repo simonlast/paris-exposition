@@ -6,6 +6,7 @@ import {
   gapsWait,
   last,
   offInShade,
+  someday,
   turnFor,
   weightOf,
   yieldsInShade,
@@ -15,6 +16,10 @@ test('where somebody has leapt to, what the eye misses least goes before nearly 
   const eye = 1.1 * weightOf('eye', true)
   assert.ok(eye > 64 * weightOf('sun', true))
   assert.ok(weightOf('sun', true) > weightOf('mirror', true) && weightOf('mirror', true) > 0)
+})
+test('what nobody misses yet never comes before what some view misses', () => {
+  // At the door the shade stood for three seconds behind shapes that stand elsewhere.
+  for (const view of ['eye', 'sun', 'mirror']) assert.ok(someday < weightOf(view, true))
 })
 test('once the picture is there all count the same', () => {
   for (const view of ['eye', 'sun', 'mirror']) assert.equal(weightOf(view, false), 1)
