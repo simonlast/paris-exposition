@@ -1,17 +1,19 @@
 import { firstOf, firstRound, readDrawn, type ComingDrawn, type Cut } from './drawn.ts'
 import { readPieces, type Piece } from './file.ts'
-import { fetcher, unpackSmall } from './files.ts'
+import { unpackSmall } from './files.ts'
 import type { Known, Steps } from './first.ts'
 import { begun } from './halves.ts'
 import { openLibrary } from './library.ts'
 import type { Parcel } from './packed.ts'
+import { letIn, lineOf, unpacked, type Wanted } from './queue.ts'
+import { foremost, someday } from './ranks.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
-import { atOnce, fetchHead, inTwo, lasting, thenInTwo, wholeFile } from './wholeFile.ts'
-import { foremost, wishes } from './wishes.ts'
+import { fetchHead, inLine, wholeFile } from './wholeFile.ts'
 
-// Fetches files of a library and says which steps are read first. Others read them (steps.ts)
-// and give them to the page, which only has to hand the vertices on to the card.
+// Fetches files of a library, what is missed most first, in the one line that all of a page stands in (queue.ts).
+// Once all that a step needs is here others read it (steps.ts) and give it to the page, which only has to hand
+// the vertices on to the card.
 
 /**
  * The addresses of all files. Then the first file, what to read, what to fetch ahead, and what a
@@ -20,8 +22,8 @@ import { foremost, wishes } from './wishes.ts'
 export type Ask =
   | { files: string[]; readers: MessagePort[] }
   | { first: Uint8Array<ArrayBuffer> }
-  /** The other half of it, if it was only one (halves.ts). */
-  | { half: Uint8Array<ArrayBuffer> }
+  /** Where the other half of it is, if it was only one (halves.ts). */
+  | { half: string }
   | { id: number; shape: number; where?: number[]; step: number; by: number }
   /** The same for pieces from the file of a place. */
   | { id: number; shape: number; where?: number[]; cut: Cut; by: number }
@@ -30,25 +32,19 @@ export type Ask =
   | { ahead: number; whole: string[] }
   /** Whether what nobody asked for waits, as nobody looks at the page. */
   | { pause: boolean }
-  /** Whether what is asked for from now on has the line for itself (`fetcher`). */
-  | { alone: boolean }
-  | { beside: boolean }
+  /** Somebody goes elsewhere. All that was asked for up to now is missed much less. */
+  | { leap: true }
+  /** Somebody else who fetches, and stands in the same line. */
+  | { port: MessagePort }
   /** Places that somebody may go to next. */
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
   | { place: string; of: number; later?: boolean; rough?: boolean }
-  /**
-   * A file like those has the outlines of the whole scene, and goes by the number 0. What is furthest
-   * off without comes at once, the rest with `true`.
-   */
-  | { outlines: string | true }
-  /** The end of that file: finer steps of what has its outline and still looks like something else. */
-  | { looks: true }
-  /** What comes next is wanted before all else (`foremost`). */
-  | { rush: true }
+  /** A file like those has the outlines of the whole scene, and goes by the number 0. */
+  | { outlines: string }
+  /** The first view is there. */
+  | { stands: true }
   | { leave: true }
-  /** The rest of such a file may come, whose first complete picture was all that was wanted. */
-  | { rest: true }
   | { known: Steps }
 export type Answer =
   /** The pieces of a step, or none if it could not be read or nobody wanted it any more. */
@@ -61,10 +57,10 @@ export type Answer =
   | { there: number }
   /** The first file as the page can read it at once, and which shapes are gaps in it. */
   | { opened: Uint8Array<ArrayBuffer>; late: number[]; room: number }
-  /** The same without gaps. */
-  | { filled: Uint8Array<ArrayBuffer> }
+  /** The same without gaps, or nothing if they stay. */
+  | { filled: Uint8Array<ArrayBuffer> | undefined }
 
-const fetched = fetcher(96)
+const line = lineOf()
 const store = openShelf('marquetry')
 let shelf: Awaited<typeof store>
 let files: string[] = []
@@ -91,282 +87,261 @@ async function serve(port: MessagePort, need: Need) {
     under.get(need.read)?.()
     return void under.delete(need.read)
   }
-  if ('part' in need) {
-    const bytes = await (need.of ? (need.of === goal?.of ? goal.coming : undefined) : outlines)?.part(
-      need.part,
-    )
-    return port.postMessage({ got: need.need, bytes })
-  }
   const all = await library!
-  if ('block' in need) {
-    // It may be on the line for somebody who has to wait now.
-    if (held) fetched.wake(files[need.file], startOf(all, need.file, need.block))
-  }
   if ('broken' in need) return all.broken(...need.broken)
   try {
+    const of = 'part' in need && (need.of ? (need.of === goal?.of ? goal.coming : undefined) : outlines)
     const bytes =
-      'head' in need
-        ? new Uint8Array((await headOf(need.head)).buffer)
-        : 'block' in need
-          ? await all.block(need.file, need.block)
-          : await all.at(need.where).source(need.from, need.to)
+      'part' in need
+        ? await (of || undefined)?.part(need.part)
+        : 'head' in need
+          ? new Uint8Array((await headOf(need.head)).buffer)
+          : 'block' in need
+            ? await (blocks.get(nameOf(all, need.file, need.block))?.bytes ??
+                all.block(need.file, need.block))
+            : await all.at(need.where).source(need.from, need.to)
     port.postMessage({ got: need.need, bytes })
   } catch (error) {
-    console.warn(`A part of the library did not come: ${error}`)
+    // The file of a place that somebody has left again is no fault.
+    if ((error as Error)?.name !== 'AbortError')
+      console.warn(`A part of the library did not come: ${error}`)
     port.postMessage({ got: need.need })
   }
 }
 
-// A step has some ten thousand bytes, so what goes to the network at once is there in a moment.
-const wanted = wishes(256)
-// How many parts that somebody waits for are on the line.
-let onLine = 0
-// While nobody looks at the page, what ends as soon as somebody does again.
-let paused: Promise<void> | undefined,
-  goOn = () => {}
-function pause(on: boolean) {
-  goOn()
-  paused = on ? new Promise((done) => (goOn = done)) : undefined
-}
-// While a new place has the line for itself, what ends with that.
-let held: Promise<void> | undefined,
-  letGo = () => {}
-function alone(on: boolean) {
-  if (!on) {
-    letGo()
-    held = undefined
-  } else held ??= new Promise((done) => (letGo = done))
-  begins.clear()
-  fetched.alone(on)
-  if (on) wanted.makeWay()
-}
+// How much is missed what nobody asked for at places that somebody may go to next. The rest of the library is missed
+// less still (`someday`), and nearly all that a view misses more.
+const likely = 0.02
+type Library = Awaited<ReturnType<typeof openLibrary>>
 // Where the blocks of a file begin.
 const starts = new Map<number, number[]>()
-type Library = Awaited<ReturnType<typeof openLibrary>>
-function startOf({ packed }: Library, file: number, block: number) {
+function nameOf({ packed }: Library, file: number, block: number) {
   let all = starts.get(file)
   if (!all) {
     let sum = 0
     starts.set(file, (all = packed[file].map((long) => (sum += long) - long)))
   }
-  return all[block]
+  return `${file} ${all[block]}`
 }
-// Where the steps of a shape begin, for as long as somebody has the line for themselves.
-const begins = new Map<number, Pick<ReturnType<typeof readPieces>, 'at' | 'begin'>>()
-/** Has what a step needs go on, if somebody who has to wait now asked for it before. */
-async function wake(shape: number, step: number) {
+/** A block that steps wait for. It stays until they are read. */
+type Block = {
+  name: string
+  bytes: Promise<Uint8Array<ArrayBuffer>>
+  /** How much each of them is missed, by its number. */
+  by: Map<number, number>
+  there?: boolean
+  wanted?: Wanted
+}
+const blocks = new Map<string, Block>()
+const missed = ({ by }: Block) => Math.max(0, ...by.values())
+function blockOf(all: Library, file: number, block: number) {
+  const name = nameOf(all, file, block)
+  let one = blocks.get(name)
+  if (!one) {
+    const mine: Block = (one = { name, bytes: all.block(file, block), by: new Map() })
+    blocks.set(name, mine)
+    mine.bytes.then(
+      () => {
+        mine.there = true
+        if (!mine.by.size) blocks.delete(name)
+      },
+      () => blocks.delete(name),
+    )
+  }
+  return one
+}
+/** A step that the page waits for. */
+type Asked = { shape: number; step?: number; by: number; blocks: Block[]; reads?: boolean }
+const asked = new Map<number, Asked>()
+function rank(id: number, one: Asked, by: number) {
+  one.by = by
+  for (const block of one.blocks) {
+    block.by.set(id, by)
+    block.wanted?.rank(missed(block))
+  }
+}
+/** Nobody waits for it any more. What is on its way for it alone comes once nothing else does, and then it is on the shelf. */
+function gone(id: number) {
+  const one = asked.get(id)
+  if (!one) return
+  asked.delete(id)
+  for (const block of one.blocks) {
+    block.by.delete(id)
+    if (!block.there) block.wanted?.rank(missed(block))
+    else if (!block.by.size) blocks.delete(block.name)
+  }
+}
+// Where the steps of a shape begin in its body, and which simpler ones each is written against.
+type Under = { from: number[]; under: number[][] }
+const unders = new Map<number, Promise<Under>>()
+async function underOf(where: Where): Promise<Under> {
+  const { at, begin, step } = readPieces(await headOf(where))
+  const many = begin.length - 1
+  const under = Array.from({ length: many }, () => new Set<number>())
+  for (let s = 0; s < many; s++)
+    for (let i = begin[s]; i < begin[s + 1]; i++)
+      if (step[i] >= 0 && step[i] < many) under[step[i]].add(s)
+  return { from: Array.from(begin, (i) => at[i]), under: under.map((some) => [...some]) }
+}
+// What was read of each shape. A reader keeps it for the finer steps, or asks again itself.
+const known = new Map<number, Set<number>>()
+/** Has all that a step needs come, and then has it read. */
+async function want(id: number, one: Asked, step: number) {
+  const { shape } = one
   const all = await library!
   const where = places.get(shape)!
-  let told = begins.get(shape)
-  if (!told) begins.set(shape, (told = readPieces(await headOf(where))))
-  const { at, begin } = told
-  for (const [file, block] of all.blocksOf(where, at[begin[step]], at[begin[step + 1]]))
-    fetched.wake(files[file], startOf(all, file, block))
+  if (!unders.has(shape)) unders.set(shape, underOf(where))
+  const { from, under } = await unders.get(shape)!
+  if (asked.get(id) !== one) return
+  const needs = new Set([step]),
+    read = known.get(shape)
+  for (const s of needs) for (const u of under[s]) if (!read?.has(u)) needs.add(u)
+  for (const s of needs)
+    for (const [file, block] of all.blocksOf(where, from[s], from[s + 1]))
+      if (all.packed[file]?.length) one.blocks.push(blockOf(all, file, block))
+  rank(id, one, one.by)
+  await Promise.all(one.blocks.map(({ bytes }) => bytes))
+  if (asked.get(id) !== one) return
+  one.reads = true
+  await bring(id, shape, step)
+  known.set(shape, (known.get(shape) ?? new Set<number>()).add(step))
 }
-/** What nobody asked for asks again after this whether it may come. */
-const aMoment = () => held ?? paused ?? new Promise<void>((done) => setTimeout(done, 20))
-// So much of a file comes in one go, one after the other. Whoever wants something waits no longer than that takes.
+function leap() {
+  // Less than all that is missed where somebody is now, but more than what nobody misses.
+  const share = 1 / 64
+  for (const one of asked.values()) one.by *= share
+  for (const { by } of blocks.values()) for (const [id, old] of by) by.set(id, old * share)
+  line.behind(share)
+  // Nor does the file of the place they leave keep its rank, if it goes on coming.
+  if (goal) goal.less *= share
+  // Of a shape in a gap nobody even knows that it is missing, wherever somebody goes.
+  half?.rank(foremost)
+}
+// The other half of the first file, while it comes.
+let half: Wanted | undefined
+/** Fills the gaps in the first file. */
+async function fillGaps(url: string) {
+  try {
+    const bytes = await unpacked((half = line.ask(url, foremost)))
+    // The library reads the same bytes, so nobody else has to be told.
+    halves!.fill(bytes)
+    missing.clear()
+    noGaps()
+    const copy = halves!.all.slice()
+    halves = undefined
+    post({ filled: copy }, [copy.buffer])
+  } catch (error) {
+    console.warn(`The other half of a library did not come: ${error}`)
+    post({ filled: undefined })
+  } finally {
+    half = undefined
+  }
+}
+// So much of a file comes in one go.
 const atATime = 2 ** 20
 /**
- * Puts all that is off by so many metres without it on the shelf, from the first file on, while the line is
- * free. Files hold the roughest first, so that is what shows from far away, wherever somebody goes. The files
- * `whole` go before all that. They stay in the browser's own store, where whoever asks for them finds them.
+ * Puts all that is off by so many metres without it on the shelf, from the first file on. Files hold the roughest
+ * first, so that is what shows from far away, wherever somebody goes. The files `whole` go before all that. They
+ * stay in the browser's own store, where whoever asks for them finds them.
  */
 async function ahead(metres: number, whole: string[]) {
-  for (const url of whole) {
-    await noneWaits()
-    await fetch(url, { priority: 'low' })
-      .then((answer) => answer.arrayBuffer())
-      .catch(() => {})
-  }
+  await Promise.all(whole.map((url) => line.ask(url, likely).bytes.catch(() => {})))
   const shelf = await store
   // Without a store of its own there is nowhere to put it.
   if (!shelf) return
   const { packed, reach } = await library!
-  for (let file = 1; file < files.length && shelf.open(); file++) {
-    if (!(reach[file] >= metres)) continue
-    const long = packed[file]
-    const name = (k: number) => `${files[file]} ${k}`
-    for (let first = 0, from = 0; first < long.length;) {
-      if (shelf.has(name(first), long[first])) {
-        from += long[first++]
-        continue
+  function* parts() {
+    for (let file = 1; file < files.length; file++) {
+      if (!(reach[file] >= metres)) continue
+      const long = packed[file]
+      const name = (k: number) => `${files[file]} ${k}`
+      for (let first = 0, from = 0; first < long.length;) {
+        if (shelf!.has(name(first), long[first])) {
+          from += long[first++]
+          continue
+        }
+        let last = first,
+          to = from
+        while (last < long.length && to - from < atATime && !shelf!.has(name(last), long[last]))
+          to += long[last++]
+        yield { url: files[file], from, to, blocks: long.slice(first, last), name, first }
+        ;[first, from] = [last, to]
       }
-      await noneWaits()
-      let last = first,
-        to = from
-      while (last < long.length && to - from < atATime && !shelf.has(name(last), long[last]))
-        to += long[last++]
-      try {
-        const bytes = await fetchPart(files[file], from, to)
-        for (let k = first, at = 0; k < last; k++)
-          shelf.put(name(k), bytes.subarray(at, (at += long[k])))
-      } catch {
-        // Whoever needs it asks for it. The line may be back by the time of the next.
-        await new Promise((done) => setTimeout(done, 1000))
-      }
-      ;[first, from] = [last, to]
     }
   }
+  // What is on the shelf is only known when it is asked for, so not all are asked for at once.
+  const all = parts()
+  const next = async () => {
+    for (const { url, from, to, blocks, name, first } of all) {
+      if (!shelf.open()) return
+      try {
+        const bytes = await line.ask(url, someday, { span: [from, to], past: true }).bytes
+        let at = 0
+        blocks.forEach((long, i) => shelf.put(name(first + i), bytes.subarray(at, (at += long))))
+      } catch {
+        // Whoever needs it asks for it.
+      }
+    }
+  }
+  await Promise.all([next(), next(), next(), next()])
 }
-async function noneWaits() {
-  while (held || paused || onLine || likely.length) await aMoment()
-}
-async function fetchPart(url: string, from: number, to: number) {
-  const headers = { Range: `bytes=${from}-${to - 1}` }
-  const answer = await fetch(url, { headers, priority: 'low', cache: 'no-store' })
-  if (!answer.ok) throw Error(`${answer.status} for ${url}`)
-  const bytes = new Uint8Array(await answer.arrayBuffer())
-  // A server that knows nothing of parts sends the whole file.
-  const part = answer.status === 206 ? bytes : bytes.subarray(from, to)
-  if (part.length !== to - from) throw Error(`${part.length} of ${to - from} bytes of ${url}`)
-  return part
-}
-// The files of places that somebody may go to next.
-let likely: string[] = [],
-  fetching = false
 // The first complete picture of nine places in ten is in so many bytes.
 const picture = 8 << 20
+let guesses = 0
 /** Puts their first pictures on the shelf, a part at a time, so that whoever goes there waits for none. */
-async function bringLikely() {
-  if (fetching) return
-  fetching = true
+async function near(places: string[]) {
+  const mine = ++guesses
   const kept = await store
-  while (likely.length) {
-    if (!kept) likely = []
-    else if (held || paused || onLine) await aMoment()
-    else {
-      const file = likely[0]
-      const more = await fetchHead(file, kept, picture, { priority: 'low' }).catch(() => false)
-      // Another list may have come meanwhile.
-      if (!more) likely = likely.filter((one) => one !== file)
-    }
-  }
-  fetching = false
+  if (!kept) return
+  for (const file of places)
+    while (mine === guesses && (await fetchHead(file, kept, picture, line, likely).catch(() => false)));
 }
 let begin = (_: Uint8Array<ArrayBuffer>) => {}
 let halves: ReturnType<typeof begun> | undefined
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
 // The file of the place somebody goes to. Only the last one counts.
-let goal: { of: number; coming?: ComingDrawn; whole?: boolean; stop: AbortController } | undefined
-let release = () => {}
-const released = new Promise<void>((done) => (release = done))
-/** Has it read as it comes, or with `later` only its first complete picture until `released`. Nothing that nobody asked for is on the line meanwhile. */
-async function hurry() {
-  if (rush) return
-  fetched.rush(true)
-  let over = () => {}
-  rush = new Promise((done) => (over = done))
-  const began = performance.now()
-  // Should one of them need what waits itself, all goes on once nothing comes any more.
-  for (let idle = 0; idle < 5 && performance.now() - began < 3000;) {
-    await new Promise((done) => setTimeout(done, 20))
-    if (!pressing.size && performance.now() - began > 200) break
-    idle = fetched.rushing() || !pressing.size ? 0 : idle + 1
-  }
-  rush = undefined
-  fetched.rush(false)
-  over()
-}
-let rush: Promise<void> | undefined
-// Steps that have not been read yet, and those of them that all else waits for.
-const asked = new Map<number, [shape: number, step: number]>()
-const pressing = new Set<number>()
-/** Has a step come before all else, also if what it needs is on the line already or waits there. */
-async function press(id: number) {
-  if (!asked.has(id) || pressing.has(id)) return
-  pressing.add(id)
-  const [shape, step] = asked.get(id)!
-  const all = await library!
-  const where = places.get(shape)!
-  const { at, begin, step: takes } = readPieces(await headOf(where))
-  const stepAt = (i: number) => begin.findIndex((_, s) => i < begin[s + 1])
-  // It is written against the simpler steps, which the reader may not have any more.
-  const needed = new Set([step])
-  for (const s of needed)
-    takes.forEach((by, i) => {
-      const under = by === s ? stepAt(i) : -1
-      if (under >= 0 && i >= begin[under]) needed.add(under)
-    })
-  for (const s of needed)
-    for (const [file, block] of all.blocksOf(where, at[begin[s]], at[begin[s + 1]]))
-      fetched.wake(files[file], startOf(all, file, block))
-}
+let goal:
+  { of: number; coming?: ComingDrawn; whole?: boolean; stop: AbortController; less: number } | undefined
 // What gives all shapes their outline.
 let outlines: ComingDrawn | undefined
-let restOfThem = () => {}
-let looks = () => {}
-// Whoever writes the file puts what is plainly wrong without first: 6 MB, in a scene of 6,000
-// shapes.
+// Whoever writes that file puts what is plainly wrong without first: 6 MB, in a scene of 6,000 shapes. Last in it is
+// what keeps a bamboo from looking like a star, and one sees that wherever one walks.
 const plainest = 6 * 2 ** 20
-// Last in it is what keeps a bamboo from looking like a star. One walks before one sees that.
-const withoutLooks = 14.5 * 2 ** 20
-// Whoever leaps from the door lands beside such plants. Some hundred single steps share the line then,
-// so the end of the file took 18 s where alone it takes half a second. While it comes only a few go
-// beside it, for so many milliseconds at the most: a slow line has to serve those who walk.
-const beside = 6,
-  briefly = 3000
-// For whom only a few go.
-const yields = new Set<'looks' | 'another'>()
-function fewer(to: 'looks' | 'another', on: boolean) {
-  if (on) yields.add(to)
-  else yields.delete(to)
-  fetched.atATime(yields.size ? beside : Infinity)
-}
-const inFront: typeof fetch = (url, init = {}) => {
-  const from = Number(/\d+/.exec(new Headers(init.headers).get('Range') ?? '')?.[0] ?? 0)
-  if (from < withoutLooks) return fetch(url, init)
-  fewer('looks', true)
-  setTimeout(() => fewer('looks', false), briefly)
-  return fetch(url, { ...init, priority: 'high' })
-}
 async function outline(file: string) {
-  onLine++
   try {
-    const rest = new Promise<void>((done) => (restOfThem = done))
-    const walks = new Promise<void>((done) => (looks = done))
-    const line = await wholeFile(
+    const coming = await wholeFile(
       file,
       await store,
-      { priority: 'low' },
-      inTwo(
-        plainest,
-        rest,
-        thenInTwo(
-          withoutLooks,
-          walks,
-          lasting(inFront, undefined, () => held),
-        ),
-      ),
+      {},
+      inLine(line, (at) => (at < plainest ? foremost : 4)),
     )
-    outlines = await readDrawn(line, (await library!).where, unpackSmall)
+    outlines = await readDrawn(coming, (await library!).where, unpackSmall)
     post({ steps: new Map(), drawn: outlines.drawn, of: 0 })
     await outlines.whole
   } catch (error) {
     if (!outlines) post({ steps: new Map(), of: 0 })
     console.warn(`No file of outlines: ${error}`)
-  } finally {
-    fewer('looks', false)
-    onLine--
   }
 }
+/** Has the file of a place read as it comes. With `later` what follows its first complete picture is hardly missed yet. */
 async function goTo(place: string, of: number, later = false, rough = false) {
   goal?.stop.abort()
-  const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
-  onLine++
+  const mine = (goal = { of, stop: new AbortController(), less: 1 } as NonNullable<typeof goal>)
   try {
     const { signal } = mine.stop
-    await rush
-    const line = later || rough ? inTwo(picture, released, lasting()) : lasting()
-    const file = atOnce(await wholeFile(place, await store, { signal, priority: 'high' }, line))
+    const rest = later || rough ? 1 : 8
+    // All of the first complete picture comes before anything else, however long that is. Only its head tells.
+    let first = picture
+    const coming = inLine(line, (at) => mine.less * (at < first ? foremost : rest))
+    const file = await wholeFile(place, await store, { signal }, coming)
     const { where } = await library!
     const all = await readDrawn(file, where, unpackSmall)
     if (goal !== mine) return
     mine.coming = all
     const last = firstRound(all.drawn)
+    if (last >= 0) first = all.ends(last)
     const ends = rough && last >= 0
     post({ steps: new Map(), drawn: ends ? firstOf(all.drawn) : all.drawn, of })
-    if (last < 0 || all.ends(last) > picture) release()
     // The parts come in their order.
     if (last >= 0) await all.part(last)
     post({ complete: of })
@@ -379,7 +354,6 @@ async function goTo(place: string, of: number, later = false, rough = false) {
     if (goal === mine) console.warn(`No file of a place: ${error}`)
     post({ steps: new Map(), of })
   } finally {
-    onLine--
     post({ there: of })
   }
 }
@@ -388,14 +362,20 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     ;({ files, readers } = data)
     for (const port of readers) port.onmessage = ({ data }: MessageEvent<Need>) => void serve(port, data)
     share = sharer(readers.length)
-    library = openLibrary((i) => (i ? fetched(files[i]) : first), {
+    library = openLibrary((i) => (i ? unpacked(line.ask(files[i], foremost)) : first), {
       // Blocks stay as they are packed, for two readers that need the same one, and for whoever
       // comes back: a place has some 60 MB, and to read those from the disk took longer than all else.
       keep: 128e6,
       // Without a store of its own, or with a full one, the browser's has to do.
       spans: (i, from, to) => {
-        onLine++
-        return fetched(files[i], [from, to], shelf?.open()).finally(() => onLine--)
+        const one = blocks.get(`${i} ${from}`)
+        // A reader that asks by itself has somebody waiting.
+        const wanted = line.ask(files[i], one ? missed(one) : foremost, {
+          span: [from, to],
+          past: shelf?.open(),
+        })
+        if (one) one.wanted = wanted
+        return wanted.bytes
       },
       unpack: unpackSmall,
       kept: store.then(
@@ -418,17 +398,16 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return
   }
   if ('place' in data) return void goTo(data.place, data.of, data.later, data.rough)
-  if ('looks' in data) {
-    // The first view is there. What it did not ask for need not be held.
+  if ('stands' in data) {
+    // What the first view did not ask for need not be held.
     for (const port of readers) port.postMessage({ late: true } satisfies Order)
-    return looks()
+    return
   }
-  if ('alone' in data) return alone(data.alone)
-  if ('beside' in data) return fewer('another', data.beside)
-  if ('pause' in data) return pause(data.pause)
-  if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))
-  if ('rest' in data) return release()
-  if ('rush' in data) return void hurry()
+  if ('leap' in data) return leap()
+  if ('port' in data) return letIn(line, data.port)
+  // While nobody looks at the page, what nobody asked for waits.
+  if ('pause' in data) return line.floor(data.pause ? 2 * likely : 0)
+  if ('outlines' in data) return void outline(data.outlines)
   if ('leave' in data) {
     // What has come whole is still taken up from here.
     if (goal?.whole) return
@@ -444,48 +423,40 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     const copy = all.slice()
     return post({ opened: copy, late, room }, [copy.buffer])
   }
-  if ('half' in data) {
-    // The library reads the same bytes, so nobody else has to be told.
-    halves!.fill(data.half)
-    missing.clear()
-    noGaps()
-    const copy = halves!.all.slice()
-    halves = undefined
-    return post({ filled: copy }, [copy.buffer])
-  }
-  if ('near' in data) {
-    likely = data.near
-    return void bringLikely()
-  }
+  if ('half' in data) return void fillGaps(data.half)
+  if ('near' in data) return void near(data.near)
   if ('ahead' in data) return void ahead(data.ahead, data.whole).catch(() => {})
   if ('known' in data) return void readEarly(data.known).catch(() => {})
   const { id, by } = data
   if ('step' in data || 'cut' in data) {
     const { shape, where } = data
     if (where) places.set(shape, where)
-    if ('step' in data) asked.set(id, [shape, data.step])
-    const add = () =>
-      wanted.add(id, by, () =>
-        bring(id, shape, 'cut' in data ? data.cut : data.step).finally(() => gone(id)),
-      )
-    // There are more outlines than may be under way, so they take their turn once they are here.
-    if ('cut' in data && !data.cut.of) void outlines?.part(data.cut.part)?.then(add)
-    else add()
-  } else if (wanted.rank(id, by)) {
-    gone(id)
-    post({ id, dropped: true })
+    const one: Asked = { shape, by, blocks: [] }
+    asked.set(id, one)
+    const fails = () => {
+      if (asked.get(id) === one) post({ id })
+      gone(id)
+    }
+    if ('step' in data) return void want(id, one, data.step).then(() => gone(id), fails)
+    const { cut } = data
+    const read = () => {
+      if (asked.get(id) !== one) return
+      one.reads = true
+      void bring(id, shape, cut).finally(() => gone(id))
+    }
+    if (cut.of) read()
+    else void Promise.resolve(outlines?.part(cut.part)).then(read, read)
+    return
   }
-  if (held && by > 0 && fetched.waits()) {
-    const one = asked.get(id)
-    if (one) void wake(...one).catch(() => {})
-  }
-  if (by >= foremost) void press(id).catch(() => {})
+  const one = asked.get(id)
+  if (!one) return
+  if (by > 0) return rank(id, one, by)
+  // What is being read comes all the same.
+  if (one.reads) return
+  gone(id)
+  post({ id, dropped: true })
 }
 const places = new Map<number, Where>()
-function gone(id: number) {
-  asked.delete(id)
-  pressing.delete(id)
-}
 /** Has steps read before the page asks for them, which it does only once the scene stands. */
 async function readEarly(steps: Steps) {
   const shares: [where: Where, steps: number[]][][] = readers.map(() => [])

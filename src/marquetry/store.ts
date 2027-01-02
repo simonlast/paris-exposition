@@ -12,8 +12,7 @@ import { atHandOf } from './atHand.ts'
 import { lineOf } from './line.ts'
 import { stays as aMoment } from './needs.ts'
 import { probe } from './switches.ts'
-import { firstly, last, turnFor } from './ranks.ts'
-import { foremost } from './wishes.ts'
+import { firstly, foremost, last, someday, turnFor } from './ranks.ts'
 
 // The room on the card for the vertices of pieces. It has a fixed size however much
 // detail there is. A piece comes when a view asks for it and stays until its room is
@@ -167,8 +166,6 @@ const plainly = 3
 // How much they are missed then: more than what only gets finer, less than what is plainly wrong in
 // view. Whoever jumps in the first seconds comes among those that have not come.
 const beforehand = 20
-// What stands everywhere comes after all that a view misses.
-const someday = 2
 // What is to stay wherever the eye goes (`stay`) fills so much of the room at most. The rest is for what is close.
 const settledIn = 0.8
 // Where somebody goes, an outline that is off by so many dots comes before all else, which waits
@@ -462,8 +459,7 @@ export function storeOf(
     stay,
     makeRoom,
     only,
-    /** Whether an outline is on its way that all else waits for. */
-    urges: () => urges,
+    leap,
     /** Whether all shapes get their outlines, wherever they stand, and those that are added later. */
     outlined: false,
     /** Whether steps are there of which some pieces never came. */
@@ -1606,6 +1602,10 @@ export function storeOf(
    */
   function feed(bytes: number, long: number) {
     return send(bytes, performance.now() + long)
+  }
+  /** Somebody goes elsewhere: what was asked for up to now is missed much less, until it is missed there as well. */
+  function leap() {
+    for (const one of [...pending.values(), ...came]) one.by /= 64
   }
   /**
    * While a new place comes, only what it needs is read and laid in (`turnFor`). What others wait for is

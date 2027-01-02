@@ -10,6 +10,7 @@ import {
   nameOf,
   opened,
   openSmall,
+  picturesIn,
   originOf,
   smallOf,
   starting,
@@ -148,9 +149,9 @@ test('Pictures that come after the opening go to the card a part a frame, before
   const kept = keepPictures(renderer)
   await kept.open(new T.Vector3(), 900)
   const settled = () => new Promise((resolve) => setTimeout(resolve, 5))
-  // Until the door opens they leave the line to what the first view waits for.
+  // Until the door opens the page leaves them packed.
   await settled()
-  assert.equal(fetch.mock.callCount(), 0)
+  assert.deepEqual([closed, calls.filter(([name]) => name === 'init')], [[], []])
   kept.walked()
   let sent = 0
   const copied = []
@@ -421,12 +422,25 @@ test('The door does not wait for a picture that only hangs far away', async (t) 
 
 // Last, as the frames that it draws take what the tests above count.
 test('The door does not wait for full pictures that are covered or behind the visitor, who gets them on turning round', async (t) => {
-  const fetched = []
-  // Behind the open door a picture goes to the card with the frames, of which there are none here.
-  t.mock.method(globalThis, 'fetch', async (url) => {
-    fetched.push(url)
-    if (['behind', 'covered'].includes(url)) return new Promise(() => {})
-    return { ok: true, blob: async () => url }
+  // How much each is missed. Behind the open door a picture goes to the card with the frames, of which there are
+  // none here.
+  const missed = {}
+  globalThis.document = { baseURI: 'http://localhost/' }
+  picturesIn({
+    ask(url, by) {
+      const name = url.split('/').pop()
+      missed[name] = by
+      const never = ['behind', 'covered'].includes(name)
+      return {
+        bytes: never ? new Promise(() => {}) : Promise.resolve(new Uint8Array(1)),
+        rank: (by) => void (missed[name] = by),
+        drop: () => delete missed[name],
+      }
+    },
+  })
+  t.after(() => {
+    picturesIn(undefined)
+    delete globalThis.document
   })
   globalThis.createImageBitmap = async () => ({ width: 2048, height: 2048, close() {} })
   t.after(() => delete globalThis.createImageBitmap)
@@ -458,7 +472,8 @@ test('The door does not wait for full pictures that are covered or behind the vi
   const kept = keepPictures(renderer)
   kept.look(scene)
   await kept.open(new T.Vector3(), 900, new T.Vector3(0, 0, -1), new Set(['covered']))
-  assert.deepEqual(fetched.sort(), ['before', 'beside'])
+  for (const first of ['before', 'beside'])
+    for (const later of ['behind', 'covered']) assert.ok(missed[first] > 100 * (missed[later] ?? 0))
   const camera = new T.PerspectiveCamera()
   const look = async () => {
     camera.updateMatrixWorld(true)
@@ -466,10 +481,10 @@ test('The door does not wait for full pictures that are covered or behind the vi
     await new Promise((done) => setTimeout(done, 20))
   }
   await look()
-  assert.ok(!fetched.includes('behind') && !fetched.includes('covered'))
+  assert.ok(missed.covered > 8 * missed.behind, 'What is in view goes first')
   camera.rotation.y = Math.PI
   await look()
-  assert.ok(fetched.includes('behind') && fetched.includes('covered'))
+  assert.ok(missed.behind > 8 * missed.covered)
 })
 
 test('Who walks up to a picture that was tiny from the gate sees its small version, and then the full one', async (t) => {

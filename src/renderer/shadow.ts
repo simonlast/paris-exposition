@@ -6,7 +6,7 @@ import * as T from 'three'
 import { castShadows } from './cast.ts'
 import { byParts, leavesOut, softer, type joinParts } from './joined.ts'
 import { lightKept } from '../light/name.ts'
-import { squaresNext } from './farShade.ts'
+import { squaresMissed } from './farShade.ts'
 import { quality } from './quality.ts'
 import { plainSun } from './plainLight.ts'
 import { roomsAround } from '../light/roomEyes.ts'
@@ -120,7 +120,9 @@ type Tile = {
 export type MadeShade = {
   /** Towards the sun. For any other they are of no use. */
   sun: T.Vector3
-  tile(i: number): Promise<Uint16Array<ArrayBuffer>>
+  /** `by` says how much it is missed, and `rank` how much by now. */
+  tile(i: number, by: number): Promise<Uint16Array<ArrayBuffer>>
+  rank(i: number, by: number): void
 }
 /** Tells how a map of the sun is doing that is drawn a part at a time. */
 type PartOf = NonNullable<ReturnType<typeof joinParts>>['partOf']
@@ -225,7 +227,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     softer.set(shadow.camera, soft)
     written = made && made.sun.angleTo(towards) < 1e-4 ? tiles.map(() => false) : undefined
     come.length = 0
-    underWay = new Set()
+    underWay = new Map()
     renew()
     // What comes from files soon is not drawn before: a whole fair takes long, however rough.
     whole = !bare && !written
@@ -249,11 +251,12 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   let written: boolean[] | undefined
   // Those asked for and not written yet. One that has come and waits for its turn is among
   // them, or it would be fetched again in every frame.
-  let underWay = new Set<number>()
+  let underWay = new Map<number, number>()
   const come: { i: number; depths: Uint16Array<ArrayBuffer> }[] = []
   let filled = 0
-  // Those that come before all others, list by list, and whether nothing else is wanted for now.
-  let before: number[][] = [],
+  // Those that are close, those in view, and whether nothing else is wanted for now.
+  let near: number[] = [],
+    inView: number[] = [],
     noOther = false,
     atOnce = 1
   const write = depthPainter()
@@ -263,7 +266,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     size: siteSize / parts[part].wide,
   })
   /**
-   * Fetch what is close by, then what is in view, and only then what is nearest besides. Write one tile a frame,
+   * Fetch what is missing, and tell how much each is missed. Write one tile a frame,
    * or more behind a shut door.
    */
   function fill(renderer: T.WebGLRenderer, eye: T.Vector3, asked: boolean[]) {
@@ -278,9 +281,15 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
       .map((tile, i) => ({ i, away: tile.middle.distanceTo(eye) + 1e4 * tile.part }))
       .filter(({ i }) => !asked[i])
     if (!left.length) return false
-    for (const i of squaresNext(left, before, underWay, noOther)) {
-      underWay.add(i)
-      made!.tile(i).then(
+    for (const [i, by] of squaresMissed(left, near, inView, noOther)) {
+      const was = underWay.get(i)
+      if (was === by) continue
+      underWay.set(i, by)
+      if (was !== undefined) {
+        made!.rank(i, by)
+        continue
+      }
+      made!.tile(i, by).then(
         (depths) => {
           if (written !== asked) return
           come.push({ i, depths })
@@ -507,11 +516,11 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     fromFiles: () => !!written,
     step,
     /**
-     * Tells which tiles come from the files before all others, one list after the other. With `only` nothing
-     * else does. So many are written with each frame.
+     * Tells which tiles are close and which are in view. With `only` no others come from the files. So many are written with each frame.
      */
-    first(some: number[][], only = false, most = 1) {
-      before = some
+    first(close: number[], seen: number[], only = false, most = 1) {
+      near = close
+      inView = seen
       noOther = only
       atOnce = most
     },
