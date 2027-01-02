@@ -270,16 +270,30 @@ export function fenceHit(x: number, z: number, pad: number) {
       : walled
         ? [runs['Fence behind the club'], gardenWall]
         : Object.values(runs)
-  for (const line of lines) {
-    for (let i = 1; i < line.length; i++) {
-      const [a, b] = line[i - 1],
-        dx = line[i][0] - a,
-        dz = line[i][1] - b
-      const t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)))
-      if (Math.hypot(x - a - dx * t, z - b - dz * t) < pad + 0.1) return true
-    }
+  // Each step of a visitor asks, so only what runs through the square around is looked at.
+  const i = Math.floor(x / square),
+    j = Math.floor(z / square),
+    key = ((i + 512) * 1024 + j + 512) * 4 + (x < -240 ? 0 : walled ? 1 : 2)
+  let near = squares.get(key)
+  if (!near) {
+    const [u, v] = [(i + 0.5) * square, (j + 0.5) * square]
+    near = lines
+      .flatMap((line) => line.slice(1).map((to, n) => [line[n], to] as const))
+      .filter(([from, to]) => away(u, v, from, to) < square * Math.SQRT1_2 + most)
+    squares.set(key, near)
   }
-  return false
+  if (pad > most - 0.1) throw Error(`No fence is looked for ${pad} m away`)
+  return near.some(([from, to]) => away(x, z, from, to) < pad + 0.1)
+}
+const square = 16
+// No body is wider, in metres.
+const most = 2
+const squares = new Map<number, (readonly [Point, Point])[]>()
+function away(x: number, z: number, [a, b]: Point, to: Point) {
+  const dx = to[0] - a,
+    dz = to[1] - b
+  const t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)))
+  return Math.hypot(x - a - dx * t, z - b - dz * t)
 }
 // Middle of a run, which is the origin of its form.
 export const heart = (k: FenceRun): Point => {

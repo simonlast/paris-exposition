@@ -22,8 +22,8 @@ import {
   climb,
   confine,
   entrance,
-  flight,
-  landing,
+  seekFlight,
+  seekLanding,
   level,
   look,
   lowest,
@@ -69,7 +69,8 @@ const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v,
 
 // Everything in the scene is one continuous movement. A flight follows a
 // planned path, and a scroll eases towards a height.
-let flying: (Flight & { time: number }) | undefined
+// Until it is known how to get there the view waits where it is, and the search goes on with each picture.
+let flying: (Flight & { time: number; search?: Generator<void, void> }) | undefined
 let saved = 0
 let height: number | undefined
 let before: { view: View; screen: string } | undefined
@@ -158,10 +159,23 @@ function fly(to: View) {
     zoom = undefined
     settle()
   } else {
-    flying = { ...flight(view, to), time: 0 }
-    dirty = true
+    seek(
+      to,
+      (function* () {
+        flying = { ...(yield* seekFlight(view, to)), time: 0 }
+      })(),
+    )
   }
   tabs()
+}
+function seek(to: View, search: Generator<void, void>) {
+  flying = { to, search, time: 0, duration: Infinity, at: () => view }
+  think()
+}
+function think() {
+  const until = performance.now() + 6
+  while (flying?.search && !flying.search.next().done) if (performance.now() > until) break
+  dirty = true
 }
 const high = () => (flying ? flying.to.y : (height ?? view.y)) > 260
 function tabs() {
@@ -454,10 +468,16 @@ const sight = (p: { x: number; y: number }) =>
 // A click goes there and ends at eye level.
 function go(p: { x: number; y: number }) {
   const hit = look(...sight(p))
-  const to = hit && landing(view, hit)
-  if (!to) return
-  site = hit.place
-  fly(to)
+  if (!hit) return
+  seek(
+    { ...view },
+    (function* () {
+      const to = yield* seekLanding(view, hit)
+      if (!to) return halt()
+      site = hit.place
+      fly(to)
+    })(),
+  )
 }
 // Scroll by a distance in pixels. The step grows with height, so the ground
 // approaches at an even pace.
@@ -485,6 +505,8 @@ function widen(dt: number) {
   dirty = true
 }
 function advance(dt: number) {
+  if (flying?.search) think()
+  if (flying?.search) return
   if (flying) {
     flying.time += dt
     view = flying.at(flying.time)

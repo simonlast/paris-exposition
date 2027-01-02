@@ -326,13 +326,14 @@ function* searching(x: number, z: number, here = clear): Generator<void, Ground 
 
 // Where a click leads: the spot itself, at eye level and facing as before. In
 // front of something nobody can stand on, a few steps back and facing it.
-export function landing(v: View, hit: Spot & { away: number }): View | undefined {
+export const landing = (v: View, hit: Spot & { away: number }) => whole(seekLanding(v, hit))
+export function* seekLanding(v: View, hit: Spot & { away: number }): Generator<void, View | undefined> {
   const { x, z, away } = hit
   const pitch = clamp(v.y > 4 ? 0 : v.pitch, -8, 14)
   if (hit.low) return { x, z, y: walkingEye, yaw: v.yaw, pitch, low: true }
-  if (walkable(x, z) && leads(x, z)) return { x, z, y: walkingEye, yaw: v.yaw, pitch }
+  if (walkable(x, z) && (yield* leading(x, z))) return { x, z, y: walkingEye, yaw: v.yaw, pitch }
   const back = Math.min(5, away * 0.5) / Math.max(1e-6, away)
-  const spot = openGround(mix(x, v.x, back), mix(z, v.z, back))
+  const spot = yield* searching(mix(x, v.x, back), mix(z, v.z, back))
   if (!spot) return
   // Whoever is brought back from beyond the fence keeps the heading, or every
   // such landing would look out at the scenery.
@@ -363,7 +364,8 @@ function descend(from: View, to: View, roof: number) {
     }
   }
 }
-export function flight(from: View, to: View): Flight {
+export const flight = (from: View, to: View) => whole(seekFlight(from, to))
+export function* seekFlight(from: View, to: View): Generator<void, Flight> {
   const lower = from.y < 4 && below(from) && below(to) && lowerWay(from, to)
   if (lower) return walk(from, to, lower)
   if (from.low) {
@@ -372,7 +374,7 @@ export function flight(from: View, to: View): Flight {
     const mouth = way?.at(-1) ?? from
     const gate = { x: mouth.x, z: mouth.z, y: walkingEye, yaw: from.yaw, pitch: from.pitch }
     const first = walk(from, gate, way ?? [from, gate]),
-      then = flight(gate, to)
+      then = yield* seekFlight(gate, to)
     return {
       duration: first.duration + then.duration,
       to,
@@ -380,11 +382,11 @@ export function flight(from: View, to: View): Flight {
     }
   }
   const low = from.y < 4 && walkable(from.x, from.z)
-  return (low && standing(to) && stroll(from, to)) || soar(from, to)
+  return (low && standing(to) && (yield* stroll(from, to))) || soar(from, to)
 }
 // Between two spots on the ground, a fast walk around whatever is in the way.
-function stroll(from: View, to: View): Flight | undefined {
-  const way = route(from, to)
+function* stroll(from: View, to: View): Generator<void, Flight | undefined> {
+  const way = yield* route(from, to)
   return way && walk(from, to, way)
 }
 function walk(from: View, to: View, way: Ground[]): Flight {
