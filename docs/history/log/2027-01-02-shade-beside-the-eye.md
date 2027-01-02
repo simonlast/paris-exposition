@@ -19,3 +19,5 @@ Measured on the Mac mini: Moser's garden was whole after 7.2 s instead of 11.2, 
 - From 4.5 to 10.7 s nothing came at all. What was still missed hung among 277 steps that others had asked for and
   that were called off for the new place, and a map that is kept asks only as it is drawn. Now a new place has the
   line alone only while something of it is on its way (`firstComes`).
+- Once the crisp shade has come after a jump it stays. On the avenue it went for a tenth of a second and came back,
+  as each of the sun's maps was held against the 1 % by itself (`shadeCame`).
