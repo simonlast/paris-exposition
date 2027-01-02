@@ -269,7 +269,6 @@ test('Pomone glazing overlays cover five backed panes, leaving the exit open and
   const [surface] = transparent
   assert.equal(surface.count, 5)
   assert.ok(surface.layers.isEnabled(closeCity))
-  assert.ok(!surface.layers.isEnabled(closeCity))
   assert.ok(!surface.layers.isEnabled(0))
   const m = new T.Matrix4(),
     ray = new T.Raycaster()
