@@ -32,6 +32,8 @@ The river, still water, shop windows and silvered letters are planes that send l
 
 A mirror is a pass through the whole fair, and that costs far more than its dots. So each picture has a fixed number of them: two, and one to four along the [dial](rendering.md#one-dial). All lie in one sheet. How much light a plane sends is the share of the view that it fills times what it sends at that angle. From one answer to the other a plane fades by that number alone, never by time.
 
+A mirror is drawn by the same steps as the view: what shows is found out first, and only that gets its finish. Its error is the view's, from the dial, up to 8/3 times as large where it sends little light (`rougher`).
+
 **What must always hold:** nothing of an earlier picture, no picture of somewhere else, nothing made ahead, and no question what kind of thing it is or whether one moves.
 
 | Surface                                                   | What it tells of itself                                   | Where                        |

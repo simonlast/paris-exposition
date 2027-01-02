@@ -7,6 +7,7 @@ import {
   linesOf,
   planesOf,
   reflections,
+  rougher,
   seenOf,
   trusted,
   wishes,
@@ -230,6 +231,13 @@ test('A picture draws no more mirrors than the dial says, and each anew', () => 
     mirrors.draw({ renderer, scene, ...at })
     assert.equal(renderer.drawn.length, i * quality.planes)
   }
+})
+test('A mirror is off by a share of what the view may be, whatever the dial says', () => {
+  // What sends a third of the light or more is as fine as the view, and nothing is ever coarser than this.
+  assert.equal(rougher(1), 1)
+  assert.equal(rougher(1 / 3), 1)
+  assert.ok(rougher(0.2) > 1)
+  assert.equal(rougher(0.001), 8 / 3)
 })
 test('Water is taken by its outline, level by level, and a sunken one begins above its rim', () => {
   assert.equal(

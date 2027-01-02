@@ -59,6 +59,11 @@ const sheet = { wide: even(quality.mirrors * 2.4), high: even(quality.mirrors * 
 // What sends less than so much of the picture's light shows the soft light of the place alone, and from twice as much on
 // its mirror alone. Half as much let a pool that fills a thousandth of the picture cost a whole second pass.
 const least = 0.001
+/**
+ * How many times the error of the view a mirror may have that sends so much of the light. Three times as much as shows
+ * in the view can hardly be seen in a pane. What sends a third or more is drawn as well as the view.
+ */
+export const rougher = (sends: number) => Math.max(1, Math.min(8, 1 / sends) / 3)
 
 const list = <V>(make: () => V) => Array.from({ length: most }, make)
 export const mirrorUniforms = {
@@ -476,8 +481,8 @@ export function reflections(all: Shiny[], layers: number[]) {
       )
       if (sides) openings.set(camera, sides)
       else openings.delete(camera)
-      // An error shows as much less as it sends back less of the light, and a mirror has fewer dots already.
-      softer.set(camera, Math.max(1, Math.min(8, 1 / sends) / quality.error))
+      // Its error is that of the view, from the dial. Where it sends back little of the light, less of that shows.
+      softer.set(camera, rougher(sends))
       onto.viewport.set(0, y, w, h)
       onto.scissor.copy(onto.viewport)
       // The softer copies are made once all stand in it.
