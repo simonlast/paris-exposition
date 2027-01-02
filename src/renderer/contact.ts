@@ -472,7 +472,7 @@ export function contactPass() {
       return
     }
     probe?.begin('contact', gl)
-    hollows.draw(renderer, width, height)
+    hollows.draw(renderer, camera, width, height)
     if (opens === 'stays') dazzled = false
     else if (sun) {
       elapsed(camera, time)

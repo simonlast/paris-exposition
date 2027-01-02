@@ -34,7 +34,6 @@ import {
   eyeRests,
   roomInFrame,
   roomToSend,
-  sizeUpTo,
   starting,
   takeRoom,
 } from './pictures.ts'
@@ -52,11 +51,6 @@ type Kept = {
   /** How often the picture is halved now, and how often it may be. */
   level: number
   most: number
-  /**
-   * How many metres wide it hangs at most. Goods in a shop take a single tone from ten dots of a picture, spread
-   * over all of them as if it were a mile wide, and would ask for more dots of it from the other bank.
-   */
-  widest?: number
   /** How long a stretch of the picture the card may read for one pixel. */
   slant: number
   /** Whether something reads it in a way that cannot be told. Then it stays whole. */
@@ -69,12 +63,7 @@ type Kept = {
   on: Set<T.Mesh>
   /** Where that is, for one whose size can't be judged. */
   spots?: number[]
-  /** The size it can have for whoever comes close. Nothing, once it is measured by that, or if there is none. */
-  larger?: Larger | null
-  /** How often it is halved for all others. */
-  usual: number
 }
-type Larger = Size & { judged?: Judged; cut: number }
 /** The coarsest size up to `level` whose sides are whole blocks of four: a packed picture can't begin at others. */
 export function wholeBlocks(width: number, height: number, level: number) {
   while (level > 0 && ((width >> level) % 4 || (height >> level) % 4)) level--
@@ -203,7 +192,7 @@ function fromNumbers(told: number[]) {
   return list
 }
 
-type Size = Pick<Kept, 'places' | 'width' | 'height' | 'most' | 'slant' | 'widest'>
+type Size = Pick<Kept, 'places' | 'width' | 'height' | 'most' | 'slant'>
 /** How often it may be halved, for which eyes, and how far each of them may go until that changes. */
 type Judged = Omit<Size, 'places'> & {
   many: number
@@ -216,7 +205,7 @@ type Judged = Omit<Size, 'places'> & {
 let free = 0
 /** How often a picture may be halved before a pixel of the screen misses something. */
 export function levelFor(
-  { places, width, height, most, slant, widest }: Size,
+  { places, width, height, most, slant }: Size,
   eyes: T.Vector3[],
   focal: number,
   ahead = 0,
@@ -240,7 +229,6 @@ export function levelFor(
     const fine = Math.max(
       Math.min(across * width, up * height),
       (more * Math.min(width, height)) / slant,
-      widest ? Math.max(width, height) / widest : 0,
     )
     if (fine > finest) finest = fine
     for (let k = 0; k < eyes.length; k++) {
@@ -342,15 +330,9 @@ const together = (a: Place | undefined, b: Place): Place => ({
 /**
  * With `lasting` each picture gets all its dots for good: what the first view needs before that (`open`), all
  * others one after the other behind it, and then nothing changes on the card any more, wherever the eye goes.
- * Only where they all fit there at once. With `close` a picture may have more dots than that, `most` at its
- * longer side, for as long as somebody is so close that it would look blurred, and until `room` is full of such.
+ * Only where they all fit there at once.
  */
-export function keepPictures(
-  renderer: T.WebGLRenderer,
-  room = 350e6,
-  lasting = false,
-  close?: { most: number; room: number },
-) {
+export function keepPictures(renderer: T.WebGLRenderer, room = 350e6, lasting = false) {
   const gl = renderer.getContext() as WebGL2RenderingContext
   const { state, properties } = renderer
   const parts = carrier(renderer)
@@ -373,7 +355,6 @@ export function keepPictures(
         most: 0,
         slant: 1,
         whole: false,
-        usual: 0,
         on: new Set(),
       }
       found.set(map.source, kept)
@@ -959,8 +940,6 @@ export function keepPictures(
 
   // How many may be on their way at once. Most of the time each waits for its file.
   const mostJobs = 16
-  // No picture of the fair is hung or painted wider than that.
-  const hung = 16
   const jobs = new Map<Kept, Job | undefined>()
   async function fetch(kept: Kept, level: number) {
     jobs.set(kept, undefined)
@@ -1070,64 +1049,6 @@ export function keepPictures(
       return [...ready].filter((kept) => kept.level > levelFor(kept, [last], near)).length
     },
   }
-  function shrink(kept: Kept, level: number) {
-    // One in blocks stays so.
-    const card = oneCard(kept.maps)
-    if (card && blocks?.shrink(card, level - kept.level)) kept.level = level
-    else exchange(kept, (old, format) => cut(kept, old, kept.level, level, format), level)
-  }
-
-  // What looks blurred from here although it has all the dots of the usual size. It comes behind all that is in
-  // view and not there yet, and when the room is full, what one has gone away from becomes usual again.
-  function closer({ most, room }: { most: number; room: number }, eyes: T.Vector3[], focal: number) {
-    const calm = !wantsMore(growing.keys())
-    const wanted: { kept: Kept; level: number; seen: boolean }[] = []
-    const spare: { kept: Kept; level: number; saves: number }[] = []
-    let bytes = 0
-    for (const kept of ready) {
-      if (jobs.has(kept)) continue
-      if (!kept.usual && (kept.level || !calm || !enlarge(kept, most, eyes, focal))) continue
-      const level = Math.min(kept.usual, levelAgain(kept, eyes, focal, 5))
-      const more = (at: number) => sizeOf(kept, at) - sizeOf(kept, kept.usual)
-      bytes += more(kept.level)
-      if (level < kept.level)
-        wanted.push({ kept, level, seen: kept.places.some(({ box }) => view.intersectsBox(box)) })
-      else if (level > kept.level) spare.push({ kept, level, saves: more(kept.level) - more(level) })
-    }
-    wanted.sort((a, b) => +b.seen - +a.seen)
-    // One at a time for the next look, as the page unpacks each at its full size.
-    if (calm && !onlySeen && wanted[0] && jobs.size < 4) {
-      const { kept, level } = wanted[0]
-      if (bytes + sizeOf(kept, level) <= room) void fetch(kept, level)
-      else if (spare.length) {
-        spare.sort((a, b) => b.saves - a.saves)
-        shrink(spare[0].kept, spare[0].level)
-      }
-      globalThis.dispatchEvent?.(new Event('picture'))
-    }
-  }
-  const wantsMore = (sources: Iterable<T.Texture['source']>) =>
-    [...sources].some((source) => wantedBy(source)! >= inSight)
-  // Whether one that has all its dots for good needs more here. From now on it counts as a larger picture that is
-  // halved, and comes and goes as such.
-  function enlarge(kept: Kept, most: number, eyes: T.Vector3[], focal: number) {
-    const [map] = kept.maps
-    const { url, flip, cut, colour } = originOf(map)!
-    if (kept.larger === undefined) {
-      const size = cut ? sizeUpTo(url, most) : undefined
-      const { places, slant } = kept
-      const larger = size && size.cut! < cut!
-      kept.larger = larger ? { ...size, cut: size.cut!, places, slant, most: cut!, widest: hung } : null
-    }
-    const { larger } = kept
-    if (!larger || levelAgain(larger, eyes, focal, 5) >= cut! - larger.cut) return false
-    const { width, height } = larger
-    cameFrom(map, url, flip, { width, height, colour, level: cut! - larger.cut, cut: larger.cut })
-    measure(kept)
-    Object.assign(kept, { usual: kept.level, larger: null, widest: hung })
-    return true
-  }
-
   /** Called for each frame, before it is drawn. `unseen` says that nobody sees it, so all may go at once. */
   function step(camera: T.PerspectiveCamera, height: number, now = performance.now(), unseen = false) {
     eye.setFromMatrixPosition(camera.matrixWorld)
@@ -1197,8 +1118,7 @@ export function keepPictures(
     short = false
     for (const kept of ready) {
       // Half a size more than needed, and five metres ahead.
-      // One that has all its dots for good is only looked at by `closer`.
-      if (kept.usual) continue
+      // One that has all its dots for good is never looked at again.
       const needed = lasting && !kept.level ? 0 : levelAgain(kept, eyes, focal * Math.SQRT2, 5)
       const level = lasting ? 0 : needed
       bytes += sizeOf(kept, kept.level)
@@ -1224,11 +1144,12 @@ export function keepPictures(
     spare.sort((a, b) => b.saves - a.saves)
     for (const { kept, level, saves } of spare.slice(0, 4)) {
       if (bytes <= keeper.room || lasting) break
-      shrink(kept, level)
+      // One in blocks stays so.
+      const card = oneCard(kept.maps)
+      if (card && blocks?.shrink(card, level - kept.level)) kept.level = level
+      else exchange(kept, (old, format) => cut(kept, old, kept.level, level, format), level)
       bytes -= saves
     }
-    // A leap would put `soon` anywhere, so what is large goes by where one is or will land.
-    if (close && lasting) closer(close, ahead ? [eye, ahead] : [eye], focal * Math.SQRT2)
     Object.assign(told, {
       pictures: ready.size,
       whole: [...found.values()].filter(({ whole }) => whole).length,

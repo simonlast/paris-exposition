@@ -81,17 +81,6 @@ test('a picture may shrink with distance, and is whole near by', () => {
   assert.deepEqual([2, 4, 8].map(from), [0, 0, 1])
 })
 
-test('a tone that is spread over goods asks for no more dots than a picture would', () => {
-  const box = new T.Box3(new T.Vector3(0, 0, 0), new T.Vector3(1, 1, 0))
-  const places = [{ box, across: 0, up: 0.001, more: 0.001 }]
-  const kept = { places, width: 2048, height: 2048, most: 1, slant: 1 }
-  const from = (z) => [levelFor(kept, [new T.Vector3(0.5, 0.5, z)], 1000)]
-  assert.deepEqual([from(1), from(900)], [[0], [0]])
-  // No picture hangs wider than 16 metres: 128 dots a metre.
-  kept.widest = 16
-  assert.deepEqual([from(1), from(15), from(16)], [[0], [0], [1]])
-})
-
 test('one stretched part of a large shape counts, a sliver does not', () => {
   const g = new T.PlaneGeometry(100, 100, 30, 30)
   const uv = g.attributes.uv
