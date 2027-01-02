@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isLeap, lastPicture } from '../src/app/lastPicture.ts'
+import { isFar, lastPicture } from '../src/app/lastPicture.ts'
 
 function trial(there = true) {
   const did = []
@@ -13,10 +13,9 @@ function trial(there = true) {
   return { did, last: lastPicture(over, 1500, () => time), at: (ms) => (time = ms) }
 }
 
-test('Whoever flies or walks never leaps, whoever jumps does', () => {
-  assert.equal(isLeap(undefined, { x: 0, y: 0, z: 0 }), false)
-  assert.equal(isLeap({ x: 0, y: 2, z: 0 }, { x: 5, y: 2, z: 3 }), false)
-  assert.equal(isLeap({ x: 0, y: 2, z: 0 }, { x: 50, y: 2, z: 200 }), true)
+test('A jump close by shows much of the same place', () => {
+  assert.equal(isFar({ x: 0, y: 2, z: 0 }, { x: 5, y: 2, z: 3 }), false)
+  assert.equal(isFar({ x: 0, y: 2, z: 0 }, { x: 50, y: 2, z: 200 }), true)
 })
 test('The last picture stays until the new place is complete, and goes once', () => {
   const { did, last, at } = trial()
