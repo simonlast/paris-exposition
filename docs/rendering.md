@@ -79,4 +79,5 @@ A picture of 2,048 dots on a sign that fills 200 pixels needs only its smaller s
 - The most stretched part of a shape decides, so an atlas with one enlarged swatch stays large. Give enlarged parts their own picture.
 - A picture stays whole when its finish cuts holes with it, when it is filled again later, when its coordinates are turned, or when the shader reads it in a way that [reads.ts](../src/renderer/reads.ts) cannot follow.
 - Finer sizes are asked for one second ahead of the walk, and for the end of a flight when it starts. One that comes late sharpens gently.
+- The walk has all pictures on the card for good, none longer than `picture` in [quality.ts](../src/renderer/quality.ts). Whoever comes so close that one would look blurred gets it up to `close`. That waits until all in view is there, has room for `closer` bytes, and what one has left behind becomes usual again when that is full (`closer` in keep.ts, for every kind of picture alike). `npm run test:renderer -- closer` goes up to two and looks.
 - It never drops sizes while the pictures fit in 350 MB. Tools that open the scene without a start view keep everything whole.
