@@ -30,6 +30,7 @@ export function grade() {
     finReach: { value: 1 },
     finSun: { value: new T.Color() },
     finBloom: { value: none as T.Texture },
+    finSoft: { value: none as T.Texture },
     finBeams: { value: none as T.Texture },
     finMotes: { value: none as T.Texture },
   }
@@ -51,7 +52,7 @@ export function grade() {
 export const gradeSteps: MoreSteps = {
   head: `
    uniform vec4 finTone,finLight,finDark,finMagic,finFilm;uniform vec3 finBalance,finSun;uniform float finSaturation,finGrain,finReach;
-   uniform sampler2D finBloom,finBeams,finMotes;
+   uniform sampler2D finBloom,finSoft,finBeams,finMotes;
    const vec3 finGrey=vec3(.2126,.7152,.0722);
    float finDice(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 `,
@@ -59,7 +60,7 @@ export const gradeSteps: MoreSteps = {
     {
      float open=finTone.x*gain*iris;
      c*=finTone.x*finBalance;
-     if(finMagic.y>0.)c=mix(c,open*finBalance*min(textureLod(veil,st,0.).rgb,vec3(4.)),.5*finMagic.y);
+     if(finMagic.y>0.)c=mix(c,open*finBalance*min(textureLod(finSoft,st,0.).rgb,vec3(4.)),.5*finMagic.y);
      if(finMagic.x>0.)c+=finMagic.x*finBalance*textureLod(finBloom,st,0.).rgb;
      if(finMagic.z>0.){
       // Drawn with fewer dots, so each takes what lies about as far away as itself, or edges would shine.

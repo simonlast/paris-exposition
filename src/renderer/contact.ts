@@ -15,6 +15,7 @@ import {
 import type { LightPlate } from '../light/truth.ts'
 import type { Card } from '../marquetry/gl.ts'
 import { daylight } from '../light/daylight.ts'
+import { hollowGLSL, hollowPass } from './hollows.ts'
 import { renderStatic } from './staticBatches.ts'
 import * as T from 'three'
 import { roomEye } from '../light/roomEyes.ts'
@@ -75,6 +76,7 @@ const lastStep = (more: MoreSteps = {}) => `varying vec2 st;uniform sampler2D fr
    uniform float recession,softHere,indoors;uniform vec2 looked;uniform vec4 part;uniform mat3 turned;uniform vec3 eye;
    ${surroundingsGLSL}
    ${placed}
+   ${hollowGLSL}
    flat in float iris;flat in vec3 glare;uniform vec4 tone;
    float ripple(float a,float k,float s){
     a*=k; float i=floor(a),f=fract(a);
@@ -125,7 +127,9 @@ const lastStep = (more: MoreSteps = {}) => `varying vec2 st;uniform sampler2D fr
 ${more.head ?? ''}   void main(){
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
     vec3 rgb=textureLod(frame,st,0.).rgb;
-    if(recession>0.&&textureLod(zBuffer,st,0.).x<1.){
+    float deep=textureLod(zBuffer,st,0.).x;
+    if(deep<1.)rgb*=hollowed(st,1./(depth.x*deep+depth.y));
+    if(recession>0.&&deep<1.){
      vec3 metres=eye+turned*point(st);
      rgb=recede(rgb,metres,eye,recession);
     }
@@ -245,6 +249,8 @@ export function contactPass() {
     // Where this picture lies in the whole of a photograph: left, bottom, width, height.
     part: { value: new T.Vector4(0, 0, 1, 1) },
   }
+  const hollows = hollowPass(uniforms)
+  Object.assign(uniforms, { hollows: { value: hollows.texture } })
   // The bare paint of a photograph's view, drawn only when its own light lies ready.
   const bare = new T.WebGLRenderTarget(1, 1, viewTarget)
   const plated = plateQuad({
@@ -466,6 +472,7 @@ export function contactPass() {
       return
     }
     probe?.begin('contact', gl)
+    hollows.draw(renderer, width, height)
     if (opens === 'stays') dazzled = false
     else if (sun) {
       elapsed(camera, time)

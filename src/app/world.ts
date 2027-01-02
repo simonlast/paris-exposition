@@ -24,7 +24,7 @@ import { withEarly } from '../loading/early'
 import { loadShelter } from '../renderer/shelter'
 import { foliageTexture, grownTrees, standing } from '../plants/foliage'
 import { sunOnly } from '../renderer/cast'
-import { fairBand, prepareCasterPrograms, streetShadows } from '../renderer/shadow'
+import { fairBand, prepareCasterPrograms, streetShadows, sunUniforms } from '../renderer/shadow'
 import * as T from 'three'
 import { shopWindows } from '../renderer/glass.ts'
 import { joinSeeThrough } from '../renderer/seeThrough.ts'
@@ -913,6 +913,7 @@ export async function world(
       sun.intensity = lighting.strength
       const colour = walkSun.map((v, i) => (v * light.sun[i]) / Math.max(1e-6, light.sun[1]))
       sun.color.setRGB(colour[0], colour[1], colour[2])
+      sunUniforms.sunLight.value = sun.intensity
       softTone.value.set(...light.shade)
       airTone.set(...light.air)
       domeLight = dials.sky * light.sky

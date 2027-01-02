@@ -6,7 +6,7 @@ The walk has one live sun and one small store of soft light: what comes from the
 
 Two stores came before it. Cubes of 14 cm around every wall (release 48) were coarse where shapes are fine. Light kept by the surfaces themselves (release 54.2) was more exact, and wrong for this fair. It took 80 to 160 MB around one spot, came in patches that changed under the visitor's eyes, left out whatever has no samples (grass, hedges, beds), and every new shape waited for a trace of half a day. Without the sun in it, light changes slowly from place to place. A cell of half a metre that knows from which side its light comes is enough for nearly all of it, and everything that stands in it has its light, whatever it is and however new.
 
-Held against light traced for every dot, on the bridge at (3, -5) looking north-east: 94 of 100 dots are within half a stop and 87 within a quarter, and the colour is right to a tenth of a stop. What is missing is finer than a cell: the narrow gaps between posts and the grooves of the pillars. The shade on the screen (`src/renderer/contact.ts`) draws those.
+Held against light traced for every dot, on the bridge at (3, -5) looking north-east: 94 of 100 dots are within half a stop and 87 within a quarter, and the colour is right to a tenth of a stop. What is missing is finer than a cell: the narrow gaps between posts and the grooves of the pillars. The shade in corners (`src/renderer/hollows.ts`) draws those: one step for the whole picture, out of its own depth, that asks around each dot up to 45 cm, and takes away soft light only, never sun. Statues and carvings have no hollows of their own in the light any more. `?quality=1,hollows:0` leaves it out.
 
 ## What a cell holds
 

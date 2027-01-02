@@ -1,8 +1,8 @@
 import * as T from 'three'
 
 // The light of every finish: the sun with one shade, the soft light of the place, a plain gloss and the haze.
-// Grain, joints and carving keep their colour and don't tilt the light, so nothing in it changes faster than the
-// surface itself. A longer light ran some 1,300 instructions for a dot, kept nearly all that a card has to keep
+// Grain, joints and carving tilt the sun's light, or all looks flat. Gloss and soft light ask the bare shape, so that
+// no glint is finer than a dot. A longer light ran some 1,300 instructions for a dot, kept nearly all that a card has to keep
 // for one, and took most of a picture's time in flight, where small triangles ask for it again and again.
 
 const equations = `
@@ -10,8 +10,9 @@ const equations = `
 #define RE_Direct plainDirect
 #undef RE_IndirectSpecular
 #define RE_IndirectSpecular plainMirror
+vec3 sunSlope;
 void plainDirect(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){
-  vec3 struck=saturate(dot(geometryNormal,directLight.direction))*directLight.color;
+  vec3 struck=saturate(dot(sunSlope,directLight.direction))*directLight.color;
   float across=saturate(dot(geometryNormal,normalize(directLight.direction+geometryViewDir)));
   float wide=max(material.roughness*material.roughness,.02),spread=wide*wide,d=across*across*(spread-1.)+1.;
   reflectedLight.directSpecular+=struck*material.specularColorBlended*min(8.,.25*RECIPROCAL_PI*spread/(d*d*max(wide,.2)));
@@ -29,6 +30,12 @@ void plainMirror(const in vec3 radiance,const in vec3 irradiance,const in vec3 c
 }
 `
 T.ShaderChunk.lights_physical_pars_fragment += equations
+T.ShaderChunk.lights_fragment_begin =
+  `
+#ifdef STANDARD
+  sunSlope=normal;
+#endif
+` + T.ShaderChunk.lights_fragment_begin
 
 /** The sun on a spot: twelve looks at the crisp map close by, one at that of the whole site beyond. */
 export const plainSun = `

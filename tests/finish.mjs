@@ -13,6 +13,7 @@ const looks = {
   plain: undefined,
   neutral: {},
   bloom: { bloom: 0.8 },
+  soft: { softness: 0.8 },
   beams: { beams: 1 },
   motes: { motes: 1 },
   plate: { autochrome: 1 },
@@ -64,7 +65,7 @@ const tiles = Object.values(drawn).flatMap((all, row) =>
     input: Buffer.from(all[name]),
     raw: { width: wide, height: high, channels: 4 },
     left: (i % 4) * wide,
-    top: (2 * row + Math.floor(i / 4)) * high,
+    top: (3 * row + Math.floor(i / 4)) * high,
   })),
 )
 const upright = await Promise.all(
@@ -74,7 +75,7 @@ const upright = await Promise.all(
     input: await sharp(t.input, { raw: t.raw }).flip().removeAlpha().png().toBuffer(),
   })),
 )
-await sharp({ create: { width: 4 * wide, height: 4 * high, channels: 3, background: '#000' } })
+await sharp({ create: { width: 4 * wide, height: 6 * high, channels: 3, background: '#000' } })
   .composite(upright)
   .png()
   .toFile('.test/finish.png')
@@ -97,7 +98,7 @@ for (const [way, all] of Object.entries(drawn)) {
   console.log(way, from)
   assert.ok(bright(all.plain) > 40, 'there is a picture')
   assert.ok(from.neutral.most <= 1 && from.again.most <= 1, `${way}: nothing turned changes nothing`)
-  for (const name of ['bloom', 'beams', 'motes', 'plate', 'graded'])
+  for (const name of ['bloom', 'soft', 'beams', 'motes', 'plate', 'graded'])
     assert.ok(from[name].most > 8, `${way}: ${name} shows`)
   for (const name of ['bloom', 'beams', 'motes'])
     assert.ok(bright(all[name]) > bright(all.plain), `${way}: ${name} adds light`)
