@@ -516,7 +516,9 @@ test('A round thing with a picture on it gets simpler by degrees, and its edge s
   const list = [0.002, 0.004, 0.008, 0.016, 0.032, 0.064].map((dot) =>
     chosen(shape, dot).reduce((sum, i) => sum + shape.count[i] / 3, 0),
   )
-  for (let i = 1; i < list.length; i++) assert.ok(list[i] < 0.9 * list[i - 1], list.join(' '))
+  // Each step has half the triangles of the one before, so between some of these sizes there is none.
+  for (let i = 1; i < list.length; i++) assert.ok(list[i] <= list[i - 1], list.join(' '))
+  for (let i = 2; i < list.length; i++) assert.ok(list[i] < 0.5 * list[i - 2], list.join(' '))
   // A ball of 2,000 triangles is off by a hundredth of its width at most, and one of 200 by a tenth.
   assert.ok(list[3] > 400 && list[5] > 100, list.join(' '))
 })
