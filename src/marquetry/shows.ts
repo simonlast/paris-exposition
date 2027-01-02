@@ -315,6 +315,9 @@ fn seesIn(a:vec2f,b:vec2f,near:f32,size:vec2f,far_:texture_2d<f32>,looks:f32)->b
   }}
   return false;
 }`
+/** How large a picture of names is for what fills so much of a picture: its size changes only now and then. */
+export const roomOf = (all: number[], drawn: number[]) =>
+  drawn.every((n, i) => n === all[i]) ? all : drawn.map((n) => 256 * Math.ceil(n / 256))
 /** Where an eye stands, from its view. */
 const whereOf = (m: ArrayLike<number>) =>
   [0, 1, 2].map((k) => -(m[4 * k] * m[12] + m[4 * k + 1] * m[13] + m[4 * k + 2] * m[14]))
@@ -688,6 +691,8 @@ export function showsOf(
   let follows: ((encoder: GPUCommandEncoder) => void) | undefined,
     listens: ((encoder: GPUCommandEncoder) => void) | undefined
   let picture: GPUTexture | undefined, depth: GPUTexture | undefined
+  // The part of it that is drawn, from its first corner on.
+  let part = [0, 0]
   let binds: GPUBindGroup[] = []
   // How far the farthest thing is that showed in the last picture, and whose picture it was.
   const lens = make(16, GPUBufferUsage.UNIFORM | COPY_DST)
@@ -742,6 +747,8 @@ export function showsOf(
   const listed = (blockOf / 3) * mostBlocks
   const drop = (...all: (GPUBuffer | GPUTexture | undefined)[]) =>
     after(() => all.forEach((x) => x?.destroy()))
+  // The next one who looks may have it, as soon as this picture is through.
+  const letGo = (list?: GPUBuffer) => list && after(() => stock.give(list))
   const bind = (pipeline: GPUComputePipeline, list: (GPUBuffer | GPUTextureView)[]) =>
     device.createBindGroup({
       layout: pipeline.getBindGroupLayout(0),
@@ -761,7 +768,8 @@ export function showsOf(
   function measure(encoder: GPUCommandEncoder) {
     if (measured) return
     measured = true
-    const { width, height, sampleCount } = picture!
+    const [width, height] = part,
+      { sampleCount } = picture!
     const { projection: p, view } = look!
     const half = [Math.ceil(width / 2), Math.ceil(height / 2)]
     if (!looks.length) {
@@ -1007,8 +1015,8 @@ export function showsOf(
       if (Number.isFinite(all)) points = Math.max(points, all)
       const size = 12 * Math.min(points, Math.max(Math.ceil(points / crowd), 2 * shown))
       if (index?.size === size) return false
-      drop(index)
-      index = make(size, STORAGE | INDEX)
+      letGo(index)
+      index = stock.buffer(size, STORAGE | INDEX)
       binds = []
       return true
     },
@@ -1016,8 +1024,14 @@ export function showsOf(
     showed(many: number) {
       if (many > (0.7 * (index?.size ?? 0)) / 12) shown = Math.max(shown, many)
     },
-    /** Begin the pass for the bare draws. With `turned`, near is 1. */
-    begin(encoder: GPUCommandEncoder, [width, height]: number[], samples: number, turned: boolean) {
+    /**
+     * Begin the pass for the bare draws. With `turned`, near is 1. What fills only a part of its picture, as a
+     * mirror does, gets one of about that size, and is drawn from its first corner on.
+     */
+    begin(encoder: GPUCommandEncoder, all: number[], drawn: number[], samples: number, turned: boolean) {
+      // A window without any size still has a picture, of one dot.
+      part = drawn.map((n, i) => Math.max(1, Math.min(all[i], n)))
+      const [width, height] = roomOf(all, part)
       if (picture?.width !== width || picture.height !== height || picture.sampleCount !== samples) {
         giveBack()
         const { RENDER_ATTACHMENT, TEXTURE_BINDING } = GPUTextureUsage
@@ -1031,7 +1045,7 @@ export function showsOf(
       around = turned
       measured = false
       if (sifts) sift(encoder, 0)
-      points = Math.max(points, width * height * samples)
+      points = Math.max(points, part[0] * part[1] * samples)
       return encoder.beginRenderPass({
         label: 'shows: bare',
         colorAttachments: [
@@ -1070,7 +1084,8 @@ export function showsOf(
     },
     /** Once they are drawn: write the lists of what shows. */
     end(encoder: GPUCommandEncoder) {
-      const { width, height, sampleCount } = picture!
+      const [width, height] = part,
+        { sampleCount } = picture!
       const jobs = [names.plan(), names.mark(sampleCount), names.count(), names.place(), names.gather()]
       if (!binds.length) {
         const { slots, held, seen, rows } = from!
@@ -1170,7 +1185,8 @@ export function showsOf(
     close() {
       giveBack()
       giveFar()
-      drop(sums, args, draws, index, bits, lens, ...eyes)
+      letGo(index)
+      drop(sums, args, draws, bits, lens, ...eyes)
       drop(theirs?.its, theirs?.out, theirs?.draws, theirs?.args, theirs?.kept)
     },
   }

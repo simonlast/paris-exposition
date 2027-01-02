@@ -1002,8 +1002,13 @@ export function programs() {
   }
 }
 
-/** What one view knows for another: its draws, the picture with its pieces, and how much room it needs. */
-export type Learnt = { again: Repeats; slots: WebGLTexture; need: number[] }
+/** Of each group whether it was drawn bare, in which way, and which are written in blocks. */
+type Written = { bares: Int8Array; ways: Float64Array; blocks: Uint32Array }
+/**
+ * What one view knows for another: its draws, the picture with its pieces, how much room it needs, and how its groups
+ * are written down. That is nothing where it doesn't find out what shows before it draws that.
+ */
+export type Learnt = { again: Repeats; slots: WebGLTexture; need: number[]; written?: Written }
 
 /**
  * `first` is how many corners a view may have at first. It grows when it needs more.
@@ -1521,6 +1526,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       run('whole', jobs.whole, 'whole', 16)
       row.end()
     }
+    const written: Written | undefined = bare ? { bares, ways, blocks } : undefined
     /** Pieces and corners that there should be room for by now. */
     const wanted = () => [
       Math.min(mostSeen, slotsWide * Math.ceil(lists.need[0] / slotsWide)),
@@ -1550,11 +1556,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
       learn(from: Learnt) {
         // As much room as that one needed, or all would be written down again once this one finds out.
         lists.need = [...from.need]
+        // Nor is each group found to be drawn bare once more, and written down twice for it.
+        if (written && from.written)
+          for (const k of ['bares', 'ways', 'blocks'] as const) written[k].set(from.written[k])
         lists.ready()
         const pictures = new Map<object, object>([[from.slots, picture]])
-        lists.again = from.again.copy({ index: out!, args: draws, pictures })
+        lists.again = from.again.copy({ index: out!, args: draws, pictures, shows })
       },
       shows,
+      written,
       /** `triangles` says how many the group had when that was last told. */
       draw(group: number, keep = false, triangles = 0) {
         const kept = keep && lists.again && { by: lists.again, as: group, shows }
@@ -2174,7 +2184,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         else if (frame - lastFrame < 30 && !(loose && twice && !kept)) return
         const from = last?.numbers.slice(24, 27)
         const moved = from ? Math.hypot(...from.map((n, i) => n - to.eye[i])) : Infinity
-        if (bare && moved > elsewhere * metre) leaptAt = frame
+        if (!kept && moved > elsewhere * metre) leaptAt = frame
         last = { numbers, shown: to.shown.slice() }
         lastFrame = frame
         tell(to.shown)
@@ -2321,6 +2331,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         again: (lists.again ??= card.repeats(likely, lists.shows)),
         slots: lists.picture(),
         need: lists.need,
+        written: lists.written,
       }),
       /** How many steps that the last picture lacked are still on their way. */
       lacks: missing.many,
