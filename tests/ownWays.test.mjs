@@ -24,10 +24,6 @@ export const rules = {
 
 // What has the same text but chooses no level: the page would draw the same things without it.
 export const noLevel = {
-  'src/renderer/steady.ts': [
-    'draws a part of a shape',
-    'the rectangles of the picture that a last step goes over',
-  ],
   'src/renderer/alike.ts': [
     'draws a part of a shape',
     'a copy without colours takes over what the shape says',

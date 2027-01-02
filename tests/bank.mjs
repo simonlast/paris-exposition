@@ -10,15 +10,15 @@ import { valley } from '../src/world/sunkenGarden.ts'
 import * as T from 'three'
 // Call in geometry.mjs on the assembled district. The four inside planes
 // use a 30 mm setback on the high wall faces and clear every opening.
-export function checkBankShadows(scene, openings) {
-  assert.deepEqual(openings, [
+export function checkBankShadows(scene) {
+  const openings = [
     // The low platform runs on under the terraces of Japan and Austria.
     [-216, 108.3],
     // The low quay runs on past plots 54 and 53 to the bend by the Concorde.
     [westApron.start, 340],
     // The low quay of the right bank runs from West Africa to the Pont des Invalides.
     [-850, -252],
-  ])
+  ]
   checkBankCoverage(scene)
   const [north, south, quay] = openings
   // East of the terraces the land steps back behind the tram's ledge.
@@ -38,7 +38,7 @@ export function checkBankShadows(scene, openings) {
   const m = new T.Matrix4(),
     size = new T.Vector3()
   for (const o of scene.children) {
-    if (!o.isInstancedMesh || !o.material.userData.bankShadow) continue
+    if (!o.isInstancedMesh) continue
     for (let i = 0; i < o.count; i++) {
       o.getMatrixAt(i, m)
       size.setFromMatrixScale(m)

@@ -2,7 +2,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { lens } from './galleryRoof.mjs'
-import { bridgeIron, ironPitch, ironDatum, lampCentres, underBridge } from '../src/places/bridge/bridgeIron.ts'
+import {
+  bridgeIron,
+  ironPitch,
+  ironDatum,
+  lampCentres,
+  underBridge,
+} from '../src/places/bridge/bridgeIron.ts'
 import { closeCity } from '../src/kit/kit.ts'
 import { bridgePoint, transverse } from '../src/archive/surveys/bridgeSurvey.ts'
 

@@ -4,7 +4,12 @@ import assert from 'node:assert/strict'
 import { Scene, Vector3, MeshBasicMaterial, Matrix4, Raycaster } from 'three'
 import { group, flush } from '../src/kit/kit.ts'
 import { maitriseTrim } from '../src/places/maitrise/maitriseTrim.ts'
-import { maitriseGardenHeight, inMaitriseGarden, terrace, thirdJar } from '../src/places/maitrise/maitriseGarden.ts'
+import {
+  maitriseGardenHeight,
+  inMaitriseGarden,
+  terrace,
+  thirdJar,
+} from '../src/places/maitrise/maitriseGarden.ts'
 import { lawnNude } from '../src/kit/sculptureSites.ts'
 
 const scene = new Scene()
@@ -26,7 +31,9 @@ test('The six edges of the garden stair and the south flight support the walking
   }
   for (const z of [203.1, 205.2, 207.3]) {
     for (let i = 0; i < 6; i++)
-      assert.ok(Math.abs(verify(43.57 + 0.3 * i, z) - (courtFloor + ((i + 1) * (0.8 - courtFloor)) / 6)) < 1e-4)
+      assert.ok(
+        Math.abs(verify(43.57 + 0.3 * i, z) - (courtFloor + ((i + 1) * (0.8 - courtFloor)) / 6)) < 1e-4,
+      )
     // Nothing stands on the landing: the mast of June had gone by September.
     for (let x = 43.12; x < terrace.rear - 0.1; x += 0.137) verify(x, z)
   }
@@ -45,7 +52,10 @@ test('Three June urns sit on closed plinths outside the stair. Rails and plantin
       axes.push(z)
       // The third one stands lower, at the corner of the pavilion (A45532S).
       const third = Math.abs(z - thirdJar.z) < 0.001
-      assert.ok(Math.abs(x - (third ? thirdJar.x : 45.03)) < 0.001 && Math.abs(y - (third ? 0.972 : 1.075)) < 0.001)
+      assert.ok(
+        Math.abs(x - (third ? thirdJar.x : 45.03)) < 0.001 &&
+          Math.abs(y - (third ? 0.972 : 1.075)) < 0.001,
+      )
       assert.ok(inMaitriseGarden(x, z))
       assert.ok(Math.abs(surface(x, z, y + 0.1) - y) < 0.001)
       down.set(new Vector3(x + 0.37, 3, z), new Vector3(0, -1, 0))

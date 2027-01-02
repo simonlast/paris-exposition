@@ -90,9 +90,7 @@ export async function draw(webgpu, looks, wide, high) {
   for (const own of looks) {
     if (own) finish.set({ ...plainFinish, ...own })
     pass.finishWith(own && finish.finisher)
-    // The first pictures blend with the ones before.
-    for (let i = 0; i < (pictures.length ? 12 : 40); i++)
-      pass(renderer, scene, camera, 1, 'at once', towards, 1, (time += 16), undefined, undefined, 1)
+    for (let i = 0; i < 1; i++) pass(renderer, scene, camera, 'at once', towards, 1, (time += 16))
     if (over) {
       await over.idle()
       pictures.push(text(new Uint8Array((await over.read()).rows)))

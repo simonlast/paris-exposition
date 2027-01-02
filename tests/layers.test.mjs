@@ -18,10 +18,8 @@ test('the visitor sees every layer on which something stands', () => {
   for (const [, layer] of iron.matchAll(/'\w+', (\w+)\]/g)) used.add(layer)
   // These two are for the sun and for mirrors alone. What lies on them stands there once more for the eye.
   for (const name of ['layer', 'skyline', 'sunOnly', '0']) used.delete(name)
-  const world = readFileSync('src/app/world.ts', 'utf8')
-  const seen = new Set(
-    [...world.matchAll(/^\s*camera\.layers\.enable\((\w+)\)/gm)].map(([, name]) => name),
-  )
+  const list = readFileSync('src/app/seen.ts', 'utf8').match(/seen = \[([^\]]*)\]/)[1]
+  const seen = new Set(list.split(',').map((name) => name.trim()))
   assert.ok(used.has('underBridge') && used.has('closeCity'))
   assert.deepEqual(
     [...used].filter((name) => !seen.has(name)),

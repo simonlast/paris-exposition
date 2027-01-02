@@ -144,12 +144,8 @@ export const spotGLSL = `
     float open=0.;
     for(int k=0;k<4;k++)open+=.25*step(1.,textureLod(zBuffer,u+spot*(vec2(k&1,k>>1)*2.-1.),0.).x);
     vec3 seen=vec3(0.);
-    #ifdef ONLY
-    // Without coarser copies of the picture: sixteen of the dots that one of those would stand for.
+    // Sixteen dots, sixteen dots apart.
     for(int k=0;k<16;k++)seen+=textureLod(frame,u+(vec2(k%4,k/4)-1.5)*16./size,0.).rgb/16.;
-    #else
-    seen=textureLod(frame,u,log2(size.x)-6.).rgb;
-    #endif
     return vec2(dot(seen,vec3(.2126,.7152,.0722)),open);
    }
 `

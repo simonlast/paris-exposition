@@ -5,7 +5,7 @@ import { rad } from '../world/model.ts'
 import { movesAlone } from '../renderer/joined.ts'
 import type { Late as LateShape } from '../renderer/late.ts'
 import { Pictures, sendTurn, takeOver } from '../renderer/pictures.ts'
-import { fineRough } from '../renderer/calm.ts'
+import { fineRough } from '../renderer/quality.ts'
 import { probe } from '../renderer/profiling.ts'
 import { broughtShapes, expectsShapes, handShapes } from '../loading/workshop/arrivals.ts'
 import { unzip } from '../loading/workshop/stored.ts'
@@ -207,7 +207,6 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     roughness: s.roughness,
     metalness: s.metalness,
   })
-  m.defines = { ...m.defines, SUN_TAPS: 16, SUN_CARVED: '' }
   if (maps) {
     m.normalMap = maps.normals
     m.normalMapType = T.ObjectSpaceNormalMap

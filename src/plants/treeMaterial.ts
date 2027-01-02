@@ -195,10 +195,6 @@ export function barkMaterial(map: T.Texture, slope: T.Texture, clock: { value: n
         // The traced light already knows the crown overhead, so only the crease is dimmed here.
         float open=mix(.45,1.,smoothstep(.05,.6,vLeaf.x));
         reflectedLight.indirectDiffuse*=open*mix(1.,.7,splash);
-        #ifdef BOUNCE
-          // As for the leaves: the shade of a photograph is filled up for its stone.
-          reflectedLight.indirectDiffuse*=mix(1.,.2,smoothstep(4.6,5.7,indirectScale.x));
-        #endif
         reflectedLight.indirectSpecular*=open*.6;`,
         )
   }

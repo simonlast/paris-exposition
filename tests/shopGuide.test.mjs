@@ -38,7 +38,13 @@ test('Every street, river and return camera sees its intended opening. No label 
   assert.equal(shopInView({ x: 0, z: 0, y: 1.62, yaw: 90, pitch: 0 }), undefined)
 })
 
-import { displays, localViews, museumViews, secondViews, discrepancies } from '../src/places/bridge/shops/shopDisplays.ts'
+import {
+  displays,
+  localViews,
+  museumViews,
+  secondViews,
+  discrepancies,
+} from '../src/places/bridge/shops/shopDisplays.ts'
 import { future } from '../src/places/bridge/shops/future.ts'
 test('All furnished displays have individual descriptions and every museum link resolves to a source', () => {
   assert.deepEqual(Object.keys(displays).sort(), shopFaces.map((f) => f.id).sort())

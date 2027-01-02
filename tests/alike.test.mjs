@@ -53,7 +53,11 @@ test('Walls are still boxes after finishes have been given one layout', () => {
   const white = new Float32Array(3 * painted.attributes.position.count).fill(1)
   painted.setAttribute('color', new T.BufferAttribute(white, 3))
   const plain = new T.InstancedMesh(painted, new T.MeshStandardMaterial(), 1)
-  const coloured = new T.InstancedMesh(painted.clone(), new T.MeshStandardMaterial({ vertexColors: true }), 1)
+  const coloured = new T.InstancedMesh(
+    painted.clone(),
+    new T.MeshStandardMaterial({ vertexColors: true }),
+    1,
+  )
   scene.add(plain, coloured)
   drawAlike(scene)
   assert.notEqual(plain.geometry, painted)

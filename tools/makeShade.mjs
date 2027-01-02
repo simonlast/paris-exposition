@@ -9,7 +9,7 @@ import { gzip } from 'node:zlib'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { packDepth } from '../src/marquetry/depth.ts'
-import { calmly, digest, folder, root, shapesMark, translators } from './library.mjs'
+import { digest, folder, root, shapesMark, translators } from './library.mjs'
 
 process.env.MARQUETRY = '1'
 process.env.WITHOUT_SHADE = '1'
@@ -84,7 +84,7 @@ try {
   )
   rmSync(join(folder, 'shade'), { recursive: true, force: true })
   mkdirSync(join(folder, 'shade'))
-  await page.goto(server.resolvedUrls.local[0] + 'shade.html?gpu&core=new' + calmly)
+  await page.goto(server.resolvedUrls.local[0] + 'shade.html?gpu&core=new')
   const shaders = await Promise.race([
     page.evaluate(() => import('/tools/shadePage.js').then((m) => m.handOver())),
     crash,

@@ -101,12 +101,10 @@ export type Drawn = {
   page: number
   /** Whether the page had to wait for the card before it could begin. */
   held: boolean
-  /** How often the picture before was shown moved, for a turn of the screen that had no new one. */
-  moved: number
   dots: string
 }
 type Place = Record<
-  'pictures' | 'moved' | 'time' | 'page' | 'card' | 'answers' | 'byCard' | 'byPage' | 'other',
+  'pictures' | 'time' | 'page' | 'card' | 'answers' | 'byCard' | 'byPage' | 'other',
   number
 > & {
   steps: number[]
@@ -121,7 +119,7 @@ export function paces() {
     // How long the card took for the last picture it is through with.
     last = 0
   return {
-    drew({ x, z, aloft, gap, page, held, moved, dots }: Drawn) {
+    drew({ x, z, aloft, gap, page, held, dots }: Drawn) {
       const places = aloft ? flown : walked
       const { wide, kept } = aloft ? inTheAir : onFoot
       const [i, j] = [x, z].map((v) => Math.round(v / wide) * wide)
@@ -132,7 +130,6 @@ export function paces() {
       here ??= {
         ...{
           pictures: 0,
-          moved: 0,
           time: 0,
           page: 0,
           card: 0,
@@ -147,7 +144,6 @@ export function paces() {
       places.set(name, here)
       if (places.size > kept) places.delete(places.keys().next().value!)
       here.pictures++
-      here.moved += moved
       here.time += gap
       here.page += page
       here.dots = dots
@@ -173,10 +169,9 @@ export function paces() {
           line:
             `near ${name}: ${((1000 * p.pictures) / p.time).toFixed(1)} a second over ${p.pictures} pictures, ` +
             // Never counted as drawn.
-            (p.moved ? `and ${((1000 * p.moved) / p.time).toFixed(1)} a second only moved, ` : '') +
             `half ${upTo(share(0.5))} ms, 95 of 100 ${upTo(share(0.95))}, ` +
             `late ${p.byCard + p.byPage + p.other} (card ${p.byCard}, page ${p.byPage}, other ${p.other}), ` +
-            `each takes the page ${(p.page / p.pictures).toFixed(1)}, the card ${p.answers ? (p.card / Math.max(1, p.answers - p.moved)).toFixed(1) : '?'} ms, ${p.dots}`,
+            `each takes the page ${(p.page / p.pictures).toFixed(1)}, the card ${p.answers ? (p.card / Math.max(1, p.answers)).toFixed(1) : '?'} ms, ${p.dots}`,
         }
       })
       return lines

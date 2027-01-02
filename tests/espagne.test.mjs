@@ -33,7 +33,14 @@ test('Spanish pavilion · in by the porch, round the pool and into the east room
 })
 
 test('Spanish pavilion · the walls, the side door, pool and furniture hold', () => {
-  for (const [u, v] of [[half - 0.1, -6], [-half + 0.1, side.mid], [5.4, -0.1], [0, (patio.near + patio.far) / 2], [bench.x, bench.z], ...cases.map((c) => [c.x, c.z])])
+  for (const [u, v] of [
+    [half - 0.1, -6],
+    [-half + 0.1, side.mid],
+    [5.4, -0.1],
+    [0, (patio.near + patio.far) / 2],
+    [bench.x, bench.z],
+    ...cases.map((c) => [c.x, c.z]),
+  ])
     assert(!walkable(...site(u, v)), `open at ${u} ${v}`)
 })
 

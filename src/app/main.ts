@@ -2,13 +2,11 @@ import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import { runsEvenly } from './evenly.ts'
-import { evenBeats } from '../marquetry/beats.ts'
 import { again } from '../loading/arrive.ts'
 import { keepAsking } from '../loading/pictures'
 import { archive } from '../archive/archive'
 import { noCard, noWebGPU } from '../marquetry/support.ts'
 import { probe } from '../renderer/profiling.ts'
-import { calm as calmFair } from '../renderer/calm.ts'
 import { calmPace } from './calm.ts'
 import { inTime, waiting } from './ahead.ts'
 import { attention, staysAwake } from './attention.ts'
@@ -579,7 +577,6 @@ function save() {
 window.addEventListener('pagehide', save)
 
 let lastTime: number | undefined,
-  renderTime = -1e4,
   // When the scene's own clock, which moves its clouds, started.
   begun = 0,
   // When the scene came up beside a photograph, until the neighbours of that are asked for.
@@ -598,7 +595,7 @@ const pictures = inTime(
     log.card(ms)
     tuner?.took(ms)
   },
-  () => probe?.ready ?? (calmFair ? 4 : -1),
+  () => probe?.ready ?? 4,
 )
 if (probe) probe.hand = pictures.told
 // For the log: whether this picture had to wait for the card, and when the one before was begun. Only
@@ -626,7 +623,6 @@ function attend() {
   lastTime = previous = undefined
   next()
 }
-const beat = evenBeats()
 let turn = 0
 function next() {
   // Whoever asks, there is one picture under way at a time.
@@ -645,17 +641,12 @@ function next() {
 function frame(time: number, late = false) {
   // The next one then shows where one looks by that time, and goes as far as the time in between.
   const full = !!draw && pictures.full(time)
-  const every = matched || behind || keeping ? undefined : draw?.turns()
-  if (full && !every) {
+  if (full) {
     held = true
-    if (!late) beat(time)
     next()
     pictures.then(() => frame(performance.now(), true))
     return
   }
-  // A screen with 120 turns a second asks for more than the card can put between two parts of a picture.
-  // Every second of them comes evenly, and what is moved in between would only be late in the others.
-  if (every && !late && !beat(time)) return next()
   pictures.then(undefined)
   log.picture(time)
   const began = performance.now(),
@@ -679,17 +670,7 @@ function frame(time: number, late = false) {
     widen(dt)
     const motion = !matched && moves()
     if (dirty) settling = matched ? 0 : 8
-    const news = dirty || settling > 0 || (motion && (!!calmFair || calm.due(time - renderTime)))
-    // Where the card takes several turns for a picture, the last one goes along with the eye meanwhile.
-    if (every) {
-      if (news || draw.turning()) {
-        previous = earlier
-        // What one sees goes on while the card is behind. Only the next part of a picture waits.
-        held = !shows(time, every, news, full) && (held || full)
-      } else held = false
-      return next()
-    }
-    draw.still()
+    const news = dirty || settling > 0 || motion
     // Whoever zooms into a comparison sees its last picture larger. The scene follows at rest.
     const turning = !!matched && plates.turning()
     if (!turning && news) {
@@ -702,7 +683,6 @@ function frame(time: number, late = false) {
       const waits = matched && document.body.classList.contains('unready')
       // The first picture of a place can hold the page. Both have to be on the screen by then.
       rings = waits && plates.there() ? rings + 1 : 0
-      draw.push([...keys].some((key) => key !== 'shift'))
       if (waits && rings < 3) dirty = true
       else {
         draw(
@@ -725,10 +705,10 @@ function frame(time: number, late = false) {
         previous = { began, page: performance.now() - began }
         if (earlier && changed && !matched)
           log.drew({
-            ...{ x: view.x, z: view.z, aloft: view.y > 3, held, moved: 0 },
+            ...{ x: view.x, z: view.z, aloft: view.y > 3, held },
             gap: began - earlier.began,
             page: earlier.page,
-            dots: `${canvas.width}x${canvas.height}, ${Math.round(100 * draw.part())} % of them drawn`,
+            dots: `${canvas.width}x${canvas.height}`,
           })
       }
       if (waits && rings > 2 && draw.shown()) {
@@ -742,7 +722,6 @@ function frame(time: number, late = false) {
         tabs()
         remember()
       }
-      renderTime = time
     }
   }
   held = false
@@ -750,40 +729,6 @@ function frame(time: number, late = false) {
 }
 /** Whether leaves, clouds and water go on. */
 const moves = () => !reduceMotion.matches
-// Turns of the screen since the last picture was begun.
-let since = 0
-/** Shows the last picture as it looks from here, and has a new one begun when it is time for that. */
-function shows(time: number, every: number, news: boolean, full: boolean) {
-  const changed = dirty,
-    waited = held,
-    earlier = previous
-  draw!.push([...keys].some((key) => key !== 'shift'))
-  const began = performance.now()
-  const at = moves() ? Math.max(0, time - begun) : 0
-  const drew = draw!.step(view, at, time, zoom, every, news, full, (drew) => {
-    pictures.handed()
-    if (drew) previous = { began, page: performance.now() - began }
-  })
-  since++
-  if (!drew) return false
-  if (earlier && changed)
-    log.drew({
-      ...{ x: view.x, z: view.z, aloft: view.y > 3, held: waited, moved: since - 1 },
-      gap: began - earlier.began,
-      page: earlier.page,
-      dots: `${canvas.width}x${canvas.height}, ${Math.round(100 * draw!.part())} % of them drawn`,
-    })
-  since = 0
-  calm.drew(!dirty && settling <= 0)
-  if (!dirty) settling--
-  dirty = false
-  if (changed) {
-    tabs()
-    remember()
-  }
-  renderTime = time
-  return true
-}
 window.addEventListener('blur', stride.stop)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

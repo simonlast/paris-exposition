@@ -13,7 +13,8 @@ test('every piece of deck is reached on foot from the low quay', () => {
     const step = 0.1
     const key = (m, n) => m + ',' + n
     // Start two metres inland of each gangway.
-    for (const [x0, x1, z0] of ramps) open.push([Math.round((x0 + x1) / 2 / step), Math.round((z0 - 0.8) / step)])
+    for (const [x0, x1, z0] of ramps)
+      open.push([Math.round((x0 + x1) / 2 / step), Math.round((z0 - 0.8) / step)])
     for (const [m, n] of open) {
       const [x, z] = site(b, m * step, n * step)
       assert.ok(walkable(x, z), 'Boat ' + i + ' has no quay before its gangway')
@@ -23,7 +24,12 @@ test('every piece of deck is reached on foot from the low quay', () => {
     while (open.length) {
       const [m, n] = open.pop()
       const here = standHeight(...site(b, m * step, n * step))
-      for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      for (const [p, q] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
         const next = [m + p, n + q]
         if (seen.has(key(...next)) || next[1] * step < -12) continue
         const [x, z] = site(b, next[0] * step, next[1] * step)
@@ -40,5 +46,7 @@ test('every piece of deck is reached on foot from the low quay', () => {
 })
 
 test('the river beside the boats stays closed', () => {
-  for (const b of boats) for (const v of [-4.6, 4.6]) assert.equal(walkable(...site(b, -9.3, v)) && standHeight(...site(b, -9.3, v)) < -6, false)
+  for (const b of boats)
+    for (const v of [-4.6, 4.6])
+      assert.equal(walkable(...site(b, -9.3, v)) && standHeight(...site(b, -9.3, v)) < -6, false)
 })

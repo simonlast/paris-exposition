@@ -4,9 +4,7 @@
     "src/plants/treeCrown.ts": 2,
     "src/renderer/glass.ts": 1
   },
-  "does something of its own when drawn": {
-    "src/renderer/glimpse.ts": 1
-  },
+  "does something of its own when drawn": {},
   "draws a part of a shape": {},
   "a second shape for mirrors or shadows": {},
   "put away by the page": {},

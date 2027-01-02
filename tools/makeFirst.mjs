@@ -11,7 +11,7 @@ import { openLibrary } from '../src/marquetry/library.ts'
 import { reader } from '../src/marquetry/kept.ts'
 import { behindOf } from './door.mjs'
 import { drawnFile } from './drawnFile.mjs'
-import { calmly, digest, drawnBefore, firstMark, folder, laidAs, root } from './library.mjs'
+import { digest, drawnBefore, firstMark, folder, laidAs, root } from './library.mjs'
 import { watcher } from './shown.mjs'
 import { visit } from './visit.mjs'
 
@@ -94,8 +94,7 @@ const open = (before, other = {}) =>
   visit({
     module: '/tools/firstPage.js',
     call: 'handOver',
-    // What the calm fair shows at the gate is drawn in other ways, and in other steps, than the usual fair.
-    search: 'gpu&core=new' + calmly,
+    search: 'gpu&core=new',
     before,
     word: 'first',
     say,

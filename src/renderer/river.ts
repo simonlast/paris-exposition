@@ -229,15 +229,11 @@ void main(){
 }`
 
 export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
-  // One that shows, and one that is being drawn for the way ahead.
-  const pictures = [0, 1].map(() => {
-    const target = new T.WebGLRenderTarget(640, 384, viewTarget)
-    target.texture.generateMipmaps = true
-    target.texture.minFilter = T.LinearMipmapLinearFilter
-    target.depthTexture = new T.DepthTexture(640, 384)
-    return { target, eye: new T.PerspectiveCamera(), part: { x: 0, y: 0, w: 1, h: 1 } }
-  })
-  const [{ target: mirror }] = pictures
+  const target = new T.WebGLRenderTarget(640, 384, viewTarget)
+  target.texture.generateMipmaps = true
+  target.texture.minFilter = T.LinearMipmapLinearFilter
+  target.depthTexture = new T.DepthTexture(640, 384)
+  const mirror = { target, eye: new T.PerspectiveCamera() }
   const water = new T.Mesh(
     new T.PlaneGeometry(2 * waterPlane.halfLength, 2 * waterPlane.halfWidth),
     new T.ShaderMaterial({
@@ -246,8 +242,8 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
         clock: { value: 0 },
         indirect: { value: false },
         mirrorFocal: { value: 1 },
-        mirror: { value: mirror.texture },
-        reflectedDepth: { value: mirror.depthTexture },
+        mirror: { value: target.texture },
+        reflectedDepth: { value: target.depthTexture },
         slopes: { value: waveMap() },
         project: { value: new T.Matrix4() },
       },
@@ -281,5 +277,5 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
     water.add(upper)
   }
   scene.add(water)
-  return { water, pictures, upstream }
+  return { water, mirror, upstream }
 }

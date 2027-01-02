@@ -8,7 +8,7 @@ import { paneMasks } from './paneMask.ts'
 import { shutAway } from './rooms.ts'
 import type { shopOccluders } from './occluders.ts'
 import { isWatched, joinedIn, openings, softer, sparser, type Hidden } from './joined.ts'
-import { calm } from './calm.ts'
+import { quality } from './quality.ts'
 
 // The eight corners of an affine instance box repeat each endpoint four
 // times. Each row reaches its lower bound at the corner chosen by the
@@ -239,10 +239,10 @@ export const seenThrough = ({ material, renderOrder }: T.Mesh) =>
   (Array.isArray(material) ? material.some((m) => m.transparent) : material.transparent)
 /** How small that is for a camera, or nothing if it leaves out nothing. */
 function leastFor(renderer: T.WebGLRenderer, camera: T.Camera) {
-  if (!calm || !sparser.has(camera)) return 0
+  if (!sparser.has(camera)) return 0
   const rows = renderer.getRenderTarget()?.viewport.w
   if (!rows) return 0
-  const dots = calm.least * (softer.get(camera) ?? 1) * sparser.get(camera)!
+  const dots = quality.least * (softer.get(camera) ?? 1) * sparser.get(camera)!
   return (2 * dots) / (camera.projectionMatrix.elements[5] * rows)
 }
 

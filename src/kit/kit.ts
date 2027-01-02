@@ -42,7 +42,6 @@ export function reliefTemplate(key: string, shape?: T.BufferGeometry) {
   return form
 }
 const base = new T.MeshStandardMaterial({ roughness: 0.88 })
-base.userData.bankShadow = true
 const metal = new T.MeshStandardMaterial({ roughness: 0.35, metalness: 0.23 })
 // These two carry a finish in each instance colour. See finishes.ts.
 base.userData.finishes = metal.userData.finishes = true
@@ -56,7 +55,6 @@ const own = new Set<T.Material>([glazing, quay, flags])
 // Templates with their own vertex paint. A name beginning 'glazed' puts the
 // painted curtain or room behind a polished surface.
 const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
-paint.userData.bankShadow = true
 // A name beginning 'jointed' has joints between its pieces. See southKit.ts.
 const paintedJoints = paint.clone()
 paintedJoints.userData.jointed = true
@@ -130,7 +128,6 @@ const paintedWindow = houseWindow(
 const satin = new T.MeshStandardMaterial({ roughness: 0.42, vertexColors: true })
 // A name beginning 'cast' is bronze: dark, with small hard lights on it.
 const paintedMetal = new T.MeshStandardMaterial({ roughness: 0.36, metalness: 0.3, vertexColors: true })
-paintedMetal.userData.bankShadow = true
 const pond = pondWater()
 // Black lacquer shows what stands before it and next to nothing of its own, so
 // its vertex paint is the strength of the mirror.

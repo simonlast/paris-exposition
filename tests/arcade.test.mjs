@@ -2,7 +2,14 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { carving } from '../src/kit/carving.ts'
-import { pierLamp, cap, crest, lampStations, arcProfile, archRelief } from '../src/places/bridge/galleryOrnament.ts'
+import {
+  pierLamp,
+  cap,
+  crest,
+  lampStations,
+  arcProfile,
+  archRelief,
+} from '../src/places/bridge/galleryOrnament.ts'
 import { lens } from './galleryRoof.mjs'
 import {
   centralAt,

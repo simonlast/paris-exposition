@@ -59,5 +59,6 @@ test('Redfern · closed curtains behind every light, but for the slit where two 
       assert.ok(material === m.curtain || material === m.stone, `${x} ${y}`)
       seen++
       if (material === m.stone) slit++
-    }  assert.ok(slit < 0.1 * seen, `${slit} of ${seen}`)
+    }
+  assert.ok(slit < 0.1 * seen, `${slit} of ${seen}`)
 })

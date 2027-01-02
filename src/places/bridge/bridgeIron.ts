@@ -2459,7 +2459,6 @@ export function bridgeIron(scene: T.Scene) {
 
 export function attachIron(scene: T.Scene, layers: T.BufferGeometry[]) {
   const metal = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.63, metalness: 0.046 })
-  metal.userData.deckShadow = true
   metal.onBeforeCompile = (shader) => {
     shader.vertexShader =
       'attribute float access; varying float exposureCast; varying vec3 castingPosition;\n' +

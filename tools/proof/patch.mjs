@@ -25,19 +25,6 @@ const rules = [
     put: `choose(box.distanceToPoint(eye) / ${finer})`,
     for: 'reference',
   },
-  // And never blends with the frame before.
-  {
-    file: 'src/renderer/steady.ts',
-    find: 'Number(!known)',
-    put: 'Number(!known || !!globalThis.proofFiner)',
-    for: 'reference',
-  },
-  {
-    file: 'src/renderer/steady.ts',
-    find: 'crisp: () => crisp',
-    put: 'crisp: () => (globalThis.proofFiner ? 0 : crisp)',
-    for: 'reference',
-  },
 ]
 export function patch(purpose) {
   const missing = new Set(rules.filter((r) => r.for === purpose))

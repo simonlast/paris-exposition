@@ -210,7 +210,7 @@ import {
   villageFrame,
 } from '../jouet/index.ts'
 import { Form, type Finish } from './form.ts'
-import { fineRough } from '../../renderer/calm.ts'
+import { fineRough } from '../../renderer/quality.ts'
 
 const rad = Math.PI / 180
 const find = (ref: string) => places.find((p) => p.ref === ref)!

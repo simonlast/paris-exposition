@@ -2,7 +2,7 @@ import * as T from 'three'
 import { file } from '../loading/files.ts'
 import { again, arrive, few } from '../loading/arrive.ts'
 import { hasBlocks } from './keptBlocks.ts'
-import { calm } from './calm.ts'
+import { quality } from './quality.ts'
 
 // Where a picture came from, so that it can be had again. One that is still on its
 // way has no size yet. `level` says how often the version that arrived was halved,
@@ -22,7 +22,7 @@ export const cameFrom = (
  * `cut` says how often what lies in the file is halved for it, before all else. Its sides come out in fours,
  * or the card can't pack it.
  */
-export function asShown(size: Size, most = calm?.picture ?? Infinity): Size {
+export function asShown(size: Size, most = quality.picture ?? Infinity): Size {
   const { width, height, level = 0, cut = 0 } = size
   const times = Math.min(level, Math.max(0, Math.ceil(Math.log2(Math.max(width, height) / most))))
   if (!times) return { ...size, level, cut }
