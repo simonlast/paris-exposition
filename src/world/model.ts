@@ -839,10 +839,15 @@ export function groundHeight(x: number, z: number) {
   const curb = Math.max(0, Math.min(1, (Math.abs(x) - 6.28) / 0.2))
   return edge * (deck(x, z) + 0.044 + 0.13 * curb)
 }
+// Each step of a visitor asks this of every building around.
+const turns = new WeakMap<object, { c: number; s: number }>()
+function turned(p: { rot: number }) {
+  let found = turns.get(p)
+  if (!found) turns.set(p, (found = { c: Math.cos(p.rot * rad), s: Math.sin(p.rot * rad) }))
+  return found
+}
 export function inside(p: Place | (typeof pylons)[number], x: number, z: number, pad = 0.45) {
-  const a = p.rot * rad,
-    c = Math.cos(a),
-    s = Math.sin(a)
+  const { c, s } = turned(p)
   const dx = Math.abs((x - p.x) * c + (z - p.z) * s),
     dz = Math.abs((z - p.z) * c - (x - p.x) * s)
   const inBounds = dx < p.w / 2 + pad && dz < p.d / 2 + pad

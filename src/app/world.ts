@@ -284,6 +284,7 @@ export async function world(
       outlines: apart.outlines,
       allOutlines: apart.allOutlines,
       alone: apart.alone,
+      beside: apart.beside,
       looks: apart.looks,
       free: apart.free,
     }
@@ -464,7 +465,8 @@ export async function world(
   }))
   const keptShadows = keptMaps.map(({ draw }) => draw)
   const stale: (() => void)[] = []
-  let siteWaits = false
+  let siteWaits = false,
+    linesShared = false
   // Whether anybody sees what is drawn. A photograph's view waits until it is complete.
   let shown = true
   // Who may not ask for shapes just now, see `hush`.
@@ -967,7 +969,7 @@ export async function world(
         doorShut && roughShade
           ? seen.filter(({ middle }) => middle.distanceTo(camera.position) < shadeNear)
           : seen
-      site.first([...shadeClose(), ...first.map(({ i }) => i)], behindDoor, doorShut ? Infinity : 1)
+      site.first([shadeClose(), first.map(({ i }) => i)], behindDoor, doorShut ? Infinity : 1)
       if (site.fromFiles())
         farShadeLacks = !!madeShade?.fill(
           renderer,
@@ -1006,6 +1008,9 @@ export async function world(
       const fresh = doorShut && !!fromTheGate && !crispBefore
       const lacks = circle.moves() && (joined.shadeLacks() || joined.shadeUntold())
       const stands = shadeStands()
+      // A hundred parts of shapes would leave the few squares close by next to nothing of the line.
+      const shareLine = !!madeShade && site.fromFiles() && !stands && !doorShut
+      if (shareLine !== linesShared) library?.beside((linesShared = shareLine))
       // Whoever walks has all outlines long since. Only behind the door and after a leap some are missing.
       // After a leap only what throws its shade into the picture counts, as all else comes later.
       const crude =
@@ -1038,7 +1043,7 @@ export async function world(
       }
       if (circle.moves()) window.dispatchEvent(new Event('picture'))
     }
-    updateShadow(v, lens?.fov ?? fov)
+    updateShadow(v)
     drawShadow(renderer, camera, recast, moved && !lens ? laterOf('shade') : undefined)
     // Shapes that were on their way when a mirror was drawn.
     mirrorsWait = !!joined?.mirrorsLate()

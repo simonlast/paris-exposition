@@ -8,7 +8,7 @@ import type { HallFinish, ItalianFinish, StreetFinish } from './mould.ts'
 
 // Marks shared by every wall. vPlan is metres on the face, vSite the world.
 const common = `
-uniform sampler2D grain,weather;varying vec2 vPlan;varying vec3 vSite;varying float vUp;
+uniform sampler2D grain,weather,bricks;varying vec2 vPlan;varying vec3 vSite;varying float vUp;
 float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float value(vec2 p){
   vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -66,7 +66,7 @@ vec3 aged(vec3 c,float porous){
   return c;
 }
 `
-type Patch = { map: string; rough?: string; pars?: string }
+type Patch = { map: string; rough?: string }
 const street: Record<StreetFinish, Patch> = {
   // The piers and walls are floated smooth in the photographs, a grey stone
   // finish with cloudy patches and hardly a joint.
@@ -116,76 +116,32 @@ const street: Record<StreetFinish, Patch> = {
     c*=1.-.28*joint;
     c*=tooled(vPlan,.25);diffuseColor.rgb=aged(c,.55);`,
   },
-  // Flemish bond, 4.45 cm to a course. The spectrum of A47919S repeats every
-  // 36 cm, one stretcher and one header, and a single tone runs 22 cm. Cream,
-  // straw and rose, they stand proud of raked joints, with some set back. A45523S has the sun raking this relief, A47919S has it frontal.
+  // Flemish bond in a picture that repeats (tools/patterns/italy-brick.glsl), so it keeps its play at any
+  // distance. A45523S has the sun raking this relief, A47919S has it frontal.
   // The sun's angle to the wall decides where the joints and set-back bricks
   // lie in the shadow of their neighbours. In the shade, where light comes from
   // the open side only, they are twice as dark as the bricks before them (A47919S).
   brick: {
-    pars: `
-const vec2 brickSize=vec2(.36,.0445);
-vec3 laid(vec2 p,out vec2 part){
-  vec2 bed=p/brickSize;float row=floor(bed.y);
-  bed.x+=.5*mod(row,2.)+.06*(hash21(vec2(row,3.))-.5);
-  // The header fills the last third of each repeat.
-  float u=fract(bed.x),head=step(.66,u);
-  part=vec2(head>.5?(u-.66)/.34:u/.66,fract(bed.y));
-  float id=2.*floor(bed.x)+head;
-  return vec3(id,row,step(hash21(vec2(id,row)+41.),.24));
-}
-vec2 brickEdge(vec2 part,float id){
-  return min(part,1.-part)*vec2(brickSize.x*(mod(id,2.)>.5?.34:.66),brickSize.y);
-}
-// One where a brick stands at the face, nought in a joint or a set-back brick.
-float proud(vec2 p,vec2 soft){
-  vec2 part;vec3 cell=laid(p,part);
-  vec2 near=brickEdge(part,cell.x);
-  vec2 cut=smoothstep(vec2(.0055,.0045)-soft*.5,vec2(.0055,.0045)+soft*.5,near);
-  return cut.x*cut.y*(1.-cell.z);
-}`,
     map: `
-    vec2 part,fw=max(fwidth(vPlan),vec2(1e-5));
-    vec3 cell=laid(vPlan,part);
-    float pick=hash21(cell.xy),tone=hash21(cell.xy+17.);
-    // Courses two pixels high already beat against the pixels in slanting bands.
-    float far=smoothstep(.31,.82,max(fw.x/brickSize.x*2.,fw.y/brickSize.y));
-    // At 2000 pixels the attic of A47919S shows single bricks of straw, rose and slate grey, parted
-    // by upright joints a centimetre wide and paler than they are.
-    vec3 straw=vec3(.5,.425,.32),cream=vec3(.56,.505,.43),rose=vec3(.46,.352,.29),umber=vec3(.31,.27,.245);
-    vec3 fired=(pick<.45?cream:pick<.68?straw:pick<.86?rose:umber)*(.76+.5*tone);
-    // From the square front the bricks run together, warm and greyish.
-    // In June every brick stands out from its neighbours (A45523S).
-    fired=mix(fired,vec3(.43,.377,.315),.06);
-    // Far off, courses finer than a pixel leave a mottled grey-rose.
-    // Laid flat along the courses, it is filtered with distance and cannot crawl.
-    float mottle=texture2D(weather,vPlan*vec2(.55,2.6)).r+texture2D(weather,vPlan*vec2(1.3,6.1)+.4).r-.7;
-    fired=mix(fired,vec3(.42,.37,.325)*(1.+.6*mottle),far);
-    vec2 edge=brickEdge(part,cell.x);
-    vec2 cut=smoothstep(vec2(.0055,.0045)-fw*.5,vec2(.0055,.0045)+fw*.5,edge);
-    body=mix(cut.x*cut.y,.78,far);
-    float raised=proud(vPlan,fw);
-    float fine=texture2D(grain,vPlan*2.1+pick).g-.245;
+    const vec2 laid=1./vec2(2.88,2.848);
+    vec4 wall=texture2D(bricks,vPlan*laid);body=wall.a;sunk=.53*(1.-body);
+    float fine=texture2D(grain,vPlan*2.1).g-.245;
     float broad=texture2D(weather,vPlan*.12).r-.35;
-    vec3 c=mix(vec3(.55,.515,.455)*(1.+.8*fine),fired*(1.+.9*fine),body);
-    sunk=mix(.56*cell.z+.5*(1.-cut.x*cut.y)*(1.-cell.z)-.14*step(.82,tone)*(1.-cell.z),.2,far);
+    vec3 c=wall.rgb*(1.+.9*fine)*(.92+.08*body);
     #if NUM_DIR_LIGHTS > 0
       vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);
       vec2 ux=dFdx(vPlan),uy=dFdy(vPlan);
       float area=ux.x*uy.y-ux.y*uy.x;
+      area=abs(area)>1e-12?area:1e-12;
       vec3 along=(px*uy.y-py*ux.y)/area,up=(py*ux.x-px*uy.x)/area;
       vec3 sunward=directionalLights[0].direction;
       float facing=dot(sunward,normalize(vNormal));
-      if(facing>.02&&abs(area)>1e-12){
-        vec2 lean=vec2(dot(sunward,along),dot(sunward,up))/facing*.02;
-        lean*=min(1.,.06/max(length(lean),1e-4));
-        float hidden=max(proud(vPlan+lean*.5,fw),proud(vPlan+lean,fw));
-        float shade=(1.-raised)*hidden;
-        shade=mix(shade,.38*min(1.,length(lean)/.03),far);
-        c*=1.-.6*shade;
-      }
+      vec2 lean=vec2(dot(sunward,along),dot(sunward,up))/max(facing,.02)*.02;
+      lean*=min(1.,.06/max(length(lean),1e-4));
+      float hidden=max(texture2D(bricks,(vPlan+lean*.5)*laid).a,texture2D(bricks,(vPlan+lean)*laid).a);
+      c*=1.-.6*step(.02,facing)*(1.-body)*hidden;
     #endif
-    c*=diffuseColor.rgb*(1.-.15*broad)*mix(.92+.08*raised,.96,far);
+    c*=diffuseColor.rgb*(1.-.15*broad);
     diffuseColor.rgb=aged(c,.7);`,
     rough: 'roughnessFactor=mix(.96,.86,body);',
   },
@@ -280,6 +236,7 @@ export function italianMaterials(finishes: Finishes) {
       s.uniforms.ajar = ajar
       s.uniforms.grain = { value: finishes.stucco.map }
       s.uniforms.weather = { value: finishes.smudge }
+      s.uniforms.bricks = { value: finishes.italyBrick }
       s.vertexShader =
         'varying vec2 vPlan;varying vec3 vSite;varying float vUp;\n' +
         s.vertexShader
@@ -299,10 +256,7 @@ export function italianMaterials(finishes: Finishes) {
             '#include <color_fragment>\nfloat body=1.,raise=0.,sunk=0.;gloss=.6;metal=0.;emitted=vec3(0.);\n' +
               branch('map'),
           )
-          .replace(
-            'void main() {',
-            order.map((k) => patches[k].pars ?? '').join('') + hallPars + '\nvoid main() {',
-          )
+          .replace('void main() {', hallPars + '\nvoid main() {')
           .replace(
             '#include <roughnessmap_fragment>',
             '#include <roughnessmap_fragment>\n' + branch('rough'),

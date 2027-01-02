@@ -2,7 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { shopWindows, silver } from '../src/renderer/glass.ts'
-import { laid, planesOf, reflections, seenOf, trusted, wishes } from '../src/renderer/reflections.ts'
+import {
+  laid,
+  linesOf,
+  planesOf,
+  reflections,
+  seenOf,
+  trusted,
+  wishes,
+} from '../src/renderer/reflections.ts'
 import { addWater, outlineOf, stillWaters } from '../src/renderer/water.ts'
 import { quality } from '../src/renderer/quality.ts'
 
@@ -145,6 +153,20 @@ test('A mirror comes and goes by how much it sends, little by little', () => {
   }
   assert.deepEqual(trusted([0.3], room), [1])
   assert.deepEqual(trusted([0.3, 0.2], room), [1, 1])
+})
+test('A mirror has no finer dots than its surface can show, and never more than others', () => {
+  const lens = 1 / Math.tan((25 * Math.PI) / 180)
+  const all = linesOf(undefined, lens)
+  assert.equal(linesOf(0, lens), all)
+  const river = linesOf(0.008, lens)
+  assert.ok(river < 0.6 * all)
+  // Three dots to what it blurs into one, through a long lens too, until it has as many as a still pane.
+  for (const near of [1, 1.3, 1.6])
+    assert.ok(
+      Math.abs(0.008 * near * lens * (linesOf(0.008, near * lens) / 2) - 3) < 1e-9 ||
+        linesOf(0.008, near * lens) === all,
+    )
+  assert.ok(linesOf(0.0001, lens) === all)
 })
 test('All mirrors lie in one sheet and none reaches into another', () => {
   for (const sizes of [

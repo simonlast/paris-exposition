@@ -12,6 +12,8 @@ import {
   nearer,
   pace,
   rise,
+  seekFlight,
+  seekLanding,
   sink,
   summit,
   tilt,
@@ -275,4 +277,27 @@ test('The way down is found a little with each picture, and is the same', () => 
     sink(v, 60, () => true)
     assert.ok(v.y < 80)
   }
+})
+
+test('Where a click leads is worked out in short steps, so that pictures can come in between', () => {
+  // From the avenue to behind the gate lies a long way round, and into the palace none at all.
+  let pauses = 0,
+    longest = 0
+  const steps = (search) => {
+    for (;;) {
+      const begun = performance.now(),
+        { done, value } = search.next()
+      longest = Math.max(longest, performance.now() - begun)
+      if (done) return value
+      pauses++
+    }
+  }
+  const from = { x: 48.6, z: -61.3, y: walkingEye, yaw: 0, pitch: 0 }
+  const to = steps(seekLanding(from, { x: 79.9, z: -20.7, away: 51 }))
+  assert.deepEqual(to, landing(from, { x: 79.9, z: -20.7, away: 51 }))
+  const path = steps(seekFlight(from, to))
+  assert.deepEqual(path.at(path.duration), to)
+  assert.ok(pauses > 1000, `${pauses} pauses`)
+  // On a busy machine a step may take long, but never as long as the whole.
+  assert.ok(longest < 60, `${longest} ms in one step`)
 })
