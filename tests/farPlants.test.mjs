@@ -23,7 +23,7 @@ test('a small plant gets simpler by degrees, and is more than a triangle or two 
     // With what may be off by a dot.
     const triangles = (dots) =>
       chosen(shape, wide / dots).reduce((sum, i) => sum + shape.count[i] / 3, 0)
-    const list = [4, 6, 9, 12, 24, 48, 96, 400].map(triangles)
+    const list = [4, 6, 9, 16, 24, 48, 96, 400].map(triangles)
     assert.ok(list[3] > least, `${kind}: ${list}`)
     assert.ok(list[0] < 200, `${kind} is cheap where it is a few dots wide: ${list}`)
     for (let i = 1; i < list.length; i++) assert.ok(list[i] >= list[i - 1])

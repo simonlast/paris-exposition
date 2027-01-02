@@ -7,12 +7,18 @@ import type { Clusters } from './cut.ts'
 
 const wide = 48 // Dots across the part that is looked at.
 const fine = 4 // Points across a dot for the truth.
-// Against the sky nothing behind it hides what changes, so there a step may only be this much further off than the
-// card, and elsewhere that much.
-const bare = 1.2,
-  full = 2
-// Light or colour that is off by so much all over isn't seen, and neither is one dot in all.
-const faint = 0.05,
+// A step may be so many times further off than the card is. A stricter limit against the sky gave plants four times
+// the triangles, though they stand among others of their kind.
+const further = 4
+// The card is off at random, and a plant made of four shards is off all over. So both are compared a second and a
+// third time with dots twice and four times as wide, in which what is random is gone.
+const blurs = [1, 2, 4]
+// One dot of error is as much as shows in pictures whose dots are 2.4 of the screen's. With that a hedge close by takes
+// the triangles that it took by size, and plants far off keep their form.
+const error = 1 / 1.2
+// Light or colour that is off by so much all over isn't seen, and neither is one dot in all. At .05 carved stone
+// takes three times the triangles.
+const faint = 0.12,
   one = 1
 // The four points that a card looks at.
 const four = [
@@ -223,17 +229,26 @@ export function measured(
       const first = () => {
         const drawn = draw(pieces, part, dot)
         const look = looksOf(drawn, every, many)
-        return { look, limit: apart(look, looksOf(drawn, four, many), looks, dot) }
+        const card = looksOf(drawn, four, many)
+        return blurs.map((blur) => {
+          const truth = blurred(look, blur, many + 2)
+          return {
+            blur,
+            truth,
+            limit: apart(truth, blurred(card, blur, many + 2), looks, blur * dot).sum,
+          }
+        })
       }
       // Whether somebody sees other pieces there. The same ones need no second look.
       let fine = pieces
       return (most: number) => {
         const other = within(at(most), part, dot)
         if (same(other, fine)) return false
-        const { look, limit } = (known ??= first())
-        const rough = apart(look, looksOf(draw(other, part, dot), every, many), looks, dot).some(
-          ({ sum, dots }, i) => sum > limit[i].sum * (i ? bare : full) ** 2 + faint ** 2 * dots + one,
-        )
+        const look = looksOf(draw(other, part, dot), every, many)
+        const rough = (known ??= first()).some(({ blur, truth, limit }) => {
+          const { sum, dots } = apart(truth, blurred(look, blur, many + 2), looks, blur * dot)
+          return sum > limit * further ** 2 + faint ** 2 * dots + one / blur ** 4
+        })
         if (!rough) fine = other
         return rough
       }
@@ -253,11 +268,11 @@ export function measured(
     const own = shape.steps[i]
     if (!own) continue
     const k = rule.findIndex(([, most]) => most >= own)
-    if (k <= 0) shape.steps[i] = Math.min(first, own / close)
+    if (k <= 0) shape.steps[i] = error * Math.min(first, own / close)
     else {
       // Between two sizes it goes on evenly, so that steps come one by one and not in groups.
       const [[seen, most], [next, more]] = [rule[k - 1], rule[k]]
-      shape.steps[i] = seen + ((next - seen) * (own - most)) / (more - most)
+      shape.steps[i] = error * (seen + ((next - seen) * (own - most)) / (more - most))
     }
   }
 }
@@ -281,17 +296,25 @@ function looksOf({ depth, facing, tones }: Drawn, points: number[], size: number
       }
   return out
 }
-// How far two pictures are from each other: where the first is full, and where sky shows.
+// The same picture with so many dots each way made one.
+function blurred(look: Float32Array, blur: number, size: number) {
+  if (blur === 1) return look
+  const less = wide / blur
+  const out = new Float32Array(less * less * size)
+  for (let j = 0, at = 0; j < wide; j++)
+    for (let i = 0; i < wide; i++) {
+      const to = (Math.floor(j / blur) * less + Math.floor(i / blur)) * size
+      for (let k = 0; k < size; k++) out[to + k] += look[at++] / blur ** 2
+    }
+  return out
+}
+// How far two pictures are from each other.
 function apart(a: Float32Array, b: Float32Array, looks: readonly Look[], dot: number) {
-  const out = [
-    { sum: 0, dots: 0 },
-    { sum: 0, dots: 0 },
-  ]
+  const all = { sum: 0, dots: 0 }
   const size = looks.length + 2
   for (let i = 0; i < a.length; i += size) {
-    const part = out[a[i] < 0.99 ? 1 : 0]
     if (!a[i] && !b[i]) continue
-    part.dots++
+    all.dots++
     let sum = (a[i] - b[i]) ** 2
     for (let k = 2; k < size; k++) {
       const { slides, weight } = looks[k - 2]
@@ -303,7 +326,7 @@ function apart(a: Float32Array, b: Float32Array, looks: readonly Look[], dot: nu
         sum += (weight * Math.min(1, far / dot)) ** 2
       }
     }
-    part.sum += Math.min(1, sum)
+    all.sum += Math.min(1, sum)
   }
-  return out
+  return all
 }

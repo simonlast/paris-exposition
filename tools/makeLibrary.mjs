@@ -14,30 +14,13 @@ import { createServer } from 'vite'
 import { readPieces } from '../src/marquetry/file.ts'
 import { blockSize, layOut } from '../src/marquetry/library.ts'
 import { cutBefore, fetcher, listOf } from './cutBefore.mjs'
+import { unpack } from './handed.mjs'
 import { digest, digestOf, folder, list, root } from './library.mjs'
 import { bench, markOf } from './pieces.mjs'
 import { parts, whole as joinedUp } from './light.mjs'
 import { pack } from './shapes.mjs'
 
 const megabytes = (n) => (n / 1e6).toFixed(1) + ' MB'
-const kinds = {
-  Float32Array,
-  Uint32Array,
-  Uint16Array,
-  Int16Array,
-  Uint8Array,
-  Int8Array,
-  Uint8ClampedArray,
-}
-function unpack(data) {
-  const long = data.readUInt32LE(0)
-  const lists = data.subarray(4 + long)
-  return JSON.parse(data.subarray(4, 4 + long), (_, v) => {
-    if (!v?.kind || !kinds[v.kind]) return v
-    const bytes = v.length * kinds[v.kind].BYTES_PER_ELEMENT
-    return new kinds[v.kind](new Uint8Array(lists.subarray(v.start, v.start + bytes)).buffer)
-  })
-}
 
 // The page has to make its own shapes here.
 process.env.MARQUETRY = ''

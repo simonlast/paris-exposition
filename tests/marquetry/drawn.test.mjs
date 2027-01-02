@@ -492,9 +492,10 @@ test('A tiled roof has its tiles in the file of outlines, though it is off by li
   roof.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
   roof.setIndex([...Array(places.length / 3).keys()])
   const cut = await cutShape(jobOf(roof, 0, roof.index.count, 1, sheetOf(roof).layout))
-  const own = readPieces(cut.head.slice())
-  // As if nobody had looked how it looks without them.
-  own.steps = own.steps.map((v, i) => (i % 5 === 4 ? v / 10 : v))
+  const own = readPieces(cut.head)
+  // As if nobody had looked how it looks without them, in the file too.
+  own.steps.forEach((v, i) => i % 5 === 4 && (own.steps[i] = v / 10))
+  assert.deepEqual(readPieces(cut.head.slice()).steps, own.steps)
   assert.ok(!own.begin.slice(1).some((_, s) => offWithout(own, s)), 'its outline is right')
   const more = await filled(
     own,
