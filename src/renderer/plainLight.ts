@@ -30,7 +30,7 @@ void plainMirror(const in vec3 radiance,const in vec3 irradiance,const in vec3 c
 `
 T.ShaderChunk.lights_physical_pars_fragment += equations
 
-/** The sun on a spot: ten looks at the crisp map close by, one at that of the whole site beyond. */
+/** The sun on a spot: twelve looks at the crisp map close by, one at that of the whole site beyond. */
 export const plainSun = `
   float plainSite(vec3 p){
     vec3 s=(siteMatrix*vec4(p,1.)).xyz;
@@ -41,18 +41,20 @@ export const plainSun = `
     if(s.z<0.||s.z>1.||min(rim.x,rim.y)<4.)return 1.;
     return textureLod(siteMap,vec3(s.x,SITE_SHARE+(1.-SITE_SHARE)*s.y,s.z-.3*cityTexel.z),0.);
   }
-  float plainSun(sampler2DShadow map,vec4 q,vec3 p,vec3 n,vec3 sun,float far){
+  float plainSun(sampler2DShadow map,vec4 q,vec3 p,vec3 n,vec3 sun,float far,float dot_){
     float light=0.;
     if(far<1.){
       vec3 s=q.xyz/q.w;
-      s+=offSun(n,sun)*(.03+.09*grazing(n,sun));
+      s+=offSun(n,sun)*(.03+shadowSpan.z*grazing(n,sun));
       s.z-=(SUN_CLEAR+SUN_OFF+.02)*shadowSpan.y;
       s.xy+=shadowShift;
-      // What hides the sun from more than two metres off, such as a crown, has a soft edge.
-      vec2 wide=shadowSpan.x*vec2(.05);
-      float away=s.z-2.*shadowSpan.y,
-        far=1.-.5*(textureLod(map,vec3(s.xy+wide,away),0.)+textureLod(map,vec3(s.xy-wide,away),0.));
-      wide*=mix(.36,1.7,far);
+      // The sun is a disc, so a shadow spreads by some 5 mm for each metre behind what casts it. Two looks each
+      // ask whether that stands over 3 and over 7 m off. Where a dot covers more, it takes the mean of that.
+      vec2 wide=shadowSpan.x*vec2(.03);
+      vec4 off=vec4(wide,-wide);
+      float mid=textureLod(map,vec3(s.xy+off.xy,s.z-3.*shadowSpan.y),0.)+textureLod(map,vec3(s.xy+off.zw,s.z-3.*shadowSpan.y),0.),
+        high=textureLod(map,vec3(s.xy+off.xw,s.z-7.*shadowSpan.y),0.)+textureLod(map,vec3(s.xy+off.zy,s.z-7.*shadowSpan.y),0.);
+      wide=shadowSpan.x*vec2(max(.038-.006*mid-.004*high,min(.06,.35*dot_)));
       // The face's own depth beside this spot, or it stands in its own shade where the sun only grazes it.
       vec2 fall=shadowSpan.y/(shadowSpan.x*max(.1,dot(n,sun)))*alongMap(n);
       for(int i=0;i<8;i++){

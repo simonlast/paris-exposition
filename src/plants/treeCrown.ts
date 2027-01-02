@@ -442,24 +442,27 @@ function crownShade(clock: { value: number }, crown: T.Vector4, pull: Pull) {
 // The forms in src/plants/trees.bin: two chestnuts, an elm, a clipped chestnut, a
 // locust, a cedar, a yew, a young fir, a young poplar, the club's forked chestnut, a round
 // chestnut, the five that were traced from plates, the last of them an elm, and a tufted chestnut.
-/** The wood of a form with every twig. How much of it shows from afar the pieces tell. */
-// The finest wood that is drawn from so many metres on. Twigs show through a thin crown.
-const woods: [from: number, ...Limb][] = [
+
+// The wood of a tree with every twig, then ever plainer: how far off each is, in metres, and how thin its thinnest
+// limbs are. Without a bough there is a hole as wide as
+// that, and what it carried hangs in the air, so from two centimetres on both are the same number. Twigs are hidden
+// among leaves and go sooner. They show through a thin crown.
+const woods: [off: number, ...Limb][] = [
   [0, 0, false, 1],
-  [7, 0.0066, false, 1],
-  [12, 0.0085, false, 2],
-  [20, 0.009, true, 2],
-  [32, 0.02, true, 2],
-  [50, 0.055, true, 3],
-  [85, 0.1, true, 4],
-  [250, 0.1, true, 12],
+  [0.0039, 0.0066, false, 1],
+  [0.0066, 0.0085, false, 2],
+  [0.011, 0.009, true, 2],
+  [0.02, 0.02, true, 2],
+  [0.055, 0.055, true, 3],
+  [0.1, 0.1, true, 4],
+  [0.2, 0.1, true, 12],
 ]
 export const limbsOf = (form: number) =>
   woods.map(([, least, coarse, skip]): Limb =>
     sparse(form) ? [0.25 * least, coarse, 1] : [least, coarse, skip],
   )
 const sparse = (form: number) => speciesOf(form) === 2
-const woodOff = woods.map(([from]) => offAt(from))
+export const woodOff = woods.map(([off]) => off)
 // Conifers are fully dark, and the locust at the gate nearly so (A46137S).
 const darkness = [0, 0, 0.8, 1, 0]
 const clippedCone = 6

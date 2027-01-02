@@ -31,6 +31,8 @@ export type Shiny = {
   sends: number
   /** How far it turns a ray aside at most, in radians. */
   astray: number
+  /** How wide it blurs at least what it gives back, in radians. Its mirror has no finer dots than that needs. */
+  blurs?: number
   /** Two planes that hold all that can be seen in it. */
   between?: (
     eye: T.Vector3,
@@ -178,6 +180,7 @@ export function planesOf(all: Shiny[]) {
     same.boxes.push(...boxes)
     same.sends.push(...boxes.map(() => one.sends))
     same.astray = Math.max(same.astray, one.astray)
+    same.blurs = Math.min(same.blurs ?? 0, one.blurs ?? 0)
     for (const box of boxes) same.box.union(box)
     // The mirrored world begins in front of the foremost.
     const from = Math.max(same.offset + (same.rim ?? 0), one.offset + (one.rim ?? 0))
@@ -352,6 +355,9 @@ export function trusted(gives: number[], room = places) {
     .map((own) => T.MathUtils.smoothstep(own, next, Math.max(2 * least, 1.5 * next)))
 }
 
+/** How many dots high the mirror of a whole view is: three to what its surface blurs into one, and `rows` at most. */
+export const linesOf = (blurs = 0, lens: number) => Math.min(rows, 6 / Math.max(1e-6, blurs * lens))
+
 /** Lays mirrors of these sizes into the sheet, each at a multiple of `grid`, and tells their scale. */
 export function laid(sizes: { w: number; h: number }[], { wide, high } = sheet) {
   const tall = sizes.reduce((sum, { h }) => sum + h, 0)
@@ -423,10 +429,13 @@ export function reflections(all: Shiny[], layers: number[]) {
     for (const { one } of chosen) if (!held.includes(one)) held[held.indexOf(undefined)] = one
     const { aspect } = eye
     const sizes = laid(
-      chosen.map(({ part }) => ({
-        w: ((part.max.x - part.min.x) * rows * aspect) / 2,
-        h: ((part.max.y - part.min.y) * rows) / 2,
-      })),
+      chosen.map(({ part, one }) => {
+        const lines = linesOf(one.blurs, eye.projectionMatrix.elements[5])
+        return {
+          w: ((part.max.x - part.min.x) * lines * aspect) / 2,
+          h: ((part.max.y - part.min.y) * lines) / 2,
+        }
+      }),
     )
     const onto = room(renderer),
       clears = renderer.autoClear

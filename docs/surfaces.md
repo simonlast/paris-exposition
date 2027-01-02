@@ -44,6 +44,8 @@ Scans are CC0 from [Poly Haven](https://polyhaven.com/textures) (P) and [ambient
 
 **Round shafts:** choose the plane of the scan grain by grain, or the change of plane is a ruled line down the column.
 
+**Patterns (bricks, joints, courses).** Draw them once into a picture that repeats: write `tools/patterns/<name>.glsl`, run `node tools/patterns.mjs`. Colour goes into the picture, and how far things stand out into its fourth channel. The card makes the coarser copies, so nothing in a finish asks how far off it is. Held against 64 looks a dot on a wall from 1 to 60 m, the formula for Italy's bricks was 11 to 16 % too dark from 25 m on, with less than half of their play left. The picture is 2 % too bright at most and keeps four fifths of it. Within 5 m the formula was sharper by a little, and the grain hides that.
+
 ## First three
 
 1. **Pale plaster** (1), at Belgium and on the esplanade: it is on most of the fair and is named most often.
