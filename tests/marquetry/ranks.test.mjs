@@ -1,14 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  firstly,
-  gapsWait,
-  last,
-  offInShade,
-  then,
-  turnFor,
-  weightOf,
-} from '../../src/marquetry/ranks.ts'
+import { firstly, gapsWait, last, offInShade, turnFor, weightOf } from '../../src/marquetry/ranks.ts'
 import { foremost } from '../../src/marquetry/wishes.ts'
 
 test('where somebody has leapt to, what the eye misses least goes before nearly all the sun misses', () => {
@@ -30,9 +22,8 @@ test('a map of the sun that is kept stays fine, however rough other shadows may 
   assert.equal(offInShade(false, 4, 4), 4)
   assert.equal(offInShade(false, undefined, 1), 0.2)
 })
-test('while a new place comes the eye is first, what throws shade into its picture second, and all else waits', () => {
-  for (const who of ['eye', 'goal', 'first']) assert.equal(turnFor(who, 1), firstly)
-  assert.equal(turnFor('cast', 50), then)
+test('while a new place comes the eye and what throws shade into its picture are first, and all else waits', () => {
+  for (const who of ['eye', 'goal', 'first', 'cast']) assert.equal(turnFor(who, 1), firstly)
   // Most of what the sun sees throws its shade where nobody looks.
   for (const who of ['sun', 'mirror', 'around', 'ahead', 'outline', 'gaps'])
     assert.equal(turnFor(who, 0.9 * foremost), last)

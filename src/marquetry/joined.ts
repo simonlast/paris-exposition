@@ -2256,7 +2256,7 @@ export function* joining(
       const all = planes.slice()
       onlyShadeOf(walker, camera)
       views!.cast ??= chooser!.view(0.1, true, false, 'cast')
-      views!.cast.choose({ ...look, weight: shades, asks: true })
+      views!.cast.choose({ ...look, weight: 1, asks: true })
       planes.set(all)
     } else if (sun && views!.cast) {
       views!.cast.end()
@@ -2268,8 +2268,7 @@ export function* joining(
   // How many pictures a shadow that could be finer waits at least. Whoever has just leapt, or waits for
   // the door, sees the first shadows from what little was there: a tree throws that of a block. So there
   // they are drawn again as soon as the last ones are through.
-  const soonest = () =>
-    unseen || (frames - landed < 300 && !probe?.sameRank) ? 15 : store!.waits() ? 120 : 30
+  const soonest = () => (unseen || (justLanded() && !probe?.sameRank) ? 8 : store!.waits() ? 120 : 30)
   const behindOf = ({ came, short, strain }: Seen['told']) => came > 0 || short || strain > store!.strain
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
   const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3(), moves: false }
@@ -2281,6 +2280,8 @@ export function* joining(
   // After a leap nobody has seen anything there yet, neither before the eye nor behind it. So the
   // picture is finished first, and what stands around it comes then.
   let landed = -Infinity
+  // The leap after which the crisp shade has come.
+  let shadeFor: number | undefined
   function unfinished() {
     const { rough, seen } = views!.eye.told
     const since = frames - landed
@@ -2289,15 +2290,17 @@ export function* joining(
   // For so many pictures after a leap what stands elsewhere waits, or a place that never gets whole would keep it
   // from coming.
   const justLanded = () => frames - landed < aloneAtMost
-  /** Whether shapes for a shadow in the picture are still on their way after a leap, or the map is yet to be drawn with them. */
+  /**
+   * Whether a shadow in the picture is still rough after a leap and what it lacks is on its way, or the map is yet to
+   * be drawn with it. Shapes that would only make it finer than anybody sees are not waited for (`unfinished`).
+   */
   function castLacks() {
     const cast = views?.cast
+    if (!cast || !justLanded()) return false
+    const { frame, chosen, rough, seen, came } = cast.told
     return (
-      !!cast &&
-      justLanded() &&
-      (cast.told.frame !== cast.told.chosen ||
-        cast.lacks() > 0 ||
-        (cast.told.came > 0 && shadows.soon(store!.crowded())))
+      frame !== chosen ||
+      (rough > 0.01 * seen && (cast.lacks() > 0 || (came > 0 && shadows.soon(store!.crowded()))))
     )
   }
   // Since when much that is in view is too rough, also where nobody has leapt, and whether the eye has the
@@ -2319,11 +2322,15 @@ export function* joining(
     const { rough, seen } = views.eye.told
     roughSince = rough > 0.01 * seen ? (roughSince ?? frames) : undefined
     const far = leaps()
-    const leapt = far || unfinished() || castLacks()
+    // It has the line alone only as long as something of it is on its way, but for the first pictures, which are yet
+    // to ask. What it lacks may hang with all else, asked for by somebody before, and the line would stand idle.
+    const comes = frames - landed < 20 || store!.firstComes()
+    const again = alone || frames - sharedAt > notAgain
+    const leapt = far || (comes && again && (unfinished() || castLacks()))
     // Who is on the way sees less of what they pass than of where they come to.
     const onTheWay = !!going?.look && frames < going.until && store!.brings('goal')
     const lacks = onTheWay || (roughSince !== undefined && frames - roughSince < aloneAtMost)
-    const so = leapt || (lacks && (alone || frames - sharedAt > notAgain))
+    const so = leapt || (lacks && again)
     if (alone && !so) sharedAt = frames
     if (so && (far || !alone)) {
       turns++
@@ -2332,8 +2339,6 @@ export function* joining(
     return (alone = so) ? turns : 0
   }
   const waits = () => (probe?.mixed ? 1 / 4 : waiting)
-  // The same for what throws a shadow into that picture, unless another map has the shade meanwhile.
-  const shades = 1 / 4
   // Whoever walks, and whether they are elsewhere since the last picture. The sun's map is drawn
   // before theirs, so that can't be told from `landed` yet.
   let walker: T.PerspectiveCamera | undefined
@@ -3045,8 +3050,8 @@ export function* joining(
     // leaves the pass altogether.
     prepare(camera: T.Camera, hidden: Hidden | undefined, casting: boolean) {
       start.finish()
-      frames++
-      if (frames % 50 === 0) forgetOld()
+      // A picture, and not each pass for it: a mirror or a map of the sun would make every wait shorter.
+      if (isEye(camera) && ++frames % 50 === 0) forgetOld()
       if (travellers.size) travel((casting && isEye(camera)) || fills(camera))
       visitor ??= camera
       chosen = camera
@@ -3437,24 +3442,31 @@ export function* joining(
     repeats: (camera: T.Camera) => views && seenBy(camera).again().told,
     /**
      * Whether a shadow in the picture may still get finer, before anybody sees it. The map is drawn
-     * again every 15 pictures as long as it lacks something, and asks each time. If nothing is on its
-     * way for it by the tenth, there is nothing more to wait for, whatever it may still lack.
-     * After a leap only what throws its shade into the picture counts, whatever else the map still asks for.
+     * again every 8 pictures as long as it lacks something, and asks each time. If nothing is on its
+     * way for it by the sixth, there is nothing more to wait for, whatever it may still lack.
+     * Once somebody has leapt only what throws its shade into the picture counts, and that no longer than the place
+     * is new, whatever else the map still asks for.
      */
     shadeLacks: () =>
       !!views &&
-      (views.cast
+      (landed > -Infinity
         ? castLacks()
-        : store!.brings('sun') || views.sun.told.came > 0 || shadows.since(frames) < 10),
+        : store!.brings('sun') || views.sun.told.came > 0 || shadows.since(frames) < 6),
     /**
      * Whether a shadow in the picture would still be that of a block after a leap. Nothing where nobody has just
      * leapt: then whatever stands close by has to have its outline (`shapeless`).
      */
     shadeCrude() {
+      if (landed > -Infinity && landed === shadeFor) return false
       const told = justLanded() ? views?.cast?.told : undefined
       // What only could be finer is waited for by `shadeLacks`.
       return told && told.plain > 0.01 * told.seen
     },
+    /**
+     * The crisp shade opens, having been shut. Where somebody has leapt it stays from then on: the sun has several maps, each is
+     * judged by itself, and with one of them still rough it would go and come back with each drawing.
+     */
+    shadeCame: () => void (shadeFor = landed),
     /** Whether shadows lacked something that has come since. */
     recast() {
       const told = views?.sun.told

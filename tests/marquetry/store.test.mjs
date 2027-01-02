@@ -942,7 +942,7 @@ async function onALine() {
   return { store, shapes, open, rest, names: () => [...open.keys()].sort() }
 }
 
-test('While a new place comes nothing is read but for the eye, and the rest goes on by itself after that', async () => {
+test('While a new place comes nothing is read but for the eye and its shade, and the rest goes on by itself after that', async () => {
   const { store, shapes, open, rest, names } = await onALine()
   store.ask(shapes[0], 0, 90, 'outline')
   store.ask(shapes[1], 0, 90, 'mirror')
@@ -951,24 +951,23 @@ test('While a new place comes nothing is read but for the eye, and the rest goes
   store.only(true, true)
   store.ask(shapes[2], 0, 500, 'mirror')
   store.ask(shapes[3], 0, 1.1, 'eye')
-  store.ask(shapes[4], 0, 300, 'cast')
+  store.ask(shapes[4], 0, 1.1, 'cast')
   // One that others wait for is needed here as well.
   store.ask(shapes[1], 0, 1.1, 'eye')
   await rest()
   store.load(1e9)
-  assert.deepEqual(names(), ['1 0', '3 0'])
+  assert.deepEqual(names(), ['1 0', '3 0', '4 0'])
   for (const { ends } of [...open.values()]) ends()
   await rest()
-  // What throws shade fills the time in which the eye lacks nothing.
   store.load(1e9)
   store.load(1e9)
-  assert.deepEqual(names(), ['4 0'])
-  assert.ok(shapes[1].here[0] && shapes[3].here[0])
+  assert.deepEqual(names(), [])
+  for (const i of [1, 3, 4]) assert.ok(shapes[i].here[0])
   // However long it takes, nobody has to ask again.
   for (let k = 0; k < 100; k++) store.load(1e9)
   store.only(false)
   store.load(1e9)
-  assert.deepEqual(names(), ['0 0', '2 0', '4 0'])
+  assert.deepEqual(names(), ['0 0', '2 0'])
 })
 
 test('While a new place comes the eye is heard about what others had asked for, however much they miss it', async () => {
@@ -1002,7 +1001,7 @@ test('While a new place comes the eye is heard about what others had asked for, 
   assert.equal(waits.get(shapes[2]), 90)
 })
 
-test('Whatever others ask for and however often one leaps, what the eye misses comes while it has its turn', async () => {
+test('Whatever others ask for and however often one leaps, what the eye misses comes while it has its turn, and its shade', async () => {
   // The last three and 2 each found a way of their own in which something stayed missing.
   for (const seed of [...Array(20).keys(), 133, 139, 355].map((k) => k || 2)) {
     let state = seed
@@ -1028,9 +1027,9 @@ test('Whatever others ask for and however often one leaps, what the eye misses c
           store.ask(shape, step, by * rank, who)
     }
     const some = (n) => Array.from({ length: n }, () => [shapes[any(shapes.length)], any(4)])
-    const go = async (place, answers) => {
+    const go = async (place, answers, shade = some(2)) => {
       look('eye', place, 1.5, 1)
-      look('cast', some(2), 2, 1 / 4)
+      look('cast', shade, 2, 1)
       store.load(1e9)
       for (let k = 0; k < answers; k++) [...open.values()][any(open.size)]?.ends()
       await rest()
@@ -1040,9 +1039,12 @@ test('Whatever others ask for and however often one leaps, what the eye misses c
       for (const [shape, step] of some(6)) store.ask(shape, step, 20 + any(9), 'outline')
       for (let k = any(3); k > 0; k--) await go(some(2), any(2))
       store.only(true, true)
-      const place = some(5)
-      for (let k = 0; k < 40; k++) await go(place, 1)
-      const lacks = place.filter(([shape, step]) => !shape.here[step]).map(([s, i]) => name(s, i))
+      const place = some(5),
+        shade = some(2)
+      for (let k = 0; k < 40; k++) await go(place, 1, shade)
+      const lacks = [...place, ...shade]
+        .filter(([shape, step]) => !shape.here[step])
+        .map(([s, i]) => name(s, i))
       assert.deepEqual(lacks, [], `seed ${seed}, leap ${leap}`)
     }
   }

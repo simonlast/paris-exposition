@@ -893,7 +893,13 @@ export const cases = {
     }
     const early = await it.picture()
     if (!plain) {
-      for (let k = 0; k < 60; k++) (joined.alone(), it.draw(), await it.turn())
+      // What the sun asks for besides keeps nobody waiting, however long it takes.
+      for (let k = 0; k < 60; k++) {
+        joined.alone()
+        it.draw()
+        await it.turn()
+        if (joined.shadeLacks()) throw Error('The shade waits for what is not in the picture')
+      }
       await it.rest()
       told.after = { sun: joined.store().counts.sun?.sent ?? 0 }
       if (!told.after.sun) throw Error('All the sun sees is in the picture: ' + JSON.stringify(told))
