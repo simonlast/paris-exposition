@@ -3429,6 +3429,8 @@ export function* joining(
     onlyParts: () => chooser?.onlyParts(),
     /** Whether that picture could be finer by now, or has holes. `recast` then asks for it in time. */
     sunBehind: () => !!views && behindOf(views.sun.told),
+    sunTold: () =>
+      [views!.sun, views!.cast].map((one) => one && { ...one.told, counts: 0, lacks: one.lacks() }),
     chooser: () => chooser,
     /** How many draws of a camera are repeated, and how many are made the usual way. */
     repeats: (camera: T.Camera) => views && seenBy(camera).again().told,

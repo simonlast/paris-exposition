@@ -939,6 +939,7 @@ export const cases = {
       for (let k = 0; k < 200 && waits.length < 2; k++) {
         const before = drawn
         owed += +it.joined.sunBehind()
+        if (k < 4 || k === 20 || k === 199) (told.trace ??= []).push([k, drawn, it.joined.store().strain, +it.joined.shadeLacks(), ...it.joined.sunTold(), it.joined.told().rough, it.joined.told().seen])
         it.draw()
         await it.turn()
         if (drawn === before) continue
