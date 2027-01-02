@@ -1,14 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { shelf } from '../../src/marquetry/shelf.ts'
-import {
-  atOnce,
-  fetchHead,
-  inTwo,
-  lasting,
-  thenInTwo,
-  wholeFile,
-} from '../../src/marquetry/wholeFile.ts'
+import { lineOf } from '../../src/marquetry/queue.ts'
+import { fetchHead, inLine, wholeFile } from '../../src/marquetry/wholeFile.ts'
 
 function disk() {
   let bytes = new Uint8Array(0)
@@ -115,199 +109,106 @@ test('a file that broke off goes on where it stopped', async () => {
   assert.deepEqual(await all(await wholeFile('a', kept, {}, far.bring)), file)
   assert.equal(far.asked.length, 2)
 })
-test('the first parts can come in advance', async () => {
-  const [kept, far] = [shelf(disk(), disk()), partly()]
-  while (await fetchHead('a', kept, 1.5e6, {}, far.bring));
+/** The same as the line of a page sees it. */
+function online(t, far = partly()) {
+  t.mock.method(globalThis, 'fetch', far.bring)
+  return { far, line: lineOf({ pause: async () => {} }) }
+}
+test('the first parts can come in advance', async (t) => {
+  const kept = shelf(disk(), disk())
+  const { far, line } = online(t)
+  while (await fetchHead('a', kept, 1.5e6, line, 1));
   assert.deepEqual(far.asked, ['bytes=0-1048575', 'bytes=1048576-2097151'])
   assert.deepEqual(await all(await wholeFile('a', kept, {}, far.bring)), file)
   assert.equal(far.asked.at(-1), `bytes=${2 << 20}-`)
-  assert.equal(await fetchHead('a', kept, 9e6, {}, far.bring), false)
+  assert.equal(await fetchHead('a', kept, 9e6, line, 1), false)
   assert.equal(far.asked.length, 3)
 })
-test('a file that ends with a part is whole once that has come', async () => {
+test('a file that ends with a part is whole once that has come', async (t) => {
   const two = file.slice(0, 2 << 20)
-  const [kept, far] = [shelf(disk(), disk()), partly(two)]
-  while (await fetchHead('a', kept, 9e6, {}, far.bring));
+  const kept = shelf(disk(), disk())
+  const { far, line } = online(t, partly(two))
+  while (await fetchHead('a', kept, 9e6, line, 1));
   assert.deepEqual(await all(await wholeFile('a', kept, {}, far.bring)), two)
-})
-test('of a file in two the rest comes only once it may, and on the next visit nothing', async () => {
-  const far = partly()
-  const asked = []
-  const bring = (url, init) => (asked.push(init.headers?.Range), far.bring(url, init))
-  let go
-  const line = inTwo(1_100_000, new Promise((done) => (go = done)), bring)
-  const [parts, list] = [disk(), disk()]
-  const reading = all(await wholeFile('a', shelf(parts, list), {}, line))
-  await new Promise((done) => setTimeout(done, 50))
-  assert.deepEqual(asked, ['bytes=0-1099999'])
-  go()
-  assert.deepEqual(await reading, file)
-  assert.deepEqual(asked, ['bytes=0-1099999', 'bytes=1100000-'])
-  assert.deepEqual(await all(await wholeFile('a', shelf(parts, list), {}, line)), file)
-  assert.equal(asked.length, 2)
-})
-test('the end of a file in two can wait once more', async () => {
-  const far = partly()
-  const asked = []
-  const bring = (url, init) => (asked.push(init.headers?.Range), far.bring(url, init))
-  let first, second
-  const [one, two] = [new Promise((done) => (first = done)), new Promise((done) => (second = done))]
-  const line = inTwo(1_100_000, one, thenInTwo(1_900_000, two, bring))
-  const reading = all(await wholeFile('a', shelf(disk(), disk()), {}, line))
-  const pause = () => new Promise((done) => setTimeout(done, 50))
-  await pause()
-  assert.deepEqual(asked, ['bytes=0-1099999'])
-  first()
-  await pause()
-  assert.deepEqual(asked, ['bytes=0-1099999', 'bytes=1100000-1899999'])
-  second()
-  assert.deepEqual(await reading, file)
-  assert.equal(asked.length, 3)
-})
-test('a file in two goes on where it broke off, in its first half and in the rest', async () => {
-  for (const until of [1_200_000, 2_300_000]) {
-    const far = partly()
-    const kept = shelf(disk(), disk())
-    const line = inTwo(1_500_000, Promise.resolve(), far.bring)
-    const reader = (await wholeFile('a', kept, {}, line)).getReader()
-    for (let got = 0; got < until;) got += (await reader.read()).value.length
-    await reader.cancel()
-    assert.deepEqual(await all(await wholeFile('a', kept, {}, line)), file)
-  }
-})
-test('a file shorter than its first part, and a server without parts, give all of it', async () => {
-  for (const [bytes, far] of [
-    [3e6, partly()],
-    [2_500_000, partly()],
-    [1e6, server()],
-  ])
-    assert.deepEqual(
-      await all(await wholeFile('a', undefined, {}, inTwo(bytes, Promise.resolve(), far.bring))),
-      file,
-    )
-})
-
-test('a file goes on coming while nobody reads yet', async () => {
-  let sent = 0,
-    ended
-  const slow = () =>
-    new ReadableStream({
-      pull: (out) =>
-        sent < file.length ? out.enqueue(file.slice(sent, (sent += 100_000))) : out.close(),
-      cancel: (why) => void (ended = why),
-    })
-  const whole = atOnce(slow())
-  await new Promise((done) => setTimeout(done, 50))
-  assert.equal(sent, file.length)
-  assert.deepEqual(await all(whole), file)
-
-  // Whoever has enough says so, and a line that breaks is heard of.
-  sent = 0
-  await atOnce(slow()).cancel('enough')
-  assert.equal(ended, 'enough')
-  const broken = atOnce(new ReadableStream({ pull: () => Promise.reject(Error('gone')) }))
-  await assert.rejects(all(broken), /gone/)
-})
-
-/** A line that breaks after so many bytes each time, and once doesn't answer at all. */
-function breaking(t, every, parts = true) {
-  t.mock.method(console, 'warn', () => {})
-  const asked = []
-  const bring = async (_, { headers } = {}) => {
-    const [, first = 0, last = file.length - 1] =
-      /(\d+)-(\d*)/.exec(new Headers(headers).get('Range') ?? '') ?? []
-    asked.push(Number(first))
-    if (asked.length === 2) throw TypeError('Failed to fetch')
-    let at = parts ? Number(first) : 0
-    const end = Math.min(at + every, 1 + Number(last || file.length - 1))
-    const body = new ReadableStream({
-      pull(out) {
-        if (at < end) return out.enqueue(file.slice(at, (at = Math.min(end, at + 100_000))))
-        if (end === 1 + Number(last || file.length - 1)) out.close()
-        else out.error(TypeError('network error'))
-      },
-    })
-    return new Response(body, { status: parts && headers ? 206 : 200 })
-  }
-  return { asked, bring }
-}
-test('A large file that breaks off goes on where it stopped', async (t) => {
-  const { asked, bring } = breaking(t, 1_000_000)
-  const body = await wholeFile('a', undefined, {}, lasting(bring, [0, 0, 0]))
-  assert.deepEqual(await all(body), file)
-  assert.equal(asked.length, 4)
-  assert.ok(asked[2] > 800_000 && asked[3] > 1_600_000)
-  // Not for ever, and not for whoever stopped it.
-  await assert.rejects(all(await wholeFile('a', undefined, {}, lasting(breaking(t, 1e5).bring, [0]))))
-  const gone = breaking(t, 1_000_000)
-  await assert.rejects(
-    all(await wholeFile('a', undefined, { signal: AbortSignal.abort() }, lasting(gone.bring, [0]))),
+  // In a line its end is found as well.
+  assert.deepEqual(
+    await all(
+      await wholeFile(
+        'b',
+        undefined,
+        {},
+        inLine(line, () => 1),
+      ),
+    ),
+    two,
   )
-  assert.equal(gone.asked.length, 1)
 })
-test('Also with a server that knows nothing of parts, and from the middle of a file', async (t) => {
-  const { bring } = breaking(t, file.length, false)
-  let broke = false
-  const once = async (url, init) => {
-    if (broke) return bring(url, init)
-    broke = true
-    await bring(url, init)
-    const start = new ReadableStream({
-      pull: (out) =>
-        out.sent
-          ? out.error(TypeError('network error'))
-          : ((out.sent = 1), out.enqueue(file.slice(0, 5000))),
-    })
-    return new Response(start)
-  }
-  assert.deepEqual(await all((await lasting(once, [0, 0])('a')).body), file)
-  const part = breaking(t, 1_000_000)
-  const headers = { Range: 'bytes=700000-2299999' }
-  const answer = await lasting(part.bring, [0, 0])('a', { headers })
-  assert.equal(answer.status, 206)
-  assert.deepEqual(await all(answer.body), file.slice(700_000, 2_300_000))
+test('a file comes in one line with all else, part by part, and each is missed as much as is said', async (t) => {
+  const { far, line } = online(t)
+  const told = []
+  const by = (at) => (told.push(at), at ? 1 : 100)
+  const [parts, list] = [disk(), disk()]
+  assert.deepEqual(await all(await wholeFile('a', shelf(parts, list), {}, inLine(line, by))), file)
+  assert.deepEqual(told.slice(0, 3), [0, 1 << 20, 2 << 20])
+  // On the next visit nothing comes.
+  const before = far.sent
+  assert.deepEqual(await all(await wholeFile('a', shelf(parts, list), {}, inLine(line, by))), file)
+  assert.equal(far.sent, before)
 })
-
-test('A file is broken off while somebody has the line alone, and goes on where it stopped', async () => {
-  const asked = []
-  let held, letGo
-  const bring = async (url, { headers } = {}) => {
-    const from = Number(/\d+/.exec(new Headers(headers).get('Range') ?? '')?.[0] ?? 0)
-    asked.push(from)
-    let at = from
-    const body = new ReadableStream({
-      pull(out) {
-        if (at >= file.length) return out.close()
-        out.enqueue(file.slice(at, (at += 100_000)))
-      },
-    })
-    return new Response(body, { status: from ? 206 : 200 })
-  }
-  const { body } = await lasting(bring, [], () => held)('a')
-  const reader = body.getReader()
-  let long = 0
-  for (let k = 0; k < 5; k++) long += (await reader.read()).value.length
-  held = new Promise((done) => (letGo = done))
-  // What is on its way to whoever reads still comes.
-  const more = []
-  let over = false
-  void (async () => {
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) return (over = true)
-      more.push(value.length)
-    }
-  })()
-  await new Promise((done) => setTimeout(done, 20))
-  const before = more.length
-  assert.ok(before <= 2 && asked.length === 1)
-  held = undefined
-  letGo()
-  for (let k = 0; k < 100 && !over; k++) await new Promise((done) => setTimeout(done, 5))
-  assert.ok(over)
-  assert.equal(asked.length, 2)
-  assert.equal(
-    more.reduce((a, b) => a + b, long),
-    file.length,
+test('from the middle of a file, and with a server that knows nothing of parts', async (t) => {
+  const kept = shelf(disk(), disk())
+  const { line } = online(t)
+  await fetchHead('a', kept, 1e6, line, 1)
+  assert.deepEqual(
+    await all(
+      await wholeFile(
+        'a',
+        kept,
+        {},
+        inLine(line, () => 1),
+      ),
+    ),
+    file,
+  )
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(file, { headers: { 'Content-Length': file.length } }),
+  )
+  assert.deepEqual(
+    await all(
+      await wholeFile(
+        'b',
+        undefined,
+        {},
+        inLine(line, () => 1),
+      ),
+    ),
+    file,
+  )
+})
+test('a file goes on coming while nobody reads yet, and whoever has enough says so', async (t) => {
+  const { far, line } = online(t)
+  const whole = await inLine(line, () => 1)('a')
+  await new Promise((done) => setTimeout(done, 100))
+  assert.equal(far.sent, file.length)
+  assert.deepEqual(await all(whole.body), file)
+  const stop = new AbortController()
+  const other = await inLine(line, () => 1)('b', { signal: stop.signal })
+  stop.abort()
+  await assert.rejects(all(other.body))
+})
+test('a file that is not there says so', async (t) => {
+  t.mock.method(console, 'warn', () => {})
+  t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 404 }))
+  const line = lineOf({ pause: async () => {} })
+  await assert.rejects(
+    wholeFile(
+      'a',
+      undefined,
+      {},
+      inLine(line, () => 1),
+    ),
+    /404/,
   )
 })

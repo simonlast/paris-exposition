@@ -3314,13 +3314,12 @@ export function* joining(
      */
     expect(x: number, y: number, z: number, look?: T.Quaternion) {
       going = { to: new T.Vector3(x, y, z), until: frames + 600, look }
-      if (!visitor) return false
+      if (!visitor) return
       const slope = slopeFor(visitor)
       store?.outline((shape, error) => {
         const off = awayFrom(shape, x, y, z)
         return off < near ? error / (slope * Math.max(metre, off)) : undefined
       })
-      return !!store?.urges()
     },
     /**
      * Whether something close by lacks its outline, or anything that must have it wherever it stands

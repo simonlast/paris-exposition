@@ -141,19 +141,22 @@ export function depthReader(renderer: T.WebGLRenderer, size: number) {
   }
 }
 
-/** Squares of depths from files, one address for each. */
-export function depthFiles(urls: string[]) {
+/** Squares of depths from files, one address for each. They come in the line that is joined at `port` (queue.ts). */
+export function depthFiles(urls: string[], port: MessagePort) {
   const worker = new Worker(new URL('./depth.worker.ts', import.meta.url), { type: 'module' })
+  worker.postMessage({ port } satisfies Ask, [port])
   const waiting = new Map<number, (depths?: Uint16Array<ArrayBuffer>) => void>()
   worker.onmessage = ({ data: { id, depths } }: MessageEvent<Answer>) => {
     waiting.get(id)?.(depths)
     waiting.delete(id)
   }
   let asked = 0
-  return (i: number) =>
-    new Promise<Uint16Array<ArrayBuffer>>((done, fail) => {
-      const id = asked++
+  return (i: number, by: number) => {
+    const id = asked++
+    const depths = new Promise<Uint16Array<ArrayBuffer>>((done, fail) => {
       waiting.set(id, (depths) => (depths ? done(depths) : fail(Error('A square is missing'))))
-      worker.postMessage({ id, url: urls[i] } satisfies Ask)
+      worker.postMessage({ id, url: urls[i], by } satisfies Ask)
     })
+    return { depths, rank: (by: number) => worker.postMessage({ id, by } satisfies Ask) }
+  }
 }

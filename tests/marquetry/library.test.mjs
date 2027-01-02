@@ -100,7 +100,7 @@ test('A piece needs no other blocks than those that it lies in', async () => {
   }
 })
 
-test('Only the blocks that hold a piece are fetched, and neighbours come together', async () => {
+test('Only the blocks that hold a piece are fetched', async () => {
   const blocks = files.map((file, i) =>
     i
       ? Array.from({ length: Math.ceil(file.length / blockSize) }, (_, k) =>
@@ -144,7 +144,6 @@ test('Only the blocks that hold a piece are fetched, and neighbours come togethe
   await Promise.all([same(0, end), same(end >> 2, end), same(end >> 1, end - 7)])
   const bytes = asks.reduce((sum, [, from, to]) => sum + to - from, 0)
   assert.ok(bytes <= packed.reduce((sum, { length }) => sum + length, 0), 'nothing comes twice')
-  assert.ok(asks.length < blocks.flat().length, 'neighbours come in one go')
   for (let i = 0; i < 40; i++) {
     const a = Math.floor((end * ((i * 7) % 40)) / 40)
     await same(a, Math.min(end, a + 1 + 977 * i))
