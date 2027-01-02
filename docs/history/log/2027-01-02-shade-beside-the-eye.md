@@ -11,3 +11,11 @@ avenue, 10.7 at Moser's garden. A record of every picture told why.
   asked for before 3.8 s. Now it is first as well, with the same weight. The second turn and its own limit are gone.
 
 Tests: `ranks.test.mjs`, `store.test.mjs`, and 'the shade after a leap' in `hard.js`.
+
+Measured on the Mac mini: Moser's garden was whole after 7.2 s instead of 11.2, but the avenue only after 12.6.
+
+- Nothing in the avenue's shade was rough from 1.2 s on, yet 55 steps were named as missing and kept it shut. So it is
+  waited for only while more than 1 % of what throws it is rough, as for the eye (`castLacks`).
+- From 4.5 to 10.7 s nothing came at all. What was still missed hung among 277 steps that others had asked for and
+  that were called off for the new place, and a map that is kept asks only as it is drawn. Now a new place has the
+  line alone only while something of it is on its way (`firstComes`).
