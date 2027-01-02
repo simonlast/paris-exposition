@@ -99,7 +99,7 @@ type Held = { value: Int32Array; many: number; at: number }
 type Field = { id: number; stage: number; words: Uint32Array; places: Place[] }
 type Place = { stage: number; words: Uint32Array }
 /** What a camera has for itself: the corners it draws, how many, and a picture in place of another. */
-export type Own = { index: GPUBuffer; args: GPUBuffer; pictures: Map<object, object> }
+export type Own = { index: GPUBuffer; args: GPUBuffer; pictures: Map<object, object>; shows?: Shows }
 /** What one list knows, for another to begin with. */
 type Known = {
   kept: [number, Kept][]
@@ -1053,7 +1053,7 @@ export function againOn(
           program,
           [...some],
         ])
-        return repeats([], shows, {
+        return repeats([], own.shows, {
           kept: all,
           ways,
           numbers: theirs,
