@@ -214,6 +214,8 @@ function leap() {
   for (const one of asked.values()) one.by *= share
   for (const { by } of blocks.values()) for (const [id, old] of by) by.set(id, old * share)
   line.behind(share)
+  // Nor does the file of the place they leave keep its rank, if it goes on coming.
+  if (goal) goal.less *= share
   // Of a shape in a gap nobody even knows that it is missing, wherever somebody goes.
   half?.rank(foremost)
 }
@@ -300,7 +302,8 @@ let begin = (_: Uint8Array<ArrayBuffer>) => {}
 let halves: ReturnType<typeof begun> | undefined
 const first = new Promise<Uint8Array<ArrayBuffer>>((done) => (begin = done))
 // The file of the place somebody goes to. Only the last one counts.
-let goal: { of: number; coming?: ComingDrawn; whole?: boolean; stop: AbortController } | undefined
+let goal:
+  { of: number; coming?: ComingDrawn; whole?: boolean; stop: AbortController; less: number } | undefined
 // What gives all shapes their outline.
 let outlines: ComingDrawn | undefined
 // Whoever writes that file puts what is plainly wrong without first: 6 MB, in a scene of 6,000 shapes. Last in it is
@@ -325,17 +328,20 @@ async function outline(file: string) {
 /** Has the file of a place read as it comes. With `later` what follows its first complete picture is hardly missed yet. */
 async function goTo(place: string, of: number, later = false, rough = false) {
   goal?.stop.abort()
-  const mine = (goal = { of, stop: new AbortController() } as NonNullable<typeof goal>)
+  const mine = (goal = { of, stop: new AbortController(), less: 1 } as NonNullable<typeof goal>)
   try {
     const { signal } = mine.stop
     const rest = later || rough ? 1 : 8
-    const coming = inLine(line, (at) => (at < picture ? foremost : rest))
+    // All of the first complete picture comes before anything else, however long that is. Only its head tells.
+    let first = picture
+    const coming = inLine(line, (at) => mine.less * (at < first ? foremost : rest))
     const file = await wholeFile(place, await store, { signal }, coming)
     const { where } = await library!
     const all = await readDrawn(file, where, unpackSmall)
     if (goal !== mine) return
     mine.coming = all
     const last = firstRound(all.drawn)
+    if (last >= 0) first = all.ends(last)
     const ends = rough && last >= 0
     post({ steps: new Map(), drawn: ends ? firstOf(all.drawn) : all.drawn, of })
     // The parts come in their order.

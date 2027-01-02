@@ -1461,7 +1461,7 @@ export async function world(
       const seen = shadeSeen(there, eye.projectionMatrix.clone().multiply(eye.matrixWorldInverse))
       madeShade.expect(
         shadeAround(site.uniforms, there, 48),
-        seen.map(({ i }) => i),
+        seen.map(({ i, middle }) => ({ i, away: middle.distanceTo(there) })),
       )
     }
     joined?.expect(v.x, there.y, v.z, turnedTo(v))
