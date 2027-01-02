@@ -74,7 +74,7 @@ export const groups: { name: string; rows: Row[]; open?: true }[] = [
       row('bloom', 'Bloom', 0, 1.5, 0.01, 'bloom'),
       row('bloomFrom', 'Blooms from', 0.2, 3),
       row('bloomSize', 'Bloom size', 0, 1),
-      row('softness', 'Dreamy softness', 0, 1),
+      row('softness', 'Dreamy softness', 0, 1, 0.01, 'softness'),
       row('beams', 'Sunbeams', 0, 2, 0.01, 'beams'),
       row('beamsReach', 'Beams reach', 10, 200, 1),
       row('motes', 'Drifting pollen', 0, 1, 0.01, 'motes'),

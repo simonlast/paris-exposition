@@ -13,7 +13,9 @@ vec4 pattern(vec2 p){
   float u=fract(bed.x),head=step(.66,u);
   vec2 part=vec2(head>.5?(u-.66)/.34:u/.66,fract(bed.y));
   vec2 id=vec2(2.*mod(floor(bed.x),8.)+head,row);
-  float back=step(hash21(id+41.),.24),pick=hash21(id),tone=hash21(id+17.);
+  // The darkest are never set back too, and of all ways to deal them out this one has the mildest dark patch. One that
+  // the eye finds again every 2.9 m made the bricks look twice as large from the street.
+  float pick=hash21(id+40.),tone=hash21(id+5.),back=step(hash21(id+18.),.28)*step(pick,.86);
   vec2 near=min(part,1.-part)*vec2(size.x*(head>.5?.34:.66),size.y),cut=step(vec2(.0055,.0045),near);
   float body=cut.x*cut.y;
   vec3 straw=vec3(.5,.425,.32),cream=vec3(.56,.505,.43),rose=vec3(.46,.352,.29),umber=vec3(.31,.27,.245);

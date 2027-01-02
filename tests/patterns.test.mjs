@@ -30,3 +30,24 @@ test('No finish lays its own bricks where a picture of them is', () => {
   const text = readFileSync('src/places/italy/materials.ts', 'utf8')
   assert.ok(!/brickSize|float far=/.test(text))
 })
+test("Italy's bricks have no dark patch that the eye finds again each time the picture repeats", async () => {
+  const { data, info } = await sharp('public/patterns/italy-brick.webp')
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  // In the shade, where what is set back is darkest (src/places/italy/materials.ts), on every eighth dot.
+  const side = info.width / 8,
+    shown = Float64Array.from({ length: side * side }, (_, i) => {
+      const at = 4 * (8 * Math.floor(i / side) * info.width + 8 * (i % side))
+      return (data[at + 1] / 255) ** 2.2 * (1 - 0.53 * (1 - data[at + 3] / 255))
+    })
+  // Five courses of a stretcher and a header each are as much as one sees as one thing from the street.
+  const patches = Array.from(shown, (_, i) => {
+    let sum = 0
+    for (let y = 0; y < 10; y++)
+      for (let x = 0; x < 16; x++)
+        sum += shown[((Math.floor(i / side) + y) % side) * side + ((i + x) % side)]
+    return sum / 160
+  })
+  const mean = shown.reduce((a, b) => a + b) / shown.length
+  assert.ok(Math.min(...patches) > 0.8 * mean, `${Math.min(...patches) / mean}`)
+})

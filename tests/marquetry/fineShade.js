@@ -1,9 +1,10 @@
 // The shade of fine things: of a ledge 10 cm deep on a wall that the sun only grazes, and of a bar 5 cm wide on
-// the ground 3 m below. For tests/mirrors.mjs.
+// the ground 3 m below. And the shade of a corner in soft light, which takes no sun away. For tests/mirrors.mjs.
 import * as T from 'three'
 import { airLight } from '/src/renderer/air.ts'
 import { sunOnly } from '/src/renderer/cast.ts'
-import { streetShadows } from '/src/renderer/shadow.ts'
+import { hollowGLSL, hollowPass } from '/src/renderer/hollows.ts'
+import { streetShadows, sunUniforms } from '/src/renderer/shadow.ts'
 
 /** How much of the sun gets to some spots: 1 in the open, 0 in full shade. */
 export async function fineShade(canvas, context, read) {
@@ -51,10 +52,64 @@ export async function fineShade(canvas, context, read) {
     up = new T.Vector3(0, 1, 0)
   const wall = await ask([-2, 2, 0], front),
     ground = await ask([2, 0, 6], up)
+  const kept = await corners(renderer, scene, sun, read)
   return {
+    kept,
     ledge: (await ask([0.45, 2, 0], front)) / wall,
     bar: (await ask([5, 0, 4], up)) / ground,
     beside: (await ask([5.3, 0, 4], up)) / ground,
     lit: [wall, ground],
+  }
+}
+
+/** What share of its light a spot of the picture keeps beside a corner. */
+async function corners(renderer, scene, sun, read) {
+  const side = 512
+  renderer.setSize(side, side, false)
+  const camera = new T.PerspectiveCamera(40, 1, 0.1, 500)
+  camera.position.set(0, 1.6, 4)
+  camera.lookAt(0, 1, 0)
+  camera.updateMatrixWorld()
+  const view = new T.WebGLRenderTarget(side, side, { depthTexture: new T.DepthTexture(side, side) })
+  renderer.setRenderTarget(view)
+  renderer.render(scene, camera)
+  const m = camera.projectionMatrixInverse.elements
+  const uniforms = {
+    zBuffer: { value: view.depthTexture },
+    ray: { value: new T.Vector4(2 * m[0], 2 * m[5], m[12] - m[0], m[13] - m[5]) },
+    depth: { value: new T.Vector2(2 * m[11], m[15] - m[11]) },
+    pixels: { value: new T.Vector2(1 / side, 1 / side) },
+    turned: { value: new T.Matrix3().setFromMatrix4(camera.matrixWorld) },
+    eye: { value: camera.position },
+    solarDirection: { value: sun.position.clone().normalize() },
+  }
+  sunUniforms.sunLight.value = 5
+  const hollows = hollowPass(uniforms)
+  hollows.draw(renderer, side, side)
+  const shown = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: { ...uniforms, hollows: { value: hollows.texture } },
+      vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `varying vec2 st;uniform highp sampler2D zBuffer;uniform vec2 depth;${hollowGLSL}
+        void main(){gl_FragColor=vec4(hollowed(st,1./(depth.x*textureLod(zBuffer,st,0.).x+depth.y)));}`,
+    }),
+  )
+  shown.frustumCulled = false
+  renderer.setRenderTarget(null)
+  renderer.render(shown, camera)
+  const rows = await read(side, side)
+  const at = (...spot) => {
+    const { x, y } = new T.Vector3(...spot).project(camera)
+    const [u, v] = [x, y].map((n) => Math.round((n / 2 + 0.5) * side - 0.5))
+    return rows[4 * (side * v + u)] / 255
+  }
+  return {
+    wall: at(-1, 1.3, 0),
+    ground: at(0, 0, 0.9),
+    shaded: at(0.46, 1.3, 0),
+    sunny: at(0.74, 1.3, 0),
+    foot: at(-0.8, 0, 0.05),
+    beyond: at(-0.8, 0, 0.7),
   }
 }

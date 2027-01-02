@@ -560,6 +560,26 @@ const sunMaps = `
   }
 `
 
+/** The same two maps for a step of its own, which asks each once. */
+export const sunUniforms: Record<string, T.IUniform> = {
+  sunMap: { value: null },
+  sunLight: { value: 0 },
+}
+export const sunOnceGLSL = `
+  uniform vec3 shadowFocus,shadowSpan;uniform highp sampler2DShadow sunMap;uniform mat4 sunMatrix;
+  ${sunMaps}
+  ${plainSun.slice(plainSun.indexOf('float plainSite'), plainSun.indexOf('float plainSun')).replaceAll('SITE_SHARE', share.toFixed(2))}
+  float sunOnce(vec3 p,vec3 n,vec3 sun){
+    vec3 s=(sunMatrix*vec4(p,1.)).xyz;
+    float far=farWeight(s.xy),light=0.;
+    s+=offSun(n,sun)*(.03+shadowSpan.z*grazing(n,sun));
+    s.z-=.02*shadowSpan.y;
+    if(far<1.) light=textureLod(sunMap,vec3(s.xy+shadowShift,s.z),0.);
+    if(far>0.) light=mix(light,plainSite(p+n*(.12+.25*grazing(n,sun))+sun*.05),far);
+    return light;
+  }
+`
+
 // Fade relative to the viewer's ground point, not the moving map edge. The
 // guard band contains the full filter footprint on BOTH sides of a refresh.
 // Mirrors sample the same weights as the main view.
@@ -688,6 +708,10 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
   let crisp = 1
   // Whether every tile is there and drawn from the finest shapes that have come.
   let complete = false
+  Object.assign(sunUniforms, site.uniforms, {
+    ...{ shadowFocus: { value: focus }, shadowSpan: { value: span }, shadowShift: { value: shift } },
+    ...{ sunMap: { value: depthTexture }, sunMatrix: { value: shadow.matrix } },
+  })
   const wrap = (n: number) => ((n % tiles) + tiles) % tiles
   const frame = (left: number, bottom: number, wide: number, high: number) => {
     Object.assign(camera, { left, right: left + wide, bottom, top: bottom + high })

@@ -11,7 +11,7 @@ One glass serves every shop window. It shows what really stands opposite: the ba
 - Put a flat pane with `put(plane, m.secondaryGlass, 0xffffff, …)`, facing outwards. It finds its own reflection. Anything else in the scene can hold panes too: an `InstancedMesh` of that material at the top level is enough.
 - A pane seen from both sides needs one for each side.
 - In the south pavilions, `hangPane` in `src/places/bridge/shops/shopPanes.ts` hangs one from the frame you are building in (Place Clichy, the diamond workshops, Rouard). Give the window a real depth behind it, about 70 cm: goods pressed flat against a dark board look painted.
-- The Galerie des boutiques and the Ganterie mark their panes with `userData.shopGlass`. In the Cours kit, every upright `pane` rectangle of at least 0.4 m a side and 0.7 m² is taken over on both faces (`src/renderer/panes.ts`). Smaller lights and arched panes keep the glass of `src/places/cours/glazing.ts`, which mirrors the same trees, fronts and gravel as a house window. Skylights mirror the sky.
+- The Galerie des boutiques and the Ganterie mark their panes with `userData.shopGlass`. In the Cours kit, every upright `pane` rectangle of at least 0.4 m a side and 0.7 m² is taken over on both faces (`src/renderer/panes.ts`). Smaller lights and arched panes keep the glass of `src/places/cours/glazing.ts`, which mirrors as a house window does. Skylights mirror the sky.
 - An arched window can still have a true mirror: one upright rectangle in the wall's thickness, its upper corners hidden by the wall (the house of Alsace).
 - A pane needs a plain `quad`. A `slab` keeps the house glass, because its triangles do not form a rectangle for `panes.ts`.
 - Trees, beds and grass in glass are those that you see yourself, never a stand-in. The chooser gives each mirror as many leaves as their size in it asks for, like everything else.
@@ -34,19 +34,19 @@ A mirror is a pass through the whole fair, and that costs far more than its dots
 
 **What must always hold:** nothing of an earlier picture, no picture of somewhere else, nothing made ahead, and no question what kind of thing it is or whether one moves.
 
-| Surface                                                   | What it tells of itself                                     | Where                        |
-| --------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------- |
-| Shop windows, silvered letters, the bent glass of 2 shops | How uneven it is. Clear glass sends 6 %, silver 84 %        | `src/renderer/glass.ts`      |
-| Pools, canals, basins                                     | How far its rim stands above it. Sends 2 % straight down    | `src/renderer/water.ts`      |
-| River                                                     | Its waves, and what bank and deck hide from it              | `src/renderer/river.ts`      |
-| House windows                                             | Still a way of its own: a worked out street                 | `src/renderer/houseGlass.ts` |
-| Pomone's door, the metal of Delza's sign                  | Still a way of their own: surroundings from their own place | `src/kit/streetMaterials.ts` |
+| Surface                                                   | What it tells of itself                                   | Where                        |
+| --------------------------------------------------------- | --------------------------------------------------------- | ---------------------------- |
+| Shop windows, silvered letters, the bent glass of 2 shops | How uneven it is. Clear glass sends 6 %, silver 84 %      | `src/renderer/glass.ts`      |
+| Pools, canals, basins                                     | How far its rim stands above it. Sends 2 % straight down  | `src/renderer/water.ts`      |
+| River                                                     | Its waves, and what bank and deck hide from it            | `src/renderer/river.ts`      |
+| House windows, arched and small lights                    | How they hang. Always the soft light: too many, too small | `src/renderer/houseGlass.ts` |
+| Pressed and cut glass, such as Pomone's screen            | `userData.relief`: where its sheet lies, how far it turns | `src/renderer/glass.ts`      |
 
 About 6% of the light comes back when you stand in front of the glass and nearly all at a glancing angle. The book says 8%, but our shops get less light than real ones, and at 8% the sunlit street stood before the figures. At 4% the pillar in the plate of Batik was lost. Open sky comes back as a strong pale grey, because in the plate of MAX the upper panes are nearly white with the towers opposite dark against them, while the figures below stand clear.
 
 Each pane hangs up to 0.2° out of true and has shallow hollows, as rolled and polished glass had, so a straight horizon bends a little as you pass. The film of dust is thickest in the corners, and the rim is green.
 
-A house window works out its mirror per pixel, without drawing anything twice. One ray leaves the glass and meets the gravel, a soft line of trees and pale fronts 42 m off, or the real sky above. The line stands in the world, so it slides over the panes as you walk. What stands there is inferred, not what is really opposite.
+A finish of its own that is glass asks `mirrorOn`, if its plane is one of those that may get a mirror, or `storedLight`, if it isn't. Nothing in the fair carries a picture of its surroundings any more. Until 2 January 2027 house windows showed a made-up row of trees and fronts, in dark halls under a roof as well, and Pomone and Delza each had one made ahead.
 
 ## Traps
 

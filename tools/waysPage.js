@@ -35,7 +35,7 @@ export async function handOver() {
   const probe = { begin: none, end: none, frame: none, present: none, unseen: true, worthCorners: 0 }
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
-  const draw = await world(document.querySelector('#view'), undefined, undefined, entrance)
+  const draw = await world(document.querySelector('#view'), undefined, entrance)
   const { over } = probe
   const many = () => over.makes.told.taken + over.makes.told.late + over.makes.told.unknown
   console.info(`ways: ${many()} at the entrance`)

@@ -10,7 +10,7 @@
       const canvas = document.querySelector('#view')
       const view = { x: 0, z: 55, y: 1.62, yaw: 0, pitch: 3 }
       const start = performance.now()
-      const draw = await world(canvas, undefined, undefined, view)
+      const draw = await world(canvas, undefined, view)
       const loaded = performance.now()
       draw(view, 0)
       const gl = canvas.getContext('webgl2')

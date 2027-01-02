@@ -27,7 +27,7 @@ try {
     await page.route('**/assets/*-ABCDEFGH.webp', (r) =>
       r.fulfill({ contentType: 'image/webp', body: file }),
     )
-    await page.goto(server.resolvedUrls.local[0] + 'scenes.html')
+    await page.goto(server.resolvedUrls.local[0] + 'scenes.html?quality=1,picture:4096')
     file ??= Buffer.from(
       await page.evaluate(async (scan) => {
         const image = await createImageBitmap(await (await fetch(scan)).blob())

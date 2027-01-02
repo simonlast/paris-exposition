@@ -73,7 +73,7 @@ export async function handOver() {
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
   const begun = performance.now()
-  const draw = await world(document.querySelector('#view'), undefined, undefined, entrance)
+  const draw = await world(document.querySelector('#view'), undefined, entrance)
   if (list?.shows) await around(draw, list.shows)
   return list
 }

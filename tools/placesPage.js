@@ -36,7 +36,7 @@ export async function goRound() {
   window.renderProbe = probe
   const { world } = await import('/src/app/world.ts')
   const begun = performance.now()
-  const draw = await world(document.querySelector('#view'), undefined, undefined, entrance)
+  const draw = await world(document.querySelector('#view'), undefined, entrance)
   const found = []
   for (const [i, view] of places.entries()) {
     const from = performance.now()
