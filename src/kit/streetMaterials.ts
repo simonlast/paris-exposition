@@ -1,7 +1,5 @@
 import { Pictures } from '../renderer/pictures.ts'
-import { tetardDoor } from '../places/bridge/shops/tetard.ts'
 import veneerURL from '../places/bridge/shops/rosewood.webp?url'
-import { renderStatic } from '../renderer/staticBatches.ts'
 import { skyChart } from '../renderer/sky.ts'
 import diningURL from '../places/quays/dining-field.webp?url'
 import type { ProbeLayout } from '../renderer/probeAtlas'
@@ -26,14 +24,12 @@ import { signFinishes } from '../places/bridge/shops/signShadow.ts'
 import { boards, signDepth } from '../places/bridge/shops/simultaneName.ts'
 import stockURL from '../places/bridge/shops/simultane.bin?url'
 import printsURL from '../places/bridge/shops/simultane.webp?url'
-import { weilSetback } from '../places/bridge/shops/weilPlan.ts'
 import weilURL from '../places/bridge/shops/weil.bin?url'
 import weilPrintsURL from '../places/bridge/shops/weil.webp?url'
 import enamelURL from '../places/bridge/shops/enamel.bin?url'
 import enamelPrintsURL from '../places/bridge/shops/enamel.webp?url'
 import batikURL from '../places/bridge/shops/batik.bin?url'
 import batikPrintsURL from '../places/bridge/shops/batik.webp?url'
-import { atelier } from '../places/bridge/shops/batikPlan.ts'
 import cecilURL from '../places/bridge/shops/cecil.bin?url'
 import cecilPrintsURL from '../places/bridge/shops/cecil.webp?url'
 import jourdainURL from '../places/bridge/shops/jourdain.bin?url'
@@ -65,7 +61,6 @@ import kissURL from '../places/bridge/shops/kiss.bin?url'
 import kissPrintsURL from '../places/bridge/shops/kiss.webp?url'
 import maxURL from '../places/bridge/shops/max.bin?url'
 import maxPrintsURL from '../places/bridge/shops/max.webp?url'
-import { salon } from '../places/bridge/shops/maxPlan.ts'
 import {
   enamelFinishes,
   cecilFinishes,
@@ -89,7 +84,7 @@ import {
   weilFinishes,
 } from '../places/bridge/shops/shopStock.ts'
 import linaSkyURL from '../baked/lina-sky.png?url'
-import { reflectedCity } from './kit'
+import { closeCity } from './kit'
 import { front } from '../ground/ground'
 import { scans } from '../ground/masonry.ts'
 import { mineral } from '../renderer/mineral'
@@ -101,21 +96,8 @@ import * as T from 'three'
 import { cathedralGlass } from '../places/south/cathedralGlass.ts'
 import { sevresMarble } from '../places/south/sevresMarble.ts'
 import { mirrorStreet, polishScans } from '../places/south/galleryPolish.ts'
-import { viewTarget } from '../renderer/viewTarget.ts'
-import { bentGlass } from '../renderer/glass.ts'
-import {
-  deck,
-  deckSlope,
-  portals,
-  groundHeight,
-  westAxis,
-  galleryAt,
-  eastAxis,
-  eastCentral,
-  redfernSite,
-} from '../world/model'
-import { delzaFrame } from '../places/bridge/shops/drapery'
-import { acropoleZ } from '../places/bridge/shops/boutiques'
+import { shopGlass } from '../renderer/glass.ts'
+import { deck, eastAxis, eastCentral } from '../world/model'
 import { loadFalls, type Fall } from '../places/bridge/shops/closedShops.ts'
 import { archChart, archTile } from '../places/bridge/galleryOrnament.ts'
 import { pomoneReceiver } from '../light/walkProbes.ts'
@@ -882,29 +864,9 @@ export async function streetMaterials(
   const border = mineral(groundMaps, front, 'border')
   veneer.wrapS = veneer.wrapT = T.RepeatWrapping
   veneer.anisotropy = 4
-  const { edges } = galleryAt(-1, 1)
-  const delzaWall = eastAxis - eastCentral.half,
-    tetardWall = eastAxis + eastCentral.half
+  const delzaWall = eastAxis - eastCentral.half
   const daylight = new T.Color(0.42, 0.5, 0.6)
-  const bent = {
-    delza: bentGlass(
-      {
-        x: 11.25,
-        // Just in front of the bow, so that its own fittings stay out of the picture.
-        z: delzaWall + 0.75,
-        ground: deck(11.25, delzaWall),
-        opposite: tetardWall - tetardDoor.rear,
-      },
-      smudge,
-      daylight,
-    ),
-    // Weil looks north to the opposite end of the cross-passage.
-    weil: bentGlass(
-      { x: 11.25, z: weilSetback - edges[1], ground: deck(11.25, -edges[1]), opposite: -edges[2] },
-      smudge,
-      daylight,
-    ),
-  }
+  const shopPane = shopGlass(smudge, daylight)
   const probes = {
     pomone: showcase(pomoneReceiver.x, pomoneReceiver.z, {
       exposure: 0.4,
@@ -919,8 +881,9 @@ export async function streetMaterials(
   const pane = { material: secondaryGlass }
   const glass = {
     pomone: probes.pomone,
-    delza: bent.delza,
-    weil: bent.weil,
+    // Theirs is bent, so nothing collects it into the planes that mirror.
+    delza: { material: shopPane },
+    weil: { material: shopPane },
     acropole: pane,
     jungmann: pane,
     redfern: pane,
@@ -937,9 +900,8 @@ export async function streetMaterials(
     signBoard,
     signStrip,
     glass,
-    bent,
+    shopPane,
     probes,
-    daylight,
     facade,
     jambStone,
     linaStock,
@@ -1052,7 +1014,7 @@ export function showcase(
   })
   const camera = new T.CubeCamera(0.1, far, target)
   camera.position.set(x, lift === undefined ? 3.22 : deck(x, z) + lift, z)
-  camera.layers.enable(reflectedCity)
+  camera.layers.enable(closeCity)
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,

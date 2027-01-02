@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { mirrors } from '../../renderer/reflections.ts'
 import { waterGLSL, waterUniforms } from '../../renderer/water.ts'
 import { settled } from '../../renderer/settle.ts'
 
@@ -34,24 +35,24 @@ export function stillSheet(outline: (readonly [x: number, z: number])[], looks =
 // that far below the rim. The ground has no hole there, so the walls of the basin are
 // found along the line of sight, as if the surface were a window into it. `tiles` lays small
 // blue-green tiles of that size on the floor, seen through a hand of clear water.
-// `open` says that nothing stands in the middle, so that its surroundings are seen from there.
 export function stillWater(
   width: number,
   depth: number,
-  { corner: step = 0, sunk = 0, tiles = 0, open = false } = {},
+  { corner: step = 0, sunk = 0, tiles = 0 } = {},
 ) {
-  const material = new T.ShaderMaterial({
-    uniforms: {
-      ...waterUniforms,
-      basin: { value: new T.Vector3(width / 2, sunk, depth / 2) },
-      tiles: { value: tiles },
-    },
-    // The bank below is one slab 3 km long, and its interpolated depth can
-    // rise through a film of water only centimetres above it.
-    vertexShader: `varying vec3 site,spot,from;void main(){
+  const material = mirrors(
+    new T.ShaderMaterial({
+      uniforms: {
+        ...waterUniforms,
+        basin: { value: new T.Vector3(width / 2, sunk, depth / 2) },
+        tiles: { value: tiles },
+      },
+      // The bank below is one slab 3 km long, and its interpolated depth can
+      // rise through a film of water only centimetres above it.
+      vertexShader: `varying vec3 site,spot,from;void main(){
       spot=position;from=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;
       vec4 p=modelMatrix*vec4(position,1.);site=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;${settled(0.002)}}`,
-    fragmentShader: `uniform vec3 basin;uniform float tiles;varying vec3 site,spot,from;
+      fragmentShader: `uniform vec3 basin;uniform float tiles;varying vec3 site,spot,from;
     ${waterGLSL}
     // How far a line runs before it meets a wall of the basin.
     float edge(vec2 p,vec2 d){vec2 t=(sign(d)*basin.xz-p)/(d+step(abs(d),vec2(1e-5))*1e-5);return max(0.,min(t.x,t.y));}
@@ -83,9 +84,7 @@ export function stillWater(
       }
       vec3 face=waterFace(at.xz),look=-v,back=reflect(look,face);
       back=normalize(vec3(back.x+1e-5,max(back.y,.002),back.z));
-      vec3 seen;
-      float known=poolAround(at,back,8,seen);
-      if(known<1.) seen=mix(waterPlain(back,mix(vec3(.18,.2,.21),vec3(.11,.135,.165),v.y),.2),seen,known);
+      vec3 seen=mirrorOn(at,vec3(0.,1.,0.),back,0.);
       if(twin>0.) seen=mix(seen,wall(hit+ray.xz*edge(hit,ray.xz),sunk-min(up,sunk)),twin);
       // The tiled floor, bent up by the water. Its pixel size is taken whether it is there or not.
       vec2 cell=(at.xz-v.xz/max(v.y,.15)*.12+face.xz*.6)/max(tiles,.01),off=abs(fract(cell)-.5);
@@ -100,14 +99,14 @@ export function stillWater(
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
-  })
+    }),
+  )
   const water = new T.Mesh<T.BufferGeometry, T.ShaderMaterial>(
     surface(width, depth, step).rotateX(-Math.PI / 2),
     material,
   )
-  // By this name poolPictures finds it.
+  // By this name `stillWaters` finds it.
   water.name = 'Still water'
-  water.userData.open = open
   // From below it shows nothing, as in the mirror of the river.
   water.userData.facesUp = true
   return water

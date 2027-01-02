@@ -1,6 +1,7 @@
 // Dark still water of the gardens, painted by name: every shape called "glazed-water".
-// How it looks is in src/renderer/water.ts, and what it mirrors in around.ts.
+// How it looks is in src/renderer/water.ts, and what it mirrors in reflections.ts.
 import * as T from 'three'
+import { mirrorsFor } from '../../renderer/reflections.ts'
 import { waterGLSL, waterUniforms } from '../../renderer/water.ts'
 import { basinMiddle, fountainWaterGLSL, inBasin } from './fountainWater.ts'
 
@@ -22,6 +23,7 @@ export function pondWater() {
     Object.assign(s.uniforms, waterUniforms)
     s.fragmentShader =
       `varying vec3 pondAt;
+       ${mirrorsFor(s)}
        ${waterGLSL}
        ${fountainWaterGLSL}\n` +
       s.fragmentShader.replace(
@@ -47,13 +49,7 @@ export function pondWater() {
              }
              vec3 look=normalize(pondAt-cameraPosition),ray=reflect(look,up);
              ray=normalize(vec3(ray.x+1e-5,max(ray.y,.002),ray.z));
-             vec3 seen;
-             // Among waves nobody sees what is narrower than a hand.
-             float known=poolAround(pondAt,ray,runs?4:8,seen);
-             if(known<1.){
-               vec3 flat3=normalize((viewMatrix*vec4(up,0.)).xyz);
-               seen=mix(waterPlain(ray,getIBLRadiance(normalize(vViewPosition),flat3,.04),runs?.04:.1),seen,known);
-             }
+             vec3 seen=mirrorOn(pondAt,vec3(0.,1.,0.),ray,0.);
              vec3 lit=totalDiffuse/max(diffuseColor.rgb,vec3(.004));
              // A reddish tone marks a shallow basin, whose pale floor shows through.
              vec3 murk=mix(vec3(.027,.028,.018),vec3(.075,.073,.06),step(.03,vColor.r));

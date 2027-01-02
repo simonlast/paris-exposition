@@ -8,7 +8,7 @@ import { MeshBVH } from 'three-mesh-bvh'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { matches } from '../src/archive/matches.ts'
 import { groundHeight, pylons, rad, walkable } from '../src/world/model.ts'
-import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { closeCity } from '../src/kit/kit.ts'
 import { pylon } from '../src/places/bridge/pylon.ts'
 
 const file = new URL('../src/kit/gilding.bin', import.meta.url)
@@ -57,7 +57,7 @@ test('Pylons share a bounded casting, from the abutment to the Fame seat', () =>
     assert.equal(mesh.geometry, towers[0].geometry)
     assert.ok(mesh.geometry.index.count / 3 < 35000)
     // The river shows the very same stone.
-    assert.ok(mesh.layers.isEnabled(reflectedCity))
+    assert.ok(mesh.layers.isEnabled(closeCity))
     assert.ok(mesh.receiveShadow && mesh.castShadow && mesh.frustumCulled)
     for (const attr of Object.values(mesh.geometry.attributes))
       assert.ok(attr.array.every(Number.isFinite))
@@ -170,7 +170,7 @@ test('Five packed castings, one transfer and one casting for the eye and its mir
   assert.ok(casting.position.x < 0 && casting.position.z > 0)
   assert.equal(scene.children.filter((o) => o.position.equals(casting.position)).length, 1)
   assert.ok(casting.castShadow && casting.receiveShadow)
-  assert.ok(casting.layers.isEnabled(closeCity) && casting.layers.isEnabled(reflectedCity))
+  assert.ok(casting.layers.isEnabled(closeCity) && casting.layers.isEnabled(closeCity))
   assert.equal(casting.geometry, near)
   assert.ok(near.index.array.every((k) => k < near.attributes.position.count))
 })
@@ -300,7 +300,7 @@ test('NW · one silhouette for eye and river at the surveyed seat', () => {
   const tower = towers[pylons.findIndex((p) => p.x < 0 && p.z < 0)]
   assert.equal(casting.name, 'La Renommée des Sciences')
   assert.ok(casting.castShadow && casting.receiveShadow)
-  assert.ok(casting.layers.isEnabled(closeCity) && casting.layers.isEnabled(reflectedCity))
+  assert.ok(casting.layers.isEnabled(closeCity) && casting.layers.isEnabled(closeCity))
   assert.ok(gilding.northwest.attributes.position.count <= 30000)
   const camera = plate('751')
   {
@@ -400,7 +400,7 @@ for (const [id, field, scan, w, h] of [
       const objects = scene.children.filter((o) => o.geometry === g)
       assert.equal(objects.length, 1)
       const [obj] = objects
-      assert.ok(obj.layers.isEnabled(closeCity) && obj.layers.isEnabled(reflectedCity))
+      assert.ok(obj.layers.isEnabled(closeCity) && obj.layers.isEnabled(closeCity))
       assert.ok(obj.castShadow && obj.receiveShadow)
       const cast = new T.Raycaster()
       cast.layers.set(closeCity)

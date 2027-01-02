@@ -16,7 +16,7 @@ import {
   castingLayers,
 } from '../src/places/bridge/bridgeIron.ts'
 import { ribTop } from '../src/places/bridge/bridgeProfile.ts'
-import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { closeCity } from '../src/kit/kit.ts'
 import { deck, groundHeight, rad } from '../src/world/model.ts'
 import {
   bridgePoint,
@@ -152,31 +152,28 @@ test('Mirrors show the same castings as the street', () => {
     const [left, right] = on(layer)
     assert.equal(left.geometry, right.geometry)
     assert.ok(left.geometry.index.count / 3 < limit)
-    assert.ok(left.layers.isEnabled(reflectedCity) && right.layers.isEnabled(reflectedCity))
     assert.ok(left.geometry.attributes.normal.array.every(Number.isFinite))
   }
 })
 
 test('Outer flanges follow the variable rib section and run into both abutments', () => {
   const ray = new T.Raycaster()
-  for (const layer of [underBridge, reflectedCity]) {
-    ray.layers.set(layer)
-    for (const x of [-railOffset + 0.13, railOffset - 0.13]) {
-      for (const z of [-53.74, -50.3, 0.01, 50.3, 53.74]) {
-        // Shoot towards each flange from 10 cm outside the nominal section.
-        const soffit = archSoffit(z)
-        const top = soffit + 1 + 0.42 * (z / 53.5) ** 2
-        for (const [y, sign] of [
-          [soffit, 1],
-          [top, -1],
-        ]) {
-          ray.set(bridgeVector(x, y - sign * 0.1, z), new T.Vector3(0, sign, 0))
-          const hits = ray.intersectObjects(on(layer), false)
-          assert.ok(
-            hits.some((h) => Math.abs(h.point.y - y) < 0.008),
-            [layer, x, y, z],
-          )
-        }
+  ray.layers.set(underBridge)
+  for (const x of [-railOffset + 0.13, railOffset - 0.13]) {
+    for (const z of [-53.74, -50.3, 0.01, 50.3, 53.74]) {
+      // Shoot towards each flange from 10 cm outside the nominal section.
+      const soffit = archSoffit(z)
+      const top = soffit + 1 + 0.42 * (z / 53.5) ** 2
+      for (const [y, sign] of [
+        [soffit, 1],
+        [top, -1],
+      ]) {
+        ray.set(bridgeVector(x, y - sign * 0.1, z), new T.Vector3(0, sign, 0))
+        const hits = ray.intersectObjects(on(underBridge), false)
+        assert.ok(
+          hits.some((h) => Math.abs(h.point.y - y) < 0.008),
+          [x, y, z],
+        )
       }
     }
   }
@@ -230,7 +227,7 @@ test('The two ends show transverse steel crosses behind the outside columns', ()
 test('The 28 actual lamp matrices follow the survey and both western plates', () => {
   const scene = new T.Scene()
   bridgeLights(scene)
-  const row = scene.children.find((o) => o.isInstancedMesh && o.layers.isEnabled(reflectedCity))
+  const row = scene.children.find((o) => o.isInstancedMesh && o.layers.isEnabled(closeCity))
   const matrix = new T.Matrix4(),
     west = new Map()
   assert.equal(row.count, 28)

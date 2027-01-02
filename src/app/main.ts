@@ -40,19 +40,7 @@ import {
 import { el } from '../archive/icons'
 import { gone } from '../archive/held'
 import { departure, findMatch, photoPath, strolling, type Match } from '../archive/matches'
-import {
-  approach,
-  dist,
-  flightFloor,
-  places,
-  rad,
-  stops,
-  walkable,
-  walkingEye,
-  walkStep,
-  type Place,
-  type View,
-} from '../world/model'
+import { approach, dist, places, rad, stops, walkingEye, type Place, type View } from '../world/model'
 import { pair } from '../archive/pair'
 import { photoOrbs, type Footing } from '../archive/photoOrbs'
 import { glide, register, type Pose } from '../archive/postcard/register.ts'
@@ -650,14 +638,13 @@ function next() {
     }
   })
 }
-/** `late` if it is called once more for the same turn of the screen, as the card had no room before. */
-function frame(time: number, late = false) {
+function frame(time: number) {
   // The next one then shows where one looks by that time, and goes as far as the time in between.
   const full = !!draw && pictures.full(time)
   if (full) {
     held = true
     next()
-    pictures.then(() => frame(performance.now(), true))
+    pictures.then(() => frame(performance.now()))
     return
   }
   pictures.then(undefined)
@@ -714,7 +701,7 @@ function frame(time: number, late = false) {
             go()
           })
         }
-        pictures.handed(began, () => frame(performance.now(), true))
+        pictures.handed(began, () => frame(performance.now()))
         previous = { began, page: performance.now() - began }
         if (earlier && changed && !matched)
           log.drew({

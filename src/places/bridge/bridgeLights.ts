@@ -2,7 +2,7 @@ import * as T from 'three'
 import { standsStill } from '../../renderer/staticBatches.ts'
 import { bridgeCandelabra, standard } from './bridgeCandelabrum.ts'
 import { lampSites, ordinaryScale } from '../../world/bridgeLamps.ts'
-import { closeCity, inMirrors } from '../../kit/kit.ts'
+import { closeCity } from '../../kit/kit.ts'
 
 /** The lamps of the bridge: one metal and one glass for every eye, the sun and the river. */
 export function bridgeLights(
@@ -19,7 +19,6 @@ export function bridgeLights(
     mesh.instanceMatrix = sites
     mesh.userData.customFinish = true
     mesh.layers.set(closeCity)
-    inMirrors(mesh)
     mesh.castShadow = mesh.receiveShadow = true
     scene.add(mesh)
     standsStill(mesh)

@@ -1,18 +1,23 @@
 import { skew, drift, railOffset, waterPlane } from '../archive/surveys/bridgeSurvey'
 import { halfSpan, crown, rise } from '../places/bridge/bridgeProfile'
-import { waterLevel } from './riverCamera'
+import {
+  betweenBanks,
+  deckHidesBox,
+  riverBehindBank,
+  riverBehindDeck,
+  riverPieces,
+  waterLevel,
+} from './riverCamera.ts'
+import { mirrors, type Shiny } from './reflections.ts'
 import * as T from 'three'
 import { geometry, surveyed } from '../places/city/paris'
-import { viewTarget } from './viewTarget.ts'
 import { airGLSL, type airLight } from './air'
 import { slopeRange, waveMap } from './riverWaves'
 
 const surface = `
 varying vec3 pos;
-uniform float clock, mirrorFocal;
-uniform bool indirect;
-uniform sampler2D mirror, reflectedDepth, slopes;
-uniform mat4 project;
+uniform float clock;
+uniform sampler2D slopes;
 ${airGLSL}
 
 // Unit-variance slopes of one copy of the sea travelling along an axis.
@@ -56,48 +61,36 @@ float daylight(vec2 p) {
   return lit*(1.-straight*smoothstep(53.,55.,bank));
 }
 
-// Project a reflected ray through the actual distance BEYOND the water.
-// For a surface point q and the reflected eye e in clip space, a point
-// on their line has z/w = (q.z - e.z * fraction) / q.w. This also holds
-// when the mirror has a shifted principal point or an oblique near plane.
-struct Mirror { vec4 q; vec2 uv; float fraction, inset; };
-Mirror mirrorAt(float sigma) {
+// Where the mirror has what this water gives back, and how far beyond the water that stands, as a share of its whole
+// way from the eye. One depth would switch between the bridge and the sky behind it and leave hard blocks where the two
+// mingle, so it is the mean over the facets that share this dot.
+struct Mirror { vec4 q, eye; vec2 uv; float fraction, inset, focal; };
+Mirror riverMirror(int i,float sigma) {
   Mirror m;
-  m.q=project*vec4(pos,1.);
-  // Where the reflected eye stands in the picture of the one that drew the mirror, which may be
-  // some metres off. There what this water mirrors stands elsewhere, the more so the nearer it is.
-  // So its distance says where to look, and what is found there says it again, better. For the
-  // very eye that drew the mirror all this comes to nothing.
-  vec4 eye=project*vec4(cameraPosition.x,2.*pos.y-cameraPosition.y,cameraPosition.z,1.);
+  m.q=mirrorFrom(i,pos);
+  m.eye=mirrorProject[i]*vec4(cameraPosition.x,2.*pos.y-cameraPosition.y,cameraPosition.z,1.);
   m.uv=m.q.xy/m.q.w*.5+.5;
-  for(int i=0;i < 2;i++) {
-    float z=2.*textureLod(reflectedDepth,clamp(m.uv,0.,1.),0.).r-1.;
-    vec4 there=m.q-eye*clamp((m.q.z-z*m.q.w)/(eye.z-z*eye.w),0.,1.);
-    m.uv=there.xy/there.w*.5+.5;
-  }
-  // Average the reflected distance over the facets that share this pixel.
-  // A single depth would switch between the bridge and the sky behind it,
-  // leaving hard blocks where the two reflections mingle.
-  vec2 texel=1./vec2(textureSize(reflectedDepth,0));
+  m.focal=mirrorHas[i].z;
+  vec2 texel=1./(mirrorPart[i].zw*vec2(textureSize(mirrorDeep,0)));
   float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-  float reach=clamp(2.*sigma*mirrorFocal,1.,22.);
+  float reach=clamp(2.*sigma*m.focal,1.,22.);
   float sum=0.;
-  for(int i=0;i < 4;i++) {
-    float t=(float(i)+grain)/2.-1.;
-    vec2 at=m.uv+texel*vec2(1.5*sin(float(i)*2.4+grain*6.283),t*reach);
-    float z=2.*textureLod(reflectedDepth,clamp(at,0.,1.),0.).r-1.;
-    sum+=clamp((m.q.z-z*m.q.w)/(eye.z-z*eye.w),0.,1.);
+  for(int k=0;k < 4;k++) {
+    float t=(float(k)+grain)/2.-1.;
+    vec2 at=m.uv+texel*vec2(1.5*sin(float(k)*2.4+grain*6.283),t*reach);
+    float z=mirrorDepth(i,at);
+    sum+=clamp((m.q.z-z*m.q.w)/(m.eye.z-z*m.eye.w),0.,1.);
   }
   m.fraction=sum/4.;
-  m.q-=eye*m.fraction;
+  m.q-=m.eye*m.fraction;
   m.uv=m.q.xy/m.q.w*.5+.5;
   vec2 edge=min(m.uv,1.-m.uv);
   m.inset=smoothstep(.0,.062,min(edge.x,edge.y));
   return m;
 }
-vec2 landing(Mirror m, vec3 reflected, vec3 view, float distanceToEye) {
+vec2 landing(int i,Mirror m, vec3 reflected, vec3 view, float distanceToEye) {
   vec3 deviation=reflected-vec3(-view.x,view.y,-view.z);
-  vec4 hit=m.q+(project*vec4(deviation,0.))*(distanceToEye*m.fraction);
+  vec4 hit=m.q+(mirrorProject[i]*vec4(deviation,0.))*(distanceToEye*m.fraction);
   return mix(m.uv,hit.xy/max(.001,hit.w)*.5+.5,m.inset);
 }
 
@@ -176,16 +169,17 @@ void main(){
   vec2 heading=normalize(v.xz+vec2(1e-5));
   vec3 water=vec3(0.);
   float total=0.;
+  int own=mirrorOf(pos,vec3(0.,1.,0.));
+  float has=own<0 ? 0. : mirrorHas[own].x;
   Mirror m;
   float blur=0.;
-  if(!indirect) {
-    m=mirrorAt(sigma);
+  if(own>=0) {
+    m=riverMirror(own,sigma);
     // Across the line of sight the same tilt only turns the ray by its sine.
-    float px=float(textureSize(mirror,0).y);
     vec3 up=reflect(-v,normalize(n+vec3(heading.x,0.,heading.y)*sigma*.95));
     vec3 level=reflect(-v,n);
-    float spacing=length((landing(m,up,v,dist)-landing(m,level,v,dist))*vec2(textureSize(mirror,0)));
-    float side=2.*sigma*max(v.y,.03)*m.fraction*mirrorFocal;
+    float spacing=length((landing(own,m,up,v,dist)-landing(own,m,level,v,dist))*mirrorPart[own].zw*vec2(textureSize(mirrorSheet,0)));
+    float side=2.*sigma*max(v.y,.03)*m.fraction*m.focal;
     blur=log2(max(1.,max(side,min(spacing*.55,side*3.+2.))));
   }
   #pragma unroll_loop_start
@@ -202,9 +196,9 @@ void main(){
     float again=smoothstep(-.06,.02,r.y);
     f*=mix(.35,1.,again);
     r.y=abs(r.y);
-    vec3 light;
-    if(indirect) light=horizonLight(r);
-    else light=min(textureLod(mirror,landing(m,r,v,dist),blur).rgb,1.);
+    vec3 light=vec3(0.);
+    if(has<1.) light=storedLight(pos,r);
+    if(own>=0) light=mix(light,min(mirrorLight(own,landing(own,m,r,v,dist),blur),1.),has);
     water+=w*mix(body,light,f);
     total+=w;
   }
@@ -229,31 +223,23 @@ void main(){
 }`
 
 export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
-  const target = new T.WebGLRenderTarget(640, 384, viewTarget)
-  target.texture.generateMipmaps = true
-  target.texture.minFilter = T.LinearMipmapLinearFilter
-  target.depthTexture = new T.DepthTexture(640, 384)
-  const mirror = { target, eye: new T.PerspectiveCamera() }
   const water = new T.Mesh(
     new T.PlaneGeometry(2 * waterPlane.halfLength, 2 * waterPlane.halfWidth),
-    new T.ShaderMaterial({
-      uniforms: {
-        ...air.uniforms,
-        clock: { value: 0 },
-        indirect: { value: false },
-        mirrorFocal: { value: 1 },
-        mirror: { value: target.texture },
-        reflectedDepth: { value: target.depthTexture },
-        slopes: { value: waveMap() },
-        project: { value: new T.Matrix4() },
-      },
-      vertexShader: `varying vec3 pos;
+    mirrors(
+      new T.ShaderMaterial({
+        uniforms: {
+          ...air.uniforms,
+          clock: { value: 0 },
+          slopes: { value: waveMap() },
+        },
+        vertexShader: `varying vec3 pos;
         void main(){
           pos=(modelMatrix*vec4(position,1.)).xyz;
           gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
         }`,
-      fragmentShader: surface,
-    }),
+        fragmentShader: surface,
+      }),
+    ),
   )
   // Draw opaque masonry first so the depth buffer rejects hidden river fragments.
   water.renderOrder = 1
@@ -277,5 +263,18 @@ export function riverSurface(scene: T.Scene, air: ReturnType<typeof airLight>) {
     water.add(upper)
   }
   scene.add(water)
-  return { water, mirror, upstream }
+  return { water, upstream }
 }
+
+/** The river as one of the planes that mirror. Waves turn what it gives back aside, mostly up and down. */
+export const riverShine = (): Shiny => ({
+  normal: new T.Vector3(0, 1, 0),
+  offset: waterLevel,
+  pieces: riverPieces(),
+  stepped: 0.05,
+  sends: 0.02,
+  astray: 0.16,
+  between: betweenBanks,
+  hidden: (eye, view) => riverBehindBank(eye, view) || riverBehindDeck(eye, true),
+  hides: deckHidesBox,
+})

@@ -7,7 +7,7 @@ import { library } from './tools/library.mjs'
 import { away, builtAway } from './tools/home.mjs'
 import { lightHome } from './tools/lightHome.mjs'
 import { outlook } from './tools/outlook.mjs'
-import { crownParts, lightFile, treeFile } from './tools/packedFiles.mjs'
+import { crownParts, treeFile } from './tools/packedFiles.mjs'
 import { shapes } from './tools/shapes.mjs'
 import { small } from './tools/smallPictures.mjs'
 import { startsWith } from './tools/startsWith.mjs'
@@ -88,7 +88,6 @@ export default defineConfig(({ command, isPreview }) => {
       library(),
       statues(),
       small(),
-      lightFile(),
       crownParts(),
       treeFile(),
       lightHome(),

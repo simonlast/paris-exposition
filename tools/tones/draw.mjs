@@ -39,7 +39,7 @@ const views = near(
 )
 mkdirSync(out, { recursive: true })
 
-const spot = 'air.bind(scene, shelter, bounce)'
+const spot = 'air.bind(scene, shelter)'
 const { page, close } = await openStage({
   width: size + 100,
   height: size + 100,

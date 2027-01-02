@@ -16,9 +16,9 @@ test('A changed line of a shader is noticed, a changed line of code beside it is
   assert.deepEqual(textsIn(`const words = 'if you let me go; the text' as const`), [])
 })
 
-test('The mirror of the pools is among the shaders of the fair', () => {
+test('The mirrors are among the shaders of the fair', () => {
   const all = new Map(shaderTexts(fileURLToPath(new URL('..', import.meta.url))))
-  assert.ok(all.get('src/renderer/around.ts').some((text) => text.includes('poolMirror')))
+  assert.ok(all.get('src/renderer/reflections.ts').some((text) => text.includes('vec3 mirrorOn(')))
   assert.ok(all.size > 60, `${all.size} files`)
   // The postcards curl on a sheet of their own, so a change there leaves the scene's shaders as they are.
   assert.ok(![...all.keys()].some((name) => name.startsWith('src/archive/')))

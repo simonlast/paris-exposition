@@ -5,12 +5,10 @@ The 1925 plates show small pools as dark water, a little green with silt (lightn
 ## Use it
 
 - A rectangular basin: `stillWater(width, depth, { corner, sunk })` from `src/places/cours/pool.ts`. `sunk` is how far the water stands below the rim. `tiles` lays a tiled floor under clear water.
-- A sheet of any outline: `stillSheet(outline, { open: true })` from the same file.
-- Say `open: true` when nothing stands in the middle. The surroundings are then seen from the middle of the pool, instead of from near its edge. Where plants stand in the water, `userData.seat` of the sheet names a point well away from them, in its own frame: from close beside leaves the mirror is all streaks (`moserWater`).
-- Sheets that lie within a metre of each other and together measure less than 22 m share one picture. That suits a fountain with steps. Say `userData.alone = true` for a basin beside a canal: in a picture taken 5 m away, the pots round the basin broke up into lines of dots.
+- A sheet of any outline: `stillSheet(outline)` from the same file.
 - Any other shape: name the group or mesh `glazed-water of …`, spelled that way, in a dark colour near 0x1a211b. The kit gives it the water and registers it for a mirror. Named `glazed water`, with a space, it is painted glass, flat and blue.
 - Everything outside the pools, the fountains and the river is dry. Only the wall under the rim is wet.
-- Don't paint the mirror. The code below finds what each pool shows.
+- Don't paint the mirror. It comes from the [one system for all reflections](glass.md#one-system-for-all-reflections).
 
 ## Jets
 
@@ -50,41 +48,11 @@ Tried and dropped: rings painted with sines over a whole basin (they look like c
 
 ## How it works
 
-Within 45 m of a pool, `src/renderer/around.ts` looks around once from 30 cm above the water and keeps what it saw with its distances. Every pixel of the water follows its mirrored ray through that picture, with long strides where a small map says the air is empty and short steps near things. It takes eight steps a stride, and four among the waves of Lalique's basin (`steps` of `poolAround`), where nobody sees what is narrower than a hand. Every dot of water does this while one moves, so each step counts: near the rim half the screen is water. So the mirror is right from every side, and standing at a pool costs no drawing. The picture is taken ahead by `tools/makeMirrors.mjs` as two files, the light and the distances, which lie at the home of the shapes. `src/baked/pools.json` names them, and `src/renderer/poolFiles.ts` fetches them beside the page and puts one strip on the card in each frame. **When something round a pool changes, push a commit with `[take pools]` in its message:** GitHub's machines take them again ([mirrors.yml](../.github/workflows/mirrors.yml)) and leaves `src/baked/pools.json` in the artifact "mirrors", to be committed. Pools round which all is as before keep their files. Old files do no harm but for a mirror that lacks the change until one stands still. A pool that has moved, or has no files, is drawn while you walk: each of the nine sides in six parts (`turn` of `renderStatic`), one every third frame, or every second within 12 m. That cost 17 ms in each of those frames on the Mac mini. Three pools can have a mirror at a time, because Moser's ring, canal and basin lie side by side.
-
-In a photograph, and for whoever has a pool before them, every pool gets a true mirror: the fair drawn once more from the eye's own image under the water, as shop windows do. It has to be in plain sight and fill at least a thousandth of the picture, three times that for its first one on a walk. A photograph has room for four, a walker for three. The round picture only shows in the first frames, and for small pools far off.
-
-**What must always hold:** a walker never sees anything in the water swapped, and it is as soft and as bright in motion as at rest. `npm run test:mirrors` walks past a basin like that of the garden court, up to it, round it, and looks aside, and holds every step against the truth.
-
-**One way for walking and standing** (`trueMirrors` in `around.ts`).
-
-- A mirror is drawn for where the eye will be when it is whole, in four upright strips, one every fourth frame, and reaches past the screen for whoever turns (`onTheWay`). It holds how far away everything in it is. Each strip is a small picture of its own, with only the leaves of the trees that stand in it: parts of one large picture had all its samples fetched and put back in every frame, 3.9 ms in Moser's garden.
-- Two rows of mirrors are kept. Each counts by how near the eye is to where it was drawn, a new one joins over eight frames, and a row is only given away once it counts for nothing (`weigh`, `spent`).
-- For every picture both are laid into one sheet as this eye sees them (`layNow`, `lay`). The sheet is only as large as the water in view needs, and all pools go onto it at once: the card fetches and stores the whole of what it draws into, so a fixed one of 2048 by 1408, drawn pool by pool, took 2 ms in Moser's garden for a few hundred thousand dots of water. There a ray is followed until it goes behind something. What one thing hides in one mirror comes from the other.
-- The water reads that sheet alone, four soft looks a dot (`poolMirror`). It has 1,000 rows for a whole view, whatever the dots of the moment, so stopping changes nothing.
-
-**Turning away and back.** Of two rows that were drawn near by, the one that shows more water beyond what the new one shows stays, and a mirror of where somebody stood and looked counts nine times one of the way (`rowFor`). Where a tenth of the water in view lacks a mirror, a strip comes with every frame (`bare`). Out of sight nothing fades.
-
-What went on 29 December 2026, and why: one mirror at a time, followed anew in every dot of water. Its edges were hard and jagged in motion and soft at rest, thin lines ran beside pillars, and each new mirror replaced the last at once. A finer one drawn slowly for whoever stood still changed the water once more after each stop. Simon: "water surface still changes too much as you move".
-
-A second picture leaves out what stands within 2.9 m of the rim. When a ray passes behind an urn or a flower pot, both pictures are followed. Whatever the ray meets first counts: something in the second picture, or the next thing in the first one, where the ray comes out from behind the urn.
+Every flat sheet of water tells [reflections.ts](../src/renderer/reflections.ts) its outline and its height when it is built (`addWater`). From there on it is a plane like a window or the river, and [glass.md](glass.md#one-system-for-all-reflections) says what it shows.
 
 `src/renderer/water.ts` holds the look: how much comes back at each angle, the bottom, the murk, and a breath of wind now and then.
 
-Until a pool has its first picture, `waterPlain` gives back soft crowns with the sky between them. After the page opens that can last many seconds, because no picture is drawn while the rest of the fair arrives.
-
 ## Traps
 
-- The true mirror lies at the water, `sunk` below the sheet at the rim. When it lay at the rim, everything near the edge stood too high and the slab under the Polish urn was gone. It draws nothing lower than 4 cm above the sheet, because slabs seen from below are hollow.
-- A photo view says nothing about the mirror that somebody sees while walking. Look at both.
-- The hard places for the traced picture are narrow canals with pots along the rim, seen along their length from afar (A45406S).
-- A building closer than 2.9 m to the rim is cut open in the second picture, and shows its dark inside. So a ray must never stay in that picture once it has come out from behind the urn. When it did, A47088S had black hairlines and a dark rim round the mirrored vase.
-- What no side has filled must hold plain sky and never zeros. A distance of 0 stops every ray at once.
-- To try a change of the shader in seconds, read the stored picture back once and run `aroundGLSL` over it on an empty page.
-- Judge the mirror close up along pillars and urns. Teeth there mean steps that are too long.
-- The picture knows only the first thing in each direction. What hides behind an urn comes from the second picture, and what hides behind that is stretched.
-- Rays ignore whatever is lower than 10 cm above the water, because that is the paving. In the middle of a round or square basin the limit is 3 cm, so a pillar in the water touches its mirror image. A basin of an odd shape keeps 10 cm.
-- One place cannot see a pillar all round, and half its mirror image is lost. Put `pillar` in the name, `glazed-water round a pillar`. Then the second picture is taken from across it, instead of without the rim.
-- Plants that sway stand still in the mirror.
+- The mirror lies at the water, `sunk` below the sheet at the rim. When it lay at the rim, everything near the edge stood too high and the slab under the Polish urn was gone. It draws nothing lower than 4 cm above the sheet, because slabs seen from below are hollow.
 - The bottom gets bright quickly in the sun. In the plates it is hardly there.
-- The mirror has to follow the sun: the files hold the walk's daylight, so a change of that needs all of them anew (`--all`).

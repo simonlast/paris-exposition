@@ -1,7 +1,7 @@
 import { setSmoothNormals } from '../../geometry/mold.ts'
 import * as T from 'three'
 import { gildedGroup, type Gilding } from '../../kit/gilding.ts'
-import { closeCity, inMirrors } from '../../kit/kit.ts'
+import { closeCity } from '../../kit/kit.ts'
 import { pylons, rad } from '../../world/model.ts'
 import { agedMetal } from '../../renderer/agedMetal.ts'
 import { siteOf } from '../../renderer/site.ts'
@@ -557,7 +557,6 @@ export function pylon(scene: T.Scene, limestone: T.MeshStandardMaterial, gilding
     mesh.position.set(x, 0, z)
     mesh.rotation.y = -rot * rad
     mesh.layers.set(closeCity)
-    inMirrors(mesh)
     mesh.receiveShadow = mesh.castShadow = true
     scene.add(mesh)
   }

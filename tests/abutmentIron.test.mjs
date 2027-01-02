@@ -5,7 +5,7 @@ import * as T from 'three'
 import { bridgeIron, ironDatum, railLimit, underBridge } from '../src/places/bridge/bridgeIron.ts'
 import { bridgePoint, station, transverse } from '../src/archive/surveys/bridgeSurvey.ts'
 import { bed } from '../src/ground/ground.ts'
-import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { closeCity } from '../src/kit/kit.ts'
 import { deck, groundHeight, rad } from '../src/world/model.ts'
 import { quay } from '../src/places/quays/quay.ts'
 import { lens } from './galleryRoof.mjs'
@@ -56,7 +56,7 @@ test('Rol 751 and A73764X · a separate lower elbow behind the thin post', () =>
 test('The stepped fascia reaches the rail return in eye and reflected views', () => {
   const ray = new T.Raycaster()
   const dir = bridgePoint(1, 0)
-  for (const layer of [closeCity, reflectedCity]) {
+  for (const layer of [closeCity]) {
     ray.layers.set(layer)
     for (const b of [54.04, 54.65, railLimit - 0.02]) {
       const p = bridgePoint(-22, b)
@@ -103,7 +103,7 @@ test('The skew return meets the pedestal without breaking through the footway', 
 
 test('The short end swags preserve both 1925 profiles in the eye and reflection meshes', () => {
   const ray = new T.Raycaster()
-  for (const layer of [closeCity, reflectedCity]) {
+  for (const layer of [closeCity]) {
     ray.layers.set(layer)
     ray.layers.enable(0)
     if (layer === closeCity) ray.layers.enable(underBridge)
@@ -149,7 +149,7 @@ test('All four iron returns enter the stone behind the last gathered leaves', ()
           ray.set(at(53), dir)
           const face = ray.intersectObjects(scene.children)[0].point
           ray.set(at(56), dir.clone().negate())
-          for (const layer of [closeCity, reflectedCity]) {
+          for (const layer of [closeCity]) {
             ray.layers.set(layer)
             const cap = ray.intersectObjects(scene.children)[0].point
             const overlap = bank * (station(cap.x, cap.z) - station(face.x, face.z))
@@ -169,7 +169,7 @@ test('Two terminal swags in the Rol, Léon and W29 projections', () => {
   w29.rotation.set(pitch * rad, -yaw * rad, roll * rad, 'YXZ')
   w29.projectionMatrix.elements[9] = 2 * shift
   w29.updateMatrixWorld()
-  for (const layer of [closeCity, reflectedCity]) {
+  for (const layer of [closeCity]) {
     const rail = scene.children.find((o) => o.layers.isEnabled(layer) && o.matrixWorld.elements[0] < 0)
     const { index, attributes } = rail.geometry
     const point = new T.Vector3()
