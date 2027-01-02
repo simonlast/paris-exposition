@@ -3,7 +3,7 @@ import { roundTheEye } from './roundTheEye.ts'
 import { allowanceOf } from './allowance.ts'
 import { renewals } from './renewals.ts'
 import { budgetOf } from './budget.ts'
-import { gapsWait, offInShade, waiting, weightOf } from './ranks.ts'
+import { gapsWait, offInShade, waiting, weightOf, yieldsInShade } from './ranks.ts'
 import { atOnce as inOneGo, inTurns, resting, type Turns } from './turns.ts'
 import { unlaced } from './unlaced.ts'
 import { cornered, dull, probe } from './switches.ts'
@@ -2208,6 +2208,7 @@ export function* joining(
     const projection = eye.projectionMatrix.elements
     const sun = by === views!.sun
     if (doorway && sun) onlyShadeOf(doorway, camera)
+    const off = probe?.flat ?? offInShade(byParts.has(camera), shade, error / usual)
     const look: Parameters<typeof by.choose>[0] = {
       sides: planes,
       eye: [at[12], at[13], at[14]],
@@ -2215,10 +2216,8 @@ export function* joining(
       thinnest: (thinnest / error) * (sparser.get(camera) ?? 1),
       // Fine enough for the picture that is lit by it: what is drawn there is finer, and
       // must not stand in its own shade.
-      flat:
-        (probe?.flat ?? offInShade(byParts.has(camera), shade, error / usual)) *
-        texel *
-        (softer.get(camera) ?? 1),
+      flat: off * texel * (softer.get(camera) ?? 1),
+      yields: yieldsInShade(off),
       lax: byParts.has(camera) ? undefined : shade && 1,
       rougher: shade && shadeRough && shadeRough / shade,
       passing: !!texel && byParts.has(camera),
