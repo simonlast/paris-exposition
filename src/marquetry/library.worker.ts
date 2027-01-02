@@ -362,7 +362,11 @@ async function goTo(place: string, of: number, later = false, rough = false) {
 self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('files' in data) {
     ;({ files, readers } = data)
-    for (const port of readers) port.onmessage = ({ data }: MessageEvent<Need>) => void serve(port, data)
+    for (const port of readers)
+      port.onmessage = ({ data }: MessageEvent<Need>) => {
+        needing.set(data, performance.now())
+        void serve(port, data).finally(() => needing.delete(data))
+      }
     share = sharer(readers.length)
     library = openLibrary((i) => (i ? unpacked(line.ask(files[i], foremost)) : first), {
       // Blocks stay as they are packed, for two readers that need the same one, and for whoever
@@ -433,7 +437,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   if ('step' in data || 'cut' in data) {
     const { shape, where } = data
     if (where) places.set(shape, where)
-    const one: Asked = { shape, by, blocks: [] }
+    const one: Asked = { shape, step: 'step' in data ? data.step : undefined, by, blocks: [] }
     asked.set(id, one)
     const fails = () => {
       if (asked.get(id) === one) post({ id })
@@ -459,6 +463,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
   post({ id, dropped: true })
 }
 const places = new Map<number, Where>()
+const needing = new Map<Need, number>()
 /** Has steps read before the page asks for them, which it does only once the scene stands. */
 async function readEarly(steps: Steps) {
   const shares: [where: Where, steps: number[]][][] = readers.map(() => [])
@@ -493,3 +498,26 @@ const bring = (id: number, shape: number, what: number | Cut) =>
       },
     )
   })
+
+// TRIAL, never to ship: what hangs, for whoever asks from outside.
+
+;(globalThis as unknown as { lineTells: unknown }).lineTells = () => ({
+  line: line.told?.(),
+  asked: [...asked].map(([id, { shape, step, by, blocks: mine, reads }]) => ({
+    id,
+    shape,
+    step,
+    by,
+    reads: !!reads,
+    under: under.has(id),
+    blocks: mine.map(({ name, there, wanted, by: all }) => ({
+      name,
+      there: !!there,
+      wanted: !!wanted,
+      by: Math.max(0, ...all.values()),
+    })),
+  })),
+  needing: [...needing].map(([need, at]) => ({ ...need, where: undefined, head: 'head' in need, at })),
+  missing: missing.size,
+  goal: goal && { of: goal.of, whole: goal.whole, less: goal.less },
+})

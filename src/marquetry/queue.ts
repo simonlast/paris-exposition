@@ -26,6 +26,7 @@ export type Wanted = {
   drop: () => void
 }
 export type Line = {
+  told?(): unknown
   /** With `span` it brings those bytes only, and with `past` they go past the browser's own store, as whoever asks keeps them. */
   ask: (url: string, by: number, how?: How) => Wanted
   /** All that was asked for up to now is missed this much less: somebody has gone elsewhere. */
@@ -333,6 +334,29 @@ export function lineOf({
     floor(by) {
       floor = by
       plan()
+    },
+    told: () => {
+      const one = (x: Item | Trip) =>
+        isTrip(x)
+          ? {
+              by: byOf(x),
+              url: x.url.slice(-30),
+              from: x.from,
+              long: x.long,
+              count: x.count,
+              tries: x.tries,
+              items: x.items.length,
+              gone: x.items.filter(({ gone }) => gone).length,
+              runs: !!x.stop,
+            }
+          : { by: x.by, url: x.url.slice(-30), span: x.span, open: x.open, gone: x.gone }
+      return {
+        now: performance.now(),
+        floor,
+        planned,
+        waiting: waiting.map(one),
+        going: [...going].map(one),
+      }
     },
   }
 }
