@@ -23,7 +23,7 @@ export type Shiny = {
   offset: number
   /** Its pieces: flat, without dents, corners in order. */
   pieces: T.Vector3[][]
-  /** How far its pieces may lie in front of or behind each other, in metres. */
+  /** How far those that share a mirror may lie in front of or behind each other, in metres, from first to last. */
   stepped: number
   /** Metres from the plane at which the mirrored world begins, so that rims around it don't cover it. */
   rim?: number
@@ -42,7 +42,7 @@ export type Shiny = {
   hides?: (image: T.Vector3, box: T.Box3) => boolean
 }
 /** With what each piece sends, as silvered letters may lie in the plane of a clear pane. */
-type Own = Omit<Shiny, 'sends'> & { boxes: T.Box3[]; box: T.Box3; sends: number[] }
+type Own = Omit<Shiny, 'sends'> & { boxes: T.Box3[]; box: T.Box3; sends: number[]; hindmost: number }
 
 /** No more planes than this at any place of the dial: the arrays in the shaders have a fixed length. */
 const most = 4
@@ -75,11 +75,15 @@ const { sky } = bounceGrid
 const mirrorGLSL = `
 uniform sampler2D mirrorSheet,mirrorDeep;
 uniform mat4 mirrorProject[${most}];uniform vec4 mirrorPlane[${most}],mirrorPart[${most}];uniform vec3 mirrorHas[${most}];
-// Which mirror a face has, or -1.
+// Which mirror a face has, the nearest of those in its plane, or -1.
 int mirrorOf(vec3 at,vec3 face){
-  for(int i=0;i<${most};i++)
-    if(mirrorHas[i].x>0.&&dot(face,mirrorPlane[i].xyz)>.999&&abs(dot(at,mirrorPlane[i].xyz)-mirrorPlane[i].w)<mirrorHas[i].y) return i;
-  return -1;
+  int found=-1;
+  float nearest=1e3;
+  for(int i=0;i<${most};i++){
+    float off=abs(dot(at,mirrorPlane[i].xyz)-mirrorPlane[i].w);
+    if(mirrorHas[i].x>0.&&dot(face,mirrorPlane[i].xyz)>.999&&off<min(nearest,mirrorHas[i].y)){ found=i;nearest=off; }
+  }
+  return found;
 }
 vec2 mirrorSpot(int i,vec2 u,float soft){
   vec2 rim=.5*exp2(soft)/vec2(textureSize(mirrorSheet,0));
@@ -161,11 +165,13 @@ export function planesOf(all: Shiny[]) {
         !one.hidden &&
         !f.hidden &&
         f.normal.dot(one.normal) > 0.99995 &&
-        Math.abs(f.offset - one.offset) < Math.min(f.stepped, one.stepped),
+        Math.max(f.offset, one.offset) - Math.min(f.hindmost, one.offset) <
+          Math.min(f.stepped, one.stepped),
     )
     if (!same) {
       const box = boxes.reduce((sum, b) => sum.union(b), new T.Box3())
-      found.push({ ...one, pieces: [...one.pieces], boxes, box, sends: boxes.map(() => one.sends) })
+      const sends = boxes.map(() => one.sends)
+      found.push({ ...one, pieces: [...one.pieces], boxes, box, sends, hindmost: one.offset })
       continue
     }
     same.pieces.push(...one.pieces)
@@ -176,6 +182,7 @@ export function planesOf(all: Shiny[]) {
     // The mirrored world begins in front of the foremost.
     const from = Math.max(same.offset + (same.rim ?? 0), one.offset + (one.rim ?? 0))
     same.offset = Math.max(same.offset, one.offset)
+    same.hindmost = Math.min(same.hindmost, one.offset)
     same.rim = from - same.offset
   }
   return found
