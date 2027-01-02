@@ -590,4 +590,68 @@ test('No step of a bush sticks out of it, and the roughest fills about as much',
   assert.ok(made.top.length && made.steps.length, 'it gets simpler')
   assert.ok(beyond <= mostBeyond, `${beyond} beyond`)
   assert.ok(covers >= leastCovered && covers < 1.5, `covers ${covers}`)
+  // Nor is a leaf more than six dots larger than one of its own, wherever it is drawn.
+  measured(made, p, new Float32Array(p.length), 1, [], true)
+  const given = p.length / 3
+  const at = (v) => (v < given ? p.subarray(3 * v) : made.stand.subarray(3 * (v - given)))
+  const long = (a, b) => Math.hypot(...[0, 1, 2].map((c) => a[c] - b[c]))
+  const own = (v) => p.subarray(3 * (v < given ? v : made.like[v - given]))
+  for (const dot of [0.002, 0.005, 0.01, 0.02])
+    for (const i of chosen(made, dot))
+      for (let t = made.first[i]; t < made.first[i] + made.count[i]; t += 3)
+        for (let k = 0; k < 3; k++) {
+          const [a, b] = [made.index[t + k], made.index[t + ((k + 1) % 3)]]
+          const more = (long(at(a), at(b)) - long(own(a), own(b))) / dot
+          assert.ok(more < 6.01, `${more} dots larger at ${dot}`)
+        }
+})
+
+test('The small marks of a large thing stay for as long as they can be seen', () => {
+  // A wall of 12 m with folds all over, and on it in two rows twelve dark marks, a hand wide.
+  const position = [],
+    index = [],
+    colour = []
+  const wide = 160
+  for (let j = 0; j <= wide; j++)
+    for (let i = 0; i <= wide; i++) {
+      const [x, y] = [(12 * i) / wide, (12 * j) / wide]
+      position.push(x, y, 0.1 * Math.sin(5 * x) * Math.sin(3 * y))
+      colour.push(0.8)
+      if (i === wide || j === wide) continue
+      const a = j * (wide + 1) + i
+      index.push(a, a + 1, a + wide + 2, a, a + wide + 2, a + wide + 1)
+    }
+  const marks = position.length / 3
+  for (let n = 0; n < 12; n++) {
+    const from = position.length / 3
+    for (let k = 0; k <= 12; k++) {
+      const r = k < 12 ? 0.06 : 0
+      position.push(
+        4 + 0.6 * (n % 6) + r * Math.cos((k * Math.PI) / 6),
+        6 + Math.floor(n / 6) + r * Math.sin((k * Math.PI) / 6),
+        0.15,
+      )
+      colour.push(0.1)
+      if (k < 12) index.push(from + k, from + ((k + 1) % 12), from + 12)
+    }
+  }
+  const p = Float32Array.from(position),
+    c = Float32Array.from(colour)
+  const wall = clusters(p, Uint32Array.from(index), c, [0.5])
+  measured(wall, p, c, 1, [{ at: 0, weight: 1 }])
+  const given = p.length / 3
+  const own = (v) => (v < given ? v : wall.like[v - given])
+  const left = (dot) =>
+    new Set(
+      chosen(wall, dot).flatMap((i) =>
+        [...wall.index.subarray(wall.first[i], wall.first[i] + wall.count[i])]
+          .map(own)
+          .filter((v) => v >= marks)
+          .map((v) => Math.floor((v - marks) / 13)),
+      ),
+    ).size
+  for (const dots of [6, 4]) assert.equal(left(0.12 / dots), 12, `${dots} dots wide`)
+  const count = (dot) => chosen(wall, dot).reduce((sum, i) => sum + wall.count[i] / 3, 0)
+  assert.ok(count(0.04) < index.length / 3 / 8, `${count(0.04)} of ${index.length / 3} triangles`)
+  assert.equal(left(0.3), 0)
 })

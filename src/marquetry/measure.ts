@@ -5,7 +5,7 @@
 // itself, which looks at four points in each dot.
 import type { Clusters } from './cut.ts'
 
-const wide = 48 // Dots across the part that is looked at.
+const window = 48 // Dots across the part that is looked at.
 const fine = 4 // Points across a dot for the truth.
 // A step may be so many times further off than the card is. A stricter limit against the sky gave plants four times
 // the triangles, though they stand among others of their kind.
@@ -19,7 +19,9 @@ const error = 1 / 1.2
 // Light or colour that is off by so much all over isn't seen, and neither is one dot in all. At .05 carved stone
 // takes three times the triangles.
 const faint = 0.12,
-  one = 1
+  one = 1,
+  // But somebody looks at a small thing by itself, such as the mark of an hour.
+  mark = 0.3
 // The four points that a card looks at.
 const four = [
   [1, 0],
@@ -59,8 +61,8 @@ const closeBy = 1500,
  * instead, such as the place in a picture, moves so many metres for a change of one.
  */
 export type Look = { at: number; weight: number; slides?: number }
-/** A part that is looked at: from where, and how far its middle is from that of the shape. */
-type Part = { view: number; x: number; y: number }
+/** A part that is looked at: from where, how far its middle is from that of the shape, and how many dots across. */
+type Part = { view: number; x: number; y: number; wide?: number }
 
 /** Which pieces stand for the shape where an error of `most` cannot be seen. */
 export function chosen({ step, steps, begin, from }: Clusters, most: number) {
@@ -114,7 +116,7 @@ export function measured(
     axis[1] * (list[i + 1] - middle[1]) +
     axis[2] * (list[i + 2] - middle[2])
   // Most pieces of something large stand beside the part that is looked at.
-  const within = (some: number[], { view, x, y }: Part, dot: number) => {
+  const within = (some: number[], { view, x, y, wide = window }: Part, dot: number) => {
     const [right, up] = axes[view]
     return some.filter((i) => {
       const reach = shape.ball[4 * i + 3] + (wide * dot) / 2
@@ -125,7 +127,8 @@ export function measured(
     })
   }
   // What is in front at every point: how near it comes, and how it looks there.
-  function draw(some: number[], { view, x, y }: Part, dot: number) {
+  function draw(some: number[], { view, x, y, wide = window }: Part, dot: number) {
+    const across = wide * fine
     const depth = new Float32Array(across * across).fill(-Infinity),
       facing = new Float32Array(across * across),
       front = new Uint32Array(across * across),
@@ -182,7 +185,7 @@ export function measured(
       for (let k = 0; k < many; k++)
         tones[many * to + k] = a * own[u + k] + b * own[v + k] + (1 - a - b) * own[w + k]
     }
-    return { depth, facing, tones }
+    return { depth, facing, tones, wide }
   }
   const extent = Math.max(...hi.map((v, k) => v - lo[k]))
   // Where a view has the edge of it, as a round thing shows there first that it is not.
@@ -203,7 +206,7 @@ export function measured(
   // All of it if it is small enough. Else its edge, and where steps of about this error stand: a wall is blank for
   // the most part.
   const partsOf = (seen: number): Part[] => {
-    if (extent <= 2 * wide * seen) return axes.map((_, view) => ({ view, x: 0, y: 0 }))
+    if (extent <= 2 * window * seen) return axes.map((_, view) => ({ view, x: 0, y: 0 }))
     const some: number[] = []
     for (let s = 0; s < shape.steps.length; s += 5)
       if (shape.steps[s + 4] >= finest * seen && shape.steps[s + 4] <= roughest * seen) some.push(s)
@@ -263,6 +266,8 @@ export function measured(
     }
     rule.push([seen, most])
   }
+  // What is there just before each step and with it, as the errors told at first.
+  const before = shape.steps.slice()
   const [first, allowed] = rule[0]
   const close = Math.min(lax, Math.max(finest, allowed / first))
   for (let i = 4; i < shape.steps.length; i += 5) {
@@ -276,11 +281,50 @@ export function measured(
       shape.steps[i] = error * (seen + ((next - seen) * (own - most)) / (more - most))
     }
   }
+  /** Keeps a small part for as long as it is missed where it stood, and with it all that was made from it. */
+  function missed(goes: number[][]) {
+    const { steps, step, from, begin } = shape
+    const told = { ...shape, steps: before }
+    const views = new Map<number, number[]>()
+    const all = (most: number) => {
+      if (!views.has(most)) views.set(most, chosen(told, most))
+      return views.get(most)!
+    }
+    goes.forEach((parts, s) => {
+      const e = 5 * s + 4
+      for (let k = begin[s]; k < begin[s + 1]; k++)
+        if (step[from[k]] >= 0) steps[e] = Math.max(steps[e], steps[5 * step[from[k]] + 4])
+      let was: number[] | undefined, now: number[]
+      for (let p = 0; p < parts.length && steps[e] < parts[p + 4]; p += 5) {
+        const long = parts[p + 3]
+        const spot = middle.map((m, k) => parts[p + k] - m)
+        if (!was) {
+          now = all(before[e])
+          was = [...now.filter((i) => step[i] !== s), ...from.subarray(begin[s], begin[s + 1])]
+        }
+        const shows = (dot: number) => {
+          // Only the dots around it count.
+          const wide = Math.min(window, 2 * Math.ceil(long / dot / 2) + 2)
+          return axes.some(([right, up], view) => {
+            const part = { view, x: dot3(right, spot), y: dot3(up, spot), wide }
+            const whole = draw(within(was!, part, dot), part, dot)
+            const truth = looksOf(whole, every, many)
+            const limit = apart(truth, looksOf(whole, four, many), looks, dot).sum
+            const less = looksOf(draw(within(now, part, dot), part, dot), every, many)
+            return apart(truth, less, looks, dot).sum > limit * further ** 2 + mark
+          })
+        }
+        while (steps[e] < parts[p + 4] && shows((2 * steps[e]) / error)) steps[e] *= closer
+      }
+    })
+  }
+  // In a mass of leaves others stand for the one that goes.
+  if (shape.goes && !loose) missed(shape.goes)
   if (loose) plates(shape, position)
 }
 
 // A large leaf that stands for many may fit their outline well, and still it is a plate. It has grown by no more than
-// this many dots from where it is drawn.
+// this many dots from where it is drawn. With twice as many a geranium six metres away is made of shards.
 const plate = 6
 function plates(
   { index, first, count, step, steps, from, begin, stand, like }: Clusters,
@@ -308,16 +352,16 @@ function plates(
     const made = Array.from(from.subarray(begin[s], begin[s + 1]), (i) =>
       step[i] < 0 ? 0 : steps[5 * step[i] + 4],
     )
-    steps[5 * s + 4] = Math.max(steps[5 * s + 4], wide / (2 * plate), ...made)
+    steps[5 * s + 4] = Math.max(steps[5 * s + 4], wide / plate, ...made)
   })
 }
 
 const same = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i])
 const dot3 = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-const across = wide * fine
-type Drawn = { depth: Float32Array; facing: Float32Array; tones: Float32Array }
+type Drawn = { depth: Float32Array; facing: Float32Array; tones: Float32Array; wide: number }
 // The mean look of every dot by some of its points: how much is covered, how straight that faces the eye, and its looks.
-function looksOf({ depth, facing, tones }: Drawn, points: number[], size: number) {
+function looksOf({ depth, facing, tones, wide }: Drawn, points: number[], size: number) {
+  const across = wide * fine
   const out = new Float32Array(wide * wide * (size + 2))
   const share = 1 / points.length
   for (let j = 0, to = 0; j < wide; j++)
@@ -334,6 +378,7 @@ function looksOf({ depth, facing, tones }: Drawn, points: number[], size: number
 // The same picture with so many dots each way made one.
 function blurred(look: Float32Array, blur: number, size: number) {
   if (blur === 1) return look
+  const wide = Math.sqrt(look.length / size)
   const less = wide / blur
   const out = new Float32Array(less * less * size)
   for (let j = 0, at = 0; j < wide; j++)

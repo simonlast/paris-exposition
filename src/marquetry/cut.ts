@@ -47,6 +47,8 @@ export type Clusters = {
   step: Int32Array
   /** Ball and error of each step: x, y, z, radius, error. */
   steps: Float32Array
+  /** Of each step the largest parts that go with it: x, y, z and how long each is, and how far off it is at most without. */
+  goes?: number[][]
   /** Pieces that each step replaces: where they begin in `from`, one more than there are steps. */
   begin: Uint32Array
   from: Uint32Array
@@ -60,7 +62,7 @@ export type Clusters = {
 }
 
 type Piece = { index: Uint32Array; ball: number[]; step: number; replaced: boolean }
-type Step = { ball: number[]; error: number; from: Piece[] }
+type Step = { ball: number[]; error: number; goes: number[]; from: Piece[] }
 
 // The vertices of a shape and those that its simpler steps add.
 class Vertices {
@@ -1034,6 +1036,25 @@ function lines(all: Bits, whole: Uint32Array, less: Uint32Array, vertices: Verti
   return most
 }
 
+const mostParts = 12
+/**
+ * The largest parts that are no longer there, or hardly. A stud of a clock or a stroke of a letter is next to
+ * nothing of all that a picture of the shape shows, and still one looks for it. So whoever judges a step looks there
+ * (measure.ts). Thinner than two thirds of a dot nobody misses it.
+ */
+function goes(all: Bits, less: Uint32Array, p: Float32Array) {
+  const left = areas(all, less, p)
+  const found: number[][] = []
+  for (const bit of all.bits.values()) {
+    if (!bit.area || (left.get(bit) ?? 0) >= 0.75 * bit.area) continue
+    found.push([...bit.lo.map((v, k) => (v + bit.hi[k]) / 2), long(bit), (0.75 * bit.area) / long(bit)])
+  }
+  return found
+    .sort((a, b) => b[4] - a[4])
+    .slice(0, mostParts)
+    .flat()
+}
+
 /** How far the corners of a shape lie from a simpler one at most, by some two hundred of them. */
 function strays(whole: Uint32Array, less: Uint32Array, p: Float32Array) {
   const from = [...new Set(whole)]
@@ -1488,6 +1509,7 @@ export function clusters(
       const made = steps.push({
         ball: around(parts.map(({ ball }, i) => before[i]?.ball ?? ball)),
         error: Math.max(error, ...before.map((step) => (judged ? rung : 1) * (step?.error ?? 0))),
+        goes: massed ? [] : goes(bits, less, position),
         from: parts,
       })
       for (const part of parts) part.replaced = true
@@ -1518,6 +1540,7 @@ export function clusters(
     ball: Float32Array.from(all.flatMap(({ ball }) => ball)),
     step: Int32Array.from(all, ({ step }) => step),
     steps: Float32Array.from(steps.flatMap(({ ball, error }) => [...ball, error])),
+    goes: steps.map(({ goes }) => goes),
     begin: new Uint32Array(steps.length + 1),
     from: Uint32Array.from(steps.flatMap(({ from }) => from.map((piece) => number.get(piece)!))),
     top: Uint32Array.from(all.keys()).filter((i) => !all[i].replaced),

@@ -620,7 +620,7 @@ export function crownShare(distance: number) {
  * From afar a few large leaves stand for all. They grow towards the middle of the crown, by this share of what they gain,
  * so their tips stay about where they were. Outwards they would make a star of it.
  */
-export const growsInward = 0.6
+export const growsInward = 0.3
 /** From where on a crown shows fewer leaves than before. The last is for a mirror of a
  * few lines: so few leaves have to be so large that they stick out by metres, as far as may be off from there. */
 const thinner = [78, 90, 110, 135, 170, 220, 300, 420, 600, 10000]

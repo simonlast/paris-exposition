@@ -6,7 +6,7 @@
 //   mkdir /tmp/live; git archive origin/main src | tar -x -C /tmp/live; ln -s $PWD/node_modules /tmp/live
 //   node tools/shapeCount.mjs /tmp/shapes.bin /tmp/live 48    every 48th shape, beside what is live
 //
-// Few shapes stand at the court, so look at every 5th there: AT=court.
+// Few shapes stand at the court, so look at every 5th there: AT=court. PLANTS=no leaves plants out, PLANTS=only all else.
 import { closeSync, openSync, fstatSync, readSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
@@ -96,6 +96,7 @@ if (isMainThread) {
     const { job, places } = unpack(data)
     // Smaller ones aren't cut, and those with levels of their own go by distance.
     if (job.massed?.layers || job.count < 768) continue
+    if ({ no: true, only: false }[process.env.PLANTS] === !!job.massed) continue
     const { array, most, half: short, size: step } = job.numbers.find(({ name }) => name === 'position')
     const low = [Infinity, Infinity, Infinity],
       high = [-Infinity, -Infinity, -Infinity]

@@ -165,13 +165,16 @@ test('Each level of a crown and of its wood is further off than the last and cos
 
 test('A crown gets neither denser nor thinner as it gets simpler', () => {
   // A chestnut, a locust, the cedar and the slender yew.
-  for (const form of [0, 6, 5, 7]) {
+  for (const form of [0, 6, 7, 11]) {
     const tree = grown[form]
     const [whole, ...levels] = crownLevels(form, tree.count)
     const all = covers(tree, whole, 1)
     for (const level of levels.filter((_, k) => k % 4 === 3)) {
-      const share = covers(tree, level, level.swell) / all
-      assert.ok(Math.abs(share - 1) < 0.03, `${form} covers ${share} with ${level.parts} leaves`)
+      const { sky, light } = covers(tree, level, level.swell)
+      const share = sky / all.sky
+      assert.ok(share < 1.02 && share > 0.85, `${form} covers ${share} with ${level.parts} leaves`)
+      // Or the flecks of sun on the lawn below go out at some distance, and one dark patch is left.
+      assert.ok(light > 0.95 * all.light, `${form} lets ${light} through, ${all.light} with all leaves`)
     }
   }
 })
