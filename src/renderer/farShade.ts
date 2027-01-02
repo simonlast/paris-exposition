@@ -5,11 +5,16 @@ import type { Answer, Ask } from '../marquetry/depth.worker.ts'
 /** Metres from the eye beyond which a square of the large shadow map may be rough at first. */
 export const shadeNear = 200
 
-// How much a square is missed: close by its steps of a third of a metre show as blocks, and further off in view they
-// still show, on more of the picture than any one shape. What nobody sees comes once all that somebody does is there.
+// How much a square is missed, in the measure of the shapes: how many times as far off as it may be. A place isn't shown
+// before those close by are there. In view the steps of a third of a metre count by how far away they are, and four
+// times, as they show on more of the picture than any one shape. What nobody sees comes once all that somebody does is
+// there.
 const close = 10_000,
-  seen = 1000,
-  unseen = 0.5
+  seen = 440,
+  unseen = 0.1
+
+// In steps, or each would say anew with every step how much it is missed.
+const seenFrom = (away: number) => Math.max(1, Math.round((4 * seen) / Math.max(20, away)) / 4)
 
 /** How much each of the missing squares is missed. With `only` no more than what is close or in view is told. */
 export function squaresMissed(
@@ -24,7 +29,7 @@ export function squaresMissed(
       if (by.has(i)) return [[i, close]]
       // Which of two comes first is told by how far away they are.
       const less = 1 + Math.min(away, 1e5) / 1e3
-      return rest.has(i) ? [[i, seen / less]] : only ? [] : [[i, unseen / less]]
+      return rest.has(i) ? [[i, seenFrom(away)]] : only ? [] : [[i, unseen / less]]
     }),
   )
 }
@@ -56,20 +61,20 @@ export function shadeFromFiles(files: string[], rough: string, port: MessagePort
   const ahead = new Map<number, ReturnType<typeof full>>()
   return {
     /** Fetches these in full before they are asked for one by one: what is close, and what is in view. */
-    expect(near: number[], inView: number[] = []) {
-      for (const [list, by] of [
-        [near, close],
-        [inView, seen],
-      ] as const)
-        for (const i of list) {
-          const other = ahead.get(i) ?? asked.get(i)
-          if (other) other.rank(by)
-          if (other || fine.has(i)) continue
-          const one = full(i, by)
-          // Whoever asks for it hears what went wrong.
-          one.depths.catch(() => {})
-          ahead.set(i, one)
-        }
+    expect(near: number[], inView: { i: number; away: number }[] = []) {
+      const all = [
+        ...near.map((i) => [i, close]),
+        ...inView.filter(({ i }) => !near.includes(i)).map(({ i, away }) => [i, seenFrom(away)]),
+      ]
+      for (const [i, by] of all) {
+        const other = ahead.get(i) ?? asked.get(i)
+        if (other) other.rank(by)
+        if (other || fine.has(i)) continue
+        const one = full(i, by)
+        // Whoever asks for it hears what went wrong.
+        one.depths.catch(() => {})
+        ahead.set(i, one)
+      }
     },
     async tile(i: number, by: number) {
       const now = there,

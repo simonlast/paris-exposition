@@ -491,11 +491,12 @@ export function keepPictures(renderer: T.WebGLRenderer, room = 350e6, lasting = 
   }
   const growing = new Map<T.Texture['source'], Comes & { map: T.Texture }>()
   // How much a picture is missed, in the measure of the line: twice as much with each time that it is halved too
-  // often. What is in view goes first, then what is where a flight ends. One that is out of reach comes once
-  // nothing else does, or waits until it is not.
-  const inSight = 30,
-    landing = 20,
-    around = 0.1,
+  // often, as what shapes are off is told in dots as well. What is in view goes first, then what is where a flight
+  // ends. What nobody sees yet counts less than 1, and one that is out of reach comes once nothing else does, or waits
+  // until it is not.
+  const inSight = 2,
+    landing = 1.5,
+    around = 0.03,
     someday = 0.05
   const wantedBy = (source: T.Texture['source']) => {
     const kept = found.get(source)
