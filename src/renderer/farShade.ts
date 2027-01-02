@@ -6,9 +6,9 @@ import type { Answer, Ask } from '../marquetry/depth.worker.ts'
 export const shadeNear = 200
 
 // How much a square is missed: close by its steps of a third of a metre show as blocks, and further off in view they
-// still show. What nobody sees comes once all that somebody does is there.
-const close = 1000,
-  seen = 50,
+// still show, on more of the picture than any one shape. What nobody sees comes once all that somebody does is there.
+const close = 4000,
+  seen = 1000,
   unseen = 0.5
 
 /** How much each of the missing squares is missed. With `only` no more than what is close or in view is told. */
