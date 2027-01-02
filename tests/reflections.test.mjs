@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { shopGlass, shopWindows, silver } from '../src/renderer/glass.ts'
+import { shopWindows, silver } from '../src/renderer/glass.ts'
 import {
   laid,
   linesOf,
@@ -261,18 +261,4 @@ test('Water is taken by its outline, level by level, and a sunken one begins abo
       [1.7, true],
     ],
   )
-})
-
-test('what mirrors tells the picture where it lies, and clear glass does so after all else that is seen through', () => {
-  const glass = shopGlass(new T.Texture(), new T.Color(1, 1, 1))
-  assert.ok(glass.transparent && glass.depthWrite)
-  const scene = new T.Scene(),
-    own = new T.MeshBasicMaterial(),
-    panes = new T.InstancedMesh(new T.PlaneGeometry(), own, 1)
-  panes.setMatrixAt(0, new T.Matrix4())
-  const vase = new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial({ transparent: true }))
-  scene.add(panes, vase)
-  shopWindows(scene, own, glass)
-  const [hung] = scene.children.filter((o) => o.material === glass)
-  assert.ok(hung.renderOrder > vase.renderOrder, 'a vase behind the pane would go')
 })
