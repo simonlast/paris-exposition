@@ -22,8 +22,8 @@ import { fetchHead, inLine, wholeFile } from './wholeFile.ts'
 export type Ask =
   | { files: string[]; readers: MessagePort[] }
   | { first: Uint8Array<ArrayBuffer> }
-  /** The other half of it, if it was only one (halves.ts). */
-  | { half: Uint8Array<ArrayBuffer> }
+  /** Where the other half of it is, if it was only one (halves.ts). */
+  | { half: string }
   | { id: number; shape: number; where?: number[]; step: number; by: number }
   /** The same for pieces from the file of a place. */
   | { id: number; shape: number; where?: number[]; cut: Cut; by: number }
@@ -57,8 +57,8 @@ export type Answer =
   | { there: number }
   /** The first file as the page can read it at once, and which shapes are gaps in it. */
   | { opened: Uint8Array<ArrayBuffer>; late: number[]; room: number }
-  /** The same without gaps. */
-  | { filled: Uint8Array<ArrayBuffer> }
+  /** The same without gaps, or nothing if they stay. */
+  | { filled: Uint8Array<ArrayBuffer> | undefined }
 
 const line = lineOf()
 const store = openShelf('marquetry')
@@ -214,6 +214,28 @@ function leap() {
   for (const one of asked.values()) one.by *= share
   for (const { by } of blocks.values()) for (const [id, old] of by) by.set(id, old * share)
   line.behind(share)
+  // Of a shape in a gap nobody even knows that it is missing, wherever somebody goes.
+  half?.rank(foremost)
+}
+// The other half of the first file, while it comes.
+let half: Wanted | undefined
+/** Fills the gaps in the first file. */
+async function fillGaps(url: string) {
+  try {
+    const bytes = await unpacked((half = line.ask(url, foremost)))
+    // The library reads the same bytes, so nobody else has to be told.
+    halves!.fill(bytes)
+    missing.clear()
+    noGaps()
+    const copy = halves!.all.slice()
+    halves = undefined
+    post({ filled: copy }, [copy.buffer])
+  } catch (error) {
+    console.warn(`The other half of a library did not come: ${error}`)
+    post({ filled: undefined })
+  } finally {
+    half = undefined
+  }
 }
 // So much of a file comes in one go.
 const atATime = 2 ** 20
@@ -397,15 +419,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     const copy = all.slice()
     return post({ opened: copy, late, room }, [copy.buffer])
   }
-  if ('half' in data) {
-    // The library reads the same bytes, so nobody else has to be told.
-    halves!.fill(data.half)
-    missing.clear()
-    noGaps()
-    const copy = halves!.all.slice()
-    halves = undefined
-    return post({ filled: copy }, [copy.buffer])
-  }
+  if ('half' in data) return void fillGaps(data.half)
   if ('near' in data) return void near(data.near)
   if ('ahead' in data) return void ahead(data.ahead, data.whole).catch(() => {})
   if ('known' in data) return void readEarly(data.known).catch(() => {})

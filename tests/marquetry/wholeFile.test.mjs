@@ -91,7 +91,10 @@ function partly(bytes = file) {
         out.enqueue(some)
       },
     })
-    return new Response(body, { status: headers?.Range ? 206 : 200 })
+    return new Response(body, {
+      status: headers?.Range ? 206 : 200,
+      headers: { 'Content-Length': end - from },
+    })
   }
   return far
 }
@@ -155,6 +158,11 @@ test('a file comes in one line with all else, part by part, and each is missed a
   assert.deepEqual(await all(await wholeFile('a', shelf(parts, list), {}, inLine(line, by))), file)
   assert.equal(far.sent, before)
 })
+test('nothing is asked for past the end of a file', async (t) => {
+  const { far, line } = online(t)
+  assert.deepEqual(await all((await inLine(line, () => 1)('a')).body), file)
+  assert.deepEqual(far.asked, ['bytes=0-1048575', 'bytes=1048576-2097151', 'bytes=2097152-3145727'])
+})
 test('from the middle of a file, and with a server that knows nothing of parts', async (t) => {
   const kept = shelf(disk(), disk())
   const { line } = online(t)
@@ -196,7 +204,8 @@ test('a file goes on coming while nobody reads yet, and whoever has enough says 
   const stop = new AbortController()
   const other = await inLine(line, () => 1)('b', { signal: stop.signal })
   stop.abort()
-  await assert.rejects(all(other.body))
+  // As `fetch` has it, so that nobody takes it for a fault.
+  await assert.rejects(all(other.body), { name: 'AbortError' })
 })
 test('a file that is not there says so', async (t) => {
   t.mock.method(console, 'warn', () => {})
