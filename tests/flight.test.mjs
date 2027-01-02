@@ -280,24 +280,36 @@ test('The way down is found a little with each picture, and is the same', () => 
 })
 
 test('Where a click leads is worked out in short steps, so that pictures can come in between', () => {
-  // From the avenue to behind the gate lies a long way round, and into the palace none at all.
-  let pauses = 0,
-    longest = 0
-  const steps = (search) => {
-    for (;;) {
-      const begun = performance.now(),
-        { done, value } = search.next()
-      longest = Math.max(longest, performance.now() - begun)
-      if (done) return value
-      pauses++
+  const stand = (x, z) => ({ x, z, y: walkingEye, yaw: 0, pitch: 0 })
+  const all = (from, goal, to) => {
+    const took = []
+    const steps = (search) => {
+      for (;;) {
+        const begun = performance.now(),
+          { done, value } = search.next()
+        took.push(performance.now() - begun)
+        if (done) return value
+      }
     }
+    if (goal) {
+      to = steps(seekLanding(from, goal))
+      assert.deepEqual(to, landing(from, goal))
+    }
+    const path = steps(seekFlight(from, to))
+    assert.deepEqual(path.at(path.duration), to)
+    return took
   }
-  const from = { x: 48.6, z: -61.3, y: walkingEye, yaw: 0, pitch: 0 }
-  const to = steps(seekLanding(from, { x: 79.9, z: -20.7, away: 51 }))
-  assert.deepEqual(to, landing(from, { x: 79.9, z: -20.7, away: 51 }))
-  const path = steps(seekFlight(from, to))
-  assert.deepEqual(path.at(path.duration), to)
-  assert.ok(pauses > 1000, `${pauses} pauses`)
-  // On a busy machine a step may take long, but never as long as the whole.
-  assert.ok(longest < 60, `${longest} ms in one step`)
+  for (const [name, ...where] of [
+    // Here lies a long way along the quay that leads nowhere, and then none through the streets.
+    ['from the quay to the palace', stand(48.6, -61.3), { x: 79.9, z: -20.7, away: 51 }],
+    ['from the gate to the avenue', stand(0.4, -220), undefined, stand(218, -116)],
+    ['into the court', stand(0, 250), undefined, stand(12, 548)],
+  ]) {
+    // A busy machine holds up any step now and then, but not the same one each time. So each counts by its shortest.
+    const runs = [1, 2, 3].map(() => all(...where))
+    assert.ok(runs[0].length > 500, `${name}: ${runs[0].length} steps`)
+    for (const run of runs) assert.equal(run.length, runs[0].length, name)
+    const longest = Math.max(...runs[0].map((_, k) => Math.min(...runs.map((run) => run[k]))))
+    assert.ok(longest < 30, `${name}: ${longest} ms in one step`)
+  }
 })
