@@ -45,7 +45,7 @@ async function standIn(page) {
         .at(-1),
     )
     // It counts its frames, and asks for some more while it draws, as pictures on their way do.
-    const body = `window.drawn = window.wanted = 0
+    const body = `window.drawn = window.wanted = window.leaps = 0
 const paint = document.getElementById('view').getContext('2d')
 // Like the renderer it puts its picture on the page once the page's own work is done.
 let markers
@@ -72,7 +72,7 @@ const draw = (view, time, lens, crop, fov) => {
   paint.clearRect(0, 0, 9999, 9999)
   Promise.resolve().then(() => { paint.fillStyle = '#9ab'; paint.fillRect(0, 0, 9999, 9999) })
   window.drawn++; if (window.wanted-- > 0) dispatchEvent(new Event('picture')) }
-const world = async (canvas, place) => (markers = place, Object.assign(draw, { expect() {},
+const world = async (canvas, place) => (markers = place, Object.assign(draw, { expect() {}, leap: () => window.leaps++,
   idle: () => new Promise((done) => setTimeout(done, window.busy ?? 0)), pause: (on) => window.pauses?.push(on), clear: () => true, foresee: async () => {}, shown: () => true, sharp: () => window.sharp !== false, finished: () => window.whole !== false, resting: () => true, calm: () => true, tune: async (look) => { window.tuned = look }, rests: () => undefined })); Object.assign(world, { world })
 export { ${as.map((n) => `world as ${n}`).join(', ')} }`
     await r.fulfill({ contentType: 'text/javascript', body })
@@ -483,6 +483,8 @@ async function exercise(mobile, part = 'all') {
     // Scroll from the pavement to the map and back down to a walk.
     if (!mobile) {
       const from = await pose()
+      const leaps = () => page.evaluate(() => window.leaps ?? 0)
+      const before = await leaps()
       const away = async (up) => page.mouse.wheel(0, (process.platform === 'darwin') === up ? 200 : -200)
       await page.mouse.move(720, 450)
       await away(true)
@@ -497,6 +499,8 @@ async function exercise(mobile, part = 'all') {
       await rest((p) => p.air === 0 && p.y === 1.62, 'scrolling down lands')
       const p = await pose()
       assert.deepEqual([p.x, p.z, p.yaw, p.pitch], [from.x, from.z, from.yaw, 0])
+      // However fast, that is movement. Only who is somewhere else at once has the last picture held.
+      assert.equal(await leaps(), before, 'a scroll is no jump')
       assert.equal(await page.getAttribute('#exploreBtn', 'aria-pressed'), 'true')
     }
     await overlays()
@@ -505,6 +509,7 @@ async function exercise(mobile, part = 'all') {
     // Over the river a scroll goes down to the water and stays there.
     await page.evaluate(() => (location.hash = '#0,-103,10,20,92,-8,1,-1,explore'))
     await rest((p) => p.y === 20, 'over the river')
+    if (quick) assert.ok(await page.evaluate(() => window.leaps > 0), 'a link is a jump')
     if (!mobile) {
       for (let i = 0; i < 12; i++) await page.mouse.wheel(0, process.platform === 'darwin' ? -200 : 200)
       await rest((p) => p.y === -6.1 && p.air === 1, 'scrolling down to the water')
