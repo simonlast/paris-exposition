@@ -112,6 +112,32 @@ export function slabForm() {
   return g
 }
 
+/** A floor or a step poured in one, however large: it has no joints, so no worn edge either. */
+export function inOne(g: T.BufferGeometry) {
+  const { count } = g.attributes.position
+  g.setAttribute(
+    'course',
+    new T.BufferAttribute(
+      new Float32Array(count * 3).map((_, i) => [0, 1e3, 0.5][i % 3]),
+      3,
+    ),
+  )
+  return g
+}
+/**
+ * Whether the stone knows how far its edges are. Without a length of its own it is taken for a block of
+ * one metre that its place stretches. A larger shape would be worn and dirty all over.
+ */
+export function knowsItsEdges({ attributes: { position, course } }: T.BufferGeometry) {
+  for (let i = 0; i < position.count; i++)
+    if (
+      !(course?.getY(i) > 0) &&
+      [position.getX(i), position.getY(i), position.getZ(i)].some((v) => Math.abs(v) > 1.001)
+    )
+      return false
+  return true
+}
+
 type Point = [x: number, z: number]
 export type Section = [out: number, y: number][]
 
