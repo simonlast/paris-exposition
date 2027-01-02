@@ -1,11 +1,11 @@
 // Whoever jumps comes to a place whose shade and nearest shapes are still on their way for a third of a second. The
 // last picture stays before the scene until they are there, and then gives way softly.
 
-/** From so many metres on nothing of a place was in the picture before. */
-const leap = 20
+/** A jump of so many metres shows nothing that was in the picture before. */
+const far = 20
 type Place = { x: number; y: number; z: number }
-export const isLeap = (from: Place | undefined, to: Place) =>
-  !!from && Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) >= leap
+export const isFar = (from: Place, to: Place) =>
+  Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) >= far
 
 /** Where the last picture is copied to, and how it goes away. */
 export type Over = { take(then: (is: boolean) => void): void; go(): void; drop(): void }

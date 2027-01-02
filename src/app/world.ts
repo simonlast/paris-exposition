@@ -37,7 +37,7 @@ import { allPainted } from '../renderer/painted.ts'
 import { riverShine, riverSurface } from '../renderer/river'
 import { airLight } from '../renderer/air'
 import { quality } from '../renderer/quality.ts'
-import { isLeap, lastPicture } from './lastPicture.ts'
+import { isFar, lastPicture } from './lastPicture.ts'
 import { overScene } from './overScene.ts'
 import { ratioFor } from '../renderer/dots.ts'
 import { sendBy } from '../renderer/pictures.ts'
@@ -1345,12 +1345,15 @@ export async function world(
     if (joined?.landing()) return 'shapes'
     if (circleShut) return 'shade'
   }
-  let earlier: Parameters<typeof draw> | undefined
+  let earlier: Parameters<typeof draw> | undefined,
+    leaps = false
   const drawn: typeof draw = (...now) => {
     const [v, , lens, crop] = now
+    const leapt = leaps
+    leaps = false
     if (stays) {
       if (lens) stays.drop()
-      else if (earlier && !earlier[2] && !stays.holds() && isLeap(earlier[0], v)) {
+      else if (leapt && earlier && !earlier[2] && !stays.holds() && isFar(earlier[0], v)) {
         // A picture can only be copied in the breath in which it is drawn, so the old place is drawn once more.
         draw(...earlier)
         earlier = undefined
@@ -1569,6 +1572,8 @@ export async function world(
   }
   return Object.assign(drawn, {
     settled: () => refined,
+    /** The next picture shows another place, where nobody has moved to. */
+    leap: () => void (leaps = true),
     kept,
     expect(v: View) {
       letGo(v)
