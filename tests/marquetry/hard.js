@@ -948,8 +948,8 @@ export const cases = {
       told.leap = { waits, owed }
       if (!told.walk.crowded || longest < 45)
         throw Error('The walk was too easy: ' + JSON.stringify(told))
-      // On a fast card all that the place may have with so little room is there at once, and no map is owed.
-      if (Math.max(0, ...waits, owed) > 20) throw Error('The sun came late: ' + JSON.stringify(told))
+      if (!waits.length || Math.max(...waits, owed) > 20)
+        throw Error('The sun came late: ' + JSON.stringify(told))
     } else look(camera, ...there)
     told.rest = await it.rest()
     if (it.joined) {
