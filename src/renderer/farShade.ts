@@ -7,7 +7,7 @@ export const shadeNear = 200
 
 // How much a square is missed: close by its steps of a third of a metre show as blocks, and further off in view they
 // still show, on more of the picture than any one shape. What nobody sees comes once all that somebody does is there.
-const close = 4000,
+const close = 10_000,
   seen = 1000,
   unseen = 0.5
 

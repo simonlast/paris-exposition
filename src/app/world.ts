@@ -82,7 +82,7 @@ import { lateShapes, type Late } from '../renderer/late'
 import type { Card } from '../marquetry/gl'
 import { keepBlocks } from '../renderer/keptBlocks'
 import { packAway } from '../renderer/packAway'
-import { bringMore, expectPictures, openSmall } from '../renderer/pictures'
+import { bringMore, expectPictures, openSmall, picturesIn } from '../renderer/pictures'
 import { contactPass, heldSky } from '../renderer/contact'
 import { walkAir, walkBlue, walkSun } from '../light/look.ts'
 import type { Match } from '../archive/matches'
@@ -93,7 +93,7 @@ import { byWebGPU, core, cutting } from '../renderer/cutting'
 import { aside } from './aside.ts'
 import { cardThere } from '../marquetry/support.ts'
 import { sunCircle } from '../renderer/sunCircle'
-import { gathering, letIn, lineOf } from '../marquetry/queue'
+import { gathering, letIn, lineAt, lineOf } from '../marquetry/queue'
 import { shadeFromFiles, shadeNear } from '../renderer/farShade'
 import { shadeAround, shadeInView } from '../renderer/shadeInView'
 import { inTurns, turn } from '../marquetry/turns.ts'
@@ -233,6 +233,7 @@ export async function world(
   // Shapes that were cut when the site was built. Whatever is missing there is cut here.
   // All that is fetched from here on stands in one line, which is in a worker (queue.ts).
   const inLine = gathering()
+  picturesIn(lineAt(inLine.join()))
   const opened = behind(async () => {
     if (!core || !pieces.length) {
       const line = lineOf()
@@ -992,7 +993,6 @@ export async function world(
       const turn = joined.alone()
       if (turn !== eyesTurn) {
         eyesTurn = turn
-        kept?.alone(!!turn)
         probe?.mark?.(turn ? 'the eye alone' : 'all may come')
       }
       // Only at the entrance's own door. At the grove and in Moser's garden the large map has the shade of
