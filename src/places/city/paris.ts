@@ -92,11 +92,15 @@ function raisedInWorker() {
     worker.postMessage(new URL(file('./city/houses.bin'), document.baseURI).href)
   }).finally(() => worker.terminate())
 }
-async function cityPictures() {
+/**
+ * Green and distance to the kerb say what the ground is at every spot. Blurred they turn gravel walks into lawn,
+ * so those two come whole, and no dial makes them smaller. What lies beyond the survey nobody sees from near by.
+ */
+export async function cityPictures() {
   const pictures = new Pictures()
   const [picture, kerbs, outskirts] = await Promise.all([
     pictures.loadAsync('./city/ground.webp', undefined, false, true),
-    pictures.loadAsync('./city/kerbs.webp', undefined, false),
+    pictures.loadAsync('./city/kerbs.webp', undefined, false, true),
     pictures.loadAsync('./city/outskirts.webp', undefined, false),
   ])
   picture.anisotropy = kerbs.anisotropy = outskirts.anisotropy = 4
