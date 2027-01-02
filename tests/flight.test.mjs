@@ -5,9 +5,11 @@ import {
   climb,
   entrance,
   flight,
+  foresee,
   landing,
   look,
   move,
+  nearer,
   pace,
   rise,
   sink,
@@ -217,4 +219,60 @@ test('One long scroll rises and sinks as far as many short ones', () => {
     }
   // The scrolls of the interface test lead from the pavement past the top.
   assert.ok(rise(walkingEye, 14 * 200) > summit.y)
+})
+
+test('However hard and unevenly somebody scrolls, no picture leaps', () => {
+  // Pictures come late now and then, and one brings all that was scrolled meanwhile.
+  const late = [16, 17, 16, 50, 16, 70, 33, 16, 17, 70].map((ms) => ms / 1000)
+  for (const way of [1, -1]) {
+    let y = way > 0 ? walkingEye : summit.y,
+      goal = y,
+      time = 0
+    const end = way > 0 ? summit.y : walkingEye
+    for (let i = 0; y !== end; i++) {
+      const dt = late[i % late.length]
+      if (i < 12) goal = Math.min(summit.y, Math.max(walkingEye, rise(goal, way * (i % 3 ? 900 : 90))))
+      const was = y
+      y = nearer(y, goal, dt)
+      if (Math.abs(goal - y) < 0.004 * Math.max(2, goal)) y = goal
+      assert.ok((y - was) * way >= 0, 'never back')
+      // Nobody's picture grows or shrinks by more than a tenth for each turn of the screen that has passed.
+      const grows = Math.abs(Math.log((y + 20 / 3) / (was + 20 / 3)))
+      assert.ok(grows <= 6 * dt + 0.01, `from ${was} to ${y} in ${dt} s`)
+      time += dt
+      assert.ok(time < 2, 'and it arrives')
+    }
+  }
+})
+test('The way down is found a little with each picture, and is the same', () => {
+  // Courts with no way out, where the search takes longest.
+  for (const [x, z] of [
+    [91, -80],
+    [26, -216],
+    [-78, -114],
+  ]) {
+    const down = (enough) => {
+      const v = { x, z, y: 80, yaw: 0, pitch: -30 }
+      for (let n = 0; v.y > walkingEye && n < 9999; n++) {
+        const was = { ...v }
+        sink(v, v.y + (walkingEye - v.y) * 0.14 - 1e-3, enough)
+        if (v.y < walkingEye) v.y = walkingEye
+        if (Math.hypot(v.x - was.x, v.z - was.z) > 0.4)
+          assert.ok(v.y >= clearance(v.x, v.z, 0) - 0.5, 'never into a roof')
+      }
+      assert.ok(walkable(v.x, v.z))
+      return [v.x, v.z]
+    }
+    // The first searches on for ten steps with each picture.
+    let steps = 0
+    const parts = down(() => ++steps % 10 === 0)
+    assert.ok(steps > 100, `it did take several pictures: ${steps} steps`)
+    const once = down()
+    assert.ok(Math.hypot(parts[0] - once[0], parts[1] - once[1]) < 0.01)
+    // Whoever rose from there before knows the way already.
+    const v = { x, z, y: 80, yaw: 0, pitch: -30 }
+    for (let n = 0; n < 1e5; n++) foresee(v, () => true)
+    sink(v, 60, () => true)
+    assert.ok(v.y < 80)
+  }
 })
