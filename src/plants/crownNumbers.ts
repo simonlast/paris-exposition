@@ -3,6 +3,7 @@ import { grow, type Grown, type Level, type Writer } from '../marquetry/grown.ts
 import { loosely } from '../marquetry/loosely.ts'
 import { twoByTwo } from '../marquetry/pairs.ts'
 import { probe } from '../renderer/profiling.ts'
+import sizes from './crownSizes.json' with { type: 'json' }
 import type { Tree } from './treeMesh.ts'
 
 // Everything about a crown that hangs on the grown tree alone. A worker works it out at every
@@ -617,10 +618,6 @@ export function crownShare(distance: number) {
 }
 /** From where on a crown shows fewer leaves than before. */
 const thinner = [78, 90, 110, 135, 170, 220, 300, 420, 600, 2400, 3600]
-// From this share on hardly any leaf hides behind another, so what is left has to cover all that the last ones did.
-const few = 0.0095
-/** How much larger the first leaves have to be to cover as much as all. */
-export const swellOf = (share: number) => Math.max(share, few) ** -0.46 * Math.max(1, few / share) ** 0.5
 /** How far a shape may be off that is seen from so far: half a dot, which is as much as anybody can see. */
 export const offAt = (distance: number) => (0.5 / 1354) * distance
 
@@ -651,8 +648,10 @@ export function crownLevels(form: number, count: number): CrownLevel[] {
       // With blanks. What a level costs and how many leaves lie in a piece goes by that, so both ways look the same
       // and hide the same.
       paired = twoByTwo(index).length
-    const parts = Math.max(Math.min(count, 32), Math.round(count * crownShare(from))),
-      swell = swellOf(parts / count)
+    const parts = Math.max(Math.min(count, 32), Math.round(count * crownShare(from)))
+    // How much larger these leaves have to be to cover as much of the sky as all leaves do. Measured for every
+    // crown (tools/plants/crownSizes.mjs), as it depends on how many of its leaves hide behind others.
+    const swell = sizes[form]?.[levels.length] ?? 1
     const last = levels.at(-1)
     if (last && paired * parts >= last.paired * last.parts) continue
     levels.push({
@@ -759,7 +758,7 @@ export function crownGeometry({ leaves, count }: Tree, some: number, shape: Shap
     leaf = new Uint8Array(4 * n * some),
     beam = new Uint8Array(4 * n * some)
   const corners = shape.index.length
-  const index = new Uint16Array(some * corners)
+  const index = new (n * some > 65536 ? Uint32Array : Uint16Array)(some * corners)
   const y = new T.Vector3(),
     z = new T.Vector3(),
     x = new T.Vector3(),
