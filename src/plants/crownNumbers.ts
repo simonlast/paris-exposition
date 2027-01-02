@@ -621,8 +621,8 @@ const thinner = [78, 90, 110, 135, 170, 220, 300, 420, 600, 2400, 3600]
 const few = 0.0095
 /** How much larger the first leaves have to be to cover as much as all. */
 export const swellOf = (share: number) => Math.max(share, few) ** -0.46 * Math.max(1, few / share) ** 0.5
-/** How far a shape may be off that is seen from so far: what the chooser takes for right (marquetry/chooser.ts). */
-export const offAt = (distance: number) => (0.75 / 1354) * distance
+/** How far a shape may be off that is seen from so far: half a dot, which is as much as anybody can see. */
+export const offAt = (distance: number) => (0.5 / 1354) * distance
 
 /**
  * Whether the triangles of leaves follow each other without blanks between them. Then the geometry of a crown has to

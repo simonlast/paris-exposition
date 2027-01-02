@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { beyond, clusters, cut, fewest, ready } from '../../src/marquetry/cut.ts'
+import * as T from 'three'
 import { chosen, measured } from '../../src/marquetry/measure.ts'
-import { asSeen } from '../../src/marquetry/store.ts'
+import { readPieces } from '../../src/marquetry/file.ts'
+import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
+import { sheetOf } from '../../src/marquetry/sheet.ts'
 
 await ready
 // A bumpy closed ring, so that every edge must have a triangle on both sides.
@@ -276,7 +279,7 @@ test('Petals only make room for petals, and steps are as far off as they look', 
     return sum
   }
   const before = Float32Array.from(bed.steps)
-  measured(bed, p, c, 1, [8])
+  measured(bed, p, c, 1, [{ at: 0, weight: 1 }])
   // What was simpler before still is, so no part is drawn twice.
   const order = [...bed.steps.keys()].filter((i) => i % 5 === 4).sort((a, b) => before[a] - before[b])
   for (let i = 1; i < order.length; i++) assert.ok(bed.steps[order[i]] >= bed.steps[order[i - 1]])
@@ -486,25 +489,34 @@ test('A wire keeps its line until it is thinner than a dot, alone and among larg
     const given = p.length / 3,
       own = alone.position.length / 3
     const at = (v) => (v < given ? p.subarray(3 * v, 3 * v + 3) : all.stand.subarray(3 * (v - given)))
-    // So many dots wide is the wire, and a shape may be a dot and a half off. Where it may be three, lines count
-    // twice, and keep what they had.
-    const strict = { ...all, steps: asSeen(all, 1, 2) }
-    for (const [dots, least, off, made] of [
-      [4, 0.98, 1.5, all],
-      [2, 0.88, 1.5, all],
-      [4, 0.98, 3, strict],
-      [2, 0.88, 3, strict],
+    // So many dots wide is the wire, and a shape may be a dot and a half off.
+    for (const [dots, least, off] of [
+      [4, 0.98, 1.5],
+      [2, 0.88, 1.5],
     ]) {
       const dot = thick / dots,
         corners = []
-      cut(made, 0, 0, 1000, (off * dot) / 1000, (i) => {
-        for (let k = made.first[i]; k < made.first[i] + made.count[i]; k += 3) {
-          const some = made.index.subarray(k, k + 3)
-          if ([...some].every((v) => (v < given ? v : made.like[v - given]) < own)) corners.push(...some)
+      cut(all, 0, 0, 1000, (off * dot) / 1000, (i) => {
+        for (let k = all.first[i]; k < all.first[i] + all.count[i]; k += 3) {
+          const some = all.index.subarray(k, k + 3)
+          if ([...some].every((v) => (v < given ? v : all.like[v - given]) < own)) corners.push(...some)
         }
       })
       const left = covered(points, corners, at, dot / 4, thick / 4)
       assert.ok(left > least, `${dots} dots wide, ${Math.round(100 * left)} % of the line is left`)
     }
   }
+})
+
+test('A round thing with a picture on it gets simpler by degrees, and its edge stays round', async () => {
+  const ball = new T.SphereGeometry(1, 96, 72)
+  const { head } = await cutShape(jobOf(ball, 0, ball.index.count, 1, sheetOf(ball).layout))
+  const shape = readPieces(head)
+  // With a dot that is so large.
+  const list = [0.002, 0.004, 0.008, 0.016, 0.032, 0.064].map((dot) =>
+    chosen(shape, dot).reduce((sum, i) => sum + shape.count[i] / 3, 0),
+  )
+  for (let i = 1; i < list.length; i++) assert.ok(list[i] < 0.9 * list[i - 1], list.join(' '))
+  // A ball of 2,000 triangles is off by a hundredth of its width at most, and one of 200 by a tenth.
+  assert.ok(list[3] > 400 && list[5] > 100, list.join(' '))
 })

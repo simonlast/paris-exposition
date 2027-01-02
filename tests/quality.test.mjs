@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 import { asShown } from '../src/renderer/pictures.ts'
 import { ratioFor } from '../src/renderer/dots.ts'
-import { fineRough, quality, qualityFrom } from '../src/renderer/quality.ts'
+import { quality, qualityFrom } from '../src/renderer/quality.ts'
 
 const [low, usual, high] = ['.5', '1', '2'].map((dial) => qualityFrom(`?quality=${dial}`))
 
@@ -15,22 +15,20 @@ test('without a word in the address the dial stands where everybody has it', () 
 })
 test('one turn of the dial changes all together, and lower is never finer in anything', () => {
   // What may be off or too small, which gets larger as the dial goes down. All else gets smaller.
-  const off = new Set(['error', 'lines', 'fine', 'shade'])
+  const off = new Set(['error', 'shade'])
   const turned = []
   for (const name in usual) {
     const [a, b, c] = [low, usual, high].map((of) => of[name] * (off.has(name) ? -1 : 1))
     assert.ok(a <= b && b <= c, name)
     if (a < c) turned.push(name)
   }
-  for (const name of ['dots', 'error', 'lines', 'fine', 'shade', 'picture', 'mirrors', 'panes'])
+  for (const name of ['dots', 'error', 'shade', 'picture', 'mirrors', 'panes'])
     assert.ok(turned.includes(name), name)
 })
-test('at every place of the dial the sizes are ones that a card takes, and kinds keep to each other', () => {
+test('at every place of the dial the sizes are ones that a card takes', () => {
   for (let dial = 0.25; dial <= 4; dial += 0.05) {
     const of = qualityFrom(`?quality=${dial}`)
     assert.ok(Number.isInteger(Math.log2(of.picture)) && of.picture >= 256 && of.picture <= 4096)
-    // Shapes made in workers and at the build know only how much finer they are than others.
-    assert.ok(Math.abs(of.fine / of.error - fineRough) < 1e-9)
     // The sheet of mirrors has rows of 1,024 dots.
     assert.ok(of.mirrors <= 1024)
     for (const n of Object.values(of)) assert.ok(Number.isFinite(n) && n > 0)
