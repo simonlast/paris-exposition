@@ -6,7 +6,8 @@ import { fetcher } from './files.ts'
 export type Ask = { id: number; url: string; among?: [i: number, many: number] }
 export type Answer = { id: number; depths?: Uint16Array<ArrayBuffer> }
 
-const fetched = fetcher(4)
+// What a view needs comes at once: some ten squares of a third of a megabyte.
+const fetched = fetcher(16)
 // Such a file is read once.
 const files = new Map<string, Promise<Uint8Array<ArrayBuffer>>>()
 async function oneOf(url: string, [i, many]: [i: number, many: number]) {

@@ -5,7 +5,6 @@ import type { Known, Steps } from './first.ts'
 import { begun } from './halves.ts'
 import { openLibrary } from './library.ts'
 import type { Parcel } from './packed.ts'
-import { nearby, type Part } from './nearby.ts'
 import { openShelf } from './shelf.ts'
 import { sharer, type Need, type Order, type Where } from './steps.ts'
 import { atOnce, fetchHead, inTwo, lasting, thenInTwo, wholeFile } from './wholeFile.ts'
@@ -27,7 +26,8 @@ export type Ask =
   /** The same for pieces from the file of a place. */
   | { id: number; shape: number; where?: number[]; cut: Cut; by: number }
   | { id: number; by: number }
-  | { ahead: number }
+  /** Has come what is off by so many metres without it, while the line is free (`ahead`). */
+  | { ahead: number; whole: string[] }
   /** Whether what nobody asked for waits, as nobody looks at the page. */
   | { pause: boolean }
   /** Whether what is asked for from now on has the line for itself (`fetcher`). */
@@ -98,7 +98,6 @@ async function serve(port: MessagePort, need: Need) {
   }
   const all = await library!
   if ('block' in need) {
-    around?.touch(need.file)
     // It may be on the line for somebody who has to wait now.
     if (held) fetched.wake(files[need.file], startOf(all, need.file, need.block))
   }
@@ -119,11 +118,8 @@ async function serve(port: MessagePort, need: Need) {
 
 // A step has some ten thousand bytes, so what goes to the network at once is there in a moment.
 const wanted = wishes(256)
-let around: ReturnType<typeof nearby> | undefined
 // How many parts that somebody waits for are on the line.
 let onLine = 0
-// Several at a time, or most of it would be waiting for answers.
-const hands = 6
 // While nobody looks at the page, what ends as soon as somebody does again.
 let paused: Promise<void> | undefined,
   goOn = () => {}
@@ -168,66 +164,62 @@ async function wake(shape: number, step: number) {
 }
 /** What nobody asked for asks again after this whether it may come. */
 const aMoment = () => held ?? paused ?? new Promise<void>((done) => setTimeout(done, 20))
-// So long may a part take that nobody asked for. Whoever asks for something waits no longer.
-const moment = 120
+// So much of a file comes in one go, one after the other. Whoever wants something waits no longer than that takes.
+const atATime = 2 ** 20
 /**
- * Fetches what lies around the visitor and the rough steps of the whole scene while the line is
- * free, so that those who walk on or go far in a moment find them in the store.
+ * Puts all that is off by so many metres without it on the shelf, from the first file on, while the line is
+ * free. Files hold the roughest first, so that is what shows from far away, wherever somebody goes. The files
+ * `whole` go before all that. They stay in the browser's own store, where whoever asks for them finds them.
  */
-async function ahead(bytes: number) {
-  shelf = await store
-  const { packed } = await library!
-  // Without a store of its own the browser's has to do, and that wants whole files.
-  const has = (file: number, block: number) =>
-    !!shelf?.has(`${files[file]} ${block}`, packed[file][block])
-  around = nearby(
-    files.map((_, file) => (file && packed[file]) || []),
-    has,
-    bytes,
-  )
-  let run = 8
-  // The roughest quarter has two thirds of what any view needs, so most go for that at first.
-  let quarter = bytes / 4
-  const some = async (hand: number) => {
-    // What a full disk can't take would be fetched for nothing.
-    while (!shelf || shelf.open()) {
-      while (held || paused || onLine || likely.length) await aMoment()
-      const near = hand % 3 < (quarter > 0 ? 1 : 2)
-      const part = around!.next(shelf ? Math.round(run) : Infinity, near)
-      // As the visitor walks on there is more to fetch.
-      if (!part) await new Promise((done) => setTimeout(done, 1000))
-      else await bringPart(part, near)
-    }
+async function ahead(metres: number, whole: string[]) {
+  for (const url of whole) {
+    await noneWaits()
+    await fetch(url, { priority: 'low' })
+      .then((answer) => answer.arrayBuffer())
+      .catch(() => {})
   }
-  async function bringPart({ file, first, last }: Part, near: boolean) {
+  const shelf = await store
+  // Without a store of its own there is nowhere to put it.
+  if (!shelf) return
+  const { packed, reach } = await library!
+  for (let file = 1; file < files.length && shelf.open(); file++) {
+    if (!(reach[file] >= metres)) continue
     const long = packed[file]
-    const from = long.slice(0, first).reduce((a, b) => a + b, 0)
-    const to = long.slice(first, last + 1).reduce((a, b) => a + b, from)
-    if (!near) quarter -= to - from
-    try {
-      const answer = await fetch(files[file], {
-        ...(shelf && { headers: { Range: `bytes=${from}-${to - 1}` } }),
-        priority: 'low',
-        cache: shelf ? 'no-store' : 'default',
-      })
-      if (!answer.ok) return
-      // How far away the server is says nothing about the line.
-      const began = performance.now()
-      const bytes = new Uint8Array(await answer.arrayBuffer())
-      if (!shelf) return
-      // A server that knows nothing of parts sends the whole file.
-      let at = answer.status === 206 ? 0 : from
-      if (bytes.length < at + to - from) return
-      for (let k = first; k <= last; k++)
-        shelf.put(`${files[file]} ${k}`, bytes.subarray(at, (at += long[k])))
-      const took = performance.now() - began
-      run = Math.min(32, Math.max(2, run * Math.min(2, Math.max(0.5, moment / took))))
-    } catch {
-      // It is asked for again once somebody needs it, and the line may be back by then.
-      await new Promise((done) => setTimeout(done, 1000))
+    const name = (k: number) => `${files[file]} ${k}`
+    for (let first = 0, from = 0; first < long.length;) {
+      if (shelf.has(name(first), long[first])) {
+        from += long[first++]
+        continue
+      }
+      await noneWaits()
+      let last = first,
+        to = from
+      while (last < long.length && to - from < atATime && !shelf.has(name(last), long[last]))
+        to += long[last++]
+      try {
+        const bytes = await fetchPart(files[file], from, to)
+        for (let k = first, at = 0; k < last; k++)
+          shelf.put(name(k), bytes.subarray(at, (at += long[k])))
+      } catch {
+        // Whoever needs it asks for it. The line may be back by the time of the next.
+        await new Promise((done) => setTimeout(done, 1000))
+      }
+      ;[first, from] = [last, to]
     }
   }
-  await Promise.all(Array.from({ length: hands }, (_, i) => some(i)))
+}
+async function noneWaits() {
+  while (held || paused || onLine || likely.length) await aMoment()
+}
+async function fetchPart(url: string, from: number, to: number) {
+  const headers = { Range: `bytes=${from}-${to - 1}` }
+  const answer = await fetch(url, { headers, priority: 'low', cache: 'no-store' })
+  if (!answer.ok) throw Error(`${answer.status} for ${url}`)
+  const bytes = new Uint8Array(await answer.arrayBuffer())
+  // A server that knows nothing of parts sends the whole file.
+  const part = answer.status === 206 ? bytes : bytes.subarray(from, to)
+  if (part.length !== to - from) throw Error(`${part.length} of ${to - from} bytes of ${url}`)
+  return part
 }
 // The files of places that somebody may go to next.
 let likely: string[] = [],
@@ -418,7 +410,11 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return
   }
   if ('place' in data) return void goTo(data.place, data.of, data.later, data.rough)
-  if ('looks' in data) return looks()
+  if ('looks' in data) {
+    // The first view is there. What it did not ask for need not be held.
+    for (const port of readers) port.postMessage({ late: true } satisfies Order)
+    return looks()
+  }
   if ('alone' in data) return alone(data.alone)
   if ('pause' in data) return pause(data.pause)
   if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))
@@ -452,11 +448,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     likely = data.near
     return void bringLikely()
   }
-  if ('ahead' in data) {
-    // The first view is there. What it did not ask for need not be held.
-    for (const port of readers) port.postMessage({ late: true } satisfies Order)
-    return void ahead(data.ahead).catch(() => {})
-  }
+  if ('ahead' in data) return void ahead(data.ahead, data.whole).catch(() => {})
   if ('known' in data) return void readEarly(data.known).catch(() => {})
   const { id, by } = data
   if ('step' in data || 'cut' in data) {

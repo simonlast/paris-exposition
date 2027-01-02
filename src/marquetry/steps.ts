@@ -6,6 +6,7 @@
 import type { Cut } from './drawn.ts'
 import { readAlone, reader, readPieces, ready, type Piece, type Pieces } from './file.ts'
 import { blockSize } from './library.ts'
+import { spent } from './handed.ts'
 import { packUp, type Parcel } from './packed.ts'
 
 type Bytes = Uint8Array<ArrayBuffer>
@@ -109,15 +110,23 @@ export function steps({
     let found = held.get(name)
     if (found) held.delete(name)
     else {
-      const one = (found = { bytes: bring().then(unpack), size: 0 })
+      const unpacked = async () => {
+        const packed = await bring()
+        const bytes = await unpack(packed)
+        if (bytes.buffer !== packed.buffer) spent(packed.buffer)
+        return bytes
+      }
+      const one = (found = { bytes: unpacked(), size: 0 })
       one.bytes.then(
         ({ length }) => {
           used += one.size = length
-          for (const [other, { size }] of held) {
+          for (const [other, { size, bytes: old }] of held) {
             if (used <= room) break
             if (!size || other === name) continue
             held.delete(other)
             used -= size
+            // Whoever has asked for it reads it before the next task.
+            void old.then((bytes) => setTimeout(() => spent(bytes.buffer)))
           }
         },
         () => {
@@ -154,7 +163,12 @@ export function steps({
       at = end
       if (a >= b) continue
       if (!blocks(file)) {
-        some.push(get({ where, from: a, to: b }).then((bytes) => out.set(bytes, a - from)))
+        some.push(
+          get({ where, from: a, to: b }).then((bytes) => {
+            out.set(bytes, a - from)
+            spent(bytes.buffer)
+          }),
+        )
         continue
       }
       for (let k = Math.floor((a + shift) / blockSize); k * blockSize < b + shift; k++)
