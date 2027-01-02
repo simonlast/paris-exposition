@@ -70,10 +70,10 @@ export function plainly(scene: T.Object3D, mesh: T.InstancedMesh, levels: PlainL
       g = new T.BufferGeometry()
     for (const [name, list] of Object.entries(whole.attributes))
       if (!(list instanceof T.InstancedBufferAttribute)) g.setAttribute(name, list)
-    for (const [name, { array, itemSize }] of instanced)
+    for (const [name, { array, itemSize, normalized }] of instanced)
       g.setAttribute(
         name,
-        new T.InstancedBufferAttribute(array.slice(0, most * itemSize), itemSize).setUsage(
+        new T.InstancedBufferAttribute(array.slice(0, most * itemSize), itemSize, normalized).setUsage(
           T.DynamicDrawUsage,
         ),
       )

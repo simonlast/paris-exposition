@@ -2838,9 +2838,9 @@ function beddingMaterial(clock: { value: number }) {
           float sage=smoothstep(.56,.68,tissue.b/max(.004,tissue.g));
           tissue=mix(tissue,vec3(grey),.2*leafy);
           // In the sun of A47096S leaves come out olive: as much red as green, and
-          // half the blue, once the haze of the plate is taken off. Fourteen plates together have
-          // blue at 0.8 of green beside neutral paths (treeCrown.ts), so we stand between the two.
-          tissue*=mix(vec3(1.),mix(vec3(.95,.86,.9),vec3(.96,.94,.94),sage),leafy);
+          // half the blue, once the haze of the plate is taken off. Blue is that of a real leaf, a third
+          // of green (treeCrown.ts).
+          tissue*=mix(vec3(1.),mix(vec3(.88,.9,.56),vec3(.94,.95,.83),sage),leafy);
           diffuseColor.rgb=tissue;`,
         )
         .replace('#include <color_fragment>', '')
@@ -2893,7 +2893,7 @@ function beddingMaterial(clock: { value: number }) {
             vec3 passing=mix(diffuseColor.rgb*(vPlant.y>4.5 ? vec3(.8,.95,.6) : vPlant.y>.5 ? vec3(1.08,1.2,.6) : mix(mix(vec3(.93,1.13,.46),vec3(1.,1.08,.7),smoothstep(.3,.5,diffuseColor.r)),vec3(.62,.5,.42),smoothstep(1.35,1.9,diffuseColor.r/max(.004,diffuseColor.g)))),diffuseColor.rgb*.75,petal);
             reflectedLight.directDiffuse*=beam;
             float stalk=1.-min(1.,petal+blade);
-            reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk)*(1.-.75*kept);
+            reflectedLight.directSpecular*=beam*(1.-.7*petal)*mix(.7,.22,stalk)*(1.-.875*kept);
             // Wax and hairs scatter some of the sun before it meets any green, so lit
             // leaves are pale beside the shade between them (as in treeCrown.ts).
             reflectedLight.directDiffuse+=(1.-kept)*blade*(1.-petal)*(gl_FrontFacing?.04:.02)*vec3(1.,1.,.94)*RECIPROCAL_PI*directLight.color*beam*max(0.,facing);
@@ -2910,7 +2910,7 @@ function beddingMaterial(clock: { value: number }) {
             reflectedLight.directDiffuse+=turf*open*glow*mix(.8,.4,kept)*diffuseColor.rgb*vec3(1.1,1.15,.5)*RECIPROCAL_PI*directLight.color;
           #endif
           float sky=mix(.09,1.,open*open);
-          reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? mix(2.1,.5,kept) : .5),.06,turf);`,
+          reflectedLight.indirectSpecular*=mix(sky*sky*(blade>.5 && vPlant.y<.5 ? mix(2.1,.25,kept) : mix(.5,.25,kept)),.06,turf);`,
         )
         // The bounced light of the grounds replaces the ambient light, so the
         // shade between the leaves has to come after it.

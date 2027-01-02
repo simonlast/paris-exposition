@@ -207,11 +207,11 @@ const paint = `
   // A dusty, slightly olive upper face. Young leaves at the tips are lighter and
   // the rib is pale. Leaves of chestnut, lime and plane in August send back 1.1
   // to 1.5 times as much green as red, 1.0 to 1.3 under city dust (PROSPECT-D).
-  // Fourteen plates give 1.0, and blue at 0.8 of green, where ours had 0.9 and 0.5. Their pale paths
-  // and walls keep their colour, so it is not the plates' veil, but they do mute green. We go half way.
+  // The plates give 1.0, and blue at 0.8 of green (fourteen measured). No leaf is like that: the same model has
+  // blue at a quarter to a third of green. So red stays near the plates, and blue is that of a leaf.
   float age=vLeaf.w-.5;
   float outer=smoothstep(.3,.95,vLeaf.x);
-  vec3 old=vec3(.082,.088,.048), young=vec3(.138,.149,.079);
+  vec3 old=vec3(.076,.091,.032), young=vec3(.128,.153,.052);
   diffuseColor.rgb=mix(old,young,clamp(.14+.75*age+.17*outer,0.,1.));
   // Evergreens are nearly black inside and grey-green outside, never turquoise:
   // in A45522S green is no stronger than red, measured against white stone.
@@ -301,7 +301,7 @@ const light = `
     float glow=pow(max(0.,-dot(geometryViewDir,directLight.direction)),3.);
     sunlight*=mix(1.,shaded,.6);
     reflectedLight.directDiffuse*=beamed*mix(1.,shaded,.6);
-    reflectedLight.directSpecular*=beamed*mix(1.3,.5,kept);
+    reflectedLight.directSpecular*=beamed*mix(1.3,.3,kept);
     // The wax on a leaf scatters some of the sun before it meets any green, which
     // is why sunlit boughs look pale beside the shade under them.
     reflectedLight.directDiffuse+=(1.-kept)*sunlight*RECIPROCAL_PI*(gl_FrontFacing?.075:.035)*vec3(1.,1.,.88)*max(0.,dot(normal,directLight.direction));
@@ -346,6 +346,9 @@ const light = `
     // its dark inside than anyone sees: beside the sunlit path A45406S gives .077, the trace .025 to
     // .085, and the cells gave .011 when doubled, .022 at five times.
     {
+      // Only a conifer is as dense as that. Leaves that are dark like its needles, as the locust's at the gate,
+      // hang as loosely as any, and with its share of light they shone nine times too bright.
+      float needles=step(.9,evergreen);
       // A tree that has moved since the trace, or whose light is still on its way, has what a
       // crown in the same kind of place has, less towards its inside. With the look of leaves
       // without traced light it shone pale beside its neighbours (A46192S).
@@ -353,13 +356,16 @@ const light = `
       // Held against light traced for every dot, the darker the place the more its cells fell short: they
       // take the mean of all leaves, and one sees the outer ones. In a grove it was half. What comes
       // through many leaves is greener too, but needles let nothing through.
-      around*=min(2.2,pow(.5/max(.01,around.g),.45))*mix(vec3(.92,1.1,.62),vec3(1.12,1.02,.85),evergreen);
-      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*softTone*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),vOuter<-1.5?2.2:11.,evergreen);
+      // The needles one sees are the outer ones of their bough, and the cells hold the dark inside it: the darker
+      // they are, the more of it is the tree's own. Held against the trace at the gate and at Moser's yews.
+      float dark=.5/max(.01,around.g), traced=step(-1.5,vOuter);
+      around*=max(min(2.2,pow(dark,.45)),needles*traced*min(16.,3.5*pow(dark,1.2)))*mix(vec3(.92,1.1,.62),vec3(1.12,1.02,.85),needles);
+      reflectedLight.indirectDiffuse=diffuseColor.rgb*RECIPROCAL_PI*${softUnit.toFixed(5)}*softTone*around*mix(1.,apart,(1.-smoothstep(35.,110.,vFar.x))*step(vLeaf.y,1.5))*mix(mix(.95,1.3,smoothstep(0.,.6,vLeaf.x)),mix(2.2,1.,traced),needles);
       open=min(open,2.*around.g);
     }
   #endif
   // Waxy upper faces mirror a pale sky, which greys the lit boughs.
-  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4)*(1.-.85*kept);
+  reflectedLight.indirectSpecular*=min(open*open,1.8)*(gl_FrontFacing?mix(.8,1.25,near):.4)*(1.-.925*kept);
 `
 type Pull = {
   form: number
