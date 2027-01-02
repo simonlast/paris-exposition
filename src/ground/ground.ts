@@ -7,7 +7,6 @@ import { border } from './border.ts'
 import { looseGround } from './loose.ts'
 import { centralAt, galleryAt, sideCenterAt } from '../world/model.ts'
 import portals from '../places/bridge/shops/portals.json' with { type: 'json' }
-import { inMirrors } from '../kit/kit.ts'
 import type { Finishes } from '../kit/streetMaterials'
 
 // Preserve the passage silhouette and crossfall in reflections, without
@@ -222,7 +221,6 @@ export function bridgeGround(scene: T.Scene, m: Finishes, deck: Deck) {
     const geo = bed(centre, centre ? 13.48 : 12.8, deck)
     const mesh = new T.Mesh(geo, centre ? m.paving : m.street)
     mesh.layers.set(closeGround)
-    inMirrors(mesh)
     mesh.receiveShadow = true
     scene.add(mesh)
     if (!centre) aggregate(scene, geo)

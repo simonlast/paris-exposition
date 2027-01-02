@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { closeCity, inMirrors } from '../../kit/kit.ts'
+import { closeCity } from '../../kit/kit.ts'
 import type { Gilding } from '../../kit/gilding.ts'
 import { seineFrame } from '../../archive/surveys/bridgeSurvey.ts'
 import { keyCasting } from './keyCasting.ts'
@@ -146,7 +146,6 @@ export function attachAllegories(scene: T.Scene, material: T.Material, figures: 
   mesh.position.copy(seineFrame)
   mesh.scale.setScalar(seineFrame.scale)
   mesh.layers.set(closeCity)
-  inMirrors(mesh)
   mesh.castShadow = mesh.receiveShadow = true
   scene.add(mesh)
 }

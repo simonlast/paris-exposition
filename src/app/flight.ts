@@ -14,7 +14,6 @@ import {
   walkable,
   walkingEye,
   walkStep,
-  type Place,
   type Spot,
   type View,
 } from '../world/model.ts'

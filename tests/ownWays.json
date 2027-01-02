@@ -1,8 +1,7 @@
 {
   "levels of its own (LOD, Tiers, Crowd)": {},
   "copies chosen by the page": {
-    "src/plants/treeCrown.ts": 2,
-    "src/renderer/glass.ts": 1
+    "src/plants/treeCrown.ts": 2
   },
   "does something of its own when drawn": {},
   "draws a part of a shape": {},

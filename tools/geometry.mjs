@@ -88,16 +88,16 @@ try {
     (o) => o.isInstancedMesh && (o.material === m.secondaryGlass || o.userData.shopGlass),
   )
   const panes = glazed.reduce((sum, o) => sum + o.count, 0)
-  const sheets = shopWindows(full, m.secondaryGlass, m.smudge, m.daylight)
+  const { planesOf } = await mod('renderer/reflections')
+  const shiny = shopWindows(full, m.secondaryGlass, m.shopPane)
   // The pavilions add large sheets taken out of their own shapes.
-  const mirrored = sheets.reduce((sum, s) => sum + s.panes.length, 0)
+  const mirrored = shiny.length
   assert.ok(mirrored > panes, 'Pavilion windows without a reflection')
-  const bent = Object.values(m.bent).map((b) => b.material)
   const dull = []
   full.updateMatrixWorld(true)
   full.traverse((o) => {
     const glass = o.material
-    if (!o.isMesh || !glass?.transparent || glass.name === 'shop window' || bent.includes(glass)) return
+    if (!o.isMesh || !glass?.transparent || glass.name === 'shop window') return
     if (glass.map || glass.alphaTest || !(glass.opacity < 0.5) || glass.roughness > 0.6) return
     const box = new T.Box3().setFromObject(o),
       size = box.getSize(new T.Vector3())
@@ -109,18 +109,10 @@ try {
     )
   })
   console.log(
-    `${panes} shop panes and ${mirrored - panes} pavilion faces in ${sheets.length} planes, ${bent.length} bent windows`,
+    `${panes} shop panes and ${mirrored - panes} pavilion faces in ${planesOf(shiny).length} planes`,
   )
   assert.deepEqual(dull, [], 'Panes without a reflection')
-  // A ray entering the transom from the west cannot come back to this row.
-  const { reflectedCity } = await mod('kit/kit')
   scene.updateMatrixWorld()
-  const western = scene.children.filter(
-    (o) => o.isMesh && o.layers.isEnabled(2) && o.layers.isEnabled(reflectedCity),
-  )
-  assert.ok(western.length > 0)
-  for (const mesh of western)
-    assert.ok(new T.Box3().setFromObject(mesh).max.x < 0, 'Reflected western row crossed the axis')
   // The lowered southern return must meet the crown and the far pier.
   // A test along just the two openings misses the slit behind the last rib.
   const ray = new T.Raycaster()

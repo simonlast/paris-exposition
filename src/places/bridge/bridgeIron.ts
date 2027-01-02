@@ -15,7 +15,7 @@ import {
 } from '../../archive/surveys/bridgeSurvey.ts'
 import { ironDatum, ironPitch, lampCentres, lampSeat } from '../../world/bridgeLamps.ts'
 export { ironDatum, ironPitch, lampCentres, lampSeat }
-import { closeCity, inMirrors } from '../../kit/kit.ts'
+import { closeCity } from '../../kit/kit.ts'
 
 // Ends of the rail, by station.
 export const railLimit = 55.8
@@ -2536,7 +2536,6 @@ export function attachIron(scene: T.Scene, layers: T.BufferGeometry[]) {
       mesh.receiveShadow = true
       mesh.castShadow = true
       mesh.layers.set(layer)
-      inMirrors(mesh)
       scene.add(mesh)
       registerRigid(mesh)
     }

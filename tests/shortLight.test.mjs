@@ -5,8 +5,6 @@ import '../src/renderer/plainLight.ts'
 
 const { skyExposure } = await import('../src/renderer/shelter.ts')
 const { bounceLight, bounceUniforms, plainReflection } = await import('../src/renderer/bounce.ts')
-const { reflectCamera } = await import('../src/renderer/riverCamera.ts')
-const { lasting, softer } = await import('../src/marquetry/joined.ts')
 
 test('light that was traced ahead is darkened by the hollows that a statue has in a picture of its own', () => {
   const traced = skyExposure.slice(skyExposure.indexOf('#ifdef SOFT_READ'))
@@ -21,15 +19,6 @@ test('what is smooth asks what stands on the side it mirrors, and only that', ()
   // It reads nothing that the traced light doesn't declare.
   for (const [, name] of plainReflection.matchAll(/\b(bounced)\(/g))
     assert.ok((bounceUniforms + bounceLight).includes(`vec4 ${name}(`))
-})
-test("the river's mirror keeps what it draws with, and its shapes are as exact as asked", () => {
-  const mirror = new T.PerspectiveCamera(),
-    eye = new T.PerspectiveCamera(55, 1.6, 0.1, 3000)
-  eye.position.set(0, 30, 40)
-  eye.updateMatrixWorld()
-  reflectCamera(eye, mirror)
-  assert.ok(lasting.has(mirror))
-  assert.ok(softer.get(mirror) >= 1)
 })
 test('the matt half of the sky is kept, or places without traced light stand in the dark', () => {
   const mirror = T.ShaderChunk.lights_physical_pars_fragment.split('void plainMirror(')[1]

@@ -1,10 +1,74 @@
-import { aroundGLSL, aroundUniforms } from './around.ts'
+import * as T from 'three'
+import type { Shiny } from './reflections.ts'
+
+const waters: Shiny[] = []
+/**
+ * Tells of a piece of still water, in world space, so that it gets a mirror (reflections.ts). `sunk`: so far below the
+ * sheet at the rim that it is drawn on.
+ */
+export function addWater(shape: T.BufferGeometry, place: T.Matrix4, sunk = 0) {
+  const { position } = shape.attributes
+  const at = Array.from({ length: position.count }, (_, i) =>
+    new T.Vector3().fromBufferAttribute(position, i).applyMatrix4(place),
+  )
+  // A fountain with steps has water at several heights.
+  const levels: T.Vector3[][] = []
+  for (const p of at) {
+    const same = levels.find(([q]) => Math.abs(q.y - p.y) < 0.05)
+    if (same) same.push(p)
+    else levels.push([p])
+  }
+  for (const own of levels) {
+    const top = Math.max(...own.map(({ y }) => y)),
+      level = top - sunk
+    const piece = outlineOf(own.map(({ x, z }) => [x, z])).map(([x, z]) => new T.Vector3(x, level, z))
+    if (piece.length < 3) continue
+    waters.push({
+      normal: new T.Vector3(0, 1, 0),
+      offset: level,
+      pieces: [piece],
+      stepped: 0.05,
+      // The ground has no hole where a sunken basin lies, and slabs have no sides to be seen from below.
+      rim: sunk ? sunk + 0.04 : 0,
+      sends: 0.02,
+      astray: 0.016,
+    })
+  }
+}
+/** All still water of a scene. */
+export function stillWaters(scene: T.Scene) {
+  scene.updateMatrixWorld()
+  scene.traverse((o) => {
+    if (o instanceof T.Mesh && o.name === 'Still water')
+      addWater(o.geometry, o.matrixWorld, o.material.uniforms.basin.value.y)
+  })
+  return waters
+}
+type P = [x: number, z: number]
+/** The outline of points on a plane, without dents. */
+export function outlineOf(points: P[]) {
+  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const half = (list: P[]) => {
+    const line: P[] = []
+    for (const p of list) {
+      while (line.length > 1) {
+        const [a, b] = [line[line.length - 2], line[line.length - 1]]
+        if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 1e-6) break
+        line.pop()
+      }
+      line.push(p)
+    }
+    return line.slice(0, -1)
+  }
+  return [...half(sorted), ...half(sorted.reverse())]
+}
 
 // The look of every still pool: what it mirrors, how strongly, and what shows below.
 // Seen from low down water is a mirror. Looking down at your feet you see the bottom.
-export const waterUniforms = { ...aroundUniforms, breeze: { value: 0 } }
+export const waterUniforms = { breeze: { value: 0 } }
 
-export const waterGLSL = `${aroundGLSL}
+/** Goes after the mirrors (`mirrorsFor` in reflections.ts). */
+export const waterGLSL = `
   uniform float breeze;
   float waterDice(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
   float waterNoise(vec2 p){
@@ -21,15 +85,6 @@ export const waterGLSL = `${aroundGLSL}
     float n=waterNoise(k);
     vec2 slope=vec2(waterNoise(k+vec2(e,0.)),waterNoise(k+vec2(0.,e)))-n;
     return normalize(vec3(slope/e*(.00035+.004*breath),1.).xzy);
-  }
-  // Beyond the reach of the pictures, and until the first one is there: the sky given, over
-  // trees whose soft crowns reach about as high as \`crowns\`. An even green up to the middle of
-  // the sky looked like paint.
-  vec3 waterPlain(vec3 ray,vec3 sky,float crowns){
-    float turn=atan(ray.x,ray.z),rise=ray.y/max(.001,length(ray.xz));
-    vec2 p=vec2(turn*14.,rise*34.);
-    float leaves=.55*waterNoise(p)+.3*waterNoise(p*2.3+3.)+.15*waterNoise(p*6.);
-    return mix(.1*sky+vec3(.022,.028,.014),sky,smoothstep(-.08,.1,rise-2.*crowns*leaves));
   }
   // \`look\` runs from the eye to the water, \`lit\` is what a white floor would send back
   // and \`murk\` the color of deep water here.

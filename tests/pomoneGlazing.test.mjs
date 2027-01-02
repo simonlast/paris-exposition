@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import * as T from 'three'
 import { createServer } from 'vite'
 import { OBB } from 'three/addons/math/OBB.js'
-import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { closeCity } from '../src/kit/kit.ts'
 import { insidePomone, pomone } from '../src/places/pomone/pomone.ts'
 import { pomoneHall } from '../src/places/pomone/pomoneHall.ts'
 import { parisLight } from '../tools/light/photoHours.ts'
@@ -269,7 +269,7 @@ test('Pomone glazing overlays cover five backed panes, leaving the exit open and
   const [surface] = transparent
   assert.equal(surface.count, 5)
   assert.ok(surface.layers.isEnabled(closeCity))
-  assert.ok(!surface.layers.isEnabled(reflectedCity))
+  assert.ok(!surface.layers.isEnabled(closeCity))
   assert.ok(!surface.layers.isEnabled(0))
   const m = new T.Matrix4(),
     ray = new T.Raycaster()

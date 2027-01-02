@@ -737,7 +737,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.poland, polandGarden)
   within(frames.poland, polandFlag)
   const { pool, landing } = sweden
-  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.13, open: true })
+  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.13 })
   water.applyMatrix4(
     new T.Matrix4()
       .makeTranslation((pool.left + pool.right) / 2, 0.07 - landing, (pool.near + pool.far) / 2)
@@ -827,12 +827,10 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
     scene.add(still)
   }
   // The ring of water in Moser's garden, and its canal with the second pool.
-  for (const { level, shape, tiles, seat, alone } of moserWater()) {
+  for (const { level, shape, tiles } of moserWater()) {
     const still = stillWater(1, 1, { tiles })
     still.geometry.dispose()
     still.geometry = shape
-    still.userData.seat = seat
-    still.userData.alone = alone
     still.applyMatrix4(new T.Matrix4().makeTranslation(0, level, 0).premultiply(outerFrames.Moser()))
     scene.add(still)
   }

@@ -10,7 +10,7 @@ import { lampCentres, lampSeat } from '../src/places/bridge/bridgeIron.ts'
 import { groundHeight, rad } from '../src/world/model.ts'
 import { bridgePoint, railOffset } from '../src/archive/surveys/bridgeSurvey.ts'
 import { ordinaryScale } from '../src/world/bridgeLamps.ts'
-import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { closeCity } from '../src/kit/kit.ts'
 
 function closed(geometry) {
   const { position, normal } = geometry.attributes
@@ -90,7 +90,7 @@ test('Rol 751 · finial and three visible side lanterns of the SW standard', () 
   // same lamps.
   for (const part of lamp.children) closed(part.geometry)
   assert.notEqual(lamp.children[1].geometry, lamps[0].children[1].geometry)
-  const mirrors = scene.children.filter((o) => o.layers.isEnabled(reflectedCity))
+  const mirrors = scene.children.filter((o) => o.layers.isEnabled(closeCity))
   assert.equal(mirrors.length, 4)
   for (const mirror of mirrors) {
     const matching = lamps.find((o) => o.position.equals(mirror.position))
@@ -385,7 +385,7 @@ test('Every corner lamp takes the reserved shapes, for the eye and the water', (
   assert.equal(scene.children.length, 4)
   for (const lamp of scene.children) {
     const sw = lamp.position.x < 0 && lamp.position.z > 0
-    for (const layer of [closeCity, reflectedCity]) assert.ok(lamp.layers.isEnabled(layer))
+    for (const layer of [closeCity]) assert.ok(lamp.layers.isEnabled(layer))
     const [, metal, glass] = lamp.children
     assert.ok(metal.geometry === slots[Number(sw)])
     assert.ok(glass.geometry === slots[2])

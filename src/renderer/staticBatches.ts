@@ -1,7 +1,6 @@
 import { castShadows } from './cast.ts'
 import * as T from 'three'
 import { tellSize } from './pictureSize.ts'
-import { deckHidesBox, riverMirrors } from './riverCamera.ts'
 import { eyeCover, type Cover } from './cover.ts'
 import { onLayers } from './onLayers.ts'
 import { paneMasks } from './paneMask.ts'
@@ -246,19 +245,10 @@ function leastFor(renderer: T.WebGLRenderer, camera: T.Camera) {
   return (2 * dots) / (camera.projectionMatrix.elements[5] * rows)
 }
 
-// A picture that several frames share: which part of the things this one draws. What is
-// seen through, and the sky, come last, because they need the rest behind them.
-export type Turn = { part: number; of: number }
-const partOf = (mesh: T.Mesh, of: number) =>
-  [mesh.material].flat().some((m) => m.transparent) || mesh.renderOrder >= 100
-    ? of - 1
-    : Math.floor((((mesh.id * 0x9e3779b1) >>> 0) / 2 ** 32) * of)
-const away: { layers: T.Layers; mask: number }[] = []
-
 const view = new T.Frustum()
 const projection = new T.Matrix4()
 const stood = new T.Vector3()
-export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera, turn?: Turn) {
+export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
   const joined = joinedIn(scene)
   const { children } = scene
   // Shadows first, so that the picture can leave out what is out of view.
@@ -274,7 +264,6 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
       const [beyond] = openings.get(camera) ?? []
       if (beyond) view.planes[4].copy(beyond)
       const visible = paneMasks.get(camera)
-      const water = riverMirrors.has(camera)
       // The same opaque linings that trim shop interiors can hide a
       // complete fixed batch. Mirrors do not share the eye's blockers.
       const walls = eyeOccluders(scene, camera, view)
@@ -307,23 +296,19 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
           mesh.visible = false
         }
       }
-      // Both rows render their opaque supports in the river. Use the
-      // reflected near plane on the water, never the eye's clipping plane.
-      const backings = walls || (water && camera.layers.isEnabled(4) && camera.layers.isEnabled(5))
       hidden = (box, mesh) => {
         // Mirrors ask this of every group of things, so look up only what is used.
-        const backing = backings || walls ? supports.get(mesh) : undefined
+        const backing = walls ? supports.get(mesh) : undefined
         return (
-          (backings && backing && covered(backing, camera, view.planes[5])) ||
+          (walls && backing && covered(backing, camera, view.planes[5])) ||
           (walls && backing && walls.hiddenCast(backing.footprint)) ||
           (walls && walls.hidden(box)) ||
           cover?.hidden(box) ||
           (least && mesh instanceof T.Mesh && seenThrough(mesh)) ||
-          (water && deckHidesBox(camera.position, box)) ||
           (visible && !visible(box))
         )
       }
-      for (const { mesh, bounds, pose, geometry, backing } of candidates(scene)) {
+      for (const { mesh, bounds, pose, geometry } of candidates(scene)) {
         if (!mesh.visible || !mesh.layers.test(camera.layers)) continue
         if (isWatched(mesh)) continue
         if (mesh.children.length || !mesh.matrixWorld.equals(pose ?? identity)) continue
@@ -343,16 +328,6 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
         }
       }
     }
-    if (turn && !casting) {
-      const { part, of } = turn,
-        all = hidden
-      hidden = (box, mesh) => partOf(mesh, of) !== part || all(box, mesh)
-      scene.traverse((mesh) => {
-        if (!(mesh instanceof T.Mesh) || joined?.draws(mesh) || partOf(mesh, of) === part) return
-        away.push({ layers: mesh.layers, mask: mesh.layers.mask })
-        mesh.layers.mask = 0
-      })
-    }
     tellSize(renderer)
     joined?.prepare(camera, hidden, casting)
     // What casts may be on any layer.
@@ -361,8 +336,6 @@ export function renderStatic(renderer: T.WebGLRenderer, scene: T.Scene, camera: 
   } finally {
     scene.children = children
     joined?.done()
-    for (const { layers, mask } of away) layers.mask = mask
-    away.length = 0
     for (const mesh of restore) mesh.visible = true
     restore.length = 0
   }
