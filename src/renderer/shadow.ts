@@ -6,6 +6,7 @@ import * as T from 'three'
 import { castShadows } from './cast.ts'
 import { byParts, leavesOut, softer, type joinParts } from './joined.ts'
 import { lightKept } from '../light/name.ts'
+import { squaresNext } from './farShade.ts'
 import { plainSun } from './plainLight.ts'
 import { roomsAround } from '../light/roomEyes.ts'
 import { outline } from '../world/fair.ts'
@@ -250,8 +251,9 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   let underWay = new Set<number>()
   const come: { i: number; depths: Uint16Array<ArrayBuffer> }[] = []
   let filled = 0
-  // The only ones that are wanted for now, if not all are.
-  let only: Set<number> | undefined,
+  // Those whose shade is in view, the nearest first, and whether nothing else is wanted for now.
+  let seen: number[] = [],
+    noOther = false,
     atOnce = 1
   const write = depthPainter()
   const square = ({ part, x, y }: Tile) => ({
@@ -259,7 +261,10 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     y: (parts[part].from + y * parts[part].height) * siteSize,
     size: siteSize / parts[part].wide,
   })
-  /** Fetch what is nearest, and write one tile a frame, or more behind a shut door. */
+  /**
+   * Fetch what is in view, all of it at once, and only then what is nearest besides. Write one tile a frame,
+   * or more behind a shut door.
+   */
   function fill(renderer: T.WebGLRenderer, eye: T.Vector3, asked: boolean[]) {
     filled = performance.now()
     for (const next of come.splice(0, atOnce)) {
@@ -272,11 +277,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
       .map((tile, i) => ({ i, away: tile.middle.distanceTo(eye) + 1e4 * tile.part }))
       .filter(({ i }) => !asked[i])
     if (!left.length) return false
-    left.sort((a, b) => a.away - b.away)
-    for (const { i } of left) {
-      if (only && !only.has(i)) continue
-      if (underWay.size >= 6) break
-      if (underWay.has(i)) continue
+    for (const i of squaresNext(left, seen, underWay, noOther)) {
       underWay.add(i)
       made!.tile(i).then(
         (depths) => {
@@ -505,13 +506,16 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     fromFiles: () => !!written,
     step,
     /**
-     * Fetch no other tiles from the files until this is called again without any, and write so many of
-     * them with each frame.
+     * Tells which tiles are in view, the nearest first. They come from the files before all others, and with
+     * `only` nothing else does. So many are written with each frame.
      */
-    only(some?: number[], most = 1) {
-      only = some && new Set(some)
+    first(some: number[], only = false, most = 1) {
+      seen = some
+      noOther = only
       atOnce = most
     },
+    /** Whether tiles are still to come from the files. */
+    comes: () => !!written && !written.every(Boolean),
     map,
     squares: () => tiles.map((tile) => ({ ...square(tile), done: tile.done > 0 })),
   }

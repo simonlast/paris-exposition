@@ -43,7 +43,7 @@ const at = (dial: number) => ({
   pictures: 7e8 * Math.max(1, dial),
   /**
    * All that anybody in the fair (`within`) needs of what is so many metres away or more comes in the first half
-   * minute and stays: 1.6 GB, 330 MB on the line. Twice as fine from twice as far off is as much.
+   * minute and stays: 1.6 GB, some 200 MB on the line. Twice as fine from twice as far off is as much.
    */
   from: 90 * dial,
   /** Every picture takes in so many bytes of shapes, whether one moves or stands. */

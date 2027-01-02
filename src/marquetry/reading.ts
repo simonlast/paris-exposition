@@ -189,8 +189,11 @@ export function readingApart(
     free: () => way,
     /** Puts the first pictures of these places on the shelf while nothing else is asked for. */
     near: (files: string[]) => post({ near: files.map(whole) }),
-    /** Fetch so many bytes of the roughest steps while nothing else is asked for. */
-    ahead: (bytes: number) => post({ ahead: bytes }),
+    /**
+     * Puts all that is off by so many metres without it on the shelf, while nothing else is asked for, and before
+     * that these files into the browser's store.
+     */
+    ahead: (metres: number, files: string[] = []) => post({ ahead: metres, whole: files.map(whole) }),
     /** Only what is asked for from now on is fetched, until it is told that the rest may go on. */
     alone: (on: boolean) => post({ alone: on }),
     /** Fetches nothing more that nobody asked for, until it is told to go on. */

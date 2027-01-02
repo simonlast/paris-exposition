@@ -45,7 +45,8 @@ async function apart(many, packs, spoil = (bytes) => bytes, keep = undefined) {
     }),
   })
   const waiting = new Map()
-  const asked = []
+  const asked = [],
+    sent = []
   let under = 0
   const readers = Array.from({ length: many }, () => {
     const obey = steps({
@@ -59,7 +60,10 @@ async function apart(many, packs, spoil = (bytes) => bytes, keep = undefined) {
             : 'block' in need
               ? await library.block(need.file, need.block)
               : await library.at(need.where).source(need.from, need.to)
-        obey({ got: need.need, bytes: spoil(bytes) })
+        // A port gives a copy.
+        const copy = structuredClone(spoil(bytes))
+        if (!('head' in need)) sent.push(copy)
+        obey({ got: need.need, bytes: copy })
       },
       give: (id, read) => waiting.get(id)(read?.pieces),
       unpack,
@@ -77,7 +81,7 @@ async function apart(many, packs, spoil = (bytes) => bytes, keep = undefined) {
       waiting.set(ids, (pieces) => (share.done(where), done(pieces)))
       readers[share.give(where)]({ read: ids++, where, step })
     })
-  return { library, readers, read, asked, under: () => under }
+  return { library, readers, read, asked, sent, under: () => under }
 }
 const stepsOf = ({ library }) =>
   library.all().flatMap((where) => {
@@ -167,4 +171,13 @@ test('What was read stays, but of the blocks it was in only a quarter as much', 
   assert.ok(once.length < 1.5 * each, `${once.length} for ${each}`)
   // All of them would fit.
   assert.ok((await blocksAsked()).length > each / 4)
+})
+
+test('What came over the line is let go of as soon as it is read', async () => {
+  const all = await apart(2, true)
+  const steps = stepsOf(all)
+  // Two readers may wait for the same block, which the library then asks for once.
+  assert.ok((await Promise.all(steps.map(({ where, step }) => all.read(where, step)))).every(Boolean))
+  assert.ok(all.sent.length > 10)
+  assert.ok(all.sent.every(({ buffer }) => buffer.detached))
 })

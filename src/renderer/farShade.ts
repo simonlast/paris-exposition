@@ -5,6 +5,29 @@ import type { Answer, Ask } from '../marquetry/depth.worker.ts'
 /** Metres from the eye beyond which a square of the large shadow map may be rough at first. */
 export const shadeNear = 200
 
+// So many squares come side by side that nobody sees yet.
+const unseen = 6
+
+/**
+ * Which of the squares that are still missing are asked for now: all whose shade is in view, in their
+ * order, and while none of those is missing a few of the others, the nearest first. With `only` none of those.
+ */
+export function squaresNext(
+  missing: { i: number; away: number }[],
+  seen: number[],
+  underWay: Set<number>,
+  only = false,
+) {
+  const lacks = new Set(missing.map(({ i }) => i))
+  const first = [...new Set(seen)].filter((i) => lacks.has(i))
+  if (first.length || only) return first.filter((i) => !underWay.has(i))
+  return [...missing]
+    .sort((a, b) => a.away - b.away)
+    .filter(({ i }) => !underWay.has(i))
+    .slice(0, Math.max(0, unseen - underWay.size))
+    .map(({ i }) => i)
+}
+
 /**
  * The squares of the large shadow map from files, first a rough picture of each. All rough ones
  * come in one small file, so nothing far away is ever without its shade, and the line is free for what
@@ -27,13 +50,14 @@ export function shadeFromFiles(files: string[], rough: string) {
   // Those that are in the map or about to be, and of those the ones in full.
   let there = new Set<number>(),
     fine = new Set<number>()
-  // Full squares that were asked for before anything was drawn.
+  // Full squares that were asked for before the map itself asks, and those that it waits for.
+  const asked = new Set<number>()
   const ahead = new Map<number, ReturnType<typeof full>>()
   return {
     /** Fetches these in full before they are asked for one by one. */
     expect(squares: number[]) {
       for (const i of squares) {
-        if (ahead.has(i) || fine.has(i)) continue
+        if (ahead.has(i) || asked.has(i) || fine.has(i)) continue
         const one = full(i)
         // Whoever asks for it hears what went wrong.
         one.catch(() => {})
@@ -46,7 +70,8 @@ export function shadeFromFiles(files: string[], rough: string) {
       const one = ahead.get(i) ?? full(i)
       // Its numbers are given away with the first use.
       ahead.delete(i)
-      const depths = await one
+      asked.add(i)
+      const depths = await one.finally(() => asked.delete(i))
       now.add(i)
       whole.add(i)
       return depths
