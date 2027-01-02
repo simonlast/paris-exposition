@@ -151,7 +151,7 @@ test('What nobody wants any more is taken off the line, but not what others wait
   await soon()
   waits.drop()
   alone.drop()
-  await assert.rejects(alone.bytes, Dropped)
+  await assert.rejects(alone.bytes, { name: 'AbortError' })
   await assert.rejects(waits.bytes, Dropped)
   await soon()
   two[0].drop()
