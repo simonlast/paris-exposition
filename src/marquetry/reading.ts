@@ -70,7 +70,8 @@ export function readingApart(
     if ('complete' in data) return void (data.complete === places && complete())
     if ('there' in data) return void (data.there === places && (complete(), arrived()))
     if ('opened' in data) return hand({ all: data.opened, late: data.late, room: data.room })
-    if ('filled' in data) return fill(data.filled)
+    if ('filled' in data)
+      return data.filled ? fill(data.filled) : noFill(Error('The other half did not come'))
     const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
     waiting.delete(id)
@@ -134,9 +135,9 @@ export function readingApart(
     reads,
     /** The first file with its heads unpacked, which the worker needs as well. */
     opened,
-    /** Takes the other half of it, and gives the first file without gaps. */
-    fill(half: Uint8Array<ArrayBuffer>) {
-      post({ half }, [half.buffer])
+    /** Fetches the other half of it, and gives the first file without gaps. */
+    fill(half: string) {
+      post({ half: whole(half) })
       return filled
     },
     /** What the first view needs of each shape, once `expect` was told. */

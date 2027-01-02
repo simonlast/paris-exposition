@@ -48,11 +48,11 @@ export async function inTurns<R>(work: Turns<R>, most = 30): Promise<R> {
  * and then nobody else has a turn. So it asks this in between, which only gives something to wait
  * for once `most` milliseconds are over.
  */
-export function resting(most = 30) {
+export function resting(most: number | (() => number) = 30) {
   let since = performance.now(),
     pause: Promise<void> | undefined
   return () => {
-    if (performance.now() - since >= most)
+    if (performance.now() - since >= (typeof most === 'number' ? most : most()))
       pause ??= turn().then(() => {
         since = performance.now()
         pause = undefined

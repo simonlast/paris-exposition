@@ -274,7 +274,7 @@ export async function world(
     if (!thrifty) apart.ahead((quality.ahead * quality.error) / (viewHeight * 0.96), shadeFiles)
     // What neither shows from the gate nor stands near it comes once the first view is there. Whoever
     // begins elsewhere, or draws without the card's lists, needs all of it now.
-    const bringRest = () => again(() => unzipBeside(half)).then(apart.fill)
+    const bringRest = () => apart.fill(half)
     const waits = late.length > 0 && fromTheGate && byWebGPU && !probe?.lists
     const start = late.length && !waits ? await bringRest() : all
     const library = await openLibrary((i) => (i ? unzip(pieces[i]) : Promise.resolve(start)), {
@@ -547,7 +547,11 @@ export async function world(
             stale.push(...keptShadows)
             probe?.mark?.('shapes out of sight there')
           })
-          .catch((error) => console.warn('What is out of sight from the gate did not come', error))
+          .catch((error) => {
+            // Nobody has to wait for what doesn't come.
+            gaps = false
+            console.warn('What is out of sight from the gate did not come', error)
+          })
     }
   }
   await turn()
@@ -1337,7 +1341,8 @@ export async function world(
   if (stays) stillLast = stays.holds
   let coveredFor: string | undefined
   const placeLacks = () => {
-    if (joined?.landing()) return 'shapes'
+    // Of a shape that is out of sight from the gate nobody knows that it is missing before the list of them is there.
+    if (gaps || joined?.landing()) return 'shapes'
     if (circleShut) return 'shade'
   }
   let earlier: Parameters<typeof draw> | undefined,

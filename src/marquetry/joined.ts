@@ -2746,6 +2746,29 @@ export function* joining(
   let awaited: Awaited[] = []
   // Whether nothing shines through it, and its shader leaves every vertex in its place.
   const hides = (group: Group) => group.solid && group.sheet!.layout.fields[0].type === 'float'
+  /**
+   * How far the nearest copy of something that is yet to come stands from a point. What travels keeps its order, and
+   * of what has many copies one is always near.
+   */
+  function awayOf(
+    { place, copies: { data, from, step, many, travels } }: Awaited,
+    { x, y, z }: T.Vector3,
+  ) {
+    if (travels || many > 64) return 0
+    const all = place.cuts.reduce((sum, { box }) => sum.union(box), new T.Box3())
+    const middle = all.getCenter(new T.Vector3()),
+      reach = all.getBoundingSphere(new T.Sphere()).radius
+    let least = Infinity
+    for (let i = 0, k = from; i < many; i++, k += step) {
+      const at = (r: number) =>
+        data[k + r] * middle.x +
+        data[k + r + 1] * middle.y +
+        data[k + r + 2] * middle.z +
+        data[k + r + 3]
+      least = Math.min(least, Math.hypot(at(0) - x, at(4) - y, at(8) - z) - stretchOf(data, k) * reach)
+    }
+    return least
+  }
   /** What has no shape in `laid` yet joins the group once it has (`fillIn`). */
   function exchange(
     group: Group,
@@ -2875,52 +2898,68 @@ export function* joining(
     const mine = awaited
     awaited = []
     const found = new Map<Place, Promise<Shape>>()
-    // Somebody walks by now, so it takes little of each picture.
-    const rest = resting(3)
-    const byGroup = new Map<Group, Awaited[]>()
-    for (const one of mine) {
-      const some = byGroup.get(one.group)
-      if (some) some.push(one)
-      else byGroup.set(one.group, [one])
+    // Somebody walks by now, so it takes little of each picture, unless nobody sees them.
+    const rest = resting(() => (covered ? 12 : 3))
+    type Joins = { copies: Stood[]; before: number; begins: Map<Item, { copy: number; thing: number }> }
+    const byGroup = new Map<Group, Joins>()
+    const join = (group: Group, { copies, begins }: Joins) => {
+      byGroup.delete(group)
+      if (!copies.length) return
+      const at = chooser!.join(group.number!, copies, hides(group), stillIn(group))
+      for (const [item, { copy, thing }] of begins)
+        travellers.set(item, { group: group.number!, copy: at + copy, thing })
+      if (begins.size) travel()
     }
-    for (const [group, some] of byGroup) {
-      let copies: Stood[] = [],
-        before = 0
-      const begins = new Map<Item, { copy: number; thing: number }>()
-      const join = () => {
-        if (!copies.length) return
-        const at = chooser!.join(group.number!, copies, hides(group), stillIn(group))
-        for (const [item, { copy, thing }] of begins)
-          travellers.set(item, { group: group.number!, copy: at + copy, thing })
-        if (begins.size) travel()
-        begins.clear()
-        copies = []
-        before = 0
-      }
-      for (const { place, ready, item, thing, copies: one } of some) {
-        const pause = rest()
-        if (pause) await pause
-        if (item.gone || !shown.has(group)) continue
-        const { later, source } = ready
-        if (!found.has(place))
-          found.set(place, store!.add(later!(), source, place.everywhere, massOf(place), place.rough))
-        const shape = await found.get(place)!
-        // Somebody may have taken it out meanwhile.
-        if (item.gone || !shown.has(group)) continue
-        item.held = shape
-        if (!one.travels) stand({ ...one, shape })
-        else if (!begins.has(item)) begins.set(item, { copy: before, thing })
-        copies.push({ ...one, shape })
-        before += one.many
-        if (before > portion) join()
-      }
-      join()
+    const joinAll = () => byGroup.forEach((joins, group) => join(group, joins))
+    const add = ({ place, ready: { later, source } }: Awaited) => {
+      if (!found.has(place))
+        found.set(place, store!.add(later!(), source, place.everywhere, massOf(place), place.rough))
+      return found.get(place)!
     }
+    // What stands where somebody is, or is going, comes first.
+    let wasNear = false,
+      to: T.Vector3 | undefined,
+      left: (Awaited & { away: number })[] = mine.map((one) => ({ ...one, away: 0 })),
+      next = 0
+    const order = () => {
+      to = going?.to ?? soon.last
+      left = left.slice(next).map((one) => ({ ...one, away: awayOf(one, to!) }))
+      left.sort((a, b) => a.away - b.away)
+      next = 0
+    }
+    order()
+    while (next < left.length) {
+      const pause = rest()
+      if (pause) await pause
+      if (to !== (going?.to ?? soon.last)) order()
+      const mine = left[next++]
+      const { group, item, thing, copies: one, away } = mine
+      // All that stands near is drawn before the first thing far away is taken in.
+      if (away > near && wasNear) joinAll()
+      wasNear = away <= near
+      if (item.gone || !shown.has(group)) continue
+      // Each is read elsewhere, so some are on their way at once.
+      for (const other of left.slice(next, next + 32)) if (!other.item.gone) add(other).catch(() => {})
+      const shape = await add(mine)
+      // Somebody may have taken it out meanwhile.
+      if (item.gone || !shown.has(group)) continue
+      item.held = shape
+      if (!byGroup.has(group)) byGroup.set(group, { copies: [], before: 0, begins: new Map() })
+      const joins = byGroup.get(group)!
+      if (!one.travels) stand({ ...one, shape })
+      else if (!joins.begins.has(item)) joins.begins.set(item, { copy: joins.before, thing })
+      joins.copies.push({ ...one, shape })
+      joins.before += one.many
+      if (joins.before > portion) join(group, joins)
+    }
+    joinAll()
     const used = new Set([...shown].flatMap(({ items }) => items.map(({ held }) => held)))
     for (const coming of found.values()) {
       const shape = await coming
       if (!used.has(shape)) store!.remove(shape)
     }
+    // Where somebody has just come to, no view has looked for these yet.
+    if (justLanded()) landed = frames
   }
   // Nothing of a group is left. What it had on the card can go, unless others use it.
   function dissolve(group: Group) {

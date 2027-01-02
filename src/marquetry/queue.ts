@@ -18,6 +18,8 @@ export type How = {
 }
 export type Wanted = {
   bytes: Promise<Uint8Array<ArrayBuffer>>
+  /** How many bytes it will have, as soon as its answer tells, and none if it doesn't come. */
+  long: Promise<number>
   /** How much it is missed by now. */
   rank: (by: number) => void
   /** Nobody wants it any more. */
@@ -42,6 +44,7 @@ type Item = {
   at: number
   /** Whether nobody wants it any more. */
   gone?: boolean
+  told: (long: number) => void
   done: (bytes: Uint8Array<ArrayBuffer>) => void
   failed: (error: unknown) => void
 }
@@ -202,6 +205,8 @@ export function lineOf({
     const part = !!items[0].span,
       open = items[0].open
     const begin = from + trip.count
+    // All had come when it was put back, and a server may answer an empty part with the whole file.
+    if (trip.known && trip.count === trip.long) return
     // What is known of a whole file that broke off is where it goes on.
     const headers: Record<string, string> =
       part || trip.count ? { Range: `bytes=${begin}-${trip.known ? from + trip.long - 1 : ''}` } : {}
@@ -234,7 +239,7 @@ export function lineOf({
       if (open) {
         const told = Number(answer.headers.get('Content-Length'))
         const end = answer.status === 206 ? begin + told : told
-        if (told > 0) trip.long = Math.max(0, Math.min(trip.long, end - from))
+        if (told > 0) items[0].told((trip.long = Math.max(0, Math.min(trip.long, end - from))))
       }
       const reader = (answer.body as ReadableStream<Uint8Array<ArrayBuffer>>).getReader()
       for (;;) {
@@ -265,6 +270,7 @@ export function lineOf({
         at += some.length
       }
     }
+    for (const { span, told } of items) told(span && items.length > 1 ? span[1] - span[0] : all.length)
     if (items.length === 1) return items[0].done(all)
     for (const { span, done } of items)
       done(span ? all.slice(span[0] - from, span[1] - from) : all.slice())
@@ -290,9 +296,12 @@ export function lineOf({
   return {
     ask(url, by, { span, past = false, open = false } = {}) {
       let item!: Item
+      let told = (_: number) => {}
+      const long = new Promise<number>((done) => (told = done))
       const bytes = new Promise<Uint8Array<ArrayBuffer>>((done, failed) => {
-        item = { url, span, past, open, by, at: asked++, done, failed }
+        item = { url, span, past, open, by, at: asked++, told, done, failed }
       })
+      bytes.catch(() => told(0))
       // Two that want the same whole file get it in one go.
       const same = (one: Item | Trip) =>
         one.url === url && !span && !(isTrip(one) ? one.items[0] : one).span
@@ -304,6 +313,7 @@ export function lineOf({
       plan()
       return {
         bytes,
+        long,
         rank(by) {
           if (by === item.by) return
           item.by = by
@@ -380,6 +390,10 @@ export function lineAt(port: MessagePort): Line {
       say({ ask: id, url, by, ...how })
       return {
         bytes,
+        long: bytes.then(
+          ({ length }) => length,
+          () => 0,
+        ),
         rank: (by) => say({ rank: id, by }),
         drop: () => say({ drop: id }),
       }

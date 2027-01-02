@@ -1,4 +1,4 @@
-import type { Line, Span } from './queue.ts'
+import type { Line, Span, Wanted } from './queue.ts'
 import type { Shelf } from './shelf.ts'
 
 // A browser keeps no file in its own store that would take more than an eighth of it, some 40 MB.
@@ -120,17 +120,29 @@ export const inLine =
     const url = String(input),
       range = /(\d+)-/.exec(new Headers(headers).get('Range') ?? '')
     let next = range ? Number(range[1]) : 0
+    const coming: (Wanted & { full?: boolean })[] = []
     const ask = () => {
       const span: Span = [next, (next += part)]
-      const one = line.ask(url, by(span[0]), { span, past: cache === 'no-store', open: true })
+      const one: (typeof coming)[number] = line.ask(url, by(span[0]), {
+        span,
+        past: cache === 'no-store',
+        open: true,
+      })
       one.bytes.catch(() => {})
-      return one
+      coming.push(one)
+      void one.long.then((long) => ((one.full = long === part), more()))
     }
-    // The next is asked for before one is there, as an answer takes a journey.
-    const coming = [ask(), ask()]
+    // The next is asked for before one is there, as an answer takes a journey, but not before it is known that the
+    // file goes on.
+    const more = () => {
+      if (coming.length === 1 && coming[0].full && !signal?.aborted) ask()
+    }
     const stop = () => coming.forEach((one) => one.drop())
     signal?.addEventListener('abort', stop)
-    const first = await coming[0].bytes
+    ask()
+    // To whoever reads it is an answer that was given up, as `fetch` has it.
+    const why = (error: unknown) => (signal?.aborted ? signal.reason : error)
+    const first = await coming[0].bytes.catch((error) => Promise.reject(why(error)))
     const body = new ReadableStream<Bytes>({
       start(out) {
         const go = async () => {
@@ -138,14 +150,16 @@ export const inLine =
             if (bytes.length) out.enqueue(bytes)
             coming.shift()
             // Only the last one is shorter.
-            if (bytes.length < part || signal?.aborted) break
-            coming.push(ask())
+            if (bytes.length < part) break
+            if (signal?.aborted) throw signal.reason
+            more()
+            if (!coming.length) ask()
           }
           stop()
           out.close()
         }
         // What has come but was not read by then is lost with it, and comes step by step.
-        go().catch((error) => out.error(error))
+        go().catch((error) => out.error(why(error)))
       },
       cancel: stop,
     })

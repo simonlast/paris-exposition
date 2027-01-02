@@ -16,11 +16,12 @@ function server(t, { parts = true } = {}) {
       out
     const body = new ReadableStream({ start: (to) => void (out = to) })
     const one = { url, from, to, cache, over: false, asked: headers.Range }
-    one.send = (many = to - at) => {
+    /** With `open` it doesn't say yet that this was all. */
+    one.send = (many = to - at, open = false) => {
       const end = Math.min(to, at + many)
       out.enqueue(file.slice(at, end))
       at = end
-      if (at === to) ((one.over = true), out.close())
+      if (at === to && !open) ((one.over = true), out.close())
     }
     one.fail = () => ((one.over = true), out.error(TypeError('broken')))
     signal.addEventListener(
@@ -90,6 +91,21 @@ test('The least missed breaks off for what is missed much more, and goes on wher
   await like.bytes
   same(await old.bytes, 0, 2000)
   assert.deepEqual([requests[3].url, requests[3].asked], ['old', 'bytes=500-1999'])
+})
+
+test('One that breaks off when all of it has come is not asked for again', async (t) => {
+  const requests = server(t)
+  const line = lineOf({ flight: 1000, fills: 0 })
+  const little = line.ask('little', 1, { span: [0, 900] })
+  await soon()
+  requests[0].send(900, true)
+  await soon()
+  const much = line.ask('much', 100, { span: [0, 900] })
+  await soon()
+  requests[1].send()
+  same(await much.bytes, 0, 900)
+  same(await little.bytes, 0, 900)
+  assert.deepEqual(names(requests), ['little', 'much'])
 })
 
 test('All that was asked for before a leap steps back together', async (t) => {
