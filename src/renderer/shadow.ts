@@ -251,8 +251,8 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
   let underWay = new Set<number>()
   const come: { i: number; depths: Uint16Array<ArrayBuffer> }[] = []
   let filled = 0
-  // Those whose shade is in view, the nearest first, and whether nothing else is wanted for now.
-  let seen: number[] = [],
+  // Those that come before all others, list by list, and whether nothing else is wanted for now.
+  let before: number[][] = [],
     noOther = false,
     atOnce = 1
   const write = depthPainter()
@@ -262,7 +262,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     size: siteSize / parts[part].wide,
   })
   /**
-   * Fetch what is in view, all of it at once, and only then what is nearest besides. Write one tile a frame,
+   * Fetch what is close by, then what is in view, and only then what is nearest besides. Write one tile a frame,
    * or more behind a shut door.
    */
   function fill(renderer: T.WebGLRenderer, eye: T.Vector3, asked: boolean[]) {
@@ -277,7 +277,7 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
       .map((tile, i) => ({ i, away: tile.middle.distanceTo(eye) + 1e4 * tile.part }))
       .filter(({ i }) => !asked[i])
     if (!left.length) return false
-    for (const i of squaresNext(left, seen, underWay, noOther)) {
+    for (const i of squaresNext(left, before, underWay, noOther)) {
       underWay.add(i)
       made!.tile(i).then(
         (depths) => {
@@ -506,11 +506,11 @@ function siteSun(light: T.DirectionalLight, made?: MadeShade) {
     fromFiles: () => !!written,
     step,
     /**
-     * Tells which tiles are in view, the nearest first. They come from the files before all others, and with
-     * `only` nothing else does. So many are written with each frame.
+     * Tells which tiles come from the files before all others, one list after the other. With `only` nothing
+     * else does. So many are written with each frame.
      */
-    first(some: number[], only = false, most = 1) {
-      seen = some
+    first(some: number[][], only = false, most = 1) {
+      before = some
       noOther = only
       atOnce = most
     },

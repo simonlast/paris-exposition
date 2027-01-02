@@ -32,6 +32,7 @@ export type Ask =
   | { pause: boolean }
   /** Whether what is asked for from now on has the line for itself (`fetcher`). */
   | { alone: boolean }
+  | { beside: boolean }
   /** Places that somebody may go to next. */
   | { near: string[] }
   /** Somebody goes to a place that has a file (drawn.ts). They are numbered from 1. */
@@ -305,11 +306,18 @@ const withoutLooks = 14.5 * 2 ** 20
 // beside it, for so many milliseconds at the most: a slow line has to serve those who walk.
 const beside = 6,
   briefly = 3000
+// For whom only a few go.
+const yields = new Set<'looks' | 'another'>()
+function fewer(to: 'looks' | 'another', on: boolean) {
+  if (on) yields.add(to)
+  else yields.delete(to)
+  fetched.atATime(yields.size ? beside : Infinity)
+}
 const inFront: typeof fetch = (url, init = {}) => {
   const from = Number(/\d+/.exec(new Headers(init.headers).get('Range') ?? '')?.[0] ?? 0)
   if (from < withoutLooks) return fetch(url, init)
-  fetched.atATime(beside)
-  setTimeout(() => fetched.atATime(Infinity), briefly)
+  fewer('looks', true)
+  setTimeout(() => fewer('looks', false), briefly)
   return fetch(url, { ...init, priority: 'high' })
 }
 async function outline(file: string) {
@@ -338,7 +346,7 @@ async function outline(file: string) {
     if (!outlines) post({ steps: new Map(), of: 0 })
     console.warn(`No file of outlines: ${error}`)
   } finally {
-    fetched.atATime(Infinity)
+    fewer('looks', false)
     onLine--
   }
 }
@@ -416,6 +424,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     return looks()
   }
   if ('alone' in data) return alone(data.alone)
+  if ('beside' in data) return fewer('another', data.beside)
   if ('pause' in data) return pause(data.pause)
   if ('outlines' in data) return void (data.outlines === true ? restOfThem() : outline(data.outlines))
   if ('rest' in data) return release()

@@ -196,6 +196,8 @@ export function readingApart(
     ahead: (metres: number, files: string[] = []) => post({ ahead: metres, whole: files.map(whole) }),
     /** Only what is asked for from now on is fetched, until it is told that the rest may go on. */
     alone: (on: boolean) => post({ alone: on }),
+    /** Has only a few parts on the line at a time, while something else has to come beside them. */
+    beside: (on: boolean) => post({ beside: on }),
     /** Fetches nothing more that nobody asked for, until it is told to go on. */
     pause: (on: boolean) => post({ pause: on }),
   }
