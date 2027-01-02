@@ -181,6 +181,7 @@ export async function streetMaterials(
     galleryStone,
     brickwork,
     liftwork,
+    italyBrick,
     sevresVeins,
     sevresTiles,
     simultane,
@@ -239,6 +240,7 @@ export async function streetMaterials(
     loader.loadAsync('./south/gallery.webp'),
     loader.loadAsync('./south/brick.webp'),
     loader.loadAsync('./south/lifts.webp'),
+    loader.loadAsync('./patterns/italy-brick.webp'),
     loader.loadAsync('./south/sevres.webp'),
     loader.loadAsync('./south/sevres-floor.webp'),
     displays.simultane ?? loadStock(loader, stockURL, printsURL),
@@ -274,7 +276,8 @@ export async function streetMaterials(
   for (const t of [castNormals, castTone, archNormals, archTone, pierNormals, pierTone]) t.anisotropy = 8
   for (const t of [archNormals, archTone]) t.wrapS = t.wrapT = T.RepeatWrapping
   mosaicFloor.wrapS = mosaicFloor.wrapT = T.RepeatWrapping
-  for (const map of [mosaicFloor, roomCloth]) {
+  italyBrick.wrapS = italyBrick.wrapT = T.RepeatWrapping
+  for (const map of [mosaicFloor, roomCloth, italyBrick]) {
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
   }
@@ -938,6 +941,7 @@ export async function streetMaterials(
     marble,
     gallery,
     brick,
+    italyBrick,
     lifts,
     sevres: sevresMarble(sevresVeins, facade.stone),
     sevresFloor,
