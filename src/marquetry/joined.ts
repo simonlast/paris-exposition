@@ -2256,7 +2256,7 @@ export function* joining(
       const all = planes.slice()
       onlyShadeOf(walker, camera)
       views!.cast ??= chooser!.view(0.1, true, false, 'cast')
-      views!.cast.choose({ ...look, weight: shades, asks: true })
+      views!.cast.choose({ ...look, weight: 1, asks: true })
       planes.set(all)
     } else if (sun && views!.cast) {
       views!.cast.end()
@@ -2268,8 +2268,7 @@ export function* joining(
   // How many pictures a shadow that could be finer waits at least. Whoever has just leapt, or waits for
   // the door, sees the first shadows from what little was there: a tree throws that of a block. So there
   // they are drawn again as soon as the last ones are through.
-  const soonest = () =>
-    unseen || (frames - landed < 300 && !probe?.sameRank) ? 15 : store!.waits() ? 120 : 30
+  const soonest = () => (unseen || (justLanded() && !probe?.sameRank) ? 8 : store!.waits() ? 120 : 30)
   const behindOf = ({ came, short, strain }: Seen['told']) => came > 0 || short || strain > store!.strain
   // Where the eye will be in a moment, if it goes on like this, or where it is known to go.
   const soon = { at: new T.Vector3(), last: new T.Vector3(NaN), step: new T.Vector3(), moves: false }
@@ -2332,8 +2331,6 @@ export function* joining(
     return (alone = so) ? turns : 0
   }
   const waits = () => (probe?.mixed ? 1 / 4 : waiting)
-  // The same for what throws a shadow into that picture, unless another map has the shade meanwhile.
-  const shades = 1 / 4
   // Whoever walks, and whether they are elsewhere since the last picture. The sun's map is drawn
   // before theirs, so that can't be told from `landed` yet.
   let walker: T.PerspectiveCamera | undefined
@@ -3045,8 +3042,8 @@ export function* joining(
     // leaves the pass altogether.
     prepare(camera: T.Camera, hidden: Hidden | undefined, casting: boolean) {
       start.finish()
-      frames++
-      if (frames % 50 === 0) forgetOld()
+      // A picture, and not each pass for it: a mirror or a map of the sun would make every wait shorter.
+      if (isEye(camera) && ++frames % 50 === 0) forgetOld()
       if (travellers.size) travel((casting && isEye(camera)) || fills(camera))
       visitor ??= camera
       chosen = camera
@@ -3437,15 +3434,16 @@ export function* joining(
     repeats: (camera: T.Camera) => views && seenBy(camera).again().told,
     /**
      * Whether a shadow in the picture may still get finer, before anybody sees it. The map is drawn
-     * again every 15 pictures as long as it lacks something, and asks each time. If nothing is on its
-     * way for it by the tenth, there is nothing more to wait for, whatever it may still lack.
-     * After a leap only what throws its shade into the picture counts, whatever else the map still asks for.
+     * again every 8 pictures as long as it lacks something, and asks each time. If nothing is on its
+     * way for it by the sixth, there is nothing more to wait for, whatever it may still lack.
+     * Once somebody has leapt only what throws its shade into the picture counts, and that no longer than the place
+     * is new, whatever else the map still asks for.
      */
     shadeLacks: () =>
       !!views &&
-      (views.cast
+      (landed > -Infinity
         ? castLacks()
-        : store!.brings('sun') || views.sun.told.came > 0 || shadows.since(frames) < 10),
+        : store!.brings('sun') || views.sun.told.came > 0 || shadows.since(frames) < 6),
     /**
      * Whether a shadow in the picture would still be that of a block after a leap. Nothing where nobody has just
      * leapt: then whatever stands close by has to have its outline (`shapeless`).
