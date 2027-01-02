@@ -3,26 +3,23 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as T from 'three'
-import { createServer } from 'vite'
 import { OBB } from 'three/addons/math/OBB.js'
-import { closeCity } from '../src/kit/kit.ts'
 import { insidePomone, pomone } from '../src/places/pomone/pomone.ts'
 import { pomoneHall } from '../src/places/pomone/pomoneHall.ts'
 import { parisLight } from '../tools/light/photoHours.ts'
 import { matches } from '../src/archive/matches.ts'
-import { pomoneReceiver } from '../src/light/walkProbes.ts'
 import { groundHeight, pomoneFront, rad, walkable } from '../src/world/model.ts'
-const capture = (material) => ({ material, street: { map: { value: null }, on: { value: false } } })
 function build() {
   const scene = new T.Scene()
   pomone(scene, {
     stucco: new T.MeshStandardMaterial(),
-    glass: { pomone: capture(new T.ShaderMaterial({ transparent: true, depthWrite: false })) },
+    glass: { pomone: { material: new T.ShaderMaterial({ transparent: true, depthWrite: false }) } },
     bronze: new T.MeshStandardMaterial(),
   })
   scene.updateMatrixWorld()
-  assert.equal(scene.children.length, 1)
-  return scene.children[0]
+  // The panes of the doors stand beside it, where all panes are looked for.
+  assert.equal(scene.children.length, 2)
+  return scene.children.find((o) => o.name === 'Pomone')
 }
 test('A47152S · verify built transom and name positions against 2560-pixel plate', () => {
   const hall = build()
@@ -262,20 +259,20 @@ test('Exit open into the hall, entrance glazed, adjacent grille closed', () => {
   assert.ok(depth(1.54) > 1.2 && depth(1.54) < 1.4)
   assert.ok(depth(-0.7) > 1.2 && depth(-0.7) < 1.4)
 })
-test('Pomone glazing overlays cover five backed panes, leaving the exit open and the probe clear', () => {
+test('Pomone glazing overlays cover five backed panes, leaving the exit open', () => {
   const hall = build()
-  const transparent = hall.children.filter((mesh) => mesh.material.transparent)
-  assert.equal(transparent.length, 1)
-  const [surface] = transparent
-  assert.equal(surface.count, 5)
-  assert.ok(surface.layers.isEnabled(closeCity))
-  assert.ok(!surface.layers.isEnabled(0))
+  assert.ok(!hall.children.some((mesh) => mesh.material.transparent))
+  const surface = hall.parent.children.find((o) => o !== hall)
+  assert.ok(surface.material.transparent)
+  // Five in the doors, and the large one of the dining room.
+  assert.equal(surface.count, 6)
   const m = new T.Matrix4(),
     ray = new T.Raycaster()
   const hits = []
   for (let i = 0; i < surface.count; i++) {
     surface.getMatrixAt(i, m)
     const p = new T.Vector3().setFromMatrixPosition(m)
+    if (Math.abs(p.x) > 5) continue
     assert.ok(p.z > 7.04 && p.z < 7.062)
     hits.push(+p.x.toFixed(3))
     const v = new T.Vector3(0, 0, -1).transformDirection(hall.matrixWorld)
@@ -302,10 +299,9 @@ test('A47152S · the two diagonals cross the correct door lights and terminate i
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   camera.updateMatrixWorld()
   const ray = new T.Raycaster()
-  ray.layers.enable(closeCity)
   function visible(x, y) {
     ray.setFromCamera(new T.Vector2(x / 1280 - 1, 1 - y / 950), camera)
-    return ray.intersectObjects(hall.children)[0]
+    return ray.intersectObjects(hall.parent.children)[0]
   }
   const matrix = new T.Matrix4()
   function bar(points) {
@@ -852,53 +848,6 @@ test('A47152S · closed bevelled lettering, clear counters and seated lamps', ()
         joined.add(b)
     }
   assert.equal(joined.size, parts.length)
-})
-
-test('Pomone · never feed the shared entrance cube into its own capture', async (t) => {
-  const server = await createServer({
-    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-    optimizeDeps: { noDiscovery: true },
-    logLevel: 'error',
-  })
-  t.after(() => server.close())
-  const { showcase } = await server.ssrLoadModule('/src/kit/streetMaterials.ts')
-  const scene = new T.Scene()
-  const door = showcase(0, 0, { exposure: 1, size: 16 })
-  pomone(scene, {
-    stucco: new T.MeshStandardMaterial(),
-    bronze: new T.MeshStandardMaterial(),
-    glass: { pomone: door },
-  })
-  const cuts = scene.children[0].children.find((m) => m.material.defines?.POMONE_MOSAIC).material
-  const uniforms = {}
-  cuts.onBeforeCompile({ ...T.ShaderLib.standard, uniforms })
-  const shown = () => [uniforms.localGallery.value, uniforms.useGallery.value]
-  const taken = []
-  const renderer = {
-    coordinateSystem: T.WebGLCoordinateSystem,
-    xr: { enabled: false },
-    getRenderTarget: () => null,
-    getActiveCubeFace: () => 0,
-    getActiveMipmapLevel: () => 0,
-    setRenderTarget() {},
-    render: () => taken.push(shown()),
-  }
-  const eye = new T.PerspectiveCamera()
-  const seen = { intersectsSphere: () => true }
-  const cube = door.material.uniforms.env.value
-  eye.position.set(0, 1.6, 8)
-  door.prepare(renderer, scene, eye, seen, 'noon')
-  assert.equal(taken.length, 6)
-  assert.ok(taken.every(([map, on]) => map === null && !on))
-  assert.deepEqual(shown(), [cube, true])
-  // Out of sight it gives nothing, and it isn't taken again on coming back.
-  eye.position.z = 80
-  door.prepare(renderer, scene, eye, seen, 'noon')
-  assert.deepEqual(shown(), [null, false])
-  eye.position.z = 8
-  door.prepare(renderer, scene, eye, seen, 'noon')
-  assert.deepEqual(shown(), [cube, true])
-  assert.equal(taken.length, 6)
 })
 
 test('A47152S · flat paint on the exposed faces, plain interior and caps', async () => {
@@ -1902,7 +1851,6 @@ test('Pomone · reflected sightlines clear the assembled clerestory heads and ja
   const hall = build()
   const glass = hall.children.find((m) => m.geometry.hasAttribute('repeats'))
   const frames = glass.geometry.getAttribute('reveal')
-  const receiver = new T.Sphere(new T.Vector3().copy(pomoneReceiver), pomoneReceiver.radius)
   let stairs = 0,
     dining = 0
   const m = new T.Matrix4()
@@ -1913,17 +1861,10 @@ test('Pomone · reflected sightlines clear the assembled clerestory heads and ja
     if (m.elements[13] < 10) {
       if (m.elements[14] > 8.5 && Math.abs(m.elements[12]) > 3.8) {
         stairs++
-        const bounds = new T.Box3(new T.Vector3(-0.5, -0.5, -0.5), new T.Vector3(0.5, 0.5, 0.5))
-          .applyMatrix4(m)
-          .applyMatrix4(glass.matrixWorld)
         assert.ok(Math.abs(reveal.x - 0.6895) < 1e-5 && Math.abs(reveal.y - 0.02) < 1e-5)
         assert.ok(Math.abs(reveal.w + 0.069) < 1e-5)
         const axis = Math.sign(m.elements[12]) * 4.645
         assert.ok(Math.abs(m.elements[12] - axis - reveal.z) < 1e-5)
-        for (const x of [bounds.min.x, bounds.max.x])
-          for (const z of [bounds.min.z, bounds.max.z])
-            for (const y of [bounds.min.y, bounds.max.y])
-              assert.ok(receiver.containsPoint(new T.Vector3(x, y, z)), 'stair outside probe receiver')
       } else if (Math.abs(m.elements[12] - 9.832) < 0.001 && Math.abs(m.elements[14]) < 0.001) {
         dining++
         assert.ok(Math.abs(reveal.x - 1.528) < 1e-5 && Math.abs(reveal.z - 0.075) < 1e-5)

@@ -172,7 +172,6 @@
   "src/kit/signs/places.ts > src/places/outer/tourism.ts",
   "src/kit/signs/tourism.ts > src/places/outer/tourism.ts",
   "src/kit/streetMaterials.ts > src/places/bridge/shops/rosewood.webp",
-  "src/kit/streetMaterials.ts > src/places/quays/dining-field.webp",
   "src/kit/streetMaterials.ts > src/places/bridge/shops/acropole.webp",
   "src/kit/streetMaterials.ts > src/places/bridge/shops/soffitPaint.ts",
   "src/kit/streetMaterials.ts > src/places/pomone/pomoneGold.png",

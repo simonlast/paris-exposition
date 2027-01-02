@@ -1,4 +1,4 @@
-import { houseShine, skyline } from '../../renderer/houseGlass.ts'
+import { houseShine } from '../../renderer/houseGlass.ts'
 import { siteOf } from '../../renderer/site.ts'
 
 // Period glass, shared by the pavilions. Panes were bedded by hand, so each
@@ -40,7 +40,6 @@ float drift(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
   return mix(mix(speck(i),speck(i+vec2(1.,0.)),f.x),mix(speck(i+vec2(0.,1.)),speck(i+1.),f.x),f.y);}
 ` +
     paneTilt +
-    skyline +
     s.fragmentShader
       .replace(
         '#include <lights_physical_pars_fragment>',
@@ -62,10 +61,8 @@ float drift(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
       .replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
-        #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_PMREM)
-          // An upright sheet mirrors trees, fronts and gravel. See houseGlass.ts.
-          if(upright>.5) reflectedLight.indirectSpecular=houseShine(vSheet,normal,vViewPosition);
-        #endif`,
+        // An upright sheet mirrors as house windows do.
+        if(upright>.5) reflectedLight.indirectSpecular=houseShine(vSheet,normal,vViewPosition);`,
       )
       .replace('#include <opaque_fragment>', thinGlass)
 }
