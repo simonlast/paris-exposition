@@ -3,14 +3,16 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Form } from '../cours/form.ts'
 import type { Finishes } from '../../kit/streetMaterials.ts'
-import { bearing, front, vestibule as plan } from './plan.ts'
+import { bearing, front, lions, vestibule as plan } from './plan.ts'
 import { body, core, lionSites } from './body.ts'
 import { door, entrance, leaf } from './front.ts'
 import { vestibule } from './hall.ts'
 import { ajar, italianMaterials, painted } from './materials.ts'
 import { file } from '../../loading/files.ts'
 import type { ItalianFinish, Mason } from './mould.ts'
-import { keptReliefs } from './reliefs.ts'
+import { keptReliefs, type Relief, standing } from './reliefs.ts'
+import { handed } from '../../loading/workshop/arrivals.ts'
+import { takeMade } from '../../loading/workshop/made.ts'
 import { panel } from './front.ts'
 
 // The painted frieze and the bowl, fetched when somebody comes near.
@@ -132,25 +134,34 @@ export function italianPavilion(scene: T.Scene, finishes: Finishes) {
   const back = plan.back - 3
   for (const mesh of scene.children) if (mesh.name === 'Italy · travertine') whenLooking(mesh, watch)
   // Medallions on the piers, the Victories, their gilded parts and a lion head.
-  keptReliefs()?.forEach(({ geometry, matrix }, k) => {
-    const material = materials.marble
-    const sites = k === 4 ? lionSites() : [[0, 0, k > 1 ? panel : 0, 0]]
-    const placed = sites.map(([x, y, z, turn]) => {
-      const g = geometry.clone()
-      // Full-size positions, because a turned copy would leave the packed range.
-      g.setAttribute(
-        'position',
-        new T.Float32BufferAttribute(geometry.getAttribute('position').array, 3),
-      )
-      return g.applyMatrix4(
-        new T.Matrix4()
-          .makeRotationY((-turn * Math.PI) / 180)
-          .setPosition(x, y, z)
-          .multiply(new T.Matrix4().makeTranslation(0, 0, k === 4 ? 0.055 : 0))
-          .multiply(matrix),
-      )
+  // On A47919S a mask is 0.36 m wide, a little higher, and stands well out from its block.
+  const mask = new T.Matrix4().makeScale(0.78, 0.74, 1.15).setPosition(0, -0.02, lions.out)
+  const stand = (reliefs: Relief[]) => {
+    const shapes = reliefs.map(({ geometry, matrix }, k) => {
+      const sites = k === 4 ? lionSites() : [[0, 0, k > 1 ? panel : 0, 0]]
+      const placed = sites.map(([x, y, z, turn]) => {
+        const g = geometry.clone()
+        // Full-size positions, because a turned copy would leave the packed range.
+        g.setAttribute(
+          'position',
+          new T.Float32BufferAttribute(geometry.getAttribute('position').array, 3),
+        )
+        return g.applyMatrix4(
+          new T.Matrix4()
+            .makeRotationY((-turn * Math.PI) / 180)
+            .setPosition(x, y, z)
+            .multiply(k === 4 ? mask : new T.Matrix4())
+            .multiply(matrix),
+        )
+      })
+      return placed.length > 1 ? mergeGeometries(placed)! : placed[0]
     })
-    const mesh = new T.Mesh(placed.length > 1 ? mergeGeometries(placed)! : placed[0], material)
+    return { shapes }
+  }
+  const reliefs = keptReliefs()
+  const carvings = reliefs ? handed(stand(reliefs), standing) : takeMade(standing)
+  carvings?.shapes.forEach((shape, k) => {
+    const mesh = new T.Mesh(shape, materials.marble)
     mesh.name = 'Italy · relief ' + k
     mesh.applyMatrix4(frame)
     mesh.castShadow = mesh.receiveShadow = true

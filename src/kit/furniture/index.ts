@@ -62,7 +62,15 @@ const spot = new T.Vector3()
 
 // One movable chair. `facing` is the walking yaw of whoever sits on it. Inside
 // a group() both are in the frame of the group.
-export function chair(kind: SeatKind, x: number, z: number, facing: number, y = groundHeight(x, z)) {
+// `tone` stands in for the wear of the wood where a photograph shows it.
+export function chair(
+  kind: SeatKind,
+  x: number,
+  z: number,
+  facing: number,
+  y = groundHeight(x, z),
+  tone?: number,
+) {
   spot.set(x, 0, z).applyMatrix4(placement())
   const roll = (k: number) => Math.abs(Math.sin(spot.x * 12.9898 + spot.z * 78.233 + k) * 43758.5) % 1
   const tints = painted[kind] ?? wear
@@ -76,7 +84,7 @@ export function chair(kind: SeatKind, x: number, z: number, facing: number, y = 
     1,
     1,
     1,
-    tints[Math.floor(roll(0) * tints.length)],
+    tone ?? tints[Math.floor(roll(0) * tints.length)],
     // Nobody sets a chair down quite straight.
     facing - 180 + 5 * (roll(3.1) - 0.5),
   )

@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 
 rng = np.random.default_rng(1925)
+PALMS, FOUNTAIN, NICHE = 0.85, 1.1, 1.0
 
 
 def noise(h, w, cells):
@@ -62,10 +63,9 @@ def palms(out):
                         second = np.clip((a - near - 0.6) / 0.5, 0, 1) * np.clip((near + 15 - a) / 1.5, 0, 1) * gouge(0.56 - 0.045 * t, 0.05)
                         depth = np.maximum(depth, 0.036 * deep * np.maximum(arc, stem))
                         depth = np.maximum(depth, 0.032 * less * second)
-    # A thrown coat, rough where nobody smoothed it, with grains and the marks of the float.
-    rough = noise(h, w, 300) * 0.5 + noise(h, w, 120) * 0.35 + noise(h, w, 580) * 0.4
-    trowel = np.abs(noise(h, w, 34) - 0.5) * 2
-    z = -cv2.GaussianBlur(depth, (0, 0), 3.2) + 0.0017 * rough * (0.55 + 0.75 * trowel) + 0.0016 * noise(h, w, 26)
+    # A fine thrown coat: even grains of 3 to 5 mm over the whole wall, no clouds and no float marks.
+    rough = noise(h, w, 260) * 0.6 + noise(h, w, 460) * 0.45 + noise(h, w, 120) * 0.15
+    z = -cv2.GaussianBlur(depth, (0, 0), 3.2) + 0.0026 * rough
     # Lit from the round opening above. A step throws a soft shade on what lies under it.
     gy = (np.roll(z, -2, 0) - np.roll(z, 2, 0)) * per / 4
     gx = (np.roll(z, -2, 1) - np.roll(z, 2, 1)) * per / 4
@@ -77,9 +77,10 @@ def palms(out):
             shade = np.maximum(shade, 0.7 * ((np.roll(z, k, 1) - z) - 0.85 * k / per))
     shade = cv2.GaussianBlur(shade, (0, 0), 2.6)
     tone = np.clip(up / 0.72, 0.5, 1.22) * (1 - 0.45 * np.clip(shade / 0.014, 0, 1))
-    tone *= 0.99 + 0.14 * (noise(h, w, 9) - 0.5) + 0.12 * (noise(h, w, 34) - 0.5)
-    rgb = np.array([0.665, 0.63, 0.57]) * tone[..., None]
-    save(out / "club-palms.webp", lift(rgb, 1.45), 84)
+    tone *= 0.98 + 0.09 * (noise(h, w, 9) - 0.5) + 0.2 * (noise(h, w, 260) - 0.5)
+    # Three fifths of the light of the smooth plaster beside it, as on A45586, and a little greyer.
+    rgb = np.array([0.655, 0.63, 0.585]) * tone[..., None]
+    save(out / "club-palms.webp", lift(rgb, PALMS), 84)
 
 
 def shares(plates):
@@ -138,18 +139,21 @@ def opal(out):
     save(out / "club-opal.webp", rgb * (1 - lead[..., None]) + np.array([0.035, 0.035, 0.04]) * lead[..., None], 84)
 
 
-def lift(rgb, gain):
-    """The scene's film curve deepens contrasts. This much more light, in linear terms, gives
-    the palms and mosaics the same tone beside the plaster as on A45586."""
+def lift(rgb, gain, deepen=0):
+    """This much more light, in linear terms, gives the palms and mosaics the same tone beside the
+    smooth plaster as on A45586, measured between neighbours in the same shade."""
     rgb = np.clip(rgb, 0, 1)
     light = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4) * gain
+    # Stones keep a little more contrast than the soft plate gave them.
+    if deepen:
+        light = light.mean() * (light / light.mean()) ** deepen
     light = light / (1 + np.maximum(light - 0.5, 0) * 0.8)
     return np.clip(np.where(light <= 0.0031308, light * 12.92, 1.055 * np.maximum(light, 1e-6) ** (1 / 2.4) - 0.055), 0, 1)
 
 
 def quiet(rgb):
-    """The sky in the porch is bluer than the light of the plate."""
-    return rgb.mean(-1, keepdims=True) * 0.3 + rgb * 0.7
+    """The sky in the porch is a little bluer than the light of the plate."""
+    return rgb.mean(-1, keepdims=True) * 0.1 + rgb * 0.9
 
 
 def save(path, rgb, quality=88):
@@ -162,8 +166,8 @@ def surfaces(plates, out):
     palms(out)
     stones, wall = shares(plates)
     # The fountain is laid in rows of 2 cm squares, the niches in smaller broken pieces.
-    save(out / "club-fountain.webp", lift(quiet(laid(stones, 1024, 32, 0.05, 0.24, 0.012)), 2.3))
-    save(out / "club-niche.webp", lift(quiet(laid(wall, 1024, 50, 0.08, 0.85, 0.012, spread=0.8)), 1.9))
+    save(out / "club-fountain.webp", lift(quiet(laid(stones, 1024, 32, 0.05, 0.24, 0.012)), FOUNTAIN, 1.2))
+    save(out / "club-niche.webp", lift(quiet(laid(wall, 1024, 50, 0.08, 0.85, 0.012, spread=0.8)), NICHE, 1.35))
 
 
 # Corners of the lit glass on the two plates, clockwise from the top left. The heads of the

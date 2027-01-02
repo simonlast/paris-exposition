@@ -29,7 +29,13 @@ export function treeCheck(scene, forms) {
       const { min, max } = box
       // Chairs and pots stand where they like.
       if (max.y - min.y < 0.02 || Math.max(max.x - min.x, max.z - min.z) < 0.8) continue
-      solids.push({ g, name: o.name || g.name, matrix: m.clone(), inverse: m.clone().invert(), box: box.clone() })
+      solids.push({
+        g,
+        name: o.name || g.name,
+        matrix: m.clone(),
+        inverse: m.clone().invert(),
+        box: box.clone(),
+      })
     }
   })
   const searched = new Map()
@@ -56,7 +62,9 @@ export function treeCheck(scene, forms) {
         max.y > y && min.x < x + pad && max.x > x - pad && min.z < z + pad && max.z > z - pad,
     )
   const up = new T.Vector3(0, 1, 0),
-    sides = [0, 1, 2, 3].map((k) => new T.Vector3(Math.cos(0.6 + k * 1.5708), 0, Math.sin(0.6 + k * 1.5708)))
+    sides = [0, 1, 2, 3].map(
+      (k) => new T.Vector3(Math.cos(0.6 + k * 1.5708), 0, Math.sin(0.6 + k * 1.5708)),
+    )
   const p = new T.Vector3(),
     root = new T.Vector3()
   // What is wrong with one tree. `share` is the part of its leaves in a room.
@@ -91,7 +99,8 @@ export function treeCheck(scene, forms) {
     }
     // Whether the foot itself is indoors.
     p.copy(root).y += foot
-    const indoors = !!meet(over(near, p), p, up, 40) && sides.filter((way) => meet(near, p, way, 15)).length > 2
+    const indoors =
+      !!meet(over(near, p), p, up, 40) && sides.filter((way) => meet(near, p, way, 15)).length > 2
     return { pierced, indoors, share: inside / samples, name }
   }
 }
@@ -101,7 +110,8 @@ const builtAround = [
   [-123, -86, 246, 279],
   [90, 120, 530.5, 553.6],
 ]
-export const keepsTree = ({ x, z }) => builtAround.some(([a, b, c, d]) => x > a && x < b && z > c && z < d)
+export const keepsTree = ({ x, z }) =>
+  builtAround.some(([a, b, c, d]) => x > a && x < b && z > c && z < d)
 // A few leaves through a wall are lost in it. A tree that the plan sets hard
 // against a house may keep a few more, once it is cut back as far as it goes.
 export const allowed = 0.01
@@ -115,7 +125,9 @@ export function checkTreesClear(scene, standing, forms, trims) {
     const { pierced, share, name } = check(s)
     const cut = trims.some(([x, z, width]) => width && Math.hypot(x - s.tree.x, z - s.tree.z) < 0.1)
     if (!pierced && share <= (cut ? pressed : allowed)) return []
-    return [`${s.tree.x.toFixed(1)}, ${s.tree.z.toFixed(1)}: ${pierced ? 'trunk' : `${Math.round(100 * share)}% of the crown`} in ${name || 'a building'}`]
+    return [
+      `${s.tree.x.toFixed(1)}, ${s.tree.z.toFixed(1)}: ${pierced ? 'trunk' : `${Math.round(100 * share)}% of the crown`} in ${name || 'a building'}`,
+    ]
   })
   assert.deepEqual(faults, [], 'Trees in buildings. Run node tools/clearTrees.mjs')
 }
@@ -161,7 +173,13 @@ export function checkSight(clear, findMatch, standing, forms) {
   assert.ok(standing.length > 1500)
   const faults = Object.entries(clear).flatMap(([id, boxes]) => {
     const { share, trees } = leavesBefore(findMatch(id), boxes, standing, forms)
-    return share > hiding ? [`${id}: ${Math.round(100 * share)}% behind the trees at ${trees.join(' and ')}`] : []
+    return share > hiding
+      ? [`${id}: ${Math.round(100 * share)}% behind the trees at ${trees.join(' and ')}`]
+      : []
   })
-  assert.deepEqual(faults, [], 'Crowns before what a photograph shows. Run node tools/plants/fitBoughs.mjs')
+  assert.deepEqual(
+    faults,
+    [],
+    'Crowns before what a photograph shows. Run node tools/plants/fitBoughs.mjs',
+  )
 }

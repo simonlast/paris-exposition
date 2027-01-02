@@ -19,8 +19,6 @@ const errors = [
   { error: 0.025, from: 0 },
   { error: 0.0125, from: 0 },
 ]
-// Leaves that are drawn in falling numbers keep as many as this distance shows.
-const leaves = { least: 65, most: 260 }
 
 const arraysOf = (g) => [['index', g.index], ...Object.entries(g.attributes)].filter(([, a]) => a?.array)
 export const mark = (g) => {
@@ -32,49 +30,33 @@ export const mark = (g) => {
   return hash.digest('hex')
 }
 
-/** Where every shape of the scene stands, how large, and what thins it out. */
-export function placesIn(scene, shareOf, cells) {
+/** Where every shape of the scene stands, and how large. */
+export function placesIn(scene) {
   const found = new Map()
   const m = new T.Matrix4()
-  const use = (g, matrix, share, fixed = true) => {
+  const use = (g, matrix, fixed = true) => {
     if (!g.boundingSphere) g.computeBoundingSphere()
     const place = found.get(g) ?? {
       balls: [],
       scale: 0,
-      shares: new Set(),
       fixed: true,
-      versions: undefined,
     }
     found.set(g, place)
     place.balls.push(g.boundingSphere.clone().applyMatrix4(matrix))
     place.scale = Math.max(place.scale, matrix.getMaxScaleOnAxis())
-    place.shares.add(share)
     place.fixed &&= fixed
     return place
   }
   scene.updateMatrixWorld(true)
   scene.traverse((o) => {
-    // Sets that come in versions: the finest may come later, as the others are there.
-    for (const { meshes, matrix } of o.forms ?? []) {
-      const shapes = [...new Set(meshes.map(({ geometry }) => geometry))]
-      for (const [k, g] of shapes.entries())
-        for (let i = 0; i < matrix.length; i += 16)
-          use(g, m.fromArray(matrix, i)).versions = [
-            k,
-            shapes,
-            cells[meshes.findIndex((o) => o.geometry === shapes[1])],
-          ]
-    }
-    if (!o.isMesh || !o.geometry?.attributes.position || (o.parent?.forms && o.parent.forms.length))
-      return
-    const share = shareOf(o)
-    if (!o.isInstancedMesh) return void use(o.geometry, o.matrixWorld, share)
+    if (!o.isMesh || !o.geometry?.attributes.position) return
+    if (!o.isInstancedMesh) return void use(o.geometry, o.matrixWorld)
     const still = o.instanceMatrix.usage === T.StaticDrawUsage
     for (let i = 0; i < o.count; i++) {
       o.getMatrixAt(i, m)
-      use(o.geometry, m.premultiply(o.matrixWorld), share, still)
+      use(o.geometry, m.premultiply(o.matrixWorld), still)
     }
-    if (!o.count) use(o.geometry, o.matrixWorld, share, false)
+    if (!o.count) use(o.geometry, o.matrixWorld, false)
   })
   return found
 }
@@ -168,22 +150,7 @@ async function lightOf(g, place, begin, simplify) {
   if (!g.boundingBox) g.computeBoundingBox()
   if (!g.boundingSphere) g.computeBoundingSphere()
   const away = Math.min(...place.balls.map((b) => Math.max(0, b.center.distanceTo(begin) - b.radius)))
-  const { versions, shares } = place
-  if (versions) {
-    const [k, shapes, cell] = versions
-    // Only the finest waits. The next one is there anyway.
-    if (k || !shapes[1]) return
-    return { same: shapes[1], error: cell / 2, far: 0 }
-  }
   const index = g.index?.array ?? Uint32Array.from({ length: count }, (_, i) => i)
-  const [share] = shares
-  if (share) {
-    if (shares.size > 1) return
-    // The leaves lie in scattered order, so the first ones are the ones to keep.
-    const far = Math.min(leaves.most, Math.max(leaves.least, away * 0.9))
-    const kept = 3 * Math.ceil((count / 3) * share(far))
-    return kept < count * 0.7 ? { light: only(g, index.subarray(0, kept)), error: 0, far } : undefined
-  }
   const { normal, color } = g.attributes
   const { kept, error } = await simplify({
     index: Uint32Array.from(index),

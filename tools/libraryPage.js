@@ -48,6 +48,7 @@ function tidy(bytes) {
   sent = 0
   globalThis.gc?.()
 }
+const arraysOf = (lists) => lists.map(({ array }) => array)
 const listsOf = (g) => [...Object.values(g.attributes), ...(g.index ? [g.index] : [])]
 
 // Opens the page and hands over every shape that it looks for in the library. It stops as
@@ -84,6 +85,8 @@ export async function handOver() {
   // The large faces of shapes, by the lists that they were found in.
   const walls = []
   let building = true
+  // Simpler versions that nobody draws, and the shapes that they are versions of.
+  const unread = []
   // Lists that were written in other numbers, and the ones they were written from. Pieces are
   // cut from those, but the page can go back to the first.
   const from = new Map()
@@ -178,12 +181,15 @@ export async function handOver() {
       turned(a, to) {
         const was = building
         building = false
-        from.set(to.array, a.array)
+        // It may be written anew more than once, and the first one is what the page has.
+        from.set(to.array, firstOf(a.array))
         // From here on, whoever reads it needs the first one.
         watch(to)
         building = was
       },
       whole: (g) => listsOf(g).forEach(({ array }) => needed.add(array)),
+      spare: (g, firsts) =>
+        unread.push([listsOf(g), firsts.map(({ attributes }) => attributes.position)].map(arraysOf)),
       find(job, places) {
         const all = places()
         if (inside(job, all)) waiting.push([job, all])
@@ -212,7 +218,9 @@ export async function handOver() {
   // From here on only the shapes matter. The pictures are 2 GB.
   pictures.forEach((picture) => picture.close())
   const failed = [],
-    pieces = []
+    pieces = [],
+    // The lists of what stays whole.
+    whole = new Set()
   const hand = async () => {
     for (let next = waiting.shift(); next; next = waiting.shift()) {
       const [job, places] = next
@@ -221,17 +229,17 @@ export async function handOver() {
       try {
         const { cut } = await send('/shape', { job, places: Float32Array.from(places), mark })
         if (cut) pieces.push({ job, mark })
-        else all.forEach((array) => needed.add(array))
+        else all.forEach((array) => whole.add(firstOf(array)))
       } catch (error) {
         failed.push(error.message)
-        all.forEach((array) => needed.add(array))
+        all.forEach((array) => whole.add(firstOf(array)))
       }
     }
   }
   await Promise.all([hand(), hand()])
   // Whoever wants one place alone, or only the shapes, opens a page that builds every shape by itself.
   if (only || new URLSearchParams(location.search).has('shapes')) return failed
-  for (const array of [...needed]) needed.add(firstOf(array))
+  for (const array of [...needed, ...whole]) needed.add(array).add(firstOf(array))
   const placeOf = ({ numbers }) => firstOf(numbers.find(({ name }) => name === 'position').array)
   const byPlace = Map.groupBy(pieces, ({ job }) => placeOf(job))
   // A shape can be given another list on the way, but not other corners.
@@ -246,6 +254,11 @@ export async function handOver() {
   const cutFrom = new Set(
     pieces.flatMap(({ job }) => [...job.numbers.map(({ array }) => firstOf(array)), job.index]),
   )
+  // If a shape stays whole after all, the page draws its versions as well.
+  for (const [lists, firsts] of unread)
+    for (const array of lists.map(firstOf))
+      if (firsts.every((first) => !whole.has(firstOf(first)))) cutFrom.add(array)
+      else needed.add(array)
   // Some versions of plants are neither read nor cut nor drawn: only the old way to draw has
   // a use for them. Any other shape like that may still be wanted later.
   const spare = (array, kind) =>

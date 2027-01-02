@@ -44,7 +44,7 @@ try {
     ;(await load('places/district')).district(
       scene,
       await (await load('kit/streetMaterials')).streetMaterials(),
-      await (await load('plants/foliage')).foliageTexture(new T.WebGLRenderer()),
+      await (await load('plants/foliage')).foliageTexture(),
       await (await load('kit/gilding')).loadGilding(),
       (await load('places/bridge/bridgeIron')).castIron(),
     )

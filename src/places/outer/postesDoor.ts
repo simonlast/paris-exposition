@@ -219,7 +219,8 @@ export function doorway(f: Form, open: boolean) {
     }
   })
   f.use('stone', 0x8d8678)
-  f.box(0, floor - 0.1, -deep / 2 + 0.03, 1.8, 0.1, deep + 0.1, 0.01)
+  // A little higher than the step before it and the floor behind it, or their faces fight.
+  f.box(0, floor - 0.1, -deep / 2 + 0.03, 1.8, 0.104, deep + 0.1, 0.01)
   for (const e of [-1, 1]) {
     // Leaves hang at the sides and open into the hall.
     const turn = open ? e * 84 : 0

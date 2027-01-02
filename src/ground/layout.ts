@@ -726,8 +726,15 @@ float gateFloor(vec2 p){
 
 // The city's survey has today's lawns where the gravel court of the Commissariat général lay in
 // 1925 (plate VII, notice 00159175). GLSL, true on the court, in the frame of `outer.Commissariat`.
+// So does the drive east of the house of Provence, gravel in A45671S from the house to the lens. The
+// wedge behind the photographer, up to the street, is taken to be the same (inferred).
 export const officeCourtGLSL = `
+bool provenceDrive(vec2 p){
+  p+=.25*sin(p.yx*3.7+1.)+.08*sin(p.yx*17.);
+  return p.x>284.&&p.x<346.&&p.y<-172.&&p.y>-196.5+.345*(p.x-296.);
+}
 bool officeCourt(vec2 p){
+  if(provenceDrive(p)) return true;
   vec2 q=p-vec2(-181.61,-164.45);
   vec2 plan=vec2(dot(q,vec2(.6984,-.7157)),dot(q,vec2(.7157,.6984)));
   // The edge wanders a little, as trodden turf does.
@@ -783,6 +790,16 @@ export const villageCourt = {
   from: [-62, -13],
   to: [68, 27],
 } as const
+
+// Courts of loose gravel, raked or fresh, whose chips show one by one: middle and half size, along
+// the site's axes. The colonial court (A46203S, A48001S, A45449), the toy village (A47196S) and
+// the court of the Club des architectes (A45586). Last comes the tone beside other gravel: in A48004S
+// the colonial court looks .8 as bright in the sun as the wall of Indochina, in A46141S less than half. The French village takes it too (A45617, A45619S).
+export const looseGravel = [
+  [-634, -30, 30, 24, 0.36],
+  [-180, 131, 42, 27, 1],
+  [140, -201, 9, 7, 1],
+] as const
 
 // Height of the kerb and the verge behind it, measured out from the road edge.
 export const kerbWidth = 0.29,

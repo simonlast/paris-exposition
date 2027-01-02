@@ -3,6 +3,7 @@
 // edge of a shadow in a loop. It changes three's shaders for good, so it is drawn last.
 import * as T from 'three'
 import { airLight } from '/src/renderer/air.ts'
+import { sunOnly } from '/src/renderer/cast.ts'
 import { streetShadows } from '/src/renderer/shadow.ts'
 import { post } from '/src/places/south/avenueLamps.ts'
 
@@ -40,6 +41,8 @@ export async function drawSun(canvas, context, read) {
   sun.shadow.mapSize.set(4096, 4096)
   sun.position.set(190, 185, 35)
   scene.add(sun, sun.target, new T.HemisphereLight(0xa8c4e8, 0x8a7d66, 1))
+  // As in the fair, or the map is only drawn with the picture itself.
+  scene.traverse((o) => o.layers.enable(sunOnly))
   const shadows = streetShadows(scene, sun)
   const air = airLight()
   const clear = new T.Data3DTexture(new Uint8Array(4).fill(255), 1, 1, 1)
@@ -56,5 +59,14 @@ export async function drawSun(canvas, context, read) {
   shadows.draw(renderer, eye)
   shadows.drawSite(renderer, true)
   renderer.render(scene, eye)
-  return { 'the sun on a wall': Array.from(await read(wide, high)) }
+  const dots = Array.from(await read(wide, high))
+  // The map also holds after some steps, when it was drawn anew in parts that wrap around.
+  for (const [x, z] of [
+    [12, -2],
+    [21, 19],
+  ]) {
+    shadows.update({ x, y: 1.7, z, yaw: 270, pitch: 0 })
+    shadows.draw(renderer, eye)
+  }
+  return { 'the sun on a wall': dots }
 }

@@ -5,7 +5,7 @@ import { berth, places } from '../src/world/model.ts'
 import { group } from '../src/kit/kit.ts'
 import { flush } from './boatFlush.mjs'
 import { quayBoat } from '../src/places/quays/quayBoat.ts'
-import { parisLight } from '../src/light/parisLight.ts'
+import { parisLight } from '../tools/light/photoHours.ts'
 import { lens } from './galleryRoof.mjs'
 
 // Native 751. Origin at the lower edge of the collar, x ±16 every 4 px.

@@ -1,8 +1,9 @@
 import { Form, type XYZ } from '../cours/form.ts'
 import { bush, grassPlot, mound } from '../../plants/gardens.ts'
 import { chair } from '../../kit/furniture/index.ts'
-import { painting } from '../../kit/paintings.ts'
-import group from './yougoslavie.json' with { type: 'json' }
+import { group } from '../../kit/kit.ts'
+import { painting, paper } from '../../kit/paintings.ts'
+import outline from './yougoslavie.json' with { type: 'json' }
 import { block, deep, floor, half, portal, steps } from './yougoslaviePlan.ts'
 import type { P } from './alsace.ts'
 import { box, cut, plate, worn } from './espagneTile.ts'
@@ -11,7 +12,7 @@ import { shrub } from './shrub.ts'
 // The pavilion of the Kingdom of the Serbs, Croats and Slovenes by Stjepan Hribar: a plain
 // plastered block under a lantern of windows, with a carved oak door. Sizes come from his working
 // drawings, the carving, letters and colours from the plates A47915S and A47916S laid flat.
-// The sides and the back follow the drawings alone, because no photograph shows them.
+// The west side has its windows from A45637. The east side and the back follow the drawings alone.
 const lime = 0xe9e4d7
 const trim = 0xf0ede4
 const oak = 0x7d5f43
@@ -49,7 +50,51 @@ function faces(f: Form, draw: (w: number, side: 0 | 1 | 2 | 3) => void) {
   f.at(0, 0, -deep, 180, () => draw(half, 2))
   f.at(-half, 0, -deep / 2, 90, () => draw(deep / 2, 3))
 }
+// The side windows as built, read on A45637: a little lower than drawn, without a sill, each a
+// leaded picture in a wooden frame. The two rearmost stand ajar, hung from the top.
 const lights = 5
+const pane = { half: 0.4, foot: 1.9, top: 3.56, back: -0.13 }
+const light = (i: number) => deep / 2 - 2 - i * 1.02
+const ajar = (i: number) => (i > 2 ? 0.13 : 0)
+function casement(f: Form, x: number, out: number) {
+  const { half: w, foot, top, back } = pane
+  const at = (u: number, y: number, z = 0): XYZ => [
+    x + u,
+    y,
+    back + z + (out * (top - y)) / (top - foot),
+  ]
+  // A dark room behind. No photograph shows the panes of the east side.
+  f.use('glass', 0x2b3034)
+  f.quad(at(-w, foot, -0.03 - out), at(w, foot, -0.03 - out), at(w, top, -0.03), at(-w, top, -0.03))
+  f.use('oak', 0x94877a)
+  for (const u of [-w + 0.025, w - 0.025]) f.bar(at(u, foot + 0.01), at(u, top), 0.05, 0.045)
+  for (const y of [foot + 0.035, top - 0.03]) f.bar(at(-w, y), at(w, y), 0.05, 0.045)
+}
+// Their pictures, laid flat out of the plate by tools/yugoslavia_glass.py, north to south.
+function casementPictures() {
+  const p: number[] = [],
+    uv: number[] = [],
+    index: number[] = []
+  const { half: w, foot, top, back } = pane
+  for (let i = 0; i < lights; i++) {
+    const n = p.length / 3,
+      k = lights - 1 - i,
+      out = ajar(i)
+    for (const [u, v] of [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ]) {
+      p.push(light(i) + (2 * u - 1) * (w - 0.04), v ? top - 0.05 : foot + 0.05, back + (v ? 0 : out))
+      uv.push((k + 0.01 + 0.98 * u) / lights, v)
+    }
+    index.push(n, n + 1, n + 2, n, n + 2, n + 3)
+  }
+  group(-half, 0, -deep / 2, 90, () =>
+    paper('yougoslavie-glass', p, uv, index, { tone: 0x6d7378, glaze: true }),
+  )
+}
 function walls(f: Form) {
   faces(f, (w, side) => {
     const holes: P[][] = []
@@ -60,8 +105,8 @@ function walls(f: Form) {
     const s = side === 1 ? -1 : 1
     if (side % 2)
       for (let i = 0; i < lights; i++) {
-        const x = s * (deep / 2 - 1.75 - i * 1.06)
-        holes.push(box(x - 0.43, floor + 1.6, x + 0.43, floor + 3.38))
+        const x = s * light(i)
+        holes.push(box(x - pane.half, pane.foot, x + pane.half, pane.top))
       }
     const soiled = worn(3 + side, 0, [[-w, w, cornice - 0.4, 0.8]])
     cut(
@@ -75,16 +120,26 @@ function walls(f: Form) {
       'plaster',
     )
     const foot = (l: number, r: number) =>
-      cut(f, [l, 0, r, ledge], [], 0.2, (x, y) => 0.95 * soiled(x, y), lime, undefined, 'plaster')
+      cut(
+        f,
+        [l, 0, r, ledge],
+        [],
+        0.2,
+        (x, y) => (side % 2 ? 0.88 : 0.95) * soiled(x, y),
+        lime,
+        undefined,
+        'plaster',
+      )
     if (free) {
       foot(-w - 0.03, -free)
       foot(free, w + 0.03)
       for (const s of [-1, 1]) f.box(s * (free + 0.05), 0, -0.1, 0.1, ledge, 0.19, 0)
     } else foot(-w - 0.03, w + 0.03)
-    // The foot stands 3 cm proud, under a weathered edge.
-    f.use('plaster', lime, 0.8)
+    // The foot stands 3 cm proud, under a weathered edge. Beside the windows it hardly shows.
+    f.use('plaster', lime, side % 2 ? 0.88 : 0.8)
+    const rise = side % 2 ? 0.09 : 0.022
     const edge = (l: number, r: number) =>
-      f.quad([l, ledge, 0.03], [r, ledge, 0.03], [r, ledge + 0.022, 0], [l, ledge + 0.022, 0])
+      f.quad([l, ledge, 0.03], [r, ledge, 0.03], [r, ledge + rise, 0], [l, ledge + rise, 0])
     edge(-w - 0.03, -free)
     edge(free, w + 0.03)
     if (side % 2) {
@@ -95,8 +150,7 @@ function walls(f: Form) {
       f.use('plaster', trim)
       f.box((l + r) / 2, floor + 3.72, 0.11, r - l + 0.9, 0.16, 0.3, 0.012)
       f.box((l + r) / 2, floor + 3.62, 0.05, r - l + 0.7, 0.1, 0.16, 0.01)
-      f.box((l + r) / 2, floor + 1.54, 0.04, r - l + 0.2, 0.07, 0.12, 0.01)
-      for (const hole of holes) sash(f, hole[0][0], hole[0][1], hole[1][0], hole[2][1], -0.12, 2, 3)
+      for (let i = 0; i < lights; i++) casement(f, s * light(i), side === 3 ? ajar(i) : 0)
     }
     if (side === 2) {
       const [l, b, r, t] = [-0.75, 1.35, 0.75, 3.7]
@@ -1254,7 +1308,8 @@ function tub(f: Form, x: number, z: number) {
 
 // The painted group over the door, copied by tools/yugoslavia.py. The figures lie on the ledge.
 export function yougoslaviePicture() {
-  painting('yugoslavia', group as [number, number][], 0, 0, 0.004, { tone: 0xe0dbcf })
+  painting('yugoslavia', outline as [number, number][], 0, 0, 0.004, { tone: 0xe0dbcf })
+  casementPictures()
 }
 
 // Lawns, evergreens and flower strips where plan VII draws them. A47916S shows the grass and
@@ -1377,6 +1432,14 @@ export function yougoslavieGarden() {
     [-9.2, 4.3, -60],
     [0.9, 2.3, 165],
     [2.7, 3.1, -170],
+    // In a row before the west windows (A45637), some way out from the wall.
+    [-8.1, -8.8, -80],
+    [-8, -7.6, -96],
+    [-8.1, -7, -88],
+    [-7.9, -5.9, -100],
+    [-8, -5.4, -84],
+    [-8.1, -4.4, -94],
+    [-7.9, -3.7, -78],
   ])
     chair('folded', x, z, facing, 0)
   // Flower strips along both sides.

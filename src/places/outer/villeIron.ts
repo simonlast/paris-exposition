@@ -1,119 +1,153 @@
+import { CatmullRomCurve3, Vector3 } from 'three'
 import type { Form, XYZ } from '../cours/form.ts'
 
 // Ironwork by Baguès on the Ville de Paris, blue-black. The grille before every opening follows
-// A45409S: two leaves, each with a pair of long bows that cross under an oval boss, and a
-// narrow ladder at either side. The door of the portal follows A47657S and 00159085.
-const iron = 0x3c444e
+// A45409S: two leaves, each with a flared band of two rods over an oval boss and the same upside
+// down under it, and a narrow ladder at either side. The door of the portal follows A47657S and 00159085.
+export const iron = 0x2b3344
 const bend = (n: number, at: (t: number) => readonly [number, number], z = 0): XYZ[] =>
   Array.from({ length: n + 1 }, (_, i) => [...at(i / n), z] as unknown as XYZ)
 
-export function grille(f: Form, half: number) {
-  f.use('metal', iron)
-  const top = 2.45
-  const flat = (x: number, y: number, w: number, h: number, d = 0.03) => f.box(x, y, 0, w, h, d, 0.004)
-  flat(0, 0.02, 2 * half, 0.07, 0.05)
-  flat(0, top - 0.05, 2 * half, 0.06, 0.05)
-  for (const x of [-half + 0.02, -half + 0.3, 0, half - 0.3, half - 0.02])
-    flat(x, 0.02, 0.035, top, 0.035)
-  // The head of the two leaves rises to a small peak.
-  for (const e of [-1, 1])
+// Outer and inner rod of the flared band on one side of a leaf, from its collar to the rail: metres
+// from the middle of the leaf, and up from the collar. The band over the boss hangs from the top
+// rail, its twin under the boss stands on the plate. Read from A45409S with its shadows lifted.
+const flare = {
+  outer: [
+    [0.012, 0],
+    [0.1, 0.08],
+    [0.165, 0.27],
+    [0.187, 0.56],
+    [0.215, 0.67],
+    [0.275, 0.735],
+  ],
+  inner: [
+    [0.004, 0.045],
+    [0.055, 0.1],
+    [0.107, 0.27],
+    [0.127, 0.54],
+    [0.165, 0.665],
+    [0.24, 0.74],
+  ],
+} as const
+const smooth = (points: number[][]): XYZ[] =>
+  new CatmullRomCurve3(points.map(([x, y]) => new Vector3(x, y, 0)))
+    .getPoints(16)
+    .map(({ x, y }): XYZ => [x, y, 0])
+const rail = { foot: 0.02, top: 2.4, leaf: 0.6 }
+// One leaf from its hinge at 0 to its free edge.
+function leaf(f: Form) {
+  const { foot, top, leaf: wide } = rail
+  const c = wide / 2
+  const boss = 1.42
+  for (const x of [0.018, wide - 0.018]) f.box(x, foot, 0, 0.036, top - foot, 0.036, 0.004)
+  f.box(c, top - 0.04, 0, wide, 0.04, 0.036, 0.004)
+  // The plate along the foot, with a raised border.
+  f.box(c, foot, 0, wide, 0.17, 0.014, 0.003)
+  for (const y of [foot, foot + 0.15]) f.box(c, y, 0.004, wide, 0.026, 0.03, 0.004)
+  const collar = 0.245
+  for (const up of [1, -1]) {
+    for (const rods of [flare.outer, flare.inner])
+      for (const s of [-1, 1])
+        f.tube(smooth(rods.map(([x, y]) => [c + s * x, boss + up * (collar + y)])), 0.0125, 7)
+    f.box(c, boss + up * 0.225 - 0.025, 0, 0.07, 0.05, 0.034, 0.008)
+  }
+  for (const [rx, ry, r] of [
+    [0.132, 0.195, 0.0125],
+    [0.1, 0.158, 0.01],
+  ])
+    f.tube(
+      bend(26, (t) => [c + rx * Math.cos(t * 2 * Math.PI), boss + ry * Math.sin(t * 2 * Math.PI)]),
+      r,
+      7,
+    )
+  // Two thin bars hold the boss between the rails.
+  for (const y of [boss + 0.06, boss - 0.08])
+    for (const s of [-1, 1]) f.box(c + s * 0.206, y, 0, 0.152, 0.014, 0.014)
+  // A low basket on a bar, with blossom over its rim.
+  f.box(c, boss + 0.012, 0, 0.2, 0.018, 0.022, 0.004)
+  for (const [x, y] of [
+    [-0.055, 0],
+    [-0.02, 0],
+    [0.02, 0],
+    [0.055, 0],
+  ])
     f.tube(
       [
-        [e * (half - 0.3), top + 0.02, 0],
-        [e * 0.3, top + 0.08, 0],
-        [0, top + 0.12, 0],
+        [c + x, boss + y, 0],
+        [c + 0.8 * x, boss - 0.06, 0.008],
+        [c + 0.25 * x, boss - 0.115, 0],
       ],
-      0.02,
-      7,
+      0.009,
+      6,
     )
-  f.lathe(
-    0,
-    0,
-    [
-      [top + 0.08, 0.04],
-      [top + 0.14, 0.05],
-      [top + 0.19, 0],
-    ],
-    10,
-  )
-  for (const e of [-1, 1]) {
-    // Ladder at the side.
-    for (let y = 0.3; y < top - 0.1; y += 0.2) flat(e * (half - 0.16), y, 0.25, 0.014, 0.014)
-    flat(e * (half - 0.16), 0.05, 0.014, top - 0.1, 0.014)
-    const c = (e * (half - 0.3)) / 2
-    const w = (half - 0.3) / 2 - 0.04
-    for (const s of [-1, 1]) {
-      for (const k of [0, 0.045]) {
-        // Upper bow opens to the head; the lower one hangs from the boss.
-        f.tube(
-          bend(16, (t) => [
-            c + s * (w - k) * Math.sin((1 - t) * 1.5) ** 0.8,
-            top - 0.08 - (top - 1.22) * t,
-          ]),
-          0.0095,
-          6,
-        )
-        f.tube(
-          bend(16, (t) => [
-            c + s * (w * 0.92 - k) * Math.sin(t * 2.6) ** 0.9 * (1 - 0.15 * t),
-            1.02 - 0.92 * t,
-          ]),
-          0.0095,
-          6,
-        )
-      }
-      // Beads along the bow.
-      for (let i = 1; i < 8; i++) {
-        const t = i / 8
-        f.at(
-          c + s * (w - 0.085) * Math.sin((1 - t) * 1.5) ** 0.8,
-          top - 0.08 - (top - 1.22) * t,
-          0,
-          0,
-          () =>
-            f.lathe(
-              0,
-              0,
-              [
-                [-0.016, 0],
-                [0, 0.016],
-                [0.016, 0],
-              ],
-              7,
-            ),
-        )
-      }
-    }
-    // Boss: an oval ring with a flower, and small scrolls over and under it.
-    f.tube(
-      bend(22, (t) => [c + 0.085 * Math.cos(t * 2 * Math.PI), 1.12 + 0.13 * Math.sin(t * 2 * Math.PI)]),
-      0.014,
-      7,
-    )
-    for (let k = 0; k < 7; k++) {
-      const a = (k / 7) * 2 * Math.PI
-      f.tube(
+  for (const [x, y, r] of [
+    [-0.05, 0.05, 0.024],
+    [0, 0.065, 0.03],
+    [0.05, 0.05, 0.024],
+    [-0.026, 0.095, 0.02],
+    [0.026, 0.095, 0.02],
+  ])
+    f.at(c + x, boss + y, 0, 0, () =>
+      f.lathe(
+        0,
+        0,
         [
-          [c, 1.12, 0.01],
-          [c + 0.03 * Math.cos(a), 1.12 + 0.045 * Math.sin(a), 0.022],
-          [c + 0.055 * Math.cos(a), 1.12 + 0.085 * Math.sin(a), 0.006],
+          [-r, 0],
+          [0, r],
+          [r, 0],
         ],
-        (t) => 0.014 * (1 - 0.6 * t),
-        6,
-      )
-    }
-    for (const s of [-1, 1])
-      for (const y of [1.31, 0.93])
-        f.tube(
-          bend(12, (t) => {
-            const a = 4.8 * t
-            const r = 0.06 * (1 - 0.65 * t)
-            return [c + s * (0.065 - r * Math.cos(a)), y + r * Math.sin(a)]
-          }),
-          0.009,
-          6,
-        )
+        8,
+      ),
+    )
+}
+// `swing` turns the left and the right leaf outwards, in degrees.
+export function grille(f: Form, half: number, swing: readonly [number, number] = [0, 0]) {
+  f.use('metal', iron)
+  const { foot, top, leaf: wide } = rail
+  f.box(0, top, 0, 2 * half, 0.075, 0.05, 0.005)
+  for (const e of [-1, 1]) {
+    f.box(e * (half - 0.018), foot, 0, 0.036, top - foot, 0.036, 0.004)
+    const side = half - wide
+    const middle = e * (wide + side / 2)
+    f.box(middle, foot, 0, side, 0.17, 0.014, 0.003)
+    for (const y of [foot, foot + 0.15]) f.box(middle, y, 0.004, side, 0.026, 0.03, 0.004)
+    // A ladder of two uprights with three pairs of rungs.
+    const [a, b] = [wide + 0.135, half - 0.06]
+    for (const x of [a, b]) f.box(e * x, foot + 0.17, 0, 0.024, top - foot - 0.17, 0.024, 0.003)
+    for (const y of [2.235, 1.89, 0.57])
+      for (const k of [0, 0.042]) f.box((e * (a + b)) / 2, y + k, 0, b - a, 0.015, 0.018, 0.003)
+    f.at(e * wide, 0, 0.006, e > 0 ? 180 : 0, () =>
+      f.at(0, 0, 0, (e > 0 ? -1 : 1) * swing[e > 0 ? 1 : 0], () => leaf(f)),
+    )
   }
+  // Over the leaves a low gable of sheet iron with a rim, and an egg at its point.
+  const [l, m] = [top + 0.07, top + 0.165]
+  f.slab(
+    [
+      [-wide, l],
+      [wide, l],
+      [wide, l + 0.025],
+      [0, m],
+      [-wide, l + 0.025],
+    ],
+    -0.008,
+    0.016,
+  )
+  for (const e of [-1, 1]) f.bar([e * (wide + 0.01), l + 0.03, 0], [0, m + 0.004, 0], 0.036, 0.022)
+  f.at(0, l + 0.035, 0.012, 0, () =>
+    f.lathe(
+      0,
+      0,
+      [
+        [-0.055, 0],
+        [-0.035, 0.045],
+        [0, 0.062],
+        [0.035, 0.045],
+        [0.055, 0],
+      ],
+      12,
+    ),
+  )
 }
 
 // The door: a broad border of small scrolls round dark glass, clouds and blossom over the

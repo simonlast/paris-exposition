@@ -31,7 +31,8 @@ test('Bretagne · the steps lead to the door and the walls hold', () => {
   for (const [u, v] of [
     [-3, -10],
     [19, -10],
-    [14, -25],
+    // Between the tables of the bakery's tea terrace next door.
+    [15, -25.4],
     [12, 4],
   ])
     assert(walkable(...site(u, v)), `ground at ${u} ${v}`)

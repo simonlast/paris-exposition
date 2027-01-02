@@ -1,6 +1,7 @@
+import { CatmullRomCurve3, Vector3 } from 'three'
 import { grow, pottedPelargoniums, thicket, type Seedling } from '../../plants/bedding.ts'
 import { ball, conifer, climber, grassPlot } from '../../plants/gardens.ts'
-import { group } from '../../kit/kit.ts'
+import { group, groundSheet } from '../../kit/kit.ts'
 import { Form, type XYZ } from './form.ts'
 import { bankHeight, provence, provenceHeight } from './provencePlan.ts'
 
@@ -8,7 +9,7 @@ import { bankHeight, provence, provenceHeight } from './provencePlan.ts'
 // A46145S, A46192S and A46193S: two turfed banks, little trees with crooked
 // stems, evergreens behind the bronze-dark gap in the west wall and pink
 // geraniums on the sills. The gallery follows A45648S and A45649S.
-const { court, gallery, mas } = provence
+const { court, gallery, mas, passage, range } = provence
 const roll = (seed: number) => {
   let s = Math.imul(seed + 11, 2654435761) >>> 0
   return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296
@@ -91,7 +92,151 @@ export const jarAt = [
   [20.15, 0.68],
 ]
 
+// Climbers behind the gate, read off A46192S through its solved camera: one up the corner of the back
+// range and along under its eave, one along the low roof beside it, which hangs down before the wall,
+// one on the pier by the gallery, and a young one tied to white laths in the court.
+type Vine = readonly (readonly [x: number, y: number, z: number, leaf: number])[]
+const vines: readonly Vine[] = [
+  [
+    [-7.02, 0.4, -6.9, 0.1],
+    [-7.0, 1.1, -6.93, 0.15],
+    [-6.98, 1.9, -6.95, 0.25],
+    [-7.02, 2.6, -6.95, 0.5],
+    [-6.85, 3.0, -6.93, 0.9],
+    [-6.95, 3.3, -6.9, 0.8],
+  ],
+  [
+    [-7.02, 2.6, -6.95, 0.5],
+    [-7.5, 3.3, -6.92, 0.5],
+    [-8.4, 3.75, -6.9, 0.6],
+    [-9.2, 3.85, -6.9, 0.8],
+    [-9.5, 3.5, -6.88, 0.9],
+    [-9.45, 3.1, -6.86, 0.8],
+    [-9.65, 2.85, -6.85, 0.5],
+  ],
+  [
+    [-9.2, 3.85, -6.9, 0.7],
+    [-9.35, 3.4, -6.84, 0.6],
+    [-9.3, 3.0, -6.82, 0.3],
+  ],
+  [
+    [-6.62, 1.9, -5.6, 0.2],
+    [-6.9, 2.35, -5.62, 0.6],
+    [-7.3, 2.6, -5.68, 0.9],
+    [-7.7, 2.62, -5.72, 0.8],
+    [-7.95, 2.35, -5.72, 0.6],
+  ],
+  [
+    [-6.62, 1.9, -5.6, 0.2],
+    [-6.4, 2.4, -5.62, 0.6],
+    [-6.0, 2.62, -5.7, 0.9],
+    [-5.6, 2.55, -5.74, 0.9],
+    [-5.42, 2.2, -5.7, 0.6],
+  ],
+  [
+    [-7.2, 2.6, -5.68, 0.6],
+    [-6.6, 2.72, -5.72, 0.8],
+    [-5.9, 2.7, -5.74, 0.8],
+  ],
+  [
+    [-5.25, 0.5, -6.0, 0.3],
+    [-5.24, 1.1, -6.05, 0.4],
+    [-5.26, 1.8, -6.1, 0.35],
+    [-5.24, 2.4, -6.05, 0.5],
+    [-5.27, 3.0, -6.15, 0.8],
+    [-5.25, 3.5, -6.2, 0.9],
+    [-5.28, 3.8, -6.45, 0.5],
+  ],
+  [
+    [-5.25, 0.5, -5.85, 0.2],
+    [-5.24, 1.5, -5.85, 0.25],
+    [-5.26, 2.6, -5.95, 0.6],
+    [-5.25, 3.3, -5.85, 0.9],
+    [-5.25, 3.65, -5.8, 0.5],
+  ],
+  [
+    [-7.32, 0.3, -1.2, 0],
+    [-7.34, 1.5, -1.2, 0.3],
+    [-7.3, 2.1, -1.22, 0.9],
+    [-7.34, 2.6, -1.2, 0.9],
+    [-7.42, 3.05, -1.22, 0.8],
+  ],
+  [
+    [-7.18, 0.3, -1.22, 0],
+    [-7.18, 1.4, -1.22, 0.4],
+    [-7.14, 2.0, -1.2, 1],
+    [-7.12, 2.6, -1.24, 1],
+    [-7.08, 3.0, -1.2, 0.8],
+  ],
+  [
+    [-7.34, 2.0, -1.2, 0.3],
+    [-7.48, 2.3, -1.2, 0.4],
+    [-7.56, 2.75, -1.2, 0.7],
+  ],
+]
+const bent = (line: Vine) =>
+  new CatmullRomCurve3(
+    line.map(([x, y, z]) => new Vector3(x, y, z)),
+    false,
+    'centripetal',
+  )
+const leafAt = (line: Vine, t: number) => {
+  const k = Math.min(line.length - 1.0001, t * (line.length - 1)),
+    i = Math.floor(k)
+  return line[i][3] + (line[i + 1][3] - line[i][3]) * (k - i)
+}
+export function vineStems(f: Form) {
+  for (const line of vines) {
+    const curve = bent(line)
+    f.use('wood', 0x51443a, f.vary(0.14))
+    const n = Math.ceil(curve.getLength() / 0.12)
+    f.tube(
+      curve
+        .getPoints(n)
+        .map(({ x, y, z }, i): XYZ => [
+          x + 0.012 * Math.sin(2.1 * i),
+          y,
+          z + 0.01 * Math.sin(1.7 * i + 2),
+        ]),
+      (t) => 0.0085 * (1 - 0.65 * t),
+      6,
+    )
+  }
+  // The laths that hold the young one.
+  f.use('wood', 0xd8d2c4)
+  for (const x of [-7.38, -7.26, -7.14])
+    f.box(x, bankHeight(x, -1.26), -1.27, 0.028, 1.5 + 0.1 * Math.sin(40 * x), 0.018, 0.003)
+  for (const y of [0.95, 1.55]) f.box(-7.26, y, -1.255, 0.3, 0.025, 0.014, 0.003)
+}
+function gateVines() {
+  const r = roll(46192)
+  const tufts: Seedling[] = []
+  for (const line of vines) {
+    const curve = bent(line),
+      long = curve.getLength()
+    for (let i = 0; i < 26 * long; i++) {
+      const t = r()
+      if (r() > leafAt(line, t)) continue
+      const { x, y, z } = curve.getPoint(t)
+      tufts.push({
+        x: x + 0.12 * (r() - 0.5),
+        y: y + 0.06 * (r() - 0.7),
+        z: z + 0.03 + 0.08 * (r() - 0.5),
+        size: 0.8 + 0.4 * r(),
+        turn: 2.4 * (r() - 0.5) - 0.4,
+        tilt: new Vector3(0.5 * (r() - 0.5), 1, 0.25 * r()).normalize(),
+        shade: 0.2 * r(),
+      })
+    }
+  }
+  grow('vineTuft', tufts)
+}
+
 export function provenceGarden() {
+  // Coarse pale gravel in the court, as it shows through the gate in A46192S.
+  const [west, east] = [court.west, passage.west[0]]
+  const [back, front] = [range.wall, -0.4]
+  groundSheet((west + east) / 2, court.ground, (back + front) / 2, east - west, front - back, 0xcdc8c1)
   // Turf on the banks in the north-west and north-east of the court.
   grassPlot('provence-west', court.banks.west, bankHeight)
   grassPlot('provence-east', court.banks.east, bankHeight)
@@ -104,7 +249,7 @@ export function provenceGarden() {
 
   // Loose green in the iron stand by the gate.
   grow(
-    'pelargonium',
+    'foliage',
     [-0.13, 0, 0.12].map((d, i) => ({
       x: -10.79 + d,
       y: court.ground + 0.12,
@@ -112,7 +257,6 @@ export function provenceGarden() {
       size: 0.42,
       height: 0.4,
       turn: 2 * i,
-      colour: 0xe0a2a4,
       shade: 0.1,
     })),
   )
@@ -248,7 +392,8 @@ export function provenceGarden() {
       leaves.push({
         x,
         y: y - 0.05,
-        z,
+        // Clear of the court's front wall, or the leaves come out on its other side (A46192S).
+        z: Math.min(z, -0.88),
         size: 0.5 + 0.35 * r(),
         height: 0.45 + 0.35 * r(),
         turn: 6.28 * r(),
@@ -260,7 +405,43 @@ export function provenceGarden() {
   // Creepers at the piers of the west wall and by the steps to the gallery.
   group(court.west + 0.03, 0.5, -2.3, 90, () => climber(0, 0, 0, 0.4, 3.1, 0.5))
   group(court.west + 0.03, 0.5, -5.5, 90, () => climber(0, 0, 0, 0.4, 3, 0.45))
-  group(-5.27, 0.6, -5.9, -90, () => climber(0, 0, 0, 0.5, 3, 0.5))
+  gateVines()
+  // A loose climbing rose on the gallery's pale wall, seen through the eastern window of the arcade.
+  group(-5.27, 0, -2.75, -90, () => {
+    const canes: Seedling[] = []
+    for (let i = 0; i < 17; i++) {
+      const t = i / 17
+      canes.push({
+        x: (0.12 + 0.42 * t) * (r() - 0.5) * 2,
+        y: 0.7 + 1.95 * t,
+        z: 0.07 + 0.08 * r(),
+        size: 0.6 + 0.3 * r(),
+        height: 0.55 + 0.3 * r(),
+        turn: 6.28 * r(),
+        colour: 0xe0a2a4,
+        shade: 0.15 * r(),
+      })
+    }
+    grow('wallRose', canes)
+  })
+  // Small blue flowers along the front of the eastern bank.
+  const edge: Seedling[] = []
+  const [from, to] = [court.banks.east[1], court.banks.east[2]]
+  for (let i = 0; i < 16; i++) {
+    const t = (i + r()) / 16
+    const x = from[0] + (to[0] - from[0]) * t + 0.12,
+      z = from[1] + (to[1] - from[1]) * t
+    edge.push({
+      x,
+      y: bankHeight(x, z),
+      z,
+      size: 0.75 + 0.4 * r(),
+      turn: 6.28 * r(),
+      colour: 0x7f86b8,
+      shade: 0.2,
+    })
+  }
+  grow('lobelia', edge)
   // Clipped bays in the third arch of the porch.
   for (const z of [-11.15, -12.95]) ball(43.55, z, 0.62, 1.7)
 }

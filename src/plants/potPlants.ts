@@ -389,8 +389,9 @@ export function potTrail(w: Weave) {
 // towards +z on long stalks, one over the next like slates. A few small flowers, in the
 // colour of the plant, hide among them. About 0.6 m tall. A47177, A47960S.
 export function capucine(w: Weave) {
-  const dark: Rgb = [0.045, 0.085, 0.034],
-    fresh: Rgb = [0.18, 0.245, 0.1]
+  // A47055S shows them from near: darker than the lawn before them.
+  const dark: Rgb = [0.034, 0.058, 0.03],
+    fresh: Rgb = [0.088, 0.115, 0.06]
   for (let k = 0; k < 3; k++) {
     w.part(1, k)
     const path = shoot(

@@ -3,7 +3,15 @@ import { Form, letters, type XYZ } from '../cours/form.ts'
 import { arch, ellipse, rect, rim, wall, type P } from './alsace.ts'
 import { teaTerrace } from './bretagneGarden.ts'
 import relief from './bretonRelief.json' with { type: 'json' }
-import { innSign, stoop, streetArch, streetDoor, streetWindow, surrounds } from './bretagneStreet.ts'
+import {
+  granite as streetGranite,
+  innSign,
+  stoop,
+  streetArch,
+  streetDoor,
+  streetWindow,
+  surrounds,
+} from './bretagneStreet.ts'
 import { rubble } from './masonry.ts'
 import { bretagne } from './plan.ts'
 import { slates } from './slates.ts'
@@ -52,8 +60,17 @@ const stoneColour = (f: Form) => {
   f.use('stone', granite[Math.floor(f.random() * granite.length)], f.vary(0.07))
 }
 // Dressed granite, a little proud of the roughcast. Box by centre, foot and size.
-function block(f: Form, x: number, y: number, z: number, w: number, h: number, d: number) {
-  f.at(0, 0, z + d / 2 - 0.016, 0, () => rubble(f, x, y, w, h, 0.022, d - 0.016, granite))
+function block(
+  f: Form,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  colours = granite,
+) {
+  f.at(0, 0, z + d / 2 - 0.016, 0, () => rubble(f, x, y, w - 0.014, h, 0.022, d - 0.016, colours, 0.8))
 }
 // The course above the footing. Blocks of uneven length with a raked joint, and here
 // and there one that hangs a little lower, as if the wall had been built with them.
@@ -67,8 +84,8 @@ function course(f: Form, from: number, to: number, y = 0.5, h = 0.22) {
     x += w
   }
 }
-function loose(f: Form, at: [number, number, number, number][]) {
-  for (const [x, y, w, h] of at) block(f, x, y, -0.016, w, h, 0.09)
+function loose(f: Form, at: [number, number, number, number][], colours = granite) {
+  for (const [x, y, w, h] of at) block(f, x, y, -0.016, w, h, 0.09, colours)
 }
 
 // Painted casements in a reveal: frame, one or more lights, thin glazing bars.
@@ -274,7 +291,7 @@ function coping(f: Form, a: P, b: P, z: number, d = 0.28, up = 0.09) {
 
 function chimney(f: Form, x: number, z: number, w: number, d: number, foot: number, crown: number) {
   const shoulder = crown - 0.72
-  f.use('roughcast', cream)
+  f.use('patchy', cream)
   f.box(x, foot, z, w, shoulder - foot, d, 0.02)
   const [a, b] = [
     [w / 2, d / 2],
@@ -297,7 +314,7 @@ function chimney(f: Form, x: number, z: number, w: number, d: number, foot: numb
         const u = n === 1 ? 0 : (i - 0.5) * wide * 0.46
         f.use('plaster', 0x1d1b19)
         f.box(u, shoulder - 0.38, face, 0.27, 0.3, 0.006)
-        f.use('roughcast', cream)
+        f.use('patchy', cream)
         rim(
           f,
           rect(u - 0.15, shoulder - 0.4, u + 0.15, shoulder - 0.06),
@@ -319,7 +336,7 @@ function westFront(f: Form) {
     { l: 8.98, r: 10.6, shut: [8.21, 11.35] },
   ]
   const door = rect(5.95, 0.75, 8, 3.2)
-  f.use('roughcast', cream)
+  f.use('patchy', cream)
   wall(f, rect(0, 0, 11.86, 4.85), 0, 0.42, [...windows.map(({ l, r }) => rect(l, 1.5, r, 3.12)), door])
   for (const { l, r, shut } of windows) {
     sash(f, [l, 1.5, r, 3.12], -0.16, { rows: 3, curtain: l > 5 ? 0.667 : 0, frame: 0.08 })
@@ -386,7 +403,7 @@ function porch(f: Form) {
   f.paint(0x9b968c)
   f.box(6.5, 0, 0.86, 3.6, floor, 1.72, 0.01)
   // Parapet: roughcast, a granite coping and big stones at the corner.
-  f.use('roughcast', cream)
+  f.use('patchy', cream)
   f.box(7.02, 0, 1.9, 2.7, 1.36, 0.34)
   f.box(8.22, 0, 0.9, 0.34, 1.36, 1.8)
   f.use('stone')
@@ -615,7 +632,7 @@ function northFront(f: Form) {
     const loggia = rect(-13.85, 5.3, -8.15, 6.95)
     const gable = rect(-5.83, 5.62, -4.54, 7.2)
     const window = rect(-17.28, 5.62, -16.01, 7.52)
-    f.use('roughcast', cream)
+    f.use('patchy', cream)
     wall(
       f,
       [
@@ -670,15 +687,19 @@ function northFront(f: Form) {
         0.001,
       )
       room(f, [x - half, sill, x + half, crown], -0.42, 1)
-      block(f, x, sill - 0.2, 0.05, 2 * half + 0.34, 0.19, 0.3)
+      block(f, x, sill - 0.2, 0.05, 2 * half + 0.34, 0.19, 0.3, streetGranite)
       // Two dark stones on each side of an opening, over the sill.
-      loose(f, [
-        [x - half - 0.35, sill, 0.7, 0.29],
-        [x - half - 0.31, sill + 0.3, 0.62, 0.32],
-        [x + half + (i ? 0.2 : 0.3), sill, i ? 0.4 : 0.6, 0.29],
-        [x + half + (i ? 0.17 : 0.24), sill + 0.3, i ? 0.34 : 0.48, 0.32],
-      ])
-      if (!i) loose(f, [[x + half + 0.34, 1.1, 0.4, 0.4]])
+      loose(
+        f,
+        [
+          [x - half - 0.35, sill, 0.7, 0.29],
+          [x - half - 0.31, sill + 0.3, 0.62, 0.32],
+          [x + half + (i ? 0.2 : 0.3), sill, i ? 0.4 : 0.6, 0.29],
+          [x + half + (i ? 0.17 : 0.24), sill + 0.3, i ? 0.34 : 0.48, 0.32],
+        ],
+        streetGranite,
+      )
+      if (!i) loose(f, [[x + half + 0.34, 1.1, 0.4, 0.4]], streetGranite)
     })
     sash(f, [l, b, r, t], -0.24, { rows: 4, curtain: 1 })
     surrounds(f)
@@ -705,7 +726,7 @@ function northFront(f: Form) {
     // Loggia: a deep shaded box, open to the garden. Its two posts stand well back from the front (A48000).
     room(f, [-13.85, 5.3, -8.15, 6.95], -0.4, 1.9)
     for (const x of [-12.95, -9.05]) {
-      f.use('roughcast', cream, 0.94)
+      f.use('patchy', cream, 0.94)
       f.box(x, 5.3, -0.75, 0.5, 1.7, 0.44, 0.02)
       f.at(0, 0, -0.51, 0, () => rubble(f, x, 5.31, 0.84, 0.17, 0.03, 0.42, granite))
     }
@@ -754,7 +775,7 @@ function lowRooms(f: Form) {
   const crown = 3.94,
     tall = 3.94
   const bay = (length: number, l: number, r: number) => {
-    f.use('roughcast', cream)
+    f.use('patchy', cream)
     wall(f, rect(0, 0, length, tall), 0, 0.4, [rect(l, 1.72, r, 3.24)])
     // Two middle lights in a deeper frame, one more at each side.
     sash(f, [l, 1.72, r, 3.24], -0.13, {
@@ -781,14 +802,14 @@ function lowRooms(f: Form) {
   face(c, d, (length) => bay(length, 0.95, 4.3))
   // Its short return to the corner of the house.
   face(d, [upper - 0.12, end + 0.12], (length) => {
-    f.use('roughcast', cream)
+    f.use('patchy', cream)
     wall(f, rect(0, 0, length, 3.5), 0, 0.3, [])
   })
   // The front to the road, with a porch cut back between two granite piers.
   const { near, far, deep, floor } = bretagne.porch
   face(b, c, (length) => {
     const [l, r] = [b[1] - near, b[1] - far]
-    f.use('roughcast', cream)
+    f.use('patchy', cream)
     wall(f, rect(0, 0, l, crown), 0, 0.4, [rect(0.64, 1.72, 1.62, 3.24)])
     wall(f, rect(r, 0, length, crown), 0, 0.4, [rect(r + 1.0, 1.72, r + 2.9, 3.24)])
     sash(f, [0.64, 1.72, 1.62, 3.24], -0.13, { lights: 1, rows: 3, curtain: 0.667 })
@@ -813,7 +834,7 @@ function lowRooms(f: Form) {
         y += h
       }
       // The bakes do not reach this far, so the shade of the porch is in the paint.
-      f.use('roughcast', cream, 0.55)
+      f.use('patchy', cream, 0.55)
       f.at(x, 0, 0, s < 0 ? 90 : -90, () =>
         wall(f, s < 0 ? rect(-deep, 0, 0, crown) : rect(0, 0, deep, crown), 0, 0.1),
       )
@@ -835,7 +856,7 @@ function lowRooms(f: Form) {
     // Back of the porch: glazed doors between two windows.
     f.at(0, 0, -deep, 0, () => {
       const m = (l + r) / 2
-      f.use('roughcast', cream, 0.42)
+      f.use('patchy', cream, 0.42)
       wall(f, rect(l, 0, r, crown), 0, 0.3, [
         rect(m - 0.85, floor, m + 0.85, 3.1),
         rect(l + 0.45, 1.72, m - 1.25, 3.1),
@@ -852,7 +873,7 @@ function lowRooms(f: Form) {
     })
     f.use('plaster', blue)
     f.box((l + r) / 2, 3.1, -0.2, r - l, 0.22, 0.18, 0.012)
-    f.use('roughcast', cream)
+    f.use('patchy', cream)
     f.box((l + r) / 2, 3.32, -0.2, r - l, 0.42, 0.4)
     // Landing at the far end, with steps that rise along the wall.
     const { steps } = bretagne.porch
@@ -877,7 +898,8 @@ function lowRooms(f: Form) {
   // The low roof round it all, a flat behind its crest.
   const { eave, crest: y } = low
   const p = ([x, z]: number[], h: number): XYZ => [x, h, z]
-  const soffit = { ...roofing, under: 0x8b97ab }
+  // Dark brown boards close it from below (A45440).
+  const soffit = { ...roofing, under: 0x55443a }
   slates(f, [p(low.a, eave), p(low.b, eave), p(low.B, y), p(low.A, y)], soffit)
   slates(f, [p(low.b, eave), p(low.c, eave), p(low.C, y), p(low.B, y)], soffit)
   slates(f, [p(low.c, eave), p(low.d, eave), p(low.D, y), p(low.C, y)], soffit)
@@ -929,10 +951,18 @@ function lowRooms(f: Form) {
       const near = over(q, r, crest, x, z)
       const long = near / (near - over(q, r, crest, vx, vz))
       const high = Math.min(...slopes.map(([, q, r, crest]) => over(q, r, crest, x, z)))
-      f.use('wood', 0x6b5b4e, f.vary(0.08))
+      f.use('wood', 0x6b5040, f.vary(0.08))
       f.bar(at(-0.06, low.eave + high - 0.13), at(long - 0.04, low.eave - 0.1), 0.075, 0.11)
     }
   }
+  // A board behind the gutters closes the gap between them and the slates.
+  f.use('wood', 0x55443a)
+  for (const [q, r] of [
+    [low.a, low.b],
+    [low.b, low.c],
+    [low.c, low.d],
+  ])
+    f.bar([q[0], eave - 0.04, q[1]], [r[0], eave - 0.04, r[1]], 0.05, 0.13)
   const out = 0.07
   gutter(f, [low.a[0] + out, eave, low.a[1] + out], [low.b[0] + out, eave, low.b[1] + out], 0.065)
   gutter(f, [low.b[0] + out, eave, low.b[1]], [low.c[0] + out, eave, low.c[1]], 0.065)
@@ -1008,7 +1038,7 @@ function gables(f: Form) {
     for (const z of [...dormers].reverse())
       line.push([-z + 1.12, 7.66], [-z + 1.12, 6], [-z - 1.12, 6], [-z - 1.12, 7.66])
     line.push([2.5, 7.62], [0, west(0) - 0.05])
-    f.use('roughcast', cream)
+    f.use('patchy', cream)
     const eye = ellipse(19.95, 6.62, 0.2, 0.44, 24)
     wall(f, line, 0, 0.35, [eye])
     // A blind oval at the far end (A45611S).
@@ -1033,7 +1063,7 @@ function gables(f: Form) {
         [-1.28, 8.15],
         [-1.05, 7.35],
       ]
-      f.use('roughcast', cream)
+      f.use('patchy', cream)
       const recess = [
         [-0.24, 8.32],
         [-0.12, 8.14],
@@ -1050,7 +1080,7 @@ function gables(f: Form) {
       wall(f, gable, 0.12, 0.46, holes)
       sash(f, [-0.53, 6.42, 0.53, 7.72], -0.14, { rows: 3, dim: 0.6, frame: 0.06 })
       if (i === 1) {
-        f.use('roughcast', cream, 0.45)
+        f.use('patchy', cream, 0.45)
         wall(f, rect(-0.26, 8.1, 0.26, 8.94), -0.1, 0.02)
         f.use('plaster', 0x6f6a60)
         for (const [u, v] of [
@@ -1081,7 +1111,7 @@ function gables(f: Form) {
         roofing,
       )
     crest(f, [upper - 0.02, ridge + 0.03, z], [back(ridge), ridge + 0.03, z])
-    f.use('roughcast', cream)
+    f.use('patchy', cream)
     for (const s of [-1, 1]) {
       const [x, k] = [upper, z + s * 1.05]
       const a: XYZ = [x, 6, k],
@@ -1094,7 +1124,7 @@ function gables(f: Form) {
   })
   // The tall blank wall to the east, with its coping over the ridge.
   f.at(0, 0, end, 180, () => {
-    f.use('roughcast', cream)
+    f.use('patchy', cream)
     const { deep } = bretagne.recess
     const line: P[] = [
       [-11.86, 0],

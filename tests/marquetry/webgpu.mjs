@@ -69,7 +69,7 @@ try {
       const draw = async (scenes, kept) => {
         const canvas = document.createElement('canvas')
         if (gpu) {
-          over = await openWebGPU(canvas, { show: false, kept })
+          over = await openWebGPU(canvas, { show: false, kept, worthCorners: 0 })
           const read = async () => (await over.read()).rows
           if (scenes !== drawAll) return scenes(canvas, over.gl, read, over.idle)
           return scenes(canvas, over.gl, read, async (expected) => {
@@ -133,16 +133,6 @@ try {
         if (told.wrong || told.most > 60) console.error('Come and go: ' + JSON.stringify(told))
       }
       if (gpu) {
-        const { drawCoats } = await import('/tests/marquetry/coats.js')
-        const { shown, off, bare, flat, farOff, unlike } = await draw(drawCoats)
-        console.info(`coats: ${off} of ${shown} dots off, on flat faces ${flat.off} of ${flat.shown}`)
-        const wrong = off + bare + (farOff > 1500) + (unlike > 800) + flat.off + flat.bare + flat.coarse
-        if (!shown || !flat.shown || wrong || flat.edge > 200)
-          console.error(
-            'Copies do not show their coats: ' + JSON.stringify([off, bare, farOff, unlike, flat]),
-          )
-      }
-      if (gpu) {
         const { drawBehind } = await import('/tests/marquetry/behind.js')
         const told = await drawBehind(openWebGPU)
         console.info(`before all programs were made ${told.missing} dots were missing`)
@@ -151,19 +141,15 @@ try {
       }
       const { drawSun } = await import('/tests/marquetry/sun.js')
       const sunny = await draw(drawSun)
-      const { drawWindows } = await import('/tests/marquetry/windows.js')
-      const glazed = await draw(drawWindows)
-      const { drawPools } = await import('/tests/marquetry/pools.js')
-      const watery = await draw(drawPools)
+      const { drawMirrors } = await import('/tests/marquetry/mirrors.js')
+      const mirrored = (await draw(drawMirrors)).pictures
       // As lists of numbers they are more than the browser hands over in one go.
-      return Object.entries({ ...all, ...pieces, ...sunny, ...glazed, ...watery }).map(
-        ([name, dots]) => {
-          let text = ''
-          for (let i = 0; i < dots.length; i += 4096)
-            text += String.fromCharCode(...dots.slice(i, i + 4096))
-          return [name, btoa(text)]
-        },
-      )
+      return Object.entries({ ...all, ...pieces, ...sunny, ...mirrored }).map(([name, dots]) => {
+        let text = ''
+        for (let i = 0; i < dots.length; i += 4096)
+          text += String.fromCharCode(...dots.slice(i, i + 4096))
+        return [name, btoa(text)]
+      })
     }, gpu)
     await page.close()
     return Object.fromEntries(pictures.map(([name, dots]) => [name, Buffer.from(dots, 'base64')]))
@@ -178,7 +164,9 @@ try {
     const share = (400 * off) / a.length
     // A dot of the shadow map in doubt falls to one side or the other, and an edge that follows
     // it by a hair elsewhere: 0.14 % here.
-    const most = name === 'the sun on a wall' ? 0.25 : 0.05
+    // In the scene of pieces that is 0.04 to 0.05 %, and up to 0.13 as WebGPU finishes all small triangles
+    // at their corners there. One shape without its shadow is 0.5 or more.
+    const most = name === 'the sun on a wall' ? 0.25 : name.startsWith('pieces') ? 0.2 : 0.05
     if (share > most) {
       failed++
       mkdirSync('.test/marquetry', { recursive: true })

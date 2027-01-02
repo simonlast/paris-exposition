@@ -2,7 +2,7 @@ import { pressed } from '../../renderer/pressedGlass.ts'
 import { bronzeGroup } from './ronde.ts'
 import { smooth } from '../../geometry/normals.ts'
 import * as T from 'three'
-import { closeCity, reflectedCity } from '../../kit/kit.ts'
+import { closeCity } from '../../kit/kit.ts'
 
 // Rol 751 (SW quadrant), checked against the silhouette in 753. For the
 // return of the lanterns, foliage, flutes and bronze group see Grandmont,
@@ -1614,56 +1614,101 @@ export function standard(
   return assemble(metal, lenses, pedestal ? (table?.clone() ?? plinth(sw)) : undefined)
 }
 
-// Principal lamps share their glass, but the southwest bronze carries
-// a different casting. Keep one triplet per density in ascending order.
+// The four lanterns round an obelisk at the head of the bridge, on scrolled arms from one collar
+// (A45534, left edge). They repeat the lantern of the twin-arm lamps: the same waist, belt and cap
+// at three quarters of its size. The scrolls are read, their leaves are too small to see.
+export function crossLanterns() {
+  const [out, height, r] = [1.26, 4.58, 0.295]
+  const b = new Foundry(2, 16000)
+  const g = new Foundry(2, 10240, true)
+  b.sweep(
+    [
+      [0, 3.72, 0, 0.74],
+      [0, 3.76, 0, 0.82],
+      [0, 3.83, 0, 0.82],
+      [0, 3.86, 0, 0.76],
+      [0, 3.99, 0, 0.76],
+      [0, 4.02, 0, 0.83],
+      [0, 4.09, 0, 0.83],
+      [0, 4.11, 0, 0.74],
+    ],
+    aged,
+    4,
+    0,
+    0,
+    tau / 8,
+  )
+  const collar = [b.used, b.written]
+  lantern(b, g, out, height, r)
+  const arm = (path: number[][], color: number, n: number) =>
+    b.sweep(
+      path.map(([z, y, a, d]) => [0, y, z, a, d]),
+      color,
+      n,
+    )
+  arm(
+    [
+      [0.5, 3.8, 0.075],
+      [0.66, 3.69, 0.07],
+      [0.82, 3.64, 0.064],
+      [1, 3.65, 0.056],
+      [1.14, 3.72, 0.05],
+      [1.23, 3.83, 0.046],
+      [out, 3.94, 0.05],
+      [out, 4, 0.085],
+      [out, 4.03, 0.09],
+      [out, 4.06, 0.06],
+      [out, 4.1, 0.055],
+    ],
+    bronze,
+    12,
+  )
+  // A scroll fills the elbow, a smaller one hangs below the collar.
+  const scroll = (z: number, y: number, size: number, from: number, sense: number, thick: number) =>
+    arm(
+      Array.from({ length: 25 }, (_, i) => {
+        const t = i / 24
+        const a = from + sense * tau * 1.55 * t
+        const reach = size * (1 - 0.84 * t)
+        return [z + reach * cos(a), y + reach * sin(a), thick * (1 - 0.35 * t), thick * 1.5]
+      }),
+      high,
+      8,
+    )
+  scroll(0.95, 3.85, 0.15, -tau / 4, 1, 0.026)
+  scroll(0.69, 3.55, 0.105, tau / 4, 1, 0.022)
+  b.boss(0, 3.93, 0.56, 0.11, 0.085, 0.07, high, 14)
+  b.repeat(collar[0], collar[1], 4)
+  g.repeat(0, 0, 4)
+  return assemble(b.geometry(), g.geometry())
+}
+
+// Principal lamps share their glass, but the southwest bronze carries a different casting.
 // The worker transfers only these buffers, never Three objects.
-export const pedestalLayerCount = 9
+export const pedestalLayerCount = 3
 export function castPedestals() {
   const heads = new Map<Detail, Head>()
-  return ([0, 1, 2] as const).flatMap((level) => {
-    const [regular, lenses] = castStandard(true, level, false, heads)
-    const [southwest] = castStandard(true, level, true, heads)
-    return [regular, southwest, lenses]
-  })
+  const [regular, lenses] = castStandard(true, 2, false, heads)
+  const [southwest] = castStandard(true, 2, true, heads)
+  return [regular, southwest, lenses]
 }
 
 export function bridgeCandelabra(scene: T.Scene, capitalMeshes: T.Mesh[] = [], lamps = castPedestals()) {
-  // The table is static. Only the bronze and glass change density.
-  function levels(sw: boolean) {
-    const table = plinth(sw)
-    return ([2, 1, 0] as const).map((k) =>
-      assemble(lamps[3 * k + (sw ? 1 : 0)], lamps[3 * k + 2], table.clone()),
-    )
-  }
-  const templates = levels(false)
+  const casting = (sw: boolean) => assemble(lamps[+sw], lamps[2], plinth(sw))
+  const regular = casting(false)
   for (const { x, z } of candelabraSeats) {
-    const lod = new T.LOD()
     const sw = x < 0 && z > 0
+    const lamp = sw ? casting(true) : regular.clone()
     // Place the casting, preserving its surveyed local measurement frame.
     // The surveyed SW upper cluster is 19 cm west of the inferred square centre.
     // The best Rol fit puts the casting 15.4 cm west, within 4 cm of that cluster.
-    lod.position.set(x - (sw ? 0.154 : 0), elevation, z)
-    lod.scale.setScalar(scale)
-    if (sw) lod.rotation.y = southwestYaw
-    lod.layers.set(closeCity)
-    const local = sw ? levels(true) : templates
-    local.forEach((g, i) => {
-      const copy = g.clone()
-      copy.traverse((o) => o.layers.set(closeCity))
-      lod.addLevel(copy, [0, 23, 47][i], 0.06)
+    lamp.position.set(x - (sw ? 0.154 : 0), elevation, z)
+    lamp.scale.setScalar(scale)
+    if (sw) lamp.rotation.y = southwestYaw
+    lamp.traverse((o) => {
+      o.layers.set(closeCity)
     })
-    const reflection = local[2].clone()
-    reflection.position.copy(lod.position)
-    reflection.quaternion.copy(lod.quaternion)
-    reflection.scale.copy(lod.scale)
-    reflection.traverse((o) => {
-      o.layers.set(reflectedCity)
-      o.castShadow = false
-    })
-    if (sw) {
-      capitalMeshes.push(reflection.children[0] as T.Mesh)
-      for (const { object } of lod.levels) capitalMeshes.push(object.children[0] as T.Mesh)
-    }
-    scene.add(lod, reflection)
+    if (sw) capitalMeshes.push(lamp.children[0] as T.Mesh)
+    scene.add(lamp)
   }
 }

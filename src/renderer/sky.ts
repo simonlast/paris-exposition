@@ -193,9 +193,11 @@ export function skyDome(
 ) {
   // A printer burns in the sky of a photograph so that its walls stay the
   // brightest thing. Only the visible dome dims, not the light it gives.
-  // The haze before far things dims with it, or they would glow against it.
-  const held = air.uniforms.skyHeld
-  const uniforms = { ...chart, ...air.uniforms, held }
+  // The haze before far things has a number of its own (`skyHeld`), and the
+  // walk keeps it dimmer than the dome, or dark roofs far off turn pale.
+  const held = { value: 1 },
+    blue = { value: 1 }
+  const uniforms = { ...chart, ...air.uniforms, held, blue }
   const panorama = chart.panorama.value
   const dome = new T.Mesh(
     new T.SphereGeometry(1, 32, 16),
@@ -210,11 +212,12 @@ export function skyDome(
        gl_Position=clip.xyww;
      }`,
       fragmentShader: `varying vec3 dir;
-   uniform float held;
+   uniform float held,blue;
    ${air.horizonGLSL}
    ${skyRadiance}
    void main(){
      vec3 sky=skyRadiance(normalize(dir),-1.);
+     sky=max(mix(vec3(dot(sky,vec3(.2126,.7152,.0722))),sky,blue),0.);
      gl_FragColor=vec4(sky*held,1.);
      #include <colorspace_fragment>
    }`,
@@ -236,5 +239,5 @@ export function skyDome(
   function advance(seconds: number) {
     uniforms.phase.value.set(...cloudDrift(seconds))
   }
-  return { align, advance, held }
+  return { align, advance, held, blue }
 }

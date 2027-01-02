@@ -29,7 +29,7 @@ from sky import sky
 SAY = """
 import { parisLight } from './src/light/parisLight.ts'
 import { walkWeather } from './src/light/look.ts'
-console.log(JSON.stringify({ sun: parisLight('walk').sun.toArray(), cloud: walkWeather.cloud }))
+console.log(JSON.stringify({ sun: parisLight().sun.toArray(), cloud: walkWeather.cloud }))
 """
 
 

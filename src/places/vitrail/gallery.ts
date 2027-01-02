@@ -6,7 +6,7 @@ import tones from './tones.json' with { type: 'json' }
 import { picture } from '../../kit/paintings.ts'
 import {
   arm,
-  inVitrail,
+  eyeInVitrail,
   isDoor,
   levels,
   middle,
@@ -18,6 +18,7 @@ import {
   type Work,
 } from './plan.ts'
 import { siteOf } from '../../renderer/site.ts'
+import { standsIn, type Room } from '../../renderer/rooms.ts'
 
 // The Pavillon du Vitrail: a dark hall on posts over the low quay, with
 // windows of coloured glass in its folded walls. The outside follows the two
@@ -159,6 +160,7 @@ const corner = panels.map((p, i) => {
   const k = lining / (1 + m[0] * n[0] + m[1] * n[1])
   return [p.a[0] + k * (m[0] + n[0]), p.a[1] + k * (m[1] + n[1])]
 })
+const door = { high: 3.5 }
 function shell() {
   const wall: number[] = [],
     wallMap: number[] = [],
@@ -197,7 +199,7 @@ function shell() {
     // Walls run 1 cm on behind each other in the hollow corners.
     const work = works.find((q) => q.wall === i)
     const [l, r, foot, head] = isDoor(p)
-      ? [(w - arm.width) / 2, (w + arm.width) / 2, 0, 3.5]
+      ? [(w - arm.width) / 2, (w + arm.width) / 2, 0, door.high]
       : work
         ? [(w - work.w) / 2, (w + work.w) / 2, work.foot, work.foot + work.h]
         : [end, end, 0, 0]
@@ -419,26 +421,60 @@ function bar(points: T.Vector3[], outward: T.Vector3, day = true) {
   return g
 }
 
+// Outside walls seen exactly along an edge come out too near by some
+// centimetres, as bright hairlines through the lining. For an eye in the
+// hall, everything in it counts as a little nearer: 5 mm at 2 m, 50 cm at 20.
+// Call this once, when the material has its own onBeforeCompile.
+function nearerWithin(material: T.Material) {
+  const compile = material.onBeforeCompile,
+    key = material.customProgramCacheKey.bind(material)
+  material.onBeforeCompile = function (shader, renderer) {
+    compile.call(material, shader, renderer)
+    shader.vertexShader =
+      eyeInVitrail +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        if(eyeInVitrail())gl_Position.z+=projectionMatrix[3][2]*.00125*gl_Position.w;`,
+      )
+  }
+  material.customProgramCacheKey = () => `${key()}|nearer within`
+}
+
 export function vitrailHall(scene: T.Scene) {
   const room = new T.Group()
   room.position.set(site.x, 0, site.z)
   room.rotation.y = (-site.bearing * Math.PI) / 180
   room.updateMatrix()
   const { walls, floor, ceiling: top } = shell()
+  // From outside it shows only through its two doors.
+  const hall: Room = {
+    box: new T.Box3()
+      .setFromBufferAttribute(walls.attributes.position as T.BufferAttribute)
+      .applyMatrix4(room.matrix)
+      .expandByScalar(0.3),
+    doors: panels.filter(isDoor).map(({ a, b }) => {
+      const x = (a[0] + b[0]) / 2,
+        wide = arm.width / 2
+      return {
+        corners: [
+          [x - wide, 0],
+          [x + wide, 0],
+          [x + wide, door.high],
+          [x - wide, door.high],
+        ].map(([x, y]) => new T.Vector3(x, y, arm.door).applyMatrix4(room.matrix)),
+        out: new T.Vector3(0, 0, 1).transformDirection(room.matrix),
+      }
+    }),
+  }
   const add = (g: T.BufferGeometry, material: T.Material, name: string) => {
     const mesh = new T.Mesh(g, material)
     mesh.name = g.name = 'Vitrail · ' + name
     mesh.userData.customFinish = mesh.userData.lining = true
     material.userData.indoors = true
-    // Outside walls seen exactly along an edge come out too near by some
-    // centimetres, as bright hairlines through the lining. For an eye in the
-    // hall, everything in it counts as a little nearer: 5 mm at 2 m, 50 cm at 20.
-    material.polygonOffset = true
-    mesh.onBeforeRender = (_renderer, _scene, { matrixWorld: { elements: eye } }) => {
-      const within = eye[13] > 0 && eye[13] < roof && inVitrail(eye[12], eye[14], 0) === true
-      material.polygonOffsetUnits = within ? -2600 : 0
-    }
+    nearerWithin(material)
     mesh.layers.set(closeCity)
+    standsIn(mesh, hall)
     room.add(mesh)
     return mesh
   }

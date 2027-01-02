@@ -85,7 +85,10 @@ test('A73764X · three separate hulls float clear of the quay', () => {
   // A45420S and A47104S add the mast with its ropes and two lanterns.
   // A73765X shows some eighty cane armchairs on the flowered barge.
   // The blue barge's gallery and door add two, the flags' mast, ropes and lanterns four.
-  assert.ok(triangles <= 300000 && meshes.length <= 76, `Poiret geometry budget ${triangles} ${meshes.length}`)
+  assert.ok(
+    triangles <= 300000 && meshes.length <= 76,
+    `Poiret geometry budget ${triangles} ${meshes.length}`,
+  )
 
   // The four small finials constrain the horizontal spread of the blue
   // bow in 751. Unknown water-level changes limit the vertical fit.
@@ -302,23 +305,20 @@ test('Rol 751 · eight visible bow nosings, eleven planted treads and crossed st
     // Ten more tubs stand on the deck.
     .filter(({ min, max }) => stairs.some((t) => min.x >= t.min.x && max.x <= t.max.x))
   assert.equal(pots.length, 4 * stairs.length)
-  // Each clipped ball must sit in its tub despite the variation in height.
-  // Its dark heart is the first 104 vertices.
-  const crowns = meshes.find((o) => o.geometry.name === 'Clipped ball')
-  assert.ok(crowns.count >= pots.length)
-  const crown = crowns.geometry.attributes.position
+  // Each clipped ball must sit in its tub despite the variation in size.
   const planted = new Set()
-  for (let i = 0; i < crowns.count; i++) {
-    const m = new T.Matrix4()
-    crowns.getMatrixAt(i, m)
-    m.premultiply(local)
-    const p = new T.Vector3()
-    const heart = new T.Box3()
-    for (let j = 0; j < 104; j++) heart.expandByPoint(p.fromBufferAttribute(crown, j).applyMatrix4(m))
-    const c = heart.getCenter(p)
+  // Other tests here build the barge too, and what they sowed stands in the same places.
+  const balls = new Map(
+    seedlings()
+      .filter(({ species }) => species === 'ball')
+      .flatMap(({ plants }) => plants.map((p) => [[p.x, p.y, p.z].map((v) => v.toFixed(5)).join(), p])),
+  )
+  for (const { x, y, z, size } of balls.values()) {
+    const c = new T.Vector3(x, y, z).applyMatrix4(local)
     const soil = pots.find((b) => c.x > b.min.x && c.x < b.max.x && c.z > b.min.z && c.z < b.max.z)
     if (!soil) continue
-    assert.ok(Math.abs(heart.min.y - soil.max.y) < 0.015, 'ball floats or sinks')
+    const gap = c.y - ballRadius * size - soil.max.y
+    assert.ok(gap < 0 && gap > -0.03, 'ball floats or sinks')
     assert.ok(!planted.has(soil), 'two balls in one tub')
     planted.add(soil)
   }
@@ -815,7 +815,11 @@ test('Amours · the flower box runs to both ends and opens at the two gangways o
         [17.3, false],
       ]) {
         ray.set(new T.Vector3(end * x, 2, face * 2.61), new T.Vector3(0, 1, 0))
-        assert.equal(ray.intersectObjects(channels, false).length > 0, !open, 'box at ' + [end * x, face])
+        assert.equal(
+          ray.intersectObjects(channels, false).length > 0,
+          !open,
+          'box at ' + [end * x, face],
+        )
       }
     }
   }
@@ -1102,7 +1106,8 @@ test('The low camera route remains at eye height over each restaurant deck', () 
 
 test('Amours · all five cloth skirts clear the aisle at eye height', () => {
   const scene = new T.Scene()
-  for (const p of places.filter((p) => p.kind === 'boat' && berth(p).white)) group(p.x, 0, p.z, p.rot, () => quayBoat(p))
+  for (const p of places.filter((p) => p.kind === 'boat' && berth(p).white))
+    group(p.x, 0, p.z, p.rot, () => quayBoat(p))
   flush(scene, null)
   const deck = scene.children.find(
     (o) => o.geometry.name === 'Poiret deck' && o.geometry.userData.row === 0,
@@ -1168,10 +1173,14 @@ test('Délices · the fabric hangs in ten curved scallops with compatible normal
   canopy.getMatrixAt(0, m)
   const s = new T.Vector3().setFromMatrixScale(m)
   const hem = new Map()
-  for (let i = 0; i < position.count; i++) {
+  // The cloth ends in a ring of 120 points, 62 mm above the ends of the fringe.
+  const cloth = 1 + 6 * 120
+  for (let i = cloth - 120; i < cloth; i++) {
     const p = xy.fromBufferAttribute(position, i)
-    if (p.y < 0) hem.set(Math.atan2(p.z, p.x), ((0.081 - p.y) * s.y) / (2 * s.x))
+    hem.set(Math.atan2(p.z, p.x), ((0.081 - p.y + 0.062) * s.y) / (2 * s.x))
   }
+  // 450 cords hang from it, each below the cloth behind it.
+  assert.equal(position.count, cloth + 450 * 6)
   const h = [...hem].sort((a, b) => a[0] - b[0]).map((entry) => entry[1])
   assert.ok(h.length >= 60 && Math.min(...h) > 0.045 && Math.max(...h) < 0.16)
   assert.equal(h.filter((v, i) => v > h.at(i - 1) && v > h[(i + 1) % h.length]).length, 10)
@@ -1248,7 +1257,10 @@ test('A73764X · uprights and lights of the red side seen from across the river'
   const error = (marks, at) =>
     marks.map((u, j) => project(new T.Vector3(...at(j)).applyMatrix4(frame)).x - u)
   const posts = error([2264, 2236, 2211, 2185, 2160, 2139], (j) => [4.5 + 1.8 * j, 1.2, -2.5])
-  console.log('Délices uprights x errors (px)', posts.map((e) => +e.toFixed(1)))
+  console.log(
+    'Délices uprights x errors (px)',
+    posts.map((e) => +e.toFixed(1)),
+  )
   // 15 px are a metre along the barge, or a quarter of one across it.
   assert.ok(posts.every((e) => Math.abs(e) < 16))
 })
@@ -1334,7 +1346,10 @@ test('Délices · cane chairs stand apart on the deck and leave the way down the
     seats.push(new T.Vector3().setFromMatrixPosition(m))
     for (const f of mesh.geometry.userData.feet) {
       const p = new T.Vector3(...f).applyMatrix4(m)
-      assert.ok(Math.abs(p.y - 2.57) < 0.001 && Math.abs(p.z) < 2.34 && p.x > -17 && p.x < 13.7, 'foot at ' + p.toArray())
+      assert.ok(
+        Math.abs(p.y - 2.57) < 0.001 && Math.abs(p.z) < 2.34 && p.x > -17 && p.x < 13.7,
+        'foot at ' + p.toArray(),
+      )
       assert.ok(Math.abs(p.z) > 0.3, 'chair in the way at ' + p.toArray())
     }
   })

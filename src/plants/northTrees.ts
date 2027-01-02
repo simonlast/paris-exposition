@@ -46,6 +46,24 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: 35, z: -183.4, as: { height: 20, width: 0.6, high: true } },
   // Beside L'Illustration, clear of its roof as in the colour plate.
   { x: 40.3, z: -157.9, as: { height: 23, width: 0.55 } },
+  // On the mound of the mausoleum. The bare one of A47891 stands in outerTrees.
+  { x: 110, z: -176.5, as: { height: 14.6, width: 0.8, angle: 5.11 } },
+  { x: 100.7, z: -180.1, as: { height: 14.8, width: 0.8, high: true } },
+  { x: 95.9, z: -181.9, as: { height: 15, width: 0.8, high: true } },
+  { x: 98.4, z: -169.5, as: { height: 14.2, width: 0.66, high: true } },
+  // Round the zinc pavilion of the Asturienne. A47889 shows the feet of the first three, and all of
+  // them bare up to the eaves.
+  { x: 122, z: -177.9, as: { x: 121.8, z: -178.8, height: 16.6, width: 0.6, high: true, exact: true } },
+  { x: 117, z: -179.9, as: { x: 118.2, z: -180.2, height: 16, width: 0.6, high: true, exact: true } },
+  {
+    x: 120.3,
+    z: -189.4,
+    as: { x: 120.8, z: -189.2, height: 16.8, width: 0.66, high: true, exact: true },
+  },
+  { x: 111.9, z: -181.8, as: { height: 16.2, width: 0.8, high: true } },
+  { x: 107.3, z: -183.6, as: { height: 16.6, width: 0.8, high: true } },
+  { x: 117.6, z: -196.1, as: { height: 16.2, width: 0.8, high: true } },
+  { x: 106.2, z: -195.1, as: { height: 16.4, width: 0.8, high: true } },
   // Before Limoges. A45563S was taken from between the two: one trunk is cut by the
   // left edge of the plate, the other stands out of the picture on the right.
   {
@@ -101,13 +119,14 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Beside Sweden, by their feet in A46147S. The near one is bare for some 7 m.
   { x: 154, z: -117, as: { height: 20.4, width: 0.7 } },
   { x: 159, z: -118, as: { height: 23, width: 0.6 } },
-  // On the river side of Sweden. A45526 has them as dark round heads on bare trunks,
-  // and A45691, taken from beside the first, only a few leaves in its corner.
+  // On the river side of Sweden: layered chestnuts, bare for a third of their height, whose
+  // boughs meet (A45526, A46147S). A45691, taken from beside the first, has only a few leaves
+  // in its corner, so the first two turn their boughs away from there.
   { x: 166.1, z: -101.4, as: { height: 8, width: 0.55, angle: 4.19 } },
-  { x: 161.3, z: -101, as: { height: 10, width: 0.72, angle: 1.05, round: true } },
-  { x: 156.1, z: -100.8, as: { height: 12.5, width: 0.6, angle: 2.09, round: true } },
-  { x: 149.3, z: -99.7, as: { height: 11, width: 0.6, angle: 5.24, round: true } },
-  { x: 141.9, z: -98.7, as: { height: 9, width: 0.6, angle: 5.76, round: true } },
+  { x: 161.3, z: -101, as: { height: 10.5, width: 0.86, angle: 3, high: true } },
+  { x: 156.1, z: -100.8, as: { height: 12.5, width: 0.74, angle: 0.6, high: true } },
+  { x: 149.3, z: -99.7, as: { height: 11.5, width: 0.78, angle: 5.24, high: true } },
+  { x: 141.9, z: -98.7, as: { height: 10.5, width: 0.74, angle: 0.6, high: true } },
   // Beside Belgium. A47136S sees the whole tower over them, from 50 m away.
   { x: 44.5, z: -114.9, as: { height: 10.8, width: 0.88 } },
   { x: 51.2, z: -115.6, as: { height: 12.2, width: 0.9 } },
@@ -121,6 +140,18 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   // Beside the cameras of A45414S, A45691 and A45542S, whose leaves stay at the edge.
   { x: 270.5, z: -130.9, as: { height: 14.9, width: 0.73, high: true } },
   { x: 266, z: -130.3, as: { height: 14.5, width: 0.75, high: true } },
+  // On the open side of the walk before Provence. In A46192S the sun stands 33 degrees up behind
+  // them and the whole arcade lies in their shade but for a few flecks, so their crowns close up
+  // to 15 m. No leaf of theirs hangs into the picture.
+  { x: 245.6, z: -136.8, as: { height: 17, width: 0.8, angle: 0.4, high: true } },
+  { x: 250.3, z: -137.3, as: { height: 17.2, width: 0.82, angle: 3.6, high: true } },
+  { x: 254.9, z: -137.9, as: { height: 16.8, width: 0.8, angle: 5.2, high: true } },
+  { x: 259.8, z: -138.4, as: { height: 17.4, width: 0.8, angle: 1.1, high: true } },
+  { x: 264.9, z: -139, as: { height: 16.9, width: 0.82, angle: 4.3, high: true } },
+  { x: 269.5, z: -139.6, as: { height: 17.1, width: 0.78, angle: 2.2, high: true } },
+  { x: 278.6, z: -140.7, as: { height: 17.2, width: 0.8, angle: 5.9, high: true } },
+  // A46128S was taken from its place on plan VI, so it stands a step behind the camera.
+  { x: 274.1, z: -140.1, as: { x: 274.8, z: -140.7, height: 16.8, width: 0.8, angle: 3.9, high: true } },
   // South of the fountain by Roux-Spitz, which stands in full sun in A45406S and on plate LXXVIII.
   { x: 202.2, z: -175.4, as: { height: 13, width: 0.55 } },
   { x: 206.7, z: -175.9, as: { height: 13, width: 0.5 } },
@@ -161,13 +192,13 @@ const measured: { x: number; z: number; as: Partial<Planting> }[] = [
   { x: -103.9, z: -90.1, as: { height: 14.2, width: 0.42 } },
   { x: -96.6, z: -90.9, as: { height: 14.8, width: 0.55 } },
   { x: -89.4, z: -91.9, as: { height: 14.1, width: 0.6 } },
-  // Beside the flag of the Greek house, no wider than their neighbours at Turkey.
-  { x: -145.3, z: -68.2, as: { height: 11.5, width: 0.5 } },
-  { x: -152.3, z: -67.4, as: { height: 11.8, width: 0.55 } },
+  // Beside the flag of the Greek house: the dark mass at the upper left of A45553.
+  { x: -145.3, z: -68.2, as: { height: 12.6, width: 0.85 } },
+  { x: -152.3, z: -67.4, as: { height: 12.2, width: 0.55 } },
   // Beside the cameras of the Greek house, A45553 and A47119S.
-  { x: -147.4, z: -85.6, as: { height: 14.5, width: 0.75, high: true } },
-  { x: -154.6, z: -84.8, as: { height: 14.9, width: 0.73, high: true } },
-  { x: -159.7, z: -66.3, as: { height: 14.9, width: 0.73, high: true } },
+  { x: -147.4, z: -85.6, as: { height: 15.06, width: 1, angle: 0, exact: true, traced: 8 } },
+  { x: -154.6, z: -84.8, as: { height: 14.9, width: 0.6, high: true } },
+  { x: -159.7, z: -66.3, as: { x: -159.6, z: -65.6, height: 14.9, width: 0.73, high: true } },
   { x: -166.7, z: -65.7, as: { height: 14.6, width: 0.76, high: true } },
   // Before the Halte-relais. A45626S has no trunk where the plan's ring stands, so it
   // is just past the right edge; the young one is thin, and plate II-51 sees the lattice clear.

@@ -1,3 +1,4 @@
+import * as T from 'three'
 import { Form, type XYZ } from './form.ts'
 import { sculpt, type Limb } from './figure.ts'
 import { lion } from './netherlandsArms.ts'
@@ -12,7 +13,8 @@ import { dice } from '../../kit/southKit.ts'
 // photograph we have, so it is left out.
 export const clay = 0x8d7064
 const paleClay = 0xb8a085
-const rosy = 0xb0907d
+// Tan and orange on A45414S.
+const rosy = 0xb1845f
 const white = 0xdedcd2
 export const slate = 0x5c6a80
 const slab = 0xa4b0c8
@@ -73,7 +75,7 @@ function palisade(f: Form, way: 'x' | 'z', x: number[], y: number[], z: number[]
     const c = from + (i + 0.5) * pitch,
       h = y[1] - y[0] + 0.012 * (f.random() - 0.5)
     const wide = pitch - 0.009
-    f.use('brick', clay, f.vary(0.1))
+    f.use('raked', clay, f.vary(0.1))
     // Two leaves of brick make the thickness.
     const [a, b] = way === 'x' ? z : x
     const leaves = Math.max(1, Math.round((b - a) / 0.225))
@@ -127,7 +129,7 @@ function grounds(f: Form) {
       if (z > pool.z1 && mid > 1.72) continue
       const woven = mid < scallop
       const turned = woven ? (i + j) & 1 : 1
-      f.use('brick', woven ? paleClay : 0xa3846c, f.vary(0.09))
+      f.use('raked', woven ? paleClay : 0xa3846c, f.vary(0.09))
       const u = 0.225 * Math.floor(40 * f.random()),
         v = courses * 2 * Math.floor(40 * f.random())
       const y = (0.004 * (f.random() - 0.5) * (woven ? 1 : 0)) as number
@@ -142,12 +144,12 @@ function grounds(f: Form) {
       )
     }
   // Edge of the paving on the gravel.
-  f.use('brick', 0xa3846c)
+  f.use('raked', 0xa3846c)
   masonry(f, [-1.72, 1.72], [down, 0.006], [west - 0.02, west + 0.09], { top: 'x' })
   for (const s of [-1, 1]) {
     const mirror = (a: number, b: number) => (s > 0 ? [a, b] : [-b, -a])
     // Ledge along the water.
-    f.use('brick', clay, 0.9)
+    f.use('raked', clay, 0.9)
     masonry(f, mirror(pool.x0 - 0.13, pool.x0), [down, -0.006], [pool.z0, pool.z1], { top: 'z' })
     // Low walls of the pool, bricks on end.
     const { wall, top } = pool
@@ -162,11 +164,11 @@ function grounds(f: Form) {
     }
     // Beds, over a set-back base that stands in the water.
     const { x0, x1, front, back, low, shoulder } = planter
-    f.use('brick', clay, 0.86)
+    f.use('raked', clay, 0.86)
     masonry(f, mirror(shoulder + 0.03, x1 - 0.03), [down, 0.24], [front - 0.4, front - 0.05], {
       stand: true,
     })
-    f.use('brick', clay)
+    f.use('raked', clay)
     const t = 0.33
     masonry(f, mirror(x0, x1), [0.24, planter.top], [front - t, front], { stand: true, bottom: true })
     masonry(f, mirror(x1 - t, x1), [down, planter.top], [back, front - t], { stand: true })
@@ -186,13 +188,13 @@ function grounds(f: Form) {
   const [first, second] = steps
   palisade(f, 'x', [-1.62, 1.62], [0, first[1]], [second[0], first[0]])
   palisade(f, 'x', [-2.74, 2.74], [0, second[1]], [second[0] - 0.24, second[0]])
-  f.use('brick', 0xa98c74)
+  f.use('raked', 0xa98c74)
   masonry(f, [-2.74, 2.74], [0, second[1] - 0.004], [0, second[0] - 0.235], { top: 'x' })
 }
 
 function walls(f: Form) {
   const { wall, sill, box, floor, porch } = holland
-  f.use('brick', clay)
+  f.use('raked', clay)
   for (const s of [-1, 1]) {
     const m = (a: number, b: number) => (s > 0 ? [a, b] : [-b, -a])
     // Front, up to the glass, and its return along the side.
@@ -226,7 +228,7 @@ function walls(f: Form) {
     }
     for (let k = 0; k < 5; k++) f.box(s * x, 2.965 + 0.33 * k, -5, 0.05, 0.03, 8.9)
     f.box(s * foot, 2.705, -5, 0.05, 0.03, 8.9)
-    f.use('brick', clay)
+    f.use('raked', clay)
   }
   // Threshold and floor of the porch.
   f.use('stone', 0x8d8f90)
@@ -558,7 +560,7 @@ function roof(f: Form) {
   for (let i = 0; i < 17; i++) lamp(f, -4 + i * 0.5, low + 0.03, 1.3, 0)
   for (const s of [-1, 1]) for (let i = 0; i < 20; i++) lamp(f, s * 4.95, low + 0.03, 0.2 - i * 0.5, s)
   // End of the roof towards the gable, hung with the same clay.
-  f.use('brick', 0x7f6153)
+  f.use('raked', 0x7f6153)
   const end: number[][] = []
   for (let i = 0; i <= 14; i++) {
     const [s, y] = curve(i / 14)
@@ -678,6 +680,60 @@ function lamp(f: Form, x: number, y: number, z: number, side: number) {
 
 // The end towards the Concorde.
 const crown = { y: 11.07, r: 2.77 } // centre and radius of the arched top
+// Laid flat, A45414S shows how the bricks of the gable run. From both sides the
+// courses fall by 20 degrees to the joint in the middle, as sails hang from a
+// mast. Below the poop they fall away from the sternpost, and in it they lie level.
+function gableFace(f: Form, outline: number[][]) {
+  const { foot, half } = holland.gable
+  const hull = 5.44,
+    poop = 6.06,
+    ship = 1.25
+  const fall = (20 * Math.PI) / 180
+  const lay = (points: number[][], turn: number) => {
+    const shape = points.map(([x, y]) => new T.Vector2(x, y))
+    if (T.ShapeUtils.isClockWise(shape)) shape.reverse()
+    const [c, s] = [Math.cos(turn), Math.sin(turn)]
+    for (const face of T.ShapeUtils.triangulateShape(shape, [])) {
+      const [p, q, r] = face.map((i): XYZ => [shape[i].x, shape[i].y, 0])
+      f.tri(
+        p,
+        q,
+        r,
+        undefined,
+        [p, q, r].flatMap(([x, y]) => [x * c + y * s, y * c - x * s]),
+      )
+    }
+  }
+  const top = Math.max(...outline.map(([, y]) => y))
+  for (const s of [-1, 1]) {
+    const edge = outline.filter(([x, y]) => s * x > 0.01 && y > foot).sort((a, b) => a[1] - b[1])
+    lay(
+      [
+        [s * ship, foot],
+        [s * half, foot],
+        ...edge,
+        [0, top],
+        [0, poop],
+        [s * ship, poop],
+        [s * ship, hull],
+      ],
+      s * fall,
+    )
+    const block = (y0: number, y1: number) => [
+      [0, y0],
+      [s * ship, y0],
+      [s * ship, y1],
+      [0, y1],
+    ]
+    lay(block(hull, poop), 0)
+    lay(block(foot, hull), -s * fall)
+  }
+  // The edge of the face, down to the wall behind it.
+  for (let i = 0; i < outline.length; i++) {
+    const [a, b] = [outline[i], outline[(i + 1) % outline.length]]
+    f.quad([a[0], a[1], -0.02], [b[0], b[1], -0.02], [b[0], b[1], 0], [a[0], a[1], 0])
+  }
+}
 function gableEnd(f: Form) {
   const { gable, annex, screen, wall } = holland
   const { front, back, foot, half, spring, neck } = gable
@@ -693,31 +749,32 @@ function gableEnd(f: Form) {
   }
   outline.push([-neck, spring])
   // Bays seen from the garden have x to their left.
-  f.use('brick', rosy)
+  f.use('raked', rosy)
   f.at(0, 0, back, 180, () => {
-    f.slab(outline, front - back > 0 ? -(front - back) : 0, front - back, [], true)
+    f.slab(outline, back - front, front - back - 0.02, [], true)
+    gableFace(f, outline)
     reliefs(f)
   })
   arms(f)
   // Wall below the gable, with the two long windows of stained glass.
   const w = 2.62,
     [y0, y1] = [2.5, 3.98]
-  masonry(f.use('brick', rosy), [-w, w], [0, y0], [back, front])
+  masonry(f.use('raked', rosy), [-w, w], [0, y0], [back, front])
   masonry(f, [-w, w], [y1, foot + 0.001], [back, front], { bottom: true })
   for (const s of [-1, 1]) {
     const m = (a: number, b: number) => (s > 0 ? [a, b] : [-b, -a])
-    f.use('brick', rosy)
+    f.use('raked', rosy)
     masonry(f, m(w, 5.2), [0, foot], [back, front], { bottom: true })
     // Wings on both sides of the terrace, corbelled over a dark plinth.
     masonry(f, m(annex.inner, wall), [annex.low, annex.top], [annex.back, back], { bottom: true })
     masonry(f, m(annex.inner, 3.22), [annex.top, 4.5], [annex.back + 0.02, back])
-    f.use('brick', 0x6d4436)
+    f.use('raked', 0x6d4436)
     masonry(f, m(annex.inner + 0.25, wall - 0.35), [-0.2, annex.low], [annex.back + 0.45, back])
     f.use('zinc', 0x767c7c)
     const [a, b] = m(annex.inner - 0.01, wall + 0.01)
     f.box((a + b) / 2, annex.top, (annex.back + back) / 2, b - a, 0.012, back - annex.back + 0.02)
     // Leaning piers that carry the figures.
-    f.use('brick', rosy)
+    f.use('raked', rosy)
     pier(f, s, 4.52, 5.32, 3.0, 5.85)
     heads(f, s)
   }
@@ -729,7 +786,7 @@ function gableEnd(f: Form) {
   f.box(0, y0, back + 0.02, 0.36, y1 - y0, 0.24, 0.006)
   // Screen before the terrace, lower in the middle, with its name in brick.
   const { near, back: far } = screen
-  f.use('brick', rosy)
+  f.use('raked', rosy)
   const lowTop = 1.77,
     [r, l] = [-1.31, 1.12]
   masonry(f, [r, l], [-0.2, lowTop], [far, near])
@@ -744,15 +801,15 @@ function gableEnd(f: Form) {
   }
   // Slits and corbels at the ends of the screen.
   for (const x of [-4.28, 4.2]) {
-    masonry(f.use('brick', rosy), [x - 0.03, x + 0.03], [0.72, 1.2], [far - 0.06, far])
+    masonry(f.use('raked', rosy), [x - 0.03, x + 0.03], [0.72, 1.2], [far - 0.06, far])
     masonry(f, [x - 0.1, x + 0.1], [0.7, 0.78], [far - 0.05, far])
   }
   f.at(0, 0, far, 180, () => {
-    f.use('brick', 0xb58a72)
+    f.use('raked', 0xb58a72)
     capitals(f, 'HOLLANDE', -1.1, 1.5, -0.01, { pitch: 0.305, wide: 0.25, tall: 0.25, deep: 0.085 })
   })
   // Paved terrace.
-  f.use('brick', 0x94705f)
+  f.use('raked', 0x94705f)
   masonry(f, [-annex.inner, annex.inner], [-0.2, 0.01], [near, back], { top: 'x' })
 }
 function pier(f: Form, s: number, x0: number, x1: number, y0: number, y1: number) {
@@ -796,7 +853,7 @@ function heads(f: Form, s: number) {
 function reliefs(f: Form) {
   // Local x points left on site, towards -x. z = 0 is the face of the wall.
   const ridge = (line: number[][], out: number, thick: number, colour = rosy) => {
-    f.use('brick', colour)
+    f.use('raked', colour)
     for (let i = 1; i < line.length; i++) {
       const [a, b] = [line[i - 1], line[i]]
       f.bar([-a[0], a[1], out / 2 - 0.01], [-b[0], b[1], out / 2 - 0.01], thick, out + 0.02)
@@ -891,7 +948,7 @@ function reliefs(f: Form) {
         0.04,
       )
     // Stern lanterns and the stepped shields below them.
-    f.use('brick', rosy)
+    f.use('raked', rosy)
     for (const [x, y, w, h, d] of [
       [0.46, 7.38, 0.26, 0.09, 0.13],
       [0.4, 7.48, 0.12, 0.07, 0.11],
@@ -991,7 +1048,7 @@ function arms(f: Form) {
     const plain = glazes[n - 1 - i]
     f.use('tile', plain, 1.12)
     block(0, 0.02, back - 0.16, 0.45, 0.97, deep)
-    f.use('brick', rosy)
+    f.use('raked', rosy)
     block(0.25, -0.12, back - 0.05, 0.05, 0.66, 0.4)
     const face = back - 0.16
     // Crown, then a shield with its charge, all in relief.

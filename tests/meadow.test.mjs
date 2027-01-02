@@ -12,8 +12,9 @@ globalThis.OffscreenCanvas = class {
   }
 }
 const { groundPicture } = await import('../src/places/city/groundPicture.ts')
-const { cell, meadow, standing, standingGLSL } = await import('../src/plants/meadow.ts')
+const { cell, gardens, groves, meadow } = await import('../src/plants/meadow.ts')
 const { inMoserFloor } = await import('../src/places/outer/moserPlan.ts')
+const { inValley } = await import('../src/world/sunkenGarden.ts')
 groundPicture.value = { image: { width: 3120, height: 2400 } }
 
 const blades = 3400,
@@ -27,6 +28,17 @@ function lawn() {
       1,
     ),
   )
+  g.setAttribute(
+    'normal',
+    new T.BufferAttribute(
+      Int8Array.from({ length: 12 * blades }, (_, i) =>
+        i % 4 === 1 ? (127 * Math.floor(i / 12)) / blades : 0,
+      ),
+      4,
+      true,
+    ),
+  )
+  g.setAttribute('dim', new T.InstancedBufferAttribute(new Uint8Array(4 * tiles * tiles), 4, true))
   const mesh = new T.InstancedMesh(g, new T.MeshBasicMaterial(), tiles * tiles)
   for (let k = 0; k < tiles * tiles; k++)
     mesh.setMatrixAt(
@@ -40,52 +52,29 @@ function lawn() {
   const scene = new T.Scene()
   return { scene, show: meadow(scene, mesh) }
 }
-// Each tile that is drawn, by its place, with the number of its blades.
-function drawn(scene) {
-  const found = new Map()
-  for (const mesh of scene.children.filter((m) => m.visible))
-    for (let k = 0; k < mesh.count; k++) {
-      const [x, z] = [12, 14].map((n) => mesh.instanceMatrix.array[16 * k + n])
-      const key = [x + mesh.position.x, z + mesh.position.z].map((v) => v.toFixed(2)).join()
-      assert.ok(!found.has(key), `${key} is drawn twice`)
-      found.set(key, mesh.geometry.index.count / 3)
-    }
-  return found
-}
 
-test('Every blade that can stand is drawn, once, wherever the visitor goes', () => {
-  const { scene, show } = lawn()
-  const eye = new T.Vector3()
-  for (const at of [
-    [200, 1.62, -200],
-    [200.2, 1.62, -200.1],
-    [231, 1.62, -214],
-    [231, 9, -214],
-    [200, 1.62, -200],
-    [183.6, 1.62, -182.9],
-  ]) {
-    show(eye.set(...at))
-    const seen = drawn(scene)
-    for (let i = Math.floor((at[0] - 42) / cell); i * cell < at[0] + 42; i++)
-      for (let j = Math.floor((at[2] - 42) / cell); j * cell < at[2] + 42; j++)
-        for (let k = 0; k < tiles * tiles; k++) {
-          const x = (i + ((k % tiles) + 0.5) / tiles) * cell,
-            z = (j + (Math.floor(k / tiles) + 0.5) / tiles) * cell
-          if (i * cell < 126 || j * cell < -300 || (j + 1) * cell > -156) continue
-          if ([-0.4, 0.4].some((a) => [-0.4, 0.4].some((b) => inMoserFloor(x + a, z + b)))) continue
-          const flat = Math.hypot(...[x - at[0], z - at[2]].map((v) => Math.max(0, Math.abs(v) - 0.27)))
-          const away = Math.hypot(flat, at[1] - 0.03)
-          if (away >= 40) continue
-          const own = seen.get([x, z].map((v) => v.toFixed(2)).join()) ?? 0
-          assert.ok(own >= blades * standing(away) - 1, `${own} blades ${away.toFixed(1)} m away`)
-        }
+test('Grass stands on every cell of the gardens once, but not where the ground lies deeper', () => {
+  const { scene } = lawn()
+  const [mesh] = scene.children
+  const matrix = new T.Matrix4(),
+    cells = new Set()
+  for (let k = 0; k < mesh.count; k++) {
+    mesh.getMatrixAt(k, matrix)
+    cells.add([12, 14].map((n) => Math.round(matrix.elements[n] / cell)).join())
   }
-  show(eye.set(0, 1.62, 0))
-  assert.equal(drawn(scene).size, 0)
-})
-
-test('The shader lets blades down as they are left out', () => {
-  const shader = Function('away', 'pow', 'min', 'return ' + standingGLSL)
-  for (let away = 0.1; away < 45; away += 0.1)
-    assert.ok(Math.abs(shader(away, Math.pow, Math.min) - standing(away)) < 1e-9)
+  assert.equal(cells.size, mesh.count)
+  let some = 0
+  for (const [x0, x1, z0, z1] of [...gardens, groves])
+    for (let i = Math.ceil(x0 / cell); (i + 1) * cell <= x1; i++)
+      for (let j = Math.ceil(z0 / cell); (j + 1) * cell <= z1; j++) {
+        const sunk = [inMoserFloor, inValley].some((inside) =>
+          [0, cell].every((a) => [0, cell].every((b) => inside(i * cell + a, j * cell + b))),
+        )
+        assert.equal(cells.has(i + ',' + j), !sunk)
+        some++
+      }
+  assert.ok(some > 2000 && cells.size > 0.9 * some)
+  // The shader knows it by this.
+  assert.ok(mesh.geometry.attributes.dim.getW(0) === 1)
+  assert.ok(mesh.boundingSphere.radius > 200)
 })

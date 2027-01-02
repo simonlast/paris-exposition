@@ -466,7 +466,7 @@ layout 2.5 · shape 2 · art 4 · materials 3 · planting 2 · light 1.5 · beau
 5. The medallion is melted relief with no readable figures, and the winged figures on the pediment are waxy with gold squiggles.
 6. The sky has a hard vertical break.
 
-**Next:** The medallion has no readable figures.
+**Next:** The square is paler than in the photograph.
 
 ## A45536
 
@@ -550,7 +550,7 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · be
 | Flags and ship | fail | fail | A banner that twists into a rope. |
 | Lamp, trees and ground | fail | fail | The stone lion and obelisk are missing. |
 
-**Next:** The walls are smooth yellow sheets. The photograph has warm, grainy plaster with patches.
+**Next:** The tall tree at the right corner is thinner than in the photograph, since the hall behind the corner leaves it little room.
 
 ## A47996S
 
@@ -580,7 +580,7 @@ layout 3.5 · shape 3 · art 2.5 · materials 3 · planting 2.5 · light 2.5 · 
 | 02 brick front windows and names | fail | fail | grey plaster |
 | 03 door steps and chairs | fail | fail | hidden door |
 
-**Next:** The door shows as a black sliver. In the photograph the tall, arched door faces us.
+**Next:** The leaves of the bough are finer than in the plate, and its edge is less ragged.
 
 ## A45523S
 
@@ -1353,7 +1353,7 @@ layout 2.5 · shape 2 · art 2.5 · materials 3 · planting 3 · light 2 · beau
 | 04 roof verge and loft window | fail | fail | fish scales |
 | 05 climbers, bushes and beds | fail | fail | separate balls |
 
-**Next:** The left tree crosses the great window with a thick, dark trunk.
+**Next:** The left tree is grown limb by limb from this photograph since 27 December: stem, fork and hanging hands of leaves fit. Its leaves have the size of the plate. Its stem is still darker.
 
 ## A47910
 
@@ -1661,7 +1661,7 @@ layout 2 · shape 2 · art 4 · materials 2.5 · planting 2 · light 1.5 · beau
 5. An orange tiled roof shows through the middle door
 6. The plaster's bumps are coarse and uniform, the steps ruler-straight
 
-**Next:** The carved reliefs over the arches and the draped, gilded statue are missing.
+**Next:** The draped, gilded statue is missing.
 
 ## A45629
 
@@ -1736,7 +1736,7 @@ layout 2.5 · shape 2.5 · art 3.5 · materials 3 · planting 2 · light 2.5 · 
 8. The leading of the windows is thick and sparse
 9. The lawn is a speckled carpet
 
-**Next:** The seal and the bird on their brick plinths are missing. They are the subjects of the foreground.
+**Next:** The great bird on its brick plinth is missing. It is one of the two subjects of the foreground.
 
 ## A45645S
 

@@ -11,6 +11,7 @@ import { quayPipe } from './quayPipe.ts'
 import { pi, Masonry, stoneVisibility, floorExposure, roll, shade } from './quayStone.ts'
 import { portal, support } from './quayPortal.ts'
 import { candelabraSeats } from '../bridge/bridgeCandelabrum.ts'
+import { bridgeObelisks } from '../bridge/obelisk.ts'
 import {
   bridgePoint,
   quayPlan,
@@ -367,6 +368,16 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial, landingS
        // Mean linear albedo of the paving is 0.39 in the vault bake.
        vec3 tint=vColor.g<0. ? vec3(.462,.46,.444) : vec3(.52,.51,.48);
        diffuseColor.rgb *= tint + vein*vec3(.9,1.,1.05);
+       // The smoke of the tugs has blackened the walls and arches up to the string
+       // course. The balustrade above them stays pale (A73764X, A73765X).
+       {
+         vec3 spot=cameraPosition-vViewPosition*mat3(viewMatrix);
+         vec3 faces=normalize(vNormal)*mat3(viewMatrix);
+         float smoke=smoothstep(-5.9,-5.2,spot.y)*(1.-smoothstep(-.75,-.6,spot.y))
+           *(1.-smoothstep(.45,.8,faces.y));
+         diffuseColor.rgb*=1.-smoke*clamp(.6+.9*(cloud-.5),.46,.7)*vec3(1.,.99,.96);
+         diffuseColor.rgb*=1.+.5*smoothstep(-.75,-.6,spot.y)*(1.-smoothstep(1.5,1.7,spot.y));
+       }
       `,
         )
         .replace(
@@ -401,6 +412,7 @@ export function quay(scene: T.Scene, limestone: T.MeshStandardMaterial, landingS
   southwestGate(scene, mat)
   eastFloats(scene)
   northeast(scene, mat)
+  bridgeObelisks(scene, mat)
   returns(scene, mouth, mat)
   quayPipe(scene)
   // The same pale board and domed shaft beside the opposite opening.

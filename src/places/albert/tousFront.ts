@@ -130,7 +130,7 @@ function lattice(f: Form, a: number, b: number, low: number, high: number) {
 
 function corner(f: Form) {
   const { x, z, r, base, step } = column
-  f.use('roughcast', ochre)
+  f.use('tyrol', ochre)
   f.lathe(
     x,
     z,
@@ -161,10 +161,11 @@ function bayWindow(f: Form) {
     c: P = [bay.from, street],
     d: P = [bay.from, wall.north]
   const { low, sill, head } = bay
-  // Upright panes across each leaf, and leaves in each side. The street side has small panes.
+  // Upright panes across each leaf, and leaves in each side: one broad pane in the slanting side,
+  // three small ones towards the street (A47996S at 2,000 px).
   for (const [p, q, leaves, across, down] of [
-    [a, b, 1, 2, 4],
-    [b, c, 2, 2, 5],
+    [a, b, 1, 1, 4],
+    [b, c, 1, 3, 5],
   ] as const) {
     const w = span(p, q)
     const hole = gap(0.03, w - 0.03, sill, head)
@@ -173,12 +174,14 @@ function bayWindow(f: Form) {
       const [l, r] = [hole.from, hole.to]
       const wide = r - l,
         base = 4.08
-      f.use('roughcast', ochre)
+      f.use('tyrol', ochre)
       f.box(w / 2, low, -0.07, w, 0.02, 0.14)
       f.box(w / 2, sill + 0.05, -0.04, wide - 0.08, base - sill - 0.05, 0.06)
       f.use('oak', timber)
       for (const s of [l + 0.03, r - 0.03]) f.box(s, sill, 0.004, 0.08, 6.38 - sill, 0.1, 0.006)
       for (const y of [sill, base, head - 0.08]) f.box(w / 2, y, 0, wide, 0.075, 0.1, 0.006)
+      // A plain board under the hood.
+      f.box(w / 2, head, 0, wide, 0.2, 0.07, 0.004)
       const inner = l + 0.07,
         clear = wide - 0.14
       for (let i = 0; i < leaves; i++) {
@@ -206,7 +209,7 @@ function bayWindow(f: Form) {
     })
   }
   straight(f, c, d, { low, high: 6.47, thick: 0.14 })
-  // The hood is one sloping board with a lip, mitred at the corner.
+  // The hood is one sloping board with a deep lip, mitred at the corner.
   const eave = (p: P, q: P, u: number, out: number, y: number): [number, number, number] => {
     const w = span(p, q),
       [x, z] = [(q[0] - p[0]) / w, (q[1] - p[1]) / w]
@@ -216,8 +219,8 @@ function bayWindow(f: Form) {
     turn = reach * Math.tan(Math.atan2(bay.out, bay.to - bay.mid) / 2)
   const ab = span(a, b),
     bc = span(b, c)
-  const [high, lip] = [6.1, 6.0]
-  f.use('oak', timber, 1.1)
+  const [high, lip, deep] = [6.24, 6.12, 0.16]
+  f.use('oak', timber, 1.35)
   for (const [p, q, from, to] of [
     [a, b, -0.12, ab + turn],
     [b, c, -turn, bc + 0.2],
@@ -234,10 +237,10 @@ function bayWindow(f: Form) {
       v[2],
     ]
     f.quad(D, C, B, A)
-    f.quad(down(D, 0.07), down(C, 0.07), C, D)
-    f.quad(down(A, 0.05), down(B, 0.05), down(C, 0.07), down(D, 0.07))
-    f.quad(down(C, 0.07), down(B, 0.05), B, C)
-    f.quad(down(A, 0.05), down(D, 0.07), D, A)
+    f.quad(down(D, deep), down(C, deep), C, D)
+    f.quad(down(A, 0.12), down(B, 0.12), down(C, deep), down(D, deep))
+    f.quad(down(C, deep), down(B, 0.12), B, C)
+    f.quad(down(A, 0.12), down(D, deep), D, A)
   }
 }
 

@@ -102,8 +102,8 @@ type Fitting = {
 const fittings = {
   linaNear: { cover: loose, top: 3.874, reach: 1.57, drop: 1.385, pivot: 2.183, linen: 0xd9cfba },
   linaFar: { cover: screened, top: 3.948, reach: 1.695, drop: 1.565, pivot: 2.32, linen: 0xd9cfba },
-  railNear: { cover: taut, top: 3.705, reach: 1.412, drop: 1.404, pivot: 2.204, linen: 0xd3c2a0 },
-  railFar: { cover: loose, top: 3.705, reach: 1.63, drop: 1.262, pivot: 2.286, linen: 0xcbb084 },
+  railNear: { cover: taut, top: 3.705, reach: 1.412, drop: 1.404, pivot: 2.204, linen: 0xe4dcc4 },
+  railFar: { cover: loose, top: 3.705, reach: 1.63, drop: 1.262, pivot: 2.286, linen: 0xd8b45c },
   opposite: {
     cover: taut,
     top: 3.705,

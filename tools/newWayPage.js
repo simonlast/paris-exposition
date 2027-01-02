@@ -16,14 +16,22 @@ export async function stills(canvas, first, camera) {
     globalThis.gc?.()
     await new Promise((done) => setTimeout(done, 700))
   }
-  if (!byCard)
-    return async (view, lens, tile) => {
+  if (!byCard) {
+    const still = async (view, lens, tile, fov) => {
+      // Light in the air comes over the net. Without waiting only its coarsest cells are on the picture.
+      do {
+        draw.traced?.follow([view.x, view.y, view.z], true)
+        await new Promise((done) => setTimeout(done, 25))
+      } while (draw.traced?.waits())
       // The second frame has the reflections and shadows of this station.
-      draw(view, 0, lens, tile)
-      draw(view, 0, lens, tile)
+      draw(view, 0, lens, tile, fov)
+      draw(view, 0, lens, tile, fov)
       return canvas
     }
+    return Object.assign(still, { tune: draw.tune })
+  }
   const { over, joined } = window.renderProbe
+  over.readable()
   performance.setResourceTimingBufferSize(1e5)
   const files = () => performance.getEntriesByType('resource').length
   await draw.settled()
@@ -49,6 +57,9 @@ export async function stills(canvas, first, camera) {
       same = n > 3 && Math.abs(rough - before) <= 0.05 * before ? same + 1 : 0
       before = rough
     }
+    // Traced light comes over the net and may take longer than all shapes.
+    for (const from = performance.now(); draw.traced?.waits() && performance.now() - from < 240e3;)
+      await turn(view, 0, lens, tile, fov)
     if (lens) await draw.shades()
     // The shadows of a walk are drawn anew only every so many frames, once what came late is there.
     for (let i = 0; i < (view.rest ?? 0); i++) {

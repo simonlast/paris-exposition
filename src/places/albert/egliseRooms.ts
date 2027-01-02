@@ -336,7 +336,8 @@ function chapels(f: Form) {
         const off = (p[0] - P0[0]) * dir[0] + (p[1] - P0[1]) * dir[1]
         const holes = bayLights(i, wide, s).map(([l, r]) => {
           const [L, R] = [l - off, r - off].map((t) => (s < 0 ? t : w - t))
-          const [m, n] = [Math.min(L, R), Math.max(L, R)]
+          // This face is shorter, and a hole that touches its end wouldn't be cut.
+          const [m, n] = [Math.max(0.02, Math.min(L, R)), Math.min(w - 0.02, Math.max(L, R))]
           return [
             [m, 4.72],
             [n, 4.72],

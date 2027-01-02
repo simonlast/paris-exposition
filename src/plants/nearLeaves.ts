@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { closeCity } from '../kit/kit.ts'
 import { pairs, sprigged } from './sprigs.ts'
 import { Kind } from './weave.ts'
 
@@ -20,7 +19,10 @@ const rows = 2 * (spans + 1) + 1,
 // The eye the list was made for, and how far it reaches from there.
 export const reached = { value: new T.Vector4(0, -1000, 0, 0) }
 
-type Leaves = { first: Uint32Array; root: Float32Array }
+// Leaves that follow each other hang near each other, so they are passed over a bunch at a time.
+// `balls` holds the middle and the reach of each bunch.
+const bunch = 32
+type Leaves = { first: Uint32Array; root: Float32Array; balls: Float32Array }
 const found = new WeakMap<T.BufferGeometry, Leaves>()
 // Where the leaves of a mesh begin, with their roots.
 export function leavesOf(g: T.BufferGeometry, needled = false): Leaves {
@@ -41,7 +43,26 @@ export function leavesOf(g: T.BufferGeometry, needled = false): Leaves {
     for (const v of [seat.getX(i), seat.getY(i), seat.getZ(i)]) root.push(6.5534 * v)
     i += needled ? sprigged : framed
   }
-  const leaves = { first: Uint32Array.from(first), root: Float32Array.from(root) }
+  const balls: number[] = []
+  for (let from = 0; from < root.length; from += 3 * bunch) {
+    const some = root.slice(from, from + 3 * bunch)
+    const middle = [0, 1, 2].map((k) => {
+      const along = some.filter((_, i) => i % 3 === k)
+      return (Math.min(...along) + Math.max(...along)) / 2
+    })
+    let reach = 0
+    for (let i = 0; i < some.length; i += 3)
+      reach = Math.max(
+        reach,
+        Math.hypot(some[i] - middle[0], some[i + 1] - middle[1], some[i + 2] - middle[2]),
+      )
+    balls.push(...middle, reach)
+  }
+  const leaves = {
+    first: Uint32Array.from(first),
+    root: Float32Array.from(root),
+    balls: Float32Array.from(balls),
+  }
   found.set(g, leaves)
   return leaves
 }
@@ -53,6 +74,18 @@ const own = (seed: number, k: number) => {
 const curve = (a: number, b: number, c: number, d: number, t: number) =>
   t ? 0.5625 * (b + c) - 0.0625 * (a + d) : b
 
+// A leaf in its frame: the root, rows of rim, midrib and rim, the tip.
+const frame = (row: number, col: number) =>
+  row <= 0 ? 0 : row > spans ? framed - 1 : 1 + 3 * (row - 1) + col
+const scratch = {
+  lines: new Float64Array(3 * framed),
+  tones: new Float64Array(3 * framed),
+  datas: new Float64Array(3 * framed),
+  grid: new Float64Array(3 * size),
+  on: new Float64Array(9),
+  face: new Float64Array(3),
+}
+
 export type Plant = {
   shape: T.BufferGeometry
   matrix: Float32Array
@@ -63,8 +96,22 @@ export type Plant = {
 const needles = 40
 export class NearLeaves {
   mesh: T.InstancedMesh
-  // Which leaf each place in the mesh holds.
-  held = new Map<string, number>()
+  // Which leaf each place in the mesh holds: its plant's number and where it begins there.
+  held = new Map<number, number>()
+  // The number of each plant, by where it stands.
+  private plants = new Map<string, number>()
+  // The leaves within reach, filled anew at every step. A shrub has thousands, so none of what is
+  // needed for each is made anew, or the browser stops a picture to clear it away.
+  private near: { key: number; plant: Plant; first: number; d: number }[] = []
+  // Room for numbers to put in order. Without a rule of our own that takes a tenth of the time.
+  private room = new Float64Array(4096)
+  private distances(count: number) {
+    if (count > this.room.length) this.room = new Float64Array(2 * count)
+    return this.room.subarray(0, count)
+  }
+  // At which step each place was last asked for.
+  private asked = new Float64Array(most)
+  private step = 0
   // The places that hold needles, whose corners join up in their own way.
   sprigs = new Uint8Array(most)
   free = Array.from({ length: most }, (_, i) => most - 1 - i)
@@ -99,7 +146,6 @@ export class NearLeaves {
     this.mesh.frustumCulled = false
     this.mesh.receiveShadow = true
     this.mesh.userData.customFinish = true
-    this.mesh.layers.set(closeCity)
     this.mesh.name = 'Bedding · within reach'
     this.mesh.visible = false
     scene.add(this.mesh)
@@ -108,49 +154,104 @@ export class NearLeaves {
   // there yet, the nearest first. The shrubs show all others themselves, so nothing is missing.
   // Returns whether some are left for the next picture.
   sort(eye: T.Vector3, plants: Plant[], atOnce = Infinity) {
-    const near: { key: string; plant: Plant; first: number; d: number }[] = []
+    const near = this.near
+    let count = 0
     for (const plant of plants) {
-      const { first, root } = leavesOf(plant.shape, plant.needled)
+      const { first, root, balls } = leavesOf(plant.shape, plant.needled)
       const m = plant.matrix,
-        o = 16 * plant.at
+        o = 16 * plant.at,
+        stands = `${m[o + 12]},${m[o + 14]}`
+      let number = this.plants.get(stands)
+      if (number === undefined) this.plants.set(stands, (number = this.plants.size))
+      // How much the plant is enlarged at most, with a little to spare for rounding.
+      let large = 0
+      for (let k = 0; k < 12; k += 4) large += m[o + k] ** 2 + m[o + k + 1] ** 2 + m[o + k + 2] ** 2
+      large = 1.001 * Math.sqrt(large)
       for (let i = 0; i < first.length; i++) {
-        const [x, y, z] = [root[3 * i], root[3 * i + 1], root[3 * i + 2]]
+        if (i % bunch === 0) {
+          const b = (4 * i) / bunch,
+            x = balls[b],
+            y = balls[b + 1],
+            z = balls[b + 2]
+          const dx = m[o] * x + m[o + 4] * y + m[o + 8] * z + m[o + 12] - eye.x,
+            dy = m[o + 1] * x + m[o + 5] * y + m[o + 9] * z + m[o + 13] - eye.y,
+            dz = m[o + 2] * x + m[o + 6] * y + m[o + 10] * z + m[o + 14] - eye.z,
+            far = arm + large * balls[b + 3]
+          if (dx * dx + dy * dy + dz * dz > far * far) {
+            i += bunch - 1
+            continue
+          }
+        }
+        const x = root[3 * i],
+          y = root[3 * i + 1],
+          z = root[3 * i + 2]
         const wx = m[o] * x + m[o + 4] * y + m[o + 8] * z + m[o + 12],
           wy = m[o + 1] * x + m[o + 5] * y + m[o + 9] * z + m[o + 13],
           wz = m[o + 2] * x + m[o + 6] * y + m[o + 10] * z + m[o + 14]
-        const d = Math.hypot(wx - eye.x, wy - eye.y, wz - eye.z)
-        if (d < arm)
-          near.push({ key: `${m[o + 12]},${m[o + 14]},${first[i]}`, plant, first: first[i], d })
+        // Most leaves of a shrub are out of reach. This is far quicker than their distance.
+        const dx = wx - eye.x,
+          dy = wy - eye.y,
+          dz = wz - eye.z
+        if (dx >= arm || dx <= -arm || dy >= arm || dy <= -arm || dz >= arm || dz <= -arm) continue
+        // `Math.hypot` takes many times as long.
+        const d = Math.sqrt(dx * dx + dy * dy + dz * dz)
+        if (d >= arm) continue
+        const one = (near[count++] ??= { key: 0, plant, first: 0, d: 0 })
+        one.key = number * 2 ** 24 + first[i]
+        one.plant = plant
+        one.first = first[i]
+        one.d = d
       }
     }
-    let reach = arm
-    if (near.length > most) {
-      near.sort((a, b) => a.d - b.d)
-      reach = (near[most - 1].d + near[most].d) / 2
-      near.length = most
+    let reach = arm,
+      more = false
+    // Halfway between the first distance that stays out and the last that is in.
+    const upTo = (out: number) => {
+      let last = 0,
+        kept = 0
+      for (let i = 0; i < count; i++) {
+        const one = near[i]
+        if (one.d >= out) continue
+        if (one.d > last) last = one.d
+        // What stays out changes places, so that it is there for the next step.
+        near[i] = near[kept]
+        near[kept++] = one
+      }
+      count = kept
+      reach = (last + out) / 2
     }
-    let more = false
-    if (near.reduce((n, { key }) => n + Number(!this.held.has(key)), 0) > atOnce) {
-      near.sort((a, b) => a.d - b.d)
-      let made = 0
-      const first = near.findIndex(({ key }) => !this.held.has(key) && ++made > atOnce)
-      reach = (near[first - 1].d + near[first].d) / 2
-      near.length = first
+    if (count > most) {
+      const far = this.distances(count)
+      for (let i = 0; i < count; i++) far[i] = near[i].d
+      upTo(far.sort()[most])
+    }
+    let missing = 0
+    for (let i = 0; i < count; i++) if (!this.held.has(near[i].key)) missing++
+    if (missing > atOnce) {
+      const far = this.distances(missing)
+      let n = 0
+      for (let i = 0; i < count; i++) if (!this.held.has(near[i].key)) far[n++] = near[i].d
+      upTo(far.sort()[atOnce])
       more = true
     }
-    reached.value.set(eye.x, eye.y, eye.z, near.length ? reach : 0)
-    const wanted = new Set(near.map(({ key }) => key))
+    reached.value.set(eye.x, eye.y, eye.z, count ? reach : 0)
+    const step = ++this.step
+    for (let i = 0; i < count; i++) {
+      const place = this.held.get(near[i].key)
+      if (place !== undefined) this.asked[place] = step
+    }
     const { attributes } = this.mesh.geometry
     const changed: number[] = []
     for (const [key, place] of this.held)
-      if (!wanted.has(key)) {
+      if (this.asked[place] !== step) {
         // A leaf that has gone is folded into a point.
         ;(attributes.position.array as Float32Array).fill(0, 3 * size * place, 3 * size * (place + 1))
         this.free.push(place)
         this.held.delete(key)
         changed.push(place)
       }
-    for (const { key, plant, first } of near) {
+    for (let i = 0; i < count; i++) {
+      const { key, plant, first } = near[i]
       if (this.held.has(key)) continue
       const place = this.free.pop()!
       this.held.set(key, place)
@@ -173,7 +274,7 @@ export class NearLeaves {
         for (const place of changed) attribute.addUpdateRange(n * place, n)
         attribute.needsUpdate = true
       }
-    this.mesh.visible = near.length > 0
+    this.mesh.visible = count > 0
     return more
   }
   // Needles stand all round the twig, as much of them as the plain sprig has.
@@ -272,95 +373,115 @@ export class NearLeaves {
       to = this.mesh.geometry.attributes
     const o = 16 * at
     const seed = first * 0.37 + m[o + 12] * 7.1 + m[o + 14] * 3.3
-    // The frame in the world: the root, rows of rim, midrib and rim, the tip.
-    const frame = (row: number, col: number) =>
-      first + (row <= 0 ? 0 : row > spans ? framed - 1 : 1 + 3 * (row - 1) + col)
-    const place3 = (i: number): [number, number, number] => {
-      const [x, y, z] = [from.position.getX(i), from.position.getY(i), from.position.getZ(i)]
-      return [0, 1, 2].map(
-        (k) => m[o + k] * x + m[o + 4 + k] * y + m[o + 8 + k] * z + m[o + 12 + k],
-      ) as [number, number, number]
+    // Some sixty are made at every step, so nothing here is made anew for each.
+    const { lines, tones, datas, grid, on, face } = scratch
+    for (let i = 0; i < framed; i++) {
+      const v = first + i
+      const x = from.position.getX(v),
+        y = from.position.getY(v),
+        z = from.position.getZ(v)
+      for (let k = 0; k < 3; k++) {
+        lines[3 * i + k] = m[o + k] * x + m[o + 4 + k] * y + m[o + 8 + k] * z + m[o + 12 + k]
+        tones[3 * i + k] = from.tone.getComponent(v, k)
+      }
+      datas[3 * i] = from.data.getX(v)
+      datas[3 * i + 1] = from.data.getY(v)
+      datas[3 * i + 2] = from.data.getW(v)
     }
-    const lines = [0, 1, 2].map((col) =>
-      Array.from({ length: spans + 2 }, (_, row) => place3(frame(row, col))),
-    )
     // Plants differ in vigour, by where they stand, as in the shader.
     const v = m[o + 12] * 3.71 + m[o + 14] * 7.13,
       vigour = v - Math.floor(v)
     const strong = [0.86 + 0.3 * vigour, 0.9 + 0.2 * vigour, 0.92 + 0.12 * vigour]
     const n = across.length
-    const grid: number[][] = []
     const bitten = own(seed, 1) < 0.14 ? 4 + Math.floor(9 * own(seed, 2)) : -9,
       hand = own(seed, 3) < 0.5 ? 0 : 2
     const phase = 6.28 * own(seed, 4),
       waves = 9 + 7 * own(seed, 5),
       deep = 0.03 + 0.09 * own(seed, 6)
+    // Which way the frame faces.
+    const facing = first + frame(4, 1),
+      nx = from.normal.getX(facing),
+      ny = from.normal.getY(facing),
+      nz = from.normal.getZ(facing)
+    for (let k = 0; k < 3; k++) face[k] = m[o + k] * nx + m[o + 4 + k] * ny + m[o + 8 + k] * nz
+    const length = Math.hypot(face[0], face[1], face[2])
+    let g = 0
     for (let i = 0; i < rows; i++) {
       const row = i >> 1,
-        half = i % 2
-      const on = lines.map((line) => {
-        const get = (r: number) => line[Math.min(spans + 1, Math.max(0, r))]
-        return [0, 1, 2].map((k) =>
-          curve(get(row - 1)[k], get(row)[k], get(row + 1)[k], get(row + 2)[k], half / 2),
-        )
-      })
-      const mid = on[1]
+        t = (i % 2) / 2
+      for (let col = 0; col < 3; col++) {
+        const a = 3 * frame(row - 1, col),
+          b = 3 * frame(row, col),
+          c = 3 * frame(row + 1, col),
+          d = 3 * frame(row + 2, col)
+        for (let k = 0; k < 3; k++)
+          on[3 * col + k] = curve(lines[a + k], lines[b + k], lines[c + k], lines[d + k], t)
+      }
       for (const x of across) {
         const col = x < 0 ? 0 : 2,
           q = Math.abs(x)
-        const side = [0, 1, 2].map((k) => on[col][k] - mid[k])
-        const wide = Math.hypot(...side)
+        const sx = on[3 * col] - on[3],
+          sy = on[3 * col + 1] - on[4],
+          sz = on[3 * col + 2] - on[5]
+        const wide = Math.hypot(sx, sy, sz)
         // The half swells beside the midrib, and its rim ripples.
         const gone = col === hand && Math.abs(i - bitten) < 2 ? (i === bitten ? 0.45 : 0.24) : 0
         const reach = q * (1 - gone * q * q)
         const lift =
           wide * (0.5 * q * (1 - q) + deep * q * q * Math.sin((waves * i) / rows + phase + 2.4 * col))
-        grid.push([...[0, 1, 2].map((k) => mid[k] + side[k] * reach), lift])
+        grid[g++] = on[3] + sx * reach + (face[0] / length) * lift
+        grid[g++] = on[4] + sy * reach + (face[1] / length) * lift
+        grid[g++] = on[5] + sz * reach + (face[2] / length) * lift
       }
     }
-    // Which way the frame faces.
-    const face = [0, 1, 2].map((k) => {
-      const i = frame(4, 1)
-      return (
-        m[o + k] * from.normal.getX(i) +
-        m[o + 4 + k] * from.normal.getY(i) +
-        m[o + 8 + k] * from.normal.getZ(i)
-      )
-    })
-    const length = Math.hypot(...face)
-    for (const p of grid) for (let k = 0; k < 3; k++) p[k] += (face[k] / length) * p[3]
+    const position = to.position.array,
+      normal = to.normal.array,
+      tone = to.tone.array,
+      data = to.data.array
     const base = place * size
     for (let i = 0; i < rows; i++)
       for (let j = 0; j < n; j++) {
-        const p = grid[i * n + j]
-        const a = grid[Math.max(0, i - 1) * n + j],
-          b = grid[Math.min(rows - 1, i + 1) * n + j]
+        const p = 3 * (i * n + j)
+        const a = 3 * (Math.max(0, i - 1) * n + j),
+          b = 3 * (Math.min(rows - 1, i + 1) * n + j)
         // At the root and the tip the row is a point: take its neighbour's.
         const r = Math.min(rows - 2, Math.max(1, i)) * n
-        const c = grid[r + Math.max(0, j - 1)],
-          d = grid[r + Math.min(n - 1, j + 1)]
-        const u = [0, 1, 2].map((k) => b[k] - a[k]),
-          w = [0, 1, 2].map((k) => d[k] - c[k])
-        const normal = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
-        const flip = normal[0] * face[0] + normal[1] * face[1] + normal[2] * face[2] < 0 ? -1 : 1
-        const l = (flip * 127) / (Math.hypot(...normal) || 1)
-        const at = base + i * n + j
-        to.position.array.set(p.slice(0, 3), 3 * at)
-        to.normal.array.set([normal[0] * l, normal[1] * l, normal[2] * l, 0], 4 * at)
+        const c = 3 * (r + Math.max(0, j - 1)),
+          d = 3 * (r + Math.min(n - 1, j + 1))
+        const ux = grid[b] - grid[a],
+          uy = grid[b + 1] - grid[a + 1],
+          uz = grid[b + 2] - grid[a + 2],
+          wx = grid[d] - grid[c],
+          wy = grid[d + 1] - grid[c + 1],
+          wz = grid[d + 2] - grid[c + 2]
+        const x = uy * wz - uz * wy,
+          y = uz * wx - ux * wz,
+          z = ux * wy - uy * wx
+        const flip = x * face[0] + y * face[1] + z * face[2] < 0 ? -1 : 1
+        const l = (flip * 127) / (Math.hypot(x, y, z) || 1)
+        const at3 = 3 * (base + i * n + j),
+          at4 = 4 * (base + i * n + j)
+        for (let k = 0; k < 3; k++) position[at3 + k] = grid[p + k]
+        normal[at4] = x * l
+        normal[at4 + 1] = y * l
+        normal[at4 + 2] = z * l
+        normal[at4 + 3] = 0
         const q = Math.abs(across[j]),
-          col = across[j] < 0 ? 0 : 2
-        const f = [frame(i >> 1, q > 0.5 ? col : 1), frame((i + 1) >> 1, q > 0.5 ? col : 1)]
-        const mean = (attribute: string, k: number) =>
-          127.5 * (from[attribute].getComponent(f[0], k) + from[attribute].getComponent(f[1], k))
+          col = q > 0.5 ? (across[j] < 0 ? 0 : 2) : 1
+        const e = 3 * frame(i >> 1, col),
+          f = 3 * frame((i + 1) >> 1, col)
         // The rim is thin and a little paler.
-        const tone = [0, 1, 2].map((k) =>
-          Math.min(255, mean('tone', k) * Math.sqrt(strong[k] * (q === 1 ? 1.15 : 1))),
-        )
-        to.tone.array.set([...tone, 127.5 + 127.5 * across[j]], 4 * at)
-        to.data.array.set(
-          [mean('data', 0) * (1 - 0.8 * shade), mean('data', 1), 0, mean('data', 3)],
-          4 * at,
-        )
+        const pale = q === 1 ? 1.15 : 1
+        for (let k = 0; k < 3; k++)
+          tone[at4 + k] = Math.min(
+            255,
+            127.5 * (tones[e + k] + tones[f + k]) * Math.sqrt(strong[k] * pale),
+          )
+        tone[at4 + 3] = 127.5 + 127.5 * across[j]
+        data[at4] = 127.5 * (datas[e] + datas[f]) * (1 - 0.8 * shade)
+        data[at4 + 1] = 127.5 * (datas[e + 1] + datas[f + 1])
+        data[at4 + 2] = 0
+        data[at4 + 3] = 127.5 * (datas[e + 2] + datas[f + 2])
       }
   }
 }

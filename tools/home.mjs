@@ -7,7 +7,7 @@
 // old and new ones lie side by side for ever, and a browser keeps what a new release left alone.
 import { createHash } from 'node:crypto'
 import { existsSync, linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve, sep } from 'node:path'
+import { basename, dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { addressOf, moves } from '../src/loading/files.ts'
 
@@ -22,6 +22,33 @@ export function nameAway(path) {
     names.get(path) ??
     createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 20) + '.bin'
   names.set(path, name)
+  return name
+}
+
+/** The address that such a file has there, or nothing if all stand in the site. */
+const addressAway = (path) => home() && `${home()}/${nameAway(path)}`
+/** Where the scripts ask for a file of the build that a plugin packed at this path. */
+export function addressIn(bundle, path) {
+  const away = addressAway(path)
+  if (away) return away
+  const stem = `assets/${basename(path).replace(/\.\w+$/, '')}-`
+  const found = Object.values(bundle).find(({ fileName }) => fileName.startsWith(stem))
+  if (!found) throw new Error(`${path} is not in the build`)
+  return './' + found.fileName
+}
+/** The same for one that the scripts name themselves, by its name in the build. */
+export const addressOfBuilt = (name) => (home() && moves.test(name) ? `${home()}/${name}` : './' + name)
+/** And for one of public/, by the marks of its contents. */
+export function addressOfPublic(name, marks) {
+  if (!marks[name]) throw new Error(`public/${name} is not there`)
+  const address = addressOf(name, marks, home() ?? '')
+  return address === `${name}?${marks[name]}` ? './' + address : address
+}
+
+/** Lays a file out there by its contents, also one that no page asks for, and gives its name. */
+export function layAway(path) {
+  const name = nameAway(path)
+  lay(path, name)
   return name
 }
 
@@ -60,7 +87,7 @@ export function away(contents = () => ({})) {
       const [path, how] = id.split('?')
       if (!home() || !path.endsWith('.bin') || !path.includes(kept) || !/\burl\b/.test(how)) return
       lay(path, nameAway(path))
-      return `export default ${JSON.stringify(`${home()}/${nameAway(path)}`)}`
+      return `export default ${JSON.stringify(addressAway(path))}`
     },
     closeBundle() {
       if (!home() || !existsSync(join(out, 'index.html'))) return

@@ -63,7 +63,8 @@ for y in range(0, h + ph, ph - over):
         tile[y:y + ph, x:x + pw] += soft * near[v:v + ph, u:u + pw]
         power[y:y + ph, x:x + pw] += soft ** 2
 tile = (tile / np.sqrt(power + 1e-6))[over:over + h, over:over + w]
-g = np.exp(np.clip(1.0 * far + .55 * tile, -.5, .25))
+# Stronger marks show the same clump coming back.
+g = np.exp(np.clip(1.6 * far + .8 * tile, -.6, .25))
 colour = np.float32([.80, .875, .93])  # blue, green, red on screen
 a = colour * (g / np.median(g))[..., None] ** np.float32([1.03, 1, .98])
 cv2.imwrite(str(root / 'public/paintings/court-plaster.webp'), (np.clip(a, 0, 1) * 255 + .5).astype('u1'),

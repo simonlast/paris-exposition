@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { prepareCasterPrograms, streetShadows } from '../src/renderer/shadow.ts'
 import { sunAt } from '../src/renderer/sky.ts'
-import { matches } from '../src/archive/matches.ts'
 
 test('Lambert · prepare ordinary and instanced depth variants once, including off-camera casters', async () => {
   const scene = new T.Scene()
@@ -37,15 +36,17 @@ test('Lambert · prepare ordinary and instanced depth variants once, including o
     },
   }
   await prepareCasterPrograms(renderer, scene, camera)
-  assert.equal(variants.length, 3)
+  assert.equal(variants.length, 4)
   for (const mesh of variants) {
     assert.equal(mesh.geometry, shape)
     assert.ok(mesh.material instanceof T.MeshDepthMaterial)
     assert.equal(mesh.material.side, T.BackSide)
   }
   const plain = variants.filter((mesh) => !mesh.isInstancedMesh)
-  assert.equal(plain.length, 2)
-  assert.equal(plain.find((mesh) => mesh.material.alphaTest === 0).material.map, null)
+  assert.equal(plain.length, 3)
+  // Three hands the picture of a solid caster on as well.
+  const solids = plain.filter((mesh) => mesh.material.alphaTest === 0)
+  assert.deepEqual(new Set(solids.map((mesh) => mesh.material.map)), new Set([null, map]))
   assert.equal(plain.find((mesh) => mesh.material.alphaTest === 0.5).material.map, map)
   assert.equal(mapped.map, map)
   assert.deepEqual(scene.children, original)
@@ -59,23 +60,24 @@ function fixture(size) {
   const sun = new T.DirectionalLight()
   sun.shadow.mapSize.set(size, size)
   scene.add(sun, sun.target, mesh)
-  const { update } = streetShadows(scene, sun)
+  const { update, draw: cast } = streetShadows(scene, sun)
   const shader = { uniforms: {}, fragmentShader: '#include <lights_fragment_begin>' }
   mat.onBeforeCompile(shader)
   assert.match(shader.fragmentShader, /shadowFocus\.z\*length\(uv-shadowFocus\.xy\)/)
   assert.match(shader.fragmentShader, /farWeight\(vDirectionalShadowCoord\[ i \]\.xy\)/)
   const focus = shader.uniforms.shadowFocus.value
+  const shift = shader.uniforms.shadowShift.value
   const direction = sunAt(169, 17, 48.863646, 2.313536, 4)
   sun.position.copy(direction).multiplyScalar(270)
-  function draw(v, photo = false) {
-    const refresh = update(v, photo ? v : undefined)
+  function draw(v) {
+    const refresh = update(v)
     if (refresh) {
       scene.updateMatrixWorld()
       sun.shadow.updateMatrices(sun)
     }
     return refresh
   }
-  return { sun, direction, draw, focus }
+  return { sun, direction, draw, focus, shift, cast }
 }
 
 for (const size of [1024, 2048])
@@ -111,7 +113,7 @@ for (const size of [1024, 2048])
     },
   )
 
-test('A flight uses the fixed site map and archive crops retain the detailed DELZA map', () => {
+test('A flight uses the fixed site map', () => {
   const { draw, sun, focus } = fixture(2048)
   const view = { x: 70, z: 94, y: 29, yaw: -37, pitch: -11 }
   assert.ok(draw(view))
@@ -128,37 +130,62 @@ test('A flight uses the fixed site map and archive crops retain the detailed DEL
     last = radius
   }
   assert.equal(last, 48)
-  const photo = matches.find((m) => m.id === 'A45530')
-  assert.ok(draw(photo, true))
-  assert.equal(focus.z, 0)
-  assert.equal(sun.shadow.camera.right, 22)
-  assert.equal(sun.shadow.normalBias, 0.004)
-  assert.equal(draw(photo, true), false)
-  assert.ok(draw({ ...photo, y: 1.62 }, false))
-  assert.equal(focus.z, 1)
 })
 
-for (const [id, day, hour] of [
-  ['751', 111, 15.15],
-  ['A73764X', 132, 14.5],
-]) {
-  test(id + ' · both abutments receive direct shadows in the matched photograph', () => {
-    const { draw, sun } = fixture(2048)
-    const m = matches.find((m) => m.id === id)
-    const d = sunAt(day, hour, 48.863646, 2.313536, 4)
-    sun.position.copy(d).multiplyScalar(270)
-    assert.ok(draw(m, true))
-    for (const x of [-38, 20])
-      for (const y of [-8, 24])
-        for (const z of [-70, 70]) {
-          const uv = new T.Vector3(x, y, z).applyMatrix4(sun.shadow.matrix)
-          assert.ok(
-            uv.toArray().every((t) => t > 0.005 && t < 0.995),
-            JSON.stringify({ x, y, z, uv }),
-          )
-        }
-    assert.equal(draw(m, true), false)
-    assert.ok(draw(m))
-    assert.equal(sun.shadow.camera.right, 48)
-  })
-}
+test('A walk brings new shade in short pieces, and always before it is seen', () => {
+  const { draw, sun, focus, shift, cast } = fixture(2048)
+  const side = 2048 / 16
+  let drawn = []
+  const renderer = {
+    shadowMap: {},
+    getRenderTarget: () => null,
+    setRenderTarget() {},
+    initRenderTarget() {},
+    resetState() {},
+    render() {
+      drawn.push(sun.shadow.map.scissor.clone())
+      this.shadowMap.needsUpdate = false
+    },
+    properties: { get: () => ({}) },
+    getContext: () => ({
+      getExtension: () => null,
+      bindFramebuffer() {},
+      framebufferTexture2D() {},
+      bindTexture() {},
+      texImage2D() {},
+    }),
+  }
+  const eye = new T.PerspectiveCamera()
+  // Which spot each square of the picture was last drawn for, as the sun sees it.
+  const held = []
+  let most = 0,
+    pieces = 0
+  // Six metres a second, at 60 pictures a second.
+  for (let i = 0; i < 1200; i++) {
+    draw({ x: 11 + 0.07 * i, z: -4 + 0.07 * i, y: 1.72, yaw: 0, pitch: 0 })
+    drawn = []
+    cast(renderer, eye)
+    if (i) {
+      assert.ok(drawn.length <= 1, drawn.length + ' pieces in one picture')
+      for (const { z, w } of drawn) most = Math.max(most, (z * w) / side ** 2)
+      pieces += drawn.length
+    }
+    const back = sun.shadow.matrix.clone().invert()
+    const within = (n) => ((n % 1) + 1) % 1
+    for (let k = 0; k < 256; k++) {
+      const [a, b] = [k % 16, Math.floor(k / 16)]
+      const at = new T.Vector3(within((a + 0.5) / 16 - shift.x), within((b + 0.5) / 16 - shift.y), 0.5)
+      const away = Math.hypot(at.x - focus.x, at.y - focus.y) * focus.z
+      const spot = at.applyMatrix4(back)
+      const fresh = drawn.some(
+        ({ x, y, z, w }) => a * side >= x && a * side < x + z && b * side >= y && b * side < y + w,
+      )
+      if (fresh) held[k] = spot
+      // Half of a square's diagonal lies nearer than its middle.
+      else if (away < (38 / 6 + 0.71) / 16)
+        assert.ok(held[k].distanceTo(spot) < 1e-6, 'square ' + k + ' lacks its shade in picture ' + i)
+    }
+  }
+  assert.ok(most <= 4, most + ' squares in one piece')
+  assert.ok(pieces > 60, pieces + ' pieces')
+})

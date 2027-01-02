@@ -12,8 +12,9 @@ import { deck, facing, straight } from './tousShell.ts'
 // From A45441, A45436X, A45619S, A45620S and notice 00159196.
 export const render = 0xa69a88
 const band = 0x776c5f
-export const blue = [0x79859b, 0x75819a, 0x7d899f, 0x737f97, 0x7f8a9f, 0x778399]
-const square = [0x94a5c4, 0x8a9cbd, 0x9dadc9]
+// Beside the render on A45441 they have .53, .64 and .88 of its red, green and blue.
+export const blue = [0x7b8290, 0x777f8e, 0x7f8693, 0x757c8b, 0x818795, 0x79808e]
+const square = [0x9ba4b4, 0x929cae, 0xa3abb9]
 export const wood = 0x6a4e36
 const inner = 0xb9b09c
 const { dado, sill, transom, head, beam } = heights
@@ -495,7 +496,8 @@ function ends(f: Form) {
       const line = cuts
         .map((v): P => [s > 0 ? wall.back - v : v - wall.front, heightAt(v, s < 0) - 0.05])
         .sort((p, q) => q[0] - p[0])
-      f.use('roughcast', render, 0.96)
+      // The west wall rises white over the roof of the inn (A45622S).
+      f.use('roughcast', s < 0 ? 0xc0bdb4 : render, 0.96)
       f.slab([[0, -0.1], [long, -0.1], ...line.map((q) => [...q])], -0.2, 0.2, [], true)
     })
   }

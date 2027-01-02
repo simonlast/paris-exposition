@@ -1,6 +1,7 @@
 // The workshop's castings, monuments and plants, each against the shape built in place.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import * as T from 'three'
 import { open as unpackFile } from '../src/loading/workshop/stored.ts'
 import { pack } from '../tools/shapes.mjs'
 import { open, same } from './workshopShapes.mjs'

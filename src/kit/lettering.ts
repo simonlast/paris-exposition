@@ -244,16 +244,17 @@ export function inscription(text: string, thin = false) {
 }
 
 // DELZA, A45530. Control points from the enlarged sign, corrected for the
-// oblique view of the disc. Dark flat bars sit inside fine gilt borders.
+// oblique view of the disc. The bars and their gilt edges are as wide as they
+// measure on the 2,000 px scan. Dark flat bars sit inside fine gilt borders.
 // Each curve is a separate round section. No font, texture or alpha cutout.
 export function delzaMark() {
   const x = (u: number) => ((u - 492) * 1.438) / 878
   const y = (v: number) => ((509 - v) * 1.359) / 904
   const dark = [
-    [127, 343, 151, 339, 144, 672, 119, 668],
-    [342, 345, 367, 340, 360, 699, 334, 701],
-    [470, 330, 497, 328, 491, 702, 464, 699],
-    [662, 344, 688, 344, 586, 684, 561, 680],
+    [126, 343, 152, 339, 145, 672, 118, 668],
+    [340, 345, 369, 340, 362, 699, 332, 701],
+    [469, 330, 499, 328, 493, 702, 463, 699],
+    [660, 344, 689, 344, 587, 684, 559, 680],
     [745, 351, 872, 683, 848, 683, 735, 388],
   ]
   // Keep the five strokes inside mitred surrounds. All surfaces are
@@ -265,7 +266,7 @@ export function delzaMark() {
       const left = (a: T.Vector2, b: T.Vector2) => new T.Vector2(a.y - b.y, b.x - a.x).normalize()
       const s = left(p[(i + 3) % 4], v),
         t = left(v, p[(i + 1) % 4])
-      return v.clone().addScaledVector(t.clone().add(s), 0.0038 / (1 + s.dot(t)))
+      return v.clone().addScaledVector(t.clone().add(s), 0.0068 / (1 + s.dot(t)))
     }),
   )
   function insert(frame: boolean) {
@@ -345,8 +346,8 @@ export function delzaMark() {
   ]
   const wires = curves.map((row, i) => {
     if ([1, 2, 3, 5, 6, 8].includes(i)) ends.push(row[row.length - 1])
-    const spline = new T.CatmullRomCurve3(row.map(([u, v]) => new T.Vector3(x(u), y(v), -0.0022)))
-    return new T.TubeGeometry(spline, 6 * row.length, 0.0044, 10)
+    const spline = new T.CatmullRomCurve3(row.map(([u, v]) => new T.Vector3(x(u), y(v), -0.0026)))
+    return new T.TubeGeometry(spline, 6 * row.length, 0.0052, 10)
   })
   return {
     front: disc(slots),

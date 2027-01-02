@@ -4,6 +4,7 @@ import { Form, letters, type XYZ } from '../cours/form.ts'
 import { bush, cone, dice, grassPlot, hedge, shorn } from '../../plants/gardens.ts'
 import { earth, heap } from '../../plants/flowerBeds.ts'
 import { group } from '../../kit/kit.ts'
+import { sites } from '../../kit/sculptureSites.ts'
 import { addJet } from '../../renderer/jets.ts'
 import { random } from '../../plants/weave.ts'
 import {
@@ -26,6 +27,7 @@ import {
   origin,
   passage as wayOut,
   paved,
+  pit,
   pool,
   poolTubs,
   ring,
@@ -38,7 +40,7 @@ import {
 
 // The garden of Moser et fils, nurserymen of Versailles, as A45406S shows it from beside
 // Morancé: a ring of water with a pebble rim, a canal between tubs of marigolds, four great jars
-// and a bank of rhododendrons in full flower. The gilded child on the rim rests with the other
+// and a bank of rhododendrons in full flower. The gilded faun on the rim waits with the other
 // figures. See docs/places/club.md.
 const concrete = 0xc4bbac
 const pebble = [0xd9d0bf, 0xc9bda9, 0xe2dacb, 0xbfb29c]
@@ -210,6 +212,15 @@ function water(f: Form) {
     f.at(...at(end, (water + rim) / 2, 0), end, () => {
       f.box(0, 0, -e * 0.1, rim - water + 0.12, high, 0.2, 0.01)
     })
+  }
+  // The gilded faun's slab is a yellower stone than the rim.
+  const { faun } = ring
+  if (sites.some((s) => s.cast === 'moser-faun')) {
+    f.use('stone', 0xc6b98f)
+    f.box(faun.x, high, faun.z, faun.long, faun.thick, faun.wide, 0.004)
+    // A plain pier bears the slab where it leaves the rim. No photograph shows it: inferred.
+    f.use('stone', concrete, 0.95)
+    f.box((out + 4.96) / 2, canal.level, faun.z, 4.98 - out, high - canal.level, 0.24, 0.006)
   }
   // Floor of the ring, dark with leaves.
   f.use('stone', 0x3a3c34)
@@ -682,28 +693,30 @@ function paving(f: Form) {
 }
 
 // A great jar of pale stoneware, turned by hand and never quite even.
+// Widest below the middle, with a narrow neck, as its outline runs in A45406S (153 pixels to a metre
+// at 1,600 wide). Even grey stone, finely speckled.
 function vessel(f: Form) {
-  f.use('stone', 0xc4bdb1)
+  f.use('stone', 0xbdb8b0)
   const { r, high } = jar
   f.lathe(
     0,
     0,
     [
-      [0, 0.24],
-      [0.03, 0.27],
-      [0.12, 0.36],
-      [0.24, 0.43],
-      [0.38, r],
-      [0.5, 0.445],
-      [0.62, 0.395],
-      [0.74, 0.33],
-      [0.84, 0.285],
-      [0.89, 0.272],
-      [0.91, 0.292],
-      [0.94, 0.296],
-      [high, 0.285],
+      [0, 0.262],
+      [0.04, 0.315],
+      [0.12, 0.383],
+      [0.23, 0.44],
+      [0.37, r],
+      [0.5, 0.446],
+      [0.62, 0.41],
+      [0.74, 0.355],
+      [0.85, 0.29],
+      [0.94, 0.243],
+      [0.98, 0.24],
+      [1.0, 0.256],
       [high, 0.25],
-      [0.86, 0.24],
+      [high, 0.215],
+      [0.95, 0.205],
     ],
     44,
     0.006,
@@ -714,8 +727,8 @@ function vessel(f: Form) {
     0,
     0,
     [
-      [0.86, 0.245],
-      [0.88, 0],
+      [0.95, 0.21],
+      [0.97, 0],
     ],
     20,
   )
@@ -868,16 +881,19 @@ function behind(f: Form) {
     f.bar([bench.x - 0.055, drop + 0.52, z], [bench.x - 0.086, drop + 0.79, z], 0.045, 0.016)
   }
 }
+// The nursery's board among the marigolds. A45406S gives its place, its size and its lines, which
+// a visitor reads from the ring.
 function sign(f: Form) {
-  f.at(7.75, level(7.75, -5.47), -5.47, -72, () => {
+  const [x, z] = [7.2, -4.81]
+  f.at(x, level(x, z), z, 75, () => {
     f.use('metal', 0x8d8a80)
-    f.box(0, 0, -0.012, 0.016, 0.5, 0.008)
-    f.use('metal', 0x20211f)
-    f.box(0, 0.44, 0, 0.42, 0.17, 0.012, 0.002)
-    f.use('stucco', 0xe9e5d8)
-    letters(f, 'MOSER ET FILS', 0, 0.561, 0.0065, 0.33, 0.032, 0.005, 0.001)
-    letters(f, 'VERSAILLES', 0, 0.517, 0.0065, 0.2, 0.02, 0.0035, 0.001)
-    letters(f, 'RUE ST SYMPHORIEN', 0, 0.473, 0.0065, 0.32, 0.02, 0.0035, 0.001)
+    f.box(0, 0, -0.012, 0.022, 0.44, 0.008)
+    f.use('metal', 0x23262a)
+    f.box(0, 0.413, 0, 0.415, 0.132, 0.012, 0.002)
+    f.use('stucco', 0xf0ece0)
+    letters(f, 'MOSER ET FILS', 0, 0.499, 0.0065, 0.36, 0.036, 0.008, 0.001)
+    letters(f, 'VERSAILLES', 0, 0.464, 0.0065, 0.24, 0.021, 0.0055, 0.001)
+    letters(f, 'RUE ST SYMPHORIEN', 0, 0.428, 0.0065, 0.36, 0.022, 0.0055, 0.001)
   })
 }
 
@@ -892,27 +908,37 @@ const lilac = [0xc9c6e6, 0xd6d3ec, 0xbcb8de, 0xd0cce9],
 // dark pipe. Its top is above the edge of that plate, over 2.6 m up. A45406S, in the misty
 // morning, shows the round without it.
 function fountain() {
-  for (let k = 0; k < 3; k++) {
-    const lean = 0.02 + 0.012 * k
+  // The plate shows one slender stem that loosens above two metres. No jet this strong stays
+  // whole: its strands reach unequal heights, so that the top is ragged.
+  for (let k = 0; k < 4; k++) {
+    const lean = 0.004 + 0.02 * Math.sqrt(k / 3),
+      turn = 2.4 * k + 0.6
     addJet({
       from: new Vector3(origin.x + round.x, ring.paved + 0.1 - drop, origin.z),
-      push: new Vector3(lean * Math.cos(2.1 * k + 0.6), 8 - 0.22 * k, lean * Math.sin(2.1 * k + 0.6)),
+      push: new Vector3(lean * Math.cos(turn), 8 - 0.36 * k, lean * Math.sin(turn)),
       floor: ring.paved - drop,
       bore: 0.006,
-      off: ['A45406S'],
+      tight: 0.45,
     })
   }
 }
 export function moserGarden() {
   fountain()
   grassPlot('moser-lawn', lawn, () => drop + 0.05)
-  // Only grass that shows is grown: none under the beds.
+  // Only grass that shows is grown: none under the beds. At the east and the south the slopes reach a
+  // hand under the lawns next to them, whose worn edges bared the hole that the garden lies in.
+  const under = (at: number, edge: number) => (at === edge ? edge + 0.12 : at)
   slopes.forEach((line, i) =>
-    grassPlot('moser-slope' + i, line, (x, z) => level(x, z) + 0.045, {
-      wild: true,
-      fine: 0.6,
-      bare: [bank, ...marigolds],
-    }),
+    grassPlot(
+      'moser-slope' + i,
+      line.map(([x, z]) => [under(x, pit.east), under(z, pit.south)]),
+      (x, z) => level(x, z) + 0.045,
+      {
+        wild: true,
+        fine: 0.6,
+        bare: [bank, ...marigolds],
+      },
+    ),
   )
   banks()
   border()
@@ -1097,9 +1123,9 @@ function trails(x: number, z: number, seed: number) {
       const near = Math.cos(4 * (a - 0.25 * seed))
       const size = 0.5 + 0.12 * r() + (near > 0.3 ? 0.78 * strong[((k % 4) + 4) % 4] : 0)
       return {
-        x: x + 0.255 * Math.sin(a),
+        x: x + 0.22 * Math.sin(a),
         y: lip - 0.005,
-        z: z + 0.255 * Math.cos(a),
+        z: z + 0.22 * Math.cos(a),
         size,
         turn: a,
         colour: gold[i % 4],
@@ -1110,10 +1136,10 @@ function trails(x: number, z: number, seed: number) {
     'flowerTrail',
     Array.from({ length: 22 }, (_, i) => {
       const a = i * 2.39996
-      const q = 0.19 * Math.sqrt((i + 0.3) / 22)
+      const q = 0.17 * Math.sqrt((i + 0.3) / 22)
       return {
         x: x + q * Math.sin(a),
-        y: lip + 0.09 * (1 - q / 0.19),
+        y: lip + 0.09 * (1 - q / 0.17),
         z: z + q * Math.cos(a),
         size: 0.85 + 0.25 * r(),
         height: 0.22 + 0.16 * r(),
@@ -1222,9 +1248,11 @@ function border() {
           y,
           z: pz,
           size: 0.7 + 0.25 * r(),
-          height: 0.62 + 0.3 * r(),
+          // An even carpet over dark leaves, that leaves the board free.
+          height: 0.5 + 0.2 * r(),
           turn: 6.3 * r(),
           colour: orange[Math.floor(4 * r())],
+          shade: 0.35,
         })
         if (r() < 0.6) low.push({ x: px + 0.1, y, z: pz + 0.08, size: 0.9 + 0.3 * r(), turn: 6.3 * r() })
       }
@@ -1299,9 +1327,7 @@ export function moserWater() {
   const [l, r, h] = [canal.from - 0.1, canal.to, canal.half + 0.01]
   const mid: Point = [24.5, 0]
   return [
-    // Looked round from the widest gap between the clumps. From close beside one, its leaves
-    // drew streaks across the whole mirror.
-    { level: ring.level, shape: flat(annulus), tiles: 0, seat: flatAt(-26, 3.9) },
+    { level: ring.level, shape: flat(annulus), tiles: 0 },
     {
       level: canal.level,
       shape: flat([
@@ -1317,17 +1343,11 @@ export function moserWater() {
         ],
       ]),
       tiles: 0.075,
-      seat: [19.04, 0.16] as Point,
-      alone: true,
     },
-    // Each of the three has its own mirror. In that of the canal, taken 5 m away, the pots round
-    // this one broke up into lines of dots.
     {
       level: canal.level,
       shape: flat(pool.map((p, i): Point[] => [mid, pool[(i + 1) % pool.length], p])),
       tiles: 0.075,
-      seat: mid,
-      alone: true,
     },
   ]
 }

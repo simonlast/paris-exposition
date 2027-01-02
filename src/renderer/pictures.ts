@@ -2,38 +2,56 @@ import * as T from 'three'
 import { file } from '../loading/files.ts'
 import { again, arrive, few } from '../loading/arrive.ts'
 import { hasBlocks } from './keptBlocks.ts'
+import { quality } from './quality.ts'
 
 // Where a picture came from, so that it can be had again. One that is still on its
 // way has no size yet. `level` says how often the version that arrived was halved,
 // and `colour` whether that was done as the card does for colours.
-type Size = { width: number; height: number; level?: number; colour?: boolean }
-type Origin = Size & { url: string; flip: boolean; level: number }
+type Size = { width: number; height: number; level?: number; colour?: boolean; cut?: number }
+type Origin = Size & { url: string; flip: boolean; level: number; cut: number }
 const origins = new WeakMap<T.Texture['source'], Origin>()
 export const originOf = (map: T.Texture) => origins.get(map.source)
 export const cameFrom = (
   map: T.Texture,
   url: string,
   flip: boolean,
-  { width, height, level = 0, colour }: Size = { width: 0, height: 0 },
-) => void origins.set(map.source, { url, flip, width, height, level, colour })
+  { width, height, level = 0, colour, cut = 0 }: Size = { width: 0, height: 0 },
+) => void origins.set(map.source, { url, flip, width, height, level, colour, cut })
+/**
+ * What is taken for the full size of a picture that came small, where none is to be longer than `most` dots:
+ * `cut` says how often what lies in the file is halved for it, before all else. Its sides come out in fours,
+ * or the card can't pack it.
+ */
+export function asShown(size: Size, most = quality.picture ?? Infinity): Size {
+  const { width, height, level = 0, cut = 0 } = size
+  const times = Math.min(level, Math.max(0, Math.ceil(Math.log2(Math.max(width, height) / most))))
+  if (!times) return { ...size, level, cut }
+  const [w, h] = [width, height].map((n) => Math.max(4, 4 * Math.round(n / 2 ** times / 4)))
+  return { ...size, width: w, height: h, level: level - times, cut: cut + times }
+}
 
-// Small versions of all large pictures, in one file. See tools/smallPictures.mjs.
-type Places = Record<string, [number, number, number, number, number, number]>
-let small: { file: Promise<Blob | undefined>; places: Places } | undefined
+// Small versions of all large pictures, in one file. See tools/smallPictures.mjs. Of those that all
+// hang far from the gate it has tiny ones, and a second file has the small ones: where that lies there,
+// how long it is and how often it was halved.
+type Places = Record<string, number[]>
+type Slice = (at: number, length: number) => Promise<Blob | undefined>
+let small: { slice: Slice; places: Places; more?: () => Slice; tiny: boolean } | undefined
 /** Pictures that came small, until it is settled whether that is enough. */
 type Start = {
   map: T.Texture
   since: number
   /** Whether the scene may open before it is known how this one is read. */
   late?: boolean
+  /** What hung in its place before it came. */
+  before?: T.Texture['source']
 }
 export const starting = new Map<T.Texture['source'], Start>()
 /**
  * Let a texture that is in use show what another one brought. A full picture that comes
- * later has to know which of the two is on the card. `now` fetches it without waiting to
- * see where the texture hangs.
+ * later has to know which of the two is on the card.
  */
-export function takeOver(to: T.Texture, from: T.Texture, now = false) {
+export function takeOver(to: T.Texture, from: T.Texture) {
+  const before = to.source
   to.source = from.source
   to.onUpdate = () => {
     to.onUpdate = null
@@ -43,16 +61,73 @@ export function takeOver(to: T.Texture, from: T.Texture, now = false) {
   const start = starting.get(from.source)
   if (!start) return
   start.map = to
-  if (now) start.since = -Infinity
+  start.before = before
 }
-/** From here on pictures arrive small. Only for a scene with a `keepPictures`. */
-export function openSmall(url: string, places: Places) {
+/**
+ * From here on pictures arrive small. Only for a scene with a `keepPictures`. `more` has the second file,
+ * which is fetched once somebody asks for it (`betweenOf`, `bringMore`). Without `tiny` that is at once:
+ * whoever begins elsewhere than at the gate has other things close by.
+ */
+export function openSmall(url: string, places: Places, more = '', tiny = true) {
   if (!url) return
-  const file = arrive(url).then(
-    (response) => (response.ok ? response.blob() : undefined),
-    () => undefined,
+  let second: Slice | undefined
+  small = {
+    ...{ slice: asItComes(url), places, tiny },
+    more: more ? () => (second ??= asItComes(more)) : undefined,
+  }
+}
+/** Fetches the second file, so that whoever walks on finds it here. */
+export const bringMore = () => void small?.more?.()
+/** The small version of a picture that came tiny, if so many times halved is enough. */
+export async function betweenOf(url: string, flip: boolean, enough: number) {
+  const [, , , width, height, , at, length, level] = small?.places[nameOf(url)] ?? []
+  if (!small?.more || at === undefined || level > enough) return
+  const file = await small.more()(at, length)
+  const image = file && (await decoded(file, flip))
+  if (image?.width === width >> level && image.height === height >> level) return { image, level }
+  image?.close()
+}
+/** Hands out what lies in a file as soon as it is there. A file that broke off is fetched again. */
+function asItComes(url: string): Slice {
+  const parts: { from: number; bytes: Uint8Array<ArrayBuffer> }[] = []
+  let long = 0
+  let waiting: { end: number; done: () => void }[] = []
+  const heard = (whole = false) => {
+    const now = waiting.filter(({ end }) => whole || end <= long)
+    waiting = waiting.filter((one) => !now.includes(one))
+    for (const { done } of now) done()
+  }
+  let again: Promise<Blob | undefined> | undefined
+  const come = (async () => {
+    const { ok, body } = await fetch(url)
+    if (!ok || !body) throw Error('Cannot load ' + url)
+    const reader = body.getReader()
+    for (let next = await reader.read(); !next.done; next = await reader.read()) {
+      parts.push({ from: long, bytes: next.value })
+      long += next.value.length
+      heard()
+    }
+  })()
+  come.then(
+    () => heard(true),
+    () => heard(true),
   )
-  small = { file, places }
+  return async (at, length) => {
+    const end = at + length
+    if (end > long) await new Promise<void>((done) => void waiting.push({ end, done }))
+    if (end <= long) {
+      const held = parts.filter(({ from, bytes }) => from < end && from + bytes.length > at)
+      return new Blob(
+        held.map(({ from, bytes }) => bytes.subarray(Math.max(at - from, 0), end - from)),
+        { type: 'image/webp' },
+      )
+    }
+    again ??= arrive(url).then(
+      (response) => (response.ok ? response.blob() : undefined),
+      () => undefined,
+    )
+    return (await again)?.slice(at, end, 'image/webp')
+  }
 }
 /**
  * For a picture of plain numbers that only the card reads, and that never changes. The page
@@ -86,6 +161,8 @@ export function expectPictures(names: string[], after: Promise<unknown>) {
 }
 /** What the first view did ask for in full, by name. */
 export const askedFirst = new Set<string>()
+/** How often each picture that can be judged could be halved for it. */
+export const halvedFirst = new Map<string, number>()
 /** The first view has all it needs, so what came for nothing can go. */
 export function opened() {
   expected = undefined
@@ -98,18 +175,28 @@ export async function full(url: string) {
   early.delete(name)
   return came ?? packed(url)
 }
-/** The small version of a picture and what it stands for, if there is one. */
-export async function smallOf(url: string, flip: boolean) {
+/**
+ * The small version of a picture and what it stands for, if there is one. `full` is for whoever needs the size in the
+ * file, also where no picture is shown that large (`asShown`).
+ */
+export async function smallOf(url: string, flip: boolean, full = false) {
   const place = small?.places[nameOf(url)]
-  const file = place && (await small!.file)
+  if (!place) return
+  const [, , , width, height, colour, ...second] = place
+  const later = !small!.tiny && small!.more && second.length > 0
+  const [at, length, level] = later ? second : place
+  const file = await (later ? small!.more!() : small!.slice)(at, length)
   if (!file) return
-  const [at, length, level, width, height, colour] = place
+  const size: Size = { width, height, level, colour: !!colour }
+  const shown = full ? size : asShown(size)
   const name = nameOf(url)
   if (expected?.names.has(name) && !early.has(name)) {
     // One that an earlier visit packed isn't fetched again.
+    const { width, height, cut } = shown
+    const shownSize = { width, height, cut }
     const kept = async () => {
       for (const colour of [true, false])
-        if (await hasBlocks({ url, flip, colour, width, height })) return true
+        if (await hasBlocks({ url, flip, colour, ...shownSize })) return true
     }
     early.set(
       name,
@@ -118,8 +205,8 @@ export async function smallOf(url: string, flip: boolean) {
         .catch(() => undefined),
     )
   }
-  const image = await decoded(file.slice(at, at + length, 'image/webp'), flip)
-  return { image, width, height, level, colour: !!colour }
+  const image = await decoded(file, flip)
+  return { image, ...shown }
 }
 
 // A drop-in TextureLoader that decodes away from the main thread. An <img>
@@ -162,8 +249,67 @@ const nextFrame = () =>
     if (typeof requestAnimationFrame === 'undefined') setTimeout(resolve)
     else requestAnimationFrame(() => resolve())
   })
-/** Wait for a frame in which no other picture is sent. */
-export const sendTurn = () => (last = last.then(nextFrame))
+// While somebody walks a frame sends so many bytes of pictures, which takes it up to 5 ms. Who stands
+// still doesn't notice a longer frame, but does see what is blurred.
+const aFrame = 4 << 20
+let still = false,
+  spent = Infinity
+/** Tell whether the eye rests. */
+export const eyeRests = (rests: boolean) => void (still = rests)
+/** How many bytes of pictures a frame may send by now. */
+const perFrame = () => (still ? 2 : 1) * aFrame
+// The browser gives all that runs for one frame the same time.
+let when: unknown
+/** Tell that a frame may have begun. All that sends pictures in it shares its room. */
+export function frameBegins() {
+  const now = globalThis.document?.timeline?.currentTime
+  if (now != null && now === when) return
+  when = now
+  spent = 0
+}
+/** Whether this frame has room for so many bytes. It takes them. One that is too large goes alone. */
+export function takeRoom(bytes: number) {
+  if (spent && spent + bytes > perFrame()) return false
+  spent += bytes
+  return true
+}
+/** Wait for a frame that has room for so many bytes. Small pictures share one. */
+export const roomInFrame = (bytes: number) =>
+  (last = last.then(async () => {
+    // Pictures that change their size (keep.ts) may be first in a frame, but not for ever.
+    for (let tries = 0; tries < 3 && spent && spent + bytes > perFrame(); tries++) {
+      await nextFrame()
+      frameBegins()
+    }
+    spent += bytes
+  }))
+/** Wait for room for a picture as large as a frame sends while somebody walks. */
+export const sendTurn = () => roomInFrame(aFrame)
+/**
+ * Sends what nobody sees yet from the room that a frame leaves, for `most` milliseconds at a time.
+ * Whatever is in view goes first: it takes its room while a frame is drawn, and this comes after.
+ * For a dozen frames at most, or an eye that always asks for more would keep all others away.
+ */
+export async function sendBeside<Item>(
+  items: Iterable<Item>,
+  bytesOf: (item: Item) => number,
+  send: (item: Item) => void,
+  most = 3,
+) {
+  let until = -Infinity,
+    waited = 0
+  for (const item of items) {
+    while (performance.now() >= until || !(takeRoom(bytesOf(item)) || waited > 12)) {
+      await nextFrame()
+      frameBegins()
+      await soon()
+      until = performance.now() + most
+      waited++
+    }
+    waited = 0
+    send(item)
+  }
+}
 // The browser needs room for all that is on its way to a WebGPU card, in the page and beside
 // the card, and never gives it back. All pictures of the fair in one go took a gigabyte for
 // good. So a portion goes at a time, and the card has to be done with it before the next.
@@ -195,8 +341,10 @@ export async function packed(url: string) {
   if (!response.ok) throw Error('Cannot load ' + url)
   return response.blob()
 }
-export const decoded = (data: Blob, flip: boolean) =>
+/** Unpacks a picture, to another size than it has if one is told. */
+export const decoded = (data: Blob, flip: boolean, size?: { width: number; height: number }) =>
   createImageBitmap(data, {
+    ...(size && { resizeWidth: size.width, resizeHeight: size.height, resizeQuality: 'high' }),
     imageOrientation: flip ? 'flipY' : 'from-image',
     premultiplyAlpha: 'none',
     colorSpaceConversion: 'none',

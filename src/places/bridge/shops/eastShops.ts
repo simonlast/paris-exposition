@@ -28,7 +28,8 @@ export function eastShop(
     r = wallZ + (first ? 8.25 : 13.09),
     h = first ? 3.41 : 3.74
   const wall = 0xefe3ce,
-    silver = 0xd6dae5,
+    // Pale blue in the sun and deep blue in its reveals, weighed against the wall (A45530).
+    silver = 0x9fb4dc,
     iron = 0x424041
   function fill(
     mat: T.Material,
@@ -69,7 +70,7 @@ export function eastShop(
   }
   frame(l, r, h - 0.065, h, iron)
   if (first) {
-    frame(l, r, 0.195, 0.236, 0x96989b)
+    frame(l, r, 0.195, 0.236, 0x8b98b4)
     const center = l + 1.33,
       a = center - 0.498,
       b = center + 0.498
@@ -113,13 +114,13 @@ export function eastShop(
       1,
       1,
     )
-    for (const x of [a - 0.04, b + 0.04]) frame(x - 0.04, x + 0.04, 0.15, 1.92, 0xbdbdc1, 0.512, 0.142)
+    for (const x of [a - 0.04, b + 0.04]) frame(x - 0.04, x + 0.04, 0.15, 1.92, 0xa5b6dc, 0.512, 0.142)
     // A single front pane spans the centre, held between the uprights.
     // The metal reveal and threshold sit behind it.
     pane(a, b, 0.2, 2.528)
     for (const x of [a - 0.032, b + 0.032]) {
-      frame(x - 0.032, x + 0.032, 0.21, 1.933, 0x615f63, 0.17, -0.07)
-      put(column, bronze, 0xebebec, x - mid, 1.058, 0.538, 0.034, 1.722, 0.036)
+      frame(x - 0.032, x + 0.032, 0.21, 1.933, 0x5d6a86, 0.17, -0.07)
+      put(column, bronze, 0xc6d0e6, x - mid, 1.058, 0.538, 0.034, 1.722, 0.036)
       put(column, bronze, 0xb6b5b4, x - mid, 1.903, 0.538, 0.057, 0.044, 0.057)
     }
     for (const x of [l + 0.06, r - 0.06]) frame(x - 0.048, x + 0.048, 2.53, 2.93, silver, 0.579)
@@ -141,7 +142,7 @@ export function eastShop(
     }
     frame(l, r, 1.885, 1.918, 0xe6e0d1, 0.602, 0.49)
     frame(a, b, 0.15, 0.242, iron, 0.19, 0.11)
-    frame(a, b, 0.24, 0.62, 0x454450, 0.155, 0.09)
+    frame(a, b, 0.24, 0.62, 0x536488, 0.155, 0.09)
     frame(a, b, 0.608, 0.635, 0xa8a9a7, 0.164, 0.134)
     for (const x of [l + 0.535, r - 0.54]) {
       frame(x - 0.02, x + 0.02, 0.214, 2.526, 0x77787f, 0.538)

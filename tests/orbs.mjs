@@ -75,19 +75,23 @@ try {
         if (m.id === 'A45530') await target.click()
         else await target.press('Enter')
       }
-      await page.waitForSelector('#pair:visible')
+      // The same postcard as in the archive.
+      await page.waitForSelector('#lightbox[open]')
       await page.waitForFunction(
         () => getComputedStyle(document.querySelector('.photo-orbs')).visibility === 'hidden',
       )
-      assert.equal(await page.getAttribute('#original', 'src'), photoPath(m))
-      const plate = await page.locator('#original').evaluate(async (img) => {
+      await page.waitForFunction(
+        (p) => document.querySelector('#card img').src.endsWith(p),
+        photoPath(m).slice(1),
+      )
+      const plate = await page.locator('#card img').evaluate(async (img) => {
         await img.decode()
         return img.naturalWidth / img.naturalHeight
       })
       assert.ok(Math.abs(plate / m.aspect - 1) < 0.01, m.id + ' shape')
       // Every photograph carries a link to its holder.
-      await page.waitForFunction(() => document.querySelector('#pairCredit a')?.href)
-      await click('#fromHere')
+      await page.waitForFunction(() => document.querySelector('#lightbox .credit a')?.href)
+      await click('#closePhoto')
       console.log(mobile ? 'touch' : 'keyboard', m.id)
     }
     const id = 'A45530'

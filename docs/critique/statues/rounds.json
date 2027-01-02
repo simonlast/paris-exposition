@@ -386,7 +386,7 @@
         15.2
       ],
       "headWidth": [
-        11.0,
+        11,
         10.8
       ]
     },
@@ -426,7 +426,7 @@
     "ratios": {
       "plate": "bernard-danse-marble",
       "head": [
-        13.0,
+        13,
         13.1
       ],
       "headWidth": [
@@ -689,6 +689,54 @@
     "date": "2026-12-22",
     "before": "a4287313c9cec331"
   },
+  "dutch-east": {
+    "shape": "45123829db67a9cb",
+    "verdict": "fail",
+    "human": true,
+    "bad": 3.5,
+    "worst": "1: the long arm sinks into lumpy ground",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "pays-bas-east.webp, a flat picture",
+      "bad": 4.5
+    },
+    "ratios": {
+      "plate": "A47175S, left head in percent of the panel, read by eye",
+      "head": [
+        9.9,
+        10.1
+      ],
+      "headWidth": [
+        10.7,
+        11.3
+      ]
+    },
+    "relief": true
+  },
+  "dutch-west": {
+    "shape": "bea64a0710a519a9",
+    "verdict": "fail",
+    "human": true,
+    "bad": 3,
+    "worst": "14: head and shoulder are swollen, and the fine folds of the robe are nearly lost. Judged with a false line at the lower right, taken out since",
+    "date": "2026-12-23",
+    "instead": {
+      "shape": "pays-bas-west.webp, a flat picture",
+      "bad": 3.5
+    },
+    "ratios": {
+      "plate": "A46154, percent of crown to hem, read by eye",
+      "head": [
+        18.5,
+        19.1
+      ],
+      "headWidth": [
+        27.1,
+        27.9
+      ]
+    },
+    "relief": true
+  },
   "eglise-east": {
     "shape": "b660fb1ea9b8a7ce",
     "verdict": "fail",
@@ -714,6 +762,14 @@
     "relief": true,
     "ornament": true
   },
+  "espagne-seal": {
+    "shape": "71fc40dbd34ebf32",
+    "verdict": "pass",
+    "animal": true,
+    "bad": 2,
+    "date": "2026-12-27",
+    "worst": "1: from behind the head is as narrow as the neck, like a stopper. No joint fault. Ranked third of four, above the mother and child"
+  },
   "gallery-basket-girl": {
     "shape": "0cf969c9d87ec3f2",
     "verdict": "waiting",
@@ -733,6 +789,18 @@
     "worst": "10: right hand and flowers melt into one clump",
     "date": "2026-12-22",
     "before": "0cf969c9d87ec3f2"
+  },
+  "greber-herm": {
+    "shape": "470f0f57b3c44ece",
+    "verdict": "fail",
+    "human": true,
+    "bad": 2,
+    "worst": "16: the knot is soft lobes without strands, and the back of the head under the wreath is scratched on one side and blank on the other. The face, the throat and the pose are believed.",
+    "date": "2026-12-23",
+    "parts": {
+      "face-neck": "no",
+      "whole": "no"
+    }
   },
   "hanak": {
     "shape": "1a5623e43adf6b07",
@@ -873,12 +941,51 @@
     "before": "22f44e13a9fdabd6"
   },
   "lambert-mother": {
-    "shape": "e415cb0a889e64a7",
-    "verdict": "waiting",
-    "bad": 2,
-    "worst": "8: the child's raised arm hangs like a bag, heels are round knobs",
-    "date": "2026-12-22",
-    "before": "e415cb0a889e64a7"
+    "shape": "f20a1f8d9c48d6b3",
+    "excepted": "f20a1f8d9c48d6b3",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "a critic said no to every part of the shape before this one, but called pose and outline convincing: the child's body, legs and far foot, the crease under her ribs, her hands. Hair and skin mended since. Shown as a clear step up from the version Simon let through the same day",
+    "date": "2026-12-27",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
+  },
+  "lambert-woman": {
+    "shape": "49b59aaa2b62043d",
+    "excepted": "49b59aaa2b62043d",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "fifth critic, 28 December, on a version before: a square fist, a bared breast flatter than the plate's, a shelf across the upper back, lumpy cloth, a foot with a slit. Breast, back and cloth are mended since and not judged again",
+    "date": "2026-12-28",
+    "human": true,
+    "ratios": {
+      "plate": "A45591S",
+      "head": [
+        13.9,
+        13.6
+      ],
+      "headWidth": [
+        11,
+        10.9
+      ]
+    },
+    "parts": {
+      "face-neck": "no",
+      "chest": "no",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "no",
+      "hands": "no",
+      "whole": "no"
+    }
   },
   "lawn-nude": {
     "shape": "9e530365a0455d6f",
@@ -889,12 +996,13 @@
     "before": "9e530365a0455d6f"
   },
   "limoges-peacock": {
-    "shape": "1be19bad36b75901",
+    "shape": "6a4e84d0234e6288",
+    "excepted": "6a4e84d0234e6288",
     "verdict": "fail",
-    "bad": 3,
-    "worst": "7: holes at the foot of the support, a leg like a stick, head without an eye",
-    "animal": true,
-    "date": "2026-12-23"
+    "bad": 2.5,
+    "worst": "6: the back of the pillar, which no photograph shows, is a plain slab, and rock and lower scroll are soft. Judged 28 December without the fringe and the grooves in the feathers, added since. Pose, neck, basin and outline match the plate",
+    "date": "2026-12-28",
+    "animal": true
   },
   "limoges-women": {
     "shape": "9e84df7e773ea1c1",
@@ -903,6 +1011,96 @@
     "worst": "1: the mouth of the spout is a guess at a dark, broken hole; feet are only partly drawn. Judged beside A45563S, whose panel has cut lines and no more",
     "ornament": true,
     "date": "2026-12-23"
+  },
+  "moser-faun": {
+    "shape": "37258495514c5668",
+    "excepted": "37258495514c5668",
+    "verdict": "fail",
+    "bad": 3,
+    "worst": "face, horns and the fur on the knees are cut anew after the casts on 28 December and not judged again. Still soft: the neck from the side, the hollow of the flank, the hair behind",
+    "date": "2026-12-28",
+    "human": true,
+    "parts": {
+      "face-neck": "no",
+      "chest": "yes",
+      "waist-hips": "no",
+      "knees": "no",
+      "ankles-feet": "yes",
+      "hands": "yes",
+      "whole": "no"
+    }
+  },
+  "nancy-mill": {
+    "shape": "1c75cf33f9b13386",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "15: small head on the kneeling man's round back, which is the plate's own; faces are blank wedges. 3 on its sheet",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "ratios": {
+      "plate": "A47973",
+      "head": [
+        14.6,
+        15.2
+      ],
+      "headWidth": [
+        12.3,
+        12
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A47973 until release 33",
+      "bad": 3
+    }
+  },
+  "nancy-pylon-left": {
+    "shape": "5562a75d440bd272",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. Judged blind at 2.5 against 4 when it was deeper; the judge of A46213S then still found it puffy and too deep beside the plate, so it was cut by another third and looked at from all sides, not judged again",
+    "date": "2026-12-23",
+    "ornament": true,
+    "instead": {
+      "shape": "flat blurred picture lifted from A46213S until release 33",
+      "bad": 4
+    }
+  },
+  "nancy-pylon-right": {
+    "shape": "68be3879abb0c6f5",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. Judged blind at 2.5 against 4 when it was deeper; the judge of A46213S then still found it puffy and too deep beside the plate, so it was cut by another third and looked at from all sides, not judged again",
+    "date": "2026-12-23",
+    "ornament": true,
+    "instead": {
+      "shape": "flat blurred picture lifted from A46213S until release 33",
+      "bad": 4
+    }
+  },
+  "nancy-workers": {
+    "shape": "6dbaa77a68868c4b",
+    "verdict": "fail",
+    "bad": 2.5,
+    "worst": "walk: trousers and backs look inflated, faces are blank wedges under their caps. 3 on its sheet, for the round back of the kneeling man, which is the plate's own",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "ratios": {
+      "plate": "A47973",
+      "head": [
+        14.6,
+        15.2
+      ],
+      "headWidth": [
+        12.3,
+        12
+      ]
+    },
+    "instead": {
+      "shape": "flat picture lifted from A47973 until release 33",
+      "bad": 3
+    }
   },
   "nympheas-girl": {
     "shape": "f1d5e32c2a0a1358",
@@ -951,6 +1149,56 @@
     "bad": 3.5,
     "worst": "6: belly, hips and near thigh melt into the wall, the hand at left is a loose lump",
     "date": "2026-12-22"
+  },
+  "pylon-prow": {
+    "verdict": "fail",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "src/places/bridge/pylon.ts at b9b4afd26, bent tubes",
+      "bad": 4
+    },
+    "shape": "47328946a33791e4",
+    "bad": 3,
+    "worst": "15: soft face and rubbery arms without the planes of a chisel; the fruit is too even and the ribbons end in blunt tubes. Blind in the scene its first pass got 3 against 4.5 for the flat cast before it"
+  },
+  "pylon-trophy": {
+    "verdict": "fail",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "instead": {
+      "shape": "src/places/bridge/pylon.ts at b9b4afd26, bent tubes",
+      "bad": 4
+    },
+    "shape": "2b9851f31d18352a",
+    "bad": 3,
+    "worst": "17: from below the face is a pitted lump and the parts hang as scraps; hair a dented helmet, ribbons thin as wire. Blind in the scene, new against present: 3 against 4"
+  },
+  "sevres-air": {
+    "shape": "fb013dbab4661f61",
+    "verdict": "fail",
+    "bad": 3.5,
+    "worst": "round 16 and steep: the raised hand and arm stand straight out of the ground with blocky fingers; legs end without feet, wings are too neat",
+    "date": "2026-12-23",
+    "human": true,
+    "relief": true,
+    "ratios": {
+      "plate": "A47088S",
+      "head": [
+        25.4,
+        25.3
+      ],
+      "headWidth": [
+        20.3,
+        20.4
+      ]
+    },
+    "instead": {
+      "shape": "drawn in code from capsules until release 34",
+      "bad": 4.5
+    }
   },
   "tous-frieze": {
     "shape": "d79de08c9c2bbef6",
@@ -1015,187 +1263,5 @@
       "shape": "9145f2e3db37d6be",
       "bad": 3.5
     }
-  },
-  "dutch-west": {
-    "shape": "bea64a0710a519a9",
-    "verdict": "fail",
-    "human": true,
-    "bad": 3,
-    "worst": "14: head and shoulder are swollen, and the fine folds of the robe are nearly lost. Judged with a false line at the lower right, taken out since",
-    "date": "2026-12-23",
-    "instead": {
-      "shape": "pays-bas-west.webp, a flat picture",
-      "bad": 3.5
-    },
-    "ratios": {
-      "plate": "A46154, percent of crown to hem, read by eye",
-      "head": [
-        18.5,
-        19.1
-      ],
-      "headWidth": [
-        27.1,
-        27.9
-      ]
-    },
-    "relief": true
-  },
-  "dutch-east": {
-    "shape": "45123829db67a9cb",
-    "verdict": "fail",
-    "human": true,
-    "bad": 3.5,
-    "worst": "1: the long arm sinks into lumpy ground",
-    "date": "2026-12-23",
-    "instead": {
-      "shape": "pays-bas-east.webp, a flat picture",
-      "bad": 4.5
-    },
-    "ratios": {
-      "plate": "A47175S, left head in percent of the panel, read by eye",
-      "head": [
-        9.9,
-        10.1
-      ],
-      "headWidth": [
-        10.7,
-        11.3
-      ]
-    },
-    "relief": true
-  },
-  "nancy-mill": {
-    "shape": "1c75cf33f9b13386",
-    "verdict": "fail",
-    "bad": 2.5,
-    "worst": "15: small head on the kneeling man's round back, which is the plate's own; faces are blank wedges. 3 on its sheet",
-    "date": "2026-12-23",
-    "human": true,
-    "relief": true,
-    "ratios": {
-      "plate": "A47973",
-      "head": [
-        14.6,
-        15.2
-      ],
-      "headWidth": [
-        12.3,
-        12.0
-      ]
-    },
-    "instead": {
-      "shape": "flat picture lifted from A47973 until release 33",
-      "bad": 3
-    }
-  },
-  "nancy-pylon-left": {
-    "shape": "5562a75d440bd272",
-    "verdict": "fail",
-    "bad": 2.5,
-    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. Judged blind at 2.5 against 4 when it was deeper; the judge of A46213S then still found it puffy and too deep beside the plate, so it was cut by another third and looked at from all sides, not judged again",
-    "date": "2026-12-23",
-    "ornament": true,
-    "instead": {
-      "shape": "flat blurred picture lifted from A46213S until release 33",
-      "bad": 4
-    }
-  },
-  "nancy-pylon-right": {
-    "shape": "68be3879abb0c6f5",
-    "verdict": "fail",
-    "bad": 2.5,
-    "worst": "12: from steeply aside the inner panel is almost flat, only the border rises. Judged blind at 2.5 against 4 when it was deeper; the judge of A46213S then still found it puffy and too deep beside the plate, so it was cut by another third and looked at from all sides, not judged again",
-    "date": "2026-12-23",
-    "ornament": true,
-    "instead": {
-      "shape": "flat blurred picture lifted from A46213S until release 33",
-      "bad": 4
-    }
-  },
-  "nancy-workers": {
-    "shape": "6dbaa77a68868c4b",
-    "verdict": "fail",
-    "bad": 2.5,
-    "worst": "walk: trousers and backs look inflated, faces are blank wedges under their caps. 3 on its sheet, for the round back of the kneeling man, which is the plate's own",
-    "date": "2026-12-23",
-    "human": true,
-    "relief": true,
-    "ratios": {
-      "plate": "A47973",
-      "head": [
-        14.6,
-        15.2
-      ],
-      "headWidth": [
-        12.3,
-        12.0
-      ]
-    },
-    "instead": {
-      "shape": "flat picture lifted from A47973 until release 33",
-      "bad": 3
-    }
-  },
-  "sevres-air": {
-    "shape": "fb013dbab4661f61",
-    "verdict": "fail",
-    "bad": 3.5,
-    "worst": "round 16 and steep: the raised hand and arm stand straight out of the ground with blocky fingers; legs end without feet, wings are too neat",
-    "date": "2026-12-23",
-    "human": true,
-    "relief": true,
-    "ratios": {
-      "plate": "A47088S",
-      "head": [
-        25.4,
-        25.3
-      ],
-      "headWidth": [
-        20.3,
-        20.4
-      ]
-    },
-    "instead": {
-      "shape": "drawn in code from capsules until release 34",
-      "bad": 4.5
-    }
-  },
-  "greber-herm": {
-    "shape": "470f0f57b3c44ece",
-    "verdict": "fail",
-    "human": true,
-    "bad": 2,
-    "worst": "16: the knot is soft lobes without strands, and the back of the head under the wreath is scratched on one side and blank on the other. The face, the throat and the pose are believed.",
-    "date": "2026-12-23",
-    "parts": {
-      "face-neck": "no",
-      "whole": "no"
-    }
-  },
-  "pylon-prow": {
-    "verdict": "fail",
-    "date": "2026-12-23",
-    "human": true,
-    "relief": true,
-    "instead": {
-      "shape": "src/places/bridge/pylon.ts at b9b4afd26, bent tubes",
-      "bad": 4
-    },
-    "shape": "47328946a33791e4",
-    "bad": 3,
-    "worst": "15: soft face and rubbery arms without the planes of a chisel; the fruit is too even and the ribbons end in blunt tubes. Blind in the scene its first pass got 3 against 4.5 for the flat cast before it"
-  },
-  "pylon-trophy": {
-    "verdict": "fail",
-    "date": "2026-12-23",
-    "human": true,
-    "relief": true,
-    "instead": {
-      "shape": "src/places/bridge/pylon.ts at b9b4afd26, bent tubes",
-      "bad": 4
-    },
-    "shape": "2b9851f31d18352a",
-    "bad": 3,
-    "worst": "17: from below the face is a pitted lump and the parts hang as scraps; hair a dented helmet, ribbons thin as wire. Blind in the scene, new against present: 3 against 4"
   }
 }

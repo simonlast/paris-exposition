@@ -12,9 +12,9 @@ pylon(
   decodeGilding(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length)),
 )
 scene.updateMatrixWorld()
-const lod = scene.getObjectByName('La Renommée de la Guerre')
-const model = lod.matrixWorld.clone().scale(new T.Vector3(0.2, 0.2, 0.2)) // packed coordinates use 5 m units
-const mat = lod.levels[0].object.material
+const statue = scene.getObjectByName('La Renommée de la Guerre')
+const model = statue.matrixWorld.clone().scale(new T.Vector3(0.2, 0.2, 0.2)) // packed coordinates use 5 m units
+const mat = statue.material
 const camera = lens('A73764X')
 const source = new URL('../../research/bridge-survey/southwest/pegasus36000.glb', import.meta.url)
 async function mesh(path) {

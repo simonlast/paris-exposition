@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { roomEye } from '../src/light/roomEyes.ts'
+
+const read = (name) => JSON.parse(readFileSync(new URL(`../src/baked/${name}.json`, import.meta.url)))
+
+test('where Simon saw the walls flash, the stained glass hall sets the eye', () => {
+  const { share, opened } = roomEye({ x: 96.7993, y: 1.62, z: 49.2586 })
+  assert.equal(share, 1)
+  assert.ok(opened > 15 && opened < 60, opened + '')
+})
+
+test('out of doors and over a roof the view sets the eye', () => {
+  for (const at of [
+    { x: 18.6, y: 1.45, z: 7.4 },
+    { x: 218, y: 1.62, z: -116 },
+    { x: 96.8, y: 12, z: 49.3 },
+  ])
+    assert.equal(roomEye(at).share, 0, JSON.stringify(at))
+})
+
+test('on the way in or out a room comes little by little', () => {
+  for (const { x, z, floor, rows } of read('roomEyes').halls) {
+    const row = rows.length >> 1
+    let before = 0
+    for (let d = -1; d < rows[0].length + 1; d += 0.05) {
+      const { share } = roomEye({ x: x + row, y: floor + 1.62, z: z + d })
+      assert.ok(Math.abs(share - before) < 0.12, `${x + row} ${z + d}: ${before} to ${share}`)
+      before = share
+    }
+  }
+})
+
+test('a room with an eye of its own is one of the traced rooms', () => {
+  const names = read('bounceGrid').rooms.map((r) => r.name)
+  for (const name of Object.keys(read('roomEyes').rooms)) assert.ok(names.includes(name), name)
+})
+
+test('every traced room that is no porch or covered walk has an eye of its own', () => {
+  const own = read('roomEyes').rooms
+  for (const { name } of read('bounceGrid').rooms)
+    if (!/^(Porch|Passage|Eastern|Western shops)/.test(name)) assert.ok(own[name] >= 1, name)
+})

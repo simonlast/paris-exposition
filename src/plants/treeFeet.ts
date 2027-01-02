@@ -1,17 +1,16 @@
 import * as T from 'three'
 import type { Planting } from './foliage.ts'
-import { closeCity } from '../kit/kit.ts'
-import { Crowd } from '../renderer/crowd.ts'
 
-// Bare earth, heaped a little over the roots, where feet and rakes keep off.
+// Bare earth, a little higher over the roots, where feet and rakes keep off. It meets the bark
+// a few centimetres up: heaped to a hand's breadth it stood round each trunk as a smooth collar.
 // Plain gravel comes close to the trunks (A46147S). The earth ends in loose
 // crumbs, for a soft edge would look like a stain.
 function heap() {
   const rings = [
-    [0, 0.13],
-    [0.24, 0.1],
-    [0.42, 0.055],
-    [0.7, 0.022],
+    [0, 0.045],
+    [0.24, 0.04],
+    [0.42, 0.028],
+    [0.7, 0.016],
     [1, 0.008],
   ]
   const n = 12
@@ -37,7 +36,7 @@ function heap() {
 
 export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z: number; r: number }[]) {
   const sites = trees
-    .filter((t) => !t.lift && !t.garden && t.height > 7)
+    .filter((t) => !t.lift && !t.garden && !t.bare && t.height > 7)
     .map(({ x, z, height, angle }) => ({
       x,
       z,
@@ -84,27 +83,26 @@ export function treeFeet(scene: T.Scene, trees: Planting[], dug: { x: number; z:
         // the other, so the soil thins out and has no outline.
         float wander=grit(at*1.3+31.), loose=.6*(fine-.5)+.9*(crumb-.5)+.5*(sand-.5), soft=mix(.14,.4,smoothstep(.003,.02,px));
         float edge=.5+.45*(wander-.5);
-        diffuseColor.a=.9*(1.-smoothstep(edge-soft,edge+soft,vFoot.z+.3*(broad-.5)+loose));
+        diffuseColor.a=.7*(1.-smoothstep(edge-soft,edge+soft,vFoot.z+.3*(broad-.5)+loose));
         diffuseColor.a*=1.-smoothstep(.62,1.,vFoot.z+.25*(broad-.5));`,
       )
   }
-  const crowd = new Crowd(
-    closeCity,
-    sites.map(({ x, z }) => Math.floor(x / 24) + ',' + Math.floor(z / 24)),
-  )
+  const feet = new T.InstancedMesh(heap(), material, sites.length)
   const m = new T.Matrix4()
-  crowd.part(
-    heap(),
-    material,
-    (i) => {
-      const { x, z, r } = sites[i]
-      const turn = 7.3 * x + 3.1 * z
-      return m
+  sites.forEach(({ x, z, r }, i) => {
+    const turn = 7.3 * x + 3.1 * z
+    feet.setMatrixAt(
+      i,
+      m
         .makeRotationY(turn)
         .scale(new T.Vector3(r, 1, r * (0.8 + 0.2 * Math.cos(5 * turn))))
-        .setPosition(x, 0, z)
-    },
-    'Tree feet',
-  )
-  scene.add(crowd)
+        .setPosition(x, 0, z),
+    )
+  })
+  feet.computeBoundingSphere()
+  feet.name = 'Tree feet'
+  feet.receiveShadow = true
+  feet.userData.customFinish = true
+  feet.userData.anyOrder = true
+  scene.add(feet)
 }

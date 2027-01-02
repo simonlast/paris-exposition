@@ -404,6 +404,16 @@ export function blockPacker(device: GPUDevice, tries = 4) {
     .then((made) => void (pipeline = made))
   // Where a part lies while it is packed.
   const most = 4 << 20
+  /**
+   * So many dots are packed in one go of the card, but for the widest pictures. A go waits for the one
+   * before and lasts as long as its hardest block, so four small ones cost far more than a large one.
+   */
+  const strip = 1 << 16
+  /**
+   * What each go costs beside its dots, counted in dots. The smallest sizes of a picture are a few
+   * dots each, and a stack of small pictures had over a thousand such goes in one step.
+   */
+  const fee = 1 << 11
   // Every so many parts make a sample.
   const spread = 8
   let dots: GPUBuffer | undefined
@@ -417,7 +427,7 @@ export function blockPacker(device: GPUDevice, tries = 4) {
         // The rows of a copy begin at every 256th byte, which are 16 blocks or 64 dots.
         const wide = Math.ceil(blocks(lw) / 16) * 16
         // Small enough to pass beside a frame.
-        const rows = Math.max(4, Math.floor((1 << 16) / lw) & ~3)
+        const rows = Math.max(4, Math.floor(strip / lw) & ~3)
         for (let y = 0; y < lh; y += rows)
           regions.push({
             level,
@@ -471,7 +481,7 @@ export function blockPacker(device: GPUDevice, tries = 4) {
           )
           pass.dispatchWorkgroups(Math.ceil(blocks(w) / 8), Math.ceil(blocks(h) / 8))
           pass.end()
-          count -= w * h
+          count -= w * h + fee
         }
         return next === regions.length
       },

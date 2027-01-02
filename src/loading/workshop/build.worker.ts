@@ -1,4 +1,5 @@
-import type { Job, Result } from './jobs.ts'
+import type { Job } from './jobs.ts'
+import type { Result } from './result.ts'
 import { open, unzip } from './stored.ts'
 import { again } from '../arrive.ts'
 

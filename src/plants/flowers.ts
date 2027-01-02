@@ -48,8 +48,9 @@ export function pelargonium(
     leaves = 17,
     leaf = 0.039,
     height = 0.3,
-    dark = [0.08, 0.12, 0.06],
-    fresh = [0.29, 0.355, 0.195],
+    // As dark as any leaf beside white stone (A45591S, A47087S). They were twice as pale as all others.
+    dark = [0.055, 0.076, 0.04],
+    fresh = [0.165, 0.2, 0.1],
     margin,
     lean = 1,
     loose = false,
@@ -348,15 +349,16 @@ export function leggy(w: Weave) {
 // spires of buds with open flowers up one side. A45593S, left foreground,
 // where many slender spires stand close together. 1.25 m before scaling.
 export function hollyhock(w: Weave) {
-  const dull: Rgb = [0.17, 0.215, 0.1],
-    pale: Rgb = [0.47, 0.51, 0.32]
+  // On foot they glowed beside the lawn. The plate, though overexposed, has them hardly lighter.
+  const dull: Rgb = [0.075, 0.095, 0.044],
+    pale: Rgb = [0.175, 0.197, 0.1]
   for (let k = 0; k < 7; k++) {
     w.part(1, k)
     const a = k * 2.39996 + w.jit(0.6)
     const lean = 0.04 + 0.34 * w.rnd() ** 1.5
     const tall = k ? 0.42 + 0.7 * w.rnd() : 1.3
     const path = shoot(w, bearing(a, 0).multiplyScalar(0.09), bearing(a, 1 / lean), tall, 8, 0.05, 0)
-    w.stem(path, 0.0095, 0.003, [0.56, 0.58, 0.36], 0.95, 0.6)
+    w.stem(path, 0.0095, 0.003, [0.33, 0.35, 0.2], 0.95, 0.6)
     const leaves = 30
     for (let i = 0; i < leaves; i++) {
       if (w.part(2, k, i) >= 1) continue
@@ -1338,8 +1340,9 @@ export function begonia(w: Weave) {
 // pairs of broad drooping leaves that crowd at its head. A45673S, in the beds
 // of the patio.
 export function perilla(w: Weave) {
-  const dark: Rgb = [0.06, 0.02, 0.02],
-    fresh: Rgb = [0.3, 0.1, 0.055]
+  // Dull plum, not orange: beside the white stone A47087S gives 1.2 times as much red as green.
+  const dark: Rgb = [0.05, 0.022, 0.024],
+    fresh: Rgb = [0.21, 0.092, 0.068]
   for (let k = 0; k < 3; k++) {
     w.part(1, k)
     const a = k * 2.2 + w.jit(0.6)

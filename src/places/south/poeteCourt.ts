@@ -575,16 +575,6 @@ export const privet = (length: number) =>
     const s = r() * 2 - 1
     return [x, y + 0.02 * Math.sin(x * 9), Math.sign(s) * Math.abs(s) ** 0.6 * deep]
   })
-// A close, dark clipped yew.
-export const yew = () =>
-  foliage(15000, 0.05, 0x141c14, 0x46543a, (r) => {
-    const v = 1 - Math.sqrt(r()),
-      a = r() * 6.283
-    const edge =
-      0.52 * (1 - v) ** 0.8 * (0.9 + 0.16 * cloud(Math.cos(a) * 3 + 9, v * 14 + Math.sin(a) * 3))
-    const q = edge * (0.72 + 0.28 * Math.sqrt(r()))
-    return [Math.cos(a) * q, 0.02 + v * 2.75, Math.sin(a) * q]
-  })
 // Little picket gate beside the shed, its posts capped in orange.
 export function shedGate() {
   const parts: T.BufferGeometry[] = []

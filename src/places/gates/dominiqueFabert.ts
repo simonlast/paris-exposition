@@ -1,4 +1,6 @@
 import { Form } from '../cours/form.ts'
+import { noise } from '../cours/marble.ts'
+import type { XYZ } from '../cours/form.ts'
 import { paper } from '../../kit/paintings.ts'
 import { both } from './parts.ts'
 
@@ -18,7 +20,7 @@ export const dominique = {
 const { half, porch, opening, door, dado, end } = dominique
 const back = -porch
 const roughcast = 0xb5b19b,
-  marble = 0x54362f,
+  marble = 0x64423a,
   trim = 0xdfd9ca,
   iron = 0x23282b,
   gold = 0xb39a5c,
@@ -360,6 +362,32 @@ function gate(f: Form, x: number, w: number, z: number) {
 }
 
 const gable = (x: number) => 12.4 - 0.404 * Math.abs(x)
+// Red marble: slow clouds of brown and wine, thin upright streaks and a few pale specks
+// (A47249S). Painted on a mesh of 4 cm, from the foot between `a` and `b` up to `high`.
+function redMarble(f: Form, a: XYZ, b: XYZ, high: number) {
+  const n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.04),
+    m = Math.ceil(high / 0.04)
+  const at = (i: number, j: number): XYZ => [
+    a[0] + ((b[0] - a[0]) * i) / n,
+    (high * j) / m,
+    a[2] + ((b[2] - a[2]) * i) / n,
+  ]
+  const tone = ([x, y, z]: XYZ): XYZ => {
+    const cloud = noise(x * 3.1, y * 2.2, z * 3.1 + 9),
+      streak = noise((x + z) * 19, y * 2.4, 4),
+      speck = noise(x * 24.7, y * 24.7, z * 24.7) > 0.84 ? 1.7 : 1
+    const light = (0.62 + 0.45 * cloud + 0.35 * streak) * speck
+    return [0.125 * light, (0.053 + 0.014 * cloud) * light, (0.04 + 0.012 * streak) * light]
+  }
+  f.use('stone', marble)
+  for (let j = 0; j < m; j++)
+    for (let i = 0; i < n; i++) {
+      const [p, q, r, s] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]
+      const [P, Q, R, S] = [p, q, r, s].map(tone)
+      f.tri(p, q, r, undefined, undefined, [P, Q, R])
+      f.tri(p, r, s, undefined, undefined, [P, R, S])
+    }
+}
 function front(f: Form) {
   // Gable of one roughcast sheet, pierced by the arch.
   const hole = [
@@ -373,7 +401,7 @@ function front(f: Form) {
     [6.2, dado],
     [6.2, 0],
   ]
-  f.use('plaster', roughcast)
+  f.use('patchy', roughcast)
   f.slab(
     [[-half, 0], ...hole, [half, 0], [half, gable(half)], [0, gable(0)], [-half, gable(half)]],
     -0.4,
@@ -430,6 +458,13 @@ function front(f: Form) {
     const slabs = (x: number, z: number, w: number, d: number) => {
       f.use('stone', marble, f.vary(0.08))
       f.box(x, 0, z, w, dado - 0.03, d, 0.004)
+      // The face that is seen, a hair before the slab.
+      const e = 0.002
+      if (w > d) redMarble(f, [x - w / 2, 0, z + d / 2 + e], [x + w / 2, 0, z + d / 2 + e], dado - 0.03)
+      else {
+        const X = x - s * (w / 2 + e)
+        redMarble(f, [X, 0, z - (s * d) / 2], [X, 0, z + (s * d) / 2], dado - 0.03)
+      }
       f.use('plaster', trim)
       f.box(x, dado - 0.03, z, w + 0.04, 0.075, d + 0.04, 0.012)
     }
@@ -600,12 +635,12 @@ function roof(f: Form) {
 function walls(f: Form) {
   const top = gable(half)
   for (const s of both) {
-    f.use('plaster', roughcast)
+    f.use('patchy', roughcast)
     f.box(s * (half - 0.15), 0, (end - 0.4) / 2, 0.3, top, -end - 0.4)
     f.use('stone', 0x9c958a)
     f.box(s * (half + 0.01), 0, end / 2, 0.08, 0.45, -end)
     // Piers mark the bays under a plain moulded eaves course.
-    f.use('plaster', roughcast, 1.03)
+    f.use('patchy', roughcast, 1.03)
     for (const z of [-0.6, -10.6, -17.6, -27, -38, -47.4, end + 0.5])
       f.box(s * (half + 0.05), 0.45, z, 0.16, top - 0.75, 0.75, 0.02)
     f.use('plaster', trim)
@@ -627,7 +662,7 @@ function walls(f: Form) {
     }
   }
   // Garden end, with the two covered links of the plan.
-  f.use('plaster', roughcast)
+  f.use('patchy', roughcast)
   f.slab(
     [
       [-half, 0],
@@ -671,7 +706,7 @@ function walls(f: Form) {
     }
   })
   for (const x of [-6.1, -0.85]) {
-    f.use('plaster', roughcast)
+    f.use('patchy', roughcast)
     for (const e of both) f.box(x + e * 0.95, 0, end - 2.75, 0.18, 3.1, 5.5)
     f.use('zinc', copper)
     f.box(x, 3.1, end - 2.75, 2.3, 0.18, 5.7, 0.02)
@@ -692,7 +727,7 @@ function bow(f: Form, s: number, z: number) {
         [c, d] = plan[i + 1],
         l = Math.hypot(c - a, d - b)
       f.at((a + c) / 2, 0, (b + d) / 2, (Math.atan2(-(d - b), c - a) * -180) / Math.PI, () => {
-        f.use('plaster', roughcast)
+        f.use('patchy', roughcast)
         f.box(0, 0, -0.08, l, 0.95, 0.2)
         f.box(0, 3.9, -0.08, l, 0.5, 0.2)
         f.use('glass', 0x3b4543)

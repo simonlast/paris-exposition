@@ -12,7 +12,7 @@ import { gunzipSync } from 'node:zlib'
 import { readFileSync } from 'node:fs'
 import { hoistFlags } from '../src/kit/flags/index.ts'
 import { clothKind, keepCloth, unpackCloth } from '../src/kit/flags/cloth.ts'
-import { parisLight } from '../src/light/parisLight.ts'
+import { parisLight } from '../tools/light/photoHours.ts'
 
 const pack = gunzipSync(readFileSync(new URL('../src/kit/flags/cloth.bin', import.meta.url)))
 keepCloth(unpackCloth(pack.buffer.slice(pack.byteOffset, pack.byteOffset + pack.byteLength)))

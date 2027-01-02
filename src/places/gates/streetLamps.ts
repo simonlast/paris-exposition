@@ -1,4 +1,4 @@
-import { Matrix4, Mesh, type Material, type Object3D } from 'three'
+import { InstancedMesh, Matrix4, Mesh, type Material, type Object3D } from 'three'
 import type { Casting, CoursForm } from '../cours/index.ts'
 import { Form } from '../cours/form.ts'
 import { streetLamp } from './fence.ts'
@@ -125,16 +125,27 @@ export function lampRows(
 ) {
   for (const [name, sites] of Object.entries(rows))
     for (const { finish, geometry, matrix } of castings(name as CoursForm)) {
-      for (const [x, z] of sites) {
+      // On the slabs of the house side, or on the footway along the fence.
+      const places = sites.map(([x, z]) =>
+        new Matrix4()
+          .makeTranslation(x, x < -245 && x > -262 ? 0.116 : Math.abs(x) > 130 && z > 0 ? 0.118 : 0, z)
+          .multiply(matrix),
+      )
+      // Clear panes are never joined with other things, so all of a row are drawn at once.
+      if (finish === 'pane') {
+        const mesh = new InstancedMesh(geometry, materials[finish], places.length)
+        mesh.name = name + ' · ' + finish
+        // Or district.ts gives the glass, which all pavilions share, a coat of paint.
+        mesh.userData.customFinish = true
+        places.forEach((at, i) => mesh.setMatrixAt(i, at))
+        scene.add(mesh)
+        continue
+      }
+      for (const at of places) {
         const mesh = new Mesh(geometry, materials[finish])
         mesh.name = name + ' · ' + finish
-        // On the slabs of the house side, or on the footway along the fence.
-        mesh.applyMatrix4(
-          new Matrix4()
-            .makeTranslation(x, x < -245 && x > -262 ? 0.116 : Math.abs(x) > 130 && z > 0 ? 0.118 : 0, z)
-            .multiply(matrix),
-        )
-        mesh.castShadow = mesh.receiveShadow = finish !== 'pane'
+        mesh.applyMatrix4(at)
+        mesh.castShadow = mesh.receiveShadow = true
         scene.add(mesh)
       }
     }

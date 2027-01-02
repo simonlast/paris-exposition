@@ -99,6 +99,21 @@ const aroundRefuge = ({ closed, line }: (typeof kerbs)[number]) =>
       Math.min(Math.hypot(line[0] - x, line[1] - z), Math.hypot(line[0] - x1, line[1] - z1)) < r + 0.5,
   )
 
+// Both kerbs of the Quai d'Orsay on the town side end with the chart. They run on beside the
+// setts (`quaySetts` in layout.ts) to the Pont de la Concorde. Metres from the middle of the road.
+const townQuay = [
+  { side: -1, from: [120.6, -8.69], edge: -7.09 },
+  { side: 1, from: [127.5, 6.19], edge: 7.09 },
+].map(({ side, from: [start, offset], edge }) => {
+  const line: number[] = []
+  for (const x of [start, 132, 136, 140, 345]) {
+    const t = Math.min(1, (x - start) / (140 - start)),
+      eased = t * t * (3 - 2 * t)
+    line.push(x, 90.75 - 0.1 * x + offset + (edge - offset) * eased, x - start)
+  }
+  return { closed: false, line, side }
+})
+
 // Sweep the section along every kerb. It rests on the level bank, which
 // keeps the walking surface and the archive cameras where they were.
 // The kerbs of the Place de la Concorde come from tools/parisCity.py, drawn
@@ -115,6 +130,7 @@ export function borderGeometry() {
       side: 1,
       across: k.line.some((x, i) => i % 3 === 0 && Math.abs(x) < 128) ? section : paved,
     })),
+    ...townQuay,
     ...concorde.flatMap(openRamp).map((k) => ({ ...k, side: 1 })),
     ...albertKerbs().map((k) => ({ ...k, side: 1 })),
   ])

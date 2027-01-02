@@ -14,7 +14,8 @@ from PIL import Image
 from safetensors import safe_open
 
 CKPT = os.environ.get('TRELLIS_CKPT', '/home/user/ckpt')
-BF = torch.bfloat16
+# Half precision only where the processor has it in hardware: without, it is emulated and four times slower.
+BF = torch.bfloat16 if any(k in open('/proc/cpuinfo').read() for k in ('avx512_bf16', 'amx_bf16')) else torch.float32
 MEAN = [0.781296, 0.018091, -0.495192, -0.558457, 1.060530, 0.093252, 1.518149, -0.933218, -0.732996, 2.604095, -0.118341, -2.143904, 0.495076, -2.179512, -2.130751, -0.996944, 0.261421, -2.217463, 1.260067, -0.150213, 3.790713, 1.481266, -1.046058, -1.523667, -0.059621, 2.220780, 1.621212, 0.877230, 0.567247, -3.175944, -3.186688, 1.578665]
 STD = [5.972266, 4.706852, 5.445010, 5.209927, 5.320220, 4.547237, 5.020802, 5.444004, 5.226681, 5.683095, 4.831436, 5.286469, 5.652043, 5.367606, 5.525084, 4.730578, 4.805265, 5.124013, 5.530808, 5.619001, 5.103930, 5.417670, 5.269677, 5.547194, 5.634698, 5.235274, 6.110351, 5.511298, 6.237273, 4.879207, 5.347008, 5.405691]
 start = time.time()
@@ -30,12 +31,12 @@ def load(name, dtype=None):
 
 
 # ---- Image conditioning: DINOv3 ViT-L/16 -------------------------------------------------
-def conditions(path, sizes):
+def conditions(path, sizes, room=1.0):
     import timm
     im = Image.open(path).convert('RGBA')
     a = np.asarray(im)[..., 3] > 0.8 * 255
     ys, xs = np.where(a)
-    cx, cy, s = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, max(np.ptp(xs), np.ptp(ys)) // 2
+    cx, cy, s = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, max(np.ptp(xs), np.ptp(ys)) * room // 2
     im = im.crop((int(cx - s), int(cy - s), int(cx + s), int(cy + s)))
     x = np.asarray(im).astype(np.float32) / 255
     im = Image.fromarray((x[..., :3] * x[..., 3:] * 255).astype(np.uint8))
@@ -248,20 +249,25 @@ if __name__ == '__main__':
     p.add_argument('--also', nargs='*', default=[], help='other views of the same piece')
     p.add_argument('--seed', type=int, default=1)
     p.add_argument('--res', type=int, default=1024, choices=(512, 1024))
+    p.add_argument('--room', type=float, default=1.0, help='1.2 leaves a tenth free all round, for a piece whose top or foot comes out cut off')
     p.add_argument('--ss', help='reuse the coarse stage of an earlier run')
+    p.add_argument('--coarse', type=int, nargs='*', help='only the coarse stage, for each of these seeds: choose the one that has the pose right, then hand it to --ss')
     a = p.parse_args()
     torch.set_grad_enabled(False)
-    low, high = zip(*[conditions(q, (512, 1024)) for q in (a.image, *a.also)])
+    low, high = zip(*[conditions(q, (512, 1024), a.room) for q in (a.image, *a.also)])
     mean, std = torch.tensor(MEAN), torch.tensor(STD)
     if a.ss:
         coords = torch.tensor(np.load(a.ss)['coords'])
     else:
         box = torch.cartesian_prod(*[torch.arange(16)] * 3)
-        z = sample(Flow('ss_flow_img_dit_1_3B_64_bf16'), box, 8, low, 5, 0.7, seed=a.seed)
-        full = occupancy(z) > 0
-        coords = torch.argwhere(F.max_pool3d(full[None].float(), 2)[0] > 0.5)
-        np.savez(a.out.replace('.npz', '-ss.npz'), coords=coords.numpy(), full=full.numpy())
-        log('occupied', len(coords))
+        for seed in a.coarse or [a.seed]:
+            z = sample(Flow('ss_flow_img_dit_1_3B_64_bf16'), box, 8, low, 5, 0.7, seed=seed)
+            full = occupancy(z) > 0
+            coords = torch.argwhere(F.max_pool3d(full[None].float(), 2)[0] > 0.5)
+            np.savez(a.out.replace('.npz', f'-ss{seed if a.coarse else ""}.npz'), coords=coords.numpy(), full=full.numpy())
+            log('occupied', len(coords))
+        if a.coarse:
+            raise SystemExit
     x = sample(Flow('slat_flow_img2shape_dit_1_3B_512_bf16'), coords, 32, low, 3, 0.5, seed=a.seed) * std + mean
     decode = Decoder()
     v, f = mesh(*decode(x, coords), 512)

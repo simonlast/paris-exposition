@@ -2,6 +2,8 @@
 // plan VI of the report. The camera of A45406S was solved on the plan, and heights, the ring of
 // water, the great jars and the tubs come from it. The origin is the middle of the ring, x
 // runs east along the canal and z south. Lengths are metres. See docs/places/club.md.
+import { moserFoot } from '../../renderer/lowCourt.ts'
+
 export type Point = readonly [x: number, z: number]
 export const origin = { x: 149.77, z: -183.4, bearing: 0 }
 const deg = Math.PI / 180
@@ -9,7 +11,7 @@ const deg = Math.PI / 180
 // higher in A45406S than a level ground gives, and the pebble floor at the west end is flush with
 // the avenue. The slabs lie `drop` below the fair, and lawn and bank climb out on all sides. How
 // wide the slopes are is judged from the lawn at the right of the photograph.
-export const drop = 0.55
+export const drop = -moserFoot.floor
 const low = { west: 4.5, east: 28.5, north: -4, south: 2.3 }
 // Height of the ground over the slabs, from 0 on the slabs to `drop` outside.
 export function level(x: number, z: number) {
@@ -50,6 +52,8 @@ export const ring = {
   level: 0.55,
   paved: 0.55,
   tip: 3.33,
+  // Middle of the slab under the gilded faun. It reaches out over the head of the canal.
+  faun: { x: 4.71, z: -0.024, long: 0.78, wide: 0.413, thick: 0.045 },
 }
 // A round floor of pebbles stands before it, with a channel through the low wall.
 export const round = { x: 1.47, r: 0.745, border: 0.22, half: 0.16 }
@@ -82,7 +86,7 @@ export function inMoserFloor(x: number, z: number) {
   return u > pit.west && u < pit.east && v > pit.north && v < pit.south
 }
 export const jars = [0, 1, 2, 3].map((k): Point => [8.53 + 3.58 * k, -2.3])
-export const jar = { r: 0.46, high: 0.95 }
+export const jar = { r: 0.46, high: 1.04 }
 export const benches = [0, 1, 2].map((k): Point => [10.32 + 3.58 * k, -2.3])
 export const tubs: Point[] = [-1, 1].flatMap((e) =>
   Array.from({ length: 14 }, (_, k): Point => [5.6 + 1.18 * k, e * 0.61]),
@@ -255,7 +259,8 @@ export function moserHit(x: number, z: number, pad: number) {
     return true
   if (Math.hypot(x - 0.5, z - 2.77) < 0.5 + pad) return true
   if (Math.hypot(x - round.x, z) < round.r + round.border + pad) return true
-  if (x > ring.out && x < canal.to + pad && Math.abs(z) < 0.75 + pad) return true
+  // Between its end and the pool there is just room to walk through to the lawn.
+  if (x > ring.out && x < canal.to - 0.1 + pad && Math.abs(z) < 0.75 + pad) return true
   if (inside(pool, x, z) || edge(pool, x, z) < 0.24 + pad) return true
   if (x > 7.9 - pad && x < 19.9 + pad && z < -1.9 + pad && z > -3 - pad) return true
   if (poolTubs.some(([a, b]) => Math.hypot(x - a, z - b) < 0.2 + pad)) return true

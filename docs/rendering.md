@@ -18,14 +18,24 @@ Pipelines also set the frame time. Chrome on a Mac keeps [at most 96 and then dr
 - [blend.ts](../src/marquetry/blend.ts) lets joined finishes share a program even when their code differs. It lays the shaders beside each other statement by statement and puts what only some of them say behind a switch. Builders write `onBeforeCompile` as before. A finish keeps a program of its own when it is see-through, `BackSide`, flat-shaded or physical, when its vertex layout differs, when it drops pixels and the others do not, when more than 160 statements differ, or when one name means two things in two finishes.
 - Data that steps every few instances belongs in a texture, as in [treeCrown.ts](../src/plants/treeCrown.ts). Each step rate is a layout of its own.
 
+## One dial
+
+[quality.ts](../src/renderer/quality.ts) has all numbers that say how much a picture shows: how far off shapes may be, how fine shadows are, how many dots a picture and its mirrors have, how large pictures on surfaces are. One dial turns all of them. `?quality=.5` or `?quality=2` in the address tries another place of it, and `?quality=1,dots:2e6` one number alone.
+
+- Lower means coarser, never missing, late, or different from one picture to the next. What breaks at a low setting is a fault of its system.
+- Nothing that draws asks whether one moves. A picture is a function of the place, made of itself alone.
+- New numbers of this kind go there and nowhere else.
+
 ## What walls hide
 
-About half the triangles of a street view stood behind walls. [cover.ts](../src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun.
+About half the triangles of a street view stood behind walls. [cover.ts](../src/renderer/cover.ts) draws the 128 largest plain boxes in view into a small depth picture on the processor. Whatever lies wholly behind it is left out of that same frame, so nothing appears late after a turn. It serves the eye alone, never a mirror or the sun. A mirror is often a narrow strip or a few panes: it tells its windows ([windows.ts](../src/renderer/windows.ts)), and bunches of leaves that stand in none of them are left out.
 
 - A plain `box` part of the kit with at least 5 m² of wall hides things without further work. Transparent and alpha tested materials do not. A surface shader must not cut holes in such a box.
 - Fixed meshes and batches are tested whole, so keep a batch compact. One that spans the site is never hidden.
-- Things that stand in great numbers belong in a [Crowd](../src/renderer/crowd.ts), which chooses among small clusters, as the city's trees do.
+- Things that stand in great numbers are one `InstancedMesh`. Marquetry chooses among the copies, for the visitor, each mirror and the sun.
 - A mesh whose vertex shader moves it by more than 0.3 m must set `frustumCulled = false`, or it may vanish early.
+- A whole building or rockery gone from the page while its shapes exist: look for a corner that is no number. One is enough to spoil the boundary of the mesh. `Form.tri` leaves such faces out since 27 December 2026.
+- A hole in `Form.slab` that reaches past the outline isn't cut, and what stands in it is buried (Indochina's southern beast).
 - To check, draw the same view with `Cover.prototype.hidden` returning false. Single pixels may differ in hairline seams between walls, where the full scene leaks through.
 
 ## Joined drawing
@@ -34,16 +44,16 @@ On a Mac every separate object costs 10 to 20 µs and a piece of a joined object
 
 A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and receives shadow like its neighbours, and has no draw hooks. Some things need a word from the builder:
 
-| What the mesh does                                     | What to do                                                                                                             |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Swaps its shape with distance                          | `hasVersions(mesh, { shapes, cells })`, finest first, with the largest thing each leaves out in metres. Or use `T.LOD` |
-| Draws fewer triangles with distance                    | `thinsBy(mesh, share)`                                                                                                 |
-| Is filled again as the visitor walks                   | Give `instanceMatrix` dynamic usage and set `boundingSphere`                                                           |
-| Hangs from something that moves                        | `movesAlone(group)`                                                                                                    |
-| Needs to know who looks at it                          | `whenSeen(mesh, tell)`                                                                                                 |
-| Carries a number for each copy                         | One instanced attribute of up to four parts                                                                            |
-| Shows, hides or changes layers                         | Nothing. The mesh object still decides                                                                                 |
-| Changes its own transform, vertices or triangles later | Not possible. Give it a draw hook, so that it stays apart                                                              |
+| What the mesh does                                     | What to do                                                   |
+| ------------------------------------------------------ | ------------------------------------------------------------ |
+| Should be simpler from afar                            | Nothing. The chooser takes a coarser step of the same shape  |
+| Draws fewer triangles with distance                    | `thinsBy(mesh, share)`                                       |
+| Is filled again as the visitor walks                   | Give `instanceMatrix` dynamic usage and set `boundingSphere` |
+| Hangs from something that moves                        | `movesAlone(group)`                                          |
+| Needs to know who looks at it                          | `whenSeen(mesh, tell)`                                       |
+| Carries a number for each copy                         | One instanced attribute of up to four parts                  |
+| Shows, hides or changes layers                         | Nothing. The mesh object still decides                       |
+| Changes its own transform, vertices or triangles later | Not possible. Give it a draw hook, so that it stays apart    |
 
 - After the join a mesh is no longer in the scene. `scene.traverse` does not find it. `joinedIn(scene).groups` lists the parts.
 - To draw the whole scene with one finish, use `renderWith()` instead of `overrideMaterial`.
@@ -59,7 +69,7 @@ A mesh is joined when it is opaque, uses `MeshStandardMaterial`, casts and recei
 
 ## Simpler shapes far off
 
-[tiers.ts](../src/renderer/tiers.ts) makes up to four simpler versions of every template of the south esplanade, by moving its corners onto a grid. A rod or slat thinner than the grid used to collapse to a line. A row of them is far larger than one, so chair backs, balusters and wire cages lost their parts beyond 28 m. A surface that would lose more than a sixth of its area now takes a finer grid, and stays whole when none will do. `tests/tiers.test.mjs` checks a thin rod at several angles.
+Every shape is cut into pieces with coarser steps when the site is built, and each eye takes the coarsest that is off by less than 0.75 of a dot: the visitor's, each mirror's and the sun's. So a builder makes one shape, and marks it with `inMirrors(mesh)` ([kit.ts](../src/kit/kit.ts)) if mirrors should show it. Traced light works with simpler masses, which its own tools make ([masses.ts](../tools/light/masses.ts)).
 
 ## Pictures at the size they are seen
 

@@ -35,12 +35,6 @@ export const jouetForms = {
   'Toy café': form(132, pergola),
 }
 export type ToyForm = keyof typeof jouetForms
-// Small goods are under a few pixels tall past this distance, in metres.
-export const goodsReach: Partial<Record<string, number>> = {
-  'Toy goods north': 80,
-  'Toy goods south': 80,
-  'Toy dolls': 60,
-}
 export const jouetFrames = Object.fromEntries(
   Object.keys(jouetForms).map((k) => [k, k === 'Toy café' ? cafeFrame : villageFrame]),
 ) as unknown as Record<ToyForm, typeof villageFrame>

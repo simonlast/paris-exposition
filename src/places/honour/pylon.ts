@@ -129,21 +129,41 @@ export function head(floors = false) {
   for (const [level, t] of tiers.entries()) {
     const roll = Math.min(0.15, t.h * 0.2)
     const rows = profile(t.h, roll)
+    // Between foam and roll the water is lumpy all over: both tops in A47920 glitter with spots a
+    // hand apart that run on the slant from band to band.
+    const from = 0.09,
+      to = t.h - roll
+    const steps = Math.round((to - from) / 0.022)
+    const rippled = [
+      rows[0],
+      ...Array.from({ length: steps }, (_, i) => [0, from + ((to - from) * i) / steps]),
+      ...rows.slice(2),
+    ]
+    const ripple = (x: number, y: number, k: number) => {
+      const edge = Math.min(1, (y - from) / 0.05, (to - y) / 0.06)
+      if (edge <= 0 || Math.abs(k) > 0.9) return 0
+      const wave = Math.sin(62 * y + 34 * x + 1.3 * Math.sin(17 * x + 9 * y)) * Math.cos(41 * x - 13 * y)
+      return edge * (Math.abs(k) > 0.5 ? 0.002 : 0.0055) * (wave + 0.4 * Math.sin(97 * y - 23 * x))
+    }
     const panel = (half: number, n: number) => {
       const w = (2 * half) / n,
         r = w * 0.46
       // Broad, softly rounded bands with a fine black line between them.
-      const bulge = (k: number) => 0.8 * r * (Math.sqrt(1 - k * k) - 0.75)
+      const bulge = (k: number) => 1.1 * r * (Math.sqrt(1 - k * k) - 0.75)
       for (let i = 0; i < n; i++) {
         const x = -half + w * (i + 0.5)
         g.sheet(
-          rows.map(([o, y]) =>
-            [-1, -0.8, 0, 0.8, 1].map((k) => [x + k * (w / 2), t.y + y, o + bulge(k)]),
+          rippled.map(([o, y]) =>
+            [-1, -0.8, -0.3, 0.3, 0.8, 1].map((k) => [
+              x + k * (w / 2),
+              t.y + y,
+              o + bulge(k) + ripple(x + k * (w / 2), y, k),
+            ]),
           ),
         )
         if (!i) continue
         const line = x - w / 2
-        g.sunk(line - w * 0.055, line + w * 0.055, t.y + 0.1, t.y + t.h - roll, bulge(0.88))
+        g.sunk(line - w * 0.12, line + w * 0.12, t.y + 0.1, t.y + t.h - roll, bulge(0.88))
       }
       foam(g, half, n, t.y)
       g.sunk(-half, half, t.y, t.y + 0.026, 0.012)
@@ -178,11 +198,25 @@ export function head(floors = false) {
     const below = level ? tiers[level - 1].h * (1 - lip) - 0.01 : 0
     for (const sx of [-1, 1])
       for (const sz of [-1, 1]) {
-        // From the edge of one sheet to the edge of the next.
-        const p = [sx * (t.north + 0.01), sz * (t.r - 0.1)],
+        // From behind the narrow sheet to the edge of the broad one. A hand's breadth stays open
+        // under the curl of the narrow sheet, black beside it (A47920).
+        const p = [sx * (t.north + 0.01), sz * t.r * 0.85],
           q = [sx * (t.side - 0.055), sz * (t.east + 0.01)]
         const [from, to] = sx * sz > 0 ? [p, q] : [q, p]
         const long = Math.hypot(to[0] - from[0], to[1] - from[1])
+        const shade = (z0: number, z1: number, y0: number, y1: number) => {
+          const x = sx * (t.north - 0.02)
+          const f = [
+            [x, t.y + y0, sz * z0],
+            [x, t.y + y0, sz * z1],
+            [x, t.y + y1, sz * z1],
+            [x, t.y + y1, sz * z0],
+          ]
+          if (sx * sz > 0) g.deep(f[0], f[1], f[2], f[3])
+          else g.deep(f[1], f[0], f[3], f[2])
+        }
+        shade(t.r - 0.055, t.r * 0.85 - 0.03, 0.03, t.h - roll)
+        shade(t.r - 0.07, t.r - 0.6 * roll, t.h - roll, t.h - 0.55 * roll)
         const angle = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
         // Reeds that run up in a hollow curve, fan out and fall over at the lip. They fill the corner
         // from sheet to sheet, pale between fine dark lines (RP-F-2012-96-155).
@@ -214,7 +248,7 @@ export function head(floors = false) {
           // The shade between them spreads as it climbs, until it fills the space under the lip.
           for (let i = 1; i < n; i++)
             for (let row = 1; row < 5; row++) {
-              const half = (row: number) => reed * [0.05, 0.05, 0.07, 0.1, 0.14][row]
+              const half = (row: number) => reed * [0.06, 0.07, 0.12, 0.2, 0.3][row]
               const at = (row: number, s: number) => {
                 const [y, o, wide] = curve[row]
                 const x = (i / n - 0.5) * long * wide + s * half(row)

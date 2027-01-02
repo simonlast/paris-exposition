@@ -414,6 +414,8 @@ function roofs(f: Form) {
 }
 // The roof of the upper room stands across the main one, with a hip to the river, a sweep at the
 // foot and an iron finial. A45440 shows it from the west. The small weathercock is left out.
+// Its slates are a cooler, bluer grey than the tiles beside them (A45440).
+const blue = [0x7b7f84, 0x83878b, 0x72767c, 0x898c8f, 0x777b81, 0x80848a]
 function hipped(f: Form) {
   const { west: W, east: E, ridge, end, waist } = hip
   const m = (W + E) / 2
@@ -435,7 +437,7 @@ function hipped(f: Form) {
       [edge, hip.eave, foot],
       [edge, hip.eave, back],
     ]
-    for (const side of [high, low]) plainTiles(f, side, slates)
+    for (const side of [high, low]) plainTiles(f, side, blue)
     lining(f, low, 0x5a4334)
     lining(f, high, 0x5a4334)
     crest(f, [m, ridge - 0.02, end], [m + s * half, waist.y - 0.02, z], 0.07)
@@ -447,7 +449,7 @@ function hipped(f: Form) {
     [m + half, waist.y, z],
     [m, ridge, end],
   ]
-  plainTiles(f, peak, slates)
+  plainTiles(f, peak, blue)
   lining(f, peak, 0x5a4334)
   const front: XYZ[] = [
     [W, hip.eave, foot],
@@ -455,7 +457,7 @@ function hipped(f: Form) {
     [m + half, waist.y, z],
     [m - half, waist.y, z],
   ]
-  plainTiles(f, front, slates)
+  plainTiles(f, front, blue)
   lining(f, front, 0x5a4334)
   crest(f, [m, ridge - 0.01, back], [m, ridge - 0.01, end])
   const t = ridge

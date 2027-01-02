@@ -200,25 +200,6 @@ export class Carver {
 // The front hangs in the same haze as the walls: silvery, never white. A47099.
 export const weathered = 0xe8e6e0
 const trellis = 0xbdb9b0
-// The chart alone, for any stretch of the front. Far bays need no more.
-export function drawn(k: Carver, from: number, to: number) {
-  for (let u = from; u < to - 1e-6;) {
-    const v = Math.min(to, (Math.floor(u / bay + 1e-6) + 1) * bay)
-    const { low, high } = field
-    const n: P = [0, 0, 1]
-    k.face(
-      ...(
-        [
-          [u, low],
-          [v, low],
-          [v, high],
-          [u, high],
-        ] as const
-      ).map(([a, b]) => k.vertex([a, b, 0], chart(a, b), weathered, 1, n)),
-    )
-    u = v
-  }
-}
 // Bare trellis behind the carving. Tiles start on a stud and a rod.
 export function lattice(k: Carver, from: number, to: number) {
   const n: P = [0, 0, 1]
@@ -236,8 +217,7 @@ export function lattice(k: Carver, from: number, to: number) {
     }
 }
 // The same drawing raised off its trellis, each bead and leaf in the round.
-// `far` keeps every piece and gives it fewer facets.
-export function raised(k: Carver, from: number, to: number, far = false) {
+export function raised(k: Carver, from: number, to: number) {
   k.smooth()
   k.slope = 0
   // Pieces that hang below the drawing take their colour from the vertices.
@@ -264,8 +244,7 @@ export function raised(k: Carver, from: number, to: number, far = false) {
   }
   k.smooth()
   let last: number[] | undefined,
-    before = 0,
-    skip = false
+    before = 0
   const all = pieces()
   for (const shift of [-bay, 0, bay])
     for (const p of all) {
@@ -279,19 +258,14 @@ export function raised(k: Carver, from: number, to: number, far = false) {
       loose = p.kind === 'bead' && Math.min(p.y, p.y + -p.width) < field.low + 0.01
       if (p.kind === 'stem') {
         const e = (s: number, d: number) => at(u - p.dy * s * p.width, p.y + p.du * s * p.width, d)
-        // From afar every second ring of a stem will do.
-        skip = far && !!last && p.length > before && !skip
-        if (skip) continue
-        const row = far
-          ? [e(-1, p.rise * 0.4), e(0, p.rise), e(1, p.rise * 0.4)]
-          : [e(-1, p.rise * 0.5), e(-0.4, p.rise), e(0.4, p.rise), e(1, p.rise * 0.5)]
+        const row = [e(-1, p.rise * 0.5), e(-0.4, p.rise), e(0.4, p.rise), e(1, p.rise * 0.5)]
         if (last && p.length > before)
           for (let j = 0; j < row.length - 1; j++) k.face(last[j], row[j], row[j + 1], last[j + 1])
         last = row
         before = p.length
       } else if (p.kind === 'bead') {
         const top = at(u, p.y, p.seat + p.rise)
-        const sides = far ? 4 : 6
+        const sides = 6
         const ring = Array.from({ length: sides }, (_, j) => {
           const a = (j * 2 * Math.PI) / sides,
             c = Math.cos(a) * p.length,
@@ -314,18 +288,6 @@ export function raised(k: Carver, from: number, to: number, far = false) {
           )
           k.slope = 0
           return id
-        }
-        if (far) {
-          const [root, back, tip] = [e(0, 0, 0.5), e(0.5, 0, 1), e(1, 0, 0.75)]
-          for (const side of [-1, 1]) {
-            const edge = e(0.55, side, 0.4)
-            for (const [a, b] of [
-              [root, edge],
-              [edge, tip],
-            ])
-              side < 0 ? k.face(a, b, back) : k.face(b, a, back)
-          }
-          continue
         }
         const spine = [e(0, 0, 0.5), e(0.5, 0, 1), e(1, 0, 0.75)]
         const right = [e(0, -1, 0.2), e(0.5, -1, 0.45), e(0.86, -1, 0.35)]

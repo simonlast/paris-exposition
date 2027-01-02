@@ -29,11 +29,20 @@ const names = new Set(
 )
 for (const word of ['Paris', '1925', 'exposition', 'fair', 'exhibition', 'pavilion', 'DELZA', 'Seine'])
   names.add(word)
-/** Names of the fair in a text, and numbers of its photographs. */
+// Whose houses stood there. Other peoples are free to come into a text about drawing.
+for (const word of 'Greek Belgian Polish Japanese Danish Swedish Dutch Italian Austrian Czech Turkish Soviet'.split(
+  ' ',
+))
+  names.add(word)
+/** One certain place, where any scene has many or none: "the bridge", but not "a bridge". */
+const certain =
+  /\bthe (?:\w+ )?(?:bridge|entrance|gate|court|courtyard|esplanade|river|city|fountain|embankment|trees?|lawns?|statues?)\b/gi
+/** Names of the fair in a text, its own places, and numbers of its photographs. */
 const known = (text) => [
   ...new Set([
     ...(text.match(/[\p{L}\p{N}]+/gu) ?? []).filter((word) => names.has(word)),
     ...(text.match(/\bA\d{5}S?\b/g) ?? []),
+    ...(text.match(certain) ?? []),
   ]),
 ]
 
@@ -48,6 +57,8 @@ test('the library takes nothing from outside its own folder', () => {
 })
 test('the library knows no name of the fair', () => {
   assert.deepEqual(known('A sheet for Belgique, as in A45501S'), ['Belgique', 'A45501S'])
+  assert.deepEqual(known('45 at the Greek house'), ['Greek'])
+  assert.deepEqual(known('a tree on a bridge, or the trees of the city'), ['the trees', 'the city'])
   for (const file of files) assert.deepEqual(known(textOf(folder + file)), [], folder + file)
 })
 test('the example has nothing to do with the fair, and one way into the library', () => {

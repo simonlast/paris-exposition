@@ -123,14 +123,14 @@ function bay(f: Form, i: number) {
     cutBehind(f, [-w, 0, w, high - 0.1], arch, tone)
     // The smooth band round the arch.
     const outer = segment(door.half + 0.09, 0, door.spring + 0.05, door.crown + 0.09)
-    f.use('stucco', 0xd3cdc0)
+    f.use('gypsum', 0xd3cdc0)
     f.slab(
       [...outer, ...[...arch].reverse()].map(([x, y]) => [x, y]),
       -recess.deep,
       recess.deep - 0.025,
     )
     // Deep plain sides.
-    f.use('stucco', lime, 0.97)
+    f.use('gypsum', lime, 0.97)
     for (let k = 0; k + 1 < arch.length; k++) {
       const [a, b] = [arch[k], arch[k + 1]]
       f.quad(
@@ -218,7 +218,7 @@ function curtain(f: Form, z: number, top: (x: number) => number) {
   ]) {
     // Each breadth is cut to the arch, its hem behind the iron frame, and the net is gathered in narrow falls.
     const n = 24
-    f.use('cloth', 0x262a2d)
+    f.use('cloth', 0x14181c)
     for (let k = 0; k < n; k++) {
       const at = (i: number): [number, number] => [
         l + ((r - l) * i) / n,
@@ -283,7 +283,7 @@ function crown(f: Form) {
       f.at(0, 0, apothem, 0, () => {
         cut(f, [-w, foot, w, bend], [lozenge()], 0.3, worn(40 + i, foot, [[-w, w, bend, 1]]), lime)
         // A raised rim round each window, and the two low set-backs over the front.
-        f.use('stucco', 0xd3cdc0)
+        f.use('gypsum', 0xd3cdc0)
         plate(f, lozenge(0.09), 0, 0.035, [lozenge()])
         f.use('metal', darkIron)
         plate(f, lozenge(), -0.2, 0.05, [lozenge(-0.06)])

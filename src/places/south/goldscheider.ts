@@ -14,7 +14,7 @@ import { cloud, mix, shade } from './plumet.ts'
 import { porchDoor, porchGlass, porchWall } from './goldscheiderPorch.ts'
 import { words } from './gardenPavilions.ts'
 import { bar, facet } from './diamantaires.ts'
-import { shop } from './goldscheiderSites.ts'
+import { ahead, nameBox, shop } from './goldscheiderSites.ts'
 import { goldscheiderWindow, room } from './goldscheiderWindow.ts'
 
 const wall = 0xf3eee4,
@@ -22,6 +22,8 @@ const wall = 0xf3eee4,
   iron = 0xb7b2a6,
   step = 0.12,
   s = Math.SQRT1_2
+// Where the splay of the porch leaves the front, in x and z.
+const splay: [number, number] = [3.86, -0.2]
 const lights = [-2.8, -2.36, -1.88, -1.42, -0.96]
 
 function prism(points: [number, number][], y: number, h: number, paint: number) {
@@ -39,7 +41,8 @@ function hull() {
   const { half, wide, hall, deep } = shop
   const parts: T.BufferGeometry[] = []
   const add = (...q: T.BufferGeometry[]) => parts.push(...q)
-  // Hall with a flat parapet.
+  // Hall with a flat parapet, which ends under the metal beam. A45591S.
+  const top = 5.38
   const body = hall - 0.55
   // Hollow behind the glass: goldscheiderWindow.ts lines the room.
   // A gap of 3 cm keeps the two surfaces apart.
@@ -50,46 +53,46 @@ function hull() {
     inside = room.front - rear,
     side = half - room.half - gap
   add(
-    slab(0, 0, rear - (body - inside) / 2, 2 * half, 5.72, body - inside, wall),
-    slab(0, head, room.front - inside / 2, 2 * half, 5.72 - head, inside, wall),
+    slab(0, 0, rear - (body - inside) / 2, 2 * half, top, body - inside, wall),
+    slab(0, head, room.front - inside / 2, 2 * half, top - head, inside, wall),
     slab(0, 0, room.front - inside / 2, 2 * half, foot, inside, wall),
     ...both.map((i) =>
       slab(i * (half - side / 2), foot, room.front - inside / 2, side, head - foot, inside, wall),
     ),
   )
-  add(softSlab(0, 5.72, -0.55 - body / 2, 2 * half + 0.06, 0.08, body + 0.06, shade(wall, 0.92)))
+  add(softSlab(0, top, -0.55 - body / 2, 2 * half + 0.06, 0.08, body + 0.06, shade(wall, 0.92)))
   // Metal beam over the glass with its stepped ends.
   add(softSlab(0, 5.61, -0.1, 6, 0.26, 0.3, metal))
   for (const i of both)
     add(
-      softSlab(i * 3.2, 5.45, -0.28, 0.7, 0.44, 0.56, metal),
-      softSlab(i * 3.44, 5.5, -0.7, 0.3, 0.48, 0.34, shade(metal, 0.85)),
+      softSlab(i * 3.2, 5.45, -0.14, 0.7, 0.41, 0.36, metal),
+      softSlab(i * 3.55, 5.45, -0.45, 0.3, 0.35, 0.28, shade(metal, 0.85)),
     )
   // Behind the beam a sheet-metal roof falls to the back, under the parapet
-  // after 3 m. A45591S shows its dark end as a wedge.
+  // after 3.5 m. A45591S shows its dark end as a wedge.
   for (const [q, c] of [
     [
       [
-        [3.3, 5.7, -0.8],
-        [3.3, 5.7, -3.9],
-        [3.3, 5.96, -0.8],
+        [3.3, 5.43, -0.25],
+        [3.3, 5.43, -3.9],
+        [3.3, 5.84, -0.25],
       ],
       0x5d6062,
     ],
     [
       [
-        [-3.3, 5.7, -3.9],
-        [-3.3, 5.7, -0.8],
-        [-3.3, 5.96, -0.8],
+        [-3.3, 5.43, -3.9],
+        [-3.3, 5.43, -0.25],
+        [-3.3, 5.84, -0.25],
       ],
       0x5d6062,
     ],
     [
       [
-        [-3.3, 5.96, -0.8],
-        [3.3, 5.96, -0.8],
-        [3.3, 5.7, -3.9],
-        [-3.3, 5.7, -3.9],
+        [-3.3, 5.84, -0.25],
+        [3.3, 5.84, -0.25],
+        [3.3, 5.43, -3.9],
+        [-3.3, 5.43, -3.9],
       ],
       0x77797a,
     ],
@@ -111,28 +114,28 @@ function hull() {
       softSlab(i * 3.6, 0, -0.12, 0.26, 3.95, 0.56, wall),
     )
     // The name on two faces of a dark box.
-    add(slab(i * 3.44, 1.7, 0.5, 0.27, 1.5, 0.27, 0x2b2c2d))
+    add(slab(i * nameBox.x, nameBox.y, nameBox.z, nameBox.wide, nameBox.high, nameBox.wide, 0x2b2c2d))
     // Side wing with the corner cut for the porch.
-    const a: [number, number] = [3.648, -0.582],
-      b: [number, number] = [wide, -0.582 - (wide - 3.648)]
+    const a = splay,
+      b: [number, number] = [wide, a[1] - (wide - a[0])]
     const n = (u: number, d: number): [number, number] => [a[0] + u * s - d * s, a[1] - u * s - d * s]
     // Two cheeks and the head leave the recess open.
     const back: [number, number] = [wide, -deep]
     const far = b[1]
-    add(prism(mirror([[3.4, a[1]], a, n(0.95, 0), n(0.95, 0.85), [3.4, -2.4]], i), 0, 3.5, wall))
-    add(prism(mirror([n(3.65, 0.85), n(3.65, 0), b, [wide, far - 0.9]], i), 0, 3.5, wall))
+    add(prism(mirror([[3.4, a[1]], a, n(0.8, 0), n(0.8, 0.85), [3.4, -2]], i), 0, 3.5, wall))
+    add(prism(mirror([n(3.5, 0.85), n(3.5, 0), b, [wide, far - 0.9]], i), 0, 3.5, wall))
     add(
       prism(
-        mirror([[3.4, -2.6], n(0.95, 0.85), n(3.65, 0.85), [wide, far - 0.9], back, [3.4, -deep]], i),
+        mirror([[3.4, -2.2], n(0.8, 0.85), n(3.5, 0.85), [wide, far - 0.9], back, [3.4, -deep]], i),
         0,
         3.5,
         wall,
       ),
     )
-    add(prism(mirror([n(0.95, 0), n(3.65, 0), n(3.65, 0.85), n(0.95, 0.85)], i), 3, 0.5, wall))
+    add(prism(mirror([n(0.8, 0), n(3.5, 0), n(3.5, 0.85), n(0.8, 0.85)], i), 3, 0.5, wall))
     // Canted head of the opening.
     for (const e of both) {
-      const u = 2.3 + e * 1.35
+      const u = 2.15 + e * 1.35
       const p = [n(u, 0), n(u - e * 0.56, 0), n(u - e * 0.56, 0.85), n(u, 0.85)].map(
         ([x, z]): [number, number] => [i * x, z],
       )
@@ -155,14 +158,14 @@ function hull() {
     add(softSlab(i * wide, 3.44, (far - deep) / 2, 0.14, 0.1, deep + far, shade(wall, 0.9)))
     // Two flat strips up the side wall, and the downpipe by the porch.
     for (const [z, d] of [
-      [-5, 0.24],
-      [-7.6, 0.4],
+      [-3.9, 0.26],
+      [-6.95, 0.33],
     ])
       add(slab(i * (wide + 0.005), 0.4, z, 0.04, 3.04, d, shade(wall, 0.96)))
     // Grey foot of the splayed wall. A47970.
     for (const [u, w] of [
-      [0.475, 0.95],
-      [4.02, 0.74],
+      [0.4, 0.8],
+      [3.88, 0.76],
     ]) {
       const [x, z] = n(u, 0)
       add(
@@ -186,20 +189,19 @@ function hull() {
     )
     for (const y of [0.7, 1.9, 3.1])
       add(slab(i * (wide + 0.05), y, far - 0.2, 0.12, 0.03, 0.1, 0xb9b3a5))
-    const mid = n(2.23, 0)
+    const mid = n(2.13, 0)
     add(
       painted(
-        new T.BoxGeometry(4.5, 0.075, 0.07)
+        new T.BoxGeometry(4.35, 0.075, 0.07)
           .rotateY((i * Math.PI) / 4)
           .translate(i * mid[0], 3.49, mid[1]),
         shade(wall, 0.9),
       ),
     )
-    // Slates over the porch: two slopes meeting on a hip, then a white parapet.
-    const apex: V3 = [i * 3.55, 4.71, -4.4],
-      A: V3 = [i * 3.5, 3.55, -0.5],
-      B: V3 = [i * (wide + 0.06), 3.55, far + 0.02],
-      E: V3 = [i * (wide + 0.06), 3.55, -4.4]
+    // One slope of slates over the porch, up to a white parapet. A45591S.
+    const apex: V3 = [i * half, 4.66, far - 0.06],
+      A: V3 = [i * 3.74, 3.55, -0.02],
+      B: V3 = [i * (wide + 0.06), 3.55, far - 0.04]
     // Small slates 11 cm to the weather. Each course has a butt edge, so a low
     // eye sees slate and not the gap under it.
     const slate = (f: V3, g: V3) => {
@@ -225,31 +227,29 @@ function hull() {
           add(facet(side([at(t0, a, 0), at(t0, b, 0), at(t0, b, up), at(t0, a, up)]), shade(tone, 0.95)))
         }
       }
-      // Lead along the wall, and a narrow roll on the hip.
-      const roll = f === A ? 0.06 : 0.03
-      add(bar([f[0], f[1] + 0.02, f[2]], [apex[0], apex[1] + 0.02, apex[2]], roll, 0x8b8b89, 0.03))
+      // Lead along the wall.
+      add(bar([f[0], f[1] + 0.02, f[2]], [apex[0], apex[1] + 0.02, apex[2]], 0.06, 0x8b8b89, 0.03))
     }
     slate(A, B)
-    slate(B, E)
     // An upright wall parts it from the lean-to and follows the slope.
     const crest = new T.Shape(
       [
         [3.4, 3.4],
         [wide + 0.1, 3.4],
-        [wide + 0.1, 3.78],
-        [half + 0.02, 5.02],
-        [3.4, 5.02],
+        [wide + 0.1, 3.7],
+        [half + 0.02, 4.86],
+        [3.4, 4.86],
       ].map(([x, y]) => new T.Vector2(x, y)),
     )
     const crested = new T.ExtrudeGeometry(crest, { depth: 0.22, bevelEnabled: false }).translate(
       0,
       0,
-      -4.62,
+      far - 0.26,
     )
-    if (i < 0) crested.rotateY(Math.PI).translate(0, 0, -9.02)
+    if (i < 0) crested.rotateY(Math.PI).translate(0, 0, 2 * far - 0.3)
     add(painted(crested, wall))
     // Step before the porch.
-    const m = n(2.3, -0.35)
+    const m = n(2.15, -0.35)
     add(
       painted(
         new T.BoxGeometry(3.4, step, 0.7).rotateY((i * Math.PI) / 4).translate(i * m[0], step / 2, m[1]),
@@ -266,7 +266,7 @@ function hull() {
 // the ridge and the gutter. A45591S.
 function leanTo(add: (...q: T.BufferGeometry[]) => void) {
   const { half, wide, hall, deep } = shop
-  const [low, high, out] = [3.52, 4.76, wide + 0.12]
+  const [low, high, out] = [3.5, 4.64, wide + 0.12]
   const sheet = 0xc9c6b8,
     seam = 0x77766e
   // One slope: the ridge from a to b, the eave from c to d, seams running down.
@@ -305,7 +305,7 @@ function leanTo(add: (...q: T.BufferGeometry[]) => void) {
     add(bar([a[0], a[1] + 0.03, a[2]], [b[0], b[1] + 0.03, b[2]], 0.09, seam, 0.07))
     add(bar([c[0], c[1] - 0.03, c[2]], [d[0], d[1] - 0.03, d[2]], 0.1, seam, 0.1))
   }
-  const [r, e] = [half + 0.02, 4.5]
+  const [r, e] = [half + 0.02, wide - splay[0] - splay[1] + 0.14]
   slope([r, high, -e], [r, high, -hall], [out, low, -e], [out, low, -deep - 0.12])
   slope([-r, high, -hall], [-r, high, -e], [-out, low, -deep - 0.12], [-out, low, -e])
   slope([r, high, -hall], [-r, high, -hall], [out, low, -deep - 0.12], [-out, low, -deep - 0.12])
@@ -465,7 +465,7 @@ export function goldscheider(_p: Place) {
   const whole = (key: string, make: () => T.BufferGeometry, x = 0, y = 0, z = 0, bearing = 0) =>
     relief('goldscheider-' + key, make, x, y, z, 1, 1, 1, 0xffffff, bearing)
   sized(shop.scale, () =>
-    group(shop.front - shop.x, 0, 0, 270, () => {
+    group(ahead / shop.scale, 0, 0, 270, () => {
       whole('hull', hull)
       whole('frame', frontFrame)
       whole('glass', frontGlass)
@@ -487,9 +487,9 @@ export function goldscheider(_p: Place) {
             size: 0.5,
           },
         )
-        // Middle of the recess, 2.3 m along the splay and 0.84 m in.
-        const x = i * (3.648 + 2.3 * s - 0.84 * s),
-          z = -0.582 - 2.3 * s - 0.84 * s
+        // Middle of the recess, 2.15 m along the splay and 0.84 m in.
+        const x = i * (splay[0] + 2.15 * s - 0.84 * s),
+          z = splay[1] - 2.15 * s - 0.84 * s
         const turn = i > 0 ? 315 : 45
         whole('porch', porchWall, x, 0, z, turn)
         whole('porch-door' + i, () => porchDoor(i), x, 0.1, z, turn)

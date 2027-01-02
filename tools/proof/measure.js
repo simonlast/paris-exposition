@@ -13,7 +13,7 @@ export const slowest = (list) => {
   return v.reduce((a, b) => a + b, 0) / v.length
 }
 // Two-sided 99% points of Student's t for 1 to 30 degrees of freedom.
-const t99 = [
+export const t99 = [
   63.657, 9.925, 5.841, 4.604, 4.032, 3.707, 3.499, 3.355, 3.25, 3.169, 3.106, 3.055, 3.012, 2.977,
   2.947, 2.921, 2.898, 2.878, 2.861, 2.845, 2.831, 2.819, 2.807, 2.797, 2.787, 2.779, 2.771, 2.763,
   2.756, 2.75,

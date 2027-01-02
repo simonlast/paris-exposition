@@ -3,7 +3,12 @@
   "supports": [
    "43m"
   ],
-  "shows": "The garden of Moser et fils: ring of water, canal, jars and rhododendrons."
+  "shows": "The garden of Moser et fils: ring of water, canal, jars and rhododendrons.",
+  "files": [
+   "sculpture/moser-faun.bin",
+   "sculpture/moser-faun-normal.webp",
+   "sculpture/moser-faun-shade.webp"
+  ]
  },
  "A45409S": {
   "supports": [
@@ -270,7 +275,8 @@
   "shows": "The western screens from inside, a second view of the carving over the second gateway.",
   "files": [
    "sculpture/honour-dance-normal.webp",
-   "sculpture/honour-dance-shade.webp"
+   "sculpture/honour-dance-shade.webp",
+   "sculpture/honour-dance-tone.webp"
   ]
  },
  "A46138S": {
@@ -280,7 +286,8 @@
   "shows": "The western screens from inside, with men at work and women carrying bundles over the second gateway.",
   "files": [
    "sculpture/honour-dance-normal.webp",
-   "sculpture/honour-dance-shade.webp"
+   "sculpture/honour-dance-shade.webp",
+   "sculpture/honour-dance-tone.webp"
   ]
  },
  "A46338S": {
@@ -290,7 +297,8 @@
   "shows": "The gate from the river side, with the craftsmen over the first gateways.",
   "files": [
    "sculpture/honour-trades-normal.webp",
-   "sculpture/honour-trades-shade.webp"
+   "sculpture/honour-trades-shade.webp",
+   "sculpture/honour-trades-tone.webp"
   ]
  },
  "A46339S": {
@@ -300,7 +308,8 @@
   "shows": "The gate from the river side, a second view of the craftsmen.",
   "files": [
    "sculpture/honour-trades-normal.webp",
-   "sculpture/honour-trades-shade.webp"
+   "sculpture/honour-trades-shade.webp",
+   "sculpture/honour-trades-tone.webp"
   ]
  },
  "A47053S": {
@@ -570,7 +579,8 @@
   "shows": "The last gateway, walled up, with seven carved figures.",
   "files": [
    "sculpture/honour-seven-normal.webp",
-   "sculpture/honour-seven-shade.webp"
+   "sculpture/honour-seven-shade.webp",
+   "sculpture/honour-seven-tone.webp"
   ]
  },
  "cnum-jardins-50": {
@@ -593,7 +603,7 @@
   "archive": "Conservatoire numérique des arts et métiers (Cnum)",
   "link": "https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.11/0210",
   "licence": "Link only",
-  "shows": "Plate LVI of volume XI of the report: the ring of water with its jet, the pebble round, the jars and the canal, and the fountain by Roux-Spitz at the end.",
+  "shows": "Plate LVI of volume XI of the report: the ring of water with its jet, the pebble round, the jars and the canal, and the fountain by Roux-Spitz at the end. The gilded faun from the side.",
   "supports": [
    "43m",
    "95"
@@ -622,6 +632,42 @@
   "shows": "Plate LXXX of volume XI of the report: the bird cages, the marble portico of Saint-Pons and the kiosks of the Office national du vin.",
   "supports": [
    "94b"
+  ]
+ },
+ "faun-1930": {
+  "type": "photograph",
+  "title": "Paul Silvestre, Faune, bronze",
+  "maker": "1930.fr",
+  "archive": "1930.fr",
+  "link": "https://www.1930.fr/silvestre-faun.html",
+  "licence": "Link only",
+  "shows": "A later cast of the same faun from four sides.",
+  "supports": [
+   "43m"
+  ]
+ },
+ "faun-aguttes": {
+  "type": "photograph",
+  "title": "Paul Silvestre, Petit faune assis, bronze",
+  "maker": "Aguttes",
+  "archive": "Aguttes",
+  "link": "https://www.aguttes.com/lot/22137/4734629",
+  "licence": "Link only",
+  "shows": "A later, half-size bronze of the gilded faun in Moser's garden, from the front, on the same slab.",
+  "supports": [
+   "43m"
+  ]
+ },
+ "faun-anticstore": {
+  "type": "photograph",
+  "title": "Paul Silvestre, seated faun, bronze",
+  "maker": "Anticstore",
+  "archive": "Anticstore",
+  "link": "https://www.anticstore.art/126925P",
+  "licence": "Link only",
+  "shows": "A later cast of the same faun from five sides.",
+  "supports": [
+   "43m"
   ]
  },
  "lobmeyr-austria": {

@@ -12,7 +12,7 @@ const size = 1024
 const layers = 5
 
 async function strip(name: string) {
-  const response = await arrive(file('./bridge/' + name + '.webp'))
+  const response = await arrive(file(`./${name}.webp`))
   if (!response.ok) throw Error('Cannot load ' + name)
   return createImageBitmap(await response.blob(), {
     colorSpaceConversion: 'none',
@@ -20,11 +20,45 @@ async function strip(name: string) {
   })
 }
 
+// Only the green of the broad marks is read. The other three channels carry a scan of
+// floated plaster, so that it costs no picture of its own: tone, slope to the right and
+// slope upwards. See tools/plaster_scan.py.
+function trowelled(marks: HTMLCanvasElement, linear: Uint8Array, plaster: ImageBitmap) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  const square = (picture: CanvasImageSource, k: number, from: number) => {
+    ctx.drawImage(picture, 0, k * from, from, from, 0, 0, size, size)
+    return ctx.getImageData(0, 0, size, size).data
+  }
+  const packed = new Uint8Array(size * size * 4)
+  const [broad, tone, right, up] = [
+    square(marks, 0, marks.width),
+    ...[0, 1, 2].map((k) => square(plaster, k, size)),
+  ]
+  for (let i = 0; i < packed.length; i += 4) {
+    packed[i] = (tone[i] * tone[i]) / 255 + 0.5
+    packed[i + 1] = linear[broad[i + 1]]
+    packed[i + 2] = right[i]
+    packed[i + 3] = up[i]
+  }
+  plaster.close()
+  const wear = new T.DataTexture(packed, size, size)
+  wear.magFilter = T.LinearFilter
+  wear.minFilter = T.LinearMipmapLinearFilter
+  wear.generateMipmaps = true
+  wear.anisotropy = 8
+  wear.needsUpdate = true
+  return wear
+}
+
 // Both strips stack one square per layer. Relief keeps X beside Y in grey.
 // See tools/surfaces.py for the sources.
 export async function loadFacade() {
   const stone = loadScans('./south/stone-scans.webp')
-  const [colour, relief] = await Promise.all([strip('facade'), strip('facade-relief')])
+  const [colour, relief, plaster] = await Promise.all(
+    ['bridge/facade', 'bridge/facade-relief', 'south/plaster-scan'].map(strip),
+  )
   const canvas = document.createElement('canvas')
   canvas.width = 3 * size
   canvas.height = size
@@ -59,9 +93,8 @@ export async function loadFacade() {
   ctx.globalAlpha = 0.5
   ctx.setTransform(0, 1, 1, 0, 0, 0)
   coat()
-  const wear = new T.CanvasTexture(canvas)
+  const wear = trowelled(canvas, linear, plaster)
   wear.wrapS = wear.wrapT = T.RepeatWrapping
-  wear.colorSpace = T.SRGBColorSpace
   colour.close()
   relief.close()
   const scans = new T.DataArrayTexture(grain, size, size, layers)
@@ -275,6 +308,8 @@ int kind=int(vKind.x+.5);
 float whiteness=smoothstep(.56,.70,vColor.g);
 bool box=vKind.y>.5;
 vec3 facing=abs(vSide);
+// On a round shaft the plane of the scan changes grain by grain, not along a ruled line.
+if(!box) facing+=.16*(scanDice(floor(vPlace.xz*110.)+floor(vPlace.y*110.)*vec2(7.,3.)).x-.5)*vec3(1.,0.,-1.);
 int axis=facing.x>max(facing.y,facing.z)?0:(facing.y>facing.z?1:2);
 vec3 along=axis==0?vec3(0.,0.,1.):vec3(1.,0.,0.);
 vec3 across=axis==1?vec3(0.,0.,1.):vec3(0.,1.,0.);
@@ -293,7 +328,39 @@ vec3 bump=vec3(0.);
 vec3 turned=vec3(0.);
 float finishRough=-1.,finishMetal=0.,sunShare=1.,clearGlass=0.;
 
-if(kind!=PLAIN){
+if(kind==LEAVES){
+  // Two layers of leaves the size of box, each turned and tilted its own way, with dark gaps.
+  // Bare, the heart of a hedge was a smooth board with a few leaves on it (A45607S, A45409S).
+  finishRough=.62;
+  float shoots=.7+.6*grain3(vPlace*9.);
+  float near=1.-smoothstep(.009,.026,px);
+  vec3 leaf=vec3(1.);
+  if(near>0.){
+    float top=0.,tone=.3;
+    vec2 tilt=vec2(0.);
+    for(int k=0;k<2;k++){
+      vec2 at=uv/(k==0?.031:.025)+vec2(19.7,7.3)*float(k);
+      vec2 corner=floor(at-.5);
+      for(int i=0;i<4;i++){
+        vec2 id=corner+vec2(mod(float(i),2.),floor(.5*float(i)));
+        float a=dice(id+vPart.w*37.),b=dice(id.yx+5.);
+        vec2 d=at-id-.5-.5*(vec2(a,b)-.5);
+        float turn=6.28*fract(7.*a+3.*b);
+        vec2 axis=vec2(cos(turn),sin(turn));
+        d=vec2(dot(d,axis)/.78,dot(d,vec2(-axis.y,axis.x))/.46);
+        float rank=.05+fract(5.*b+11.*a)+float(k)*.4;
+        if(dot(d,d)<1.&&rank>top){
+          top=rank;
+          tone=.55+1.25*fract(13.*a+b)*fract(3.*a+9.*b)+.3*float(k);
+          tilt=vec2(cos(5.*turn),sin(5.*turn))*.55+axis.yx*d.y*.3;
+        }
+      }
+    }
+    leaf=mix(leaf,vec3(tone),near);
+    bump=(along*tilt.x+across*tilt.y)*near;
+  }
+  diffuseColor.rgb*=shoots*leaf;
+}else if(kind!=PLAIN){
   float layer=0.,scale=.8,relief=1.,tint=1.;
   vec2 shift=vec2(0.);
   vec2 grainUV=uv;
@@ -509,26 +576,34 @@ if(kind!=PLAIN){
     }else{ // glass too small for a sash
       layer=4.;relief=.2;tint=.1;finishRough=.12;
     }
-    if(WORN>0.&&(skin==CAST||skin==PLASTER||skin==COAT||skin==STAFF||skin==STONE)){
-      wornStone(stoneScans,world,transpose(mat3(viewMatrix))*(vFrame*vSide),uv,dx,dy,px,along,across,diffuseColor.rgb,bump);
-      if(box){
+    if(skin==CAST||skin==PLASTER||skin==COAT||skin==STAFF||skin==STONE){
+      // New white staff keeps cleaner ledges than stone.
+      usedShare=skin==PLASTER||skin==COAT?.45:1.; stainShare=skin==STONE?.5:.24;
+      wornStone(stoneScans,world,transpose(mat3(viewMatrix))*(vFrame*vSide),uv,dx,dy,px,diffuseColor.rgb);
+      if(box&&px<.03){
         // Corners are knocked first: a pale rubbed line, and here and there a bite out of it.
         vec2 rim=reach-abs(spot);float e=min(rim.x,rim.y);
         vec4 bite=textureGrad(stoneScans,uv*1.9+vPart.w,dx*1.9,dy*1.9);
-        float gone=1.-smoothstep(.0,max(.004,px),e-.03*min(WORN,3.)*max(0.,bite.b-.62)-.02*min(WORN,3.)*max(0.,bite.a-.6));
-        diffuseColor.rgb*=1.+min(WORN,3.)*(.05*(1.-smoothstep(.0,.012+px,e))-.10*gone);
+        float gone=1.-smoothstep(.0,max(.004,px),e-.03*max(0.,bite.b-.62)-.02*max(0.,bite.a-.6));
+        diffuseColor.rgb*=1.+(.05*(1.-smoothstep(.0,.012+px,e))-.10*gone);
       }
     }
-    if(skin==CAST||skin==PLASTER||skin==COAT){
+    if(skin==PLASTER||skin==COAT){
+      vec3 wall=floatedPlaster(wear,uv+shift*3.,dx,dy,px);
+      float much=skin==COAT?.6:1.;
+      tone+=much*(wall.z+.14*(textureGrad(stoneScans,uv*.19+shift*.2,dx*.19,dy*.19).a*2.-1.));
+      bump+=(along*wall.x+across*wall.y)*much;
+      relief*=.3; tint*=.3;
+    }else if(skin==CAST){
       // Pores and grit up close, slow stains farther off, both from a scan.
-      float much=skin==CAST?1.:skin==COAT?.45:.7;
+      const float much=1.;
       if(px<.02){
         float keep=(1.-smoothstep(.008,.02,px))*much,e=max(px,.0016);
         vec2 p=uv*.8+shift;
         vec4 grit=scanStone(stoneScans,p,dx*.8,dy*.8)*2.;
         float h=textureGrad(stoneScans,p,dx*.8,dy*.8).b;
         vec2 rise=vec2(textureGrad(stoneScans,p+vec2(e*.8,0.),dx*.8,dy*.8).b,textureGrad(stoneScans,p+vec2(0.,e*.8),dx*.8,dy*.8).b)-h;
-        bump-=(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep*(skin==COAT?.3:1.);
+        bump-=(along*rise.x+across*rise.y)*clamp(.0011/e,0.,.6)*keep;
         tone+=keep*(.42*specks(grit.g)+.10*(h*2.-1.));
       }
       vec3 hand=floated(stoneScans,uv+shift*3.,dx,dy,px);
@@ -563,6 +638,14 @@ if(kind!=PLAIN){
     if(skin==STAFF) cloud*=.28;
     if(skin==CAST) cloud*=.12;
     diffuseColor.rgb*=1.+cloud*vec3(.85,.93,1.05);
+    // The staff of the main gate was brushed and had stood in the rain. Edgar Brandt's print of it
+    // (CCA 361422) shows clouds metres high, stains with an edge, and runs down from the crowns.
+    if(skin==COAT&&upright>0.&&abs(world.x+.22)<36.&&abs(world.z+179.)<21.){
+      float slow=.55*grain3(world*vec3(.62,.34,.62))+.3*grain3(world*vec3(1.9,.9,1.9)+9.)+.15*grain3(world*vec3(6.3,2.7,6.3)+21.);
+      float stain=smoothstep(.56,.58+max(.035,px),slow);
+      float runs=smoothstep(.55,.85,grain3(world*vec3(8.,.3,8.)+33.))*(1.-smoothstep(.03,.12,px));
+      diffuseColor.rgb*=1.05+upright*(.7*(slow-.5)-(.15*stain*(1.6-stain*(slow-.5)*4.)+.12*runs)*vec3(.88,1.,1.14));
+    }
 
     // A small radius on every arris. It keeps a highlight at any distance.
     if(box){
@@ -631,7 +714,7 @@ if(kind!=PLAIN){
       }
       // Mud splashed up from the ground, ragged at its upper edge, and a dark
       // line where the wall stands on the paving. Boats and the low quay lie below it.
-      float over=world.y-clichyFloor(world.xz),up=max(0.,over),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
+      float over=world.y-footing(world.xz),up=max(0.,over),rag=scanStone(stoneScans,uv*.5,dx*.5,dy*.5).a*2.;
       float splash=1.-smoothstep(.03,.10+.42*rag*rag,up);
       // Boats, quays and the sides of basins, below the street, take none. Nor does a block
       // that goes on down into a basin.
@@ -646,7 +729,7 @@ if(kind!=PLAIN){
       float wet=exp(-drop*1.1)*(1.-drop/3.5)*step(.35,2.*reach.y);
       diffuseColor.rgb*=1.-wet*(.05+.20*streak)*vec3(.85,1.,1.15);
     }
-    float high=world.y-clichyFloor(world.xz),foot=max(0.,high)+.5*step(high,-.4);
+    float high=world.y-footing(world.xz),foot=max(0.,high)+.5*step(high,-.4);
     float grit=skin==CAST||skin==PLASTER?0.:(1.-smoothstep(0.,.28+1.6*max(0.,cloud+.08),foot))*upright;
     diffuseColor.rgb*=1.-grit*vec3(.20,.25,.31);
     finishRough=mix(finishRough,.95,.6*grit);

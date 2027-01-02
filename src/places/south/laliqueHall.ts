@@ -3,6 +3,7 @@
 // x to the right of somebody facing the pavilion, z toward the entrance.
 import * as T from 'three'
 import { both, finish, group, relief } from '../../kit/kit.ts'
+import { fineRough } from '../../renderer/quality.ts'
 import { clamp, ease, fuse, painted, sheet, slab, type V3 } from '../../kit/southKit.ts'
 import { surface } from './cathedralGlass.ts'
 import { bar } from './diamantaires.ts'
@@ -122,7 +123,10 @@ export function leaf(w: number, h: number, across: number, up: number, rim = 0.0
         )
       }
     }
-  return named('glazed tiles', fuse(...parts))
+  const g = named('glazed tiles', fuse(...parts))
+  // All petals of a light go in one step, and without them its bars are as dull as the hall behind.
+  g.userData.rough = fineRough
+  return g
 }
 const flip = (g: T.BufferGeometry) => {
   const index = g.index!

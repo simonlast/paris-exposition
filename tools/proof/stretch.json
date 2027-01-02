@@ -1,0 +1,211 @@
+{
+  "why": "Drawn by lot by the review on 26 December 2026, from the 271 photographs with traced light: random.Random(19250428).sample(sorted ids, 20) in Python. Nobody swaps one.",
+  "photographs": [
+    {
+      "id": "A-144_0047",
+      "name": "Esplanade · From the air",
+      "stop": 6,
+      "x": -955.46,
+      "z": 979.74,
+      "y": 814.78,
+      "yaw": 56.76,
+      "pitch": -37.77
+    },
+    {
+      "id": "A45494",
+      "name": "Collectionneur · From the Nymphéas",
+      "stop": 3,
+      "x": -0.4788,
+      "z": 278.1862,
+      "y": 1.62,
+      "yaw": 210.9218,
+      "pitch": -0.5555
+    },
+    {
+      "id": "A45520S",
+      "name": "Nymphéas garden · On the axis",
+      "stop": 3,
+      "x": -0.9098,
+      "z": 318.1769,
+      "y": 1.62,
+      "yaw": 359.8251,
+      "pitch": 1.0307
+    },
+    {
+      "id": "A45532S",
+      "name": "La Maîtrise · North side",
+      "stop": 0,
+      "x": 55.704,
+      "z": 194.73,
+      "y": 1.72,
+      "yaw": -135.801,
+      "pitch": -3.144
+    },
+    {
+      "id": "A45542S",
+      "name": "Porch of the Spanish pavilion",
+      "stop": 0,
+      "x": -180.275,
+      "z": -85.536,
+      "y": 1.62,
+      "yaw": 29.69,
+      "pitch": 0
+    },
+    {
+      "id": "A45549S",
+      "name": "Mulhouse · Flower border",
+      "stop": 4,
+      "x": -8.7791,
+      "z": 318.2138,
+      "y": 1.62,
+      "yaw": 206.7967,
+      "pitch": 0.6121
+    },
+    {
+      "id": "A45579S",
+      "name": "Collectionneur · Round salon",
+      "stop": 3,
+      "x": -13.0583,
+      "z": 280.3707,
+      "y": 1.62,
+      "yaw": 200.6669,
+      "pitch": 0.0718
+    },
+    {
+      "id": "A45619S",
+      "name": "The inn on the village square",
+      "stop": 0,
+      "x": -389.927,
+      "z": -65.276,
+      "y": 1.578,
+      "yaw": -107.756,
+      "pitch": 0
+    },
+    {
+      "id": "A45645S",
+      "name": "The Spanish pavilion from the garden",
+      "stop": 0,
+      "x": -158.906,
+      "z": -114.345,
+      "y": 1.62,
+      "yaw": -141.29,
+      "pitch": 0
+    },
+    {
+      "id": "A47098",
+      "name": "Place Clichy · Gallery from the shops",
+      "stop": 0,
+      "x": 56.058,
+      "z": 160.384,
+      "y": 1.72,
+      "yaw": 217.579,
+      "pitch": -0.111
+    },
+    {
+      "id": "A47127S",
+      "name": "Les Sports · Painting by Henri Marret",
+      "stop": 5,
+      "x": 6.1434,
+      "z": 545.3633,
+      "y": 1.62,
+      "yaw": 89.7326,
+      "pitch": 1.5333
+    },
+    {
+      "id": "A47186S",
+      "name": "Lane of the toy village",
+      "stop": 0,
+      "x": -151.66,
+      "z": 123.2,
+      "y": 1.62,
+      "yaw": 247,
+      "pitch": 1.9
+    },
+    {
+      "id": "A47919S",
+      "name": "Italy · Front in low winter sun",
+      "stop": 0,
+      "x": 5.3305,
+      "z": -127.3692,
+      "y": 1.62,
+      "yaw": -97.994,
+      "pitch": 0.2056
+    },
+    {
+      "id": "A73233X",
+      "name": "Porte Université-Fabert",
+      "stop": 0,
+      "x": -151.68,
+      "z": 310.575,
+      "y": 1.62,
+      "yaw": 65.221,
+      "pitch": 2.265
+    },
+    {
+      "id": "A73764X",
+      "name": "Invalides",
+      "stop": 0,
+      "x": -225,
+      "z": 38.436247,
+      "y": 1.72,
+      "yaw": 90.278225,
+      "pitch": -0.041453
+    },
+    {
+      "id": "A73796X",
+      "name": "Amusement park · the front and the stairs",
+      "stop": 0,
+      "x": -235.843,
+      "z": 55.848,
+      "y": 2.7,
+      "yaw": 249.84,
+      "pitch": 0
+    },
+    {
+      "id": "CNAM-II-4",
+      "name": "Pomone from the corner",
+      "stop": 0,
+      "x": -0.055,
+      "z": 114.483,
+      "y": 1.62,
+      "yaw": 92.938,
+      "pitch": 0.066
+    },
+    {
+      "id": "CNAM-II-80",
+      "name": "Italy · Corner",
+      "stop": 0,
+      "x": 10.004,
+      "z": -94.566,
+      "y": 1.72,
+      "yaw": -61.861,
+      "pitch": 0.482
+    },
+    {
+      "id": "CNAM-XI-21",
+      "name": "Chaussures Cécil",
+      "stop": 0,
+      "x": 4.175,
+      "z": 29.877,
+      "y": 1.72,
+      "yaw": 101.671,
+      "pitch": 0.235
+    },
+    {
+      "id": "GARVEST-1925",
+      "name": "Poland · Painted hall toward the court",
+      "stop": 6,
+      "x": 189.7775,
+      "z": -111.8714,
+      "y": 1.72,
+      "yaw": 78.1126,
+      "pitch": -0.0696
+    }
+  ],
+  "spots": [
+    { "name": "entrance", "x": 0, "z": -128, "y": 1.72, "yaw": 180, "pitch": 0, "walk": true },
+    { "name": "bridge", "x": 3, "z": -5, "y": 1.72, "yaw": 180, "pitch": 0, "walk": true },
+    { "name": "Moser", "x": 183.6, "z": -182.9, "y": 1.62, "yaw": 268, "pitch": -6, "walk": true },
+    { "name": "esplanade", "x": 0, "z": 190, "y": 1.72, "yaw": 180, "pitch": 0 }
+  ]
+}

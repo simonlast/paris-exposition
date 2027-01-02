@@ -13,13 +13,19 @@ import {
   railLimit,
   lampCentres,
   underBridge,
-  visibleIron,
+  castingLayers,
 } from '../src/places/bridge/bridgeIron.ts'
 import { ribTop } from '../src/places/bridge/bridgeProfile.ts'
-import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { closeCity } from '../src/kit/kit.ts'
 import { deck, groundHeight, rad } from '../src/world/model.ts'
-import { bridgePoint, railOffset, railWalk, station, transverse } from '../src/archive/surveys/bridgeSurvey.ts'
-import { bridgeLights, lampShadow } from '../src/places/bridge/bridgeLights.ts'
+import {
+  bridgePoint,
+  railOffset,
+  railWalk,
+  station,
+  transverse,
+} from '../src/archive/surveys/bridgeSurvey.ts'
+import { bridgeLights } from '../src/places/bridge/bridgeLights.ts'
 
 const scene = new T.Scene()
 bridgeIron(scene)
@@ -119,18 +125,7 @@ test('AFGC · 15 separate steel ribs and 1:17 rise over 107 m', () => {
   assert.ok(Math.abs(archSoffit(0) - archSoffit(53.5) - 107 / 17) < 1e-6)
 })
 
-test('Only fully occluded iron leaves the street view. Mirrors retain the low-detail mesh.', () => {
-  const eye = new T.PerspectiveCamera()
-  eye.layers.enable(closeCity)
-  for (const sign of [-1, 1]) {
-    eye.position.copy(bridgeVector(sign * 14, ironDatum(50) + 3.499, sign * 50))
-    visibleIron(eye)
-    assert.equal(eye.layers.isEnabled(underBridge), false)
-    assert.equal(eye.layers.isEnabled(closeCity), true)
-    eye.position.copy(bridgeVector(sign * 14.001, ironDatum(50) + 3.499, sign * 50))
-    visibleIron(eye)
-    assert.equal(eye.layers.isEnabled(underBridge), true)
-  }
+test('Mirrors show the same castings as the street', () => {
   const p = on(underBridge)[0].geometry.attributes.position
   let high = -Infinity,
     far = 0
@@ -153,7 +148,6 @@ test('Only fully occluded iron leaves the street view. Mirrors retain the low-de
     // Turned balusters, round from every side.
     [closeCity, 140000],
     [underBridge, 104000],
-    [reflectedCity, 7600],
   ]) {
     const [left, right] = on(layer)
     assert.equal(left.geometry, right.geometry)
@@ -162,78 +156,24 @@ test('Only fully occluded iron leaves the street view. Mirrors retain the low-de
   }
 })
 
-test('DELZA walk · lamp culling preserves every offscreen caster and reflection', () => {
-  const scene = new T.Scene(),
-    update = bridgeLights(scene)
-  const rows = (layer) => scene.children.filter((m) => m.isInstancedMesh && m.layers.isEnabled(layer))
-  const eye = rows(closeCity),
-    sun = rows(lampShadow),
-    mirror = rows(reflectedCity)
-  const triangles = (meshes) => meshes.reduce((t, m) => t + (m.count * m.geometry.index.count) / 3, 0)
-  const keys = (meshes) =>
-    meshes
-      .flatMap((m) =>
-        Array.from(
-          { length: m.count },
-          (_, i) =>
-            m.geometry.id + ' ' + m.instanceMatrix.array.slice(16 * i + 12, 16 * i + 15).join(','),
-        ),
-      )
-      .sort()
-  const fixed = keys(mirror)
-  assert.equal(fixed.length, 56)
-  const camera = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
-  const frustum = new T.Frustum(),
-    matrix = new T.Matrix4()
-  const submit = () => {
-    camera.updateMatrixWorld()
-    frustum.setFromProjectionMatrix(
-      matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
-    )
-    update(camera.position, frustum)
-  }
-  const savings = []
-  camera.rotation.x = (14 * Math.PI) / 180
-  for (let i = 0; i <= 180; i++) {
-    const z = 5.75 - i / 16
-    camera.position.set(11.25, groundHeight(11.25, z) + 1.72, z)
-    submit()
-    assert.equal(
-      sun.reduce((sum, m) => sum + m.count, 0),
-      56,
-    )
-    assert.ok(triangles(eye) > 0)
-    savings.push(triangles(sun) - triangles(eye))
-  }
-  assert.ok(savings.sort((a, b) => a - b)[90] > 140000)
-  const all = keys(sun)
-  camera.rotation.set(Math.PI / 2, 0, 0)
-  submit()
-  assert.equal(triangles(eye), 0)
-  assert.deepEqual(keys(sun), all)
-  assert.deepEqual(keys(mirror), fixed)
-})
-
 test('Outer flanges follow the variable rib section and run into both abutments', () => {
   const ray = new T.Raycaster()
-  for (const layer of [underBridge, reflectedCity]) {
-    ray.layers.set(layer)
-    for (const x of [-railOffset + 0.13, railOffset - 0.13]) {
-      for (const z of [-53.74, -50.3, 0.01, 50.3, 53.74]) {
-        // Shoot towards each flange from 10 cm outside the nominal section.
-        const soffit = archSoffit(z)
-        const top = soffit + 1 + 0.42 * (z / 53.5) ** 2
-        for (const [y, sign] of [
-          [soffit, 1],
-          [top, -1],
-        ]) {
-          ray.set(bridgeVector(x, y - sign * 0.1, z), new T.Vector3(0, sign, 0))
-          const hits = ray.intersectObjects(on(layer), false)
-          assert.ok(
-            hits.some((h) => Math.abs(h.point.y - y) < 0.008),
-            [layer, x, y, z],
-          )
-        }
+  ray.layers.set(underBridge)
+  for (const x of [-railOffset + 0.13, railOffset - 0.13]) {
+    for (const z of [-53.74, -50.3, 0.01, 50.3, 53.74]) {
+      // Shoot towards each flange from 10 cm outside the nominal section.
+      const soffit = archSoffit(z)
+      const top = soffit + 1 + 0.42 * (z / 53.5) ** 2
+      for (const [y, sign] of [
+        [soffit, 1],
+        [top, -1],
+      ]) {
+        ray.set(bridgeVector(x, y - sign * 0.1, z), new T.Vector3(0, sign, 0))
+        const hits = ray.intersectObjects(on(underBridge), false)
+        assert.ok(
+          hits.some((h) => Math.abs(h.point.y - y) < 0.008),
+          [x, y, z],
+        )
       }
     }
   }
@@ -287,7 +227,7 @@ test('The two ends show transverse steel crosses behind the outside columns', ()
 test('The 28 actual lamp matrices follow the survey and both western plates', () => {
   const scene = new T.Scene()
   bridgeLights(scene)
-  const row = scene.children.find((o) => o.isInstancedMesh && o.layers.isEnabled(reflectedCity))
+  const row = scene.children.find((o) => o.isInstancedMesh && o.layers.isEnabled(closeCity))
   const matrix = new T.Matrix4(),
     west = new Map()
   assert.equal(row.count, 28)
@@ -413,21 +353,6 @@ test('The solid railing foot screens the terminal web below the open balusters',
       }
 })
 
-test('Walking sight lines shelter the web to u=16, retaining the original higher-view limit', () => {
-  const eye = new T.PerspectiveCamera()
-  for (const side of [-1, 1])
-    for (const [offset, height, visible] of [
-      [16, 2.099, false],
-      [16.01, 2.099, true],
-      [16, 2.101, true],
-    ]) {
-      eye.position.copy(bridgeVector(side * offset, ironDatum(0) + height, 0))
-      visibleIron(eye)
-      assert.equal(eye.layers.isEnabled(underBridge), visible)
-    }
-  assert.ok(-0.1 + (2.2 * (21.03 - 20.3)) / (21.03 - 16) < 0.22)
-})
-
 test('Both solid sills overlap the deck and reach the occlusion height', () => {
   const caster = new T.Raycaster()
   caster.layers.set(closeCity)
@@ -446,4 +371,15 @@ test('Both solid sills overlap the deck and reach the occlusion height', () => {
         hits.some((hit) => hit.point.y >= (Math.abs(b) <= 16 ? 1.07 : 1.02) && hit.point.y < 1.3),
       )
     }
+})
+
+test('The eye sees all of the iron, or the roadway hangs in the air', async () => {
+  const { seen } = await import('../src/app/seen.ts')
+  const eye = new T.Layers()
+  for (const layer of seen) eye.enable(layer)
+  for (const [key, layer] of castingLayers) {
+    const of = new T.Layers()
+    of.set(layer)
+    assert.ok(of.test(eye), key)
+  }
 })

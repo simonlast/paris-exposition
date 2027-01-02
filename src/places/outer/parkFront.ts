@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { basket, bunch, dark, drop, ivory, lace, shade, strokes } from './parkCarving.ts'
-import { noise } from './coaster.ts'
+import { noise } from '../../geometry/numbers.ts'
 import { rain, wear } from './wear.ts'
 import {
   awnings,

@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { turn } from '../marquetry/turns.ts'
 import { groundHeight, rad, type View } from '../world/model.ts'
-import { atOnce, roomToSend, sendTurn } from './pictures.ts'
+import { makeRoom } from './emptyRoom.ts'
+import { atOnce, roomToSend, sendBeside } from './pictures.ts'
 
 // Mirrors beside the visitor look back at things outside the opening view.
 // 20 m leaves 28 of 151 programs for later, one of which the bridge view needs.
@@ -74,8 +75,8 @@ export async function compileInTurns(
 }
 
 // Compile the surfaces of the opening view. The promise settles when they can
-// be drawn, with a function that compiles the others and sends the pictures. Call that after the first
-// frame: the driver works through its queue in order, and the first frame would
+// be drawn, with a function that compiles the others, says so, and sends the pictures. Call that after the
+// first frame: the driver works through its queue in order, and the first frame would
 // wait for programs it does not draw. A visitor who turns at once may wait for
 // one of them, but nobody waits for them all.
 export async function prepareSurfaces(
@@ -86,19 +87,20 @@ export async function prepareSurfaces(
 ) {
   if (!opening) {
     await renderer.compileAsync(scene, camera)
-    return async () => {}
+    return async (_made?: () => void) => {}
   }
   // A program also depends on the kind of target it draws to.
   const target = renderer.getRenderTarget()
   const { near, far } = sort(scene, opening)
   await compileInTurns(renderer, scene, camera, near)
-  return async () => {
+  return async (made?: () => void) => {
     const bound = renderer.getRenderTarget()
     renderer.setRenderTarget(target)
     const rest = compileInTurns(renderer, scene, camera, far, 8)
     renderer.setRenderTarget(bound)
     await rest
     await settle(renderer)
+    made?.()
     await sendPictures(renderer, scene)
   }
 }
@@ -133,8 +135,9 @@ async function settle(renderer: T.WebGLRenderer) {
   }
 }
 
-// The opening view sends the pictures it shows. Send the others one per frame, so
-// that a visitor who turns round does not wait for a wall of them at once.
+// The opening view sends the pictures it shows. Send the others beside what is drawn, so
+// that a visitor who turns round does not wait for a wall of them at once. One a frame took
+// 7.5 s for 204 of them, and what was in view sharpened no faster meanwhile.
 export function waitingPictures(renderer: T.WebGLRenderer, scene: T.Scene) {
   const known = renderer.properties as unknown as { get(o: object): Record<string, unknown> }
   const waiting = new Set<T.Texture>()
@@ -157,17 +160,20 @@ export function waitingPictures(renderer: T.WebGLRenderer, scene: T.Scene) {
   })
   return waiting
 }
+/** The browser sends four or more bytes a dot, however few the card keeps. */
+function sizeOf({ image, type }: T.Texture) {
+  const {
+    width = 1,
+    height = 1,
+    depth = 1,
+  } = image as { width?: number; height?: number; depth?: number }
+  return { row: (type === T.FloatType ? 16 : 4) * width * depth, height }
+}
 /** Send every picture before the first frame, as there is room. */
 export async function sendAhead(renderer: T.WebGLRenderer, scene: T.Scene) {
   for (const picture of waitingPictures(renderer, scene)) {
     const { image, format, type } = picture
-    const {
-      width = 1,
-      height = 1,
-      depth = 1,
-    } = image as { width?: number; height?: number; depth?: number }
-    // The browser sends four or more bytes a dot, however few the card keeps.
-    const row = (type === T.FloatType ? 16 : 4) * width * depth
+    const { row, height } = sizeOf(picture)
     const bitmap = typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap
     const plain = picture instanceof T.DataTexture && format === T.RGBAFormat && type === T.FloatType
     if (row * height > atOnce && !picture.mipmaps?.length && !picture.flipY && (bitmap || plain))
@@ -187,7 +193,7 @@ async function inStrips(renderer: T.WebGLRenderer, picture: T.Texture, row: numb
   // three.js makes the room, and nothing is told yet: the picture may be closed then.
   source.dataReady = false
   picture.onUpdate = null
-  renderer.initTexture(picture)
+  makeRoom(renderer, picture)
   const card = (properties.get(picture) as { __webglTexture: WebGLTexture }).__webglTexture
   const utils = new T.WebGLUtils(gl, renderer.extensions)
   const [kind, unit] = [utils.convert(format, colorSpace), utils.convert(type)] as number[]
@@ -211,9 +217,12 @@ async function inStrips(renderer: T.WebGLRenderer, picture: T.Texture, row: numb
   picture.onUpdate = onUpdate
   onUpdate?.(picture)
 }
-async function sendPictures(renderer: T.WebGLRenderer, scene: T.Scene) {
-  for (const picture of waitingPictures(renderer, scene)) {
-    await sendTurn()
-    renderer.initTexture(picture)
-  }
-}
+const sendPictures = (renderer: T.WebGLRenderer, scene: T.Scene) =>
+  sendBeside(
+    waitingPictures(renderer, scene),
+    (picture) => {
+      const { row, height } = sizeOf(picture)
+      return row * height
+    },
+    (picture) => renderer.initTexture(picture),
+  )

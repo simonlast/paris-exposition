@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { alike, lists, numbered, preprocess, toVulkan } from '../../src/marquetry/glsl.ts'
+import { readFileSync } from 'node:fs'
+import * as naga from 'naga-wasm'
+import glslang from '@webgpu/glslang/dist/node-devel/glslang.js'
+import { alike, lists, numbered, preprocess, toVulkan, whereCovered } from '../../src/marquetry/glsl.ts'
 
 test('macros and conditions are settled before anything else', () => {
   const text = preprocess(`#define TWO 2
@@ -230,4 +233,65 @@ void main(){lit=tone;gl_Position=view*turn*vec4(position,1.);}`,
   assert.match(text, /turn\[3\]=vec4\([^;]*reads_\[4\]\.x\+copy_\*reads_\[4\]\.y/)
   assert.match(text, /tone=vec4\([^;]*reads_\[5\]\.x/)
   assert.match(text, /copy_=uint\(gl_VertexIndex\)>>reads_\[16\]\.x/)
+})
+
+test('a single depth of a shadow map is read, whether it is compared before or after', async () => {
+  await naga.init(readFileSync(new URL(import.meta.resolve('naga-wasm/naga_bg.wasm'))))
+  const compiler = glslang()
+  const lone = `float lone(sampler2DShadow map,vec2 at){return texelFetch(map,ivec2(at)>>3,3).r;}`
+  const soft = `float soft(sampler2DShadow map,vec3 at){return texture(map,at);}`
+  for (const list of [
+    [lone, soft],
+    [soft, lone],
+  ]) {
+    const { stages } = toVulkan(
+      `#version 300 es
+in vec4 at;void main(){gl_Position=at;}`,
+      `#version 300 es
+precision highp float;
+uniform highp sampler2DShadow near;out vec4 color;
+${list.join('\n')}
+void main(){color=vec4(lone(near,vec2(9.))>.5 ? 1. : soft(near,vec3(.5)));}`,
+    )
+    const module = naga.parseSpirv(compiler.compileGLSL(stages[1], 'fragment'))
+    // It throws where a type is wrong.
+    assert.match(naga.writeWgsl(module, naga.validate(module)), /textureLoad\(near_t/)
+  }
+})
+
+// naga leaves `centroid` out without a word, and a sliver beside the middle of a dot glows.
+test('the card is asked for a colour where the triangle is covered, in both stages', async () => {
+  await naga.init(readFileSync(new URL(import.meta.resolve('naga-wasm/naga_bg.wasm'))))
+  const compiler = glslang()
+  const { stages } = toVulkan(
+    `#version 300 es
+in vec4 at;in vec3 paint;flat out int n;out vec2 plain;centroid out vec3 laid;centroid out mat2 both;out float one;
+void main(){n=1;plain=at.xy;laid=paint;both=mat2(at);one=at.x;gl_Position=at;}`,
+    `#version 300 es
+precision highp float;
+flat in int n;in vec2 plain;centroid in vec3 laid;centroid in mat2 both;centroid in float one;
+layout(location=0) out vec4 a;layout(location=1) out vec4 b;
+void main(){a=vec4(laid*float(n),1.);b=vec4(plain,both[0]*both[1]*one);}`,
+  )
+  const [first, second] = ['vertex', 'fragment'].map((stage, i) => {
+    const module = naga.parseSpirv(compiler.compileGLSL(stages[i], stage))
+    const made = whereCovered(naga.writeWgsl(module, naga.validate(module)), stages[i], stage)
+    // It is still WGSL that a card takes.
+    naga.validate(naga.parseWgsl(made))
+    return made
+  })
+  const covered = (text) =>
+    [...text.matchAll(/@location\((\d+)\) @interpolate\(perspective, centroid\)/g)]
+      .map((m) => m[1])
+      .sort()
+  // One of them says it in the second stage only.
+  assert.equal(covered(first).length, 4)
+  assert.deepEqual(covered(first), covered(second))
+  assert.match(first, /@interpolate\(flat/)
+  // What comes in from the shape and what goes out to the picture stay as they were.
+  assert.doesNotMatch(first.slice(first.indexOf('fn main(')), /centroid/)
+  assert.doesNotMatch(
+    second.slice(second.indexOf('struct FragmentOutput'), second.indexOf('fn main(')),
+    /centroid/,
+  )
 })

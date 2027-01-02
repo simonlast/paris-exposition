@@ -2,7 +2,9 @@ import { owned } from '../../marquetry/handed.ts'
 import type * as T from 'three'
 import stored, { later as whole } from 'virtual:shapes'
 import type { Answer, Order } from './build.worker.ts'
-import { jobs, later, needsFresh, receive, type Job, type Result } from './jobs.ts'
+import { jobs, later, needsFresh, receive, type Job } from './jobs.ts'
+import type { From, Result } from './result.ts'
+export type { From }
 import { probe } from '../../renderer/profiling.ts'
 import { neededAt, type Around } from './later.ts'
 import { unpack } from './pack.ts'
@@ -11,18 +13,15 @@ import { unpack } from './pack.ts'
 // unpack them while the pictures load, and build whatever has no file. Await
 // `unpacked` before promenade() and `done` before pavilions(), whose builders then
 // find their shapes ready. If a worker cannot start or a job fails, they build that
-// part themselves. With `around`, the place where the site opens, some work is left
-// for grow(), after the first view, and large shapes further off come as light
-// versions (src/renderer/later.ts).
+// part themselves. With `around`, the place where the site opens, large shapes further
+// off come as light versions (src/renderer/later.ts).
 /** Where the shapes of a job come from: a file and its place there, or done by the page. */
-export type From = { url: string; at: number } | { job: number }
 // Files name them by their place here.
 const every = [...jobs, ...later]
 export function openWorkshop(
   around?: Around,
-  // Other files than those that came with the build, and whether plants within arm's reach
-  // are wanted at once. Otherwise they grow with grow().
-  { files: stores = stored, plants = !around }: { files?: typeof stored; plants?: boolean } = {},
+  // Other files than those that came with the build.
+  { files: stores = stored }: { files?: typeof stored } = {},
 ) {
   const ready = new Set(stores.flatMap((file) => file.jobs))
   const files: { url: string; jobs?: number[]; whole?: number }[] = [
@@ -48,9 +47,8 @@ export function openWorkshop(
   let ring = () => {}
   const unpacked = new Promise<void>((resolve) => (ring = resolve))
   const waits = (_: Job, i: number) => !ready.has(i)
-  const queue = jobs.filter(waits)
-  const grown = later.filter((job) => waits(job, every.indexOf(job)))
-  if (plants) queue.unshift(...grown.splice(0))
+  // Those within arm's reach take longest.
+  const queue = [...later.filter((job) => waits(job, every.indexOf(job))), ...jobs.filter(waits)]
   const spare = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 1))
   // How often a worker that never answered may still be replaced.
   let chances = 4
@@ -127,12 +125,5 @@ export function openWorkshop(
   return {
     unpacked: stores.length ? Promise.race([unpacked, done]) : Promise.resolve(),
     done,
-    // The visitor is walking by now, so leave most cores to the picture.
-    async grow() {
-      await done
-      if (!grown.length) return
-      queue.push(...grown.splice(0))
-      await Promise.all([bench(), bench()])
-    },
   }
 }

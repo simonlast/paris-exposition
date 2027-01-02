@@ -67,7 +67,7 @@ layout 2 · shape 3 · art 4 · materials 3 · planting 2.5 · light 1.5 · beau
 7. Light on the lawn and lean-to is flatter and greyer than in 19.1
 8. Missing: clipped dark hedge behind the border, dark climber beside the shafts
 
-**Next:** The figure in front has no face, and arms that melt into the body. The photograph shows a face, arms at the sides and cut drapery.
+**Next:** The figure in front is computed from this photograph and three others. Her face, fingers, toes, back and the arm behind her are inferred, and close up her fist, her foot and the cloth behind her are still rough.
 
 ## A45593S
 
@@ -124,7 +124,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beau
 6. The flower border is thin and stalky at its near end instead of a dense low mound
 7. Both pylons lack the seated figure at the base
 
-**Next:** The mother and child look like pale plaster instead of dark, mottled bronze.
+**Next:** The hollyhocks are still a little lighter against the lawn than in the photograph.
 
 ## A45572S
 
@@ -473,7 +473,7 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beau
 6. The flower border under the hedge is a flat, even band of pale mint
 7. The recess on the upper right block is nearly black
 
-**Next:** The relief on the walls reads as a thin line drawing without a cut edge.
+**Next:** The mould lies flat on the wall. Its raised edges catch no light of their own.
 
 ## A47206S
 
@@ -867,7 +867,7 @@ layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2 · beauty 1
 6. Some bars of the great screen end in mid-air, and its scraps of glass look scattered
 7. The steps have too few and too regular stripes, and the ground is blank and cloudy. At the right an urn and a blank wall stand where the photograph has a dark doorway and a fuller fence
 
-**Next:** The marble is too smooth, and its drawing looks printed. The photograph's cut lines are crisp.
+**Next:** The thin outlines of the sheets are weaker than in the photograph.
 
 ## A45532S
 
@@ -948,7 +948,7 @@ layout 2.5 · shape 2 · art 3 · materials 3 · planting 2.5 · light 1.5 · be
 2. The two statues are smooth simplified dolls. The photograph shows draped figures with folds, a clear pose and a natural outline; the scene has egg-like heads and tube-shaped bodies.
 3. The background is wrong. The photograph has dark trees behind the posts, and the round tea pavilion stands large and clear before the tower; the scene has bare blocky buildings, few trees, extra beige roofs at the left and a smaller, lower pavilion.
 
-**Next:** The two statues are smooth and simple. The photograph shows draped figures with folds.
+**Next:** The figure with the bowl is smooth and simple. The photograph shows a draped figure with folds. The other one is computed from this photograph and three more (A45591S).
 
 ## A45568S
 

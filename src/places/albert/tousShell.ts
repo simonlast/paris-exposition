@@ -16,12 +16,12 @@ import {
   wall,
 } from './tousPlan.ts'
 
-export const ochre = 0xa89d8b
+export const ochre = 0xaa9d86
 export const concrete = 0xaea596
 // The undersides of the roofs, which every plate shows in deep shade.
 const soffit = 0x4b443b
 export const cement = 0xa8a396
-export const timber = 0x3d485e
+export const timber = 0x445272
 // Every opening of the plates shows dark walls behind it. Their exact colour is inferred.
 export const inside = 0x4d3f31
 const degrees = 180 / Math.PI
@@ -31,6 +31,8 @@ export const facing = (f: Form, a: P, b: P, fn: (length: number) => void) =>
   f.at(a[0], 0, a[1], Math.atan2(b[1] - a[1], b[0] - a[0]) * degrees, () => fn(span(a, b)))
 const flat = () => 0
 const even = () => 1
+// Half the width of a drip or a seam.
+const thin = 0.018
 export type Face = {
   low: number
   high: number
@@ -41,6 +43,10 @@ export type Face = {
   colour?: number
   lining?: number | false
   tone?: (x: number, y: number) => number
+  // Water from the flower boxes: where it runs down, from what height, and how dark.
+  drips?: readonly (readonly [x: number, top: number, dark: number])[]
+  // Heights at which a day's work of roughcast met the next.
+  seams?: readonly number[]
   // How much shorter the lining is at each end, so that linings meet in a corner.
   trim?: P
 }
@@ -54,12 +60,27 @@ export function straight(f: Form, a: P, b: P, face: Face) {
     thick = wall.thick,
     colour = ochre,
     lining = inside,
+    drips = [],
+    seams = [],
     trim = [0, 0],
   } = face
   facing(f, a, b, (w) => {
-    const outer: Skin = { f, curve: flat, tone: face.tone ?? even }
-    skin(outer, 'roughcast', colour, gap(0, w, low, high), [...gaps, ...bare])
-    f.use('roughcast', colour, 0.97)
+    const plain = face.tone ?? even
+    const tone = (x: number, y: number) => {
+      let k = plain(x, y)
+      for (const [at, top, dark] of drips)
+        if (Math.abs(x - at) < 1e-3 && y < top) k *= 1 - dark * (0.75 + 0.25 * Math.sin(3 * y + at))
+      for (const at of seams) if (Math.abs(y - at) < 1e-3) k *= 0.9
+      return k
+    }
+    const outer: Skin = { f, curve: flat, tone }
+    // Openings without height only cut the wall there, so that a thin line can have its own tone.
+    const cuts = [
+      ...drips.flatMap(([at, top]) => [gap(at - thin, at, top, top), gap(at, at + thin, top, top)]),
+      ...seams.flatMap((y) => [-1.6, 0, 1.6].map((k) => gap(0, w, y + k * thin, y + k * thin))),
+    ]
+    skin(outer, 'tyrol', colour, gap(0, w, low, high), [...gaps, ...bare, ...cuts])
+    f.use('tyrol', colour, 0.97)
     for (const g of gaps) border(outer, g, -thick, 0)
   })
   if (lining !== false)
@@ -141,7 +162,7 @@ export function shell(f: Form) {
 function lettering(f: Form, k = 1) {
   const w = letters.wide * k
   const { low, high } = letters
-  f.use('roughcast', ochre)
+  f.use('tyrol', ochre)
   f.slab(
     [
       [0, low],
@@ -171,6 +192,7 @@ function river(f: Form) {
     high: roof.under,
     gaps: [...openings.slice(1), ...holes],
     tone: rain(33, 0.18),
+    drips: [[slits[1][0] + 0.05 - west, slits[1][2] - 0.02, 0.5]],
     thick: 0.34,
   })
   straight(f, [east, south], [porch.east, south], {
@@ -178,6 +200,11 @@ function river(f: Form) {
     high: porch.roofs[0].under,
     gaps: [gap(0, 0.42, slits[0][2], slits[0][3])],
     tone: rain(34, 0.18),
+    drips: [
+      [0.04, slits[0][2] - 0.02, 0.25],
+      [0.39, slits[0][2] - 0.02, 0.55],
+    ],
+    seams: [1.7],
     trim: [0, 0.36],
     thick: 0.34,
   })
@@ -224,7 +251,7 @@ function porchWalls(f: Form) {
   })
   // Between the two roofs of the porch.
   const step = P.roofs[1]
-  f.use('roughcast', ochre)
+  f.use('tyrol', ochre)
   f.box(
     (east + step.east - 0.42) / 2,
     P.roofs[0].top,

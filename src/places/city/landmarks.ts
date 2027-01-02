@@ -2,6 +2,8 @@ import { Shape } from 'three'
 import { rise } from './countryside.ts'
 import { settle } from './frame.ts'
 import { Finish, Mass } from './mass.ts'
+import { pontDeLAlma } from './pontAlma.ts'
+import { pontDesInvalides } from './pontInvalides.ts'
 
 const stone = 0xd6c7ab,
   pale = 0xe4d7be,
@@ -79,107 +81,9 @@ export function leftBank(m: Mass) {
   })
 }
 
-// Pointed stone bridges west of the exhibition. Segmental arches between
-// cutwaters, a projecting cornice and a pierced parapet.
-function arches(
-  m: Mass,
-  length: number,
-  count: number,
-  pier: number,
-  deck: number,
-  top: number,
-  crown: number,
-  tint: number,
-  // Footways and parapets. They stop where the quays begin.
-  run = length + 12,
-  // Where the middle of the footways lies, and where a quay cuts the masonry off.
-  middle = 0,
-  end = length / 2 + 6,
-  paved = true,
-) {
-  const span = (length - pier * (count - 1)) / count
-  const face = new Shape()
-  const a = -length / 2
-  face.moveTo(a - 6, -9.5)
-  face.lineTo(a, -9.5)
-  for (let i = 0; i < count; i++) {
-    const left = a + i * (span + pier)
-    const rise = crown + 7.2,
-      r = (span * span) / (8 * rise) + rise / 2
-    for (let j = 0; j <= 14; j++) {
-      const x = Math.min(left + (j / 14) * span, end),
-        d = x - left - span / 2
-      face.lineTo(x, crown - r + Math.sqrt(r * r - d * d))
-      if (x === end) break
-    }
-    if (left + span > end) break
-    face.lineTo(left + span, -9.5)
-    if (i < count - 1) face.lineTo(left + span + pier, -9.5)
-  }
-  // The masonry ends under the setts, well below their surface.
-  if (end > length / 2) face.lineTo(end, -9.5)
-  face.lineTo(end, top - 0.3)
-  face.lineTo(a - 6, top - 0.3)
-  m.slab(face, 0, deck, tint)
-  // Stone setts between two paved footways.
-  if (paved) m.box(middle, top - 0.1, 0, run, 0.14, deck * 0.62, 0x8d8a84)
-  for (const s of [-1, 1]) m.box(middle, top - 0.1, s * deck * 0.405, run, 0.28, deck * 0.19, 0xb3aa9a)
-  for (const s of [-1, 1]) {
-    // Voussoirs drawn as a slightly proud ring.
-    for (let i = 0; i < count; i++) {
-      const left = a + i * (span + pier)
-      const rise = crown + 7.2,
-        r = (span * span) / (8 * rise) + rise / 2
-      const arc = (j: number): [number, number, number] => {
-        const d = (j / 14 - 0.5) * span
-        return [left + span / 2 + d, crown - r + Math.sqrt(r * r - d * d) + 0.42, s * (deck / 2 + 0.05)]
-      }
-      for (let j = 0; j < 14; j++)
-        if (arc(j + 1)[0] < end) m.beam(arc(j), arc(j + 1), 0.85, pale, Finish.stone)
-    }
-    for (let i = 1; i < count; i++) {
-      const x = a + i * (span + pier) - pier / 2
-      m.turned(
-        x,
-        s * (deck / 2),
-        [
-          [pier * 0.56, -9.5],
-          [pier * 0.56, -4.4],
-          [pier * 0.62, -4.1],
-          [pier * 0.62, -3.7],
-          [0.4, -2.6],
-        ],
-        10,
-        tint,
-      )
-      m.box(x, -3.4, s * (deck / 2 + 0.35), pier * 0.55, top + 3.3, 1.1, stone)
-      m.box(x, top - 0.5, s * (deck / 2 + 0.4), pier * 0.8, 1.7, 1.8, pale)
-    }
-    m.box(middle, top - 0.5, s * (deck / 2 + 0.2), run, 0.42, 1.1, pale)
-    m.box(middle, top - 0.08, s * (deck / 2), run, 0.24, 0.5, stone)
-    m.box(middle, top + 0.86, s * (deck / 2), run, 0.2, 0.52, pale)
-    const posts = Math.round(run / 0.62)
-    for (let i = 0; i < posts; i++) {
-      const x = middle + (i + 0.5) * 0.62 - run / 2
-      m.box(x, top + 0.14, s * (deck / 2), i % 10 ? 0.2 : 0.6, 0.74, i % 10 ? 0.2 : 0.46, stone)
-    }
-  }
-}
 export function westBridges(m: Mass) {
-  // Pont des Invalides, 1855: four arches. PH2641 records the allegories
-  // on the middle pier, here a silhouette only.
-  // D-117_0024, from the air on 9 October 1925, gives the axis within a metre and the
-  // blocks of the parapet over the piers, 36.3 m apart. The straight-down plate of May
-  // agrees once its scale, 2 % too large, is taken off. The last arch runs in under the
-  // deck of the left bank, and the balustrades end at the parapet of the quay.
-  m.at(-228.1, 0, 27.4, 83.87, () => {
-    // Its road with two tram tracks (A-144_0024) is ground, see landscape.ts.
-    arches(m, 141.6, 4, 3.6, 17.2, -0.14, -2, 0xc6b699, 124.36, -10.72, 62, false)
-    for (const s of [-1, 1]) m.figure(0, -3, s * 10.4, 3.6, pale)
-  })
-  // Pont de l'Alma, 1856: three wide arches. A soldier of the Crimean war, 5 m tall, stood
-  // before each pier. They are left out until they can be carved after the surviving ones.
-  m.at(-868, 0, 86.8, 88, () => arches(m, 122, 3, 5, 19.4, 0.05, -1.6, 0xc9bb9f))
+  pontDesInvalides(m)
+  pontDeLAlma(m)
 }
 
 export function rightBank(m: Mass) {

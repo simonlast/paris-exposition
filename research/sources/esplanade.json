@@ -83,12 +83,18 @@
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-dragon-colour.webp",
+   "sculpture/asie-fret-mid-colour.webp",
    "sculpture/asie-fret-mid-normal.webp",
    "sculpture/asie-fret-mid-shade.webp",
+   "sculpture/asie-fret-colour.webp",
    "sculpture/asie-fret-normal.webp",
    "sculpture/asie-fret-shade.webp",
-   "sculpture/asie-fret-wide-normal.webp",
-   "sculpture/asie-fret-wide-shade.webp",
+   "sculpture/asie-fret-left-colour.webp",
+   "sculpture/asie-fret-left-normal.webp",
+   "sculpture/asie-fret-right-colour.webp",
+   "sculpture/asie-fret-right-normal.webp",
+   "sculpture/asie-fret-left-shade.webp",
+   "sculpture/asie-fret-right-shade.webp",
    "sculpture/asie-porch-middle-normal.webp",
    "sculpture/asie-porch-middle-shade.webp",
    "sculpture/asie-porch-middle-colour.webp",
@@ -124,12 +130,18 @@
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-dragon-colour.webp",
+   "sculpture/asie-fret-mid-colour.webp",
    "sculpture/asie-fret-mid-normal.webp",
    "sculpture/asie-fret-mid-shade.webp",
+   "sculpture/asie-fret-colour.webp",
    "sculpture/asie-fret-normal.webp",
    "sculpture/asie-fret-shade.webp",
-   "sculpture/asie-fret-wide-normal.webp",
-   "sculpture/asie-fret-wide-shade.webp",
+   "sculpture/asie-fret-left-colour.webp",
+   "sculpture/asie-fret-left-normal.webp",
+   "sculpture/asie-fret-right-colour.webp",
+   "sculpture/asie-fret-right-normal.webp",
+   "sculpture/asie-fret-left-shade.webp",
+   "sculpture/asie-fret-right-shade.webp",
    "sculpture/asie-porch-middle-normal.webp",
    "sculpture/asie-porch-middle-shade.webp",
    "sculpture/asie-porch-middle-colour.webp",
@@ -165,12 +177,18 @@
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-dragon-colour.webp",
+   "sculpture/asie-fret-mid-colour.webp",
    "sculpture/asie-fret-mid-normal.webp",
    "sculpture/asie-fret-mid-shade.webp",
+   "sculpture/asie-fret-colour.webp",
    "sculpture/asie-fret-normal.webp",
    "sculpture/asie-fret-shade.webp",
-   "sculpture/asie-fret-wide-normal.webp",
-   "sculpture/asie-fret-wide-shade.webp",
+   "sculpture/asie-fret-left-colour.webp",
+   "sculpture/asie-fret-left-normal.webp",
+   "sculpture/asie-fret-right-colour.webp",
+   "sculpture/asie-fret-right-normal.webp",
+   "sculpture/asie-fret-left-shade.webp",
+   "sculpture/asie-fret-right-shade.webp",
    "sculpture/asie-porch-middle-normal.webp",
    "sculpture/asie-porch-middle-shade.webp",
    "sculpture/asie-porch-middle-colour.webp",
@@ -208,12 +226,18 @@
    "sculpture/asie-dragon-normal.webp",
    "sculpture/asie-dragon-shade.webp",
    "sculpture/asie-dragon-colour.webp",
+   "sculpture/asie-fret-mid-colour.webp",
    "sculpture/asie-fret-mid-normal.webp",
    "sculpture/asie-fret-mid-shade.webp",
+   "sculpture/asie-fret-colour.webp",
    "sculpture/asie-fret-normal.webp",
    "sculpture/asie-fret-shade.webp",
-   "sculpture/asie-fret-wide-normal.webp",
-   "sculpture/asie-fret-wide-shade.webp",
+   "sculpture/asie-fret-left-colour.webp",
+   "sculpture/asie-fret-left-normal.webp",
+   "sculpture/asie-fret-right-colour.webp",
+   "sculpture/asie-fret-right-normal.webp",
+   "sculpture/asie-fret-left-shade.webp",
+   "sculpture/asie-fret-right-shade.webp",
    "sculpture/asie-porch-middle-normal.webp",
    "sculpture/asie-porch-middle-shade.webp",
    "sculpture/asie-porch-middle-colour.webp",
@@ -309,7 +333,8 @@
   "files": [
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
-   "sculpture/lambert-mother-shade.webp"
+   "sculpture/lambert-mother-shade.webp",
+   "sculpture/lambert-mother-tone.webp"
   ]
  },
  "A45594S": {
@@ -1359,6 +1384,24 @@
    "mural-transports"
   ]
  },
+ "anny-body": {
+  "type": "scan",
+  "title": "Anny, an open measured body model",
+  "maker": "NAVER LABS Europe",
+  "date": "2025",
+  "archive": "GitHub, naver/anny",
+  "link": "https://github.com/naver/anny",
+  "licence": "Apache 2.0",
+  "colour": false,
+  "shows": "Hands, feet, face, seat and thighs of a measured adult, fitted to the points that the 1937 photograph of the Lambert garden bronze shows. Also the head, foot and hand of the draped woman across the way, on points read in the photographs of 1925.",
+  "supports": [
+   "garden-lambert"
+  ],
+  "files": [
+   "sculpture/lambert-mother.bin",
+   "sculpture/lambert-woman.bin"
+  ]
+ },
  "bernard-danse-marble": {
   "type": "photograph",
   "title": "La Danse, marble by Joseph Bernard, 1911 to 1913",
@@ -1651,7 +1694,8 @@
   "files": [
    "sculpture/lambert-mother.bin",
    "sculpture/lambert-mother-normal.webp",
-   "sculpture/lambert-mother-shade.webp"
+   "sculpture/lambert-mother-shade.webp",
+   "sculpture/lambert-mother-tone.webp"
   ]
  },
  "pop-00158873": {

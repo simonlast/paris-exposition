@@ -8,6 +8,8 @@ export const origin = { x: 208.9, z: -214.55, bearing: 22.1 }
 
 export const eave = 7.2
 export const attic = 8.55
+// The low wall over the cut corners at the ends, and the blocks on it (A45409S).
+export const low = { wall: 7.97, block: 8.2 }
 export const level = { sill: 0.5, plinth: 1.35, belt: 4.85, marble: 5.45 }
 // Half the outline from the portal to the back. The other half mirrors it.
 export const east: Point[] = [
@@ -59,26 +61,37 @@ export const near: readonly (readonly [number, number, number, number])[] = [
 ]
 
 // The garden at the east end and the portico of Saint-Pons marble behind it (R36 and R36bis),
-// from the plan and the cameras of A45409S and A45410S.
+// from the plan and the cameras of A45409S, A45410S and A45606S.
 export const portico = {
   left: 43.3,
   right: 62.9,
   front: -12.0,
   back: -14.75,
-  edge: -11.5,
-  floor: 0.92,
-  ledge: 1.42,
-  head: 2.76,
+  // From A45606S, which looks along the front.
+  floor: 0.95,
+  ledge: 1.43,
+  head: 3.13,
   top: 5.1,
-  piers: [43.65, 45.55, 60.65, 62.55],
-  columns: [0, 1, 2, 3, 4, 5].map((k) => 47.7 + 2.16 * k),
-  eave: 1.5,
-}
+  doors: [
+    [43.92, 44.9],
+    [61.3, 62.28],
+  ],
+  stands: [45.51, ...[0, 1, 2, 3, 4, 5].map((k) => 47.7 + 2.16 * k), 60.69],
+  steps: { from: 43.72, tread: 0.345 },
+  planters: [
+    [42.4, 43.72],
+    [45.3, 51.98],
+    [54.0, 60.9],
+    [62.48, 63.6],
+  ],
+  block: [51.98, 53.07],
+} as const
 export const brick = {
   z: -14.6,
-  high: 2.3,
+  // Its top is 1.1 m over the eye of A45409S.
+  high: 3.17,
   runs: [
-    [33.7, 43.3],
+    [32.4, 43.3],
     [62.9, 69.8],
   ] as readonly Point[],
 }
@@ -90,7 +103,8 @@ export const parterre = {
   z: -6.0,
   cages: [0, 1, 2, 3, 4].map((k) => 46.1 + 3.65 * k),
 }
-export const pot = { x: 39.5, z: 0.6 }
+// At the head of the hedge: its block, and the rim over the ground.
+export const pot = { x: 40.5, z: 1.12, foot: 1.15, rim: 1.8 }
 // Trunks on plan VI, then height, turn and breadth of the crown.
 export const trees: readonly (readonly [number, number, number, number, number])[] = [
   [-22.3, 9.2, 14.2, 0.4, 0.8],
@@ -180,20 +194,47 @@ const across: readonly Point[] = [
 ]
 export const avenue = [...kerbside, ...across].map(([x, z], i) => {
   const r = (i * 0.618) % 1
+  // Behind the garden of the birds they close up into a wall of upright tufts, dark between them.
+  // Its skyline in A45409S begins at the roof, two trees in, and climbs to the right.
+  const closed = x > 230 && x < 264
+  // Right behind the marble portico their leaves begin over its roof, as in A45606S.
+  const over = i < kerbside.length && x > 255 && x < 275
+  const skyline = z > -224 ? { 231.6: 17.4, 236.4: 16.8, 241: 16.8, 246: 15, 250.6: 13 }[x] : undefined
   return {
     x,
     z,
-    height: 14.4 + 2.8 * r,
-    angle: (i * 2.4) % 6.283,
-    width: 0.72 + 0.16 * ((i * 0.37) % 1),
-    within: true,
+    height: skyline ?? 14.4 + 2.8 * r,
+    // This one is turned until no leaf of its lowest bough comes through the ceiling of the portico.
+    angle: x === 260.5 ? 3.42 : (i * 2.4) % 6.283,
+    width: 0.72 + 0.16 * ((i * 0.37) % 1) + (x === 231.6 ? -0.25 : closed ? 0.05 : 0),
+    ...(closed && !over ? { tufted: true } : { within: !closed }),
+    ...(over && { high: true }),
   }
 })
+// Three old trees on the landings of the flight into the garden of the birds, solid round trunks
+// 60 cm thick on plan VI. The first hangs into A45409S and A45410S from the left, bough by bough
+// as in tools/plants/hangingElm.mjs. A-144_0025 has the three as one closed canopy. The kind of the
+// other two is inferred from the first.
+export const elms = [
+  {
+    x: 247.8,
+    z: -194.3,
+    height: 15.96,
+    angle: 0,
+    width: 1,
+    traced: 4 as const,
+    exact: true,
+    seen: true,
+  },
+  { x: 246, z: -189.8, height: 16.2, angle: 1.3, width: 0.86, elm: true },
+  { x: 244.7, z: -186.5, height: 15.2, angle: 4.1, width: 0.9, elm: true },
+]
 // Edging, grass and hedge between the garden and the gravel square by the river, across the feet
 // of A45409S.
-export const strip = { left: 41.4, right: 66, border: -0.88, lawn: -0.63, hedge: 0.5, end: 1.22 }
+export const strip = { left: 40.25, right: 66, border: -0.88, lawn: -0.63, hedge: 0.5, end: 1.22 }
+// It ends against the cheeks of the middle door.
 export const kerb = {
-  x: 41.2,
+  x: 40.05,
   runs: [
     [-11.7, -7.25],
     [-4.55, -0.3],
@@ -232,6 +273,39 @@ export const vin = {
     [69.6, 0.4, 20],
   ] as readonly (readonly [number, number, number])[],
 }
+// The garden rises to the pavilion: with the camera of A45409S its brick kerb stands .25 m over the beds,
+// and the gravel behind the kerb lies level with the doors. The beds stay level here, so that the
+// path climbs between their end and the kerb, in 3.5 m where the slope was longer.
+export const slope = {
+  // Between the cheeks of the middle door the path runs up to the steps.
+  gap: [-7.2, -4.6],
+  kerb: 0.25,
+  court: 0.42,
+  foot: 43.55,
+  west: 33.2,
+  south: 1.3,
+  north: -14.5,
+}
+const ease = (t: number) => {
+  const c = Math.min(1, Math.max(0, t))
+  return c * c * (3 - 2 * c)
+}
+export function villeRise(u: number, v: number) {
+  const { kerb: low, court, foot, west, south, north } = slope
+  if (u > foot || u < west || v < north - 0.1 || v > south + 2.6) return 0
+  const climb = u > kerb.x ? low * ease((foot - u) / (foot - kerb.x)) : low
+  // Behind the bricks it is a step, on the lawn beside them it runs through.
+  const step = v < -0.3 ? 0.05 : 1.3
+  const way = v > slope.gap[0] && v < slope.gap[1]
+  if (way) return climb * ease((u - west) / 2)
+  const flat = climb + (court - low) * ease((kerb.x - u) / step)
+  return flat * ease((u - west) / 2) * (1 - ease((v - south) / 2.6))
+}
+export function villeHeight(x: number, z: number) {
+  const a = (origin.bearing * Math.PI) / 180
+  const [dx, dz] = [x - origin.x, z - origin.z]
+  return villeRise(dx * Math.cos(a) + dz * Math.sin(a), dz * Math.cos(a) - dx * Math.sin(a))
+}
 export function villeHit(x: number, z: number, pad: number) {
   const [u, v] = [Math.abs(x), z]
   if (u < 8 + pad && v < portal.front + pad && v > portal.back - pad) return true
@@ -247,9 +321,9 @@ export function villeHit(x: number, z: number, pad: number) {
     return true
   if (urns.some(([a, b]) => Math.abs(x - a) < 1.1 + pad && Math.abs(z - b) < 0.75 + pad)) return true
   if (
-    x > portico.left - 1.7 - pad &&
-    x < portico.right + 1.7 + pad &&
-    z < portico.front + 1.5 + pad &&
+    x > portico.planters[0][0] - pad &&
+    x < portico.planters[3][1] + pad &&
+    z < portico.front + 1.32 + pad &&
     z > portico.back - 0.3 - pad
   )
     return true

@@ -1,17 +1,17 @@
 # The bourgeois house and the village fountain
 
-Plot 120 H of the French village, between the inn and the weaver's house: a bay of three windows over blue tiles, a steep timbered gable with an oval window, flat brown tiles, a porch and a hall two floors high. The octagonal fountain stands before it on the square. Code in `src/places/albert/bourgeois*.ts` and `src/places/albert/fontaine.ts`, all measures in `bourgeoisPlan.ts`.
+Plot 120 H of the French village, between the inn and the weaver's house: a bay of three windows over blue tiles, a steep timbered gable with an oval window, flat grey tiles, a porch and a hall two floors high. The octagonal fountain stands before it on the square. Code in `src/places/albert/bourgeois*.ts` and `src/places/albert/fontaine.ts`, all measures in `bourgeoisPlan.ts`.
 
 ## Sources
 
-| Source                                                                                                                                    | Shows                                                      |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [A45441](../../public/photos/A45441.jpg) and A45436X, June 1925, in colour                                                                | Bay, gable, roofs, bench; the square with the fountain      |
-| A45619S and A45620S, July 1925, in colour                                                                                                 | West side, porch, fountain in front of the inn              |
-| [A45613S](../../public/photos/A45613S.jpg) and A47989S, July and September 1925, in colour                                              | The river side: tiles, shutters, stable door, terrace, upper room with a flower box |
-| Ministry notice [00159196](https://pop.culture.gouv.fr/notice/memoire/00159196), link only                                                | Porch, upper window, the inn beside it                     |
-| Ministry notice [00159197](https://pop.culture.gouv.fr/notice/memoire/00159197), link only                                                | The hall, looking to the bay                               |
-| Furnished plan of the village houses, measuring only                                                                                      | Walls, porch, doors, stair, furniture, bench and fountain   |
+| Source                                                                                     | Shows                                                                               |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [A45441](../../public/photos/A45441.jpg) and A45436X, June 1925, in colour                 | Bay, gable, roofs, bench; the square with the fountain                              |
+| A45619S and A45620S, July 1925, in colour                                                  | West side, porch, fountain in front of the inn                                      |
+| [A45613S](../../public/photos/A45613S.jpg) and A47989S, July and September 1925, in colour | The river side: tiles, shutters, stable door, terrace, upper room with a flower box |
+| Ministry notice [00159196](https://pop.culture.gouv.fr/notice/memoire/00159196), link only | Porch, upper window, the inn beside it                                              |
+| Ministry notice [00159197](https://pop.culture.gouv.fr/notice/memoire/00159197), link only | The hall, looking to the bay                                                        |
+| Furnished plan of the village houses, measuring only                                       | Walls, porch, doors, stair, furniture, bench and fountain                           |
 
 ## How it was measured
 

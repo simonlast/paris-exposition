@@ -7,18 +7,36 @@ import type { Shape } from './store.ts'
  * radius, all as the shape has them.
  */
 export type Bends = (x: number, y: number, z: number, radius: number) => number
-/** A shape set somewhere, as the card wants to know it. */
-export type Stood = Copy & {
-  /** Three rows of four numbers that place it. */
-  rows: ArrayLike<number>
-  /** By how much it is stretched here at most. */
-  most: number
+/** Copies of a shape that stand one after the other in a list of places, as the card wants to know them. */
+export type Stood = {
+  shape: Shape
+  /** The list. Each copy begins with three rows of four numbers that place it. */
+  data: Float32Array
+  /** Where the first one begins, and how many numbers lie from one to the next. */
+  from: number
+  step: number
+  many: number
+  /** The row of the first one in the table of places, less than nought where each takes five. */
+  base: number
   moves?: number
   bends?: Bends
-  /** Whether it may ever stand elsewhere (`move`). */
+  /** Whether it is made of many small loose parts, as leaves are. */
+  massed?: boolean
+  /** Whether views have it finer or rougher than others (`asSeen` in store.ts), which a shadow does not go by. */
+  rough?: boolean
+  /** Whether they may ever stand elsewhere (`move`). */
   travels?: boolean
+  /** The number of the thing that they are. */
+  item: number
 }
-/** The same with what is needed to look at it from the processor. */
+/** By how much what these three rows place is stretched at most. */
+export function stretchOf(rows: ArrayLike<number>, at: number) {
+  let most = 0
+  for (let c = at; c < at + 3; c++)
+    most = Math.max(most, Math.sqrt(rows[c] ** 2 + rows[c + 4] ** 2 + rows[c + 8] ** 2))
+  return most
+}
+/** A shape set somewhere, with what is needed to look at it from the processor. */
 export type Placed = Copy & {
   box: T.Box3
   place: ArrayLike<number>
@@ -56,6 +74,33 @@ export function boxMoved(box: T.Box3, { elements: m }: T.Matrix4, to: T.Box3) {
     end(m[2], m[6], m[10], m[14], false),
   )
   return to
+}
+/** The box round some copies of one, each moved as `boxMoved` does. */
+export function boxOfCopies({ min, max }: T.Box3, m: ArrayLike<number>, copies: number[]) {
+  const low = [Infinity, Infinity, Infinity],
+    high = [-Infinity, -Infinity, -Infinity]
+  const { x: ax, y: ay, z: az } = min,
+    { x: bx, y: by, z: bz } = max
+  if (!(bx < ax || by < ay || bz < az))
+    for (let k = 0; k < 3; k++) {
+      let lo = Infinity,
+        hi = -Infinity
+      for (const i of copies) {
+        const a = m[16 * i + k],
+          b = m[16 * i + 4 + k],
+          c = m[16 * i + 8 + k],
+          d = m[16 * i + 12 + k]
+        const least =
+          (a > 0 ? ax * a : bx * a) + (b > 0 ? ay * b : by * b) + (c > 0 ? az * c : bz * c) + d
+        const most =
+          (a > 0 ? bx * a : ax * a) + (b > 0 ? by * b : ay * b) + (c > 0 ? bz * c : az * c) + d
+        if (least < lo) lo = least
+        if (most > hi) hi = most
+      }
+      low[k] = lo
+      high[k] = hi
+    }
+  return new T.Box3(new T.Vector3(...low), new T.Vector3(...high))
 }
 export function placedAt(place: T.Matrix4, shape: Shape, base: number, box: T.Box3): Placed {
   const { x, y, z } = new T.Vector3().setFromMatrixScale(place)

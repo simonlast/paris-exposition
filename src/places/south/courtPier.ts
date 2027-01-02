@@ -4,7 +4,7 @@
 import * as T from 'three'
 import { ExtrudeGeometry, Path, Shape } from 'three'
 import { both } from '../../kit/kit.ts'
-import { fuse, hewn, painted, sheet, slab } from '../../kit/southKit.ts'
+import { ease, fuse, hewn, painted, sheet, slab } from '../../kit/southKit.ts'
 import lace from './courtLace.json' with { type: 'json' }
 import { yard } from './courtSites.ts'
 
@@ -178,18 +178,48 @@ export function dado(w: number) {
     [0.276, 1.314, low],
     [0.276, floor, low],
   )
+  // The stone is tan beside the plaster, with brown clouds that grow toward the foot, runs of rust
+  // under the arms of the rail and fine upright joints (A46179S). The place of each cloud is ours.
+  const arms = [-1.083, 1.083, 0.11 - w / 2, w / 2 - 0.11]
+  const wave = (x: number, y: number) =>
+    Math.sin(x * 2.3 + 1.6 * Math.sin(y * 3.1)) * Math.sin(y * 4.7 + 1.3 * Math.sin(x * 1.7)) +
+    0.6 * Math.sin(x * 6.1 + 2 * Math.sin(y * 5.3)) * Math.sin(y * 9.7 - x * 2.9) +
+    0.45 * Math.sin(x * 13.7 + 2.3 * Math.sin(y * 11)) * Math.sin(y * 19 + x * 4.1)
+  const soiled = (tone: number, x: number, y: number, z: number) => {
+    const depth = ease(1.9, floor, y),
+      cloud = ease(-0.9, 1.3, wave(x, y)) * (0.35 + 0.65 * depth)
+    let rust = 0
+    for (const arm of arms) {
+      const off = Math.abs(x - arm - 0.02 * Math.sin(y * 21)),
+        fall = 1.6 - y
+      if (fall > -0.03) rust = Math.max(rust, ease(0.09 + 0.1 * fall, 0, off) * ease(0.75, 0, fall))
+    }
+    const foot = ease(floor + 0.12, floor, y),
+      dark = 1 - (z < 0.09 ? 0 : 0.4 + 0.22 * cloud + 0.22 * rust + 0.14 * foot),
+      warm = 1 - (z < 0.09 ? 0 : 0.09 + 0.1 * cloud + 0.17 * rust + 0.03 * foot)
+    const c = new T.Color(tone)
+    return c.setRGB(c.r * dark, c.g * dark * (0.4 + 0.6 * warm), c.b * dark * warm * warm).getHex()
+  }
+  // Joints of the long slabs, a hair wide.
+  const slabs = Math.max(1, Math.round(w / 1.7))
   const parts: T.BufferGeometry[] = []
   for (let i = 0; i + 1 < section.length; i++) {
     const [z0, y0, tone] = section[i + 1],
-      [z1, y1] = section[i]
+      [z1, y1] = section[i],
+      tall = y1 - y0
     parts.push(
       sheet(
-        6,
-        1,
-        (u, v) => [(u - 0.5) * w, y0 + v * (y1 - y0), z0 + v * (z1 - z0)],
-        () => tone,
+        z0 < 0.08 ? 6 : Math.round(w / 0.075),
+        Math.max(1, Math.round(tall / 0.075)),
+        (u, v) => [(u - 0.5) * w, y0 + v * tall, z0 + v * (z1 - z0)],
+        (x, y, z) => soiled(tone, x, y, z),
       ),
     )
+    if (z0 === z1 && tall > 0.1)
+      for (let k = 1; k < slabs; k++)
+        parts.push(
+          slab((k / slabs - 0.5) * w + (i % 2 ? 0.4 : 0), y0, z0 - 0.004, 0.004, tall, 0.0092, 0xb09f86),
+        )
   }
   return fuse(...parts)
 }

@@ -53,7 +53,18 @@ import {
 import { origin as rouxSpitz, rouxSpitzHit } from './rouxSpitzPlan.ts'
 import { suisseHit } from './suissePlan.ts'
 import { origin as line, overLine } from './quayLinePlan.ts'
-import { origin as ville, avenue as villeAvenue, trees as villeTrees, villeHit } from './villePlan.ts'
+import {
+  origin as ville,
+  avenue as villeAvenue,
+  elms as villeElms,
+  trees as villeTrees,
+  villeHeight,
+  villeHit,
+} from './villePlan.ts'
+import { earth, home, inValley, valleyHit, valleyTrees } from '../../world/sunkenGarden.ts'
+import { byOratory, oratoireHit, oratory } from '../../world/oratory.ts'
+import { byReims, reims, reimsHit, tall } from '../../world/reims.ts'
+import { asturienneHit, asturiennePlace, byAsturienne } from '../../world/asturienne.ts'
 import { turquieHit } from './turquiePlan.ts'
 import { trees as slavTrees, yougoslavieHit } from './yougoslaviePlan.ts'
 // x, z place each building's own origin, bearing turns its +z clockwise.
@@ -91,6 +102,15 @@ export const outer = {
   Morancé: morance,
   // The garden of the nurserymen Moser beside it, number 43 of the same plan.
   Moser: moser,
+  // The house of the Home du Jour, G 78 on plan VII, and the sunken garden round it.
+  'Home du Jour': home,
+  'Vallée suisse': { x: 0, z: 0, bearing: 0 },
+  // The Alsatian oratory, G 80, by plan VII and A47139.
+  Oratoire: oratory,
+  // The zinc pavilion of the Asturienne des Mines behind the drive, by plan VI and A47889.
+  Asturienne: asturiennePlace,
+  // The mausoleum of Champagne on its mound beside it, by plan VI and A47891.
+  Mausolée: reims,
   // The garden by Ploquin between the club and the Ville de Paris, on the axis of the club.
   Ploquin: ploquin,
   // The stepped fountain at the end of its axis, R48.
@@ -184,6 +204,10 @@ export const outerPlots: Record<string, keyof typeof outer> = {
   '96': 'Morancé',
   '43m': 'Moser',
   '97b': 'Ploquin',
+  '78g': 'Home du Jour',
+  '80g': 'Oratoire',
+  '42r': 'Asturienne',
+  '42a': 'Mausolée',
   '95': 'Roux-Spitz',
   '97': 'Club',
   '106': 'Tourisme',
@@ -291,6 +315,25 @@ export const bretagne = {
     inner: 1.32,
     post: { l: -19.27, r: -18.77, z0: 0.98, z1: 1.7, top: 1.87 },
     parapet: { end: -21.26, deep: 0.4, top: 1.77, cross: 1.7 },
+  },
+  // The tea terrace between the house and the bakery's oven, a step above the walk.
+  terrace: {
+    floor: [
+      [17.05, -19.4],
+      [17.05, -23.87],
+      [16.8, -23.87],
+      [16.8, -25.3],
+      [17.05, -25.3],
+      [17.05, -31.05],
+      [12.6, -31.05],
+      [12.6, -24.85],
+      [8.45, -24.85],
+      [8.45, -21.9],
+      [12, -22.2],
+    ] as [number, number][],
+    high: 0.4,
+    edge: 16.8,
+    step: { l: -25.3, r: -23.87, out: 17.16 },
   },
   sign: { x: -17.55, arm: 4.63 },
   // Low netting round the turf, on the road and on the village street (A47993, A48000). Neither
@@ -432,6 +475,7 @@ const near = (line: readonly (readonly [number, number])[], u: number, v: number
   )
 // Walking limits, in metres of each building's own frame.
 export function outerHit(ref: string, x: number, z: number, pad: number) {
+  if (ref === '78g') return valleyHit(x, z, pad)
   if (ref === '136') return quayHit(x, z, pad)
   if (ref === '33')
     return presseHit(x - outer['Restaurant de la Presse'].x, z - outer['Restaurant de la Presse'].z, pad)
@@ -488,6 +532,9 @@ export function outerHit(ref: string, x: number, z: number, pad: number) {
   if (ref === '80') return greceHit(u, v, pad)
   if (ref === '81') return suisseHit(u, v, pad)
   if (ref === '86') return yougoslavieHit(u, v, pad)
+  if (ref === '80g') return oratoireHit(u, v, pad)
+  if (ref === '42r') return asturienneHit(u, v, pad)
+  if (ref === '42a') return reimsHit(u, v, pad)
   if (ref === '106') {
     const tight = Math.max(0, pad - 0.28)
     const foot = (x: number, z: number, w: number, d: number) =>
@@ -705,6 +752,8 @@ export function outerClearing(x: number, z: number) {
       v = (z - Z) * Math.cos(a) - (x - X) * Math.sin(a)
     if (u > -2 && u < 32 && v > -5.5 && v < 14) return true
   }
+  // The sunken garden round the Home du Jour, whose trees are listed below.
+  if (inValley(x, z) || byOratory(x, z) || byAsturienne(x, z) || byReims(x, z)) return true
   // The round basin before the Commissariat général and the bed that rings it.
   if (Math.hypot(x + 164.83, z + 148.3) < 4.6) return true
   // The terrace and court of the architects' club, whose trees are listed below too.
@@ -770,8 +819,7 @@ export function outerClearing(x: number, z: number) {
 // The first rises through the round eye of its roof. Its bare trunk is in
 // oldTree.ts, and `lift` sets the crown on top of it. The others follow the
 // crowns in the photographs and the rows of today, with heights inferred.
-const clubSpot = (u: number, v: number) => {
-  const { x, z, bearing } = outer.Club
+const spot = ({ x, z, bearing }: { x: number; z: number; bearing: number }, u: number, v: number) => {
   const a = (bearing * Math.PI) / 180
   return { x: x + u * Math.cos(a) - v * Math.sin(a), z: z + u * Math.sin(a) + v * Math.cos(a) }
 }
@@ -785,8 +833,34 @@ export const outerTrees: {
   lift?: number
   forked?: boolean
   seen?: boolean
+  bare?: boolean
   within?: boolean
+  exact?: boolean
+  traced?: 2 | 4 | 9 | 10
+  elm?: boolean
+  round?: boolean
+  high?: boolean
 }[] = [
+  // On the bare stem before the mausoleum. Turned, like the one beside it in northTrees.ts, until
+  // the tower stands free in A47891.
+  {
+    ...spot(outer.Mausolée, tall.x, tall.z),
+    height: 14.5,
+    angle: 5.5,
+    width: 0.6,
+    lift: tall.high - 0.35,
+    high: true,
+    seen: true,
+  },
+  ...valleyTrees.map(([x, z], i) => ({
+    x,
+    z,
+    height: 14 + ((i * 7) % 5),
+    angle: i * 2.4,
+    // The fourth hangs over the right edge of A45450 only, clear of the front.
+    width: i === 3 ? 0.52 : 0.72,
+    lift: earth(x, z),
+  })),
   ...[
     { x: 2.87, z: -4.2, height: 13.4, angle: 0.7, width: 1.55, lift: 9.1 },
     // Three trunks fixed by two photographs each, in rows that still stand. The
@@ -820,6 +894,22 @@ export const outerTrees: {
   { x: -168.2, z: -164.7, height: 22, angle: 2.6, width: 0.62 },
   { x: -180.5, z: -150, height: 24, angle: 5.7, width: 0.55 },
   { x: -171.2, z: -148.7, height: 25, angle: 1.9, width: 0.5 },
+  // The dark forked chestnut on the lawn behind Spain, by its foot and fork in A45637. Its form is
+  // that of the one by Monaco's fountain, turned so that the low bough goes to the right as seen.
+  { x: -164.65, z: -113.73, height: 16.41, angle: 4.785, width: 1, exact: true, traced: 2 },
+  // The old chestnut before the Alsatian oratory, limb by limb from A47139. Plan VII has its ring 1.7 m
+  // farther back, but in the plate the low fence passes behind the trunk.
+  {
+    x: -230.63,
+    z: -142.62,
+    height: 16.41,
+    angle: 0,
+    width: 1,
+    exact: true,
+    seen: true,
+    bare: true,
+    traced: 10,
+  },
   // The planes of the Quai d'Orsay outside the gate. The first four on each side
   // stand where A45693S shows their feet, good to 2 m in depth. The rest, the
   // three behind the fence and all heights are estimates.
@@ -870,6 +960,7 @@ export const outerTrees: {
     }
   }),
   ...villeAvenue,
+  ...villeElms,
   // In the garden of Moser, by A45406S.
   ...moserTrunks.map(([u, v, height, angle, width, lean], i) => ({
     x: moser.x + u,
@@ -898,12 +989,14 @@ export const outerTrees: {
         width: [0.62, 0.6, 0.6, 1, 0.75][i],
       }
     }),
-  // Round the Maison d'Alsace: the young chestnut before its great window
-  // (A45704S), then the last tree of the avenue's walk and the row of the quay (A-144_0024).
+  // Before the great window of the Maison d'Alsace, the young chestnut of A48012, limb by limb. Its
+  // foot is where the lines of sight of A48012 and A45706S cross. Its height is inferred.
+  { x: -293.52, z: -50.26, height: 8.54, width: 1, angle: 0, exact: true, traced: 9 as const },
+  // Round the house, the last tree of the
+  // avenue's walk and the row of the quay (A-144_0024).
   // West of x -281 the rows of the avenue are in src/places/gates/albertTrees.ts, from the plans.
   ...(
     [
-      [-10.42, 4.2, 10.2, 4.4, 0.5],
       [16.8, 28.9, 16, 2.1, 0.92],
       ...[-41, -33, -25, -17, -9, -1, 7, 15, 23, 31].map((v, i) => [
         -21.5 - (i % 2) * 0.6,
@@ -995,10 +1088,11 @@ export const outerTrees: {
     }
   }),
   // Round the architects' club: the forked chestnut on the terrace, grown to its own form and
-  // turned with the house, then the chestnut by the right porch, and the court trees of plan VI. Two beyond the court and the last
-  // three stand by eye, for the leaves that close both sides of A45607S.
+  // turned with the house, then the chestnut by the right porch, and the court trees of plan VI. The last
+  // three stand by eye, for the leaves that close both sides of A45607S. Those by the zinc pavilion are
+  // in northTrees.ts: A47889 shows the ground before its door free.
   {
-    ...clubSpot(forked.x, forked.z),
+    ...spot(outer.Club, forked.x, forked.z),
     height: (14.5 * 10.5) / 12.9,
     angle: (-outer.Club.bearing * Math.PI) / 180,
     width: 1,
@@ -1013,15 +1107,12 @@ export const outerTrees: {
       [-12.05, -12, 24.4, 4.6, 0.75],
       [-15.4, -11.3, 24, 1.3, 0.75],
       [-16.9, -16.1, 25, 5.4, 0.78],
-      [-21.3, -11.4, 23.5, 3.3, 0.78],
-      [-25.8, -8.6, 25, 0.9, 0.85],
-      [-30.6, -5.2, 24, 4.2, 0.85],
       [16.2, 1.2, 21, 4.1, 0.8],
       [17.6, 12, 17, 0.4, 0.95],
       [18.6, 18.6, 16.4, 2.4, 0.9],
     ] as [number, number, number, number, number, number?][]
   ).map(([u, v, height, angle, width, lift]) => ({
-    ...clubSpot(u, v),
+    ...spot(outer.Club, u, v),
     height,
     angle,
     width,
@@ -1103,11 +1194,23 @@ function breizHeight(u: number, v: number) {
   const { nosing, tread: deep, rise: up, count: steps, out, inner, parapet, post } = bretagne.stoop
   if (u > -out && u < 0.9 && v < nosing && v > (u < -inner ? post.l - 0.13 : parapet.end))
     return up * Math.min(u < -inner ? 2 : steps, 1 + Math.floor((nosing - v) / deep))
+  const { floor, high, edge, step } = bretagne.terrace
+  if (u > 8.4 && v < -19.4 && v > -31.1) {
+    if (u >= edge && u < step.out && v > step.l && v < step.r) return high / 2
+    let inside = false
+    floor.forEach(([a, b], i) => {
+      const [c, d] = floor[(i + 1) % floor.length]
+      if (b > v !== d > v && u < ((c - a) * (v - b)) / (d - b) + a) inside = !inside
+    })
+    return inside ? high : 0
+  }
   const { first, tread, rise, count } = bretagne.steps
   if (u < first || u > 8.4 || v < -0.1 || v > 1.74) return 0
   return rise * Math.min(count, 1 + Math.floor((u - first) / tread))
 }
 export function gardenHeight(x: number, z: number) {
+  const court = villeHeight(x, z)
+  if (court) return court
   if (x < -429 && x > -455 && z < -36 && z > -60) {
     const { x: X, z: Z, bearing } = outer.Bretagne
     const a = (bearing * Math.PI) / 180

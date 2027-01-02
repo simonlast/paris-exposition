@@ -91,14 +91,20 @@ test('British topiary clears the return and the sill vessels meet their stems', 
       'Foot misses soil ' + i,
     )
     assert.ok(pot.length >= 3, 'Missing sill vessel components')
+    // The left chest stands turned by 40 degrees. Measure in its own frame.
+    const own = new T.Matrix4()
+      .makeRotationY(sites[i][0] < 0 ? (40 * Math.PI) / 180 : 0)
+      .multiply(new T.Matrix4().makeTranslation(-foot.x, 0, -foot.z))
     const rim = new T.Box3()
     for (const { g, m } of pot)
-      for (const t of triangles(g, m)) for (const p of [t.a, t.b, t.c]) rim.expandByPoint(p)
+      for (const t of triangles(g, m))
+        for (const p of [t.a, t.b, t.c]) rim.expandByPoint(p.clone().applyMatrix4(own))
     // The rigid vessels need no wind margin. Include a 5 mm gap at
     // the splayed reveal and the screen behind the plants.
     rim.expandByScalar(0.005)
     for (const { g, m, box } of parts)
-      if (g.type === 'BufferGeometry' && box.intersectsBox(rim))
-        for (const t of triangles(g, m)) assert.ok(!rim.intersectsTriangle(t), 'Pot against return ' + i)
+      if (g.type === 'BufferGeometry' && box.clone().applyMatrix4(own).intersectsBox(rim))
+        for (const t of triangles(g, own.clone().multiply(m)))
+          assert.ok(!rim.intersectsTriangle(t), 'Pot against return ' + i)
   }
 })

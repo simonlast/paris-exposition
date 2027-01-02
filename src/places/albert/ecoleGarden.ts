@@ -24,19 +24,19 @@ export function ecoleGarden() {
       }),
     )
   }
-  // Bay or laurel, cut to a loose cone.
+  // Bay or laurel, cut to a slim, loose cone.
   for (const [x, z] of shrubs)
     shorn(
       x,
       rise + terrace.floor + 0.25,
       z,
       [
-        [0.14, 0],
-        [0.33, 0.16],
-        [0.34, 0.4],
-        [0.2, 0.95],
-        [0.06, 1.38],
-        [0, 1.45],
+        [0.1, 0],
+        [0.21, 0.14],
+        [0.225, 0.4],
+        [0.14, 0.95],
+        [0.045, 1.33],
+        [0, 1.4],
       ],
       0.3,
       true,

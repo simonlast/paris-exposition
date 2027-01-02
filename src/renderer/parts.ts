@@ -1,5 +1,7 @@
 // Large pictures on their way to the card, a part a frame.
 import * as T from 'three'
+import { makeRoom } from './emptyRoom.ts'
+import type { Plain } from './halved.ts'
 
 /**
  * How much of a picture a frame may send, in pixels: 4 MB. A browser hands pictures over
@@ -9,7 +11,7 @@ export const portion = 1 << 20
 
 /** A picture on its way. */
 export type Load = {
-  image: ImageBitmap
+  image: ImageBitmap | Plain
   width: number
   height: number
   colour: boolean
@@ -58,7 +60,8 @@ export function carrier(renderer: T.WebGLRenderer) {
     const target = new T.WebGLRenderTarget(width, height, {
       colorSpace: T.SRGBColorSpace,
       minFilter: T.LinearMipmapLinearFilter,
-      generateMipmaps: true,
+      // By hand below. three.js would do it twice, first before anything is drawn.
+      generateMipmaps: false,
       depthBuffer: false,
     })
     const [bound, face, size] = [
@@ -70,13 +73,15 @@ export function carrier(renderer: T.WebGLRenderer) {
     renderer.setRenderTarget(target)
     renderer.render(sheet, eye)
     renderer.setRenderTarget(bound, face, size)
+    state.bindTexture(gl.TEXTURE_2D, cardOf(target.texture))
+    gl.generateMipmap(gl.TEXTURE_2D)
     sheet.material.uniforms.plain.value = null
     return target
   }
 
   /** Make room for a picture. `colour` says that its numbers are colours. */
-  function start(image: ImageBitmap, colour: boolean): Load {
-    const plain = new T.Texture(image)
+  function start(image: ImageBitmap | Plain, colour: boolean): Load {
+    const plain = new T.Texture<any>(image)
     plain.flipY = false
     if (colour) {
       plain.generateMipmaps = false
@@ -84,7 +89,7 @@ export function carrier(renderer: T.WebGLRenderer) {
     }
     plain.source.dataReady = false
     plain.needsUpdate = true
-    renderer.initTexture(plain)
+    makeRoom(renderer, plain)
     const { width, height } = image
     return { image, width, height, colour, row: 0, plain }
   }
@@ -97,9 +102,14 @@ export function carrier(renderer: T.WebGLRenderer) {
     state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
     state.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
     state.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
-    state.pixelStorei(gl.UNPACK_SKIP_ROWS, row)
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, width, rows, gl.RGBA, gl.UNSIGNED_BYTE, image)
-    state.pixelStorei(gl.UNPACK_SKIP_ROWS, 0)
+    const [kind, one] = [gl.RGBA, gl.UNSIGNED_BYTE]
+    if ('data' in image)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, width, rows, kind, one, image.data, 4 * width * row)
+    else {
+      state.pixelStorei(gl.UNPACK_SKIP_ROWS, row)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, width, rows, kind, one, image)
+      state.pixelStorei(gl.UNPACK_SKIP_ROWS, 0)
+    }
     load.row += rows
     return load.row >= height
   }

@@ -67,7 +67,14 @@ export const gains = (row, cast) =>
 // Simon let these six panels in with their faults on 23 December 2026: whole dancers carved from
 // Bernard's plaster, in place of flat, cut-off ones. For these only, and only while the row's
 // `excepted` names the present shape. The check keeps naming them until they pass.
-const excepted = /^bernard-(round-)?(left|middle|right)$/
+// The mother and child of the Lambert garden joined them on 27 December 2026: Simon saw it beside
+// the photograph of 1937, was told what the critic still refused, and chose "Yes, put it live".
+// The Limoges peacock and Lambert's draped woman followed on 28 December 2026: asked whether both may
+// stand in their gardens although they fail this check, Simon chose "Yes, both, and keep improving".
+// Moser's gilded faun came in the same day. Told that he was waiting for an answer, Simon wrote: "Stop
+// asking me questions unless you're truly stuck. I expect you to make these decisions … Keep shipping".
+const excepted =
+  /^(bernard-(round-)?(left|middle|right)|lambert-mother|lambert-woman|limoges-peacock|moser-faun)$/
 export const except = (cast, row, shape) => excepted.test(cast) && !!shape && row?.excepted === shape
 
 // Each fault is one line that says what to do about it.

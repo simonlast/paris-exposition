@@ -52,6 +52,10 @@ import { greceLevel } from '../places/outer/grecePlan.ts'
 import { yougoslavieLevel } from '../places/outer/yougoslaviePlan.ts'
 import { ussrLevel } from '../places/outer/ussrPlan.ts'
 import { moserFloorAt } from '../places/outer/moserPlan.ts'
+import { inValley, valleyHeight } from './sunkenGarden.ts'
+import { byOratory, oratoryHeight } from './oratory.ts'
+import { byReims, reimsHeight } from './reims.ts'
+import { asturienneHeight, byAsturienne } from './asturienne.ts'
 import { gardenHeight, orsayHit, outer } from '../places/outer/plan.ts'
 import { fenceHit } from '../places/gates/fencePlan.ts'
 import { africa } from '../places/albert/africaPlan.ts'
@@ -634,6 +638,10 @@ export function groundHeight(x: number, z: number) {
     const level = espagneLevel((x - X) * c + (z - Z) * s, (z - Z) * c - (x - X) * s)
     if (level > 0) return level
   }
+  if (byReims(x, z)) return reimsHeight(x, z)
+  if (byAsturienne(x, z)) return asturienneHeight(x, z)
+  if (byOratory(x, z)) return oratoryHeight(x, z) || (inValley(x, z) ? valleyHeight(x, z) : 0)
+  if (inValley(x, z)) return valleyHeight(x, z)
   const sunk = moserFloorAt(x, z)
   if (sunk < 0) return sunk
   if (x > 108 && x < 168 && z > -240 && z < -170) {
@@ -831,10 +839,15 @@ export function groundHeight(x: number, z: number) {
   const curb = Math.max(0, Math.min(1, (Math.abs(x) - 6.28) / 0.2))
   return edge * (deck(x, z) + 0.044 + 0.13 * curb)
 }
+// Each step of a visitor asks this of every building around.
+const turns = new WeakMap<object, { c: number; s: number }>()
+function turned(p: { rot: number }) {
+  let found = turns.get(p)
+  if (!found) turns.set(p, (found = { c: Math.cos(p.rot * rad), s: Math.sin(p.rot * rad) }))
+  return found
+}
 export function inside(p: Place | (typeof pylons)[number], x: number, z: number, pad = 0.45) {
-  const a = p.rot * rad,
-    c = Math.cos(a),
-    s = Math.sin(a)
+  const { c, s } = turned(p)
   const dx = Math.abs((x - p.x) * c + (z - p.z) * s),
     dz = Math.abs((z - p.z) * c - (x - p.x) * s)
   const inBounds = dx < p.w / 2 + pad && dz < p.d / 2 + pad

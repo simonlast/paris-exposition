@@ -626,5 +626,5 @@ export function eleganceGarden() {
   thicket('foliage', [10.2, -20.5], [10.2, -1], 34, { size: 0.5, depth: 0.7 })
   thicket('foliage', [-9.15, -4.9], [-9.15, -0.8], 22, { size: 0.75, depth: 0.5, uneven: 0.4 })
   thicket('foliage', [-9.15, -20.6], [-9.15, -16.6], 20, { size: 0.75, depth: 0.5, uneven: 0.4 })
-  thicket('laurel', [9, -24.5], [6, -25.5], 7, { size: 1.3, depth: 1.2, uneven: 0.4 })
+  thicket('screen', [9, -24.5], [6, -25.5], 7, { size: 1.25, depth: 1.2, uneven: 0.4 })
 }

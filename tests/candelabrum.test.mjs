@@ -1,4 +1,4 @@
-import { parisLight } from '../src/light/parisLight.ts'
+import { parisLight } from '../tools/light/photoHours.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { quayPipe } from '../src/places/quays/quayPipe.ts'
@@ -10,7 +10,7 @@ import { lampCentres, lampSeat } from '../src/places/bridge/bridgeIron.ts'
 import { groundHeight, rad } from '../src/world/model.ts'
 import { bridgePoint, railOffset } from '../src/archive/surveys/bridgeSurvey.ts'
 import { ordinaryScale } from '../src/world/bridgeLamps.ts'
-import { closeCity, reflectedCity } from '../src/kit/kit.ts'
+import { closeCity } from '../src/kit/kit.ts'
 
 function closed(geometry) {
   const { position, normal } = geometry.attributes
@@ -60,14 +60,12 @@ function rolCamera() {
 test('Rol 751 · finial and three visible side lanterns of the SW standard', () => {
   const scene = new T.Scene()
   bridgeCandelabra(scene)
-  const lamps = scene.children.filter((o) => o.isLOD)
+  const lamps = scene.children.filter((o) => o.layers.isEnabled(closeCity))
   assert.equal(lamps.length, 4)
   const lamp = lamps.find((o) => o.position.x < 0 && o.position.z > 0)
   const camera = rolCamera()
   scene.updateMatrixWorld()
-  lamp.update(camera)
-  assert.equal(lamp.getCurrentLevel(), 1)
-  const [, metal, glass] = lamp.levels[1].object.children
+  const [, metal, glass] = lamp.children
   // Measure from generated vertices, in the 1175 × 1920 crop at 6420,1090.
   const project = (mesh) => {
     const v = mesh.geometry.attributes.position
@@ -88,21 +86,18 @@ test('Rol 751 · finial and three visible side lanterns of the SW standard', () 
   const front = lower.filter(([x]) => x > 540 && x < 685)
   const frontTop = Math.min(...front.map(([, y]) => y))
   assert.ok(Math.abs(frontTop - 480) < 30)
-  // The southwest has independent geometry. Each reflection must use the
-  // coarse mesh of the corresponding casting, including the other three.
-  for (const level of lamp.levels) for (const part of level.object.children) closed(part.geometry)
-  assert.notEqual(
-    lamp.levels[2].object.children[1].geometry,
-    lamps[0].levels[2].object.children[1].geometry,
-  )
-  const mirrors = scene.children.filter((o) => o.layers.isEnabled(reflectedCity))
+  // The southwest has independent geometry. The water shows the very
+  // same lamps.
+  for (const part of lamp.children) closed(part.geometry)
+  assert.notEqual(lamp.children[1].geometry, lamps[0].children[1].geometry)
+  const mirrors = scene.children.filter((o) => o.layers.isEnabled(closeCity))
   assert.equal(mirrors.length, 4)
   for (const mirror of mirrors) {
     const matching = lamps.find((o) => o.position.equals(mirror.position))
     assert.ok(mirror.matrixWorld.equals(matching.matrixWorld))
     const seat = candelabraSeats.find((p) => Math.abs(p.z - mirror.position.z) < 0.001)
-    for (const { object } of matching.levels) {
-      const mesh = object.children[0],
+    for (const { children } of [matching, mirror]) {
+      const mesh = children[0],
         pos = mesh.geometry.attributes.position
       const p = new T.Vector3()
       let floor = Infinity
@@ -116,8 +111,6 @@ test('Rol 751 · finial and three visible side lanterns of the SW standard', () 
       }
       assert.ok(Math.abs(floor - 1.205) < 1e-5)
     }
-    assert.equal(mirror.children[1].geometry, matching.levels[2].object.children[1].geometry)
-    assert.ok(!mirror.children[1].layers.isEnabled(closeCity))
   }
 })
 
@@ -126,7 +119,9 @@ test('Rol 751 · narrow corner panes framed in metal at every distance', () => {
   const ray = new T.Raycaster()
   const scene = new T.Scene()
   bridgeCandelabra(scene)
-  const sw = scene.children.find((o) => o.isLOD && o.position.x < 0 && o.position.z > 0)
+  const sw = scene.children.find(
+    (o) => o.layers.isEnabled(closeCity) && o.position.x < 0 && o.position.z > 0,
+  )
   for (const big of [true, false])
     for (const level of [0, 1, 2]) {
       const g = standard(big, level)
@@ -229,7 +224,7 @@ test('Rol 751 · the table follows the quay, with a recessed throat and two dist
     copies = []
   bridgeCandelabra(scene, copies)
   scene.updateMatrixWorld()
-  assert.equal(copies.length, 4)
+  assert.equal(copies.length, 1)
   const [table] = copies
   for (const copy of copies) {
     assert.equal(copy.geometry, table.geometry)
@@ -322,15 +317,15 @@ test('Principal lamps · no glazing bar projects through the groove above the ri
     }
 })
 
-test('Corner lamps share the glass at each density and retain the independent SW bronze', () => {
+test('Corner lamps share the glass and retain the independent SW bronze', () => {
   const scene = new T.Scene()
   bridgeCandelabra(scene)
-  const lamps = scene.children.filter((o) => o.isLOD)
-  const sw = lamps.find((o) => o.position.x < 0 && o.position.z > 0)
-  for (const [i, { object }] of sw.levels.entries()) {
-    const [, metal, glass] = object.children
-    for (const lamp of lamps) assert.ok(lamp.levels[i].object.children[2].geometry === glass.geometry)
-    const [, soloMetal, soloGlass] = standard(true, 2 - i, true).children
+  {
+    const lamps = scene.children
+    const sw = lamps.find((o) => o.position.x < 0 && o.position.z > 0)
+    const [, metal, glass] = sw.children
+    for (const lamp of lamps) assert.ok(lamp.children[2].geometry === glass.geometry)
+    const [, soloMetal, soloGlass] = standard(true, 2, true).children
     for (const [assembled, solo] of [
       [metal, soloMetal],
       [glass, soloGlass],
@@ -348,11 +343,12 @@ test('Corner lamps share the glass at each density and retain the independent SW
 test('Rol 751 · main globe lies between the eave, the belt and the basket lip', () => {
   const scene = new T.Scene()
   bridgeCandelabra(scene)
-  const sw = scene.children.find((o) => o.isLOD && o.position.x < 0 && o.position.z > 0)
+  const sw = scene.children.find(
+    (o) => o.layers.isEnabled(closeCity) && o.position.x < 0 && o.position.z > 0,
+  )
   const camera = rolCamera()
   scene.updateMatrixWorld()
-  sw.update(camera)
-  const [, metal, glass] = sw.levels[sw.getCurrentLevel()].object.children
+  const [, metal, glass] = sw.children
   const ray = new T.Raycaster()
   ray.layers.set(closeCity)
   // The wide lower panes and the taller pressed faces must both stay clear.
@@ -382,23 +378,19 @@ test('Rol 751 · main globe lies between the eave, the belt and the basket lip',
 
 // A direct build and the scene assembled before a worker reply must use
 // identical slots. Do not silently regenerate a second copy of the glass.
-test('Every corner and its reflection retain the reserved density slots', () => {
-  const slots = Array.from({ length: 9 }, () => new T.BufferGeometry())
+test('Every corner lamp takes the reserved shapes, for the eye and the water', () => {
+  const slots = Array.from({ length: 3 }, () => new T.BufferGeometry())
   const scene = new T.Scene()
   bridgeCandelabra(scene, [], slots)
-  assert.equal(scene.children.length, 8)
-  assert.equal(scene.children.filter((o) => o.isLOD).length, 4)
+  assert.equal(scene.children.length, 4)
   for (const lamp of scene.children) {
     const sw = lamp.position.x < 0 && lamp.position.z > 0
-    const groups = lamp.isLOD ? lamp.levels.map((l) => l.object) : [lamp]
-    assert.equal(groups.length, lamp.isLOD ? 3 : 1)
-    for (const [i, group] of groups.entries()) {
-      const level = lamp.isLOD ? 2 - i : 0
-      const [, metal, glass] = group.children
-      assert.ok(metal.geometry === slots[3 * level + Number(sw)])
-      assert.ok(glass.geometry === slots[3 * level + 2])
-      assert.equal(glass.material.transparent, true)
-      assert.equal(metal.castShadow, lamp.isLOD === true)
-    }
+    for (const layer of [closeCity]) assert.ok(lamp.layers.isEnabled(layer))
+    const [, metal, glass] = lamp.children
+    assert.ok(metal.geometry === slots[Number(sw)])
+    assert.ok(glass.geometry === slots[2])
+    // Solid to the card, so that it is drawn in pieces.
+    assert.equal(glass.material.transparent, false)
+    assert.equal(metal.castShadow, true)
   }
 })

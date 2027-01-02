@@ -1,4 +1,4 @@
-import { button, icon } from './icons'
+import { button, icon } from '../archive/icons'
 export const shell = `
 <header>
  <button id="brand" aria-label="Paris 1925, return to the entrance">Paris 1925</button>
@@ -6,16 +6,18 @@ export const shell = `
 </header>
 <main id="explore">
  <h1 id="title"></h1>
+ <button id="tourBtn">${icon('Play', 16)} Guided tour</button>
  <div id="stick" aria-label="Walk"><i></i></div>
 </main>
 <section id="pair" hidden>
  <div id="frame"><img id="original" alt="" decoding="sync" draggable="false"></div>
+ <div id="held" aria-hidden="true"></div>
  <div id="wait" role="status" aria-label="Loading"></div>
+ <button id="openNotes" aria-controls="notes" hidden>Notes</button>
  ${button('closePair', 'Close', 'X')}
  <footer>
-  <div>${button('previousPlate', 'Previous photograph', 'ChevronLeft')}<h2 id="historical"></h2>${button('otherPlate', 'Next photograph', 'ChevronRight')}</div>
+  <h2 id="historical"></h2>
   <small id="pairCredit"></small>
-  <div id="pairTools"><button id="openNotes" aria-controls="notes" hidden>Notes</button><button id="fromHere">Go here ${icon('ArrowRight', 16)}</button></div>
  </footer>
  <aside id="notes" aria-label="Notes" tabindex="-1" hidden></aside>
 </section>

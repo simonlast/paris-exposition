@@ -16,7 +16,7 @@ A sign is a drawing of its own letters. No font and no shared alphabet comes clo
 
 Fetch the museum's 2,000 pixel copy before you say that a word cannot be read. The house number of the toy village, the workshop glass of the diamond cutters and the SOUVENIRS board were all legible there. Lay a sign flat from two plates when you can: a camera fitted to one plate alone put JUMEAU in two different places.
 
-Pavilions built off the main thread (`src/places/south/`, `src/places/cours/`) cannot hang signs. Put theirs in `src/kit/signs/places.ts`. Letters that stand free in the air, such as RUHLMANN on the roof, use `solid` alone, since there is no wall to darken.
+Pavilions built off the main thread (`src/places/south/`, `src/places/cours/`) cannot hang signs. Put theirs in `src/kit/signs/places.ts`. Take the place and the size of the wall, board or box from the plan file of the pavilion, never as numbers of your own: Goldscheider's front moved in December, and the letters of its boxes stayed 43 cm behind in the air. `npm run test:slow -- signsRest` looks behind every letter of the finished fair. Letters that stand free in the air, such as RUHLMANN on the roof, use `solid` alone, since there is no wall to darken.
 
 ## Test pieces
 

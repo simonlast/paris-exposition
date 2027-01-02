@@ -9,7 +9,6 @@ import { britishLamp } from './britain/lamp.ts'
 import { delicesFinish } from './quays/delices.ts'
 import { carnationFinish } from '../plants/carnations.ts'
 import { bowFinish } from './quays/bowSeat.ts'
-import { canopyFinish } from '../renderer/canopy.ts'
 import { wireMaterial } from '../kit/wire.ts'
 import { britishBanners } from './britain/banners.ts'
 import { britishCrown } from './britain/crown.ts'
@@ -22,10 +21,13 @@ import { bridgeLights } from './bridge/bridgeLights'
 import { coursLaReine } from './cours/index.ts'
 import { italianPavilion } from './italy/index.ts'
 import { flushing } from '../kit/kit'
+import { packScene } from '../renderer/packScene.ts'
 import { hangPaintings } from '../kit/paintings.ts'
 import { vitrailHall } from './vitrail/gallery.ts'
 import { probe } from '../renderer/profiling'
 import { paintedStone } from '../renderer/paintedStone.ts'
+import { roomFinish } from '../renderer/roomFinish.ts'
+import { drawTogether } from '../renderer/seeThrough.ts'
 import { facadeFinish } from '../renderer/facade.ts'
 import { pylon } from './bridge/pylon'
 import { gantPanes } from './gant/gantDisplay'
@@ -58,7 +60,7 @@ export function* promenade(
   probe?.mark?.('bridge')
   yield
   const capitalMeshes: T.Mesh[] = []
-  const updateLamps = bridgeLights(scene, capitalMeshes, lamps)
+  bridgeLights(scene, capitalMeshes, lamps)
   probe?.mark?.('lamps')
   yield
   const first = scene.children.length
@@ -68,11 +70,11 @@ export function* promenade(
   const landing = quay(scene, finishes.limestone, finishes.landingSky)
   probe?.mark?.('quay')
   yield
-  const selectStreet = yield* street(scene, finishes)
+  yield* street(scene, finishes)
   probe?.mark?.('arcades')
   yield
   probe?.end()
-  return { updateLamps, selectStreet, landing, capitalMeshes, first }
+  return { landing, capitalMeshes, first }
 }
 
 // The offline sky integrator needs the same seeded construction order as a walk.
@@ -116,7 +118,7 @@ export function* pavilions(
   yield
   pomoneGarden(scene, finishes.limestone, finishes.galerie)
   yield
-  pomone(scene, { ...finishes, stucco: finishes.limestone }, leaves.atlas)
+  pomone(scene, { ...finishes, stucco: finishes.limestone })
   probe?.mark?.('Pomone')
   yield
   life()
@@ -126,17 +128,9 @@ export function* pavilions(
   probe?.mark?.('furniture')
   yield
   const advanceGrove = yield* landscape(scene, leaves, finishes.bank, finishes.border)
-  function advanceTrees(
-    seconds: number,
-    eye: T.Vector3,
-    frustum: T.Frustum,
-    hidden?: (bounds: T.Box3) => boolean,
-    mirrored?: (bounds: T.Box3) => boolean,
-    rests?: boolean,
-    forPool?: boolean,
-  ) {
-    wave(seconds, eye)
-    advanceGrove(seconds, eye, frustum, hidden, mirrored, rests, forPool)
+  function advanceTrees(seconds: number, eye: T.Vector3, frustum: T.Frustum, inner?: number) {
+    wave(seconds)
+    advanceGrove(seconds, eye, frustum, inner)
   }
   probe?.mark?.('landscape')
   yield
@@ -163,7 +157,7 @@ export function* pavilions(
     polygonOffsetUnits: 1,
   })
   const amberShadow = paleShadow()
-  let canopy: ReturnType<typeof canopyFinish> | undefined
+  let canvas: T.MeshStandardMaterial | undefined
   const mapped = new Map<string, T.MeshStandardMaterial>()
   const processed = new Set<T.Material>([finishes.bank])
   scene.traverse((obj) => {
@@ -173,16 +167,14 @@ export function* pavilions(
       obj.userData.customFinish = true
       return
     }
-    // Rooted sprays share the grove atlas, light response and clock.
-    if (obj.geometry.hasAttribute('bend')) {
-      obj.material = advanceGrove.material
-      obj.userData.customFinish = true
-      obj.renderOrder = 1
-      return
-    }
     if (obj.geometry.name === 'Poiret canopy') {
-      canopy ??= canopyFinish(obj.material as T.MeshStandardMaterial)
-      obj.material = canopy
+      // Cloth has no grain of stone.
+      canvas ??= Object.assign((obj.material as T.MeshStandardMaterial).clone(), {
+        side: T.DoubleSide,
+        roughness: 0.94,
+        color: new T.Color().setScalar(0.73),
+      })
+      obj.material = canvas
       obj.customDepthMaterial = sheetDepth
       return
     }
@@ -218,6 +210,7 @@ export function* pavilions(
     if (name === 'cathedral glass') {
       obj.material = finishes.amber
       obj.customDepthMaterial = amberShadow
+      drawTogether(obj)
       obj.userData.customFinish = true
       return
     }
@@ -244,6 +237,11 @@ export function* pavilions(
     processed.add(obj.material)
     obj.material.color.setScalar(0.73)
     if (obj.material.userData.smooth) return
+    if (obj.material.userData.room) {
+      if (obj.material.userData.room === 'stone') obj.material.color.setScalar(1)
+      roomFinish(obj.material, finishes.facade.stone, finishes.facade.wear)
+      return
+    }
     if (obj.material.userData.finishes) {
       facadeFinish(obj.material, finishes.facade)
       return
@@ -284,7 +282,7 @@ export function* pavilions(
     #endif
     vec2 st=vec2(vWorld.x+.83*vWorld.z, vWorld.y+.26*vWorld.z-.18*vWorld.x)*.71;
     float pigment=texture2D(lime,st).g-.245;
-    float cloud=texture2D(lime,vec2(vWorld.x-.87*vWorld.z,vWorld.y-.13*pt.y)*.165,2.).g-.245;
+    float cloud=texture(lime,vec2(vWorld.x-.87*vWorld.z,vWorld.y-.13*pt.y)*.165,2.).g-.245;
     float stain=texture2D(weather,vec2(vWorld.x-vWorld.z*.69,vWorld.y+pt.x*.22)*vec2(.32,.137)).r;
     float splash=1.-smoothstep(.0,.64+stain,vWorld.y);
     float shade=mix(1.,.72-.23*stain,splash);
@@ -322,6 +320,8 @@ export function* pavilions(
   yield
   groundLitter(scene, finishes)
   probe?.mark?.('materials')
+  yield
+  packScene(scene)
   yield
   probe?.end()
   return advanceTrees

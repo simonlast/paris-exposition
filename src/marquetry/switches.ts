@@ -14,8 +14,18 @@ export interface Switches {
   unhidden?: boolean
   // After a leap ask for what mirrors lack or stands around the eye as early as at any other time.
   sameRank?: boolean
+  /** After a leap the sun and mirrors take their share beside the eye, as up to release 55.8. */
+  mixed?: boolean
+  /** Nothing that went to the card stays in memory. */
+  forgetful?: boolean
   // Leave out objects on the processor too, before the card chooses.
   sorted?: boolean
+  /** While the eye moves a copy of many equal things is drawn in parts, those that showed lately. */
+  parted?: boolean
+  /** In how many pictures each piece is drawn whole once (recalled.ts). 0: always, 1: always, but noted. */
+  turns?: number
+  // For how many further pictures a choice may serve while the eye moves (1). 0: for its own.
+  serves?: number
   // Also draw triangles that make no dot in the picture.
   uncut?: boolean
   // How far off shapes in the sun's shadow may be, as a share of its texel (0.2).
@@ -26,6 +36,8 @@ export interface Switches {
   whole?: (g: import('three').BufferGeometry) => void
   // Draw all copies bare that stand in balls (`staysIn`), also hidden ones. Can change any time.
   unsifted?: boolean
+  // Go through every pair of a copy and a chunk for each picture (ranges.ts). Can change any time.
+  unranged?: boolean
   // Hears for every picture how many triangles stand in balls (`staysIn`), how many of them
   // were drawn bare at once, and how many in the second go.
   sifted?: (all: number, first: number, second: number) => void
@@ -33,21 +45,44 @@ export interface Switches {
   share?: number
   // Lets go of what was needed a moment ago as readily as of what nobody ever did, as before.
   forgets?: boolean
+  /** Steps that came with gaps keep them, to see how such a place looks. */
+  gaps?: boolean
   // Has everything get coarser too when what the mirrors need does not fit.
   hardMirrors?: boolean
-  // Keep what rushes past the eye as fine as what stands still.
-  noRush?: boolean
-  // How many milliseconds a picture counts for the eye's speed, where drawing takes far longer.
-  clock?: number
-  // Fetch what will stand around the eye in a moment as fine as it can be seen there.
-  fineAhead?: boolean
   // Fetch nothing that is only needed after a turn or a step to the side.
   noAhead?: boolean
+  /** Tells the milliseconds, where pictures are drawn slower than a visitor's. */
+  clock?: () => number
+  /** Asks for nothing that the eye sees only in a second. */
+  noForward?: boolean
+  /** Whether room in the store is only made when something needs it, and not with a choice before. */
+  noRoomAhead?: boolean
+  /** Gaps that cost time are filled right after a leap too, beside what the new place lacks. */
+  gapsAtOnce?: boolean
+  /** How many workers read shapes. */
+  readers?: number
+  /** A new place takes no more in while one stands still than while one walks. */
+  shy?: boolean
+  /** The first picture after a leap draws its mirrors too. */
+  mirrorsAtOnce?: boolean
+  /** Whether mirrors and the sun take sets over at once that were filled again, even if the eye waits. */
+  mirrorsFill?: boolean
+  /** Shapes go to the card as before 27 December 2026: more after a jump, however long the picture took. */
+  untimed?: boolean
   // Bytes on the card for shapes in pieces.
   room?: number
   // At which block the list of what is drawn bare begins, to test with numbers as large as those
   // of a large scene. Set before the page opens.
   listsFrom?: number
+  /** How many pictures may wait at the card behind the one it draws (1), 0 for no limit. Can change any time. */
+  queued?: number
+  /**
+   * So many milliseconds a picture lies ready before the card turns to it, where the card is the slow one. Below 0
+   * it is begun as soon as there is room. Can change any time.
+   */
+  ready?: number
+  /** What `inTime` in ahead.ts keeps in hand, in milliseconds, and what it goes by. To be read only. */
+  hand?: () => { wary: number; waits: number; card: number[]; page: number[] }
   // After how many pictures without use a view gives its room back (600).
   rest?: number
   // How often groups of pictures that nobody needs any more are looked for, in epochs (1200).
@@ -60,6 +95,12 @@ export interface Switches {
   // For timing: finish at the dots what asks to be finished at its corners (corners.ts).
   atDots?: boolean
   // For timing: `corners=<name of a material>` set to true finishes it at its corners everywhere.
+  /** For timing: to find out what shows goes to the card together with the picture, as before. Can change any time. */
+  together?: boolean
+  /** For timing: steps that choose what is drawn share one pass. Can change any time. */
+  shared?: boolean
+  // For timing: numbers go over those that the last picture is still drawn with, as before.
+  waits?: boolean
   // For timing: which things not to draw at all, to see what the rest costs.
   leaveOut?: (object: import('three').Object3D) => boolean
 }

@@ -44,9 +44,6 @@ const against = ([x, z, facing]: [number, number, number], n: number): Seat[] =>
 ]
 
 export const seats: Seat[] = [
-  // A45514. Two by the kerb of Vacherot's garden.
-  [-24.17, 333.55, 237, 'folded'],
-  [-24.7, 333.05, 228, 'folded'],
   // CNAM-II-8. Before the west side of the pavilion of applied arts.
   [16.5, 309.0, 300, 'iron'],
   [15.64, 310.08, 285, 'iron'],
@@ -154,6 +151,19 @@ export const seats: Seat[] = [
   [-11.75, 170.6, 200, 'iron'],
   [-11.3, 171.6, 168, 'iron'],
   [-11.9, 172.6, 120],
+  // The loose flock at the southern end of that bay. Rays through the plate's feet end up to a
+  // metre inside our kerb, so they stand just outside it.
+  [-12.05, 174.3, 74],
+  [-12.15, 175.05, 112],
+  [-11.45, 174.6, 236],
+  [-12.05, 176.2, 62],
+  [-11.75, 176.95, 98],
+  [-11.3, 176.4, 281],
+  [-11.5, 175.5, 158],
+  // Wire armchairs further down the walk, past the lamp.
+  [-11.2, 194.7, 250, 'arm'],
+  [-11.3, 198.8, 282, 'arm'],
+  [-12.0, 200.45, 215, 'arm'],
   // A45570 and A45568S. The group off the corner of the archer's lawn.
   [36.4, 164.5, 78],
   [36.85, 164.95, 172],
@@ -222,6 +232,9 @@ export const seats: Seat[] = [
   [36.05, 243.6, 137],
   [35.55, 239.2, 12],
   [36.3, 239.1, 5],
+  // A47889. A folding chair, and an iron one with arms half behind the great trunk.
+  [121.35, -179.5, 40],
+  [120.78, -179.3, 28, 'arm'],
   // A45525. Along the foot of the Italian front.
   [-19.76, -130.02, 86],
   [-20.37, -129.22, 98],
@@ -276,7 +289,7 @@ export const seats: Seat[] = [
   [-58.34, 276.1, 320, 'iron'],
   [-58.24, 275.7, 268],
   // A47058S has one beside the Collectionneur's garden door. A45514 has two more on
-  // the paving below, which A47058S and A46722S show clear.
+  // the paving below, which A45500, A47058S and A46722S show clear.
   [-27.6, 327.5, 176],
   // A45526. Armchairs along the quay behind the urn, and more against a tree.
   [155.5, -95.8, 84, 'arm'],
@@ -438,8 +451,9 @@ export const kiosks = [
   { x: -44.1, z: -103.9, facing: 92, w: 3.5, d: 2.1, h: 3.5, dark: true },
 ]
 
-// A45578S. On the turf before the Mulhouse hedge.
-export const boards = [{ x: -15.1, z: 338, facing: 25 }]
+// On 18 June it stood edge on to the avenue beside the pier of Vacherot's pergola (A45517S).
+// Four days later it had moved two metres out, before the Mulhouse hedge (A45578S).
+export const boards = [{ x: -16.9, z: 337.75, facing: 347 }]
 
 // A45415. The first-aid chest at the end of the patio fence.
 export const chests = [{ x: -63.35, z: 344.08, facing: 205 }]

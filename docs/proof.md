@@ -1,6 +1,6 @@
 # Proving that one version is better
 
-Marquetry is the name of the new renderer core, switched on with `?core=new`. Its scores are kept in the [benchmark](bench.md).
+Marquetry is the name of the renderer core. A build with `MARQUETRY=1` uses it, any other page with `?gpu&core=new`. Its scores are kept in the [benchmark](bench.md).
 
 Simon, 22 December 2026, about the new renderer: "You should be able to prove it's superior with basically no perceptual" trade-offs. This is how. It compares any two versions of the scene and knows nothing about how they draw.
 
@@ -63,3 +63,27 @@ All of it is measured in turn on one page, in a new order every round, so this i
 `node tools/proof.mjs roam --new=<commit> --gpu` walks past every open place, 12 km at 8 m a second in some 25 minutes, and looks to all sides. It writes down every frame and names the slowest squares of 24 m, each with an address to open there. `--from` and `--to` take a part of the way, in metres. A frame comes when the screen asks for one, so nothing is faster than the screen. Run it before each batch of a release: no square may become slower.
 
 `node tools/proof.mjs arriving --new=<commit> --gpu` says how much a visitor sees arriving. It flies over the fair at 40 m a second and walks at 8, always the same way, keeps a picture each half second, then goes back to each of them, waits until everything is there and counts the dots that differ. The same count between two whole pictures is the floor: less than that means nothing. The worst four are kept side by side. Then it leaps to eight places and counts the seconds until the picture stays. Files come from the same machine, so the network has no part in it. Targets: nothing above the floor, and half a second. `--part=flight,walk,leaps` takes some of it.
+
+## The stretch
+
+`node tools/proof/stretch.mjs --url=https://simonlast.org/paris-exposition/ --name=<release>` measures the bars Simon
+approved on 26 December 2026 as a visitor meets them: the published site, 1512 x 982 at two dots a point, one line of
+100 Mbit/s for the page and its workers together, no switch in the address. It reads the film of what the page shows and nothing of its
+insides, so it works with every release. `--only=photos,walk` and `--some=3` make it shorter.
+
+- `visit`: seconds until one can enter with a new profile, and until the scene shows. macOS keeps the programs a computer has made
+  before, so a new computer takes longer (docs/history/log/2025-12-25-what-a-first-visit-waits-for.md tells how much: 15 instead of 9 s).
+- `photos` opens the 20 photographs of `tools/proof/stretch.json` one after the other, drawn by lot, and then all again. `places` leaps to
+  the same cameras in the walk. `complete` is when no more than 2 % of the picture lacks something that shows in a small copy, for good;
+  `sharp` when no more than 1 % of the small squares at full size still differ from the picture after 15 s. `dots` is the share of the
+  screen's dots that are drawn. `moving` was left out, as it never rests. Whether a picture is torn or black only eyes can tell: look at the
+  pictures it keeps.
+- `walk`: keys and wheel at the entrance, the bridge and Moser's garden. Walk, rise, fly, come down. The times of frames are taken without the film, and
+  the step from moving to rest from a second round with it.
+- `shadows`: the brightness of the same patch of ground from 2, 6, 20 and 40 m.
+
+A film of six million dots takes time of its own. Seconds are therefore a little too long, the same for every release.
+
+## Whether loading shows
+
+`node tools/proof/flashes.mjs --url=… --out=…` makes a first visit, walks from the gate and leaps to places never seen. It blurs each picture and the finished one from the same spot, and compares them. What only lacks sharpness is the same after that and counts as `soft`. What still differs is missing, has another shape, or stands in another light, and counts as `flash` (per cent of the picture times seconds). The sheets beside it show the worst spots. The bar is that nothing flashes: loading only sharpens.

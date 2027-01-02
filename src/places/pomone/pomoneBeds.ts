@@ -10,7 +10,7 @@ import {
 import * as T from 'three'
 import { grow } from '../../plants/bedding.ts'
 import { bankBand, jarSpray, looseRow, looseTub, shrubRow, terraceRow } from '../../plants/flowerBeds.ts'
-import { turfed } from '../../plants/gardens.ts'
+import { grassGround, turfed } from '../../plants/gardens.ts'
 import { group } from '../../kit/kit.ts'
 import { pomoneSteps } from '../../world/model.ts'
 import { floorAt, galerie, walk } from '../galerie/layout.ts'
@@ -31,16 +31,15 @@ export function gardenFinish(scene: T.Scene, stucco: T.MeshStandardMaterial) {
     const inner = center + side * (width / 2 + 0.2),
       outer = (side < 0 ? north : south) - side * 0.07
     const [z0, z1] = [Math.min(inner, outer), Math.max(inner, outer)]
-    turfed(
-      [
-        [43.06, z0],
-        [43.94, z0],
-        [43.94, z1],
-        [43.06, z1],
-      ],
-      slope,
-      { tile: (z1 - z0) / Math.round((z1 - z0) / 0.425) },
-    )
+    const bank = [
+      [43.06, z0],
+      [43.94, z0],
+      [43.94, z1],
+      [43.06, z1],
+    ] as const
+    // Real turf over the block, or the bank turns to flat green paint from the Lambert garden.
+    grassGround('pomone-bank' + side, bank, (x) => slope(x) + 0.004, false, 0.3)
+    turfed(bank, slope, { tile: (z1 - z0) / Math.round((z1 - z0) / 0.425) })
     bankBand([z0 + 0.04, z1 - 0.04], [43.84, 44.42], slope)
   }
   // Dark shrubs stand to the top of the salon plinth behind the folding

@@ -28,6 +28,17 @@ Not faults, though they score:
 - Curtains painted behind glass, right beside you, at plots 63 and 114. The measure follows the glass.
 - Doors and pillars that pass within a metre.
 
+## Jumps while walking
+
+What flickers stands out in seven frames. What changes its shade once, and only as one walks, doesn't. So:
+
+```
+node tools/jumps.mjs /tmp/jumps river bridge --steps=40 --stride=0.05
+python3 tools/jumps.py /tmp/jumps river
+```
+
+The first draws a walk step by step and keeps each picture with where everything in it stands. The second follows points of the scene through the pictures, and lists those whose brightness jumps from one step to the next, with a marked picture and strips of the worst places. A way is `river`, `bridge`, the id of a comparison photo, or `x,z,yaw`. The fair takes up to 14 GB in software: run nothing beside it. It draws with WebGL, so what only the card's repeated draws do wrong doesn't show in it.
+
 ## Cured
 
 - The squares at the edge of the Grand Palais roof, which Simon saw. 112 in release 15, now nothing above 1.2.

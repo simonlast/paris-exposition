@@ -15,7 +15,7 @@ vec2 settsAfar(vec2 at,vec2 across,float cut,float share){
     vec2 to=at+across*(float(i)*.25-.375);
     float row=floor(to.y/.145);
     vec2 stone=vec2(floor(to.x/cut+.5*row+.6*dice1(vec2(row,3.7))),row);
-    sum+=vec2(dice1(stone+53.),smoothstep(-.38,.3,share-dice1(stone+87.)));
+    sum+=vec2(dice1(stone+53.),clamp(share+.3*(dice1(stone+87.)-.5),0.,1.));
   }
   return .25*sum;
 }
@@ -54,27 +54,28 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   vec3 bare=vec3(.298,.284,.26)*mix(1.,.84+.32*other,seen), pale=dustTone*mix(.84,.74+.2*other,seen);
   float share=0.;
   if(cut.z>0.){
-    vec2 mid=mix(at,at-q,seen);
-    float many=.62*textureGrad(wearMap,mid*vec2(.052,.083)+.21,dx*.052,dy*.083).b+.38*textureGrad(wearMap,mid.yx*vec2(.43,.27)+.6,dx.yx*.43,dy.yx*.27).b;
-    share=.02+.8*smoothstep(.5,.7,many);
+    float many=.62*textureGrad(wearMap,at*vec2(.052,.083)+.21,dx*.052,dy*.083).b+.38*textureGrad(wearMap,at.yx*vec2(.43,.27)+.6,dx.yx*.43,dy.yx*.27).b;
+    share=.05+.9*smoothstep(.34,.7,many);
   }
   float still=1.-smoothstep(.35,.8,px);
   vec2 afar=vec2(.5);
   if(seen<1.&&still>0.) afar=settsAfar(bent,dot(dx,dx)>dot(dy,dy)?dx:dy,cut.x,share);
   // Inside the gate it was grey granite (A46338S), under a thin, even film of dust.
-  bare=mix(bare,vec3(.19,.195,.199)*mix(1.,.92+.16*other,seen),cut.z);
-  pale=mix(pale,vec3(.216,.22,.224)*mix(1.,.92+.16*other,seen),cut.z);
+  bare=mix(bare,vec3(.186,.19,.193)*mix(1.,.9+.2*other,seen),cut.z);
+  pale=mix(pale,vec3(.196,.2,.203)*mix(1.,.92+.16*other,seen),cut.z);
   g.colour=mix(bare,pale,lies)*mix(1.,.72+.28*grain,.85);
   // Granite came from more than one quarry: some stones are warmer, some bluer.
   g.colour*=mix(vec3(1.),vec3(.98+.04*own,1.,1.02-.04*own),cut.z*seen);
   g.colour*=1.+(.5-.25*cut.z)*(afar.x-.5)*(1.-seen)*still;
   if(cut.z>0.){
-    // Single stones worn nearly white lie among the grey, thick in some places and
-    // rare in others. The thick places still show where no stone can be told apart.
+    // Patches are worn or dusted paler. The wear runs across the stones, and each takes it a
+    // little differently. A45523S shows three to one between them in June, stone by stone at
+    // the edges. Copied, even at two to one, two blind judges took it for camouflage beside
+    // the even ground of A47919S, so this keeps a third of that.
     float chance=dice1(stone+87.);
-    float worn=mix(share,smoothstep(-.38,.3,share-chance),seen);
+    float worn=mix(share,clamp(share+.3*(chance-.5),0.,1.),seen);
     worn=mix(worn,mix(share,afar.y,.9),(1.-seen)*still)*(.7+.3*grain);
-    g.colour=mix(g.colour,vec3(.283,.287,.288),cut.z*worn);
+    g.colour=mix(g.colour,vec3(.262,.264,.261),cut.z*worn);
   }
   // Too far to tell one stone from the next, a street still looks uneven.
   // Two turned samples whose periods don't meet, or the picture's repeat shows as stripes.
@@ -88,10 +89,10 @@ Ground settBed(vec2 at,vec2 dx,vec2 dy,float dusted,vec3 cut){
   g.colour*=mix(1.,mix(.84+.2*crown,.9+.12*crown,cut.z),seen);
   // Inside the gate dust has filled many joints level with the stones, whole runs of them.
   float level=cut.z*smoothstep(.28,.58,.6*texture(wearMap,at*.23+.7).b+.4*texture(wearMap,at.yx*.9+.1).b);
-  dirt=mix(dirt,vec3(.2,.2,.193),.75*level);
+  dirt=mix(dirt*mix(1.,.8,cut.z),vec3(.17,.17,.163),.6*level);
   // A wide joint is darkest down its middle.
   dirt*=mix(1.,mix(1.25,.7,smoothstep(.0,.35*cut.y+.002,rim)),step(.01,cut.y)*seen);
-  g.colour=mix(g.colour,dirt,(1.-top)*mix(.35,1.,seen)*(1.-.45*level));
+  g.colour=mix(g.colour,dirt,(1.-top)*mix(.35,1.,seen)*(1.-.3*level));
   // The head of each stone is a low dome, and no two sit quite level.
   vec2 lean_=vec2(own-.5,other-.5)*.15+q/size*vec2(.17,.24);
   vec2 slope=normalize(max(corner,0.)*sign(q)+1e-5)*smoothstep(-.022,.0,rim)*.5;

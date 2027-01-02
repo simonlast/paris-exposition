@@ -1,3 +1,4 @@
+import { closeBy } from '../plants/closeBy.ts'
 import { worn } from '../renderer/worn.ts'
 import { clear as openGarden } from '../places/outer/ploquinPlan.ts'
 import { lineCutting } from '../places/outer/quayLinePlan.ts'
@@ -98,6 +99,7 @@ import { concordeQuay } from '../places/river/concordeQuay.ts'
 import { ledgeTrees, tramway } from '../places/river/tramway.ts'
 import { arm, middle, toSite } from '../places/vitrail/plan.ts'
 import { well as moserWell } from '../places/outer/moserPlan.ts'
+import { valleyWell } from '../world/sunkenGarden.ts'
 import { roadway } from './layout.ts'
 import { avenueLamps } from '../places/south/avenueLamps.ts'
 
@@ -202,6 +204,10 @@ function southeastLanding() {
   quayBox((near + far) / 2, -6.08, (face + rear) / 2, far - near, 6.06, rear - face, 0xc9bda7)
   // A low stone deck meets the existing low strip below the arch.
   box((quayEnd - 18) / 2, -9, back / 2, quayEnd + 18, 3.015, back, 0xcbbca3)
+  // From the air its floor is as rough and grey as the street, up to a narrow pale kerb.
+  const floor = (x: number, z: number, w: number, d: number) =>
+    groundBox(x, -6.3, z, w, 0.32, d, bankTones)
+  floor((quayEnd + 23) / 2, (back + 1) / 2, quayEnd - 23, back - 1)
   groundBox(
     (end + eastApron.hall) / 2,
     -9,
@@ -216,6 +222,7 @@ function southeastLanding() {
   group(23, 0, -lowQuay(23), (Math.atan2(lowQuay(23) - lowQuay(quayEnd), run) * 180) / Math.PI, () => {
     quayBox(run / 2, -9, 1.5, run, 3.01, 3, 0xb9a482)
     quayBox(run / 2, -6.25, 0, run, 0.37, 0.34, trim)
+    floor(run / 2, 1.6, run, 2.85)
   })
   box(start - 0.72, -0.11, lip, 1.46, 1.11, 0.53, stone)
   parapet(start, lip, turn, ledge)
@@ -514,6 +521,34 @@ export function* landscape(
         // Between two of these ends the bank has its own low quay, see albert/lowQuay.ts.
         // The street stops at the wall above the tram, and covers its mouth.
         const { start, street, climb, turn: slant, inner, end } = farBank
+        // Two gardens were sunk into the ground and bring their own. The slab leaves a hole for
+        // each, square to the river like those of the south bank.
+        const c = Math.cos(5.71059 * (Math.PI / 180)),
+          t = Math.sin(5.71059 * (Math.PI / 180))
+        const open = (
+          [x0, x1, z0, z1]: [number, number, number, number],
+          { x, z, long, wide }: typeof moserWell,
+        ) => {
+          const hole = new T.Vector3(x, 0, z).applyMatrix4(placement().invert())
+          if (hole.x < x0 || hole.x > x1 || hole.z < z0 || hole.z > z1)
+            return groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
+          const [across, along] = [long * c + wide * t, long * t + wide * c]
+          for (const [a, b, d, e] of [
+            [x0, x1, z0, hole.z - along],
+            [x0, x1, hole.z + along, z1],
+            [x0, hole.x - across, hole.z - along, hole.z + along],
+            [hole.x + across, x1, hole.z - along, hole.z + along],
+          ])
+            groundBox((a + b) / 2, -10, (d + e) / 2, b - a, 10, e - d, bankTones)
+          group(hole.x, 0, hole.z, 5.71059, () => {
+            const w = along * c + across * t - wide + 0.1
+            const ends = across * c + along * t - long + 0.1
+            for (const e of both) {
+              groundBox(0, -1.004, e * (wide + w / 2), 2 * (long + ends), 1, w, bankTones)
+              groundBox(e * (long + ends / 2), -1.004, 0, ends, 1, 2 * wide, bankTones)
+            }
+          })
+        }
         const far = 1202
         for (const [a, b, d, until] of [
           [-landWest, reach.west, depth, far],
@@ -523,7 +558,7 @@ export function* landscape(
           [start, climb, street + 0.3, inner + 0.3],
           [end, landEast, 16.4, far],
         ])
-          groundBox((a + b) / 2, -10, -(until + d) / 2, b - a, 10, until - d, bankTones)
+          open([a, b, -until, -d], valleyWell)
         // The wall moves inland where the tram begins to climb.
         groundForm(
           'tram-street',
@@ -537,29 +572,7 @@ export function* landscape(
           },
           bankTones,
         )
-        // Between those ends the slab leaves a hole for Moser's garden, which was sunk into the
-        // ground and brings its own. The hole is square to the river, like those of the south bank.
-        const c = Math.cos(5.71059 * (Math.PI / 180)),
-          t = Math.sin(5.71059 * (Math.PI / 180))
-        const { long, wide } = moserWell
-        const hole = new T.Vector3(moserWell.x, 0, moserWell.z).applyMatrix4(placement().invert())
-        const [across, along] = [long * c + wide * t, long * t + wide * c]
-        const back = -(inner + 0.3)
-        for (const [x0, x1, z0, z1] of [
-          [start, end, -1202, hole.z - along],
-          [start, end, hole.z + along, back],
-          [start, hole.x - across, hole.z - along, hole.z + along],
-          [hole.x + across, end, hole.z - along, hole.z + along],
-        ])
-          groundBox((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, 10, z1 - z0, bankTones)
-        group(hole.x, 0, hole.z, 5.71059, () => {
-          const w = along * c + across * t - wide + 0.1
-          const ends = across * c + along * t - long + 0.1
-          for (const e of both) {
-            groundBox(0, -1.004, e * (wide + w / 2), 2 * (long + ends), 1, w, bankTones)
-            groundBox(e * (long + ends / 2), -1.004, 0, ends, 1, 2 * wide, bankTones)
-          }
-        })
+        open([start, end, -1202, -(inner + 0.3)], moserWell)
       }
       bend(s, scene, bank, bankTones)
       // Upper walks behind the portal studies, at the edge of the cutting.
@@ -664,14 +677,16 @@ export function* landscape(
       const bridgeEnd = -215.35
       if (s > 0)
         for (const [a, b] of [
-          [-landWest, park[0]],
+          [-landWest, -880.5],
+          [-860.2, park[0]],
           [bridgeEnd, start],
         ])
           box((a + b) / 2, 0, 0, b - a, 1, 0.53, stone)
       else
-        // Open for the road over the Pont des Invalides, up to the bridge's own parapets.
+        // Open for the roads over the Pont de l'Alma and the Pont des Invalides, up to the bridges' own parapets.
         for (const [a, b] of [
-          [-landWest, lowerQuayRun[0]],
+          [-landWest, -884.5],
+          [-864.2, lowerQuayRun[0]],
           [lowerQuayRun[1], -244.6],
           [-227.1, start],
         ])
@@ -682,6 +697,7 @@ export function* landscape(
         if (s < 0 && i > lowerQuayRun[0] && i < lowerQuayRun[1]) continue
         if (s > 0 && i > park[0] && i < park[1]) continue
         if (i > 0 && i < end) continue
+        if (i < -861) continue
         if (s < 0 && i > farBank.start) continue
         if (!(i > start && i < -25) && Math.abs(i) > 30 && Math.abs(i + (s < 0 ? 239 : 229)) > 13)
           box(i, 0, 0, 0.75, 1.35, 0.75, cream)
@@ -905,6 +921,16 @@ export function* landscape(
     )
     return { ...t, height, width: Math.min(t.x < 69 ? 0.85 : 1, 12 / height), elm: true }
   }
+  // Along the lane by the wine tower the boughs lean away from it: in A45415 sky and tower stand
+  // free of leaves to the right of the row. Turns and widths were searched for that edge.
+  const laneElms: Record<number, { width: number; angle: number }> = {
+    325: { width: 0.55, angle: 4.1 },
+    329: { width: 0.6, angle: 0.78 },
+    335: { width: 0.62, angle: 4.16 },
+    340: { width: 0.7, angle: 0.91 },
+    345: { width: 0.8, angle: 1.04 },
+    350: { width: 0.72, angle: 0.6 },
+  }
   const oldElm = (t: Planting): Planting => {
     // The lane by the wine tower runs under the same small leaves (A45415).
     if (Math.abs(t.x) > 88 || t.z > (t.x < 0 ? 362 : 325)) return t
@@ -914,15 +940,24 @@ export function* landscape(
     const vigour = 0.5 + 0.5 * Math.sin(t.x * 5.3 + t.z * 2.9)
     // Close behind the Studium Louvre none stands over its roof (A45560S).
     if (t.x < -62 && t.z < 262) return { ...t, height: 12.4 + 1.6 * vigour, width: 0.62, elm: true }
-    return { ...t, height: 16.4 + 4.2 * vigour, width: 0.72 + 0.2 * vigour, elm: true }
+    return {
+      ...t,
+      height: 16.4 + 4.2 * vigour,
+      width: 0.72 + 0.2 * vigour,
+      elm: true,
+      ...(Math.abs(t.x + 70.8) < 0.3 && laneElms[Math.round(t.z)]),
+    }
   }
-  const near = (list: Planting[], t: Planting) =>
-    list.some((c) => Math.abs(c.x - t.x) <= 5 && Math.hypot(c.x - t.x, c.z - t.z) <= 5)
+  // Whether none of a list stands within five metres.
+  const farFrom = (list: Planting[]) => {
+    const around = closeBy(list, 5, ({ x, z }) => [x, z])
+    return (t: Planting) => !around(t.x, t.z).some((c) => Math.hypot(c.x - t.x, c.z - t.z) <= 5)
+  }
   // The measured rows replace the estimated trees that stood among them.
   const drawn = [...coursTrees(), ...outerTrees]
   yield
   const measured = [
-    ...northTrees().filter((t) => !near(drawn, t)),
+    ...northTrees().filter(farFrom(drawn)),
     ...coursTrees(),
     ...forecourtTrees(),
     ...palaisTrees(),
@@ -937,34 +972,40 @@ export function* landscape(
   const fitted = [...Object.values(upstreamRow), upstreamCrown]
   const cours = [
     ...measured,
-    ...canopyTrees().filter((t) => !outerClearing(t.x, t.z) && !near(measured, t) && !near(fitted, t)),
+    ...canopyTrees()
+      .filter((t) => !outerClearing(t.x, t.z))
+      .filter(farFrom(measured))
+      .filter(farFrom(fitted)),
   ]
   // Plan VI draws every tree in the garden of the Alpes-Maritimes. Two estimated ones
   // hung over its painted niche (A46198) and its ring of pillars (A45538).
   // Plan VII does the same east of the Porte d'honneur, round the kiosks of the Nacrolaque
   // and L'Illustration, and a photograph from the west shows no tree in front (00159555).
   // From Moser's garden to the fountain by Roux-Spitz plan VI, A45406S and plate LVI know them all.
+  // It knows those between the mausoleum of Champagne and the zinc pavilion as well (A47889).
   const surveyed = (t: Planting) =>
     (t.x > 66 && t.x < 112 && t.z > -180 && t.z < -160) ||
+    (t.x > 94 && t.x < 130 && t.z > -200 && t.z < -172) ||
     (t.x > 22 && t.x < 47 && t.z > -190 && t.z < -152) ||
     (t.x > 150 && t.x < 216 && t.z > -194 && t.z < -177.5) ||
     openGarden(t.x, t.z)
   const kept = trees
     .concat(quayRoadTrees, ministryShrubs)
-    .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !surveyed(t) && !near(cours, t))
+    .filter((t) => !inGrove(t.x, t.z) && !outerClearing(t.x, t.z) && !surveyed(t))
+    .filter(farFrom(cours))
   trees.splice(0, trees.length, ...kept, upstreamCrown, ...clockGrove, ...cours)
   yield
-  trees.splice(0, trees.length, ...trees.filter((t) => !near(pontGrove, t)), ...pontGrove)
+  trees.splice(0, trees.length, ...trees.filter(farFrom(pontGrove)), ...pontGrove)
   yield
-  trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z) && !near(trees, t)))
+  trees.push(...quayGrove.filter((t) => !inGrove(t.x, t.z)).filter(farFrom(trees)))
   trees.push(...eastGrove.filter((t) => !inGrove(t.x, t.z)))
-  trees.splice(0, trees.length, ...trees.filter((t) => !near(concordeRow, t)), ...concordeRow)
+  trees.splice(0, trees.length, ...trees.filter(farFrom(concordeRow)), ...concordeRow)
   trees.push(...ledgeTrees)
   yield
   trees.push(
-    ...parkTrees().filter(
-      (t) => !outerClearing(t.x, t.z) && !palaisClearing(t.x, t.z) && !surveyed(t) && !near(trees, t),
-    ),
+    ...parkTrees()
+      .filter((t) => !outerClearing(t.x, t.z) && !palaisClearing(t.x, t.z) && !surveyed(t))
+      .filter(farFrom(trees)),
   )
   // The ten individual garden trees beside the visitor paths carry
   // modelled twigs. The massed rows retain their permanent sprays.
@@ -1034,15 +1075,15 @@ export function* landscape(
   const allTrees = trimmed(trees.concat(gardens))
   treeLight(bank, border, allTrees, [...britishPots, ...pomonePots])
   yield
-  return yield* grove(scene, leaves, allTrees, (scene, material, bark, _clock, bole) => {
+  return yield* grove(scene, leaves, allTrees, (scene, bark) => {
     const plant = standards(scene, bark)
     oldTree(scene, bark)
-    clearStems(scene, bole)
+    clearStems(scene, bark)
     britishPlanting(plant)
     plant(
       'Pomone',
       pomonePots.map((p, i) => ({ ...p, angle: i * 2.96 + 0.273, soil: p.rim - soilDepth - 0.014 })),
     )
-    primaveraDetails(scene, material)
+    primaveraDetails(scene)
   })
 }

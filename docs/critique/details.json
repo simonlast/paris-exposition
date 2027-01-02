@@ -7746,5 +7746,104 @@
       "name": "Hedges, chairs and ground",
       "box": [0, 0.76, 0.6, 1]
     }
+  ],
+  "A46152S": [
+    {
+      "name": "Shell hood and arch",
+      "box": [0.52, 0.15, 0.86, 0.46],
+      "walk": 5
+    },
+    {
+      "name": "Gilded back and foot of the niche",
+      "box": [0.58, 0.44, 0.82, 0.82],
+      "walk": 4
+    },
+    {
+      "name": "Windows and their openwork",
+      "box": [0.05, 0.44, 0.42, 0.76],
+      "walk": 4
+    },
+    {
+      "name": "Lantern tower and roof",
+      "box": [0, 0.02, 0.24, 0.44]
+    },
+    {
+      "name": "Pots, chairs and turf",
+      "box": [0.28, 0.74, 1, 0.94],
+      "walk": 3
+    }
+  ],
+  "A45500": [
+    {
+      "name": "Child, ball and trays",
+      "box": [0.37, 0.37, 0.6, 0.66],
+      "walk": 3
+    },
+    {
+      "name": "Roof and dormers of Mulhouse",
+      "box": [0.14, 0.09, 0.7, 0.48]
+    },
+    {
+      "name": "Wall fountain and plants",
+      "box": [0.76, 0.44, 0.98, 0.72],
+      "walk": 3
+    },
+    {
+      "name": "Basin, paving and roses",
+      "box": [0.2, 0.78, 0.76, 0.98],
+      "walk": 2.5
+    },
+    {
+      "name": "Lawns, pots and flowers",
+      "box": [0.04, 0.55, 0.36, 0.82],
+      "walk": 3
+    }
+  ],
+  "A46141S": [
+    {
+      "name": "Porch roof and its dragons",
+      "box": [0.18, 0.34, 0.6, 0.5]
+    },
+    {
+      "name": "Frieze with the beast",
+      "box": [0.52, 0.1, 0.78, 0.38]
+    },
+    {
+      "name": "Posts, doors and carved beams",
+      "box": [0.24, 0.5, 0.56, 0.8],
+      "walk": 4
+    },
+    {
+      "name": "Vases, benches and turf",
+      "box": [0.3, 0.76, 0.96, 0.94],
+      "walk": 3
+    },
+    {
+      "name": "Green panel of the wing",
+      "box": [0.8, 0.44, 0.95, 0.79],
+      "walk": 4
+    }
+  ],
+  "A45637": [
+    {
+      "name": "Painted tiles of the bench",
+      "box": [0.54, 0.57, 0.9, 0.97],
+      "walk": 2.5
+    },
+    {
+      "name": "Tiled door between the columns",
+      "box": [0.46, 0.12, 0.75, 0.58],
+      "walk": 4
+    },
+    {
+      "name": "Roughcast wall and mouldings",
+      "box": [0.7, 0.03, 0.96, 0.56],
+      "walk": 3
+    },
+    {
+      "name": "Lawn, hedges and clipped tree",
+      "box": [0.08, 0.46, 0.46, 0.94],
+      "walk": 3
+    }
   ]
 }

@@ -1,5 +1,5 @@
 ---
-seen: 2026-12-22T22:38Z
+seen: 2026-12-23T22:15Z
 expect: 5.5
 why: Darker, denser creepers and rounded steps are the first gains.
 ---
@@ -27,9 +27,6 @@ The board with the word SORTIE at the foot of the stair is not in [[A45553]], an
 ## What still differs
 
 - The climber at the corner is sparse, on bare canes.
-- The relief on the side is a stiff figure stuck on the wall.
-- The plaster and buttress are smooth, where the photograph's are mottled and weathered.
-- The bands under the eaves are far too coarse.
 - The window below should stand open, with one folded shutter.
 
 ## Must not be lost

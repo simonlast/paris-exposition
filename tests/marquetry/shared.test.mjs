@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { sharedCorners } from '../../src/marquetry/shared.ts'
+import { evenParts, sharedCorners } from '../../src/marquetry/shared.ts'
 
 const check = (list, first = 0, corners = list.length - first) => {
   const { order, told } = sharedCorners(list, first, corners)
@@ -35,4 +35,14 @@ test('Triangles that share corners each begin with one of their own', () => {
   // Nothing to share.
   assert.equal(sharedCorners([0, 1, 2, 3, 4, 5], 0, 6), undefined)
   assert.equal(sharedCorners([0, 1, 70000, 0, 70000, 2], 0, 6), undefined)
+})
+
+test('A bunch of equal leaves is known as such', () => {
+  const list = [9, 9, 9]
+  for (let leaf = 0; leaf < 16; leaf++) for (const k of [0, 1, 2, 0, 2, 3]) list.push(4 * leaf + k)
+  assert.equal(evenParts(list, 3, 96, 16), 2 + 65536 * 4)
+  // One leaf that reaches into the next, and one too few.
+  assert.equal(evenParts(list.with(8, 4), 3, 96, 16), undefined)
+  assert.equal(evenParts(list, 3, 90, 16), undefined)
+  assert.equal(evenParts([0, 1, 2], 0, 3, 16), undefined)
 })

@@ -10,7 +10,9 @@ export type XYZ = readonly [number, number, number]
 export type Finish =
   | 'plaster'
   | 'limewash'
+  | 'gypsum'
   | 'roughcast'
+  | 'tyrol'
   | 'mud'
   | 'stucco'
   | 'spatter'
@@ -31,6 +33,8 @@ export type Finish =
   | 'pane'
   | 'cloth'
   | 'brick'
+  | 'raked'
+  | 'patchy'
   | 'cladding'
 type Part = {
   count: number
@@ -152,6 +156,47 @@ export class Form {
       for (let i = 0; i < part.count * 2; i++) part.uv[i] *= k
     }
   }
+  // Halve the faces of a finish until no side is longer, so that a stain can follow its corners.
+  divide(finish: Finish, longest: number) {
+    const part = this.parts.get(finish)
+    if (!part) return
+    for (let face = 0; face < part.count; face += 3) {
+      for (;;) {
+        const side = [0, 1, 2].map((k) => {
+          const [a, b] = [3 * (face + k), 3 * (face + ((k + 1) % 3))]
+          return Math.hypot(
+            part.p[a] - part.p[b],
+            part.p[a + 1] - part.p[b + 1],
+            part.p[a + 2] - part.p[b + 2],
+          )
+        })
+        const k = side.indexOf(Math.max(...side))
+        if (side[k] <= longest) break
+        if (part.count + 3 > part.room) grow(part)
+        const [a, b, c] = [face + k, face + ((k + 1) % 3), face + ((k + 2) % 3)]
+        const to = part.count
+        for (const [name, size] of [
+          ['p', 3],
+          ['n', 3],
+          ['uv', 2],
+          ['c', 3],
+          ['g', 5],
+        ] as const) {
+          const row = part[name]
+          if (!row) continue
+          for (let i = 0; i < size; i++) {
+            // What stands for the whole timber, its number, is the same at both ends.
+            const middle = (row[a * size + i] + row[b * size + i]) / 2
+            row[to * size + i] = middle
+            row[(to + 1) * size + i] = row[b * size + i]
+            row[(to + 2) * size + i] = row[c * size + i]
+            row[b * size + i] = middle
+          }
+        }
+        part.count += 3
+      }
+    }
+  }
   private vertex(part: Part, p: XYZ, n: T.Vector3, u: number, v: number) {
     const e = this.frame.elements,
       [x, y, z] = p
@@ -202,7 +247,8 @@ export class Form {
     ab.set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
     ac.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])
     face.crossVectors(ab, ac)
-    if (face.lengthSq() < 1e-14) return
+    // A corner that is no number would hide the whole mesh, so such a face is left out too.
+    if (!(face.lengthSq() >= 1e-14)) return
     face.normalize()
     const ax = Math.abs(face.x),
       ay = Math.abs(face.y),

@@ -156,11 +156,24 @@ export const tidy = (page) =>
     }
   })
 
+// The table with the places of all copies is 1,024 wide and, since release 55, over 8,192 high. A
+// graphics card takes that. Software takes no more, and left out buildings and ground without a word.
+const widerTable = {
+  name: 'wider-table',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.split('?')[0].endsWith('/src/marquetry/joined.ts')) return
+    const wider = code.replace('const width = 1024', 'const width = 2048').replaceAll('>>10', '>>11')
+    if (wider === code) throw new Error('The table of copies in joined.ts is made in another way now')
+    return wider
+  },
+}
+
 /**
  * `plugins` go before those of the site, `first` runs in the page before all else, and
  * `gpu` draws with a Mac's graphics card. With `asSite` the page then draws as the site does,
  * with Marquetry (see stills in newWayPage.js), unless the tool was called with --old. In software
- * that takes far longer, so there only with --new. `query` then goes behind the address, such as `&surfaces=fair`. The browser that stays knows nothing of that, so it is one of its own.
+ * that takes far longer, so there only with --new. `query` goes behind the address, such as `&air=NAME`, and then the browser is one of its own.
  */
 export async function openStage({
   width,
@@ -182,14 +195,15 @@ export async function openStage({
   const server = await createServer({
     root,
     logLevel: 'silent',
-    plugins: [...plugins, keptShapes(join(folder, 'shapes'))],
+    plugins: [...(gpu || marquetry ? [] : [widerTable]), ...plugins, keptShapes(join(folder, 'shapes'))],
     server: { port, strictPort: true, host: '127.0.0.1', hmr: false, ws: false, watch: null },
     cacheDir: join(tmpdir(), 'stage-vite-' + port),
   })
   await server.listen()
   const base = server.resolvedUrls.local[0]
   const show = async (page, name, body) => {
-    const url = base + (marquetry ? pageOf(name + '.html') + query : name + '.html')
+    const url =
+      base + (marquetry ? pageOf(name + '.html') + query : name + '.html' + query.replace('&', '?'))
     await page.route(url, (r) => r.fulfill({ contentType: 'text/html', body }))
     await page.goto(url)
     await page.unroute(url)
@@ -234,7 +248,9 @@ export async function openStage({
     }
     return { page, start, end }
   }
-  const { page, start, end } = await open(gpu || once || marquetry ? undefined : await kept(port))
+  const { page, start, end } = await open(
+    gpu || once || marquetry || query ? undefined : await kept(port),
+  )
   page.setDefaultTimeout(900000)
   page.on('pageerror', (e) => console.error(e.message))
   if (first) await page.addInitScript(first)

@@ -72,5 +72,9 @@
  "Licence Ouverte 1.0": {
   "url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence",
   "show": true
+ },
+ "Apache 2.0": {
+  "url": "https://www.apache.org/licenses/LICENSE-2.0",
+  "show": true
  }
 }

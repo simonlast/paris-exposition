@@ -1,21 +1,29 @@
 import '@fontsource-variable/cormorant-garamond/index.css'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
-import { outlook } from '../loading/outlook'
+import { runsEvenly } from './evenly.ts'
 import { again } from '../loading/arrive.ts'
 import { keepAsking } from '../loading/pictures'
 import { archive } from '../archive/archive'
-import { noWebGPU } from '../marquetry/support.ts'
-import { goOld } from '../renderer/cutting'
+import { noCard, noWebGPU } from '../marquetry/support.ts'
+import { probe } from '../renderer/profiling.ts'
+import { calmPace } from './calm.ts'
+import { inTime, waiting } from './ahead.ts'
+import { attention, staysAwake } from './attention.ts'
+import { afterFall, treadsLightly, type Fall } from './fallen.ts'
+import { askAgain } from './poster.ts'
+import { keepLog } from './logbook.ts'
 import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
 import {
   ascend,
+  foresee as seekGround,
+  nearer,
   climb,
   confine,
   entrance,
-  flight,
-  landing,
+  seekFlight,
+  seekLanding,
   level,
   look,
   lowest,
@@ -29,26 +37,22 @@ import {
   summit,
   type Flight,
 } from './flight'
-import { el } from './icons'
-import { departure, findMatch, photoPath, type Match } from '../archive/matches'
-import {
-  approach,
-  dist,
-  flightFloor,
-  places,
-  rad,
-  stops,
-  walkable,
-  walkingEye,
-  walkStep,
-  type Place,
-  type View,
-} from '../world/model'
+import { el } from '../archive/icons'
+import { gone } from '../archive/held'
+import { departure, findMatch, photoPath, strolling, type Match } from '../archive/matches'
+import { approach, dist, places, rad, stops, walkingEye, type Place, type View } from '../world/model'
 import { pair } from '../archive/pair'
-import { photoOrbs } from '../archive/photoOrbs'
+import { photoOrbs, type Footing } from '../archive/photoOrbs'
+import { glide, register, type Pose } from '../archive/postcard/register.ts'
 import { shell } from './shell'
 import { createStride } from './stride'
 
+// Before anybody asks for a card, and before the page takes the computer for a smaller one.
+const log = keepLog(
+  () =>
+    `${canvas.width}x${canvas.height} at ${[view.x, view.y, view.z].map((n) => n.toFixed(1)).join(',')}, looks ${Math.round(view.yaw)}`,
+)
+if (treadsLightly()) log.event('asks for less, as the card has stopped in the last hour')
 const stride = createStride()
 el('app').innerHTML = shell
 const canvas = el<HTMLCanvasElement>('view')
@@ -65,16 +69,74 @@ const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v,
 
 // Everything in the scene is one continuous movement. A flight follows a
 // planned path, and a scroll eases towards a height.
-let flying: (Flight & { time: number }) | undefined
+// Until it is known how to get there the view waits where it is, and the search goes on with each picture.
+let flying: (Flight & { time: number; search?: Generator<void, void> }) | undefined
 let saved = 0
 let height: number | undefined
 let before: { view: View; screen: string } | undefined
-// The lens of the photograph just stepped out of. It holds while looking around
-// and widens to the usual view with the first movement.
+// A lens other than the usual one, as an address may name it. It holds while looking around and widens
+// with the first movement.
 let zoom: number | undefined,
   widening = false
 const usual = () => (canvas.clientWidth < canvas.clientHeight ? 70 : 55)
 
+// The poster hangs in front until the scene is ready and someone clicks it. A link to a view opens
+// that view by itself. One to a photograph or the archive shows that at once, as neither needs the scene.
+const poster = el('poster')
+let ready = false,
+  called = !!location.hash
+function enter() {
+  called = true
+  uncover()
+}
+function uncover() {
+  const away = called && (ready || !!matched || !!behind || screen === 'archive')
+  if (away === poster.classList.contains('gone')) return
+  poster.classList.toggle('gone', away)
+  if (!away) return
+  document.querySelector('meta[name=theme-color]')!.setAttribute('content', '#161514')
+  document.body.style.background = ''
+  if (document.activeElement === poster) poster.blur()
+}
+
+// What one hears. It is made ready behind the poster and begins with the first press, as no browser plays
+// anything before. It steps back for a story. Over photographs it is quiet, until one steps inside.
+let heard: ReturnType<(typeof import('./sounds'))['sounds']> | undefined,
+  hearing: Promise<unknown> | undefined,
+  pressed = false
+function listen() {
+  if (!poster.classList.contains('gone')) return
+  pressed = true
+  if (heard) heard.play()
+  else void hear()
+}
+function hear() {
+  return (hearing ??= again(() => import('./sounds')).then(
+    ({ sounds }) => {
+      heard = sounds(() => ({
+        view,
+        water: draw?.water,
+        trees: draw?.trees,
+        share:
+          !behind?.way && (behind || matched || screen === 'archive' || !looked())
+            ? 0
+            : guide?.telling()
+              ? 0.4
+              : 1,
+      }))
+      if (pressed) heard.play()
+    },
+    (error) => console.warn('The sounds could not load', error),
+  ))
+}
+for (const press of ['click', 'keydown'] as const) window.addEventListener(press, listen)
+
+// Somewhere else at once, and not by moving there. Only then does the last picture stay until the new place is
+// whole. How far apart two pictures are says nothing: a fast scroll high up goes 90 m from one to the next.
+function jump(to: View) {
+  view = { ...to }
+  draw?.leap()
+}
 function halt() {
   flying = height = undefined
 }
@@ -93,21 +155,34 @@ function fly(to: View) {
   widening = true
   draw?.expect(to)
   if (reduceMotion.matches) {
-    view = { ...to }
+    jump(to)
     zoom = undefined
     settle()
   } else {
-    flying = { ...flight(view, to), time: 0 }
-    dirty = true
+    seek(
+      to,
+      (function* () {
+        flying = { ...(yield* seekFlight(view, to)), time: 0 }
+      })(),
+    )
   }
   tabs()
+}
+function seek(to: View, search: Generator<void, void>) {
+  flying = { to, search, time: 0, duration: Infinity, at: () => view }
+  think()
+}
+function think() {
+  const until = performance.now() + 6
+  while (flying?.search && !flying.search.next().done) if (performance.now() > until) break
+  dirty = true
 }
 const high = () => (flying ? flying.to.y : (height ?? view.y)) > 260
 function tabs() {
   const page = screen === 'archive' ? screen : 'explore'
+  for (const n of ['explore', 'archive']) el(n + 'Btn').setAttribute('aria-pressed', String(page === n))
   if (document.body.dataset.page === page) return
   document.body.dataset.page = page
-  for (const n of ['explore', 'archive']) el(n + 'Btn').setAttribute('aria-pressed', String(page === n))
 }
 function change(name: string) {
   screen = name
@@ -115,10 +190,13 @@ function change(name: string) {
   stride.stop()
   document.body.classList.remove('immersive')
   el('explore').hidden = name !== 'explore'
+  // It may just be fading away.
+  for (const fade of el('archive').getAnimations()) fade.cancel()
   el('archive').hidden = name !== 'archive'
   canvas.hidden = name !== 'explore'
   if (name === 'archive') wall.open()
   tabs()
+  uncover()
   dirty = true
   remember()
 }
@@ -143,9 +221,9 @@ function nearest() {
 
 // Someone may open this photograph next.
 let resting = 0
-function foresee(m: Match) {
-  new Image().src = photoPath(m)
-  void draw?.foresee(viewOf(m))
+function foresee(m: Match, others: Match[] = [], guess = false) {
+  for (const one of [m, ...others]) new Image().src = photoPath(one)
+  void draw?.foresee(m, guess)
 }
 const viewOf = (m: Match): View => ({ x: m.x, z: m.z, y: m.y, yaw: m.yaw, pitch: m.pitch })
 // A pointer that only passes by asks for nothing.
@@ -155,17 +233,167 @@ document.addEventListener('pointerover', (e) => {
   const m = over && findMatch(over.dataset.photo ?? null)
   if (m) resting = window.setTimeout(() => foresee(m), 120)
 })
-const wall = archive(align, (p) => {
-  site = p
-  fly({ ...approach(p), y: walkingEye })
-  describe()
+// A postcard lies over the page, and the walk stands behind it exactly as its photograph was taken.
+// Stepping inside straightens it up on the way.
+type Frame = Omit<Pose, 'y'>
+let behind:
+  | {
+      m: Match
+      from: { view: View; screen: string; zoom?: number }
+      at: Frame
+      since: number
+      way?: { from: Pose; to: Pose; time: number; there: () => void }
+    }
+  | undefined
+// Goes behind a card once the picture that shows now has been kept, see `keep` in postcard.ts.
+let keeping: (() => void) | undefined
+function stand(m: Match, top: number, height: number) {
+  const from = behind?.from ?? { view: flying ? { ...flying.to } : { ...view }, screen, zoom }
+  const again = behind?.m === m
+  halt()
+  behind = {
+    m,
+    from,
+    at: { ...register(m, top, height, innerHeight), yaw: m.yaw, pitch: m.pitch },
+    since: again ? behind!.since : performance.now(),
+  }
+  widening = false
+  if (screen !== 'explore') {
+    change('explore')
+    // It stays until the walk shows.
+    el('archive').hidden = false
+  }
+  jump({ ...departure(m, 1).view, yaw: m.yaw, pitch: m.pitch })
+  zoom = behind.at.fov
+  dirty = true
+  if (!again) foresee(m)
+}
+const wall = archive({
+  // Whatever was there stays behind the card until the new view can be drawn: the wall of the archive, or
+  // the last picture of the walk. That can only be copied when it is drawn.
+  stand(m, top, height) {
+    const go = () => stand(m, top, height)
+    if (!draw || screen !== 'explore' || !el('archive').hidden || behind?.m === m) return go()
+    keeping = go
+    dirty = true
+  },
+  // On a slow line it counts as ready once all that is missing is on its way.
+  ready: () =>
+    !keeping &&
+    !!behind &&
+    !!draw &&
+    performance.now() - behind.since > 300 &&
+    (draw.sharp() || (performance.now() - behind.since > 6000 && draw.calm())),
+  shown: () => gone(el('archive')),
+  enter: () =>
+    new Promise<void>((there) => {
+      if (!behind) return there()
+      const { fov, yaw, pitch, y } = strolling(behind.m, usual(), standing)
+      const to = { fov, yaw, pitch, y, rise: 0, roll: 0 }
+      behind.way = { from: { ...behind.at, y: view.y }, to, time: 0, there }
+    }),
+  compare: align,
+  changed: () => remember(),
+  visit(p) {
+    site = p
+    fly({ ...approach(p), y: walkingEye })
+    describe()
+  },
+  closed() {
+    keeping = undefined
+    if (behind) {
+      const { from } = behind
+      behind = undefined
+      jump(from.view)
+      zoom = from.zoom
+      change(from.screen)
+      settle()
+    }
+    if (history.state?.photo) history.back()
+  },
 })
+/** On the way from behind a postcard into the scene. */
+function stepIn(dt: number) {
+  if (!behind?.way) return
+  const { way } = behind
+  way.time = Math.min(1, way.time + (reduceMotion.matches ? 1 : dt / 1.8))
+  const { y, ...at } = glide(way.from, way.to, way.time)
+  behind.at = at
+  view = { ...view, y, yaw: at.yaw, pitch: at.pitch }
+  zoom = behind.at.fov
+  dirty = true
+  if (way.time < 1) return
+  zoom = undefined
+  index = behind.m.stop
+  // The browser's back button returns to the card.
+  save()
+  history.pushState(null, '')
+  behind = undefined
+  stride.stop()
+  nearest()
+  way.there()
+  // Once the card has closed.
+  setTimeout(save)
+}
 const plates = pair(canvas, {
   changed: () => (dirty = true),
-  enter: () => leavePair(),
   close: closePair,
   follow,
 })
+// The guided tour is part of the walk. Its code and its stories are fetched when somebody asks for it.
+let guide: ReturnType<(typeof import('../archive/tour/tour'))['tour']> | undefined,
+  beginning = false,
+  arrived: View | undefined
+async function guideTo(stop?: string) {
+  if (guide?.stop() || beginning) return
+  beginning = true
+  try {
+    guide ??= (await again(() => import('../archive/tour/tour'))).tour({
+      fly(to, ahead) {
+        arrived = to
+        fly(to)
+        if (ahead) void draw?.foresee(ahead, true)
+      },
+      flies: () => !!flying,
+      open: (m) => void wall.view(m.id),
+      rests: () =>
+        screen === 'explore' &&
+        !matched &&
+        !flying &&
+        !!arrived &&
+        dist(view, arrived) < 0.5 &&
+        Math.abs(view.yaw - arrived.yaw) + Math.abs(view.pitch - arrived.pitch) < 1,
+      left: () =>
+        screen === 'explore' &&
+        !matched &&
+        !behind &&
+        !flying &&
+        !!arrived &&
+        Math.hypot(view.x - arrived.x, view.z - arrived.z, view.y - arrived.y) > 4,
+      changed: remember,
+    })
+    guide.start(stop)
+  } catch (error) {
+    console.warn('The tour could not load', error)
+  } finally {
+    beginning = false
+  }
+}
+// The panel that turns light, air and colour. Nothing of it is fetched before somebody presses L, or opens an
+// address with `?look=` in it, which shows that look without the panel.
+let tuner: ReturnType<(typeof import('./tuning/panel'))['panel']> | undefined
+async function tune(look?: string) {
+  if (!draw) return
+  const { tune: turn, rests } = draw
+  try {
+    const { panel } = await again(() => import('./tuning/panel'))
+    tuner ??= panel({ turn, rests, pose: address })
+    if (look === undefined) tuner.toggle()
+    else tuner.show(look)
+  } catch (error) {
+    console.warn('The look could not be tuned', error)
+  }
+}
 function align(m: Match) {
   // Closing returns to wherever the photograph was opened.
   if (!matched) before = { view: flying ? { ...flying.to } : { ...view }, screen }
@@ -179,6 +407,10 @@ function align(m: Match) {
     .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]
   view = viewOf(m)
   plates.show(m)
+  showing = 0
+  // Its shapes and its light set out before the photograph is on the page.
+  foresee(m)
+  uncover()
   describe()
   remember()
 }
@@ -201,31 +433,29 @@ window.addEventListener('popstate', () => {
   if (id) wall.view(id)
   else wall.close()
 })
-el('lightbox').addEventListener('close', () => {
-  if (history.state?.photo) history.back()
-})
-// Step out of the photograph and into the scene at the same spot.
+// Whoever opened it by its address then stands where the photograph was taken.
 function leavePair() {
   if (!matched) return
-  const { view: spot, fov } = departure(matched, innerWidth / innerHeight)
-  view = spot
-  zoom = fov
-  widening = false
+  const { x, z, y, yaw, pitch } = strolling(matched, usual(), standing)
+  view = { x, z, y, yaw, pitch }
+  zoom = undefined
   matched = undefined
+  uncover()
   plates.hide()
   tabs()
 }
+// Closing a comparison leads back to its postcard.
 function closePair() {
   if (!matched) return
+  const { id } = matched
   leavePair()
-  if (!before) return
-  view = { ...before.view }
-  zoom = undefined
-  change(before.screen)
+  if (before) {
+    view = { ...before.view }
+    change(before.screen)
+  }
   settle()
+  void wall.view(id)
 }
-el('previousPlate').onclick = () => align(plates.step(-1))
-el('otherPlate').onclick = () => align(plates.step(1))
 
 const sight = (p: { x: number; y: number }) =>
   [
@@ -238,10 +468,16 @@ const sight = (p: { x: number; y: number }) =>
 // A click goes there and ends at eye level.
 function go(p: { x: number; y: number }) {
   const hit = look(...sight(p))
-  const to = hit && landing(view, hit)
-  if (!to) return
-  site = hit.place
-  fly(to)
+  if (!hit) return
+  seek(
+    { ...view },
+    (function* () {
+      const to = yield* seekLanding(view, hit)
+      if (!to) return halt()
+      site = hit.place
+      fly(to)
+    })(),
+  )
 }
 // Scroll by a distance in pixels. The step grows with height, so the ground
 // approaches at an even pace.
@@ -269,6 +505,8 @@ function widen(dt: number) {
   dirty = true
 }
 function advance(dt: number) {
+  if (flying?.search) think()
+  if (flying?.search) return
   if (flying) {
     flying.time += dt
     view = flying.at(flying.time)
@@ -277,17 +515,22 @@ function advance(dt: number) {
     return
   }
   if (height === undefined) return
-  let y = view.y + (height - view.y) * (1 - Math.exp(-dt * 9))
+  let y = nearer(view.y, height, dt)
+  const until = performance.now() + 3,
+    enough = () => performance.now() > until
   if (Math.abs(height - y) < 0.004 * Math.max(2, height)) y = height
   if (y < view.y) {
     // Close to the ground there is only one place to go.
     if (height < 4 && !overWater(view.x, view.z)) height = walkingEye
-    sink(view, y)
+    sink(view, y, enough)
     if (view.y > y) {
       dirty = true
       return
     }
-  } else ascend(view, y)
+  } else {
+    ascend(view, y)
+    seekGround(view, enough)
+  }
   dirty = true
   if (y === height) settle()
 }
@@ -323,6 +566,9 @@ function update(dt: number) {
 // Copying the address shares the view. Write it only at rest. A view at rest is
 // drawn again while its pieces arrive, which must not put the writing off.
 let noted = ''
+// The address as it was last read or written here. When it says something else, someone has just gone
+// elsewhere by a link, and the browser only tells a moment later. Writing would take them back.
+let known = ''
 function remember() {
   const hash = address()
   if (hash === noted) return
@@ -335,69 +581,176 @@ function address() {
   if (matched) {
     params.set('match', matched.id)
     plates.save(params)
-  } else if (zoom && !widening) params.set('fov', zoom.toFixed(2))
-  const at = flying ? flying.to : view
-  return bookmark({ index, view: at, site, screen }, params)
+  } else if (zoom && !widening && !behind) params.set('fov', zoom.toFixed(2))
+  const photo = wall.shows()
+  if (photo && !matched) params.set('card', photo)
+  const stop = guide?.stop()
+  if (stop) params.set('tour', stop)
+  const at = behind?.from.view ?? (flying ? flying.to : view)
+  return bookmark({ index, view: at, site, screen: behind?.from.screen ?? screen }, params)
 }
 function save() {
   clearTimeout(saved)
   saved = 0
+  if (location.hash !== known) return
   const hash = address()
-  if (hash !== location.hash) history.replaceState(history.state, '', location.search + hash)
+  if (hash !== known) history.replaceState(history.state, '', location.search + hash)
+  known = location.hash
 }
 window.addEventListener('pagehide', save)
 
 let lastTime: number | undefined,
-  renderTime = -1e4,
   // When the scene's own clock, which moves its clouds, started.
   begun = 0,
+  // When the scene came up beside a photograph, until the neighbours of that are asked for.
+  showing = 0,
   // Frames since the photograph is there and the ring turns beside it.
   rings = 0,
   // Frames still to draw after the last movement, until nothing is left of it.
   settling = 0
+// How often what moves by itself goes on for whoever stands still.
+const calm = calmPace()
+// `renderProbe.queued` allows more, 0 for as many as the browser takes. It can change at any time.
+const pictures = inTime(
+  () => draw?.idle(),
+  () => (probe?.queued ?? waiting) || Infinity,
+  (ms) => {
+    log.card(ms)
+    tuner?.took(ms)
+  },
+  () => probe?.ready ?? 4,
+)
+if (probe) probe.hand = pictures.told
+// For the log: whether this picture had to wait for the card, and when the one before was begun. Only
+// pictures that follow each other tell how fast they come.
+let held = false,
+  previous: { began: number; page: number } | undefined
+// While nobody looks no picture is drawn, once the door is open. `left` is when the last look was.
+let paused = false,
+  left = 0
+const looked = attention(attend, { always: staysAwake() })
+function attend() {
+  if (!ready || paused === !looked()) return
+  paused = !paused
+  draw?.pause(paused)
+  log.pause(paused)
+  if (paused) {
+    left = performance.now()
+    cancelAnimationFrame(turn)
+    pictures.then(undefined)
+    stride.stop()
+    return
+  }
+  // Clouds, leaves and water go on from where they stood, and so does whoever was on their way.
+  begun += performance.now() - left
+  lastTime = previous = undefined
+  next()
+}
+let turn = 0
+function next() {
+  // Whoever asks, there is one picture under way at a time.
+  cancelAnimationFrame(turn)
+  turn = requestAnimationFrame((time) => {
+    try {
+      frame(time)
+    } catch (error) {
+      // It is told as ever, but one picture that fails is not the last.
+      next()
+      throw error
+    }
+  })
+}
 function frame(time: number) {
+  // The next one then shows where one looks by that time, and goes as far as the time in between.
+  const full = !!draw && pictures.full(time)
+  if (full) {
+    held = true
+    next()
+    pictures.then(() => frame(performance.now()))
+    return
+  }
+  pictures.then(undefined)
+  log.picture(time)
+  const began = performance.now(),
+    earlier = previous
+  previous = undefined
   const delta = lastTime === undefined ? 0 : Math.max(0, (time - lastTime) / 1000)
   const dt = Math.min(0.07, delta)
   lastTime = time
+  // Most go on to the next photograph, and some back. Both come once this one is as sharp as it gets.
+  if (showing && matched && draw && (draw.sharp() || time - showing > 4000)) {
+    showing = 0
+    foresee(plates.step(1), [plates.step(-1)], true)
+  }
   if (screen === 'explore' && draw) {
     // Restart gently after a long interruption. Even on a slow device
     // advance by at most one bounded frame, never the entire pause.
     if (delta > 0.25) stride.stop()
     update(dt)
     advance(dt)
+    stepIn(dt)
     widen(dt)
-    // Animate visible sky or water at a low idle cadence. Walking stays at display rate.
-    const onStreet = Math.abs(view.x) < 8.49 && Math.abs(view.z) < 62 && view.y < 3
-    const motion = !matched && !reduceMotion.matches
-    const water = !onStreet && Math.abs(view.z + view.x * 0.1) < 97
-    const sky = view.pitch > (canvas.clientWidth < canvas.clientHeight ? -35 : -27.5)
-    // Within the channel, glints change much faster than the drifting sky.
-    const idleMs = water && (view.y > 3 || Math.abs(view.x) >= 16) ? 32 : 100
+    const motion = !matched && moves()
     if (dirty) settling = matched ? 0 : 8
-    if (dirty || settling-- > 0 || (motion && (sky || water) && time - renderTime >= idleMs)) {
+    const news = dirty || settling > 0 || motion
+    // Whoever zooms into a comparison sees its last picture larger. The scene follows at rest.
+    const turning = !!matched && plates.turning()
+    if (!turning && news) {
+      calm.drew(!dirty && settling <= 0)
+      if (!dirty) settling--
       // The scene may ask for another frame while it draws this one. A comparison is drawn
       // only when asked, so that must not be lost, or its pictures stay as they opened.
-      const news = dirty
+      const changed = dirty
       dirty = false
       const waits = matched && document.body.classList.contains('unready')
       // The first picture of a place can hold the page. Both have to be on the screen by then.
       rings = waits && plates.there() ? rings + 1 : 0
       if (waits && rings < 3) dirty = true
-      else draw(view, motion ? Math.max(0, time - begun) : 0, matched, matched && plates.crop(), zoom)
+      else {
+        draw(
+          view,
+          motion ? Math.max(0, time - begun) : 0,
+          matched,
+          matched && plates.crop(),
+          zoom,
+          behind?.at,
+        )
+        if (keeping) {
+          const go = keeping
+          wall.keep(canvas, () => {
+            if (keeping !== go) return
+            keeping = undefined
+            go()
+          })
+        }
+        pictures.handed(began, () => frame(performance.now()))
+        previous = { began, page: performance.now() - began }
+        if (earlier && changed && !matched)
+          log.drew({
+            ...{ x: view.x, z: view.z, aloft: view.y > 3, held },
+            gap: began - earlier.began,
+            page: earlier.page,
+            dots: `${canvas.width}x${canvas.height}`,
+          })
+      }
       if (waits && rings > 2 && draw.shown()) {
         plates.ready(true)
-        // Most go on to the next one.
-        foresee(plates.step(1))
+        // Most go on to the next one, and some back.
+        foresee(plates.step(1), [plates.step(-1)], true)
       }
-      if (news) {
+      if (matched && draw.shown() && !document.body.classList.contains('unready'))
+        plates.drawn(draw.finished())
+      if (changed) {
         tabs()
         remember()
       }
-      renderTime = time
     }
   }
-  requestAnimationFrame(frame)
+  held = false
+  next()
 }
+/** Whether leaves, clouds and water go on. */
+const moves = () => !reduceMotion.matches
 window.addEventListener('blur', stride.stop)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -407,21 +760,20 @@ document.addEventListener('visibilitychange', () => {
   }
 })
 
-function toScene() {
-  if (matched) leavePair()
-  change('explore')
-}
 bindKeys(keys, {
-  exploring: () => screen === 'explore',
-  home: () => fly(entrance),
+  // Behind the poster nobody sees where the keys take them.
+  exploring: () => screen === 'explore' && !matched && !behind && poster.classList.contains('gone'),
+  tune: () => void tune(),
   step(by) {
     if (matched) align(plates.step(by))
     return !!matched
   },
   escape() {
     if (matched) closePair()
+    else if (screen === 'explore' && tuner?.close()) return
     else if (screen === 'archive') change('explore')
     else if (document.body.classList.contains('immersive')) document.body.classList.remove('immersive')
+    else guide?.end()
   },
 })
 stick(el('stick'), keys)
@@ -431,7 +783,7 @@ const overScene = (e: Event) =>
   screen === 'explore' &&
   !matched &&
   e.target instanceof Element &&
-  (e.target === canvas || !!e.target.closest('header, .photo-orbs'))
+  (e.target === canvas || !!e.target.closest('header, .photo-orbs, #tourBtn'))
 drag(canvas, {
   over: overScene,
   start() {
@@ -467,13 +819,18 @@ window.addEventListener(
   },
   { passive: false },
 )
-el('exploreBtn').onclick = toScene
+el('exploreBtn').onclick = () => {
+  if (matched) leavePair()
+  change('explore')
+}
+el('tourBtn').onclick = () => void guideTo()
 el('archiveBtn').onclick = () => {
   if (matched) leavePair()
   if (flying) {
-    view = { ...flying.to }
+    jump(flying.to)
     settle()
   }
+  guide?.pause()
   change('archive')
 }
 el('brand').onclick = () => fly(entrance)
@@ -483,7 +840,8 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('header button'))
   b.addEventListener('click', (e) => e.detail && b.blur())
 
 function restore() {
-  const state = parseBookmark(location.hash)
+  known = location.hash
+  const state = parseBookmark(known)
   // Going back from one photograph to another still closes to the same place.
   const opened = matched && before
   wall.close()
@@ -492,13 +850,13 @@ function restore() {
   zoom = undefined
   before = undefined
   if (!state) {
-    view = { ...entrance }
+    jump(entrance)
     site = undefined
     change('explore')
     settle()
     return
   }
-  view = state.view
+  jump(state.view)
   const { options } = state
   if (state.screen === 'map') {
     // Links to the drawn plan open the scene from above the same spot.
@@ -524,6 +882,14 @@ function restore() {
   describe()
   const close = plates.detail(options),
     match = close?.match ?? findMatch(options.get('match'))
+  if (!match) draw?.expect(view)
+  const stop = options.get('tour')
+  if (!stop) guide?.end()
+  else if (guide?.stop() !== stop) {
+    guide?.end()
+    arrived = view
+    void guideTo(stop)
+  }
   if (match) {
     align(match)
     if (opened) before = opened
@@ -532,7 +898,7 @@ function restore() {
       plates.reader.set(true)
     }
     close?.apply()
-  }
+  } else if (options.has('card')) void wall.view(options.get('card')!)
 }
 window.addEventListener('hashchange', () => {
   restore()
@@ -547,96 +913,64 @@ restore()
 
 keepAsking()
 
-// The poster hangs in front until the scene is ready and someone clicks it. A
-// link to a view opens that view by itself.
-const poster = el('poster')
-let ready = false,
-  called = !!location.hash
-function enter() {
-  called = true
-  if (!ready) return
-  poster.classList.add('gone')
-  document.querySelector('meta[name=theme-color]')!.setAttribute('content', '#161514')
-  document.body.style.background = ''
-  if (document.activeElement === poster) poster.blur()
-}
 poster.onclick = enter
 
-function displayError(text: string) {
+// Start again where the visitor stands, unless it fell a moment ago as well. Then the poster says so.
+let failed = false
+function fell(what: Fall, why: string) {
+  // What went wrong first is the cause of what follows.
+  if (failed) return
+  failed = true
   draw = undefined
-  round?.leave()
-  poster.classList.add('gone')
-  el('load').hidden = false
-  el('load').textContent = text
-  el('load').onclick = () => location.reload()
+  const text = afterFall(what)
+  log.fell(`${what}: ${why}, ${text ? 'the visitor is asked' : 'the page starts again by itself'}`)
+  // Whoever had come in goes on where they stood.
+  if (ready) save()
+  if (text) askAgain(text)
+  else location.reload()
 }
-// Start again where the visitor stands, unless it was lost right after a start.
-canvas.addEventListener('webglcontextlost', () => {
-  if (performance.now() < 60_000)
-    return displayError('3D connection lost. Click to restart the exhibition.')
-  save()
-  location.reload()
-})
-// Until the scene is there, one looks about in pictures of it and takes the first steps there.
-// Whoever wants to go further waits for the scene.
-const round = called
-  ? undefined
-  : outlook(entrance, open, (x, z) => {
-      Object.assign(view, { x, z })
-      dirty = true
-    })
-const looking = () => screen === 'explore' && !matched
-const goes = () =>
-  !looking() ||
-  !!flying ||
-  height !== undefined ||
-  keys.has('e') ||
-  keys.has('q') ||
-  (!!keys.size && !round?.walks())
-function lookRound() {
-  if (draw || !round) return
-  const [f, r] = heading()
-  const speed = f || r ? (stride.speed(keys.has('shift')) * pace(view.y, 0)) / Math.hypot(f, r) : 0
-  round.look(looking() ? view : undefined, usual(), [f * speed, r * speed])
-  requestAnimationFrame(lookRound)
-}
-lookRound()
+canvas.addEventListener('webglcontextlost', () => fell('card lost', 'while it drew'))
 function open() {
   el('load').hidden = true
   ready = true
   poster.classList.add('ready')
+  log.event('open, may enter')
   if (called) enter()
+  const look = new URLSearchParams(location.search).get('look')
+  if (look) void tune(look)
+  // Whoever went elsewhere meanwhile finds it open, and waiting.
+  attend()
 }
+const footing = (): Footing =>
+  flying || height !== undefined || behind?.way ? 'moving' : standing(view) ? 'foot' : 'air'
 again(() => import('./world'))
   .then(async ({ world }) => {
-    const [from, meanwhile] = round ? [{ ...entrance }, { view: () => view, goes }] : [view]
-    const scene = await world(canvas, photoOrbs(align), undefined, from, meanwhile)
-    if (round) {
-      // It changes over once the scene has what is to be seen this way, or somebody wants to go.
-      // The card tells what is missing a few pictures late, so it has to be calm for some.
-      const until = performance.now() + 800
-      for (let calm = 0; calm < 8 && !goes() && performance.now() < until;) {
-        scene(view, 0)
-        await new Promise(requestAnimationFrame)
-        calm = scene.calm() ? calm + 1 : 0
-      }
-      round.leave(() => view, usual)
-      // Whoever walks goes on at the same speed.
-      stride.step(1, ...heading(), keys.has('shift'))
-      // The clouds go on from where they stand in the pictures.
-      begun = performance.now()
-    }
+    // Whoever opens a photograph by its address doesn't see what is behind them.
+    const meanwhile = matched && { view: () => view, goes: () => !!matched }
+    const orbs = photoOrbs((m, from) => void wall.view(m.id, from))
+    const scene = await world(canvas, (camera) => orbs(camera, footing()), undefined, view, meanwhile)
     draw = scene
+    log.event('scene made')
     frame(performance.now())
+    void hear()
+    // Nobody is let in before the fair itself moves with them. The first pictures still take long, so
+    // they pass behind the poster.
+    if (!matched)
+      await runsEvenly(async () => {
+        dirty = true
+        // A page that nobody looks at gets no pictures.
+        await Promise.race([
+          new Promise(requestAnimationFrame).then(() => scene.idle()),
+          new Promise((done) => setTimeout(done, 500)),
+        ])
+      })
     open()
   })
   .catch((e) => {
     console.error(e)
-    const none = e instanceof Error && e.message === noWebGPU
-    if (none && goOld()) return
-    displayError(
-      none
-        ? 'This exhibition needs a browser with WebGPU.'
-        : 'Unable to start 3D. Check your connection and that WebGL 2 is enabled, then click to try again.',
+    const why = e instanceof Error ? e.message : String(e)
+    fell(
+      why === noWebGPU ? 'no WebGPU' : why === noCard ? 'no card' : 'no scene',
+      why + (e?.cause ? ` (${e.cause})` : ''),
     )
   })

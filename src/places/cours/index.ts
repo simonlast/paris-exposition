@@ -1,4 +1,6 @@
-import { cutting } from '../../renderer/cutting.ts'
+// For the plants in src/plants/coursBeds.ts.
+export { concordeBays, concordeTubs } from './concorde.ts'
+export { czechSite } from './plan.ts'
 import { flowers, horticulture } from '../albert/horticulture.ts'
 import { insulatedBeds, insulatedHouse } from '../albert/insulated.ts'
 import { maghrebFrame, maghrebGreen, maghrebPavilion, maghrebTiles } from '../albert/maghreb.ts'
@@ -11,7 +13,7 @@ import { africaFrame, africaPavilion } from '../albert/africa.ts'
 import { hallFrame } from '../albert/hallPlants.ts'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { thinsBy } from '../../renderer/joined.ts'
+import { drawTogether } from '../../renderer/seeThrough.ts'
 import { group, within } from '../../kit/kit.ts'
 import type { Finishes } from '../../kit/streetMaterials.ts'
 import { places, type Place } from '../../world/model.ts'
@@ -59,13 +61,18 @@ import { alsace, alsaceGarden } from '../outer/alsace.ts'
 import { transformer } from '../outer/transformer.ts'
 import { ussr } from '../outer/ussr.ts'
 import { quayParapet } from '../albert/quayParapet.ts'
-import { espagne, espagneFlag } from '../outer/espagne.ts'
+import { espagne, espagneFlag, espagneMosaics } from '../outer/espagne.ts'
 import { autriche, autricheFlag, autricheRoof } from '../outer/autriche.ts'
 import { autrichePaperSky, autricheShow, autricheShowWares } from '../outer/autricheShow.ts'
 import { autricheHall, autricheReception, autricheVelum, autricheWares } from '../outer/autricheHall.ts'
 import { japonRestaurant } from '../outer/japonRestaurant.ts'
 import { danemark } from '../outer/danemark.ts'
 import { morance, moranceGarden } from '../outer/morance.ts'
+import { homeDuJour, homeGlass, homePlants } from '../outer/homeDuJour.ts'
+import { oratoire, oratoirePlants } from '../outer/oratoire.ts'
+import { reimsMausoleum, reimsPlants } from '../outer/reims.ts'
+import { asturienne, asturiennePlants, asturienneWater } from '../outer/asturienne.ts'
+import { valleyForm, valleyPlants, valleyWater } from '../outer/valley.ts'
 import { moser, moserGarden, moserWater } from '../outer/moser.ts'
 import { ploquin, ploquinGarden } from '../outer/ploquin.ts'
 import { poolLevel, rouxSpitz, rouxSpitzGarden } from '../outer/rouxSpitz.ts'
@@ -73,6 +80,7 @@ import { bernheim, maisonArtistes } from '../outer/bernheim.ts'
 import { quayLine } from '../outer/quayLine.ts'
 import { ville, villeGarden } from '../outer/ville.ts'
 import { wineKiosks } from '../outer/vin.ts'
+import { saintPons, saintPonsMarble, saintPonsPlants } from '../outer/saintPons.ts'
 import { villeMarble, villeMarbleGarden } from '../outer/villeMarble.ts'
 import { suisse } from '../outer/suisse.ts'
 import { turquie, turquieFlag } from '../outer/turquie.ts'
@@ -181,7 +189,7 @@ import {
   stretchNailing,
   tall as tallLamp,
 } from '../gates/fence.ts'
-import { copies, fenceRuns, nailForms, nailReach, stretch, type FenceRun } from '../gates/fencePlan.ts'
+import { copies, fenceRuns, nailForms, type FenceRun } from '../gates/fencePlan.ts'
 import { palaceWall } from '../gates/gardenWall.ts'
 import { porteMaubourg } from '../gates/maubourg.ts'
 import { porteVictor } from '../gates/victor.ts'
@@ -195,7 +203,6 @@ import { porteGrenelle } from '../gates/grenelle.ts'
 import {
   archFrames,
   archPapers,
-  goodsReach,
   jouetForms,
   jouetFrames,
   lawnBlades,
@@ -203,6 +210,7 @@ import {
   villageFrame,
 } from '../jouet/index.ts'
 import { Form, type Finish } from './form.ts'
+import { fineRough } from '../../renderer/quality.ts'
 
 const rad = Math.PI / 180
 const find = (ref: string) => places.find((p) => p.ref === ref)!
@@ -269,21 +277,6 @@ export function coursFrames() {
     clos: new T.Matrix4().makeRotationY(clos.turn * rad).setPosition(clos.site.x, 0, clos.site.z),
     sweden: swedish,
     monaco: site(mo, 0, -monaco.depth / 2, 180),
-  }
-}
-// Leaves shrink below a pixel with distance. Draw a falling share of them
-// over their dark cores. Raise `near` for denser planting further away.
-export const planting = { near: 45, least: 0.12 }
-function thin(mesh: T.Mesh) {
-  const total = mesh.geometry.index!.count / 3
-  const centre = new T.Vector3()
-  const kept = (distance: number) =>
-    Math.min(1, Math.max(planting.least, planting.near / Math.max(1, distance)))
-  thinsBy(mesh, kept)
-  mesh.onBeforeRender = (_renderer, _scene, camera) => {
-    centre.copy(mesh.geometry.boundingSphere!.center).applyMatrix4(mesh.matrixWorld)
-    const share = kept(centre.distanceTo(camera.position))
-    mesh.geometry.setDrawRange(0, 3 * Math.ceil(total * share))
   }
 }
 // Each building as finished castings. The workshop may cast them ahead of time.
@@ -413,10 +406,16 @@ export const coursForms = {
   Danemark: () => danemark(),
   Morancé: () => morance(),
   Moser: () => moser(),
+  'Home du Jour': () => homeDuJour(),
+  'Vallée suisse': () => valleyForm(),
+  Oratoire: () => oratoire(),
+  Asturienne: () => asturienne(),
+  Mausolée: () => reimsMausoleum(),
   Ploquin: () => ploquin(),
   'Roux-Spitz': () => rouxSpitz(),
   'Ville de Paris': () => ville(),
   'Ville de Paris garden': () => villeMarble(),
+  'Ville de Paris marble': () => saintPons(),
   'Ville de Paris wine': () => wineKiosks(),
   Suisse: () => suisse(),
   Turquie: () => turquie(),
@@ -478,11 +477,6 @@ export function castForm(name: CoursForm): Casting[] {
     return { finish, geometry, matrix }
   })
 }
-// Among the wares stand shelves and panels of up to ten metres, which everybody would see come.
-// In pieces they cost little from afar, so they stay. The rest is cups, glasses and leaves.
-const waresReach = (finish: Finish) =>
-  !cutting ? 26 : ['wood', 'plaster', 'cloth', 'stucco'].includes(finish) ? 0 : 80
-const nailNames = new Set<string>(nailForms.map(({ name }) => name))
 const cast = new Map<CoursForm, Casting[]>()
 export const keepCastings = (name: CoursForm, castings: Casting[]) => cast.set(name, castings)
 
@@ -534,24 +528,11 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
       if (name === 'Britain ridge' || name === 'Autriche roof' || name === 'Monaco roof glass')
         mesh.userData.sheer = true
       if (panes[name]?.includes(finish)) mesh.userData.sheer = true
-      if (finish === 'leaf') thin(mesh)
+      // Loose leaves: from afar a few larger ones stand for many.
+      if (finish === 'leaf') Object.assign(mesh.geometry.userData, { massed: true, rough: fineRough })
       mesh.userData.shopGlass = finish === 'pane'
-      const reach =
-        goodsReach[name] ??
-        (name === 'Élégance leaves' ? 24 : undefined) ??
-        (name === 'Autriche wares' || name === 'Autriche show wares' ? waresReach(finish) : undefined) ??
-        (nailNames.has(name) ? nailReach : 0)
-      if (!reach) {
-        scene.add(mesh)
-        continue
-      }
-      const lod = new T.LOD()
-      lod.applyMatrix4(mesh.matrix)
-      mesh.position.set(0, 0, 0)
-      mesh.quaternion.identity()
-      mesh.scale.set(1, 1, 1)
-      lod.addLevel(mesh, 0).addLevel(new T.Object3D(), reach, 0.05)
-      scene.add(lod)
+      if (finish === 'pane') drawTogether(mesh)
+      scene.add(mesh)
     }
   }
   add('Poland', frames.poland)
@@ -676,15 +657,8 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
           .setPosition(x, 0, z)
           .scale(new T.Vector3(scale, 1, 1))
           .multiply(matrix)
-        if (name === 'Fence stretch') {
-          mesh.applyMatrix4(at)
-          scene.add(mesh)
-          return
-        }
-        const lod = new T.LOD()
-        lod.applyMatrix4(at)
-        lod.addLevel(mesh, 0).addLevel(new T.Object3D(), stretch / 2 + 10, 0.05)
-        scene.add(lod)
+        mesh.applyMatrix4(at)
+        scene.add(mesh)
       })
   for (const { name, run } of nailForms) add(name as CoursForm, streetFrames[run]())
   for (const [name, frame] of Object.entries(jouetFrames)) add(name as CoursForm, frame())
@@ -702,6 +676,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   yield
   within(outerFrames.Berry(), berryGarden)
   within(outerFrames.Espagne(), espagneGarden)
+  within(outerFrames.Espagne(), espagneMosaics)
   within(outerFrames.Roseraie(), roseraieGarden)
   add('Commissariat salon', outerFrames.Commissariat())
   add('Commissariat garden', outerFrames.Commissariat())
@@ -715,12 +690,21 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(outerFrames.Morancé(), moranceGarden)
   yield
   within(outerFrames.Moser(), moserGarden)
+  within(outerFrames['Home du Jour'](), homeGlass)
+  within(outerFrames['Home du Jour'](), homePlants)
+  within(outerFrames['Vallée suisse'](), valleyPlants)
+  within(outerFrames.Oratoire(), oratoirePlants)
+  within(outerFrames.Asturienne(), asturiennePlants)
+  within(outerFrames.Mausolée(), reimsPlants)
   within(outerFrames.Ploquin(), ploquinGarden)
   within(outerFrames['Roux-Spitz'](), rouxSpitzGarden)
   within(outerFrames['Ville de Paris'](), villeGarden)
   within(outerFrames['Ville de Paris'](), villeMarbleGarden)
+  within(outerFrames['Ville de Paris'](), saintPonsMarble)
+  within(outerFrames['Ville de Paris'](), saintPonsPlants)
   add('Ville de Paris garden', outerFrames['Ville de Paris']())
   yield
+  add('Ville de Paris marble', outerFrames['Ville de Paris']())
   add('Ville de Paris wine', outerFrames['Ville de Paris']())
   add('Eglise inside', outerFrames.Eglise())
   add('Mairie inside', outerFrames.Mairie())
@@ -753,7 +737,7 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
   within(frames.poland, polandGarden)
   within(frames.poland, polandFlag)
   const { pool, landing } = sweden
-  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.13, open: true })
+  const water = stillWater(pool.right - pool.left, pool.far - pool.near, { sunk: 0.13 })
   water.applyMatrix4(
     new T.Matrix4()
       .makeTranslation((pool.left + pool.right) / 2, 0.07 - landing, (pool.near + pool.far) / 2)
@@ -827,13 +811,26 @@ export function* coursLaReine(scene: T.Scene, finishes: Finishes) {
     new T.Matrix4().makeTranslation(0, poolLevel, 0).premultiply(outerFrames['Roux-Spitz']()),
   )
   scene.add(eight)
+  // The ponds of the sunken garden round the Home du Jour.
+  for (const { level, sheet } of valleyWater()) {
+    sheet.position.y = level
+    scene.add(sheet)
+  }
+  // The two basins of the zinc pavilion.
+  for (const { level, shape } of asturienneWater()) {
+    const still = stillWater(1, 1)
+    still.geometry.dispose()
+    still.geometry = shape
+    still.applyMatrix4(
+      new T.Matrix4().makeTranslation(0, level, 0).premultiply(outerFrames.Asturienne()),
+    )
+    scene.add(still)
+  }
   // The ring of water in Moser's garden, and its canal with the second pool.
-  for (const { level, shape, tiles, seat, alone } of moserWater()) {
+  for (const { level, shape, tiles } of moserWater()) {
     const still = stillWater(1, 1, { tiles })
     still.geometry.dispose()
     still.geometry = shape
-    still.userData.seat = seat
-    still.userData.alone = alone
     still.applyMatrix4(new T.Matrix4().makeTranslation(0, level, 0).premultiply(outerFrames.Moser()))
     scene.add(still)
   }

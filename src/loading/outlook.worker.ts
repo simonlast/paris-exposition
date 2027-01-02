@@ -370,25 +370,38 @@ async function show({ canvas, faces, small, yaw: ahead, way }: Extract<Order, { 
   await Promise.all([put(small, 6), ...[0, 1, 3].map((i) => put(faces[i], i))])
   // Behind the visitor's back there is time.
   requestAnimationFrame(() => requestAnimationFrame(() => page.postMessage('ready')))
-  await Promise.all([2, 5, 4].map((i) => put(faces[i], i)))
-  if (!way) return
-  known.push({ at: way.at, opens: way.opens, far: await take(way.far, true) })
-  // One after the other, so that the way gets longer at its end. The last ones only for those who
-  // go there, as the fair itself is coming at the same time.
-  for (const { at, opens, ...urls } of way.steps) {
-    while (known.length > 4 && gone < (known.length - 5) * apart + 0.5)
+  const first =
+    way && take(way.far, true).then((far) => void known.push({ at: way.at, opens: way.opens, far }))
+  first?.catch(() => {})
+  // Whoever stands still sees none of the rest, and the fair itself needs the line.
+  await stirred
+  const rest = Promise.all([2, 5, 4].map((i) => put(faces[i], i)))
+  rest.catch(() => {})
+  await first
+  // One after the other, so that the way gets longer at its end. All but the first only for those
+  // who set out, as the fair itself is coming at the same time.
+  for (const { at, opens, ...urls } of way?.steps ?? []) {
+    while (known.length > 1 && gone < Math.max(0.2, (known.length - 3) * apart + 0.5))
       await new Promise((done) => setTimeout(done, 100))
     const [sight, far] = await Promise.all([take(urls.sight), take(urls.far, true)])
     known.push({ at, opens, sight, far })
   }
+  await rest
 }
 
 let wanted: Exclude<Order, { canvas: unknown }> | undefined
+let stir = () => {}
+/** Settles once somebody begins to look about or to walk. */
+const stirred = new Promise<void>((done) => (stir = done))
 onmessage = ({ data }: MessageEvent<Order>) => {
   if ('canvas' in data)
     void show(data).catch((error: unknown) => {
       console.warn('No view all round', error)
       page.postMessage('failed')
     })
-  else wanted = data
+  else {
+    const { yaw, pitch } = wanted ?? data
+    if (data.go.some((v) => v) || Math.abs(data.yaw - yaw) + Math.abs(data.pitch - pitch) > 0.01) stir()
+    wanted = data
+  }
 }

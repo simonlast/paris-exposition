@@ -21,6 +21,8 @@ export const finishes = {
   staff: 12,
   // White cast cement and staff with the pores, joints and rain of a scan.
   cast: 13,
+  // The dark heart of a hedge or a clipped ball, seen between the leaves that stand before it.
+  leaves: 14,
 } as const
 export type Finish = keyof typeof finishes
 

@@ -6,7 +6,8 @@ import { deck } from './tousShell.ts'
 
 // The roofs of the bakery: red interlocking tiles between broad hips of white cement (A47999,
 // notice 00159582), and the same tiles low over the oven (A45440).
-const reds = [0x86736a, 0x8f7b72, 0x7b6a62, 0x968279, 0x827069, 0x776760]
+// Measured against the white walls beside them in A45440 and A45620S: a dull rose.
+const reds = [0x8a7a6e, 0x938376, 0x7f7065, 0x9a897c, 0x86766b, 0x7b6d62]
 const tiling = {
   wide: 0.215,
   long: 0.34,
@@ -71,7 +72,7 @@ export function roofs(f: Form) {
     [-39.0, wing.z],
     [west, north],
   ]
-  f.use('stucco', cement)
+  f.use('gypsum', cement)
   deck(f, line, under, y)
   const eave = y + 0.01
   const inset = 0.05
@@ -101,7 +102,7 @@ export function roofs(f: Form) {
     )
     band(f, [x - 0.02 * (x - top.x), eave + 0.045, z - 0.02 * (z - top.z)], [top.x, top.y + 0.04, top.z])
   }
-  f.use('stucco', cement)
+  f.use('gypsum', cement)
   f.lathe(
     top.x,
     top.z,
@@ -149,7 +150,7 @@ function behind(f: Form) {
   }
   band(f, [west.x, r.top.y + 0.03, r.top.z], [east.x, r.top.y + 0.03, r.top.z], 0.2)
   // A white cement edge closes the tiles over the wall to the west.
-  f.use('stucco', cement)
+  f.use('gypsum', cement)
   f.bar(
     [west.x - 0.02, r.top.y, r.top.z],
     [west.x - 0.02, roofAt(west.z + over), west.z + over],
@@ -165,7 +166,7 @@ function behind(f: Form) {
         [a - 0.05, y, foot + 0.05],
         [b + (a < -36 ? 0.12 : 0), y, foot + 0.05],
       ],
-      0.055,
+      0.042,
       12,
     )
   }

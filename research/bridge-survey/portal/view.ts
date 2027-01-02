@@ -1,7 +1,7 @@
 import { sunAt } from '../../../src/renderer/sky'
 import * as T from 'three'
 import { streetMaterials } from '../../../src/kit/streetMaterials'
-import { parisLight } from '../../../src/light/parisLight'
+import { parisLight } from '../../../tools/light/photoHours'
 import { contactPass } from '../../../src/renderer/contact'
 import { portal } from './stone'
 const renderer = new T.WebGLRenderer({

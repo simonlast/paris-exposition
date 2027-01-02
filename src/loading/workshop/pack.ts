@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { emptied, keepKnown, keepTold } from '../../marquetry/apart.ts'
+import { fineRough } from '../../renderer/quality.ts'
 import { comesLater, type Note } from '../../renderer/later.ts'
 
 // Geometry on its way between threads. Attributes keep their identity, so two
@@ -39,6 +40,8 @@ export type PackedShape = {
   range: [number, number]
   sphere?: [number, number, number, number]
   box?: number[]
+  /** Is as fine as plants and carvings. See `fineRough` in src/renderer/quality.ts. */
+  fine?: true
   // This is only a light version. See src/renderer/later.ts.
   later?: Note
 }
@@ -53,10 +56,12 @@ export type Pack = {
   walls?: [position: number, index: number, corners: number][]
 }
 
-// Only plain data survives the journey. The caller keeps anything else.
+// Only plain data survives the journey, and that a shape is fine: how fine, the page says, as one
+// pack serves every version of it. The caller keeps anything else.
 export function portable(g: T.BufferGeometry) {
   if (g instanceof T.BoxGeometry || g instanceof T.PlaneGeometry) return false
-  if (Object.keys(g.userData).length || Object.keys(g.morphAttributes).length) return false
+  if (Object.keys(g.userData).some((key) => key !== 'rough') || Object.keys(g.morphAttributes).length)
+    return false
   return Object.values(g.attributes).every(
     (a) => a instanceof T.BufferAttribute && !(a instanceof T.InstancedBufferAttribute),
   )
@@ -93,6 +98,7 @@ export class Packer {
         range: [g.drawRange.start, g.drawRange.count],
         sphere: s ? [...s.center.toArray(), s.radius] : undefined,
         box: b ? [...b.min.toArray(), ...b.max.toArray()] : undefined,
+        fine: 'rough' in g.userData || undefined,
       }) - 1
     this.shapes.set(g, id)
     return id
@@ -145,6 +151,7 @@ export function unpack(
     }
     if (s.box)
       g.boundingBox = new T.Box3(new T.Vector3(...s.box.slice(0, 3)), new T.Vector3(...s.box.slice(3)))
+    if (s.fine) g.userData.rough = fineRough
     if (s.later) comesLater(g, s.later)
     return g
   })

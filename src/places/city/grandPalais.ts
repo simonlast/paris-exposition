@@ -83,7 +83,9 @@ function vault(m: Mass, half: number, fan: [number, number][], end = -Infinity) 
       const length = Math.hypot(rows[0][next][0] - rows[0][k][0], rows[0][next][2] - rows[0][k][2])
       const vert = (row: number, col: number, u: number, t: number) => {
         const [p, n] = smooth(row, col)
-        return m.vertex(...p, ...(n as [number, number, number]), u, t, color, finish)
+        // On the straight sides the bars run up without a break, whatever the row's own length.
+        const at = k % arc < arc - 1 ? u : Math.floor(k / arc) % 2 ? p[2] : p[0]
+        return m.vertex(...p, ...(n as [number, number, number]), at, t, color, finish)
       }
       const a = vert(i - 1, k, along, run),
         b = vert(i - 1, next, along + length, run),
@@ -143,7 +145,7 @@ function vault(m: Mass, half: number, fan: [number, number][], end = -Infinity) 
         )
       }
   // Raised ventilating roof along the ridge.
-  m.box(0, 36.9, 0, 12.6, 1.3, 2 * half + 12.6, 0x5d615d, Finish.lead, Finish.lead)
+  m.box(0, 36.9, 0, 12.6, 1.3, 2 * half + 12.6, 0x3f3d38, Finish.lead, Finish.lead)
   m.at(0, 0, 0, 90, () => m.roof(0, 38.2, 0, 2 * half + 12.6, 0.9, 12.6, 0, rib, Finish.glassRoof))
   for (const side of [-1, 1])
     for (let z = -half; z <= half; z += 4) m.beam([side * 6.3, 38.2, z], [side * 6.3, 39, z], 0.16, rib)

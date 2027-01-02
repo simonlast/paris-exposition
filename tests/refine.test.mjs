@@ -1,12 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { joinParts, movesAlone } from '../src/renderer/joined.ts'
 import { markOf } from '../src/marquetry/library.ts'
 import { prepare, standIn } from '../src/marquetry/ready.ts'
 import { cutShape } from '../src/marquetry/shape.ts'
 import { card } from './marquetry/card.mjs'
 import { own } from '../src/marquetry/lists.ts'
+
+// As fine as the dial goes, so that there is much to come.
+globalThis.location = { search: '?quality=4' }
+const { joinParts, movesAlone } = await import('../src/renderer/joined.ts')
+delete globalThis.location
 
 // The triangles of a frame as the shader would place them.
 function frame(renderer, scene, joined, eye, pass = 'eye') {
@@ -63,7 +67,7 @@ test('a shape in pieces is drawn whole near by, simpler far off, and never twice
   const scene = new T.Scene(),
     material = new T.MeshStandardMaterial()
   const small = new T.Mesh(new T.BoxGeometry(), material)
-  const ball = new T.SphereGeometry(1, 90, 60)
+  const ball = new T.SphereGeometry(1, 72, 48)
   const balls = [0, 6].map((x) => {
     const mesh = new T.Mesh(ball, material)
     mesh.position.set(x, 0, -300)

@@ -13,15 +13,15 @@ import {
   paleBed,
   petuniaPot,
   leafyMound,
-  roseLeaves,
-  rosePier,
   type RoseMass,
 } from '../../plants/flowerBeds.ts'
+import { dress } from '../../plants/canes.ts'
 import { blades, cone, fringe, grassGround, hedge, turfed } from '../../plants/gardens.ts'
 import { cloud } from './plumet.ts'
 import { mouldedPot } from './potted.ts'
 import { both, box, drum, group, placement, relief } from '../../kit/kit.ts'
 import { court, lawnHeight } from './gardenSites.ts'
+import { addJet } from '../../renderer/jets.ts'
 import {
   ball,
   blend,
@@ -255,6 +255,8 @@ function plank(long: number, w: number, h: number, seed: number, foot = (_z: num
   return fuse(side, ...caps)
 }
 // Nine cross timbers with a stepped joint at each tip rest on two long beams.
+// Middle of each of the nine rafters along the beams.
+const rafter = (i: number) => -1.94 + (i * 4.24) / 8 - 0.18
 function frame() {
   const parts: T.BufferGeometry[] = []
   const wood = (r: number) =>
@@ -269,7 +271,7 @@ function frame() {
     parts.push(plank(4.84, 0.22, 0.32, 40 + x, splay).translate(x, 2.93, 0))
   }
   for (let i = 0; i < 9; i++) {
-    const z = -1.94 + (i * 4.24) / 8 - 0.18
+    const z = rafter(i)
     const lay = (g: T.BufferGeometry, x: number) =>
       parts.push(g.rotateY(Math.PI / 2).translate(x, 3.23, z + 0.006 * Math.sin(i * 4)))
     lay(plank(1.62, 0.155, 0.17, 60 + i), 0)
@@ -285,13 +287,16 @@ function frame() {
   }
   return fuse(...parts)
 }
-// Kerb with dark and white tiles let into the side that faces the path.
+// Kerb with dark and white tiles let into the side that faces the path. The grey concrete is
+// clearly darker than the white tiles (A47055S). `mitre` moves the back edge along the kerb at
+// either end, so that two lengths close at a corner and the tiles run right up to it (A46722S).
 function chequer(
   parts: T.BufferGeometry[],
-  a: [number, number],
-  b: [number, number],
+  a: readonly [number, number],
+  b: readonly [number, number],
   y: number,
   h: number,
+  mitre: readonly [number, number] = [0, 0],
 ) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     turn = Math.atan2(b[0] - a[0], b[1] - a[1])
@@ -301,23 +306,53 @@ function chequer(
     g.computeVertexNormals()
     parts.push(painted(g))
   }
-  place(slab(0.075, 0, l / 2, 0.15, h, l + 0.05, speck(Math.round(97 * l), concrete)))
-  const n = Math.max(1, Math.round((l - 0.06) / 0.165)),
-    pitch = (l - 0.06) / n
-  for (let i = 0; i < n; i++)
-    for (const [at, w, c] of [
-      [0.31, 0.6, 0x2b3136],
-      [0.81, 0.34, 0xe7e5df],
-    ])
-      place(slab(-0.001, h - 0.092, 0.03 + (i + at) * pitch, 0.012, 0.058, w * pitch, c))
+  const stone = slab(kerbDeep / 2, 0, l / 2, kerbDeep, h, l, speck(Math.round(97 * l), 0xbbb6ab))
+  const p = stone.attributes.position
+  for (let i = 0; i < p.count; i++)
+    if (p.getX(i) > kerbDeep / 2) p.setZ(i, p.getZ(i) + mitre[p.getZ(i) > l / 2 ? 1 : 0])
+  place(stone)
+  const n = Math.max(1, Math.round((l - 0.02) / 0.165)),
+    pitch = (l - 0.02) / n
+  // A white tile stands at either end.
+  for (let i = 0; i <= n; i++) {
+    const half = i === 0 || i === n ? 0.19 : 0.38
+    const z = 0.01 + (i + (i === 0 ? 0.095 : i === n ? -0.095 : 0)) * pitch
+    place(slab(-0.001, h - 0.092, z, 0.012, 0.058, half * pitch, 0xf0eee8))
+    if (i < n)
+      place(slab(-0.001, h - 0.092, 0.01 + (i + 0.5) * pitch, 0.012, 0.058, 0.6 * pitch, 0x3b444d))
+  }
 }
-// One flight, its plinths and the low walls behind them. Runs out along +z.
-function flight(open: boolean, gate: boolean) {
+const kerbDeep = 0.15
+// How far the back of the kerb moves along `a` to `b` where it meets the next length at `b`.
+function mitred(a: readonly number[], b: readonly number[], c: readonly number[]) {
+  const from = Math.atan2(b[0] - a[0], b[1] - a[1]),
+    to = Math.atan2(c[0] - b[0], c[1] - b[1])
+  return -kerbDeep * Math.tan(Math.atan2(Math.sin(to - from), Math.cos(to - from)) / 2)
+}
+// One flight, its plinths and the low walls behind them. Runs out along +z. The arm towards
+// Mulhouse is `shut`: past one step a low wall closes it, with a bench before it (A45500).
+function flight(open: boolean, gate: boolean, shut = false) {
   const parts: T.BufferGeometry[] = []
   const stone = speck(21, 0xcfc8b8)
-  const { steps, plinth, aisle, floor, half } = court
+  const { plinth, aisle, floor, half, wall } = court
+  const steps = shut ? court.steps.slice(0, 1) : court.steps
+  if (shut) {
+    const earth = (half + 0.55 + wall.at) / 2,
+      deep = half + 0.35 - wall.at
+    parts.push(slab(0, floor - 0.1, earth, 3.7, 0.1 - floor, deep, 0x5b4d3b))
+    // The chequer looks to the middle of the garden.
+    const face: T.BufferGeometry[] = []
+    chequer(face, [aisle, wall.at], [-aisle, wall.at], floor, wall.top - floor)
+    parts.push(...face)
+    const seat = steps[0][1] + 0.31,
+      z = wall.at - 0.42
+    for (const d of [-0.12, 0.12])
+      parts.push(slab(0, seat - 0.045, z + d, 2.14, 0.045, 0.21, speck(38 + 9 * d, 0x5a3f33)))
+    for (const x of [-0.57, 0.57])
+      parts.push(slab(x, steps[0][1], z, 0.1, 0.265, 0.36, speck(41 + x, 0x4e382e)))
+  }
   steps.forEach(([at, top], i) => {
-    const to = steps[i + 1]?.[0] ?? half + 0.25
+    const to = steps[i + 1]?.[0] ?? (shut ? wall.at + 0.02 : half + 0.25)
     const from = i ? steps[i - 1][1] : floor
     const wide = 2 * (i ? aisle : aisle + 0.12)
     parts.push(
@@ -366,7 +401,7 @@ function flight(open: boolean, gate: boolean) {
     }
     // Thin iron posts of the gate that closed at night. A45514 shows none on
     // the avenue side.
-    for (const [x, z] of !gate
+    for (const [x, z] of !gate || shut
       ? []
       : [
           [1.4, 6.52],
@@ -376,8 +411,10 @@ function flight(open: boolean, gate: boolean) {
   }
   return fuse(...parts)
 }
-// Small paving bricks laid herringbone. A pale concrete margin follows the kerb
-// and rings the centre bed.
+// Small paving bricks laid in pairs, each pair square to the next, and the whole turned by 45
+// degrees to the garden. A46722S, straightened onto the floor, shows every brick, and A45500 the
+// same pattern on the other side. A pale concrete margin follows the kerb and rings the centre
+// bed.
 function paving() {
   const p: number[] = [],
     tones: number[] = [],
@@ -389,46 +426,43 @@ function paving() {
     const a = Math.max(Math.abs(x), Math.abs(z)),
       b = Math.min(Math.abs(x), Math.abs(z))
     if (a > 5.3) return false
-    if (a * Math.cos(Math.PI / 8) + b * Math.sin(Math.PI / 8) < 2.1) return false
+    if (Math.max(a, (a + b) * Math.SQRT1_2) < 2.1) return false
     return b < 1.45 || a + b < 5.75
   }
-  const l = 0.22,
-    w = 0.11,
-    gap = 0.005,
+  // The joints show as fine dark lines in A45500 and A46722S.
+  const l = 0.222,
+    gap = 0.004,
     y = court.floor + 0.004
-  const brick = (x: number, z: number, W: number, D: number) => {
-    if (!inside(x + W / 2, z + D / 2)) return
+  // u and v run along the two directions of the bricks.
+  const world = (u: number, v: number) => [(u - v) * Math.SQRT1_2, (u + v) * Math.SQRT1_2] as const
+  const brick = (u: number, v: number, W: number, D: number) => {
+    const middle = world(u + W / 2, v + D / 2)
+    if (!inside(...middle)) return
     const k = p.length / 3
     const dy = 0.0018 * (roll() - 0.5),
       tilt = 0.002 * (roll() - 0.5)
-    p.push(
-      x + gap,
-      y + dy,
-      z + gap,
-      x + gap,
-      y + dy + tilt,
-      z + D - gap,
-      x + W - gap,
-      y + dy,
-      z + D - gap,
-      x + W - gap,
-      y + dy - tilt,
-      z + gap,
-    )
+    for (const [du, dv, up] of [
+      [gap, gap, 0],
+      [gap, D - gap, tilt],
+      [W - gap, D - gap, 0],
+      [W - gap, gap, -tilt],
+    ]) {
+      const [x, z] = world(u + du, v + dv)
+      p.push(x, y + dy + up, z)
+    }
     tone
-      .setHex([0xaaa394, 0x9f9889, 0xb3ac9c, 0x979082, 0xa59d8d][Math.floor(roll() * 5)])
-      .multiplyScalar(0.9 + 0.16 * roll())
+      .setHex([0xb9b6ad, 0xb0ada4, 0xc1beb5, 0xa9a69e, 0xb6b2a8][Math.floor(roll() * 5)])
+      .multiplyScalar(0.94 + 0.12 * roll())
     for (let i = 0; i < 4; i++) tones.push(tone.r * 255, tone.g * 255, tone.b * 255, 255)
     index.push(k, k + 1, k + 2, k, k + 2, k + 3)
   }
-  // Each step of the pattern moves one brick width along both axes.
-  for (let i = -60; i < 60; i++)
-    for (let j = -30; j < 30; j++) {
-      const x = i * w + j * 2 * l,
-        z = i * w
-      if (Math.abs(x) > 6.5 || Math.abs(z) > 6.5) continue
-      brick(x, z, l, w)
-      brick(x - w, z, w, l)
+  for (let i = -34; i < 34; i++)
+    for (let j = -34; j < 34; j++) {
+      const u = i * l - 0.027,
+        v = j * l + 0.093
+      for (const s of [0, l / 2])
+        if ((i + j) % 2) brick(u, v + s, l, l / 2)
+        else brick(u + s, v, l / 2, l)
     }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
@@ -441,11 +475,12 @@ function paving() {
     m.deleteAttribute('uv')
     parts.push(painted(m, speck(61, 0xd2cfc8)))
   }
+  // Eight sides round the grass, one square to each arm of the garden (A46722S).
   const octagon = new T.Shape(
-    Array.from(
-      { length: 8 },
-      (_, i) => new T.Vector2(2.52 * Math.sin((i * Math.PI) / 4), 2.52 * Math.cos((i * Math.PI) / 4)),
-    ),
+    Array.from({ length: 8 }, (_, i) => {
+      const a = ((i + 0.5) * Math.PI) / 4
+      return new T.Vector2(2.49 * Math.sin(a), 2.49 * Math.cos(a))
+    }),
   )
   octagon.holes.push(new T.Path().absarc(0, 0, 1.97, 0, 2 * Math.PI, true))
   flat(octagon, y + 0.009)
@@ -559,6 +594,12 @@ function potShape() {
     painted(new T.CircleGeometry(0.265, 24).rotateX(-Math.PI / 2).translate(0, 0.405, 0), 0x3a2d21),
   )
 }
+// Edge of the half bowl of a wall fountain, and where its three lips pour.
+const lip = (i: number): [number, number] => {
+  const a = (i / 6 - 0.5) * Math.PI
+  return [0.52 * Math.sin(a), 0.08 + 0.4 * Math.pow(Math.max(0, Math.cos(a)), 0.7)]
+}
+const lips = [1.45, 3, 4.55]
 // Wall fountain, y from its water and front +z. Thick rounded cheeks hold a
 // hollow wall, with a tiled flower trough on top, a laughing mask that pours from
 // a tiled tablet, and a half bowl with three lips. All from A47055S.
@@ -731,10 +772,6 @@ function fountain() {
   )
   parts.push(model(mask, [-0.17, 0.9, 0.02], [0.17, 1.19, 0.27], 92, 0xcfccc5))
   // Half bowl in flat faces, with three pouring lips.
-  const lip = (i: number): [number, number] => {
-    const a = (i / 6 - 0.5) * Math.PI
-    return [0.52 * Math.sin(a), 0.08 + 0.4 * Math.pow(Math.max(0, Math.cos(a)), 0.7)]
-  }
   for (let i = 0; i < 6; i++) {
     const a = lip(i),
       b = lip(i + 1)
@@ -765,7 +802,7 @@ function fountain() {
       m[1],
     )
   }
-  for (const i of [1.45, 3, 4.55]) {
+  for (const i of lips) {
     const p = lip(i)
     stand(slab(0, 0.39, 0, 0.075, 0.052, 0.09, 0xd2cfc8), ((i - 3) * Math.PI) / 7, p[0], p[1])
     stand(slab(0, 0.443, 0, 0.034, 0.002, 0.092, 0x5a574b), ((i - 3) * Math.PI) / 7, p[0], p[1])
@@ -946,10 +983,11 @@ function centrepiece() {
   const parts: T.BufferGeometry[] = []
   const tone = speck(71, 0xdddad4),
     wet = 0x3a3d38
-  // Four square shafts with rounded arrises stand close together, dark in the
-  // joints between them. A46722S.
+  // Four shafts, nearly round, stand close together, dark in the joints between
+  // them. A46722S and, much closer, the large scan of A45500, which shows two of them in front
+  // with a hand of dark between, not one before the other.
   const side = 0.0655,
-    soft = 0.024
+    soft = 0.05
   const plan = new T.Shape()
   plan.moveTo(-side + soft, -side)
   for (const [x, y, from] of [
@@ -977,7 +1015,7 @@ function centrepiece() {
   shaft.deleteAttribute('uv')
   const stone = speck(74, 0xdfdcd6)
   for (let k = 0; k < 4; k++) {
-    const a = 0.05 + (k * Math.PI) / 2
+    const a = -0.47 + (k * Math.PI) / 2
     parts.push(
       painted(
         shaft
@@ -988,7 +1026,7 @@ function centrepiece() {
           // Lime and rust climb the foot of each shaft.
           const damp =
             0.075 + 0.045 * Math.sin(38 * x + 11) * Math.cos(31 * z) + 0.02 * Math.sin(90 * (x - z))
-          if (y < -0.3 + damp) return y < -0.3 + damp * 0.55 ? 0xa0937a : 0xbfb499
+          if (y < -0.3 + damp) return y < -0.3 + damp * 0.55 ? 0xc0b8a6 : 0xd0cabd
           return stone()
         },
       ),
@@ -1146,7 +1184,14 @@ function child() {
 function quarter() {
   const parts: T.BufferGeometry[] = []
   const { kerb, floor, half } = court
-  for (let i = 1; i < kerb.length; i++) chequer(parts, kerb[i], kerb[i - 1], floor, 0.155)
+  const line = [...kerb].reverse()
+  for (let i = 1; i < line.length; i++) {
+    const [before, a, b, after] = [line[i - 2], line[i - 1], line[i], line[i + 1]]
+    chequer(parts, a, b, floor, 0.155, [
+      before ? -mitred(b, a, before) : 0,
+      after ? mitred(a, b, after) : 0,
+    ])
+  }
   // Earth face between the lawn and the hedge.
   for (const [x, z, w, d] of [
     [half + 0.05, (half + 1.6) / 2, 0.12, half - 1.4],
@@ -1320,15 +1365,19 @@ function shields(n: number, full: boolean) {
         x,
         y,
         z,
-        size: 1.36 * size,
+        // Leaves a hand wide, measured against the tiles of the kerb in A47055S.
+        size: 1.06 * size,
         height: size * (1 + 0.2 * r()),
         turn: face + 0.5 * (r() - 0.5),
         tilt: (turned ? new T.Vector3(side, 1, b) : new T.Vector3(b, 1, side)).normalize(),
         colour: gold[Math.floor(4 * r())],
+        // Full green leaves in A47055S, darker than the lawn.
+        shade: 0.4,
       })
     }
-    for (let t = n === 2 && turned ? 2.65 : 2.1; t < 5.75; t += 0.21) {
-      const high = 1 + 0.14 * wave(t + 3 * s)
+    for (let t = n === 2 && turned ? 2.65 : 2.1; t < 5.5; t += 0.165) {
+      // They sink towards the fountain and leave its bowl free.
+      const high = (1 + 0.14 * wave(t + 3 * s)) * (1 - 0.35 * Math.max(0, Math.min(1, (t - 4.7) / 0.7)))
       const at = () => t + 0.12 * (r() - 0.5)
       const ground = turf(low.at, t)
       // Near the fountain they fall to the grass on both pictures.
@@ -1363,7 +1412,7 @@ function narrowYew(x: number, y: number, z: number, wide: number, high: number) 
     0.42 * wide,
     0x0c120a,
   )
-  const n = Math.round(420 * wide * high)
+  const n = Math.round(760 * wide * high)
   grow(
     'yew',
     Array.from({ length: n }, (_, i) => {
@@ -1371,7 +1420,7 @@ function narrowYew(x: number, y: number, z: number, wide: number, high: number) 
         a = i * 2.39996 + 0.4 * r()
       const bump = 1 + 0.2 * Math.sin(3 * a + 9 * t + x) * Math.sin(14 * t + z)
       const q = Math.max(0.01, 0.62 * reach(t) * bump)
-      const size = 0.36 + 0.1 * r()
+      const size = 0.29 + 0.09 * r()
       return {
         x: x + q * Math.cos(a) + lean[0] * t * high,
         y: y + 0.03 + t * (high - 0.14),
@@ -1384,17 +1433,27 @@ function narrowYew(x: number, y: number, z: number, wide: number, high: number) 
           1,
           0.5 * Math.sin(a) * (1 - 0.8 * t),
         ).normalize(),
-        shade: 0.12 + 0.15 * r(),
+        shade: 0.26 + 0.2 * r(),
       }
     }),
   )
 }
-// The border before the wall: white snapdragons in the southern quarter, a pink cushion in the
-// northern one, and golden leaves along the lawn in both.
+// The border before the wall. The southern quarter has the planting of June (A45500): spires of white,
+// pink and lilac snapdragons at the back, orange and yellow heads among them on dark leaves. By September
+// they were all white (plate LXXI). The northern one is that of September, a cushion of small pink heads
+// (A47055S). Golden leaves run along the lawn in both.
 function lateBorder(n: number) {
   const r = dice(760 + n)
-  const lots: Record<'snapdragon' | 'ageratum' | 'goldleaf' | 'lowLeaves', Parameters<typeof grow>[1]> =
-    { snapdragon: [], ageratum: [], goldleaf: [], lowLeaves: [] }
+  const lots: Record<
+    'snapdragon' | 'marigold' | 'dahlia' | 'ageratum' | 'goldleaf' | 'lowLeaves',
+    Parameters<typeof grow>[1]
+  > = { snapdragon: [], marigold: [], dahlia: [], ageratum: [], goldleaf: [], lowLeaves: [] }
+  const from = (set: number[]) => set[Math.floor(set.length * r())]
+  const spires = [
+    [0xf1ece2, 0xf4f0e8, 0xe9e0d8],
+    [0xdba9b4, 0xe4bcc2, 0xd195a6],
+    [0xc3abcd, 0xb79cc6, 0xd2bfd8],
+  ]
   for (const line of [borderLine, swap(borderLine)]) {
     const turned = line !== borderLine
     earth(line, turf(6.5, 3.4) + 0.01)
@@ -1421,18 +1480,35 @@ function lateBorder(n: number) {
       }
       lots.goldleaf.push({ ...at(0.05, 0.75, 0.62, 0.3), shade: 0 }, at(0.14, 0.8, 0.75))
       for (let off = 0.26; edge + off < 6.88; off += 0.15) {
-        lots.lowLeaves.push({ ...at(off, 1, 1) })
-        if (n === 1)
-          lots.snapdragon.push({ ...at(off, 0.95, 0.95), colour: r() < 0.85 ? 0xf3efe4 : 0xead9cf })
-        // Small pink heads scattered over dark leaves.
-        else {
-          lots.lowLeaves.push(at(off, 1.25, 1.9))
+        if (n !== 1) {
+          // Small pink heads scattered over dark leaves.
+          lots.lowLeaves.push(at(off, 1, 1), at(off, 1.25, 1.9))
           if (r() < 0.55)
             lots.ageratum.push({
               ...at(off, 0.95, 1.25),
-              colour: [0xdcb3a8, 0xe0bfb2, 0xd2a095][Math.floor(3 * r())],
+              colour: from([0xdcb3a8, 0xe0bfb2, 0xd2a095]),
             })
+          continue
         }
+        const back = (off - 0.26) / 0.4
+        lots.lowLeaves.push(at(off, 1.1, 1 + 0.9 * back))
+        // Each colour of the spires stands in a drift some four plants long.
+        const drift = Math.sin(3.7 * t + 1.9 * n + (turned ? 2 : 0)) + 0.7 * (r() - 0.5)
+        if (r() < 0.3 + 0.5 * back)
+          lots.snapdragon.push({
+            ...at(off, 0.95, 1.05 + 0.75 * back),
+            colour: from(spires[drift > 0.35 ? 0 : drift > -0.4 ? 1 : 2]),
+          })
+        else if (r() < 0.5)
+          lots.marigold.push({
+            ...at(off, 1, 1.15 + 0.6 * back),
+            colour: from([0xd9832a, 0xe6ad3c, 0xd0702c, 0xe9bd58]),
+          })
+        else if (r() < 0.6)
+          lots.dahlia.push({
+            ...at(off, 0.8, 0.8 + 0.35 * back),
+            colour: from([0xc95a34, 0xd98a4c, 0xe3b04a, 0xb8483c]),
+          })
       }
     }
   }
@@ -1568,6 +1644,7 @@ function planted(n: number) {
             0.3 * (roll() - 0.5) - 0.2 * u,
           ).normalize(),
           colour: [0xd8b4ad, 0xc98f8b, 0xe3cfc8][i % 3],
+          shade: 0.35,
         }
       }),
     )
@@ -1639,16 +1716,133 @@ const roses = (u: number, v: number): [number, number, RoseMass[]][] => [
     ],
   ],
 ]
-function pergola() {
+// The two piers towards Mulhouse that look on the court, read in the large scan of A45500: the left
+// one is clothed from the ground to below its checks, the right one along both edges, with only a
+// few canes over its face.
+const facing = (v: number): RoseMass[] =>
+  v < 0
+    ? [
+        { toward: 180, half: 46, from: 0.3, to: 2.45, thick: 0.03, thin: 1.4 },
+        { toward: -128, half: 22, from: 0.3, to: 2.2, thick: 0.05, thin: 0.6 },
+        { toward: 128, half: 22, from: 0.3, to: 2.5, thick: 0.05, thin: 0.6 },
+      ]
+    : [
+        { toward: -122, half: 16, from: 0.4, to: 2.75, thick: 0.08, thin: 1.4 },
+        { toward: 122, half: 20, from: 0.4, to: 2.9, thick: 0.11, thin: 1.4 },
+        { toward: 180, half: 30, from: 0.6, to: 1.7, thick: 0.04, thin: -0.3 },
+      ]
+// Climbing roses on the piers. A45514 and A45517S show single canes that cross the faces, with
+// loose bunches of leaves and bare stone between them. Each pier in A45514 has its own share of
+// them, as listed above. The other pergolas are inferred.
+type P3 = [number, number, number]
+function pierRoses(arm: number) {
+  const { deep, span } = court.pergola
+  const canes: { line: P3[]; about: [number, number]; loose: boolean }[] = []
+  const r = dice(720 + arm)
+  // Where a ray from the middle of a pier leaves its faces.
+  const wall = (a: number) => Math.min(0.205 / Math.abs(Math.cos(a)), 0.176 / Math.abs(Math.sin(a)))
+  // The piers by the western gallery stand clear in A45489: a few leaves low down and thin stems.
+  const share = (masses: RoseMass[]) =>
+    arm === 1
+      ? masses.slice(0, 1).map((m) => ({ ...m, half: 0.7 * m.half, from: 0.25, to: 1.3, thick: 0.06 }))
+      : masses
+  for (const [u, v, masses] of roses(deep, span))
+    for (const { toward, half, from, to, thick, thin = 0 } of !arm && u < 0
+      ? facing(v)
+      : share(masses)) {
+      const n = Math.max(2, Math.round((half * (1 + thin)) / 13))
+      for (let k = 0; k < n; k++) {
+        const start = toward + half * (1.6 * r() - 0.8),
+          end = toward + half * (2.2 * r() - 1.1)
+        // The first one goes all the way, the others stop where they like.
+        const top = k ? from + (to - from) * (0.35 + 0.65 * r()) : to
+        const sway = 6.3 * r(),
+          stand = 0.3 + 0.7 * r()
+        const line = Array.from({ length: 13 }, (_, j): P3 => {
+          const t = j / 12
+          const a = (start + (end - start) * t) / 57.3 + 0.16 * Math.sin(sway + 6 * t)
+          const off =
+            wall(a) + 0.015 + 0.35 * thick * stand * Math.sin(3.1 * t) ** 2 + 0.05 * (1 - t) ** 6
+          return [u + off * Math.cos(a), 0.06 + (top - 0.06) * t, v + off * Math.sin(a)]
+        })
+        canes.push({ line, about: [u, v], loose: false })
+        // Side shoots stand off the pier and nod.
+        for (let q = 0; q < 4; q++) {
+          const [x, y, z] = line[4 + Math.floor(9 * r())]
+          if (y < from || r() < 0.2) continue
+          const a = Math.atan2(z - v, x - u) + 1.5 * (r() - 0.5),
+            long = (0.14 + 0.26 * r()) * (0.7 + 2 * thick)
+          canes.push({
+            line: Array.from({ length: 5 }, (_, m): P3 => {
+              const t = m / 4
+              const out = 0.8 * long * t
+              return [x + out * Math.cos(a), y + long * (0.9 * t - 0.75 * t * t), z + out * Math.sin(a)]
+            }),
+            about: [u, v],
+            loose: true,
+          })
+        }
+      }
+    }
+  const wood = () =>
+    fuse(
+      ...canes.map(({ line, loose }) => {
+        const curve = new T.CatmullRomCurve3(line.map((p) => new T.Vector3(...p)))
+        return new T.TubeGeometry(curve, loose ? 4 : 16, loose ? 0.0024 : 0.0055, 4)
+      }),
+    )
+  relief('vacherot-canes-' + arm, wood, 0, 0, 0, 1, 1, 1, 0x6a5b41)
+  const leaves: Parameters<typeof grow>[1] = []
+  for (const { line, about, loose } of canes)
+    dress(leaves, r, line, {
+      round: about,
+      foot: !loose,
+      from: 0.4,
+      // A45500 has the front piers clothed to their heads, stone showing only in gaps.
+      step: loose ? 0.034 : 0.044,
+      size: loose ? 1.1 : 1.3,
+    })
+  grow('roseTwig', leaves)
+}
+// Nasturtiums heap on the beams between the rafters and hang over the sides, orange above and
+// yellow lower down. A45500 shows a bunch in each of the eight gaps on the side of the court, and
+// A45517S as many on the side that looks out.
+function garlands() {
+  const r = dice(45500)
+  const warm = [0xe58f2c, 0xeba23a, 0xf0b84a, 0xe07f26, 0xecc45c]
+  // How full each bunch is, from the left on the plate.
+  const full = [1, 0.7, 1, 1.05, 0.65, 0.75, 0.7, 0.8]
+  const lot: Seedling[] = []
+  for (const s of both)
+    full.forEach((k, i) => {
+      const mid = (rafter(i) + rafter(i + 1)) / 2,
+        many = Math.round(17 * k)
+      for (let j = 0; j < many; j++) {
+        const top = j % 2 === 1
+        const out = (s * Math.PI) / 2 + 0.9 * (r() - 0.5)
+        const size = (top ? 0.5 : 0.55 + 0.35 * r()) * (0.75 + 0.3 * k)
+        lot.push({
+          x: s * (top ? 0.5 + 0.12 * r() : 0.67),
+          y: 3.39 + (top ? 0.12 * r() : 0.05 * r()),
+          z: mid + 0.4 * (r() - 0.5) * k,
+          size,
+          height: size * (top ? 0.7 : 0.85),
+          turn: out,
+          // The upper ones stand up from the beam, the others hang.
+          tilt: top
+            ? new T.Vector3(-0.9 * s, 1, 0.8 * (r() - 0.5)).normalize()
+            : new T.Vector3(0.1 * (r() - 0.5), 1, 0.35 * (r() - 0.5)).normalize(),
+          colour: warm[Math.floor(warm.length * r())],
+        })
+      }
+    })
+  grow('flowerTrail', lot)
+}
+function pergola(arm: number) {
   const { at, deep, span } = court.pergola
   // The shapes below were drawn for a floor 0.1 m above their zero.
   group(0, -0.1, at, 90, () => {
-    // Climbing roses, thick at the foot of each pier. A45514.
-    for (const u of [-deep, deep])
-      for (const v of [-span, span])
-        rosePier(u, 0.06, v, 0.44, 0.38, (u > 0 ? 3 : 6) + (v > 0 ? 1 : 0), 1.32, v > 0 ? 2 : 0)
-    // Each pier in A45514 has its own mass of leaves. The other pergolas are inferred.
-    for (const [u, v, masses] of roses(deep, span)) roseLeaves(u, v, 0.42, masses, 3 * u + v + at)
+    pierRoses(arm)
     const whole = () =>
       fuse(
         frame().translate(0, 0.17, 0),
@@ -1658,56 +1852,90 @@ function pergola() {
         ),
       )
     relief('vacherot-frame', whole, 0, 0, 0, 1, 1, 1, 0xffffff)
-    // Long shoots that have reached the beams and lie across them.
-    grow(
-      'spray',
-      [
-        [0.57, -1.75, 0.8],
-        [0.6, -1.1, 0.6],
-        [0.6, 1.4, 0.85],
-        [-0.57, -1.4, 0.8],
-        [-0.6, 0.3, 0.6],
-        [-0.57, 1.6, 0.8],
-        [0.2, -1.66, 0.65],
-        [-0.3, 1.86, 0.7],
-        [0.1, -0.6, 0.55],
-      ].map(([u, v, k]) => ({
-        x: u,
-        y: 3.38,
-        z: v,
-        size: k,
-        height: k,
-        turn: 9 * v,
-        tilt: new T.Vector3(1.6 * Math.sign(u), 1, 1.2 * Math.sin(7 * v)).normalize(),
-        colour: 0xe2dad1,
-      })),
-    )
-    // Yellow climbers hang in clusters over the sides and ends. A45578S, A45549S.
-    const gold = [0xdcc472, 0xd9bd62, 0xe0cd8a, 0xd3ae58]
-    grow(
-      'spray',
-      Array.from({ length: 9 }, (_, i) => {
-        // One soft clump above a front pier and a few wisps beyond it. A45514.
-        const bunch = i < 4
-        const v = bunch ? -1.5 + 0.7 * ((i * 0.618) % 1) : -0.5 + 2.4 * ((i * 0.618) % 1),
-          u = bunch || i % 2 ? -0.72 : 0.72
-        return {
-          x: u + 0.08 * Math.sin(i * 5.3),
-          y: 3.32 - 0.28 * ((i * 0.37) % 1),
-          z: v,
-          size: bunch ? 0.52 : 0.36,
-          height: bunch ? 0.55 : 0.35,
-          turn: 2.4 * i,
-          tilt: new T.Vector3(
-            Math.sign(u),
-            -0.5 + 0.9 * Math.sin(i * 3.1),
-            0.5 * Math.sin(i * 1.7),
-          ).normalize(),
-          colour: gold[i % 4],
-        }
-      }),
-    )
+    // A45500 shows each gap on the side to the court.
+    if (arm === 0) garlands()
+    else nasturtiums(arm)
   })
+}
+// Nasturtiums have climbed over the pergolas. Their round leaves fill the gaps between the
+// rafters, and trails full of orange and yellow flowers hang over the long beams. For the side to
+// the avenue A45517S gives each gap: how full it is, how much of it flowers, and where trails hang
+// and how far. The other sides are inferred from it, each in its own order. A45578S, A45549S.
+const orange = [0xe58a26, 0xdf7420, 0xe9a53a],
+  yellow = [0xe6c65a, 0xdfb648, 0xead58a]
+const gaps: { full: number; flowers: number; colours: number[] }[] = [
+  { full: 0.5, flowers: 0.1, colours: yellow },
+  { full: 0.8, flowers: 0.35, colours: yellow },
+  { full: 1.2, flowers: 0.35, colours: yellow },
+  { full: 1.3, flowers: 0.8, colours: orange },
+  { full: 0.8, flowers: 0.2, colours: yellow },
+  { full: 1.5, flowers: 0.9, colours: orange },
+  { full: 1, flowers: 0.25, colours: yellow },
+  { full: 1, flowers: 0.8, colours: orange },
+]
+const trails: { v: number; long: number; colours: number[] }[] = [
+  { v: 1.4, long: 0.4, colours: yellow },
+  { v: 1.18, long: 0.75, colours: yellow },
+  { v: 0.82, long: 0.65, colours: yellow },
+  { v: 0.35, long: 0.6, colours: yellow },
+  { v: 0.17, long: 0.85, colours: orange },
+  { v: -0.68, long: 0.6, colours: orange },
+  { v: -0.92, long: 0.95, colours: orange },
+  { v: -1.02, long: 0.6, colours: orange },
+  { v: -1.72, long: 1.05, colours: orange },
+  { v: -1.84, long: 0.8, colours: orange },
+]
+function nasturtiums(arm: number) {
+  const leaves: Parameters<typeof grow>[1] = [],
+    hanging: Parameters<typeof grow>[1] = []
+  for (const s of both) {
+    const avenue = arm === 3 && s > 0
+    const r = dice(880 + 7 * arm + s)
+    // Elsewhere the same plants stand in another order.
+    const flip = avenue || r() < 0.5 ? 1 : -1,
+      shift = avenue ? 0 : 1 + Math.floor(6 * r())
+    for (let i = 0; i < gaps.length; i++) {
+      const { full, flowers, colours } = gaps[(i + shift) % gaps.length]
+      // The first gap is the southern one, where a rafter stands every 0.53 m.
+      const v = flip * (1.9 - 0.53 * i)
+      const n = Math.max(1, Math.round(2.6 * full))
+      for (let k = 0; k < n; k++)
+        leaves.push({
+          x: s * (0.6 + 0.16 * (r() - 0.6)),
+          y: 3.4,
+          z: v + 0.34 * (r() - 0.5),
+          size: 0.62 + 0.24 * r(),
+          height: (0.75 + 0.55 * r()) * Math.min(1.2, 0.6 + 0.5 * full),
+          turn: 6.3 * r(),
+          tilt: new T.Vector3(s * 0.35 * r(), 1, 0.5 * (r() - 0.5)).normalize(),
+          colour: r() < flowers + 0.2 ? colours[Math.floor(3 * r())] : 0x9aa35c,
+        })
+      if (flowers > 0.5)
+        hanging.push({
+          x: s * 0.7,
+          y: 3.5,
+          z: v + 0.2 * (r() - 0.5),
+          size: 0.75 + 0.2 * r(),
+          height: 0.45 + 0.2 * r(),
+          turn: (s * Math.PI) / 2 + 0.5 * (r() - 0.5),
+          colour: colours[Math.floor(3 * r())],
+        })
+    }
+    for (const { v, long, colours } of trails) {
+      if (!avenue && r() < 0.35) continue
+      hanging.push({
+        x: s * 0.695,
+        y: 3.43,
+        z: flip * v + (avenue ? 0 : 0.3 * (r() - 0.5)),
+        size: 0.7 + 0.35 * r(),
+        height: long * (0.9 + 0.2 * r()),
+        turn: (s * Math.PI) / 2 + 0.4 * (r() - 0.5),
+        colour: colours[Math.floor(3 * r())],
+      })
+    }
+  }
+  grow('nasturtium', leaves)
+  grow('flowerTrail', hanging)
 }
 // A45514 sees the carving of the near pot through a gap in the leaves. This is
 // the direction of its camera from a place in the current frame.
@@ -1772,6 +2000,12 @@ function corner() {
         ),
       wider,
     )
+    // A47055S: a thread falls from the lip on the left. The others are taken to run too.
+    for (const i of lips) {
+      const [x, z] = lip(i),
+        out = 1 + 0.05 / Math.hypot(x, z)
+      thread(x * out * wider, 0.435 * 1.12, z * out * wider, 0, 0.0026)
+    }
     // Short blades close the turf against the kerb of the pool.
     grow(
       'sward',
@@ -1812,14 +2046,14 @@ function corner() {
     // Yellow and orange heads heaped in the bowl, with leaves over its lip.
     heap('marigold', 0, 0.18, 0.95, 0.34, {
       y: 1.55,
-      tall: 0.75,
-      size: 0.8,
-      step: 0.13,
+      tall: 1.2,
+      size: 1,
+      step: 0.105,
       power: 3,
-      lean: 0.8,
+      lean: 1.1,
       colours: [0xe8c24a, 0xd98a3a, 0xefd88a],
     })
-    heap('potTrail', 0, 0.3, 0.9, 0.12, { y: 1.62, tall: 0.6, step: 0.16, power: 8, lean: 1.2 })
+    heap('potTrail', 0, 0.3, 0.9, 0.12, { y: 1.62, tall: 0.8, step: 0.12, power: 8, lean: 1.4 })
     // Young thujas on both sides and a drooping one behind. Those of the two
     // corners by the avenue stand further back, see `cedars`.
     if (placement().elements[12] > court.x) return
@@ -1860,10 +2094,31 @@ function cedars() {
     at.map(([x, z, h]) => ({ x, y: -0.03, z, size: h / 7.4, height: h / 6, turn: 5 * x + z })),
   )
 }
+// Water that falls with hardly a push, from `(x,y,z)` of the frame at hand down to `floor`.
+function thread(x: number, y: number, z: number, floor: number, bore: number) {
+  const frame = placement(),
+    from = new T.Vector3(x, y, z).applyMatrix4(frame)
+  addJet({
+    from,
+    push: new T.Vector3(x, 0, z).transformDirection(frame).multiplyScalar(0.07),
+    floor: new T.Vector3(x, floor, z).applyMatrix4(frame).y,
+    bore,
+  })
+}
+// A46722S and A46721S: water runs over the rim of the lowest disc all round and falls into the
+// basin as a curtain of fine threads, clearest where one looks along it.
+function curtain() {
+  const roll = dice(29),
+    many = 88
+  for (let k = 0; k < many; k++) {
+    const a = ((k + 0.7 * roll()) * 2 * Math.PI) / many
+    thread(0.752 * Math.sin(a), 1.1, 0.752 * Math.cos(a), -0.33, 0.0009 + 0.0011 * roll() ** 2)
+  }
+}
 function garden() {
   const { floor, half } = court
   // Earth under the court. The esplanade is cut away here, see landscape.ts.
-  box(0, floor - 0.35, 0, 2 * half + 0.3, 0.347, 2 * half + 0.3, 0xb5ae9f)
+  box(0, floor - 0.35, 0, 2 * half + 0.3, 0.347, 2 * half + 0.3, 0x4a453b)
   const middle = () => fuse(paving(), centrepiece(), child().translate(0, 1.67, 0), ring())
   relief('vacherot-paving', middle, 0, 0, 0, 1, 1, 1, 0xffffff)
   for (let k = 0; k < 4; k++)
@@ -1880,11 +2135,25 @@ function garden() {
       // Arms run out along +z: south, west, north to the house, and east.
       const house = k === 2
       const gate = k < 2
-      relief('vacherot-flight' + house + gate, () => flight(!house, gate), 0, 0, 0, 1, 1, 1, 0xffffff)
-      if (!house) pergola()
+      relief(
+        'vacherot-flight' + house + gate + !k,
+        () => flight(!house, gate, !k),
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0xffffff,
+      )
+      if (!house) pergola(k)
+      // Behind the low wall the hedge runs on below its neighbours (A45500).
+      if (!k) hedge(0, half + 0.22, 3.9, 0.7, 0.74, 0, 0, 'box', 0.4)
       if (k === 1)
         grow('plume', [
-          { x: 6.1, y: -0.05, z: 7.6, size: 0.4, height: 0.7, turn: 2.2 },
+          // On its line in A45489, before the last pier: its boughs reach across the pergola.
+          { x: 3.43, y: -0.05, z: 7.61, size: 0.66, height: 0.72, turn: 2.2 },
+          { x: 6.1, y: -0.05, z: 7.6, size: 0.5, height: 0.55, turn: 2.2 },
           { x: 6.9, y: -0.05, z: 8.0, size: 0.5, height: 0.4, turn: 4.4 },
           { x: 4.7, y: -0.05, z: 7.9, size: 0.34, height: 0.24, turn: 0.9 },
         ])
@@ -1895,10 +2164,11 @@ function garden() {
         // Plate LXXI and A47055S have the hedge there in September. Before Mulhouse it leaves room
         // for a dark cone.
         if (k === 0 && s < 0) {
-          hedge(-6.38, half + 0.32, 4.74, 0.78, 1.36, -0.24)
-        } else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24)
+          hedge(-6.38, half + 0.32, 4.74, 0.78, 1.36, -0.24, 0, 'box', 0.4)
+        } else hedge(s * 5.35, half + 0.32, 6.8, 0.78, 1.36, -0.24, 0, 'box', 0.4)
       }
     })
+  curtain()
   group(0, -0.338, 0, 0, () =>
     water('centre', () => new T.CircleGeometry(1.06, 64).rotateX(-Math.PI / 2)),
   )
@@ -1935,18 +2205,19 @@ function garden() {
       }
     }),
   )
-  // Eight low bushes with dark red leaves.
+  // Eight low round bushes with dark red leaves.
   grow(
     'claret',
-    Array.from({ length: 24 }, (_, i) => {
-      const a = (Math.floor(i / 3) * Math.PI) / 4 + 0.09 * ((i % 3) - 1),
-        r = 1.62 + (i % 3 === 1 ? 0.1 : -0.06)
+    Array.from({ length: 32 }, (_, i) => {
+      // Four plants close together, no wider than two hands (A45500, A46722S).
+      const a = (Math.floor(i / 4) * Math.PI) / 4 + 0.05 * [-1, 1, 0, 0][i % 4],
+        r = 1.64 + 0.075 * [0, 0, 1, -1][i % 4]
       return {
         x: r * Math.sin(a),
         y: floor + 0.05,
         z: r * Math.cos(a),
-        size: 0.86 + 0.08 * (i % 4),
-        height: 0.95 + 0.1 * (i % 5),
+        size: 0.64 + 0.06 * (i % 4),
+        height: 0.68 + 0.07 * (i % 5),
         turn: i * 2.4,
       }
     }),
@@ -2036,8 +2307,8 @@ function avenueBeds() {
     earth(soil, 0.045, 0, 0, undefined, 0.08)
     grow(
       'quickset',
-      // The near hedge runs on past its bed towards the pergola.
-      Array.from({ length: Math.round(long * 4) + (middle < court.z ? 4 : 0) }, (_, i) => {
+      // Both end with their beds: A45517S looks past them into the pergola.
+      Array.from({ length: Math.round(long * 4) }, (_, i) => {
         const r = (n: number) => (Math.sin((i + middle) * n) * 9137.31) % 1
         return {
           x: -16 + 0.05 * r(3.1),
@@ -2051,16 +2322,9 @@ function avenueBeds() {
       }),
     )
     // The leafy heart of it. A47222 cannot be seen through at any height.
-    hedge(
-      -16.02,
-      middle + (middle < court.z ? 0.45 : 0),
-      0.4,
-      long + (middle < court.z ? 0.7 : -0.2),
-      1.18,
-    )
+    hedge(-16.02, middle, 0.4, long - 0.2, 1.18)
     // Bare soil under the hedge and the shrubs behind it.
     box(-16.8, 0, court.z + (middle < court.z ? -5.4 : 5.4), 1.1, 0.045, 6, 0x3d3325)
-    if (middle < court.z) box(-16, 0, 334.7, 0.75, 0.045, 1.2, 0x3d3325)
     boxEdge([-12.1, from], [-12.1, to], 0, undefined, 0.98)
     for (const end of [from + 0.07, to - 0.07]) boxEdge([-12.3, end], [-15.43, end], 0, undefined, 0.98)
     // Tufted grass, a finger long, runs up to the kerbstones and lops over them.

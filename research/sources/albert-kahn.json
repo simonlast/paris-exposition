@@ -448,6 +448,9 @@
   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Home_du_Jour%2C_Soci%C3%A9t%C3%A9_pour_toutes_constructions_d%27art_moderne_et_pratique_-_A45450.jpg/960px-L%27Exposition_des_arts_d%C3%A9coratifs%2C_Home_du_Jour%2C_Soci%C3%A9t%C3%A9_pour_toutes_constructions_d%27art_moderne_et_pratique_-_A45450.jpg",
   "supports": [
    "pavilion-home"
+  ],
+  "files": [
+   "paintings/home-dome.webp"
   ]
  },
  "A45451": {
@@ -1802,6 +1805,11 @@
   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_-_A45591S.jpg/960px-L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_de_Jacques_Lambert%2C_sur_la_terrasse_de_la_gare_-_A45591S.jpg",
   "supports": [
    "garden-lambert"
+  ],
+  "files": [
+   "sculpture/lambert-woman.bin",
+   "sculpture/lambert-woman-normal.webp",
+   "sculpture/lambert-woman-shade.webp"
   ]
  },
  "A45592S": {
@@ -1883,6 +1891,9 @@
   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Marbreries_de_Saint-Pons%2C_sur_le_Cours-la-Reine_-_A45606S.jpg/960px-L%27Exposition_des_arts_d%C3%A9coratifs%2C_Marbreries_de_Saint-Pons%2C_sur_le_Cours-la-Reine_-_A45606S.jpg",
   "supports": [
    "view-cours"
+  ],
+  "files": [
+   "paintings/saint-pons.webp"
   ]
  },
  "A45607S": {
@@ -2260,7 +2271,15 @@
   "colour": true,
   "large": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne%2C_Patio_andalous_-_A45637.jpg/960px-L%27Exposition_des_arts_d%C3%A9coratifs%2C_Pavillon_de_l%27Espagne%2C_Patio_andalous_-_A45637.jpg",
   "supports": [
+   "86",
    "87"
+  ],
+  "files": [
+   "paintings/spain-bench.webp",
+   "paintings/spain-door.webp",
+   "paintings/yougoslavie-glass.webp",
+   "sculpture/espagne-seal-normal.webp",
+   "sculpture/espagne-seal-shade.webp"
   ]
  },
  "A45638S": {

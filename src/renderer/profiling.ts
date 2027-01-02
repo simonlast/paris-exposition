@@ -11,8 +11,8 @@ export interface RenderProbe extends Switches {
   // For tools/makeOutlook.mjs. Draws how far away everything is in place of the picture, or how far
   // the eye has opened and how much of the sun it sees.
   tells?: 'metres' | 'light'
-  // Holds both, as pictures that lie side by side must agree on them.
-  light?: { iris: number; glare: number }
+  // Holds how far the eye has opened and leaves out the glare, as pictures that lie side by side must agree on both.
+  light?: { iris: number }
   // Draw every part by itself, to compare with joined drawing.
   apart?: boolean
   // Cuts shapes somewhere else, such as in a server that keeps what it cut before.
@@ -25,8 +25,8 @@ export interface RenderProbe extends Switches {
   full?: boolean
   // Hears of the shapes of every job, before anything is built of them.
   unpacked?: (
-    from: import('../loading/workshop/index.ts').From,
-    result: import('../loading/workshop/jobs.ts').Result,
+    from: import('../loading/workshop/result.ts').From,
+    result: import('../loading/workshop/result.ts').Result,
     shapes: import('three').BufferGeometry[],
   ) => void
   // Hears of a list that was written in other numbers.
@@ -41,28 +41,21 @@ export interface RenderProbe extends Switches {
   ) => void
   // With ?gpu, don't put the picture on the page, which software cannot always do.
   unseen?: boolean
+  // From how many triangles on a finish gets a second program for its small ones (corners.ts).
+  worthCorners?: number
+  // Is waited for just before the scene is first shown, and may draw it again meanwhile.
+  door?: (draw: () => void) => Promise<void>
   // Leaves the pictures on the card as they came, see packAway.ts.
   spread?: boolean
+  // Lets the light around the visitor come as on a visit, a few blocks in a picture. Otherwise a test has
+  // all of it at once, which makes the first pictures after a jump long.
+  asVisited?: boolean
   // The drawing of what stands still, once it is joined.
   joined?: ReturnType<typeof import('./joined.ts').joinParts>
-  // Leaves the pictures that were taken ahead for pools and windows, and draws them on the way.
-  drawMirrors?: boolean
+  // Lays the leaves of crowns with blanks between their triangles, as all else.
+  paired?: boolean
   // Draws none at all, for a visitor who only looks round so that shapes come.
   withoutMirrors?: boolean
-  // Takes those pictures, for tools/makeMirrors.mjs.
-  mirrors?: {
-    pools: import('./around.ts').Water[]
-    windows: ReturnType<typeof import('./opposite.ts').oppositePictures>['spots']
-    /** The left half of window n is 2 n, the right one 2 n + 1. */
-    takeWindow(
-      half: number,
-    ): ReturnType<ReturnType<typeof import('./opposite.ts').oppositePictures>['place']>
-    takePool(
-      pool: import('./around.ts').Water,
-      rest?: () => Promise<void>,
-    ): ReturnType<ReturnType<typeof import('./around.ts').poolPictures>['take']>
-    renderer: import('three').WebGLRenderer
-  }
   // What draws with WebGPU, and reads its picture back.
   over?: Awaited<ReturnType<typeof import('../marquetry/webgpu.ts').openWebGPU>>
   frame(view: { x: number; z: number; yaw: number }): void

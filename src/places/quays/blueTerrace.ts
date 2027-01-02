@@ -2,7 +2,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { box, relief, both } from '../../kit/kit.ts'
 import { seatedCat } from './blueCat.ts'
-import { branchGeometry } from '../../plants/treeGeometry.ts'
+import { ball } from '../../plants/gardens.ts'
 
 // The deck of the blue barge Amours in A45420S. The plate shows it from the
 // bridge, crowded with slatted armchairs in blue, rust, ochre and pale green,
@@ -162,173 +162,6 @@ function folding() {
   )
 }
 
-// A clipped ball of box. The dark heart closes the gaps between the shoots,
-// which are short and stand close, so that the outline reads as cut.
-export function clippedBall() {
-  const { vertex, quad, count, finish } = branchGeometry('shoot')
-  const rings = 7,
-    sides = 12,
-    heart = 0.148
-  const start = count()
-  for (let i = 0; i <= rings; i++)
-    for (let j = 0; j <= sides; j++) {
-      const p = (Math.PI * i) / rings,
-        a = (2 * Math.PI * j) / sides
-      const n = new T.Vector3(Math.sin(p) * Math.cos(a), Math.cos(p), Math.sin(p) * Math.sin(a))
-      vertex(n.clone().multiplyScalar(heart), n, 0.75, 0.25, 0.3 + 0.1 * n.y)
-    }
-  for (let i = 0; i < rings; i++)
-    for (let j = 0; j < sides; j++) {
-      const k = start + i * (sides + 1) + j
-      quad(k, k + 1, k + sides + 1, k + sides + 2)
-    }
-  const up = new T.Vector3(0, 1, 0)
-  const shoots = 170
-  for (let i = 0; i < shoots; i++) {
-    const y = 1 - (2 * (i + 0.5)) / shoots,
-      r = Math.sqrt(1 - y * y),
-      a = 2.39996 * i
-    const out = new T.Vector3(r * Math.cos(a), y, r * Math.sin(a))
-    const side = Math.abs(y) > 0.95 ? new T.Vector3(1, 0, 0) : up.clone().cross(out).normalize()
-    side.applyAxisAngle(out, i * 1.7)
-    const lie = side.clone().cross(out)
-    const root = out.clone().multiplyScalar(0.138)
-    const tip = out
-      .clone()
-      .multiplyScalar(0.176 + 0.005 * Math.sin(5.1 * i))
-      .addScaledVector(lie, 0.046)
-    const k = count()
-    for (const j of [0, 1])
-      for (const s of both)
-        vertex(
-          (j ? tip : root).clone().addScaledVector(side, s * (0.03 + 0.012 * j)),
-          out
-            .clone()
-            .addScaledVector(side, 0.3 * s)
-            .normalize(),
-          (i % 3 ? 0.2515 : 0.7515) + s * 0.242,
-          0.5165 + 0.477 * j,
-          (0.42 + 0.5 * j) * (1 + 0.2 * y + 0.16 * Math.sin(4.3 * i)),
-          j * 0.008,
-        )
-    quad(k, k + 2, k + 1, k + 3)
-  }
-  const g = finish()
-  g.boundingSphere!.radius += 0.002
-  g.name = 'Clipped ball'
-  return g
-}
-
-// Thin plants along the rim with small white and pink flowers.
-export function thinSpray() {
-  const position: number[] = [],
-    normal: number[] = [],
-    uv: number[] = [],
-    color: number[] = [],
-    bend: number[] = [],
-    index: number[] = []
-  const put = (p: T.Vector3, n: T.Vector3, u: number, v: number, c: number[], flex: number) => {
-    position.push(p.x, p.y, p.z)
-    normal.push(n.x, n.y, n.z)
-    uv.push(u, v)
-    color.push(...c)
-    bend.push(0, 0, 0, flex)
-    return position.length / 3 - 1
-  }
-  // Loose leaves, low and see-through.
-  for (let i = 0; i < 13; i++) {
-    const a = 2.4 * i,
-      out = new T.Vector3(Math.cos(a), 0, Math.sin(a)),
-      side = new T.Vector3(-out.z, 0, out.x)
-    const root = new T.Vector3(0.14 * Math.sin(i * 1.9), -0.02, 0.07 * Math.cos(i * 2.7))
-    const tip = root
-      .clone()
-      .addScaledVector(out, 0.07 + 0.035 * Math.sin(3.7 * i))
-      .add(new T.Vector3(0, 0.11 + 0.06 * Math.cos(2.1 * i), 0))
-    const n = out.clone().setY(0.8).normalize()
-    const k = [0, 1].flatMap((j) =>
-      both.map((s) =>
-        put(
-          (j ? tip : root).clone().addScaledVector(side, s * 0.062),
-          n,
-          (i % 2 ? 0.25 : 0.75) + s * 0.244,
-          0.506 + j * 0.488,
-          [0.62, 0.62, 0.56].map((c) => c * (0.6 + 0.6 * j)),
-          j * 0.05,
-        ),
-      ),
-    )
-    index.push(k[0], k[1], k[2], k[2], k[1], k[3])
-  }
-  // Flowers of five petals on fine stems. Their paint lies over the plain
-  // patch of the leaf sheet, as in planter.ts.
-  const paints = [
-    [5.6, 3.5, 6.6],
-    [5.6, 3.5, 6.6],
-    [5, 2.1, 4.4],
-    [5.4, 3.2, 5.8],
-    [4.3, 1.7, 4.2],
-  ]
-  for (let i = 0; i < 9; i++) {
-    const a = 2.4 * i + 0.7
-    const head = new T.Vector3(
-      0.15 * Math.sin(i * 2.3 + 0.4),
-      0.13 + 0.075 * Math.abs(Math.sin(i * 1.3)),
-      0.09 * Math.cos(i * 1.7),
-    )
-    const foot = new T.Vector3(head.x * 0.6, -0.02, head.z * 0.5)
-    const face = new T.Vector3(0.5 * Math.cos(a), 0.8, 0.5 * Math.sin(a)).normalize()
-    const right = new T.Vector3(0, 0, 1).cross(face).normalize(),
-      top = face.clone().cross(right)
-    const s = [foot, head].flatMap((p, j) =>
-      both.map((k) =>
-        put(
-          p.clone().add(new T.Vector3(k * 0.0022, 0, 0)),
-          face,
-          0.75 + k * 0.003,
-          0.25 + j * 0.005,
-          [0.7, 1.1, 0.5],
-          j * 0.05,
-        ),
-      ),
-    )
-    index.push(s[0], s[1], s[2], s[2], s[1], s[3])
-    const paint = paints[i % paints.length]
-    const eye = put(head, face, 0.75, 0.25, [paint[0], paint[1] * 1.05, paint[2] * 0.45], 0.05)
-    const ring: number[] = []
-    for (let j = 0; j < 10; j++) {
-      const t = (j * Math.PI) / 5,
-        r = j % 2 ? 0.0125 : 0.027
-      ring.push(
-        put(
-          head
-            .clone()
-            .addScaledVector(right, r * Math.cos(t))
-            .addScaledVector(top, r * Math.sin(t))
-            .addScaledVector(face, j % 2 ? 0.001 : 0.006),
-          face,
-          0.75 + 0.003 * Math.cos(t),
-          0.25 + 0.003 * Math.sin(t),
-          paint,
-          0.05,
-        ),
-      )
-    }
-    for (let j = 0; j < 10; j++) index.push(eye, ring[j], ring[(j + 1) % 10])
-  }
-  const g = new T.BufferGeometry()
-  g.name = 'Planter spray'
-  for (const [key, data, size] of [
-    ['position', position, 3],
-    ['normal', normal, 3],
-    ['uv', uv, 2],
-    ['color', color, 3],
-    ['bend', bend, 4],
-  ] as const)
-    g.setAttribute(key, new T.Float32BufferAttribute(data, size))
-  return g.setIndex(index)
-}
-
 type Seat = [x: number, z: number, back: number, paint: number]
 // `back` is the bearing of the chair's back, in degrees from the stern-ward
 // axis toward the quay. Boat metres, +x to the bridge and +z to the quay.
@@ -426,7 +259,6 @@ const tubs = [
   [-7.4, 2.02],
   [-8.2, 2],
 ]
-const greens = [0x9aa57f, 0x8c9a78, 0xa3a985, 0x889673]
 
 // A clipped ball in a white tub, standing at height y.
 export function tub(x: number, y: number, z: number, i: number) {
@@ -436,18 +268,7 @@ export function tub(x: number, y: number, z: number, i: number) {
     box(x + s * 0.118, y + 0.225, z, 0.03, 0.035, 0.266, cream)
     box(x, y + 0.225, z + s * 0.118, 0.266, 0.035, 0.03, cream)
   }
-  relief(
-    'clipped-ball',
-    clippedBall,
-    x,
-    y + 0.4,
-    z,
-    1.04,
-    1 + 0.04 * Math.sin(3.6 * i),
-    1.04,
-    greens[i % 4],
-    i * 77,
-  )
+  ball(x, z, y + 0.24, 1 + 0.04 * Math.sin(3.6 * i))
 }
 
 export function blueTerrace(deck: number, mesh: () => T.BufferGeometry) {

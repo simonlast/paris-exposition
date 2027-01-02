@@ -249,7 +249,9 @@ function gable(f: Form) {
     [2.46, 6.16],
     [3.42, 6.16],
     [3.42, 6.62],
-    [2.46, 6.62],
+    // The slope of the roof takes its corner.
+    [2.57, 6.62],
+    [2.46, 6.565],
   ]
   f.slab(line, -0.12, 0.08, [hole])
   f.use('oak', dark)

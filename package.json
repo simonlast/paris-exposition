@@ -11,6 +11,8 @@
     "test:slow": "node tools/test.mjs --slow",
     "test:geometry": "node tools/geometry.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:mirrors": "node tests/mirrors.mjs",
+    "test:fallen": "node tests/fallen.mjs",
     "test:renderer": "node tests/marquetry/run.mjs",
     "check": "tsc --noEmit && npm test -- --all && npm run test:geometry && npm run check:assets && npm run check:ready",
     "check:own": "node tools/checkAssets.mjs --own",

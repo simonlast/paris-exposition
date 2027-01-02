@@ -159,65 +159,53 @@ function turfs() {
     turfed(line, () => turf)
   })
 }
-// Patches of dark leaves with a few yellow flowers (A45446S, A45405).
+// The oval beds behind the jars: dark red leaves, a few yellow heads, a white hem. A45449 shows the
+// one in the north-east, A46141S the one in the north-west with open lawn round it. The two in the
+// south mirror them. Each is a middle and the way its long axis runs from north to south.
+const ovals: [x: number, z: number, way: number][] = [
+  [12.92, -7.6, 1],
+  [-1.85, -7.1, -1],
+  [-1.85, 6.7, 1],
+  [12.92, 6.9, -1],
+]
 function patches() {
-  const dark: Seedling[] = [],
-    low: Seedling[] = [],
-    leafy: Seedling[] = []
-  let n = 0
-  const spots: [number, number, number][] = [
-    [-2, -7.4, 0.8],
-    [-2, 6.9, 0.8],
-    [11.8, 6.9, 0.8],
-  ]
-  for (const [x, z, size] of spots)
-    for (let i = 0; i < 30; i++) {
-      const a = i * 2.39996,
-        r = size * Math.sqrt((i + 0.4) / 30)
-      const s = {
-        x: x + r * Math.sin(a),
-        y: turf,
-        z: z + 0.8 * r * Math.cos(a),
-        size: 0.8 + 0.35 * dice(++n),
-        height: 0.75 + 0.45 * dice(n + 40),
-        turn: 6.28 * dice(n + 80),
-        colour: orange[i % 4],
-      }
-      ;(r < 0.45 * size ? leafy : dark).push(s)
+  const red: Seedling[] = [],
+    yellow: Seedling[] = [],
+    white: Seedling[] = []
+  for (const [n, [x, z, way]] of ovals.entries()) {
+    const roll = (i: number) => dice(i + 57 * n)
+    const oval = (r: number, a: number) => {
+      const [p, q] = [1.13 * r * Math.sin(a), 0.62 * r * Math.cos(a)]
+      return { x: x + way * (0.77 * p - 0.64 * q), y: turf, z: z + 0.64 * p + 0.77 * q }
     }
-  // The oval bed of A45449: dark leaves, a few yellow heads, a white hem.
-  const white: Seedling[] = []
-  const oval = (r: number, a: number) => {
-    const [p, q] = [1.13 * r * Math.sin(a), 0.62 * r * Math.cos(a)]
-    return { x: 12.92 + 0.77 * p - 0.64 * q, y: turf, z: -7.6 + 0.64 * p + 0.77 * q }
+    for (let i = 0; i < 64; i++)
+      red.push({
+        ...oval(0.86 * Math.sqrt((i + 0.4) / 64), i * 2.39996),
+        size: 0.72 + 0.25 * roll(i + 300),
+        height: 0.62 + 0.3 * roll(i + 340),
+        turn: 6.28 * roll(i + 380),
+      })
+    for (let i = 0; i < 9; i++)
+      yellow.push({
+        ...oval(0.75 * roll(i + 410), i * 2.4),
+        size: 0.6,
+        height: 0.95 + 0.2 * roll(i + 420),
+        turn: i,
+        colour: 0xd9b84a,
+      })
+    for (let i = 0; i < 44; i++)
+      white.push({
+        ...oval(0.99 + 0.05 * roll(i + 430), (i * Math.PI) / 22),
+        size: 0.9 + 0.2 * roll(i + 440),
+        height: 0.8,
+        turn: i,
+        colour: 0xe9e8df,
+      })
   }
-  for (let i = 0; i < 64; i++)
-    low.push({
-      ...oval(0.86 * Math.sqrt((i + 0.4) / 64), i * 2.39996),
-      size: 0.72 + 0.25 * dice(i + 300),
-      height: 0.62 + 0.3 * dice(i + 340),
-      turn: 6.28 * dice(i + 380),
-    })
-  for (let i = 0; i < 9; i++)
-    leafy.push({
-      ...oval(0.75 * dice(i + 410), i * 2.4),
-      size: 0.6,
-      height: 0.95 + 0.2 * dice(i + 420),
-      turn: i,
-      colour: 0xd9b84a,
-    })
-  for (let i = 0; i < 44; i++)
-    white.push({
-      ...oval(0.99 + 0.05 * dice(i + 430), (i * Math.PI) / 22),
-      size: 0.9 + 0.2 * dice(i + 440),
-      height: 0.8,
-      turn: i,
-      colour: 0xe9e8df,
-    })
   grow('lobelia', white)
-  grow('plumleaf', [...dark, ...low])
-  grow('edged', leafy)
-  soil([...dark, ...low, ...leafy], 0.32)
+  grow('bloodleaf', red)
+  grow('edged', yellow)
+  soil([...red, ...yellow], 0.32)
 }
 export function courtPlants() {
   within(courtFrame(), () => {

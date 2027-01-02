@@ -116,7 +116,9 @@ test('Lambert · every root meets turf, soil or a pot and nobody walks among the
     // Flowers rooted above the lawn stand in a tub, in a pot or on the shaft.
     if ((kind !== 'pelargonium' && kind !== 'foliage') || y < floor + 0.1) continue
     const seat =
-      [...tubs[garden.name], ...(garden === eastern ? [cornerTub] : [])].some((t) => Math.hypot(u - t.u, v - t.v) < tubRadius * 1.1) ||
+      [...tubs[garden.name], ...(garden === eastern ? [cornerTub] : [])].some(
+        (t) => Math.hypot(u - t.u, v - t.v) < tubRadius * 1.1,
+      ) ||
       pots.some((p) => Math.hypot(u - p.u, v - p.v) < 0.2 && Math.abs(y - p.y) < 0.1) ||
       Math.hypot(u - shafts[8].u, v - shafts[8].v) < 0.8
     assert.ok(seat, `flower in the air at ${u} ${y} ${v}`)
@@ -163,7 +165,9 @@ test('Lambert · the street between the gardens, both walks and the stations sta
       const [x, z] = place(g, lawnEdge(v, g.kerb)[0] - 1.6, v)
       // A lamp post stands on the eastern walk, with room on both sides.
       const round = solidAt(x, z) && walkable(x - 0.8, z) && walkable(x + 0.8, z)
-      assert.ok(walkable(x, z) || hitsLife(x, z) || round, `blocked at ${x} ${z}`)
+      // The loose chairs of A45591S stand on the edge of the western one.
+      const seat = [-0.4, 0.4].some((d) => hitsLife(x + d, z))
+      assert.ok(walkable(x, z) || hitsLife(x, z) || seat || round, `blocked at ${x} ${z}`)
       // The flowers before the stand hold, and the lawn beside the kerb is open.
       if (Math.abs(v) < 8) assert.ok(!walkable(...place(g, 20.9, v)), `through the flowers at ${v}`)
     }

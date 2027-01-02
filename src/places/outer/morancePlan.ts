@@ -102,11 +102,13 @@ export const shed: Point[] = [at(0.6, 13.74), at(-0.77, 14.41), at(0.93, 18.1)]
 export const north: Point[] = [
   at(3.78, 25.27),
   at(4.44, 26.46),
-  at(5.79, 26.51),
-  at(6.9, 25.95),
-  at(7.32, 25.64),
-  at(7.82, 26.58),
-  at(8.44, 26.16),
+  // Plan VI draws this block up to the club. It ends within the wall of the club's porch, whose
+  // niche it would fill otherwise.
+  at(5.58, 26.1),
+  at(6.69, 25.54),
+  at(7.15, 25.3),
+  at(7.5, 25.13),
+  at(7.83, 24.96),
   at(7.42, 23.93),
   at(7.17, 24.05),
   at(7.02, 24.95),

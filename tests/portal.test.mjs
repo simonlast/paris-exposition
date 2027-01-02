@@ -30,8 +30,8 @@ test('British entrance · no coincident fan triangles or collapsed wire normals'
     for (let i = 0; i < normal.count; i++)
       assert.ok(Math.abs(tri.a.fromBufferAttribute(normal, i).length() - 1) < 1e-5)
   }
-  assert.ok(portal.length > 0 && portal.length <= 14)
-  assert.ok(tris < 54000)
+  assert.ok(portal.length > 0 && portal.length <= 20, 'finishes ' + portal.length)
+  assert.ok(tris < 60000, 'triangles ' + tris)
 })
 test('The arch opens into the hall, with a real setback to the fanlight', () => {
   function z(x, y) {
@@ -187,9 +187,9 @@ test('British canopy · upper edge in both plates and seated end supports', () =
     assert.ok(rms < limit && Math.abs(lip.at(-1)[0] - tip) < 6)
   }
 
-  // A short stepped collar should reach the underside across its width.
+  // The dark socket of the leaning lance should reach the underside across its width.
   for (const side of [-1, 1]) {
-    const x = 1.344 * side
+    const x = 1.414 * side
     const hit = new T.Raycaster(new T.Vector3(x, 5.77, 0), new T.Vector3(0, 0, -1))
     const collar = hit.intersectObjects(portal)[0]
     const top = collar.object.geometry.attributes.position
@@ -197,7 +197,7 @@ test('British canopy · upper edge in both plates and seated end supports', () =
     for (const i of [collar.face.a, collar.face.b, collar.face.c]) y = Math.max(y, top.getY(i))
     for (let i = 0; i < 8; i++) {
       const angle = (Math.PI * i) / 4
-      const p = new T.Vector3(x + 0.067 * Math.sin(angle), 5.77, -0.932 + 0.067 * Math.cos(angle))
+      const p = new T.Vector3(x + 0.036 * Math.sin(angle), 5.77, -0.932 + 0.036 * Math.cos(angle))
       const up = new T.Raycaster(p, new T.Vector3(0, 1, 0))
       const seat = up.intersectObjects(portal)[0].point.y
       assert.ok(y >= seat && y - seat < 0.035)

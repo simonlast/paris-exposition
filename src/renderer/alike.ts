@@ -1,8 +1,6 @@
 import { atOnce } from '../marquetry/turns.ts'
 import * as T from 'three'
 import { fourthIsOne, plainNumbers } from '../geometry/numbers.ts'
-import { cutting } from './cutting.ts'
-import { lampFinish } from '../places/bridge/bridgeLights.ts'
 import { lit, roomLight } from './roomLight.ts'
 import { unlit } from './sunlight.ts'
 import { followsFrom } from './later.ts'
@@ -79,7 +77,6 @@ export function* drawingAlike(scene: T.Scene) {
   facets(drawn)
   backs(drawn)
   yield
-  lamps(drawn)
   lights(drawn)
   yield
   finishes(drawn.filter(({ mesh, material }) => open(material) && mesh.geometry.hasAttribute('normal')))
@@ -194,19 +191,6 @@ function twoFaced(g: T.BufferGeometry) {
     index.push(from[i] + count, from[i + 2] + count, from[i + 1] + count)
   both.setIndex(index)
   return both
-}
-
-// The large candelabra are of the same metal and glass as the lamps, which
-// fade between levels of detail.
-function lamps(drawn: Drawn[]) {
-  for (const part of drawn) {
-    // Metal in pieces keeps a finish of its own: pieces have no levels to fade between.
-    if (cutting && !part.material.transparent) continue
-    const finish = several(part.mesh) ? undefined : lampFinish(part.material)
-    if (!finish || part.mesh.geometry.hasAttribute('levelMix')) continue
-    part.mesh.geometry.setAttribute('levelMix', filled(0, 1, 1, true))
-    part.mesh.material = part.material = finish as T.MeshStandardMaterial
-  }
 }
 
 // Some finishes exist with and without a light of their own. Give the code of

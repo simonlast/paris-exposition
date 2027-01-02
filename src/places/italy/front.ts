@@ -1,7 +1,7 @@
 import { raised, type Form, type XYZ } from '../cours/form.ts'
 import { column, hall, ledge, level, nicheStatue, platform, steps } from './plan.ts'
 import { along, arc, cap, curve, lobe, run, type Mason, type Point } from './mould.ts'
-import { bead, egg, meander, stone, tones } from './parts.ts'
+import { bead, egg, meander, shaded, stone, tones } from './parts.ts'
 import { romanLine } from '../../kit/signs/roman.ts'
 
 const both = [-1, 1]
@@ -38,10 +38,17 @@ function approach(f: Mason) {
     ]
     run(f, path, [
       [-0.03, y],
-      [-0.03, y + rise - 0.055],
-      ...curve([-0.012, y + rise - 0.055], [-0.012, y + rise], -0.5, 4),
-      [-0.03, y + rise],
+      [-0.03, y + rise - 0.095],
     ])
+    // Dirt sits under the nosing where no broom reaches: a dark line along every step of A47919S.
+    f.use('marble', tones.soot)
+    run(f, path, [
+      [-0.03, y + rise - 0.095],
+      [-0.03, y + rise - 0.055],
+      [-0.012, y + rise - 0.055],
+    ])
+    f.use('marble', tones.step)
+    run(f, path, [...curve([-0.012, y + rise - 0.055], [-0.012, y + rise], -0.5, 4), [-0.03, y + rise]])
     f.quad([-w, y + rise, d - 0.03], [w, y + rise, d - 0.03], [w, y + rise, 0], [-w, y + rise, 0])
   }
   const p = platform
@@ -115,7 +122,7 @@ function walls(f: Mason) {
       [c + n.half, n.sill],
       ...arc(c, n.spring, n.half, 0, Math.PI, 20),
     ]
-    f.use('brick', 0xffffff)
+    f.use('brick', tones.brick)
     // It runs a little behind the pier and the bay, so that no light shows between.
     f.slab(rect(l - 0.04, level.string - 0.02, r + 0.04, 14.3), z - 0.4, 0.4, [hole])
     // Plaster back and reveal, then a flat marble margin.
@@ -248,8 +255,10 @@ function pedestal(f: Mason) {
 // Attic base, fluted shaft with entasis, and Brasini's composite capital.
 function shaft(f: Mason, word: string) {
   const { foot, neck } = column
-  f.use('marble', tones.column)
+  // Soot has made this block darker than the pale stone above and below it (A47919S).
+  f.use('marble', tones.sooty)
   f.box(0, 3.67, 0, 1.52, 0.17, 1.52, 0.012)
+  f.use('marble', tones.column)
   const torus = (y: number, r: number, h: number) =>
     Array.from({ length: 9 }, (_, i) => {
       const a = -Math.PI / 2 + (i * Math.PI) / 8
@@ -302,8 +311,11 @@ function shaft(f: Mason, word: string) {
     0.988,
     1,
   ]
-  for (let j = 0; j < levels.length - 1; j++)
-    for (let i = 0; i < around.length; i++) {
+  // Rain washes the fillets and leaves the hollows between them greyer (A47919S).
+  for (let i = 0; i < around.length; i++) {
+    const hollow = (around[i].k + around[(i + 1) % around.length].k) / 2
+    f.use('marble', shaded(tones.column, 1 - 0.1 * hollow))
+    for (let j = 0; j < levels.length - 1; j++) {
       const [t, T] = [levels[j], levels[j + 1]]
       f.quad(at(i, t), at(i + 1, t), at(i + 1, T), at(i, T), [
         i * 0.03,
@@ -316,6 +328,8 @@ function shaft(f: Mason, word: string) {
         lo + 8.7 * T,
       ])
     }
+  }
+  f.use('marble', tones.column)
   capital(f, word)
 }
 // Read from a crop of A47919S at 428 pixels per metre: a fluted collar, a crown
@@ -481,7 +495,7 @@ function impost(f: Mason) {
     [0.09, 14.79],
     [0, 14.8],
   ])
-  along(f, path(0.6, 0.62), 14.84, 0.03, 0.31, () => lobe(f, 0, 0, 0, 0.055, 0.055, 0.05))
+  along(f, path(0.6, 0.62), 14.84, 0.03, 0.48, () => lobe(f, 0, 0, 0, 0.055, 0.055, 0.05))
   run(f, path(0.6, 0.62), stone.roll)
   f.use('travertine', tones.tuff)
   run(f, path(0.58, 0.6), [
@@ -498,14 +512,28 @@ function impost(f: Mason) {
     [-0.02, 15.38],
     [-0.02, 16.1],
   ])
-  // Three uprights with guttae.
-  for (const x of [-0.45, 0, 0.45]) {
-    f.box(x, 15.39, 0.59, 0.28, 0.68, 0.06, 0.008)
-    f.use('travertine', tones.shadow)
-    for (const s of both) f.box(x + s * 0.06, 15.45, 0.602, 0.035, 0.5, 0.04)
-    f.use('marble', tones.trim)
-    for (let i = 0; i < 4; i++) f.box(x + (i - 1.5) * 0.065, 15.99, 0.625, 0.036, 0.06, 0.04)
+  // On the scan of A47919S four narrow slots, 31 cm apart, part this face into flat strips. They
+  // are the darkest lines of the front. Over the middle strip and the corners hang guttae.
+  const face = 0.58
+  f.use('marble', tones.trim, 0.13)
+  for (const s of both) for (const x of [0.16, 0.47]) f.box(s * x, 15.44, face, 0.05, 0.62, 0.012)
+  f.use('marble', tones.trim)
+  const strip = (l: number, r: number, low: number, high: number) =>
+    f.box((l + r) / 2, low, face + 0.035, r - l, high - low, 0.07, 0.004)
+  strip(-0.14, 0.14, 15.4, 15.99)
+  for (const s of both) {
+    strip(s > 0 ? 0.18 : -0.45, s > 0 ? 0.45 : -0.18, 15.46, 16.06)
+    strip(s > 0 ? 0.49 : -0.59, s > 0 ? 0.59 : -0.49, 15.4, 15.99)
   }
+  guttae(f, 0, face, 5)
+  for (const s of both) guttae(f, s * 0.55, face, 2)
+}
+// Pegs in a row before a dark gap.
+function guttae(f: Mason, x: number, z: number, n: number) {
+  f.use('marble', tones.trim, 0.13)
+  f.box(x, 15.99, z, 0.056 * n, 0.07, 0.012)
+  f.use('marble', tones.trim)
+  for (let i = 0; i < n; i++) f.box(x + (i - (n - 1) / 2) * 0.056, 15.995, z + 0.035, 0.03, 0.06, 0.06)
 }
 // The great cornice over the columns: cavetto, eleven modillions, egg and dart.
 function canopy(f: Mason) {
@@ -526,7 +554,20 @@ function canopy(f: Mason) {
     ...curve([0.03, 16.1], [0.36, 16.35], 0.3, 7),
     [0.38, 16.38],
   ]
+  // The hollow under the blocks is of the grey stone: on the scan of A47919S a third as bright as the
+  // mouldings, where shade alone leaves them two thirds.
+  f.use('travertine', tones.tuff, 0.62)
   run(f, path, under)
+  f.use('marble', tones.trim)
+  // Beside each impost one more strip with guttae, and a slot that runs down to the inscription.
+  for (const s of both) {
+    const x = s * (column.x - 0.82)
+    f.use('marble', tones.trim, 0.13)
+    f.box(x, 14.95, panel, 0.05, 1.11, 0.012)
+    f.use('marble', tones.trim)
+    f.box(x + s * 0.17, 14.95, panel + 0.02, 0.28, 1.04, 0.04, 0.004)
+    guttae(f, x + s * 0.17, panel, 5)
+  }
   run(f, path, [
     [0.38, 16.38],
     [0.38, 16.62],
@@ -560,7 +601,7 @@ function canopy(f: Mason) {
   egg(f, path, 16.77, 0.77, 0.14, 0.095)
   run(f, path, bead(16.89, 0.8, 0.018))
   // Tile lip and antefixes along the top of the cornice.
-  f.use('tile', 0xa29381)
+  f.use('tile', 0x7d7162)
   const top = path.map(([x, z]): Point => [x, z])
   along(f, top, 17.1, 0.85, 0.4, () => antefix(f, 0.092))
 }
@@ -591,16 +632,17 @@ function modillion(f: Mason) {
 }
 export function antefix(f: Mason, r: number) {
   const face = [[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)]
-  f.use('tile', 0xa39480)
+  f.use('tile', 0x7d7162)
   f.slab(face, -0.03, 0.045)
-  // Raised pale rim round a small brown rosette, seen best in A45523S.
-  f.use('marble', tones.trim)
+  // Raised rim of paler clay round a small brown rosette, seen best in A45523S. On the scan of
+  // A47919S the ends are weathered and stand no brighter than the stone below them.
+  f.use('tile', 0x9c9284)
   f.slab([[-r, 0], [r, 0], ...arc(0, r * 0.9, r, 0, Math.PI, 8)], 0.015, 0.016, [
     arc(0, r * 0.95, r * 0.72, 0, 2 * Math.PI, 10).slice(0, -1),
   ])
-  f.use('tile', 0xa8937e)
+  f.use('tile', 0x86755f)
   lobe(f, 0, r * 0.95, 0.014, r * 0.42, r * 0.42, 0.045, 7, 2)
-  f.use('tile', 0xa99a87)
+  f.use('tile', 0x83776a)
   // Barrel tile running back from the ornament.
   const p = (k: number, z: number): XYZ => {
     const a = (k * Math.PI) / 4
@@ -646,7 +688,7 @@ const cut = (f: Mason, text: string, x: number, y: number, z: number, w: number,
   raised(f as unknown as Form, romanLine(text, x, y - h / 2, w, h), z + 0.001, z + 0.001)
 function tablet(f: Mason) {
   const base = 10.12,
-    head = 14.25
+    head = 14.8
   f.use('travertine', tones.wall)
   // Central bay wall, set back behind the statues. A47919S shows a narrow strip
   // of brick between the slab and the smooth stone behind each of them.
@@ -663,7 +705,7 @@ function tablet(f: Mason) {
       const [u, v] = [Math.min(s * p, s * q), Math.max(s * p, s * q)]
       f.quad([u, b, d], [v, b, d], [v, t, d], [u, t, d])
     }
-    f.use('brick', 0xffffff)
+    f.use('brick', tones.brick)
     strip(near - 0.03, seam, deep)
     f.use('travertine', tones.wall)
     strip(seam, far, z)
@@ -687,8 +729,8 @@ function tablet(f: Mason) {
       [0.09, 13.16],
       [0, 13.19],
     ]
-    const c = s * 1.02,
-      w = 0.42
+    const c = s * 1.05,
+      w = 0.38
     const edge: Point[] = [
       [c - w, 0],
       [c - w, 0.4],
@@ -697,12 +739,18 @@ function tablet(f: Mason) {
     ]
     run(f, edge, lip)
     f.box(c, 12.96, 0.2, 2 * w - 0.04, 0.05, 0.4)
-    for (let i = 0; i < 3; i++) f.box(s * 1.13 + (i - 1) * 0.085, 13.0, 0.41, 0.042, 0.06, 0.055, 0.006)
+    // The drops hang before a dark notch.
+    f.use('travertine', 0x4a4238)
+    f.box(s * 1.13, 12.985, 0.394, 0.3, 0.085, 0.02)
+    f.use('marble', tones.trim)
+    for (let i = 0; i < 3; i++) f.box(s * 1.13 + (i - 1) * 0.095, 13.0, 0.42, 0.055, 0.055, 0.05, 0.006)
     // The wall above stands forward, with a scroll cut beside the slab.
     f.use('marble', tones.tablet)
-    f.slab(rect(Math.min(s * 0.6, s * far), 13.17, Math.max(s * 0.6, s * far), 15), 0, wall)
+    // It ends just past the little cornice. From there to the column the smooth recess goes on up,
+    // in shade (A47919S at 2000 pixels).
+    f.slab(rect(Math.min(s * 0.6, s * 1.37), 13.17, Math.max(s * 0.6, s * 1.37), 15), -0.4, wall + 0.4)
     f.use('marble', tones.trim)
-    f.at(s * 0.84, 13.36, wall, 0, () => scroll(f, 0.115, 0.05, -s))
+    f.at(s * 0.84, 13.36, wall, 0, () => scroll(f, 0.14, 0.085, -s))
     const band: XYZ[] = [
       [s * 0.86, 13.475, wall + 0.025],
       [s * 1.02, 13.47, wall + 0.02],
@@ -734,8 +782,8 @@ function tablet(f: Mason) {
   ]
   f.slab(outline, 0, panel + 0.02)
   f.slab(rect(-0.84, base, 0.84, base + 0.2), 0, panel + 0.004)
-  // Cut in the stone itself: from the avenue the plates hardly show them.
-  f.use('marble', 0xa39b8d)
+  // Cut in the stone, with dirt in the strokes: they read from the avenue on A47919S.
+  f.use('marble', 0x6f675c)
   for (const [text, y, h, w] of inscription) cut(f, text, -0.05, y, panel + 0.02, w, h)
   // Titles of the medallions, on the flat field below the children.
   cut(f, 'IVVENTVS', -7.23, 5.2, 0.071, 0.62, 0.075)
@@ -751,8 +799,8 @@ function tablet(f: Mason) {
   balcony(f)
 }
 // The parapet under the inscription, between two plain dies that carry the
-// statues. Read from A45523S at 450 pixels a metre: three little arches in a
-// plain band, two gilded scaled corbels, a row of tongues, and below them four
+// statues. Read from A45523S at 450 pixels a metre and A47919S: three slots with round
+// heads, two gilded scaled corbels between them, tongues, and below them four
 // fluted consoles that sink back into the wall.
 function balcony(f: Mason) {
   f.use('marble', tones.trim)
@@ -796,25 +844,37 @@ function balcony(f: Mason) {
     lip,
   )
   const arches = [-pitch, 0, pitch]
-  const head = (c: number) => [[c - 0.1, 9.34], [c + 0.1, 9.34], ...arc(c, 9.56, 0.1, 0, Math.PI, 12)]
-  f.slab(rect(-half, 9.34, half, 9.72), 0.2, front - 0.2, arches.map(head))
+  // Three slots under round heads cut the band into four blocks, down to its lower edge.
+  const w = 0.105
+  f.slab(
+    [
+      [-half, 9.13],
+      ...arches.flatMap((c) => [[c - w, 9.13], ...arc(c, 9.56, w, Math.PI, 0, 12), [c + w, 9.13]]),
+      [half, 9.13],
+      [half, 9.72],
+      [-half, 9.72],
+    ],
+    0.2,
+    front - 0.2,
+  )
   f.quad([-half, 9.13, 0.24], [half, 9.13, 0.24], [half, 9.7, 0.24], [-half, 9.7, 0.24])
-  f.box(0, 9.13, front / 2 - 0.02, 2 * half - 0.02, 0.21, front - 0.04, 0.006)
+  f.box(0, 9.12, 0.22, 2 * half - 0.02, 0.02, 0.44, 0.004)
   for (const c of arches) {
-    // A rounded lip closes the foot of each arch.
-    f.box(c, 9.34, 0.34, 0.2, 0.07, 0.26, 0.01)
-    lobe(f, c, 9.42, 0.36, 0.1, 0.045, 0.1, 12, 3)
+    // Deep in each slot runs a sill with tongues of its own.
+    f.box(c, 9.3, 0.31, 2 * w, 0.11, 0.16, 0.008)
+    f.box(c, 9.13, 0.29, 2 * w, 0.17, 0.12, 0.004)
+    for (const k of [-1, 0, 1]) lobe(f, c + 0.066 * k, 9.235, 0.35, 0.024, 0.07, 0.04, 8, 3)
   }
-  // Tongues along the lower edge.
-  for (let i = 0; i < 20; i++) {
-    const x = (i - 9.5) * 0.09
-    if (both.some((s) => Math.abs(x - s * pitch * 0.5) < 0.12)) continue
-    lobe(f, x, 9.24, front - 0.045, 0.03, 0.085, 0.045, 8, 3)
+  // Tongues along the foot of the outer blocks.
+  for (const s of both)
+    for (let i = 0; i < 4; i++) lobe(f, s * (0.63 + 0.076 * i), 9.225, front, 0.026, 0.08, 0.045, 8, 3)
+  for (const s of both) {
+    f.box(s * 0.745, 9.32, front - 0.01, 0.3, 0.022, 0.05, 0.005)
+    f.at(s * pitch * 0.5, 0, front, 0, () => scales(f))
   }
-  for (const s of both) f.at(s * pitch * 0.5, 0, front, 0, () => scales(f))
-  // Wall under the arches, four panels with open joints between.
+  // Wall under the slots, and a console under each block.
   f.quad([-half, 8.02, 0.2], [half, 8.02, 0.2], [half, 9.14, 0.2], [-half, 9.14, 0.2])
-  for (const x of [-0.78, -0.24, 0.24, 0.78]) f.at(x, 0, 0.2, 0, () => bracket(f))
+  for (const x of [-0.735, -0.24, 0.24, 0.735]) f.at(x, 0, 0.2, 0, () => bracket(f))
   // Four blocks at the foot, with open joints between them (A47919S, A45525).
   for (const [l, r] of [
     [-0.8, -0.585],
@@ -838,7 +898,7 @@ function bracket(f: Mason) {
     const u = (i / n) * flutes,
       hollow = Math.sin(Math.PI * Math.min(1, Math.max(0, ((u % 1) - 0.15) / 0.7)))
     const fade = Math.min(1, Math.max(0, (y - 8.27) / 0.14))
-    return [-w + (2 * w * i) / n, y, out(y) - 0.02 * hollow * fade]
+    return [-w + (2 * w * i) / n, y, out(y) - 0.034 * hollow * fade]
   }
   for (let j = 0; j < rows.length - 1; j++) {
     const [y, Y] = [rows[j], rows[j + 1]]
@@ -866,7 +926,7 @@ function scales(f: Mason) {
     const [y, z] = roll((i + 0.6) / 10)
     const count = i % 2 ? 4 : 5
     for (let k = 0; k < count; k++)
-      lobe(f, (k - (count - 1) / 2) * 0.042, y, z - 0.004, 0.018, 0.022, 0.012, 6, 2)
+      lobe(f, (k - (count - 1) / 2) * 0.042, y, z - 0.004, 0.021, 0.025, 0.02, 6, 3)
   }
   f.use('marble', tones.trim)
 }
@@ -1064,7 +1124,7 @@ export function leaf(f: Mason, s: number) {
   {
     const c = (s * half) / 2,
       w = half - 0.02
-    f.use('walnut', 0x887056)
+    f.use('walnut', 0x675143)
     f.box(c, sill, z - 0.05, w, top - sill, 0.08, 0.008)
     f.use('olive', 0x6f4e30)
     f.box(c, sill + 0.02, z - 0.1, w - 0.03, top - sill - 0.04, 0.02, 0.006)
@@ -1088,14 +1148,15 @@ export function leaf(f: Mason, s: number) {
         const [A, B] = [P(a, z - 0.01 + d), P(b, z - 0.01 + D)]
         for (let q = 0; q < 4; q++) f.quad(A[q], A[(q + 1) % 4], B[(q + 1) % 4], B[q])
       }
+      // Walnut, dark and reddish. In A45523S and A47919S it sends back half of what the stone does.
       // Raised frame, sloping bevel, gilt fillet, then the sunk square.
-      ring(0.41, 0.4, 0, 0.06, 0x836a50)
-      ring(0.4, 0.375, 0.06, 0.06, 0x907457)
-      ring(0.375, 0.36, 0.06, 0.036, 0x6b543f)
-      ring(0.36, 0.335, 0.036, 0.052, 0x9c8060)
-      ring(0.335, 0.32, 0.052, 0.046, 0x7a624b)
-      ring(0.32, 0.24, 0.046, 0.004, 0xa88c69)
-      ring(0.24, 0.225, 0.004, 0.024, 0x705941)
+      ring(0.41, 0.4, 0, 0.06, 0x61503e)
+      ring(0.4, 0.375, 0.06, 0.06, 0x6a5844)
+      ring(0.375, 0.36, 0.06, 0.036, 0x403328)
+      ring(0.36, 0.335, 0.036, 0.052, 0x73614b)
+      ring(0.335, 0.32, 0.052, 0.046, 0x5a4b3a)
+      ring(0.32, 0.24, 0.046, 0.004, 0x7c6a52)
+      ring(0.24, 0.225, 0.004, 0.024, 0x43372a)
       f.use('bronze', 0x5c5a51)
       const e = 0.225
       f.quad(
@@ -1145,7 +1206,7 @@ function grille(f: Mason, half: number, sill: number, head: number, z: number) {
     [half, head, z - 0.08],
     [-half, head, z - 0.08],
   )
-  f.use('bronze', 0x7d8a8d)
+  f.use('bronze', 0x606a66)
   const eye = sill + 0.45,
     r0 = 0.165
   for (const s of both) {

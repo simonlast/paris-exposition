@@ -71,7 +71,8 @@ async function backAway() {
     site + '#' + [m.stop, m.x, m.z, m.y, m.yaw, m.pitch, 0, -1, 'explore'].join(',') + '&match=' + m.id,
   )
   await page.waitForSelector('#load[hidden]', { state: 'attached' })
-  await page.click('#fromHere')
+  await page.click('#closePair')
+  await page.click('#closePhoto')
   await page.keyboard.press('h')
   await page.keyboard.down('Shift')
   await page.keyboard.down('s')

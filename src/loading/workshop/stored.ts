@@ -1,5 +1,5 @@
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import type { Result } from './jobs.ts'
+import type { Result } from './result.ts'
 import type { Pack } from './pack.ts'
 
 // Finished jobs as files. tools/shapes.mjs makes them for every build, and a
@@ -14,6 +14,7 @@ export const kinds = {
   Int8Array,
   Uint8ClampedArray,
 }
+type Kinds = typeof kinds
 export type StoredArray = {
   type: keyof typeof kinds
   size: number
@@ -25,6 +26,8 @@ export type StoredArray = {
   wide: number
   way: 'vertices' | 'corners' | 'plain'
   length: number
+  /** Of a list that says the same again and again: how many entries differ, and the bytes they take. */
+  differ?: [many: number, length: number]
 }
 export type StoredResult = Result & { pack: { arrays: StoredArray[]; shapes: Pack['shapes'] } }
 
@@ -57,8 +60,36 @@ export async function open(file: Uint8Array): Promise<Result[]> {
   return results
 }
 
-export function numbers({ type, size, count, wide, way }: StoredArray, from: Uint8Array) {
+/**
+ * Which entry each one repeats, as `differ` counts them: how far it lies behind the next that is new, and
+ * nought for that one itself. All lowest bytes come first.
+ */
+export function refersTo(which: Uint32Array) {
+  const out = new Uint8Array(4 * which.length)
+  let next = 0
+  which.forEach((at, i) => {
+    const back = next - at
+    if (!back) next++
+    for (let k = 0; k < 4; k++) out[k * which.length + i] = back >>> (8 * k)
+  })
+  return out
+}
+
+export function numbers(stored: StoredArray, from: Uint8Array): InstanceType<Kinds[keyof Kinds]> {
+  const { type, size, count, wide, way, differ } = stored
   const array = new kinds[type](count * size)
+  if (differ) {
+    const [many, length] = differ
+    const all = numbers({ ...stored, count: many, differ: undefined }, from.subarray(0, length))
+    const back = from.subarray(length)
+    for (let i = 0, next = 0; i < count; i++) {
+      let at = next
+      for (let k = 0; k < 4; k++) at -= back[k * count + i] * 2 ** (8 * k)
+      if (at === next) next++
+      for (let k = 0; k < size; k++) array[size * i + k] = all[size * at + k]
+    }
+    return array
+  }
   const bytes = new Uint8Array(array.buffer)
   const own = size * array.BYTES_PER_ELEMENT
   if (way === 'plain') bytes.set(from)

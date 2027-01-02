@@ -1,8 +1,9 @@
-"""solid.py raw.npz solid.npz [d [pit]] -- one closed solid from the cracked double skin that trellis.py makes, ready for pack.py --clean.
+"""solid.py raw.npz solid.npz [d [pit [wall]]] -- one closed solid from the cracked double skin that trellis.py makes, ready for pack.py --clean.
 
 Cells that hardly see the sky are inside, whatever holes the skin has. They
 are handed to wrap.py as points, so nothing can leak in, and the skin is then
 calmed a little on its distances so that small pocks do not cost triangles.
+`wall` is for a carving that is open at the back, where it stands against one.
 """
 import sys, time
 import numpy as np, trimesh
@@ -25,7 +26,11 @@ m = trimesh.Trimesh(v, f, process=False)
 # A piece that is cut off flat at the foot stands on a floor, or its hollow would open downwards.
 g, y = H * 3, v[:, 1].min() - h * .5
 floor = trimesh.Trimesh([[-g, y, -g], [g, y, -g], [g, y, g], [-g, y, g]], [[0, 2, 1], [0, 3, 2]], process=False)
-ray = trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.util.concatenate([m, floor]), scale_to_box=False)
+behind = v[:, 2].min() - h * .5 if len(sys.argv) > 5 else None
+stops = [m, floor]
+if behind is not None:
+    stops.append(trimesh.Trimesh([[-g, -g, behind], [g, -g, behind], [g, g, behind], [-g, g, behind]], [[0, 1, 2], [0, 2, 3]], process=False))
+ray = trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.util.concatenate(stops), scale_to_box=False)
 p = np.stack(np.meshgrid(*[lo[k] + np.arange(1, n[k], 2) * h for k in range(3)], indexing='ij'), -1)
 shape, p = p.shape[:3], p.reshape(-1, 3)
 free, left = np.zeros(len(p)), np.arange(len(p))
@@ -38,6 +43,8 @@ for w in [*sides, *ring[::7], *(r for i, r in enumerate(ring) if i % 7)]:
 dark = np.zeros(len(p), bool)
 dark[left] = True
 dark &= p[:, 1] > y
+if behind is not None:
+    dark &= p[:, 2] > behind
 label, _ = nd.label(dark.reshape(shape))
 size = np.bincount(label.ravel())
 size[0] = 0

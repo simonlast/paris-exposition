@@ -18,6 +18,7 @@ import { tousCasts } from '../places/albert/tousCasts.ts'
 import { front as austriaFront, hanak } from '../places/outer/autrichePlan.ts'
 import { clubCasts } from '../places/outer/clubPlan.ts'
 import { outer } from '../places/outer/plan.ts'
+import { seal } from '../world/seal.ts'
 import { asie, casts as asieCasts, fromAsie } from '../places/albert/asiePlan.ts'
 import { lampSites, ordinaryScale } from '../world/bridgeLamps.ts'
 import { floorAt, galerie } from '../places/galerie/layout.ts'
@@ -60,17 +61,21 @@ type Look = {
   tooth?: number
   // Has a picture of its own colours, name-colour.webp.
   painted?: boolean
+  // Laid over that picture.
+  dye?: number
   // Painted another colour below this height, in metres.
   low?: { under: number; colour: number; hollow?: number }
 }
 export const stuffs = {
-  // The Lambert garden bronzes read as pale grey-green in both June plates.
+  // The Lambert garden bronzes: dark grey-green, paler where they face the sky. Beside
+  // their pedestal the sides give back 0.4 to 0.5 of its light and the shoulders 0.7
+  // (A45593S, A73232XS). Below .5 metalness it read as painted plaster.
   patina: {
-    colour: 0xa3a9a6,
-    bloom: 0xe0e2dc,
-    hollow: 0x545856,
-    roughness: 0.5,
-    metalness: 0.1,
+    colour: 0x646d63,
+    bloom: 0xaeb5ae,
+    hollow: 0x1b201d,
+    roughness: 0.35,
+    metalness: 0.55,
     weather: 0.7,
   },
   stone: {
@@ -80,6 +85,16 @@ export const stuffs = {
     roughness: 0.86,
     metalness: 0,
     weather: 0.7,
+  },
+  // The peacock of Limoges: grey tan, darker than the walls round it, and dark in every fold
+  // (A47895S, A47896S). What it was made of is not known.
+  peacockStone: {
+    colour: 0xa99b7d,
+    bloom: 0xbdb196,
+    hollow: 0x574d3a,
+    roughness: 0.8,
+    metalness: 0,
+    weather: 0.8,
   },
   // Fine pale limestone, still white from the workshop in A46723S.
   limestone: {
@@ -172,11 +187,13 @@ export const stuffs = {
     weather: 0.6,
   },
   // The panels over the gateways are much darker than the plaster round them, with
-  // the figures in mid grey on a nearly black ground (A46137S, A46338S).
+  // the figures in mid grey on a nearly black ground (A46137S, A46338S). Close by the figures are
+  // nearly as pale as the plaster, the ground only a darker grey (A47920): the wash in their
+  // tone maps and the shade do the rest, or the figures get a black outline.
   gatePanel: {
-    colour: 0xaeb1b2,
-    bloom: 0xb8bcbf,
-    hollow: 0x64666a,
+    colour: 0xc6c9ca,
+    bloom: 0xcfd2d4,
+    hollow: 0xa3a5a4,
     ground: [0.008, 0.045],
     roughness: 0.62,
     metalness: 0.15,
@@ -314,6 +331,16 @@ export const stuffs = {
     metalness: 0.6,
     weather: 0.6,
   },
+  // Gold leaf on bronze, a few weeks old: Silvestre's faun in Moser's garden (A45406S). Pale where it
+  // meets the sky, olive in its own shade.
+  leafGold: {
+    colour: 0xdcc590,
+    bloom: 0xe6d29a,
+    hollow: 0x5a451e,
+    roughness: 0.32,
+    metalness: 0.92,
+    weather: 0.03,
+  },
   // Stone washed with gold (A47122S, A47125S). In A47125S the relief is .85 as bright as
   // the stone round it and its ground .78, its blue .78 of its red against .92 in the stone.
   courtGilt: {
@@ -405,24 +432,25 @@ export const stuffs = {
   limewash: {
     colour: 0xcbc1a7,
     bloom: 0xd8cfb7,
-    hollow: 0x9c8f74,
+    hollow: 0x6f6249,
     roughness: 0.92,
     metalness: 0,
     weather: 0.35,
   },
   frieze: {
-    colour: 0xcbc1a7,
-    bloom: 0xd8cfb7,
-    hollow: 0x9c8f74,
+    colour: 0xcdbf9f,
+    bloom: 0xd9cdb0,
+    hollow: 0x6f6249,
     roughness: 0.92,
     metalness: 0,
     weather: 0.2,
     painted: true,
   },
+  // Against the wall in the sun .39 in A46141S.
   moss: {
-    colour: 0x8a8868,
-    bloom: 0xa7a489,
-    hollow: 0x47462f,
+    colour: 0x53543b,
+    bloom: 0x787556,
+    hollow: 0x2b2e1e,
     roughness: 0.42,
     metalness: 0,
     weather: 0.4,
@@ -438,8 +466,8 @@ export const stuffs = {
     painted: true,
   },
   olive: {
-    colour: 0x605c4a,
-    bloom: 0x8f8b74,
+    colour: 0x7a745c,
+    bloom: 0xa39d82,
     hollow: 0x2c2a20,
     roughness: 0.52,
     metalness: 0,
@@ -454,6 +482,8 @@ export const stuffs = {
     metalness: 0,
     weather: 0.1,
     painted: true,
+    // The panel's own picture is paler than the plate shows it beside the sunlit wall (A46141S).
+    dye: 0x69737e,
   },
   // Colonial Art: green glaze and the dark timber (A46139S).
   // Its carvings that carry the averaged plates as their colour (tools/colonial.py).
@@ -503,6 +533,16 @@ export const stuffs = {
     weather: 0,
     runs: 0.001,
   },
+  // Two of the smaller ones, dark and grey green against the wall of Indochina (A46141S).
+  verdigris: {
+    colour: 0x59655f,
+    bloom: 0x59655f,
+    hollow: 0x161c1b,
+    roughness: 0.3,
+    metalness: 0,
+    weather: 0,
+    runs: 0.001,
+  },
   // Mud render of the French West Africa pavilion (A45405).
   mud: {
     colour: 0x5c4a40,
@@ -521,6 +561,25 @@ export const stuffs = {
     metalness: 0,
     weather: 0.12,
     painted: true,
+  },
+  // The panel of the two women at Limoges: a cooler white than the lime wall round it, with
+  // grey in the cut lines (A45563S). A little darker than the wall in the same light (A47895S).
+  coolPlaster: {
+    colour: 0xd6d6ce,
+    bloom: 0xdfdfd7,
+    hollow: 0x5e5e5a,
+    roughness: 0.88,
+    metalness: 0,
+    weather: 0.3,
+  },
+  // The seal behind Spain: nearly black stone, polished, silver where the sky lies on it (A45638S).
+  blackStone: {
+    colour: 0x3a3b3b,
+    bloom: 0x55575a,
+    hollow: 0x1c1c1c,
+    roughness: 0.16,
+    metalness: 0,
+    weather: 0.2,
   },
   // Pale plaster of Nancy's ironworkers, with the tones of the plate.
   nancyPlaster: {
@@ -555,6 +614,7 @@ export type Site = {
 }
 // Casts with name-tone.webp: Janniot's and Bernard's from the photograph's own light and
 // shade (tools/sculpture/plate.py, tools/bernard, class_seven_relief.py), the others from years outdoors (plate/patina.py).
+// The panels of the main gate carry a dark wash in their hollows (tools/honour/tone.py).
 export const toned = new Set<string>([
   'bernard-left',
   'bernard-middle',
@@ -568,11 +628,15 @@ export const toned = new Set<string>([
   'sweden-triton',
   'clichy-sword',
   'lawn-nude',
+  'lambert-mother',
   'clichy-marble',
   'court-elephant',
   'court-elephant-tusks',
   'gallery-basket-girl',
   'court-builder',
+  'honour-trades',
+  'honour-dance',
+  'honour-seven',
 ])
 // Where the lowest points of the pylons' carvings stand, as panel.py gives them.
 const [trophyFoot, prowFoot] = [9.982, 1.681]
@@ -818,6 +882,28 @@ const placed: Site[] = [
     scale: 0.99,
   },
   {
+    // The draped woman of the western garden, sculptor not known. Shape, size and place from
+    // A45591S, A46195S and A46194S together. Her back and the knot of her hair are inferred.
+    name: 'Jardin Lambert · Draped woman',
+    cast: 'lambert-woman',
+    stuff: 'stone',
+    x: -20.439,
+    y: 0.87,
+    z: 163.576,
+    facing: 0,
+  },
+  {
+    // Paul Silvestre's faun on the rim of the pool, his back to it. Sized and placed from A45406S;
+    // his slab lies there too (`faun` in places/outer/moserPlan.ts).
+    name: 'Jardin Moser · Gilded faun',
+    cast: 'moser-faun',
+    stuff: 'leafGold',
+    x: 154.48,
+    y: 0.215,
+    z: -183.424,
+    facing: 90,
+  },
+  {
     // Janniot's « Hommage à Jean Goujon », from a scan of the original in Lisbon.
     name: 'Collectionneur · Hommage à Jean Goujon',
     cast: 'janniot-goujon',
@@ -920,7 +1006,7 @@ const placed: Site[] = [
       reach: 60,
     }
   }),
-  ...asieCasts.map(({ cast, u, v, y, bearing, mirrored }): Site => {
+  ...asieCasts.map(({ cast, u, v, y, bearing, mirrored, wide }): Site => {
     const [x, z] = fromAsie(u, v)
     const stuff = cast.startsWith('ridge')
       ? 'moss'
@@ -928,7 +1014,7 @@ const placed: Site[] = [
         ? 'celadon'
         : cast.startsWith('porch')
           ? 'olive'
-          : cast.startsWith('beast')
+          : cast.startsWith('beast') || cast.startsWith('fret')
             ? 'frieze'
             : 'limewash'
     return {
@@ -941,6 +1027,7 @@ const placed: Site[] = [
       facing: -bearing - asie.bearing,
       reach: 60,
       mirrored,
+      wide,
     }
   }),
   // The ironworkers of Nancy: over both portals, seen from outside and from the ring, and the
@@ -973,6 +1060,21 @@ const placed: Site[] = [
       reach: 60,
     }
   }),
+  // The seal on the lawn behind Spain, seen from both sides in A45637 and A45638S.
+  ((): Site => {
+    const { x, z, bearing } = outer.Espagne
+    const a = (bearing * Math.PI) / 180
+    return {
+      name: 'Spain · seal of polished stone',
+      cast: 'espagne-seal',
+      stuff: 'blackStone',
+      x: x + seal.x * Math.cos(a) - seal.z * Math.sin(a),
+      y: seal.top,
+      z: z + seal.x * Math.sin(a) + seal.z * Math.cos(a),
+      facing: -bearing - seal.bearing,
+      reach: 24,
+    }
+  })(),
   // Anton Hanak's bronze in the reception room of Austria, seen from the side in photograph 258867
   // and from the front in another of the museum in Vienna. He looks at the door on the avenue.
   ((): Site => {
@@ -999,8 +1101,8 @@ const placed: Site[] = [
     ),
   ...strays.map((p): Site =>
     elephant(
-      p.dark ? 'court-elephant-tusks' : 'court-elephant',
-      p.dark ? 'treacle' : 'drip',
+      p.tusks ? 'court-elephant-tusks' : 'court-elephant',
+      p.glaze,
       p.x,
       p.z,
       p.y,
@@ -1027,7 +1129,6 @@ const resting = new Set([
   'petit-venus',
   'concorde-bordeaux',
   'concorde-nantes',
-  'limoges-peacock',
   'alpes-roses',
   'colonial-lion',
   'colonial-lion-right',
@@ -1051,11 +1152,19 @@ function porcelain(): Site[] {
     reach: 30,
   })
   return [
-    { ...site('women', 'two women', -0.17, 0.52, -0.03, 90), stuff: 'stone' },
-    // Turned as in A47896S, which looks at it from the north-east.
+    { ...site('women', 'two women', -0.17, 0.52, -0.03, 90), stuff: 'coolPlaster' },
+    // Solved through the camera of A47896S, which looks at it from the north-east. The middle
+    // of its foot lies half a metre behind the bird. Its rock stands in a low bank of leaves.
     {
-      ...site('peacock', 'peacock fountain', limoges.peacock.x, 0, limoges.peacock.z, 21),
-      stuff: 'stone',
+      ...site(
+        'peacock',
+        'peacock fountain',
+        limoges.peacock.x + 0.187,
+        0.08,
+        limoges.peacock.z - 0.408,
+        141.3,
+      ),
+      stuff: 'peacockStone',
     },
   ]
 }
@@ -1193,8 +1302,8 @@ function pylonTrophies(): Site[] {
       const at = (cast: string, y: number, out: number): Site => ({
         name: 'Pont Alexandre III · ' + cast,
         cast,
-        // Up between the columns the wall keeps its soot, and the carving with it.
-        stuff: cast === 'pylon-prow' ? 'pylonStone' : 'sooty',
+        // Pale against the wall between the columns too (A73764X, A73765X).
+        stuff: 'pylonStone',
         x: p.x + out * Math.sin((facing * Math.PI) / 180),
         y,
         z: p.z + out * Math.cos((facing * Math.PI) / 180),

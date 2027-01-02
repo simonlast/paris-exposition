@@ -1,0 +1,169 @@
+/* A photograph on a white card, over the archive or over the fair, which looks out from behind it. */
+#lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  outline: none;
+  --veil: #161514d9;
+}
+#lightbox::backdrop {
+  background: none;
+}
+/* The walk as it stood before, until it can be drawn from behind the photograph. */
+#lastly {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+#lightbox :is(#card, #behind) {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+}
+/* The shade around the card, with a window behind it that opens once the fair stands there. */
+#behind {
+  box-shadow: 0 0 0 200vmax var(--veil);
+}
+#behind i {
+  position: absolute;
+  inset: 0;
+  background: var(--veil);
+}
+/* The corner that is up, for fingers and keys. */
+#stepIn {
+  position: absolute;
+  left: calc(var(--x) + var(--w) - var(--corner));
+  top: calc(var(--y) + var(--h) - var(--corner));
+  width: var(--corner);
+  height: var(--corner);
+}
+/* What turns there until the fair has come. */
+#stepIn::before {
+  content: '';
+  position: absolute;
+  right: 11px;
+  bottom: 13px;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid #fff3;
+  border-top-color: #fffc;
+  border-radius: 50%;
+  animation: turn 1s linear infinite;
+  transition: opacity 0.4s;
+}
+.live #stepIn::before {
+  opacity: 0;
+}
+.leaving #stepIn {
+  visibility: hidden;
+}
+.live #behind i {
+  opacity: 0;
+  transition: opacity 0.7s ease-in-out;
+}
+.leaving #behind {
+  box-shadow: 0 0 0 200vmax #16151400;
+  transition: box-shadow 0.9s;
+}
+#card {
+  padding: var(--border);
+  background: var(--card);
+  box-shadow: 0 6px 36px #0004;
+}
+#card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The large scans keep the taped edges that the small ones lost. */
+  object-fit: cover;
+  user-select: none;
+}
+/* While its corner is up the card is drawn on the sheet above. */
+.curling #card {
+  visibility: hidden;
+}
+#cardCurl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.reached {
+  cursor: pointer;
+}
+#closePhoto {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+}
+#lightbox footer {
+  position: absolute;
+  inset: auto 0 calc(6px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 22px;
+  transition: opacity 0.3s;
+}
+#lightbox .credit {
+  flex: 100%;
+  padding: 0 16px;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.8;
+}
+#lightbox footer button {
+  min-height: 44px;
+}
+#lightbox footer .quiet {
+  width: 44px;
+}
+#lightbox footer button:not(.quiet) {
+  opacity: 0.85;
+}
+#lightbox footer button:hover {
+  opacity: 1;
+}
+.leaving :is(footer, #closePhoto) {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Nothing else shows through the window behind the card. It fades back in, or all bubbles would leap up at the
+   moment in which the glide into the fair ends. */
+:is(#explore, #tour) {
+  transition: opacity 0.6s;
+}
+.carded :is(#explore, #tour) {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+/* The card has a cross of its own up there. */
+header {
+  transition: opacity 0.3s;
+}
+.carded header {
+  opacity: 0;
+}
+
+@media (orientation: portrait) and (max-width: 700px) {
+  #lightbox footer {
+    gap: 0 12px;
+    justify-content: space-between;
+    padding: 0 6px;
+  }
+}

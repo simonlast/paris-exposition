@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { clichy } from '../src/places/clichy/clichy.ts'
 import { bows, floorAt, gallery as g, turn, level } from '../src/places/clichy/clichySites.ts'
-import { flush, reliefTemplate } from '../src/kit/kit.ts'
+import { closeCity, flush, reliefTemplate } from '../src/kit/kit.ts'
 import { walkable, walkStep, groundHeight, places } from '../src/world/model.ts'
 import { clichyFloor } from '../src/ground/clichyFloor.ts'
 
@@ -30,7 +30,7 @@ test('Place Clichy keeps both bows and their angled case recesses', () => {
     near(arrival(0.69), Math.SQRT2)
     near(arrival(3.433), Math.SQRT2)
     // Painted pieces, such as the dark linings behind the glass, have a layer of their own.
-    ray.layers.enable(11)
+    ray.layers.enable(closeCity)
     near(first(u - 0.64, 2.658, v + 1.36, 1, 0, -1).distance, Math.SQRT2 + 1.2)
     ray.layers.set(0)
     assert.ok(!walkable(u, v))

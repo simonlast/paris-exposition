@@ -2,10 +2,10 @@ import { along, curve, lobe, run, type Mason, type Point } from './mould.ts'
 import { level } from './plan.ts'
 
 // A pale, almost neutral grey: red over blue in the sun is 1.10 to 1.20 on both
-// plates of the front. The mouldings are only a tenth paler.
+// plates of the front. The bare wall gives .7 of the light of the marble on it (A47919S).
 export const tones = {
-  pier: 0xbab7b1,
-  wall: 0xbab7b1,
+  pier: 0xa8a5a0,
+  wall: 0xa8a5a0,
   niche: 0xa3a19c,
   tuff: 0x99948a,
   shadow: 0x938e86,
@@ -13,9 +13,22 @@ export const tones = {
   tablet: 0xd3d0ca,
   column: 0xcecbc5,
   step: 0xc6c2ba,
+  soot: 0x77726a,
+  sooty: 0x99958d,
   course: 0xcdcac3,
   boss: 0xaca79f,
+  // Against the marble beside them in A47919S: the foot a fifth darker than the mouldings on it,
+  // the brick between that plate, where it is well below the marble, and A45523S, where the sun of
+  // June made it as pale. Under the roof rain has greyed band and cornice:
+  // half and two thirds of the marble's light.
+  foot: 0xbab7b1,
+  brick: 0xe0dfdd,
+  attic: 0xc4c2c0,
+  cornice: 0xb0ada8,
 }
+/** The same paint with a share of its light, channel by channel. */
+export const shaded = (paint: number, share: number) =>
+  [16, 8, 0].reduce((sum, bit) => sum | (Math.round(((paint >> bit) & 255) * share) << bit), 0)
 const half = (y: number, r: number, o: number): Point[] =>
   Array.from({ length: 8 }, (_, i): Point => {
     const a = -Math.PI / 2 + (i * Math.PI) / 7
@@ -96,17 +109,20 @@ export const stone: Record<string, Point[]> = {
   ],
   // Lead-coloured streaks gather under this projecting coping in A47919S.
   attic: [
-    // A pale plain course lies on the last bricks.
-    [0, l.attic - 0.25],
-    [0.024, l.attic - 0.24],
-    [0.024, l.attic - 0.01],
-    [0.03, l.attic],
-    ...curve([0.05, l.attic + 0.01], [0.11, l.attic + 0.07], -0.3, 3),
-    [0.11, l.attic + 0.1],
-    [0.07, l.attic + 0.11],
-    [0.07, l.coping],
-    [0.1, l.coping + 0.02],
-    ...curve([0.1, l.coping + 0.04], [0.33, l.crown - 0.07], 0.12, 5),
+    // A pale course leans out over the last bricks. The frieze stands before it and throws a
+    // dark line, and under the lip runs a groove (A47919S, A45523S).
+    [0, l.attic - 0.22],
+    [0.02, l.attic - 0.215],
+    [0.02, l.attic - 0.19],
+    ...curve([0.025, l.attic - 0.18], [0.07, l.attic - 0.02], -0.2, 3),
+    [0.07, l.attic],
+    [0.13, l.attic + 0.006],
+    [0.13, l.coping],
+    [0.155, l.coping + 0.008],
+    [0.155, l.coping + 0.026],
+    ...curve([0.15, l.coping + 0.035], [0.29, l.crown - 0.12], 0.12, 5),
+    [0.23, l.crown - 0.112],
+    [0.23, l.crown - 0.07],
     [0.36, l.crown - 0.06],
     [0.36, l.crown],
     [0, l.crown + 0.08],

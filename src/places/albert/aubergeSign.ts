@@ -310,14 +310,25 @@ function river(f: Form) {
     )
     letters.push([arc(...at(1354, 760), 0.005, 0.005, 0, 360, 10).slice(0, 10)])
     cut(f, letters, 0.01)
-    // The arm: a flat bar from the wall that ends in a curl above the gutter.
+    // The arm: a flat bar that begins with a wide curl against the wall and ends in a small one
+    // above the gutter.
     f.use('metal', iron)
     const back = -(z - wall.south)
     const bar = smooth(
-      [[back, 0.52], [-0.42, 0.44], [-0.12, 0.385], at(1480, 236), at(1552, 200), at(1598, 140)],
+      [[back + 0.15, 0.53], [-0.42, 0.45], [-0.12, 0.385], at(1480, 236), at(1552, 200), at(1598, 140)],
       6,
     )
-    cut(f, [line([...bar.slice(0, -1), ...spiral(...at(1536, 128), 0.062, -10, 1.6)], 0.024)], 0.012)
+    const curl = spiral(back + 0.15, 0.4, 0.13, 90, 1.7).reverse()
+    cut(
+      f,
+      [
+        line(
+          [...curl.slice(0, -1), ...bar.slice(0, -1), ...spiral(...at(1536, 128), 0.062, -10, 1.6)],
+          0.024,
+        ),
+      ],
+      0.012,
+    )
     for (const u of [1256, 1478]) cut(f, [line(px(u, 232, u, 340), 0.014)], 0.012)
   })
 }

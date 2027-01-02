@@ -3,7 +3,7 @@ import { parisLight } from '../src/light/parisLight.ts'
 import * as T from 'three'
 import fs from 'node:fs'
 const site = places.find((p) => p.kind === 'pomone')
-const { sun } = parisLight('walk')
+const { sun } = parisLight()
 const Y = new T.Vector3(0, 1, 0)
 const u = Y.clone().cross(sun).normalize(),
   v = sun.clone().cross(u).normalize()

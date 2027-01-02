@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { quayPlan } from '../src/archive/surveys/bridgeSurvey.ts'
-import { parisLight } from '../src/light/parisLight.ts'
+import { parisLight } from './light/photoHours.ts'
 
 const output = new URL('../src/baked/vault.json', import.meta.url)
 const { radius, springHeight: spring, depth: length } = quayPlan

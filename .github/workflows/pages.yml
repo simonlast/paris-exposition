@@ -93,16 +93,25 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      # Nothing that a build is made from changed, as when only the trials beside the live page do: then the
+      # one that is stored is the one.
+      - id: before
+        run: bash tools/publish/before.sh "$RUNNER_TEMP" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.before.outputs.key == ''
+        uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - id: shapes
+      - if: steps.before.outputs.key == ''
+        run: npm ci
+      - if: steps.before.outputs.key == ''
+        id: shapes
         run: echo "home=$(bash tools/publish/build.sh --home)" >> "$GITHUB_OUTPUT"
       # The cut shapes of the last build. Only what changed is cut again.
       - id: cut
-        if: steps.shapes.outputs.home
+        if: steps.before.outputs.key == '' && steps.shapes.outputs.home
         uses: actions/cache/restore@v5
         with:
           path: |
@@ -110,16 +119,19 @@ jobs:
             node_modules/.cache/pieces
           key: cut-${{ github.sha }}
           restore-keys: cut-
-      - if: steps.shapes.outputs.home
+      - if: steps.before.outputs.key == '' && steps.shapes.outputs.home
         run: npx playwright install --with-deps chromium
-      - run: |
+      - if: steps.before.outputs.key == ''
+        run: |
           export VITE_BUILD=$(bash tools/publish/key.sh)
           bash tools/publish/build.sh
           bash tools/publish/digest.sh | tee "$RUNNER_TEMP/digest-site"
           tar -cf "$RUNNER_TEMP/site.tar" -C dist .
           echo "key=$VITE_BUILD" >> "$GITHUB_ENV"
+          echo "made=$(bash tools/publish/before.sh --name)" >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/made" && cp "$RUNNER_TEMP/digest-site" "$RUNNER_TEMP/made/digest"
       # Also after a build that stopped or was replaced: what was cut by then is not cut again.
-      - if: always() && steps.shapes.outputs.home
+      - if: always() && steps.before.outputs.key == '' && steps.shapes.outputs.home
         uses: actions/cache/save@v5
         with:
           path: |
@@ -127,17 +139,26 @@ jobs:
             node_modules/.cache/pieces
           key: cut-${{ github.sha }}
       # Before the page that asks for them can go live. Files that are there already stay.
-      - if: steps.shapes.outputs.home
+      - if: steps.before.outputs.key == '' && steps.shapes.outputs.home
         run: bash tools/publish/shapes.sh
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      - uses: actions/upload-artifact@v7
+      - if: steps.before.outputs.key == ''
+        uses: actions/upload-artifact@v7
         with:
           name: site-${{ env.key }}
           path: ${{ runner.temp }}/site.tar
           retention-days: 14
           compression-level: 1
+          overwrite: true
+      # Last, so that it only names a build whose files are all there.
+      - if: steps.before.outputs.key == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.made }}
+          path: ${{ runner.temp }}/made/digest
+          retention-days: 14
           overwrite: true
       - uses: actions/upload-artifact@v7
         with:

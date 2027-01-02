@@ -1,4 +1,3 @@
-import { cutting } from '../../renderer/cutting.ts'
 import { jungmann } from './shops/jungmann.ts'
 import { dimRoom, dimSide, dimWindow } from './shops/dim'
 import { redfernWindow } from './shops/redfernWindow.ts'
@@ -38,11 +37,11 @@ import {
 } from './galleryOrnament.ts'
 import { beforehand } from '../../loading/beforehand/index.ts'
 import { pairedShop, pairOffset } from './shops/westShops.ts'
-import { registerSolid } from '../../renderer/occluders.ts'
-import { registerBacking } from '../../renderer/staticBatches'
+import { registerSolid, shopOccluders } from '../../renderer/occluders.ts'
+import { registerBacking, standsStill, wallsOf } from '../../renderer/staticBatches'
+import { packedGrid } from '../../geometry/packing.ts'
 import { jamb as carvedJamb, returnFlutes, returnSetback } from './shops/jamb'
 import { bridgeGround } from '../../ground/ground'
-import { detailSet, folding } from '../../renderer/detail'
 import { refine } from '../../renderer/surfaces'
 import { shopField } from './shops/shopField'
 import { carving, hanging } from '../../kit/carving'
@@ -105,19 +104,28 @@ function receiver(shape: T.BufferGeometry) {
   view.boundingSphere = shape.boundingSphere
   return view
 }
+// Some rows of a carved grid, which keeps its corners.
+function rowsOf(grid: T.PlaneGeometry, [from, to]: readonly [number, number]) {
+  const row = 6 * grid.parameters.widthSegments
+  const part = new T.BufferGeometry()
+  part.attributes = grid.attributes
+  part.boundingBox = grid.boundingBox
+  part.boundingSphere = grid.boundingSphere
+  const { array } = grid.index!
+  part.setIndex(new T.BufferAttribute(array.subarray(from * row, to * row), 1))
+  return part
+}
 // Assemble in the local frame of a shop, +z toward the pavement, +x to the viewer's right.
-function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSet>, facade = false) {
-  const rows = new Map<
-    string,
-    {
-      shape: T.BufferGeometry
-      mat: T.Material
-      matrix: T.Matrix4[]
-      colors: T.Color[]
-      support?: { frame: T.Matrix4; wall: T.Box3; bounds?: T.Box3 }
-      cut?: readonly [number, number]
-    }
-  >()
+function batch(scene: T.Scene, layer: number, walls: ReturnType<typeof shopOccluders>, facade = false) {
+  type Row = {
+    shape: T.BufferGeometry
+    mat: T.Material
+    matrix: T.Matrix4[]
+    colors: T.Color[]
+    support?: { frame: T.Matrix4; wall: T.Box3; bounds?: T.Box3 }
+    cut?: readonly [number, number]
+  }
+  const rows = new Map<string, Row>()
   const base = new T.Matrix4(),
     obj = new T.Object3D()
   function at(x: number, y: number, z: number, angle: number, widthScale = 1, heightScale = 1) {
@@ -153,22 +161,29 @@ function batch(scene: T.Scene, layer: number, detail: ReturnType<typeof detailSe
     row.colors.push(new T.Color(c))
   }
   function flush() {
-    for (const { shape, mat, matrix, colors, cut, support } of rows.values()) {
-      const lit = facade && !mat.transparent
-      const mesh = new T.InstancedMesh(lit ? receiver(shape) : shape, mat, matrix.length)
-      if (lit) mesh.name = shopField.name
-      matrix.forEach((m, i) => {
-        mesh.setMatrixAt(i, m)
-        mesh.setColorAt(i, colors[i])
-      })
-      mesh.layers.set(mat.transparent ? 3 : layer)
-      mesh.receiveShadow = true
-      // Strokes finer than a texel of the street map draw their own shade.
-      mesh.castShadow = !mat.transparent && shape !== bead && !mat.userData.fine
-      scene.add(mesh)
-      if (support) registerBacking(mesh, support.frame, support.wall, support.bounds)
-      if (!mat.transparent) detail.register(mesh, layer, shape === bead, cut)
-    }
+    for (const row of rows.values())
+      // Each copy that keeps its own light has corners of its own.
+      if (facade && !row.mat.transparent)
+        row.matrix.forEach((m, i) => stand({ ...row, matrix: [m], colors: [row.colors[i]] }, true))
+      else stand(row)
+  }
+  function stand({ shape: full, mat, matrix, colors, cut, support }: Row, lit = false) {
+    const shape = cut ? rowsOf(full as T.PlaneGeometry, cut) : full
+    const mesh = new T.InstancedMesh(lit ? receiver(shape) : shape, mat, matrix.length)
+    if (lit) mesh.name = shopField.name
+    matrix.forEach((m, i) => {
+      mesh.setMatrixAt(i, m)
+      mesh.setColorAt(i, colors[i])
+    })
+    mesh.layers.set(mat.transparent ? 3 : layer)
+    mesh.receiveShadow = true
+    // Strokes finer than a texel of the street map draw their own shade.
+    mesh.castShadow = !mat.transparent && shape !== bead && !mat.userData.fine
+    scene.add(mesh)
+    if (support) registerBacking(mesh, support.frame, support.wall, support.bounds)
+    if (mat.transparent) return
+    walls.register(mesh)
+    standsStill(mesh)
   }
   // Each panel retains its own projected-error decision and placement
   // in the render list, even when its immutable grid is shared.
@@ -304,7 +319,7 @@ function arc(w: number, y: number, rise: number) {
 }
 // A47195 resolves one cast. A47154 shows the same design in two bays.
 // All instances share its full depth grid, normals and horizon shading.
-const panel = folding(carving()),
+const panel = packedGrid(carving()),
   pierPanel = hanging()
 // The casts have the colour of the wall around them in A47154.
 const castStone = 0xf3e9d8,
@@ -315,10 +330,8 @@ const westCuts = [
   [18, 164],
   [80, 206],
 ] as const
-// Both index levels stop at the same horizontal edge rows. A cut cast
-// can be wholly supported even when the unused grid extends below the wall.
+// A cut cast can be wholly supported even when the unused grid extends below the wall.
 panel.computeBoundingBox()
-// Allow for the normalized Int16 depth offset at the coarse endpoint.
 const fullBounds = panel.boundingBox!.clone().expandByScalar(0.0001)
 const westBounds = westCuts.map(([top, bottom]) => {
   const box = panel.boundingBox!.clone()
@@ -420,7 +433,7 @@ const crossRoof = casting(
 export type Put = ReturnType<typeof batch>['put']
 // The three openings differ in width, roof pitch and carving envelope.
 // One set of grids per opening serves both faces and both shop rows.
-// Never cache a DELZA receiver: its lightOffset belongs to one batch.
+// Never cache a DELZA receiver: its light belongs to one place.
 function portalGrids() {
   const variants = new Map<string, T.PlaneGeometry>()
   // Each grid deforms independently. Only its triangle connectivity
@@ -1296,7 +1309,7 @@ function* block(
           turn * width,
           0.034,
           turn * depth,
-          paint ? 0xffffff : central ? 0x695e5d : soffitRed,
+          paint ? 0xffffff : central ? 0x977e7f : soffitRed,
           paint ? artFinish : fieldFinish,
           paint ? face : cube,
         )
@@ -1400,7 +1413,7 @@ function* block(
       }
       for (let j = 0; j < 7; j++) {
         const face = grid('rim:' + name + ':' + j, () =>
-          folding(archFrom(beforehand(`${name} ${j}`)), 'xy'),
+          packedGrid(archFrom(beforehand(`${name} ${j}`)), true),
         )
         b.panelAt(face, m.arch, 0xfaefdc, 0, 0, 0)
         yield
@@ -1408,56 +1421,19 @@ function* block(
     }
   }
 }
-// Goods in pieces get simpler by themselves, and a window that fills at once is plain to see.
-const displayRange = cutting ? Infinity : 45
 export function* street(scene: T.Scene, m: Finishes) {
   bridgeGround(scene, m, deck)
   yield
-  const detail = detailSet(scene)
+  const walls = shopOccluders()
+  wallsOf(scene, walls)
   const grid = portalGrids()
   for (const side of both) {
-    const b = batch(scene, side > 0 ? 1 : 2, detail)
-    const facade = batch(scene, side > 0 ? 1 : 2, detail, true)
+    const b = batch(scene, side > 0 ? 1 : 2, walls)
+    const facade = batch(scene, side > 0 ? 1 : 2, walls, true)
     yield* block(side, m, b, m.secondaryGlass, m.secondaryGlass, facade, grid)
     yield
     facade.flush()
     b.flush()
     yield
-  }
-  // Goods behind glass are too fine to read from afar. The woodwork, signs
-  // and panes of each front stay in every view.
-  const displays = [
-    { site: new T.Vector3(-11.25, 2, -14.96), stock: m.simultane },
-    {
-      site: new T.Vector3(14, 2, -24.7),
-      stock: m.emailles.filter((s) => !/wood/.test(s.geometry.name)),
-    },
-    {
-      site: new T.Vector3(14, 2, -19.5),
-      stock: m.kiss.filter((s) => !/wood/.test(s.geometry.name)),
-    },
-    {
-      site: new T.Vector3(-11.25, 2, -35.2),
-      stock: m.max.filter((s) => !/gloss/.test(s.geometry.name)),
-    },
-    {
-      site: new T.Vector3(-11.25, 2, 45.5),
-      stock: m.batik.filter((s) => !/gloss|glaze|wood/.test(s.geometry.name)),
-    },
-    {
-      site: new T.Vector3(10.5, 2, decorator.z),
-      stock: m.herbst.filter((s) => !/wood/.test(s.geometry.name)),
-    },
-    {
-      site: new T.Vector3(11.25, 2, -46.5),
-      stock: m.weil.filter((s) => !/wood|gloss/.test(s.geometry.name)),
-    },
-  ]
-  return (renderer: T.WebGLRenderer, camera: T.PerspectiveCamera, fixed = false) => {
-    for (const { site, stock } of displays) {
-      const near = camera.position.distanceTo(site) < displayRange
-      for (const { material } of stock) material.visible = near
-    }
-    detail.select(camera, renderer.domElement.height, fixed)
   }
 }

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path'
 import { after, test } from 'node:test'
 import { addressOf } from '../src/loading/files.ts'
-import { apart, away, builtAway } from '../tools/home.mjs'
+import { apart, away, builtAway, layAway } from '../tools/home.mjs'
 
 const kept = join(import.meta.dirname, '../node_modules/.cache/home-test')
 const file = join(kept, 'some.bin')
@@ -28,6 +28,9 @@ test('large files stand at their home where there is one, and in the site otherw
     plugin.load(file + '?url&no-inline'),
   )
   assert.equal(readFileSync(join(apart, name), 'utf8'), 'shape')
+  // One that only the next machine reads is sent as well.
+  writeFileSync(file + '.whole', 'whole')
+  assert.equal(readFileSync(join(apart, layAway(file + '.whole')), 'utf8'), 'whole')
   // What the page's own source holds stays with it.
   assert.equal(plugin.load(join(import.meta.dirname, '../src/some.bin') + '?url'), undefined)
   assert.equal(plugin.load(file), undefined)
@@ -40,7 +43,7 @@ test('pictures of the page stand there too, and scripts stay', () => {
   const out = join(kept, 'out')
   mkdirSync(join(out, 'assets'), { recursive: true })
   for (const name of ['index.html', 'assets/oak-12345678.webp']) writeFileSync(join(out, name), name)
-  const marks = { 'city/houses.bin': 'aaaa', 'bridge/bark.ktx2': 'bbbb', 'data/sources.json': 'cccc' }
+  const marks = { 'city/houses.bin': 'aaaa', 'city/kerbs.webp': 'bbbb', 'data/sources.json': 'cccc' }
   const plugin = away(() => marks)
   plugin.configResolved({ root: kept, build: { outDir: 'out' } })
   plugin.buildStart()
@@ -52,7 +55,7 @@ test('pictures of the page stand there too, and scripts stay', () => {
   plugin.closeBundle()
   // What the page asks for is what was laid out.
   const at = (path) => addressOf(path, marks, 'https://home.example')
-  const all = [at('./city/houses.bin'), at('./bridge/bark.ktx2'), built]
+  const all = [at('./city/houses.bin'), at('./city/kerbs.webp'), built]
   for (const one of all)
     assert.ok(existsSync(join(apart, one.slice('https://home.example/'.length))), one)
   assert.equal(readFileSync(join(out, 'away.txt'), 'utf8'), all.sort().join('\n') + '\n')

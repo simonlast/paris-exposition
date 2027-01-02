@@ -7,15 +7,17 @@ import {
   deckHidesBox,
   deckOcclusionHeight,
   crownHeight,
+  betweenBanks,
   riverBehindBank,
   riverBehindDeck,
-  reflectCamera,
   waterLevel,
-  mirrorScale,
 } from '../src/renderer/riverCamera.ts'
+import { behind, narrow } from '../src/renderer/reflections.ts'
 import { groundLevel } from '../src/ground/ground.ts'
 import { rad, deck, deckSlope, groundHeight } from '../src/world/model.ts'
 
+const up = new T.Vector3(0, 1, 0),
+  whole = new T.Box2(new T.Vector2(-1, -1), new T.Vector2(1, 1))
 test('Seine · shifted plates and walking cameras meet their reflections at the waterline', () => {
   for (const m of [
     ...matches.filter((m) => ['751', 'A73764X'].includes(m.id)),
@@ -29,7 +31,8 @@ test('Seine · shifted plates and walking cameras meet their reflections at the 
     camera.updateMatrixWorld()
     const mirror = new T.PerspectiveCamera()
     const original = camera.projectionMatrix.clone()
-    assert.ok(reflectCamera(camera, mirror))
+    behind(camera, up, waterLevel, mirror)
+    narrow(mirror, whole, up, waterLevel)
     assert.ok(original.equals(camera.projectionMatrix))
     for (const r of [13, 38, 118]) {
       const p = new T.Vector3(
@@ -39,9 +42,9 @@ test('Seine · shifted plates and walking cameras meet their reflections at the 
       )
       const a = p.clone().project(camera),
         b = p.clone().project(mirror)
-      assert.ok(Math.abs(b.x - a.x * mirrorScale) < 1e-8)
-      assert.ok(Math.abs(b.y + a.y * mirrorScale) < 1e-8)
-      assert.ok(Math.abs(b.z + 1) < 1e-8)
+      assert.ok(Math.abs(b.x + a.x) < 1e-6)
+      assert.ok(Math.abs(b.y - a.y) < 1e-6)
+      assert.ok(Math.abs(b.z + 1) < 0.01)
       assert.ok(
         p
           .clone()
@@ -54,7 +57,7 @@ test('Seine · shifted plates and walking cameras meet their reflections at the 
           .setY(waterLevel + 0.2)
           .project(mirror).z > -1,
       )
-      assert.ok(b.unproject(mirror).distanceTo(p) < 1e-8)
+      assert.ok(b.unproject(mirror).distanceTo(p) < 1e-3)
     }
   }
 })
@@ -343,10 +346,65 @@ test('Seine · bank culling respects the bend, near plane, flight and upper quay
     eye.updateMatrixWorld()
     assert.equal(riverBehindBank(eye), hidden, [x, y, z].join(','))
   }
+  // From a place inland the far ends of the river may show, but only in a view that holds them.
+  eye.position.set(51.3, 2.42, 208.4)
+  const frustum = new T.Frustum()
+  for (let yaw = 0; yaw < 360; yaw += 10) {
+    eye.rotation.y = yaw * rad
+    eye.updateMatrixWorld()
+    frustum.setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+    )
+    if (Math.abs(((yaw + 180) % 360) - 180) <= 80)
+      assert.ok(riverBehindBank(eye, frustum), `Looking ${yaw}`)
+  }
+  eye.rotation.set(0, 0, 0)
   eye.position.set(0, 1.62, 169)
   eye.rotation.x = -Math.PI / 4
   eye.updateMatrixWorld()
   eye.near = 1.5
   eye.updateProjectionMatrix()
   assert.equal(riverBehindBank(eye), false, 'Near plane crosses pavement')
+})
+
+test('Seine · all that water between the banks gives back lies between two planes', () => {
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.12, 2500)
+  eye.rotation.order = 'YXZ'
+  const view = new T.Frustum()
+  let left = 0,
+    looked = 0
+  for (const [x, y, z] of [
+    [0, 30, -190],
+    [0, 60, 100],
+    [-200, 12, 90],
+    [20, 25, 0],
+    [300, 45, -140],
+    [-40, 1.62, 70],
+  ])
+    for (let yaw = 0; yaw < 360; yaw += 20) {
+      eye.position.set(x, y, z)
+      eye.rotation.set(-0.2, yaw * rad, 0)
+      eye.updateMatrixWorld()
+      view.setFromProjectionMatrix(
+        new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+      )
+      const sides = betweenBanks(eye.position, view)
+      if (!sides) continue
+      for (let u = -1; u <= 1; u += 0.2)
+        for (let v = -1; v <= 1; v += 0.1) {
+          const way = new T.Vector3(u, v, 0.5).unproject(eye).sub(eye.position).normalize()
+          if (way.y > -0.01) continue
+          const water = eye.position.clone().addScaledVector(way, (waterLevel - y) / way.y)
+          const wet = Math.abs(water.z + 0.1 * water.x) < 57 && water.x > -850 && water.x < 360
+          way.y *= -1
+          for (const far of [0, 5, 50, 500]) {
+            const thing = water.clone().addScaledVector(way, far)
+            const shows = sides.every((side) => side.distanceToPoint(thing) >= 0)
+            if (wet) assert.ok(shows, [x, y, z, yaw, u, v, far].join())
+            looked++
+            if (!shows) left++
+          }
+        }
+    }
+  assert.ok(left > 0.2 * looked, 'They leave out next to nothing')
 })

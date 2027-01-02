@@ -1,11 +1,10 @@
 import { atOnce } from '../marquetry/turns.ts'
 import { loftLight, pressedGlass } from '../places/south/laliqueGlass.ts'
-import { staticBatches } from '../renderer/staticBatches.ts'
-import { Tiers } from '../renderer/tiers.ts'
+import { standsStill } from '../renderer/staticBatches.ts'
 import * as T from 'three'
 import { houseWindow } from '../renderer/houseGlass.ts'
 import { pondWater } from '../places/south/pondWater.ts'
-import { addWater } from '../renderer/around.ts'
+import { addWater } from '../renderer/water.ts'
 import { rad } from '../world/model.ts'
 import { recordRelief } from '../loading/workshop/made.ts'
 import { quayStone } from '../places/city/quayStone.ts'
@@ -43,7 +42,6 @@ export function reliefTemplate(key: string, shape?: T.BufferGeometry) {
   return form
 }
 const base = new T.MeshStandardMaterial({ roughness: 0.88 })
-base.userData.bankShadow = true
 const metal = new T.MeshStandardMaterial({ roughness: 0.35, metalness: 0.23 })
 // These two carry a finish in each instance colour. See finishes.ts.
 base.userData.finishes = metal.userData.finishes = true
@@ -57,7 +55,6 @@ const own = new Set<T.Material>([glazing, quay, flags])
 // Templates with their own vertex paint. A name beginning 'glazed' puts the
 // painted curtain or room behind a polished surface.
 const paint = new T.MeshStandardMaterial({ roughness: 0.88, vertexColors: true })
-paint.userData.bankShadow = true
 // A name beginning 'jointed' has joints between its pieces. See southKit.ts.
 const paintedJoints = paint.clone()
 paintedJoints.userData.jointed = true
@@ -69,6 +66,12 @@ paintedCourses.userData.coursed = { tall: 0.12, mean: 0x7f838a }
 // weather has touched, so it keeps its paint as it is.
 const paintedRoom = new T.MeshStandardMaterial({ roughness: 0.92, vertexColors: true })
 paintedRoom.userData.smooth = true
+// 'indoors walls' and 'indoors ceiling' are plain plaster, 'glazed floor' is polished stone.
+// See roomFinish.ts for what they get.
+const roomPlaster = paintedRoom.clone()
+roomPlaster.userData = { room: 'plaster' }
+const roomStone = new T.MeshStandardMaterial({ roughness: 0.14, vertexColors: true })
+roomStone.userData.room = 'stone'
 // 'indoors glasslit' is plaster round a pane of glass. The light grid is far too
 // coarse for it, so its vertex alpha says how much of the pane a point sees, and
 // it returns that much of the light that the pane gives.
@@ -125,7 +128,6 @@ const paintedWindow = houseWindow(
 const satin = new T.MeshStandardMaterial({ roughness: 0.42, vertexColors: true })
 // A name beginning 'cast' is bronze: dark, with small hard lights on it.
 const paintedMetal = new T.MeshStandardMaterial({ roughness: 0.36, metalness: 0.3, vertexColors: true })
-paintedMetal.userData.bankShadow = true
 const pond = pondWater()
 // Black lacquer shows what stands before it and next to nothing of its own, so
 // its vertex paint is the strength of the mirror.
@@ -153,7 +155,6 @@ const paintedLustre = paintedLamp.clone()
 paintedLustre.color.setScalar(0.25)
 paintedLustre.userData = paintedLamp.userData
 // The sun's stand-in layer, shared with the bridge lamps.
-const lampShadow = 11
 type Bin = {
   shape: T.BufferGeometry
   ground: boolean
@@ -442,21 +443,9 @@ export function harvest(mine: (key: string) => boolean, fn: () => void) {
   share = mine
   try {
     fn()
-    const sizes = new Map<T.BufferGeometry, T.Vector3>()
-    const scale = new T.Vector3()
-    for (const bin of bins.values()) {
-      if (!tiered(bin)) continue
-      const size = sizes.get(bin.shape) ?? new T.Vector3()
-      for (const m of bin.matrix) size.max(scale.setFromMatrixScale(m))
-      sizes.set(bin.shape, size)
-    }
     return [...paints]
       .filter(([key, shape]) => key.startsWith('relief:') && shape !== blank && !seeded.has(key))
-      .map(([key, shape]) => ({
-        key: key.slice(7),
-        shape,
-        size: sizes.get(shape),
-      }))
+      .map(([key, shape]) => ({ key: key.slice(7), shape }))
   } finally {
     share = undefined
     // The shapes are about to leave this thread. A later share starts afresh.
@@ -468,18 +457,10 @@ export function harvest(mine: (key: string) => boolean, fn: () => void) {
 }
 const tiered = ({ finish, shape: g }: Bin) =>
   finish === base && g.hasAttribute('color') && !g.hasAttribute('uv') && !!g.index
-// Lamps and sculpture recur in many reflection passes. The smaller
-// targets only need the low-frequency silhouette. Share the instance buffers.
-export const closeCity = 8,
-  reflectedCity = 9,
-  // Houses and trees of the city as the sun sees them: always whole, whatever
-  // the eye has put away.
-  cityShade = 23
-const distantOval = new T.SphereGeometry(0.5, 7, 5)
+export const closeCity = 8
 export const flush = (scene: T.Scene, ground: T.Material) => atOnce(flushing(scene, ground))
 export function* flushing(scene: T.Scene, ground: T.Material) {
-  const bounds = staticBatches()
-  // Painted forms are pooled over the whole ground and drawn by distance.
+  // Painted forms are pooled over the whole ground and stand in one set each.
   // Forms with a chart or a name of their own are finished in district.ts.
   const pools = new Map<T.BufferGeometry, Bin>()
   for (const [id, bin] of bins) {
@@ -492,19 +473,19 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
     } else pools.set(g, bin)
     bins.delete(id)
   }
-  if (pools.size) {
-    const tiers = new Tiers(closeCity)
-    for (const { shape, matrix, colors } of pools.values()) {
-      yield
-      if (shape.name.startsWith('glazed-water') && !shape.name.includes('leaves'))
-        for (const place of matrix) addWater(shape, place, shape.name.includes('pillar'))
-      const material =
-        shape.name === 'glazed lacquer'
-          ? lacquered
-          : shape.name.startsWith('glazed-water')
-            ? pond
-            : shape.name.startsWith('glazed window')
-              ? paintedWindow
+  for (const { shape, matrix, colors } of pools.values()) {
+    yield
+    if (shape.name.startsWith('glazed-water') && !shape.name.includes('leaves'))
+      for (const place of matrix) addWater(shape, place)
+    const material =
+      shape.name === 'glazed lacquer'
+        ? lacquered
+        : shape.name.startsWith('glazed-water')
+          ? pond
+          : shape.name.startsWith('glazed window')
+            ? paintedWindow
+            : shape.name === 'glazed floor'
+              ? roomStone
               : shape.name === 'glazed press'
                 ? pressed
                 : shape.name === 'satin'
@@ -531,12 +512,32 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
                                       ? paintedLight
                                       : shape.name.startsWith('indoors glasslit')
                                         ? glasslit
-                                        : shape.name.startsWith('indoors')
-                                          ? paintedRoom
-                                          : paint
-      tiers.pool(scene, shape, material, matrix, colors, lampShadow, reflectedCity)
-    }
-    scene.add(tiers)
+                                        : ['indoors walls', 'indoors ceiling'].includes(shape.name)
+                                          ? roomPlaster
+                                          : shape.name.startsWith('indoors')
+                                            ? paintedRoom
+                                            : paint
+    // Neighbours stay together.
+    const order = matrix.map((_, i) => i).sort((a, b) => matrix[a].elements[14] - matrix[b].elements[14])
+    const mesh = new T.InstancedMesh(shape, material, matrix.length)
+    let size = 0
+    order.forEach((i, k) => {
+      mesh.setMatrixAt(k, matrix[i])
+      mesh.setColorAt(k, colors[i])
+      size = Math.max(size, matrix[i].getMaxScaleOnAxis())
+    })
+    mesh.receiveShadow = true
+    mesh.userData.customFinish = shape.name.startsWith('glazed') && !shape.name.endsWith('floor')
+    // Drawn curtains let the day into the room behind them.
+    if (shape.name.endsWith(' sheer')) mesh.userData.sheer = true
+    mesh.layers.set(closeCity)
+    // A shape thinner than the sun's map can hold casts none, or it leaves loose squares. Traced light
+    // leaves it out as well.
+    if (shape.name.endsWith(' fine')) mesh.userData.tooThin = true
+    else mesh.castShadow = true
+    if (!shape.boundingSphere) shape.computeBoundingSphere()
+    standsStill(mesh)
+    scene.add(mesh)
   }
   for (const bin of bins.values()) {
     yield
@@ -551,20 +552,13 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
       if (!own.has(bin.finish) && !bin.ground)
         mesh.instanceColor!.setX(i, tag(color.r, bin.finishes[i], bin.shape instanceof T.BoxGeometry))
     })
-    bounds(mesh)
+    standsStill(mesh)
     mesh.castShadow = true
     mesh.receiveShadow = true
     // Cloth behind a window, which shades nothing and lets the day through.
     if (bin.shape.name.endsWith(' sheer')) mesh.userData.sheer = true
     if (bin.shape === paints.get('o')) {
-      const small = new T.InstancedMesh(distantOval, mesh.material, mesh.count)
-      small.instanceMatrix = mesh.instanceMatrix
-      small.instanceColor = mesh.instanceColor
-      small.receiveShadow = true
       mesh.layers.set(closeCity)
-      small.layers.set(reflectedCity)
-      bounds(small)
-      scene.add(small)
     }
     scene.add(mesh)
   }

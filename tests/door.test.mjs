@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { bench, isComing } from '../src/marquetry/ahead.ts'
 import { behindOf, doorOf, markOf } from '../tools/door.mjs'
+import { keyOf } from '../tools/shown.mjs'
 
 // It lets go of what it has read after some seconds, which no test waits for.
 const later = globalThis.setTimeout
@@ -31,21 +32,34 @@ test('what shows nothing at the gate comes last, in its own order', () => {
 
 test('what a Mac counted decides on what comes behind the door', () => {
   const inEye = (name) => ({ ...wayOf(name), multisample: { count: 4 } })
-  const ways = [inEye('wall'), inEye('never'), wayOf('light'), inEye('lamp'), wayOf('joined')]
-  const no = { standing: false, gate: false, turn: false, walk: false, ms: 10 }
-  const count = [
-    { ...no, standing: true, gate: true },
-    no,
-    // Drawn only once, so it can't wait.
-    no,
-    { ...no, turn: true },
-    { ...no, gate: true },
-  ].map((way, number) => ({ ...way, number }))
-  const read = (name) => (name === 'joined' ? 'uniform joinedShift' : '')
-  const { marks, ms, soon } = behindOf({ ways }, read, count)
-  assert.deepEqual(marks, [ways[3], ways[4], ways[1]].map(markOf))
-  assert.deepEqual([ms, soon], [30, 1])
-  assert.throws(() => behindOf({ ways }, read, count.slice(1)))
+  const names = ['wall', 'floor', 'joined hidden', 'joined street']
+  const ways = [...names.map(inEye), ...['light', 'joined', 'joined shade'].map(wayOf)]
+  const read = (name) => (name.startsWith('joined') ? `${name} joinedShift` : name)
+  const keys = (...some) => some.map((i) => keyOf(ways[i], read))
+  const count = {
+    // The walk needs the street, and nobody drew with it at the gate.
+    drawn: keys(0, 1, 2, 4, 5, 6),
+    // The light and one joined group showed in pictures that are drawn only once.
+    ever: keys(0, 1, 2, 4, 6),
+    standing: keys(0, 1),
+  }
+  assert.deepEqual(behindOf({ ways }, read, count), [ways[3], ways[2], ways[5]].map(markOf))
+  // What draws one thing alone comes before them, the short ones first: nothing stands in for it.
+  const alone = ['a long text for a statue', 'pool'].map((module) => ({
+    ...inEye(module),
+    fragment: { module, entryPoint: 'main', targets: [] },
+  }))
+  assert.deepEqual(
+    behindOf({ ways: [...ways.slice(0, 5), ...alone] }, read, count),
+    [alone[1], alone[0], ways[3], ways[2]].map(markOf),
+  )
+  // What shows as soon as one rises is needed before all of them.
+  assert.deepEqual(
+    behindOf({ ways: [...ways.slice(0, 5), ...alone] }, read, { ...count, soon: keys(2) }),
+    [ways[2], alone[1], alone[0], ways[3]].map(markOf),
+  )
+  // A count that knows them by other names is of no use.
+  assert.deepEqual(behindOf({ ways }, read, { ...count, standing: ['other'] }), [])
 })
 
 test('a draw may be left out until its program is made, but never for good', async () => {

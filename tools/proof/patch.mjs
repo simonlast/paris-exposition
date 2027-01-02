@@ -18,37 +18,11 @@ const rules = [
     for: 'reference',
     maybe: true,
   },
-  {
-    file: 'src/renderer/tiers.ts',
-    find: 'const height = 1300',
-    put: `$& * ${finer}`,
-    for: 'reference',
-    maybe: true,
-  },
-  {
-    file: 'src/renderer/detail.ts',
-    find: 'elements[5] * height * 0.5',
-    put: `$& * ${finer}`,
-    for: 'reference',
-  },
   { file: 'src/plants/foliage.ts', find: '0.12, 1.4)', put: `$& / ${finer}`, for: 'reference' },
   {
     file: 'src/plants/meadow.ts',
     find: 'choose(box.distanceToPoint(eye))',
     put: `choose(box.distanceToPoint(eye) / ${finer})`,
-    for: 'reference',
-  },
-  // And never blends with the frame before.
-  {
-    file: 'src/renderer/steady.ts',
-    find: 'Number(!known)',
-    put: 'Number(!known || !!globalThis.proofFiner)',
-    for: 'reference',
-  },
-  {
-    file: 'src/renderer/steady.ts',
-    find: 'crisp: () => crisp',
-    put: 'crisp: () => (globalThis.proofFiner ? 0 : crisp)',
     for: 'reference',
   },
 ]

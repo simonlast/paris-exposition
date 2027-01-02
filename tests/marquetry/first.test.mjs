@@ -1,46 +1,29 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFirst, writeFirst } from '../../src/marquetry/first.ts'
+import { readParts } from '../../src/marquetry/first.ts'
 
-const steps = new Map([
-  [7, [0, 3, 4]],
-  [9, [1]],
-])
-const block = (n) => new Uint8Array(3000).fill(n)
-const file = writeFirst(
-  steps,
-  [
-    { where: 7, step: 3, bytes: block(1) },
-    { where: 9, step: 1, bytes: block(2) },
-    { where: 7, step: 0, bytes: block(3) },
-  ],
-  (bytes) => bytes,
-  5000,
+const block = (n, size) => new Uint8Array(size).fill(n)
+const parts = [block(2, 6000), block(3, 3000)]
+const text = new TextEncoder().encode(
+  JSON.stringify({ holds: 'two', parts: parts.map(({ length }) => length) }),
+)
+const file = new Uint8Array(
+  Buffer.concat([new Uint8Array(Uint32Array.of(text.length).buffer), text, ...parts]),
 )
 
-test('The file of the first view tells where each step lies, and has them in their order', async () => {
-  const { steps: some, lies, part, whole } = await readFirst(new Blob([file]).stream())
+test('A file of parts tells what it has, and then has them in their order', async () => {
+  const { told, part, whole } = await readParts(new Blob([file]).stream())
   await whole
-  assert.deepEqual(some, steps)
-  // The last of the three is not in there.
-  assert.deepEqual(
-    lies,
-    new Map([
-      [7, { part: [1, 0, -1], from: [0, 0, 0] }],
-      [9, { part: [0], from: [3000] }],
-    ]),
-  )
-  const first = await part(0)
-  assert.equal(first.length, 6000)
-  assert.deepEqual(first.slice(3000), block(2))
-  assert.deepEqual(await part(1), block(3))
+  assert.equal(told.holds, 'two')
+  assert.deepEqual(await part(0), parts[0])
+  assert.deepEqual(await part(1), parts[1])
 })
 
-test('The first view is read while its file still comes', async () => {
+test('It is read while it still comes', async () => {
   const open = () => {
     let line
     const stream = new ReadableStream({ start: (c) => void (line = c) })
-    return { line, coming: readFirst(stream, 50) }
+    return { line, coming: readParts(stream, 50) }
   }
   const { line, coming } = open()
   for (let at = 0; at < file.length - 1000; at += 700)

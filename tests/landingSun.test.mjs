@@ -3,7 +3,6 @@ import { test } from 'node:test'
 import * as T from 'three'
 import { quay, passageLight } from '../src/places/quays/quay.ts'
 import { masonryLayer, sunlight } from '../src/renderer/sunlight.ts'
-import { matches } from '../src/archive/matches.ts'
 import { parisLight } from '../src/light/parisLight.ts'
 
 test('Landing · local shadow covers every scroll and preserves the masonry sample grid', () => {
@@ -28,8 +27,8 @@ test('Landing · local shadow covers every scroll and preserves the masonry samp
       camera.updateMatrixWorld()
     },
   }
-  for (const id of ['walk', ...matches.map((m) => m.id)]) {
-    sun.position.copy(parisLight(id).sun)
+  {
+    sun.position.copy(parisLight().sun)
     baseline.update(renderer, scene, sun)
     field.update(renderer, scene, sun)
     const count = passes
@@ -43,7 +42,7 @@ test('Landing · local shadow covers every scroll and preserves the masonry samp
       p.applyMatrix4(field.matrix)
       assert.ok(
         (1 - Math.abs(p.x)) * width > 4 && (1 - Math.abs(p.y)) * height > 4 && Math.abs(p.z) < 1,
-        id + ' clips rail',
+        'clips rail',
       )
       assert.ok(Math.abs((1 - p.x) * width - (1 - old.x) * 1024) < 1e-8)
       assert.ok(Math.abs(p.y - old.y) < 1e-10 && Math.abs(p.z - old.z) < 1e-10)

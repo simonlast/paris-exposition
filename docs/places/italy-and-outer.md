@@ -13,6 +13,7 @@ Code in `src/places/honour/honour.ts` and `src/places/honour/honour/`, cameras i
 - Postcard RP-F-2012-96-155, from the roof of the Petit Palais, solves on eighteen points of the gate to about 3 pixels of 1800: x 41.4, y 19.3, z -212.2, looking to the south-west (bearing 231.4), focal length 1621 pixels. The horses of the Grand Palais and the Eiffel Tower fall within 12 and 5 pixels. The clock tower falls 25 pixels, 1.5 m, too far right and so hides the Eiffel Tower. A46137S asks for the same.
 - The trees behind the western screen (`clockGrove` in `src/world/model.ts`) are five upright, dense heads, each on its line of sight on that postcard and as high as it shows. A46137S and 696 agree. Flat, layered chestnuts are wrong here: one hid the quadriga and the columns.
 - That postcard shows a tall flagpole with a draped flag on a carved foot at about x -17, z -141, before Italy. A45523S and A45525 of June look at that spot and show none, and A47919S of November neither. It is left out.
+- The gate's plaster has clouds, stains and runs of its own, read from Brandt's print 361422 (`skin==COAT` with the gate's place in `src/renderer/facade.ts`). They stay faint: from A47920's distance the towers must still read as white.
 - Strings of small flags run from the masts to the ground, uneven in size, spacing and dye (A47920). All flags: [docs/crafts/flags.md](../crafts/flags.md).
 - CNAM-III-5 is the last gateway of the east side, from the north. The last gateway of each side is wider and has a recess behind it.
 - East of the last gateway a pale wall 2.3 m high ran to the Petit Palais: plan VII gives its line, CNAM-III-5 its coping and the slots under it (`src/places/gates/gardenWall.ts`). The two bills on it cannot be read and are left out. The small building with six cells behind it on the plan is in no photograph and is left out too.
@@ -245,14 +246,30 @@ By Stjepan Hribar. Code in `src/places/outer/yougoslavie.ts`, measures in `src/p
 - Built by "Map the fair's exact outline", which also built Greece, Denmark, Austria, Switzerland and Turkey.
 - The painting over the door is cut to the figures, with no background of its own. `tools/yugoslavia.py` makes it.
 - A47916S was taken in November through bare trees. Four crowns are set high so that the painting shows.
+- The west side is in A45637, through the garden of Spain: five leaded pictures in wooden frames without a sill, about 0.2 m lower than drawn, two of them ajar. `tools/yugoslavia_glass.py` copies them. The east side has the same frames before dark rooms, which is inferred.
+- In that plate the cornice looks 0.8 m lower than on the drawings, or the wall 2 m farther away. The front stands as A47916S has it.
 - Open: the inside, which is on plan VII.
+
+## The Home du Jour and its sunken garden (plots 78g and 80g)
+
+By an unnamed architect for the Société pour toutes constructions d'art moderne et pratique. Code in `src/places/outer/homeDuJour.ts`, garden in `valley.ts`, measures of both in `src/world/sunkenGarden.ts`. [Why it looks so](../../notes/A45450.md).
+
+- The garden still exists as the Jardin de la Nouvelle France. Today's ground levels (IGN, RGE Alti) put its lowest water 2.4 m below the street and agree with the banks of plan VII, so walk, stairs and three waters stand on measured levels.
+- `valleyHeight()` is the ground there. The street mesh is cut open round it in `landscape.ts`, and grass and gravel follow. Whoever moves an outline moves all four.
+- The camera of A45450 fits the house, the terrace, the gangway and two columns of the Grand Palais to 0.5 percent. For that the house stands 1 m east of plan VII, and the garden with it.
+- The glass of the dome is copied from the plate by `tools/home_glass.py`.
+- Inferred: the kinds of shrubs away from the plate, the back of the house and the rocks of the far bank.
+- Open: the crypt G84 and the stairs at the south-east.
+- The Alsatian oratory G80 stands above it on the west: `src/places/outer/oratoire.ts`, measures in `src/world/oratory.ts`. [Why it looks so](../../notes/A47139.md). The camera of A47139 was solved on 12 posts of plan VII. A scan larger than 593 pixels would give the painted boards.
 
 ## The Greek house (plot 80)
 
-By C. Skyrianos. Code in `src/places/outer/grece.ts`, measures in `src/places/outer/grecePlan.ts`. [Measurements](../../research/atlas/greece.md).
+By C. Skyrianos. Code in `src/places/outer/grece.ts`, measures in `src/places/outer/grecePlan.ts`. [Measurements](../../research/atlas/greece.md). The climbers, the bed and the pots are in `src/places/outer/greceCreeper.ts`, on stems traced from A45553 in `greceTraced.ts` ([how](../history/log/2026-12-23-greek-climbers.md)). The garden on the south and west side is in `src/places/outer/greceSouth.ts`, from A47119S.
 
 - Three photographs (A45553, A47119S, II-79) show all but the west side, which D-117_0024 shows from the air. The roof is of red pan tiles, as A45553 shows in colour, though it looks like slate in that plate. The creepers, the irises and the clematis are traced from A45553.
+- Walls are drawn in one tone and stained as a whole at the end (`src/places/outer/greceStain.ts`): nearly plain above, ochre and blotched near the ground, bare cement on the curved wall and the pier across from it. Curtains fill the windows. The relief (`src/places/outer/greceRelief.ts`) is one carved surface traced from the plate laid flat, not limbs put together.
 - The photographer of A45553 stood close to the corner of Denmark. Moving either house puts a wall in that view.
+- The rose canes by the south door stand where A47119S shows them, traced in upright planes a hand before the wall. The plum yew, the thuja, the climber behind the fountain and the round leaves by the pool are placed from the same plate. The foot of the climber, hidden by the figure, is inferred, and so are the far sides of the evergreens.
 - Open: the figure of the fountain by Caracos and the carving of its block. They need the method of the statues.
 
 ## The Danish pavilion (plot 79)

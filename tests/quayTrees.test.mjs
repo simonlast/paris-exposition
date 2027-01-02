@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { drawn, everything, leafy, plot } from './plants.mjs'
+import { drawn, leafy, plot } from './plants.mjs'
 import { upstreamCrown, upstreamRow } from '../src/plants/quayTrees.ts'
 import { matches } from '../src/archive/matches.ts'
 import { groundHeight, places, rad } from '../src/world/model.ts'
@@ -29,31 +29,20 @@ test('A73764X · upstream crowns register above the arch and clear both stained-
       ).expandByScalar(0.4),
     )
   assert.equal(walls.length, 2)
-  const { scene, advance } = plot(trees)
+  const { scene } = plot(trees)
   // Test entire triangles of the finest leaves, including overhang and
-  // clearance for wind, one tree at a time.
+  // clearance for wind.
   const p = new T.Vector3()
-  for (const site of trees) {
-    advance(
-      0,
-      new T.Vector3(site.x, 1.72, site.z),
-      everything,
-      (box) => !box.containsPoint(new T.Vector3(site.x, 3, site.z)),
-    )
-    let count = 0
-    for (const { mesh, tri } of drawn(scene, leafy)) {
-      count++
-      // The middle of a leaf counts, not its transparent corners.
-      tri.getMidpoint(p).project(camera)
-      for (const [n, [u]] of targets.entries())
-        if (Math.abs(1280 * (1 + p.x) - u) < 30) skyline[n] = Math.min(skyline[n], 949.5 * (1 - p.y))
-      assert.ok(
-        !walls.some((w) => w.intersectsTriangle(tri)),
-        'Canopy enters the roof at x=' + site.x + ' ' + mesh.name,
-      )
-    }
-    assert.ok(count > 1000)
+  let count = 0
+  for (const { mesh, tri } of drawn(scene, leafy)) {
+    count++
+    // The middle of a leaf counts, not its transparent corners.
+    tri.getMidpoint(p).project(camera)
+    for (const [n, [u]] of targets.entries())
+      if (Math.abs(1280 * (1 + p.x) - u) < 30) skyline[n] = Math.min(skyline[n], 949.5 * (1 - p.y))
+    assert.ok(!walls.some((w) => w.intersectsTriangle(tri)), 'Canopy enters the roof: ' + mesh.name)
   }
+  assert.ok(count > 1000 * trees.length)
   console.log('A73764X canopy top y', skyline.map(Math.round))
   targets.forEach(([, v], i) =>
     assert.ok(Math.abs(skyline[i] - v) < 16, 'Crown drift ' + i + ' ' + skyline[i]),

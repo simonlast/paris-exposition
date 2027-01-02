@@ -129,38 +129,44 @@ const clots = [
 // Mud render laid on by hand in short dabs, dragged sideways and left ragged
 // (A45405 shows strokes of 3 to 8 cm). One repeat covers 1.7 m. Mean height
 // .245, as the lime scan.
+const clay = (u: number, v: number) => {
+  const a = u + 0.02 * (noise(u, v, 11, 11, 7) - 0.5) + 0.006 * (noise(u, v, 90, 90, 6) - 0.5),
+    b = v + 0.02 * (noise(u, v, 9, 12, 8) - 0.5) + 0.006 * (noise(u, v, 90, 90, 5) - 0.5)
+  let height = 0
+  for (const [nx, ny, share, tall, salt] of dabs) {
+    const x = a * nx,
+      y = b * ny,
+      i = Math.floor(x),
+      j = Math.floor(y)
+    for (let q = -1; q <= 1; q++)
+      for (let p = -1; p <= 1; p++) {
+        const c = ((i + p + nx) % nx) + salt,
+          r = (j + q + ny) % ny
+        if (hash(c, r + 300) > share) continue
+        const lean = 0.7 * (hash(c, r + 400) - 0.5),
+          size = 0.55 + 0.4 * hash(c, r + 700)
+        const dx = x - i - p - hash(c, r + 500),
+          dy = y - j - q - hash(c, r + 600) + lean * dx
+        const d = Math.hypot(dx, dy) / size
+        if (d < 1)
+          height = Math.max(
+            height,
+            tall * (1 - d ** 2.4) * (0.6 + 0.4 * hash(c, r + 800)) * (0.85 + 0.5 * dy),
+          )
+      }
+  }
+  const swell = noise(a + 1, b + 1, 13, 15, 9),
+    crust = noise(u, v, 88, 104, 12),
+    grit = noise(u, v, 230, 230, 11)
+  return 0.12 + 0.18 * swell + 0.42 * height + 0.14 * crust + 0.12 * grit
+}
+// The first number is the tone: every dab is pale on the side that looks up to the sky and dark
+// beneath, which draws the wall in the shade as well (A45405). The second is the relief.
 export const daub = () =>
   paint(1024, (u, v) => {
-    const a = u + 0.02 * (noise(u, v, 11, 11, 7) - 0.5) + 0.006 * (noise(u, v, 90, 90, 6) - 0.5),
-      b = v + 0.02 * (noise(u, v, 9, 12, 8) - 0.5) + 0.006 * (noise(u, v, 90, 90, 5) - 0.5)
-    let height = 0
-    for (const [nx, ny, share, tall, salt] of dabs) {
-      const x = a * nx,
-        y = b * ny,
-        i = Math.floor(x),
-        j = Math.floor(y)
-      for (let q = -1; q <= 1; q++)
-        for (let p = -1; p <= 1; p++) {
-          const c = ((i + p + nx) % nx) + salt,
-            r = (j + q + ny) % ny
-          if (hash(c, r + 300) > share) continue
-          const lean = 0.7 * (hash(c, r + 400) - 0.5),
-            size = 0.55 + 0.4 * hash(c, r + 700)
-          const dx = x - i - p - hash(c, r + 500),
-            dy = y - j - q - hash(c, r + 600) + lean * dx
-          const d = Math.hypot(dx, dy) / size
-          if (d < 1)
-            height = Math.max(
-              height,
-              tall * (1 - d ** 2.4) * (0.6 + 0.4 * hash(c, r + 800)) * (0.85 + 0.5 * dy),
-            )
-        }
-    }
-    const swell = noise(a + 1, b + 1, 13, 15, 9),
-      crust = noise(u, v, 88, 104, 12),
-      grit = noise(u, v, 230, 230, 11)
-    const h = 0.12 + 0.18 * swell + 0.42 * height + 0.14 * crust + 0.12 * grit
-    return [h, 0.245 + 0.85 * (h - 0.53)]
+    const h = clay(u, v),
+      up = h - clay(u, (v + 0.013) % 1)
+    return [0.245 + 0.3 * (h - 0.53) + 0.55 * up, 0.245 + 0.85 * (h - 0.53)]
   })
 // Cells across and up in one repeat, share that is filled, height, start of the dice.
 const dabs = [

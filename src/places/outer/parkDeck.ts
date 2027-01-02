@@ -1,6 +1,6 @@
 import { Form, type XYZ } from '../cours/form.ts'
 import { Color } from 'three'
-import { noise } from './coaster.ts'
+import { noise } from '../../geometry/numbers.ts'
 import { strokes } from './parkCarving.ts'
 import { deck, landings, quay, stair } from './parkPlan.ts'
 

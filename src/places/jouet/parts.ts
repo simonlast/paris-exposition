@@ -11,8 +11,10 @@ export const paint = {
   white: 0xe9e4d6,
   cream: 0xe0d8bc,
   yellow: 0xd9ca8c,
-  felt: 0xc6bba8,
-  roll: 0xb59d7e,
+  // Felt a summer old, soiled by soot and rain, and the roll it is drawn round (A47186S, A47198S).
+  felt: 0xafa491,
+  roll: 0xa88e68,
+  tuck: 0x8c6c47,
   black: 0x2f2d2c,
   green: 0x6d8f72,
   red: 0xb0553c,
@@ -20,7 +22,12 @@ export const paint = {
 
 // Rows of points joined by a smooth skin. Every row has the same count, and
 // runs anticlockwise seen from above when it closes round a roof.
-export function skin(f: Form, rows: XYZ[][], closed = false) {
+export function skin(
+  f: Form,
+  rows: XYZ[][],
+  closed = false,
+  tone?: (row: number, column: number) => XYZ,
+) {
   const n = rows[0].length,
     m = rows.length
   const at = (i: number, j: number) => {
@@ -31,7 +38,9 @@ export function skin(f: Form, rows: XYZ[][], closed = false) {
     const [a, b, c, d] = [at(i, j - 1), at(i, j + 1), at(i - 1, j), at(i + 1, j)]
     const along = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2])
     const up = new T.Vector3(d[0] - c[0], d[1] - c[1], d[2] - c[2])
-    return along.cross(up).normalize()
+    // Where corners fall together the skin lies flat.
+    if (along.cross(up).lengthSq() < 1e-14) return along.set(0, 1, 0)
+    return along.normalize()
   }
   const span = (a: XYZ, b: XYZ) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
   let v = 0
@@ -45,8 +54,10 @@ export function skin(f: Form, rows: XYZ[][], closed = false) {
         d = at(i, j)
       const w = Math.max(span(a, b), span(d, c))
       const [A, B, C, D] = [normal(i - 1, j), normal(i - 1, j + 1), normal(i, j + 1), normal(i, j)]
-      f.tri(a, b, c, [A, B, C], [u, v, u + w, v, u + w, v + rise])
-      f.tri(a, c, d, [A, C, D], [u, v, u + w, v + rise, u, v + rise])
+      const k = (j + 1) % n,
+        [p, q, r, s] = tone ? [tone(i - 1, j), tone(i - 1, k), tone(i, k), tone(i, j)] : []
+      f.tri(a, b, c, [A, B, C], [u, v, u + w, v, u + w, v + rise], p && [p, q!, r!])
+      f.tri(a, c, d, [A, C, D], [u, v, u + w, v + rise, u, v + rise], p && [p, r!, s!])
       u += w
     }
     v += rise
@@ -76,6 +87,13 @@ export function cap(
     ),
     true,
   )
+}
+const tint = new T.Color()
+// A colour between two paints, for one corner of a shape.
+export const between = (a: number, b: number, t: number, k = 1): XYZ => {
+  const [r, g, u] = tint.set(a).toArray()
+  tint.set(b)
+  return [(r + (tint.r - r) * t) * k, (g + (tint.g - g) * t) * k, (u + (tint.b - u) * t) * k]
 }
 // Uneven like stretched cloth: a wave of no fixed length, from -1 to 1.
 export const uneven = (s: number, seed: number) =>
@@ -125,17 +143,29 @@ export function lip(
       return line.map(([x, z], i) => {
         const w = run[i] + 0.09 * Math.sin(a),
           big = 0.02 * uneven(run[i] * 0.9, seed),
-          fold = 0.016 * tight * uneven(w * 27, seed + 1) + 0.004 * uneven(w * 11, seed + 2)
+          fold = 0.007 * tight * uneven(w * 27, seed + 1) + 0.004 * uneven(w * 11, seed + 2)
         const r = 0.175 + big + fold,
           d = side * (r * Math.cos(a) - 0.01)
         return [x + out[i][0] * d, y + 0.17 + r * Math.sin(a), z + out[i][1] * d] as const
       })
     })
+  // Dark brown where it is tucked in, paler and dusty on top, with soiled creases across (A47198S).
+  const soil = line.map(
+    (_, i) => 0.94 + 0.1 * uneven(run[i] * 23, seed + 4) + 0.07 * uneven(run[i] * 3.1, seed + 6),
+  )
+  const from = soft ? -0.55 : -0.2,
+    to = soft ? 0.1 : 1
   f.use('plaster', paint.roll)
-  if (!soft) return skin(f, rows, true)
-  skin(f, rows.slice(0, 5), true)
-  f.use('plaster', paint.felt, 1.02)
-  skin(f, rows.slice(4), true)
+  skin(f, rows, true, (row, i) => {
+    const up = Math.sin((-118 + (212 * row) / steps) * (Math.PI / 180)),
+      t = Math.min(1, Math.max(0, (up - from) / (to - from)))
+    // Tan with dark matted clumps a hand long, thickest below (A47224S).
+    const matted = uneven((run[i] + 0.05 * row) * 19, seed + 8 + 1.7 * row),
+      dim = soil[i] * (1 - 0.42 * (1 - t) * Math.max(0, matted + 0.25))
+    return row < 3 || t < 0.5
+      ? between(paint.tuck, paint.roll, Math.min(1, 2 * t), dim)
+      : between(paint.roll, paint.felt, 2 * t - 1, dim)
+  })
 }
 // Clockwise from above: rounded box, with n points to a corner.
 export function rounded(l: number, r: number, far: number, near: number, c: number, n = 6) {

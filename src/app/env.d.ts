@@ -21,10 +21,12 @@ declare module 'virtual:statues' {
 
 // Small versions of all large pictures behind each other, from tools/smallPictures.mjs.
 // For each: where it starts, its length, how often it was halved, the full width and
-// height, and whether it was averaged as colour. Empty while developing.
+// height, and whether it was averaged as colour. Those of which the gate needs
+// less are tiny there, and what follows tells the same three of the small one in the file `more`. Empty while developing.
 declare module 'virtual:small-pictures' {
   export const url: string
-  export const places: Record<string, [number, number, number, number, number, number]>
+  export const more: string
+  export const places: Record<string, number[]>
 }
 
 // The view all round from the entrance, from tools/makeOutlook.mjs: ahead, right, behind, left, up
@@ -36,16 +38,16 @@ declare module 'virtual:outlook' {
   export const way: import('../loading/outlook.worker').Way | undefined
 }
 
-// The grown trees, from tools/packedFiles.mjs.
+// The grown trees, from tools/packedFiles.mjs. In a build without their wood, which is in `whole`.
 declare module 'virtual:trees' {
   const url: string
+  export const whole: string | undefined
   export default url
 }
 
-// The volume of bounced light, from tools/packedFiles.mjs: what the gate needs, and in a build
-// the slices of rooms further off as a second file.
-declare module 'virtual:bounce' {
-  const parts: { url: string; runs?: [from: number, to: number][] }[]
+// The light on the leaves in two files, from tools/packedFiles.mjs, or nothing while developing.
+declare module 'virtual:crowns' {
+  const parts: import('../light/crowns').CrownPart[]
   export default parts
 }
 
@@ -59,14 +61,22 @@ declare module 'virtual:library' {
   export const shapes: { url: string; jobs: number[] }[]
   // The large shadow map in squares (src/renderer/shadow.ts), from tools/makeShade.mjs.
   export const shade: string[]
+  /** A rough picture of all of them in one file (tools/roughShade.mjs), or an empty string. */
+  export const roughShade: string
   /** The file of translated shaders, or nothing. */
   export const shaders: string
   /** The same for what only photographs need. It comes after the opening. */
   export const later: string
   /** What the view from the entrance needs, in one file (src/marquetry/first.ts), or an empty string. */
   export const first: string
+  /** What gives all shapes their outline, in one such file, or an empty string. */
+  export const outlines: string
   /** Where a list tells what the view needs (src/marquetry/places.ts). */
   export const places: import('../marquetry/places').Place[]
   /** The names of pictures that it needs in full. */
   export const pictures: string[]
+  /** Those that hang only on what nobody sees from there. */
+  export const covered: string[]
+  /** The other half of the first file, if that is only the early one (src/marquetry/halves.ts), or an empty string. */
+  export const half: string
 }

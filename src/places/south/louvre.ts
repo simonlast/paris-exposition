@@ -30,7 +30,17 @@ import {
   type V3,
 } from '../../kit/southKit.ts'
 import { ragged } from '../../ground/bank.ts'
-import { balls, bannerTop, bedLength, beds, form, lawns, site, turfHeight } from './louvreSites.ts'
+import {
+  balls,
+  bannerFoot,
+  bannerTop,
+  bedLength,
+  beds,
+  form,
+  lawns,
+  site,
+  turfHeight,
+} from './louvreSites.ts'
 import { mix, noise } from './plumet.ts'
 
 const white = 0xf1eee8,
@@ -666,18 +676,17 @@ function urn() {
 // Hanging sign with its curved lower edge, centred, top at the origin.
 function sign() {
   const half = 1.285
-  const foot = (x: number) => -0.32 - 0.17 * ease(0.95, 0.1, Math.abs(x))
   const face = (back: boolean) =>
     sheet(
       64,
       14,
       (u, v) => {
         const x = (u - 0.5) * 2 * half,
-          y = foot(x) * (1 - v)
+          y = bannerFoot(x) * (1 - v)
         return [x, y, back ? -0.03 : 0]
       },
       (x, y) => {
-        const rim = Math.min(half - Math.abs(x), -y, y - foot(x))
+        const rim = Math.min(half - Math.abs(x), -y, y - bannerFoot(x))
         if (rim < 0.012) return 0x9c8c64
         // Gilt foliage on brown fills the space around LOUVRE.
         const leaf = noise(x * 34, y * 40)
@@ -1267,6 +1276,8 @@ function front(k: number) {
   box(0, 4.45, wall - 0.26, 2 * post[0], 0.42, 0.4, white)
   // Backing block behind the curtains and between the corner cases.
   box(0, 0, 7.55, 2 * post[1] - 0.05, sill[0], 0.92, 0xd4d0c9)
+  // To the west the raised walk of the shops comes up to the wall.
+  if (k === 5) return
   // A strip of grass along the foot of the wall, in all three plates.
   grassPlot(
     'louvre-foot',
@@ -1282,8 +1293,10 @@ function front(k: number) {
     { fine: 0.4 },
   )
   // A45551 has only a strip of grass behind the chairs on the east side.
-  if (k !== 2) hedge(0, 0, wall + 0.62, 4.0, 0.5, 0.46)
-  for (const s of both) planting('cone', s * 2.42, 0, wall + 0.72, 0.54, 1.22, 0.54)
+  // To the south-west the raised walk of the shops leaves them 70 cm.
+  const near = k === 4 ? 0.34 : 0
+  if (k !== 2) hedge(0, 0, wall + 0.62 - near, 4.0, 0.5, 0.46)
+  for (const s of both) planting('cone', s * 2.42, 0, wall + 0.72 - near, 0.54, 1.22, 0.54)
 }
 function entrance() {
   const half = 1.7,

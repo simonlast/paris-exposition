@@ -1,8 +1,9 @@
 """Reduce the solved height fields to small meshes with the full-size normals."""
 import sys,pathlib; sys.path[:0]=[str(pathlib.Path(__file__).parent),str(pathlib.Path(__file__).parent.parent/'sculpture')]
-import numpy as np, struct, fast_simplification as fs
+import numpy as np, struct
 from scipy import ndimage as N
 def panel(h,cell,cx,cy,keep,target,floor=.0015,tone=None):
+    import fast_simplification as fs
     H,W=h.shape;iy,ix=np.mgrid[0:H,0:W]
     v=np.stack([(ix+.5)*cell-W*cell/2,H*cell/2-(iy+.5)*cell,h],-1).reshape(-1,3)
     i=np.arange(H*W).reshape(H,W);a,b,c,d=i[:-1,:-1],i[1:,:-1],i[1:,1:],i[:-1,1:]

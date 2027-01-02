@@ -26,7 +26,11 @@ export const white = 0xf4f0e6
 
 // Runoff under a ledge, visible on every plinth in A46215S.
 export function streaked(along: number, below: number, tone = white) {
-  const run = ease(0.55, 0.9, noise(along * 5.5, 7.3)) * ease(0.35, 0.7, noise(along * 1.1, 2.1))
-  const wash = 0.09 * noise(along * 1.6, below * 1.3)
-  return mix(tone, 0x6f6a5f, wash + 0.62 * run * Math.exp(-below * 2.1) * ease(0, 0.03, below))
+  // Narrow threads close together, each of its own length, in a few places along the ledge. The
+  // darkest have hardly more than half the tone of the stone beside them.
+  const thread = ease(0.5, 0.85, noise(along * 20, 7.3)) * ease(0.35, 0.65, noise(along * 1.1, 2.1))
+  const long = 0.2 + 0.75 * noise(along * 16, 4.4)
+  const run = thread * (1 - ease(0.35 * long, long, below))
+  const wash = 0.12 * noise(along * 1.6, below * 1.3) + 0.1 * (1 - ease(0, 0.1, below))
+  return mix(tone, 0x6f6a5f, wash + 0.6 * run)
 }

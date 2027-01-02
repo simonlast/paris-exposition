@@ -2,7 +2,7 @@ import { nearLine, stretchGLSL } from '../../ground/nearLine.ts'
 import { courtGround, courtPaving } from './invalidesCourt.ts'
 import * as T from 'three'
 import { walks } from '../outer/clubPlan.ts'
-import { cityShade, closeCity } from '../../kit/kit.ts'
+import { closeCity } from '../../kit/kit.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { upstreamStreet } from '../../archive/surveys/bridgeSurvey.ts'
 import { tramTrack } from './concordePlan.ts'
@@ -12,6 +12,7 @@ import { concordeDeck, deckHalf } from '../quays/concorde.ts'
 import { turfPicture } from './groundPicture.ts'
 import { concordeGLSL, officeCourtGLSL } from '../../ground/layout.ts'
 import { moserFloor } from '../outer/moserPlan.ts'
+import { valleyFloor } from '../../world/sunkenGarden.ts'
 import { scans } from '../../ground/masonry.ts'
 import { dustRoad } from '../../ground/dust.ts'
 import { settStones } from '../../ground/settStones.ts'
@@ -298,9 +299,11 @@ ${walks('vGround')}
   if(lawn<.5) courtPaving(vGround,gx,gy,px,grain,diffuseColor.rgb,groundTilt);
   #endif
   #ifdef OVER_SITE
-  if(officeCourt(vGround)||moserFloor(vGround)) discard;
+  if(officeCourt(vGround)||moserFloor(vGround)||valleyFloor(vGround)) discard;
   // A lawn of today, by the river wall before the Czech pavilion. In 1925 the fair's walk ran there.
   if(road<-.02&&vGround.x>296.&&vGround.x<346.&&vGround.y>-124.&&vGround.y<-92.) discard;
+  // And one by the house of Provence, up to the street (provenceDrive).
+  if(road<-.02&&vGround.x>284.&&vGround.x<346.&&vGround.y>-200.&&vGround.y<-172.) discard;
   // At the Concorde end the street comes in as far as the kerb of the gate, and
   // the pavement by the river wears away into the gravel of the fair.
   // The edge frays into single stones up close.
@@ -346,15 +349,8 @@ export function city(scene: T.Scene) {
   for (const part of plan.houses) {
     const mesh = add(geometry(part.shape), material, 'Paris houses')
     mesh.scale.setScalar(0.1)
-    mesh.userData.fromAir = part.court
     if (!part.mirrored) mesh.layers.set(closeCity)
-    const shade = mesh.clone()
-    shade.name = 'Shade of houses'
-    shade.userData = { customFinish: true }
-    shade.layers.set(cityShade)
-    shade.castShadow = true
-    shade.receiveShadow = false
-    scene.add(shade)
+    mesh.castShadow = true
   }
   const stone = frontMaterial(),
     iron = railMaterial()
@@ -418,6 +414,7 @@ export function city(scene: T.Scene) {
         concordeGLSL +
         officeCourtGLSL +
         moserFloor +
+        valleyFloor +
         (forecourt ? '\n#define FORECOURT\n' + courtPaving : '') +
         '\n' +
         s.fragmentShader
@@ -428,7 +425,15 @@ export function city(scene: T.Scene) {
           )
           .replace(
             '#include <aomap_fragment>',
-            '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=groundCavity;',
+            `#include <aomap_fragment>
+            reflectedLight.indirectDiffuse*=groundCavity;
+            #ifdef SOFT_READ
+              // The blades hand on light to each other, and that light is green. The traced cells know
+              // only the ground below them. As in the gardens' own turf (gardens.ts).
+              vec3 above=fromAbove(abs(dot(normalize(vNormal),vViewPosition)));
+              reflectedLight.directDiffuse*=mix(vec3(1.),vec3(1.12,1.22,.92)*above,lawn*softKnown);
+              reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.35,1.45,1.1)*above,lawn*softKnown);
+            #endif`,
           )
           .replace('#include <opaque_fragment>', distantAir())
     }

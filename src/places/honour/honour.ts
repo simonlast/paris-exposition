@@ -2,6 +2,7 @@ import { Color } from 'three'
 import { honourGate, honourWidth } from '../../world/model.ts'
 import { both, finish, group, relief } from '../../kit/kit.ts'
 import { core, finial, head, plinth, pylon, reeded, shaft } from './pylon.ts'
+import { lightKept } from '../../light/name.ts'
 import { fountains, frame, sidesLight } from './screen.ts'
 import { booth, door, doorway, hatchFrame, lastDoor, niche, panelGround, panels } from './door.ts'
 import { barrier, cage, capGlass, capRibs, drops, leaf, scrolls } from './gates.ts'
@@ -13,16 +14,28 @@ import { barrier, cage, capGlass, capRibs, drops, leaf, scrolls } from './gates.
 // The sunlit ribs are hardly brighter than flat faces, so it was matt: no silver, no shine.
 const staff = 0xe2e5e7,
   silver = 0xdee2e4,
-  // Floors of slots and grooves, which see about a third of the sky.
-  deep = 0x94989b,
+  // Floors of slots and grooves see about a third of the sky. Light that is kept by the surfaces
+  // knows that, and only without it the paint has to be darker.
+  deep = lightKept ? staff : 0x94989b,
   // Hairlines and gaps under the scrolls of the heads, nearly black in A47920.
   black = 0x56595b,
+  hollow = 0x37362f,
   foot = 0xb9bab8,
-  // The folds of the door walls are shallow and show as soft lines in A46338S.
-  fold = 0xa6aaac,
+  // The folds of the door walls are shallow and show as soft lines in A46338S. The slots under
+  // the hood are of this colour too: near by they are clear dark teeth (A47920).
+  fold = lightKept ? 0x9b9ea0 : 0xa6aaac,
   iron = 0x4d473c,
   glassy = 0xe6d9b8
-const shaded = new Color(silver).multiplyScalar(sidesLight).getHex()
+// The screens are a greyer coat than the towers: the bright ribs send back about
+// six tenths of what the frame round them does in A47920, half in A46137S.
+const screen = new Color(silver).multiply(new Color(0.46, 0.45, 0.425)).getHex()
+// Inside the openings A47920 is a warm dusty brown, a quarter as bright as the ribs, never black.
+// Light that is kept by the surfaces comes out far too low between such narrow ribs.
+const dusty = new Color(1, 0.93, 0.82)
+const shaded = new Color(screen)
+  .multiply(dusty)
+  .multiplyScalar(lightKept ? 1.45 : sidesLight)
+  .getHex()
 const { inner, pitch, run } = honourGate
 
 export const honour = () => finish('coat', gate)
@@ -51,7 +64,7 @@ function gate() {
         put('plinth', plinth, x, 0, z, foot)
         put('shaft-slots', () => shaft(true), x, 0, z, black)
         put('head', () => head(), x, 0, z, silver)
-        put('head-gaps', () => head(true), x, 0, z, black)
+        put('head-gaps', () => head(true), x, 0, z, hollow)
         put('core', core, x, 0, z, 0x55564f)
         // Reeds only where no wall meets the shaft.
         reeds(x, z, (end ? -s : s) * 90, pylon.east, 8)
@@ -84,13 +97,14 @@ function gate() {
         ironPier()
         finish('paint', () => put('barrier', barrier, -0.78, 0, 0.1, iron))
       })
-      group(s * (inner + (k + 1) * pitch), 0, z - run / 2, s * 90, () => {
+      // The broad flat face of the casting looks away from the avenue.
+      group(s * (inner + (k + 1) * pitch), 0, z - run / 2, s * -90, () => {
         put('frame', () => frame(), 0, 0, 0, staff)
         put('frame-slots', () => frame(true), 0, 0, 0, deep)
-        put('fountains', () => fountains(false), 0, 0, 0, silver)
+        put('fountains', () => fountains(false), 0, 0, 0, screen)
         put('fountain-sides', () => fountains(true), 0, 0, 0, shaded)
         for (const e of both)
-          for (const f of both) put('finial', finial, e * 4.55, 7.24, f * 0.2, silver)
+          for (const f of both) put('finial', finial, e * 4.55, 7.25, f * 0.2, silver)
       })
     }
 }

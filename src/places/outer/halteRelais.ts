@@ -243,7 +243,8 @@ function longFront(f: Form) {
     rect(0, 3.54, L, roof),
     -0.3,
     0.3,
-    [...high, ...lower, bay, door].map(([l, b, r, t]) => rect(l, b, r, t)),
+    // The door starts just above the foot of the wall, or its hole wouldn't be cut.
+    [...high, ...lower, bay, door].map(([l, b, r, t]) => rect(l, Math.max(3.545, b), r, t)),
   )
   for (const [l, b, r, t] of [...high, ...lower]) {
     glazed(f, [l, b, r, t], 1, 1, -0.1, 0.5)

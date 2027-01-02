@@ -503,6 +503,12 @@ export class Weave {
       for (let i = 0; i < 8; i++) this.index.push(heart, ring[i], ring[(i + 1) % 8])
       return
     }
+    if (this.coarse > 1 && swing && !this.needled) {
+      // As much as the outline that it takes over from: up close a slim leaf, as an oleander's, is fuller
+      // than the others (tests/steady).
+      const wide = (!this.steady || broad || round ? 1.36 : width < 0.18 * length ? 1.75 : 1.57) * w
+      return this.spray(at, along, side, n, l, wide, c, access, swing, [-0.42, 0.55])
+    }
     const mid = at.clone().addScaledVector(along, 0.46 * l)
     const a = this.vertex(at, n, c, access * 0.8, swing, Kind.leaf, [0, -1])
     const b = this.vertex(
@@ -540,6 +546,49 @@ export class Weave {
     )
     this.index.push(a, d, e, a, e, b)
   }
+  // From afar one leaf stands for several and grows to cover for them. Drawn as one it looks cut from
+  // paper, so it opens into slim leaves on the same stalk, a triangle each, that cover as much.
+  spray(
+    at: V,
+    along: V,
+    side: V,
+    n: V,
+    long: number,
+    wide: number,
+    c: Rgb,
+    access: number,
+    swing: number,
+    turns: number[],
+    kind: number = Kind.leaf,
+  ) {
+    const root = this.vertex(at, n, c, access * 0.8, swing, kind, [0, -0.6])
+    turns.forEach((turn, i) => {
+      const hand = turn < 0 ? -1 : 1,
+        l = long * (i % 2 ? 0.7 : 0.84),
+        lift = i % 2 ? 0.2 : -0.12
+      const out = along.clone().multiplyScalar(Math.cos(turn)).addScaledVector(side, Math.sin(turn))
+      const across = side.clone().multiplyScalar(Math.cos(turn)).addScaledVector(along, -Math.sin(turn))
+      const tone = [0, 1, 2].map((k) => c[k] * (i % 2 ? 0.92 : 1.06)) as unknown as Rgb
+      const up = n
+        .clone()
+        .addScaledVector(out, -lift)
+        .addScaledVector(across, -0.2 * hand)
+        .normalize()
+      const edge = at
+        .clone()
+        .addScaledVector(out, 0.45 * l)
+        .addScaledVector(across, hand * wide)
+        .addScaledVector(n, 0.25 * wide + 0.45 * lift * l)
+      const tip = at
+        .clone()
+        .addScaledVector(out, l)
+        .addScaledVector(n, (lift - 0.12) * l)
+      const b = this.vertex(edge, up, tone, access, swing, kind, [hand * 0.8, -0.08])
+      const e = this.vertex(tip, up, tone, access, swing, kind, [0, 0.9])
+      if (hand > 0) this.index.push(root, b, e)
+      else this.index.push(root, e, b)
+    })
+  }
   // A round leaf, cupped and waved, with a notch where the stalk joins. Lobes
   // are folded along their veins, and close up their edge is scalloped.
   disc(
@@ -571,8 +620,22 @@ export class Weave {
     }
     const trumpet = kind === Kind.petal && lobes > 0
     if (this.fine) rim = lobes ? (trumpet ? 6 : 4) * lobes : Math.round(1.6 * rim)
-    const heart = this.vertex(at, n, c, access * 0.85, swing, kind, trumpet ? [0, -1] : [0, 0])
     const phase = this.rnd() * 6.3
+    if (this.coarse > 9 && swing && kind !== Kind.petal)
+      return this.spray(
+        at,
+        along,
+        side,
+        n,
+        1.5 * r,
+        0.79 * r,
+        c,
+        access,
+        swing,
+        [-2, -0.65, 0.6, 1.9],
+        kind,
+      )
+    const heart = this.vertex(at, n, c, access * 0.85, swing, kind, trumpet ? [0, -1] : [0, 0])
     const first = heart + 1
     for (let i = 0; i <= rim; i++) {
       // A leaf has a wedge open towards the stalk, and a trumpet has none.

@@ -1,14 +1,19 @@
 // Has the card pack the pictures of the fair in blocks once they lie there, a part at a time
 // (src/marquetry/blocks.ts). Packing takes the card a few seconds in all. While nobody looks it
-// gets all the time there is, and beside a visitor's frames as much as doesn't hold them up.
-type Pack = ((dots: number) => boolean) & { ready: Promise<void> }
+// gets all the time there is, and an eye that rests leaves as much as doesn't hold up its frames.
+// While the eye moves nothing is packed: it only saves memory, and at the bridge it took 3.4 of 15.7 ms.
+type Pack = ((dots: number) => boolean) & { ready: Promise<void>; owed(): number }
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 // An M4 Pro packs some 65 thousand dots in a millisecond.
 // The smallest part is one strip of a picture, whatever is asked for.
 const least = 1 << 16
-const walking = 1 << 17
+/**
+ * Whoever walks for minutes and never stops must not run out of memory. From so many bytes on that wait
+ * to be packed, the smallest part goes beside each picture of a walk as well.
+ */
+const tooMuch = 1e9
 const standing = 3 << 16
 const unlooked = 1 << 21
 // The card is two or three frames behind where there is much to see, without being late.
@@ -24,9 +29,16 @@ const rest = 250
 
 /**
  * `idle` ends when the card has done all it was handed. It gets no more than
- * `most` at once: parts handed over by the clock pile up on a card that is late, and make it later.
+ * `most` at once: parts handed over by the clock pile up on a card that is late, and make it later. From
+ * `crowded` bytes on it packs beside a walk as well, and after `waits` beside an eye that stands still.
  */
-export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => performance.now()) {
+export function packAway(
+  pack: Pack,
+  idle: () => Promise<unknown>,
+  now = () => performance.now(),
+  crowded = tooMuch,
+  waits = patience,
+) {
   let ready = false
   let drawn = -Infinity
   let stands = false
@@ -34,6 +46,8 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
   let under = 0
   let from = -Infinity
   let share = least
+  let owes = false
+  let looked = -Infinity
   // What the last frames took. The quicker ones tell how fast the page can be here. Their mean
   // would rise with every frame that the packing itself holds up, until none seemed late.
   const took: number[] = []
@@ -76,9 +90,17 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
         return
       }
       if (!ready || at < from) return
+      if (!still) {
+        // To add them up is no work for every picture.
+        if (at - looked > 1000) {
+          looked = at
+          owes = pack.owed() > crowded
+        }
+        if (!owes) return
+      }
       // Soon only the clouds move, and then there is time between the pictures. Beside water that
       // never comes.
-      if (still && !rested && at - moved < patience) return
+      if (still && !rested && at - moved < waits) return
       if (!rested) {
         const usual = [...took].sort((a, b) => a - b)[took.length >> 2] ?? time
         if (took.push(time) > 32) took.shift()
@@ -87,7 +109,7 @@ export function packAway(pack: Pack, idle: () => Promise<unknown>, now = () => p
         if (late && share < least * 1.5) from = at + rest
         share = late || under >= most ? share / 2 : share * 1.01
       }
-      share = Math.round(Math.min(still ? standing : walking, Math.max(least, share)))
+      share = Math.round(Math.min(still ? standing : least, Math.max(least, share)))
       if (under < most && at >= from) hand(share)
     },
   }

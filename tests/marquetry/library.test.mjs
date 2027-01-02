@@ -58,6 +58,48 @@ test('A shape is known again if its numbers differ in their last bits, and other
   assert.ok(!library.has(markOf({ ...jobs[0], massed: true })))
 })
 
+test('What is rough in the largest copy of a shape lies in the first files, and they say so', async () => {
+  // The small ball stands there nine times as large, so its steps are as rough as those of the large one.
+  const scales = [9, 1, 1]
+  const laid = layOut(
+    jobs.map((job, i) => ({ mark: markOf(job), cut: cuts[i], at: [0, 0, 0], scale: scales[i] })),
+    20000,
+  )
+  const blocks = laid.files.map((parts, i) => (i ? [joined(parts).length] : []))
+  const library = await openLibrary(async () => joined(laid.begin(blocks)))
+  const { reach } = library
+  assert.equal(reach.length, laid.files.length)
+  for (const metres of [1, 0.25, 0.0625]) {
+    const last = reach.findLastIndex((off) => off > metres)
+    assert.ok(
+      reach.slice(1, last).every((off) => off > metres),
+      `none finer than ${metres} m in between`,
+    )
+    for (const k of [0, 1]) {
+      const { source } = library.find(markOf(jobs[k]))
+      const { at, begin, steps } = readPieces(cuts[k].head)
+      for (let s = 0; s + 1 < begin.length; s++) {
+        if (steps[5 * s + 4] * scales[k] <= metres * 1.01) continue
+        const parts = library.blocksOf(source.where, at[begin[s]], at[begin[s + 1]])
+        assert.ok(parts.length && parts.every(([file]) => file <= last), `step ${s} of ball ${k}`)
+      }
+    }
+  }
+})
+
+test('A piece needs no other blocks than those that it lies in', async () => {
+  const library = await openLibrary(async () => files[0])
+  for (const job of [jobs[0], jobs[1]]) {
+    const { source } = library.find(markOf(job))
+    const end = source.where.at(-3)
+    for (let from = source.where[2]; from < end; from += 997) {
+      const at = source.lies(from)
+      const block = [Math.floor(at / 2 ** 32), Math.floor((at % 2 ** 32) / blockSize)]
+      assert.deepEqual(library.blocksOf(source.where, from, from + 1), [block])
+    }
+  }
+})
+
 test('Only the blocks that hold a piece are fetched, and neighbours come together', async () => {
   const blocks = files.map((file, i) =>
     i
@@ -134,11 +176,7 @@ test('A file that came ahead is not fetched again', async () => {
       put: (file, k, packed) => store.set(`${file} ${k}`, packed.slice()),
     }),
   })
-  // Half a file is none.
-  await library.stock(1, joined(blocks[1]).slice(9))
-  assert.equal(await library.stocked(1), 0)
-  for (let i = 1; i < files.length; i++) await library.stock(i, joined(blocks[i]))
-  assert.equal(await library.stocked(1), joined(blocks[1]).length)
+  blocks.forEach((some, i) => some.forEach((packed, k) => store.set(`${i} ${k}`, packed)))
   const { source } = library.find(markOf(jobs[1]))
   const { body } = cuts[1]
   assert.ok(Buffer.from(await source(0, body.length)).equals(body))

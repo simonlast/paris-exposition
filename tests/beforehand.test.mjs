@@ -18,16 +18,16 @@ test('What a worker makes ahead is used once, and the page makes what did not co
   const { beginBeforehand, beforehand } = await import('../src/loading/beforehand/index.ts')
   const { make } = await import('../src/loading/beforehand/makers.ts')
   beginBeforehand(2)
-  const [first, second] = workers
-  assert.equal(first.asked[0], 'dumas')
-  const sheet = make('dumas')
-  first.onmessage({ data: { name: 'dumas', thing: structuredClone(sheet) } })
-  assert.deepEqual(beforehand('dumas'), sheet)
+  const [first] = workers
+  assert.equal(first.asked[0], 'haze')
+  const sheet = make('haze')
+  first.onmessage({ data: { name: 'haze', thing: structuredClone(sheet) } })
+  assert.deepEqual(beforehand('haze'), sheet)
   // Not there yet: made here, and what comes too late is let go.
-  const name = second.asked[0]
+  const name = first.asked[1]
   const here = beforehand(name)
   assert.ok(here.position.length)
-  second.onmessage({ data: { name, thing: { position: 'late' } } })
+  first.onmessage({ data: { name, thing: { position: 'late' } } })
   assert.notEqual(beforehand(name).position, 'late')
   // Every thing is asked for once, and then the workers go.
   for (let turn = 0; turn < 40; turn++)

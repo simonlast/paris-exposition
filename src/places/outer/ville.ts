@@ -3,13 +3,15 @@ import { ShapeUtils, Vector2, Vector3 } from 'three'
 import { Form, type XYZ } from '../cours/form.ts'
 import { heap } from '../../plants/flowerBeds.ts'
 import { grow } from '../../plants/bedding.ts'
+import { addJet } from '../../renderer/jets.ts'
 import { bush, dice, hedge, shorn } from '../../plants/gardens.ts'
-import { group } from '../../kit/kit.ts'
+import { group, placement } from '../../kit/kit.ts'
 import { paper } from '../../kit/paintings.ts'
 import { chair } from './alsace.ts'
-import { grille, portalDoor } from './villeIron.ts'
+import { grille, iron, portalDoor } from './villeIron.ts'
 import {
   attic,
+  low,
   beds,
   door,
   eave,
@@ -22,6 +24,7 @@ import {
   portal,
   urns,
   type Point,
+  villeRise,
 } from './villePlan.ts'
 
 // The Pavillon de la Ville de Paris. White stone, a band of veined yellow marble under the
@@ -30,7 +33,6 @@ import {
 // A47657S and A47658S in colour; the ministry's 00159085 and 00159086. The carved figures
 // rest with the others: their panels are left plain.
 const white = 0xd6cfc0
-const iron = 0x3c444e
 type P = number[]
 const rect = (l: number, r: number, b: number, t: number): P[] => [
   [l, b],
@@ -88,6 +90,10 @@ type Wall = {
   reliefs: number[]
   steps: boolean
   plain: boolean
+  // The cut corners of the east end, whose doors stand open in A45409S and A45410S.
+  open?: 'south' | 'north'
+  // The east end, where the garden rises to its doors.
+  garden: boolean
 }
 // The walls in order, each seen from outside from left to right.
 function walls(): Wall[] {
@@ -114,6 +120,7 @@ function walls(): Wall[] {
       reliefs: [],
       steps: false,
       plain: false,
+      garden: a[0] > 30 && b[0] > 30,
     }
     if (long > 60) w.plain = true
     else if (long > 20) {
@@ -125,6 +132,7 @@ function walls(): Wall[] {
     } else if (long > 3.9 && Math.abs(a[0]) > 30) {
       w.windows = [long / 2]
       w.steps = Math.abs(a[0] - b[0]) < 0.1
+      if (w.garden && !w.steps) w.open = a[1] > -6 ? 'south' : 'north'
     }
     return w
   })
@@ -244,12 +252,15 @@ function side(f: Form, w: Wall) {
         )
       }
   cornice(f, 0, long, ends, eave)
-  for (const c of windows) f.at(c, 0, 0, 0, () => window_(f, w.steps, long < 20))
-  if (!w.plain)
+  for (const c of windows) f.at(c, 0, 0, 0, () => window_(f, w, long < 20))
+  // The narrow walls beside the cut corners have none.
+  if (!w.plain && long > 3)
     for (const [a, b] of marble(w))
       for (const x of [a + 0.42, b - 0.42])
         if (b - a > 1 || x < (a + b) / 2) f.at(x, 6.65, 0.02, 0, () => tile(f))
-  // A low wall on the roof, set back a little.
+  // A low wall on the roof, set back a little. It is lower over the cut corners of the ends.
+  const cut = long > 3 && long < 6
+  const crest = cut ? low.wall : attic
   f.use('limewash', white, 1.02)
   run(
     f,
@@ -258,16 +269,17 @@ function side(f: Form, w: Wall) {
     ends,
     [
       [-0.12, eave + 0.2],
-      [-0.12, attic - 0.06],
-      [-0.08, attic - 0.05],
-      [-0.08, attic],
-      [-0.42, attic],
+      [-0.12, crest - 0.06],
+      [-0.08, crest - 0.05],
+      [-0.08, crest],
+      [-0.42, crest],
       [-0.42, eave + 0.2],
     ],
     false,
   )
-  if (long > 3 && long < 6)
-    for (const x of [0.35, long - 0.35]) f.box(x, attic - 0.05, -0.26, 0.95, 0.42, 0.42, 0.015)
+  if (cut)
+    for (const x of [0.35, long - 0.35])
+      f.box(x, crest - 0.05, -0.26, 0.95, low.block - crest + 0.05, 0.42, 0.015)
 }
 // The marble shows between the openings, clear of the bays. Pairs of its ends at the wall.
 function marble({ long, windows, bays }: Wall) {
@@ -313,7 +325,7 @@ function cornice(
     f.box(a + ((i + 0.5) * (b - a)) / n, y - 0.045, 0.175, 0.07, 0.075, 0.075, 0.006)
 }
 
-function window_(f: Form, steps: boolean, end: boolean) {
+function window_(f: Form, { steps, open, garden }: Wall, end: boolean) {
   const { half, head, cut } = opening
   const inner = eight(0, half, level.sill, head, cut)
   // Two flat bands round the head, the outer one broad.
@@ -335,7 +347,9 @@ function window_(f: Form, steps: boolean, end: boolean) {
     f.box(e * (half + 0.06), level.plinth, 0.02, 0.11, 4.86 - level.plinth, 0.07, 0.006)
     f.box(e * (r - 0.06), level.plinth, 0.03, 0.12, 4.86 - level.plinth, 0.1, 0.008)
     for (let i = 0; i < 5; i++)
-      f.box(e * (half + 0.155 + 0.072 * i), level.plinth, 0.034, 0.052, 4.36 - level.plinth, 0.06, 0.014)
+      f.box(e * (half + 0.155 + 0.072 * i), level.plinth, 0.034, 0.06, 4.36 - level.plinth, 0.06, 0.016)
+    // The grooves between them are a finger deep.
+    f.box(e * (half + 0.3), level.plinth, 0.02, 0.36, 4.36 - level.plinth, 0.056)
     f.box(e * (half + 0.3), 4.36, 0.03, 0.4, 0.5, 0.12, 0.01)
     f.use('limewash', white, 0.96)
     for (let i = 0; i < 4; i++)
@@ -347,52 +361,149 @@ function window_(f: Form, steps: boolean, end: boolean) {
           0.088,
           0.058 + 0.01 * f.random(),
         )
-    // Iron beads down the jamb.
-    f.use('metal', iron)
-    for (let y = level.sill + 0.12; y < head - cut; y += 0.145)
-      f.box(e * (half - 0.015), y, -0.1, 0.05, 0.035, 0.035, 0.008)
+  }
+  // Pale knobs line the whole opening, a hand apart.
+  f.use('glaze', 0xd9d1bf)
+  const edge = eight(0, half - 0.012, level.sill, head - 0.012, cut)
+  for (const [i, a] of edge.entries()) {
+    const b = edge[(i + 1) % edge.length]
+    if (a[1] === level.sill && b[1] === level.sill) continue
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const n = Math.max(1, Math.round(long / 0.215))
+    for (let k = 0; k < n; k++) {
+      const t = (k + 0.5) / n
+      f.at(a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), -0.06, 0, () => f.lathe(0, 0, knob, 8))
+    }
   }
   // Glass in thin iron, and the dark room behind it.
   const z = -0.26
+  // An open door has glass only over its gable.
+  const sash = open ? level.sill + 2.5 : level.sill
   f.use('metal', iron)
   f.slab(eight(0, half, level.sill, head, cut, 0.01), z, 0.05, [
     eight(0, half, level.sill + 0.06, head, cut, -0.055),
   ])
-  for (const x of [-0.62, 0.62])
-    f.box(x, level.sill, z + 0.02, 0.035, head - level.sill - 0.23, 0.045, 0.005)
+  for (const x of [-0.62, 0.62]) f.box(x, sash, z + 0.02, 0.035, head - sash - 0.23, 0.045, 0.005)
   f.box(0, 4.52, z + 0.02, 1.24, 0.035, 0.04, 0.005)
   for (const e of [-1, 1]) f.box(e * 0.81, 4.12, z + 0.02, 0.38, 0.035, 0.04, 0.005)
   f.use('pane', 0xc9d2d4)
-  f.slab(inner, z + 0.01, 0)
-  f.use('cloth', 0x2a2420)
+  f.slab(open ? eight(0, half, sash, head, cut) : inner, z + 0.01, 0)
+  f.use('cloth', 0x1b1613)
   f.slab(eight(0, half, level.sill - 0.1, head, cut, 0.3), -1.1, 0)
+  // Behind the glass the opening is lined dark: its white sides shone through as a bright corner.
+  f.slab(eight(0, half, level.sill, head, cut, 0.02), -0.95, 0.66, [
+    eight(0, half, level.sill + 0.02, head, cut, -0.012),
+  ])
   for (const e of [-1, 1]) f.box(e * (half + 0.2), 0.3, -0.7, 0.05, 5.6, 0.8)
   f.box(0, head + 0.16, -0.7, 2.5, 0.05, 0.8)
   f.use('wood', 0x4b3a2c)
   f.box(0, 0.3, -0.7, 2.4, level.sill - 0.3, 0.8)
-  f.at(0, level.sill, z + 0.09, 0, () => grille(f, half - 0.02))
+  f.at(0, level.sill, z + 0.09, 0, () =>
+    grille(f, half - 0.02, open === 'south' ? [95, 150] : open ? [150, 95] : [0, 0]),
+  )
+  if (garden && end) f.at(0, level.sill, 0, 0, () => tearoom(f, open))
   f.use('limewash', white, 0.98)
   f.box(0, 0, -0.17, 2 * half, level.sill, 0.46, 0.012)
   if (!end) return
   // Two steps between low cheeks, whose tops slope to the ground.
   if (steps)
-    for (const [y, d] of [
-      [0.25, 0.95],
-      [0.48, 0.5],
-    ])
+    for (const [y, d] of [garden ? [0.4, 1.0] : [0.25, 0.95], [0.48, 0.5]])
       f.box(0, 0, d / 2, 2 * half + 0.1, y, d, 0.015)
-  else f.box(0, 0, 0.24, 2 * half + 0.1, 0.12, 0.48, 0.012)
+  else if (!garden) f.box(0, 0, 0.24, 2 * half + 0.1, 0.12, 0.48, 0.012)
+  const up = garden ? 0.2 : 0
   for (const e of [-1, 1])
     f.at(e * (half + 0.3), 0, 0.05, 90, () => {
       const l: P[] = [
         [0, 0],
         [1.05, 0],
-        [1.05, 0.2],
-        [0.85, 0.42],
-        [0, 0.5],
+        [1.05, up + 0.2],
+        [0.85, up + 0.42],
+        [0, up + 0.5],
       ]
       f.slab(l, -0.24, 0.48, [], true)
     })
+}
+const knob = [
+  [-0.022, 0],
+  [-0.013, 0.018],
+  [0, 0.024],
+  [0.013, 0.018],
+  [0.022, 0],
+]
+// What the plates show behind the doors: shelves of white china and a pair of white chairs at the
+// south door, and gathered white nets in the middle.
+function tearoom(f: Form, open: Wall['open']) {
+  if (open === 'south') {
+    f.use('wood', 0x3a2a20)
+    for (const y of [1.2, 1.58, 2.12]) f.box(-0.34, y, -0.93, 1.0, 0.03, 0.24, 0.003)
+    for (const x of [-0.84, 0.16]) f.box(x, 0, -0.93, 0.04, 2.3, 0.26, 0.004)
+    f.use('glaze', 0xd8d3c8)
+    for (const [y, from, n] of [
+      [1.23, -0.28, 5],
+      [1.61, -0.7, 8],
+      [2.15, -0.25, 3],
+    ])
+      for (let i = 0; i < n; i++) {
+        const r = 0.035 + 0.02 * f.random()
+        f.at(from + 0.105 * i, y, -0.9 + 0.05 * f.random(), 0, () =>
+          f.lathe(
+            0,
+            0,
+            [
+              [0, 0],
+              [0, 0.6 * r],
+              [0.05 + 0.08 * f.random(), r],
+              [0.05, 0],
+            ],
+            10,
+          ),
+        )
+      }
+    // A string of small lamps hangs across the room over the door.
+    f.use('glaze', 0xd9a441)
+    for (let i = 0; i < 14; i++) {
+      const t = i / 13
+      f.at(-0.85 + 1.5 * t, 2.98 - 0.3 * t * (1 - t) + 0.12 * t, -0.95, 0, () => f.lathe(0, 0, knob, 7))
+    }
+    f.at(-0.12, 0, -0.4, 78, () => armchair(f))
+    f.at(0.62, 0, -0.45, 186, () => armchair(f))
+  }
+  if (!open)
+    for (const x of [-0.5, 0, 0.5]) {
+      // Thin and dim: only their edges catch some light. 'cloth' carries a printed pattern of its own.
+      f.use('plaster', 0x8f8b80)
+      const folds = 7
+      const at = (k: number, t: number): XYZ => {
+        const w = 0.055 + 0.075 * t ** 3 + 0.02 * (1 - t) ** 2
+        const q = k / (2 * folds)
+        return [
+          x + (2 * q - 1) * w + 0.05 * t * t * Math.sign(x),
+          2.52 + 0.98 * t,
+          -0.98 + (k % 2 ? 0.02 : -0.012),
+        ]
+      }
+      for (let k = 0; k < 2 * folds; k++)
+        for (let j = 0; j < 8; j++)
+          f.quad(at(k, j / 8), at(k + 1, j / 8), at(k + 1, (j + 1) / 8), at(k, (j + 1) / 8))
+    }
+}
+// White armchair of plain boards, facing +z: a closed back from the seat up, arms and three legs a side.
+function armchair(f: Form) {
+  f.use('wood', 0xdcd8cf)
+  f.box(0, 0.36, -0.25, 0.5, 0.52, 0.028, 0.004)
+  f.box(0, 0.36, 0, 0.5, 0.05, 0.5, 0.004)
+  for (const e of [-1, 1]) {
+    for (const [z, y] of [
+      [-0.25, 0.88],
+      [0.02, 0.68],
+      [0.25, 0.68],
+    ])
+      f.box(e * 0.255, 0, z, 0.036, y, 0.036, 0.004)
+    f.box(e * 0.255, 0.67, 0.01, 0.06, 0.05, 0.56, 0.01)
+  }
+  f.box(0, 0.67, 0.265, 0.5, 0.05, 0.05, 0.01)
+  f.use('cloth', 0x8a6a45)
+  f.box(0, 0.41, 0.01, 0.44, 0.03, 0.42, 0.008)
 }
 function flower(f: Form, x: number, y: number, z: number, r: number) {
   const n = 5
@@ -410,11 +521,11 @@ function flower(f: Form, x: number, y: number, z: number, r: number) {
 }
 // Square tile with gilt scrolls: a disc between four corners (A45409S).
 function tile(f: Form) {
-  f.use('glaze', 0xa8864b)
+  f.use('glaze', 0xbf9d62)
   f.slab(rect(-0.21, 0.21, -0.21, 0.21), 0, 0.03, [rect(-0.18, 0.18, -0.18, 0.18)])
-  f.use('glaze', 0x6d4a26)
+  f.use('glaze', 0x8a6a40)
   f.slab(rect(-0.185, 0.185, -0.185, 0.185), 0, 0.01)
-  f.use('glaze', 0xb8965a)
+  f.use('glaze', 0xcaa96c)
   f.box(0, -0.05, 0.02, 0.1, 0.1, 0.03, 0.006)
   for (const a of [-1, 1])
     for (const b of [-1, 1]) {
@@ -1021,7 +1132,22 @@ function basin(f: Form) {
 }
 
 // Marble, hedges and ivy, in the same frame.
+// A thread of water hangs from each spout in A47657S and A47658S.
+function spouts() {
+  for (let k = 0; k < 4; k++)
+    group(fountain.x, 0, fountain.z, 90 * k, () => {
+      const frame = placement(),
+        at = (y: number, z: number) => new Vector3(0, y, z).applyMatrix4(frame)
+      addJet({
+        from: at(1.78, 1.08),
+        push: new Vector3(0, 0, 0.1).transformDirection(frame).multiplyScalar(0.1),
+        floor: at(0.04, 1.08).y,
+        bore: 0.0017,
+      })
+    })
+}
 export function villeGarden() {
+  spouts()
   veins()
   for (const [x, z, w, d] of beds) {
     for (const e of [-1, 1]) {
@@ -1081,26 +1207,56 @@ export function villeGarden() {
       ])
     // Boxes beside the doors of the ends.
     for (const [x, z] of [
-      [39.55, -3.9],
-      [39.55, -7.9],
+      [39.3, -3.58],
+      [39.3, -8.22],
     ])
-      hedge(e * x, z, 0.8, 1.2, 0.72)
+      hedge(e * x, z, 0.75, 1.65, 0.8, villeRise(e * x, z) - 0.02)
     // Ivy in the troughs on the roofs.
     for (const x of [14, 21.3, 28.6]) hedge(e * x, 1.05, 6.2, 0.45, 0.62, attic - 0.3)
-    group(e * 37.7, 0, -5.9, 90, () => hedge(0, 0, 2.2, 0.45, 0.6, attic - 0.3))
+    // At the east end A45409S shows it above the wall by a hand or two, uneven and loose, on both
+    // sides of the block at the corner.
+    for (const [x, z, turn, long] of [
+      [38.0, -5.9, 90, 3.3],
+      [36.5, -9.1, 45, 3.4],
+    ])
+      group(e * x, 0, z, e * turn, () => {
+        const many = Math.round(long / 0.55),
+          r = dice(x, e)
+        for (let i = 0; i < many; i++)
+          hedge(
+            ((i + 0.5) / many - 0.5) * long,
+            0.1 * (r() - 0.5),
+            long / many + 0.06,
+            0.4,
+            0.3 + 0.16 * r(),
+            low.wall - 0.3,
+          )
+      })
   }
   // Two pointed yews at the corners of the east end, from A45409S and A45410S.
+  // The southern one is seen whole: blunt at the top, and wider at the foot.
   for (const [x, z] of [
-    [36.1, 0.45],
+    [35.95, 0.5],
     [38.7, -10.1],
   ])
-    shorn(x, 0, z, [
-      [0.5, 0],
-      [0.52, 0.4],
-      [0.36, 1.3],
-      [0.16, 2.1],
-      [0, 2.4],
-    ])
+    shorn(
+      x,
+      villeRise(x, z) - 0.02,
+      z,
+      [
+        [0.5, 0],
+        [0.52, 0.4],
+        [0.43, 0.95],
+        [0.33, 1.85],
+        [0.25, 2.5],
+        [0.21, 2.8],
+        [0.12, 2.98],
+        [0, 3.04],
+      ],
+      0.42,
+      false,
+      0.36,
+    )
   hedge(0, portal.front - 0.72, 2 * portal.half - 5, 0.4, 0.55, portal.attic - 0.5)
   // The vase, and the boxes round its foot.
   for (const [a, b] of [

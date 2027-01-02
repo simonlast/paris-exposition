@@ -14,6 +14,8 @@ import { Mass, massMaterial } from './mass.ts'
 import { plainRoofs } from './plainRoofs.ts'
 import { bourbon } from './bourbon.ts'
 import { gabriel } from './gabriel.ts'
+import { balustersOfAlma } from './pontAlma.ts'
+import { repeated } from './pontInvalides.ts'
 import { quaiDorsay } from './quaiDorsay.ts'
 import { baths } from '../river/baths.ts'
 import { passerelle } from '../river/passerelle.ts'
@@ -21,9 +23,6 @@ import { station } from './station.ts'
 import { antinColumns } from './antin.ts'
 import { columnPlaces, columnShape } from './palaisColumns.ts'
 import { petitPalais } from './petitPalais.ts'
-
-// Distant water seen from the middle of the bridge mirrors only this layer.
-export const skyline = 22
 
 // Each monument as one finished shape. The workshop may build them ahead of time.
 export const monuments = {
@@ -67,64 +66,34 @@ export const keepMonument = (name: Monument, shape: T.BufferGeometry) => raised.
 // The columns of the Grand Palais, and its small carving, which only shows
 // within a couple of hundred metres.
 const carvings: Monument[] = ['Grand Palais carving', "Palais d'Antin carving"]
-function palaisFront(
-  material: T.Material,
-  name: string,
-  at: T.Vector3,
-  places: T.Matrix4[],
-  reach: number,
-  carved: Monument,
-) {
-  const lod = new T.LOD()
-  lod.name = name
-  lod.position.copy(at)
-  for (const close of [true, false]) {
-    const level = new T.Group(),
-      shape = columnShape(close, carved === carvings[0])
-    for (const at of places) {
-      const column = new T.Mesh(shape, material)
-      column.name = 'Grand Palais column'
-      column.applyMatrix4(at)
-      column.castShadow = column.receiveShadow = true
-      level.add(column)
-    }
-    if (close) {
-      const mesh = new T.Mesh(raised.get(carved) ?? raiseMonument(carved), material)
-      mesh.name = carved
-      mesh.receiveShadow = true
-      level.add(mesh)
-    }
-    level.position.copy(lod.position).negate()
-    lod.addLevel(level, close ? 0 : reach)
+function palaisFront(material: T.Material, name: string, places: T.Matrix4[], carved: Monument) {
+  const front = new T.Group(),
+    shape = columnShape(carved === carvings[0])
+  front.name = name
+  for (const at of places) {
+    const column = new T.Mesh(shape, material)
+    column.name = 'Grand Palais column'
+    column.applyMatrix4(at)
+    column.castShadow = column.receiveShadow = true
+    front.add(column)
   }
-  return lod
+  const carving = new T.Mesh(raised.get(carved) ?? raiseMonument(carved), material)
+  carving.name = carved
+  carving.receiveShadow = true
+  front.add(carving)
+  return front
 }
 
 // Everything beyond the exhibition that a visitor sees but cannot reach.
 // Views in one direction submit only the monuments that stand there.
 export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
-  const first = scene.children.length
   city(scene)
   greenery(scene, foliage)
   const near = massMaterial(),
     far = massMaterial('horizon', 0.00042, true)
   scene.add(
-    palaisFront(
-      near,
-      'Grand Palais front',
-      new T.Vector3(-45, 10, -270.3),
-      columnPlaces(),
-      180,
-      carvings[0],
-    ),
-    palaisFront(
-      near,
-      "Palais d'Antin columns",
-      new T.Vector3(-200, 10, -198),
-      columnPlaces(antinColumns()),
-      120,
-      carvings[1],
-    ),
+    palaisFront(near, 'Grand Palais front', columnPlaces(), carvings[0]),
+    palaisFront(near, "Palais d'Antin columns", columnPlaces(antinColumns()), carvings[1]),
   )
   for (const name of Object.keys(monuments) as Monument[]) {
     if (carvings.includes(name)) continue
@@ -135,6 +104,5 @@ export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
     mesh.castShadow = casting.has(name)
     scene.add(mesh)
   }
-  for (const mesh of scene.children.slice(first))
-    if (mesh.layers.mask !== 1 << closeCity) mesh.traverse((o) => o.layers.enable(skyline))
+  scene.add(...repeated(near), balustersOfAlma(near))
 }

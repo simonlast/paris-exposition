@@ -474,6 +474,9 @@ export function portal(scene: T.Scene, scan: T.MeshStandardMaterial, additional?
    diffuseColor.rgb*=1.-.19*revealBed*step(abs(p.x),2.92);
    float footJoint=1.-smoothstep(.006,.065,abs(p.y+6.055));
    diffuseColor.rgb*=1.-.48*footJoint;
+   // Smoke has blackened the whole front below the pale string course (A73764X, A73765X).
+   float smoke=smoothstep(-5.9,-5.2,p.y)*(1.-smoothstep(-.75,-.6,p.y))*(1.-smoothstep(.45,.8,nStone.y));
+   diffuseColor.rgb*=1.-smoke*clamp(.52+.7*(wash-.5),.38,.62)*vec3(1.,.99,.96);
 `,
         )
         .replace(

@@ -457,9 +457,21 @@ export const sections: readonly Section[] = [
   },
 ]
 
+// Squares of 16 m through which no part of the outline runs are wholly in or out.
+const square = 16
+const squares = new Map<number, boolean | undefined>()
 export function inFair(x: number, z: number) {
-  // Most questions are about the middle of the site.
-  if (Math.abs(x) < 42 && z > -205 && z < 586) return true
+  const i = Math.floor(x / square),
+    j = Math.floor(z / square)
+  const key = (i + 4096) * 8192 + j + 4096
+  let whole = squares.get(key)
+  if (whole === undefined && !squares.has(key)) {
+    const [u, v] = [(i + 0.5) * square, (j + 0.5) * square]
+    squares.set(key, (whole = edge(u, v).away > square * Math.SQRT1_2 ? within(u, v) : undefined))
+  }
+  return whole ?? within(x, z)
+}
+function within(x: number, z: number) {
   let inside = false
   for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
     const [ax, az] = outline[i],
@@ -484,7 +496,24 @@ export function edge(x: number, z: number) {
   return best
 }
 // Metres outside the fair, and 0 within it.
-export const beyond = (x: number, z: number) => (inFair(x, z) ? 0 : edge(x, z).away)
+export function beyond(x: number, z: number) {
+  if (inFair(x, z)) return 0
+  // A map asks this of thousands of points while the page opens, so nothing is made here.
+  let least = Infinity
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const from = outline[j],
+      to = outline[i]
+    const dx = to[0] - from[0],
+      dz = to[1] - from[1],
+      px = x - from[0],
+      pz = z - from[1]
+    const t = Math.max(0, Math.min(1, (px * dx + pz * dz) / (dx * dx + dz * dz)))
+    const right = px - dx * t,
+      down = pz - dz * t
+    least = Math.min(least, right * right + down * down)
+  }
+  return Math.sqrt(least)
+}
 
 /** How low an eye may go so many metres outside. The lowest way rises with the distance. */
 export const riseBeyond = (out: number) => 5 + out * 0.8

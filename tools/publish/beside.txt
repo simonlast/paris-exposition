@@ -1,0 +1,2 @@
+# Trial versions that stand beside the live page, each at an address of its own: a name and the full
+# commit. "trial <commit>" opens at https://simonlast.org/paris-exposition/trial.html (beside.sh).

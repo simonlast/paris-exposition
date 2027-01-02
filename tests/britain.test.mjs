@@ -46,9 +46,9 @@ test('British entrance · positions, clipped crowns and physical street lamps', 
   // Drop the clipped cores, which belong to the garden rather than the arch.
   flush({ add() {} }, null)
   const stems = scene.getObjectByName('Britain · standard stems')
-  assert.equal(stems.count, 11)
+  assert.equal(stems.count, 12)
   const { heads } = stems.userData
-  assert.equal(heads.length, 11)
+  assert.equal(heads.length, 12)
   for (const [id, targets] of Object.entries(marks)) {
     const m = matches.find((m) => m.id === id)
     const camera = new T.PerspectiveCamera(m.fov, m.aspect, 0.12, 2500)

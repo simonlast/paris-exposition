@@ -6,7 +6,6 @@ import { flush } from '../src/kit/kit.ts'
 import { streetShadows } from '../src/renderer/shadow.ts'
 import { airLight } from '../src/renderer/air.ts'
 import { parisLight } from '../src/light/parisLight.ts'
-import { matches } from '../src/archive/matches.ts'
 // What of three.js and WebGL is only asked for to let go of the colours of a map.
 const stub = {
   getContext: () => new Proxy({}, { get: () => () => {} }),
@@ -19,10 +18,8 @@ bridge(scene)
 flush(scene, new T.MeshStandardMaterial())
 scene.updateMatrixWorld()
 test('Every projected cross-section stays inside the generated 40 m deck slabs', () => {
-  for (const id of ['walk', ...matches.map((m) => m.id)]) {
-    const { sun } = parisLight(id)
-    assert.ok(sun.y > 0 && Math.abs(sun.z / sun.y) <= 2, id)
-  }
+  const { sun } = parisLight()
+  assert.ok(sun.y > 0 && Math.abs(sun.z / sun.y) <= 2)
   // At the chosen elevation |h| <= .64 and the solar ray has advanced
   // by at most 1.28 m from its intercept at y=0. Bound both extremes of
   // h for each interval, then check all eight corners in the actual box.
@@ -56,43 +53,6 @@ test('Every projected cross-section stays inside the generated 40 m deck slabs',
   }
   assert.ok(margin > 0.0008)
 })
-test('Only iron uses the deck. Near views and all archive cameras retain full PCF', () => {
-  airLight().bind(scene, new T.Data3DTexture())
-  const sun = new T.DirectionalLight()
-  scene.add(sun, sun.target)
-  const { update } = streetShadows(scene, sun)
-  const compile = (m) => {
-    const s = { ...T.ShaderLib.standard, uniforms: {} }
-    m.material.onBeforeCompile(s)
-    return s
-  }
-  const iron = compile(scene.children.find((o) => o.layers.isEnabled(10)))
-  assert.match(
-    iron.fragmentShader,
-    /mix\(farWeight\([^;]+ sunShadow\(directionalShadowMap\[ i \][^;]+min\(deckLight\(cameraPosition \+ eyeOffset, solarDirection\), siteLight\([^;]+farWeight\(/,
-  )
-  assert.ok(!compile(scene.children.find((o) => o.isInstancedMesh)).fragmentShader.includes('deckLight'))
-  assert.ok(iron.fragmentShader.includes('max(-.64,.14-.00030*station*station)'))
-  assert.ok(iron.fragmentShader.includes('abs(hit.x+.0065*hit.y)'))
-  assert.ok(iron.fragmentShader.includes('19.96,edge)'))
-  const focus = iron.uniforms.shadowFocus.value
-  for (const m of matches) {
-    sun.position.copy(sun.target.position).addScaledVector(parisLight(m.id).sun, 270)
-    update(m, m)
-    assert.equal(focus.z, 0)
-  }
-  const d = parisLight('walk').sun
-  sun.position.copy(sun.target.position).addScaledVector(d, 270)
-  update({ x: -29, z: 42, y: -3, pitch: 4, yaw: 48 })
-  scene.updateMatrixWorld()
-  sun.shadow.updateMatrices(sun)
-  function weight(x, y, z) {
-    const p = new T.Vector3(x, y, z).applyMatrix4(sun.shadow.matrix)
-    return T.MathUtils.smoothstep(Math.hypot(p.x - focus.x, p.y - focus.y) * focus.z, 0.29, 38 / 96)
-  }
-  assert.equal(weight(-20.215, -1.85, 38.418), 0)
-  assert.equal(weight(-8.764, -1.801, -27.209), 1)
-})
 test('An under-deck receiver retains continuous map weight at shadow tile crossings', () => {
   const scene = new T.Scene()
   const mesh = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial())
@@ -104,7 +64,7 @@ test('An under-deck receiver retains continuous map weight at shadow tile crossi
   mesh.material.onBeforeCompile(s)
   const focus = s.uniforms.shadowFocus.value
   const p = new T.Vector3(-8.764, -1.801, -27.209)
-  const depth = parisLight('walk').sun
+  const depth = parisLight().sun
   sun.position.copy(depth).multiplyScalar(270)
   const weights = [],
     right = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), depth).normalize()
@@ -139,7 +99,7 @@ test('A walk draws only new tiles of the shadow map, and each lies where it is l
     s = { uniforms: {}, fragmentShader: '#include <lights_fragment_begin>' }
   mesh.material.onBeforeCompile(s)
   const shift = s.uniforms.shadowShift.value
-  sun.position.copy(parisLight('walk').sun).multiplyScalar(270)
+  sun.position.copy(parisLight().sun).multiplyScalar(270)
   const { shadow } = sun
   // What each square of the picture holds: the middle of its tile, across the light.
   const side = 16,
@@ -192,7 +152,7 @@ test('The large map asks for the shapes of one part at a time and draws it once 
   const scene = new T.Scene()
   const sun = new T.DirectionalLight()
   scene.add(sun, sun.target)
-  sun.position.copy(parisLight('walk').sun).multiplyScalar(270)
+  sun.position.copy(parisLight().sun).multiplyScalar(270)
   const { drawSite, renewSite, stepSite } = streetShadows(scene, sun)
   const near = sun.shadow
   const casts = []

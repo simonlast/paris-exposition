@@ -57,7 +57,6 @@ import {
   shedGate,
   stems,
   totem,
-  yew,
 } from './poeteCourt.ts'
 import { bernardCourt, brecciaPost } from './bernardCourt.ts'
 import { decoratorsCourt } from './classSeven.ts'
@@ -132,7 +131,10 @@ function porchFloor(back: number, long = L) {
 const kerbStones = () =>
   [-0.4375, -0.25, 0, 0.25, 0.4375].map((x, i) => {
     const end = i % 4 === 0
-    const tone = [0xcac2b3, 0xd6cfc1, 0xc6beae, 0xd2cabb, 0xcac2b3][i]
+    // Grey cast stone like the floor, rubbed pale along its edge and dark with earth at its foot
+    // (A45594S, A45595S). It was cream and stood out as a brown line along the whole walk.
+    const own = [0xe6e2d9, 0xeeeae1, 0xdfdbd1, 0xeae6dc, 0xe6e2d9][i]
+    const tone = (_x: number, y: number) => mix(0xc2bcb0, own, y > 0.05 ? 1 : 0)
     return slab(
       x * L,
       0,
@@ -1038,7 +1040,7 @@ function sculptureCourt(width: number) {
     })
     put(ridge + i * 7.8, 1.05, 0, () => {
       relief('gallery-tub', tub, 0, 0, 0, 1, 1, 1, white)
-      relief('gallery-yew', yew, 0, 0.82, 0, 0.8, 0.82, 0.8, white, i * 80)
+      grow('weepingThuja', [{ x: 0, y: 0.81, z: 0, size: 0.95, height: 1.14, turn: 1.4 * i }])
     })
   }
   relief('gallery-fountain', fountain, 0.24, 0.05, -17.4, 1, 1, 1, white)

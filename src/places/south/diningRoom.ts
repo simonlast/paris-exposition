@@ -186,7 +186,7 @@ function cornice() {
       (x, _y, z) => shade(0xc4c1b6, 0.98 + 0.03 * cloud(x * 1.3, z * 1.3)),
     ),
   )
-  return named('indoors', fuse(...parts))
+  return named('indoors ceiling', fuse(...parts))
 }
 // Broad window of three lights with a transom, dark iron, and a pale net behind.
 function sash() {

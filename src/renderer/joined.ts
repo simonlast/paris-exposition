@@ -1,18 +1,14 @@
 // The door to Marquetry, with what this scene has settled for it.
 import type * as T from 'three'
-import { changesAlways, joining, runsOn, type Find } from '../marquetry/joined.ts'
+import { joining, type Find } from '../marquetry/joined.ts'
 import { atOnce } from '../marquetry/turns.ts'
+import { quality, fineRough, within } from './quality.ts'
 import { sunOnly } from './cast.ts'
 
 export * from '../marquetry/joined.ts'
 
-// The height of a view in pixels when versions are chosen.
+// The height of a view in pixels when steps are chosen.
 export const viewHeight = 1300
-// How trees and lamps pass from one form to the next.
-changesAlways('handoff')
-changesAlways('levelMix')
-// The shade that is kept for every corner of the bridge front.
-runsOn('lightOffset')
 
 /** Joins everything in the scene, with turns for others. The visitor's own camera is on layer 3. */
 export const joinInTurns = (
@@ -21,8 +17,6 @@ export const joinInTurns = (
   fine = false,
   more = false,
   find?: Find,
-  // Room on the card for what copies have for themselves (../light/surfaces.ts).
-  coatRoom = 0,
 ) => {
   // Trees came last, so that what stands before them hid them. The card now finds out by itself
   // which of their leaves show, if they are drawn with everything else.
@@ -31,8 +25,16 @@ export const joinInTurns = (
     fine,
     more,
     find,
-    coatRoom,
     height: viewHeight,
+    error: quality.error,
+    least: quality.least,
+    shade: quality.shade,
+    shadeRough: quality.shade / fineRough,
+    strict: Math.max(1, quality.error / quality.lines),
+    room: quality.shapes,
+    stays: { from: quality.from, within },
+    each: quality.each,
+    recalls: quality.recalls,
     isEye: (camera) => camera.layers.isEnabled(3),
     sunLayer: sunOnly,
   })

@@ -1,11 +1,11 @@
 import * as T from 'three'
-import { closeCity, reflectedCity } from './kit.ts'
+import { closeCity } from './kit.ts'
 import { file } from '../loading/files.ts'
-import { lampShadow } from '../places/bridge/bridgeLights.ts'
 import { rad } from '../world/model.ts'
 import { movesAlone } from '../renderer/joined.ts'
 import type { Late as LateShape } from '../renderer/late.ts'
 import { Pictures, sendTurn, takeOver } from '../renderer/pictures.ts'
+import { fineRough } from '../renderer/quality.ts'
 import { probe } from '../renderer/profiling.ts'
 import { broughtShapes, expectsShapes, handShapes } from '../loading/workshop/arrivals.ts'
 import { unzip } from '../loading/workshop/stored.ts'
@@ -15,7 +15,7 @@ import { arrive } from '../loading/arrive.ts'
 
 // Statues rebuilt from photographs or scans by tools/sculpture. Each one is a
 // reduced shape, with the carving it lost held in an object-space normal map.
-export type Cast = { near: T.BufferGeometry; far: T.BufferGeometry; core: T.BufferGeometry }
+export type Cast = { near: T.BufferGeometry; far: T.BufferGeometry }
 
 export function decodeCast(data: ArrayBuffer, name = 'sculpture'): Cast {
   const view = new DataView(data)
@@ -44,29 +44,13 @@ export function decodeCast(data: ArrayBuffer, name = 'sculpture'): Cast {
       ),
     )
     g.userData.unit = unit
+    g.userData.rough = fineRough
     return g
   }
   const near = shape(count, faces, true),
     far = shape(farCount, farFaces, false)
   if (at !== data.byteLength) throw Error('Trailing bytes in ' + name)
-  return { near, far, core: core(far) }
-}
-
-// The body a statue casts its shadow with, a little inside its skin. With the
-// skin itself, rounded forms shade themselves in a fine weave.
-function core(skin: T.BufferGeometry) {
-  const g = skin.clone()
-  const p = g.attributes.position,
-    n = g.attributes.normal,
-    inward = 0.012 / skin.userData.unit
-  for (let i = 0; i < p.count; i++)
-    p.setXYZ(
-      i,
-      p.getX(i) - n.getX(i) * inward,
-      p.getY(i) - n.getY(i) * inward,
-      p.getZ(i) - n.getZ(i) * inward,
-    )
-  return g
+  return { near, far }
 }
 
 // `colour` is the photograph's own evened colour, for painted and glazed ware.
@@ -109,7 +93,7 @@ const key = 'statues'
 function handOn(stock: Stock) {
   if (!probe?.unpacked) return
   const casts = [...stock]
-  const shapes = casts.flatMap(([, { near, far, core }]) => [near, far, core])
+  const shapes = casts.map(([, { near }]) => near)
   const rest: Units = casts.map(([name, { near }]) => ({ name, unit: near.userData.unit }))
   handShapes({ shapes, rest }, key)
 }
@@ -118,9 +102,10 @@ async function fromWorkshop() {
   if (!shapes || !rest) return
   return new Map(
     rest.map(({ name, unit }, i) => {
-      const [near, far, core] = shapes.slice(3 * i, 3 * i + 3)
-      for (const g of [near, far, core]) g.userData.unit = unit
-      return [name, { near, far, core }]
+      const near = shapes[i]
+      near.userData.unit = unit
+      // It comes in pieces and gets simpler by itself.
+      return [name, { near, far: near }]
     }),
   )
 }
@@ -185,7 +170,7 @@ const untouched = new T.DataTexture(new Uint8Array([204, 204, 204, 255]), 1, 1)
 untouched.needsUpdate = true
 
 // Pieces made for the fair stood a season at most. Rain had not yet drawn threads
-// down them (A47154, A47195). Old stone, marble and bronze keep theirs.
+// down them (A47154, A47195), nor down a new bronze (A45593S). Old stone and marble keep theirs.
 const unrained = new Set<Stuff>([
   'limestone',
   'coated',
@@ -209,6 +194,8 @@ const unrained = new Set<Stuff>([
   'frieze',
   'limePlate',
   'mud',
+  'patina',
+  'leafGold',
 ])
 
 // Weather collects in the hollows and runs down from the upper faces. The
@@ -220,14 +207,13 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     roughness: s.roughness,
     metalness: s.metalness,
   })
-  m.defines = { ...m.defines, SUN_TAPS: 16, SUN_CARVED: '' }
   if (maps) {
     m.normalMap = maps.normals
     m.normalMapType = T.ObjectSpaceNormalMap
     m.aoMap = maps.shade
     if (maps.colour) {
       m.map = maps.colour
-      m.color.set(0xffffff)
+      m.color.set('dye' in s ? s.dye : 0xffffff)
     }
   }
   const hollow = new T.Color(s.hollow),
@@ -237,6 +223,9 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
     if (maps) shader.uniforms.plateTone = { value: maps.tone ?? untouched }
     shader.uniforms.castWeather = { value: s.weather }
     shader.uniforms.castRain = { value: unrained.has(kind) ? 0 : 1 }
+    // Leaf lies smooth: no grain breaks up its gleam.
+    shader.uniforms.castGrain = { value: kind === 'leafGold' ? 0 : 1 }
+    shader.uniforms.castMirror = { value: kind === 'leafGold' || kind === 'patina' ? 1 : 0 }
     shader.uniforms.glazeRuns = { value: 'runs' in s ? s.runs : 0 }
     shader.uniforms.castTooth = { value: 'tooth' in s ? s.tooth : 0 }
     shader.uniforms.hollowTone = { value: hollow }
@@ -259,9 +248,10 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
         `#include <begin_vertex>${siteOf('castSite')}castLow=step(position.y,lowEdge);castRise=smoothstep(groundRise.x,groundRise.y,position.z);`,
       )
     shader.fragmentShader =
-      `varying vec3 castSite; varying float castLow, castRise;
+      `#define OWN_METAL
+      varying vec3 castSite; varying float castLow, castRise;
       uniform vec3 hollowTone, bloomTone, lowPaint, lowHollow;
-      uniform float castWeather, castRain, glazeRuns, castTooth;
+      uniform float castWeather, castRain, castGrain, castMirror, glazeRuns, castTooth;
       ${maps ? 'uniform sampler2D plateTone;' : ''}
       float castHash(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float castNoise(vec3 p){
@@ -284,14 +274,14 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           float broad=castNoise(castSite*2.7), runs=mix(.5,castNoise(castSite*vec3(17.,2.3,17.)),castRain);
           // Turned off the axes, and in two sizes, so that flat faces show stains and not squares.
           vec3 askew=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*castSite;
-          float fine=mix(.5,castNoise(askew*61.),1.-smoothstep(.004,.016,castWidth));
+          float fine=mix(.5,castNoise(askew*61.),castGrain*(1.-smoothstep(.004,.016,castWidth)));
           float mottle=mix(.5,.62*castNoise(askew*21.)+.38*castNoise(askew.zxy*47.+7.),1.-smoothstep(.01,.04,castWidth));
           // Pits and grain of a weathered casting, seen only from close to.
-          float grit=mix(.5,castNoise(askew.zxy*330.),1.-smoothstep(.0008,.0026,castWidth));
+          float grit=mix(.5,castNoise(askew.zxy*330.),castGrain*(1.-smoothstep(.0008,.0026,castWidth)));
           // Glazed pieces keep their smooth coat.
           // Bronze is cast smooth: no pits and little grain.
           float stone=glazeRuns>0.?0.:1.-smoothstep(.2,.5,metalness);
-          float dust=mix(.5,castNoise(askew*870.),1.-smoothstep(.0004,.0013,castWidth));
+          float dust=mix(.5,castNoise(askew*870.),castGrain*(1.-smoothstep(.0004,.0013,castWidth)));
           // Round pits, one at most in each small cell, of every size and in clusters.
           vec3 pitAt=askew.yzx*210., pitCell=floor(pitAt);
           vec3 pitMid=vec3(castHash(pitCell),castHash(pitCell+7.),castHash(pitCell+13.))*.5+.25;
@@ -303,7 +293,9 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           // The dry, combed face of plaster: grains of one to two centimetres, seen from some steps away.
           if(castTooth>0.) castRelief+=castTooth*(mix(.5,castNoise(askew*58.),1.-smoothstep(.006,.014,castWidth))+.5*mix(.5,castNoise(askew.yzx*137.),1.-smoothstep(.0026,.006,castWidth)));
           float up=normalize(vNormal*mat3(viewMatrix)).y;
-          castBloom=clamp(castWeather*(.45+.4*up+.7*(broad-.5)+.8*(runs-.5)+.12*(mottle-.5)+.2*(fine-.5)-.22*tears*(1.-abs(up))),0.,1.);
+          // New bronze is one even skin: clouds would make it look like painted plaster.
+          float clouds=mix(.15,1.,castRain);
+          castBloom=clamp(castWeather*(.45+.4*up+.7*clouds*(broad-.5)+.8*(runs-.5)+clouds*(.12*(mottle-.5)+.2*(fine-.5))-.22*tears*(1.-abs(up))),0.,1.);
           if(glazeRuns>0.){
             // Thick glaze: narrow pale threads that ran down over a dark coat.
             vec3 bend=castSite+.012*(castNoise(castSite*9.)-.5);
@@ -338,13 +330,24 @@ function weathered(kind: Stuff, unit: number, maps?: Maps) {
           `#include <metalnessmap_fragment>
           metalnessFactor*=1.-.8*castBloom;`,
         )
+        .replace(
+          '#include <lights_physical_fragment>',
+          `#include <lights_physical_fragment>
+          // Bronze and leaf gold send back what they face: bright sky from above, dark trees all round,
+          // lit paving from below. The shade falls on diffuseColor here (OWN_METAL in shelter.ts).
+          if(castMirror>.5){
+            float gaze=(reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix)).y;
+            vec3 faced=mix(vec3(.68,.6,.42),mix(vec3(.38,.37,.33),vec3(2.1,2.04,1.96),smoothstep(-.25,.78,gaze)),smoothstep(-.85,-.2,gaze));
+            material.diffuseColor=mix(material.diffuseContribution,material.diffuseColor,faced);
+          } else material.diffuseColor=material.diffuseContribution;`,
+        )
   }
   m.customProgramCacheKey = () => 'sculpture'
   m.name = 'sculpture ' + kind
   return m
 }
 
-type Late = { site: Site; lod: T.LOD; near: T.Mesh; far: T.Mesh }
+type Late = { site: Site; full: T.Mesh; first?: T.Mesh }
 // Returns the statues that still wait for their full shape.
 export function sculpture(scene: T.Scene, stock: Stock) {
   const plain = new Map<Stuff, T.Material>()
@@ -372,52 +375,35 @@ function place(
   farFinish: T.Material,
 ): Late {
   const unit = cast.far.userData.unit * (site.scale ?? 1)
-  const lod = new T.LOD()
-  lod.name = site.name
-  lod.position.set(site.x, site.y, site.z)
-  lod.rotation.y = site.facing * rad
-  lod.scale.set((site.mirrored ? -unit : unit) * (site.wide ?? 1), unit, unit)
-  lod.layers.set(closeCity)
-  const level = (g: T.BufferGeometry, m: T.Material) => {
+  const stand = new T.Group()
+  stand.name = site.name
+  stand.position.set(site.x, site.y, site.z)
+  stand.rotation.y = site.facing * rad
+  stand.scale.set((site.mirrored ? -unit : unit) * (site.wide ?? 1), unit, unit)
+  const model = (g: T.BufferGeometry, m: T.Material) => {
     const mesh = new T.Mesh(g, m)
-    mesh.receiveShadow = true
+    mesh.castShadow = mesh.receiveShadow = true
     mesh.layers.set(closeCity)
+    stand.add(mesh)
     return mesh
   }
-  const far = level(cast.far, farFinish)
-  if (!cast.far.boundingSphere) cast.far.computeBoundingSphere()
-  let near: T.Mesh
+  let full: T.Mesh, first: T.Mesh | undefined
   if (cast.late) {
-    // Its finish is set up with all others. Until its shape comes it borrows the
-    // light one, is not a level yet and is never drawn.
+    // Until its maps have come a statue shows its plain stone. Where its shape is still to come too it borrows the
+    // light one. Its finish is set up with all others.
     const g = new T.BufferGeometry()
     for (const [name, a] of Object.entries(cast.far.attributes)) g.setAttribute(name, a)
     g.setIndex(cast.far.index)
-    near = level(cast.late === 'maps' ? cast.near : g, nearFinish)
-    near.visible = false
-    near.userData.late = true
-    if (cast.late === 'shape') movesAlone(near)
-    lod.add(near)
-    lod.addLevel(far, 0, 0.08)
-  } else {
-    near = level(cast.near, nearFinish)
-    lod.addLevel(near, 0, 0.08)
-    lod.addLevel(far, reachOf(site), 0.08)
-  }
-  const caster = new T.Mesh(cast.core, farFinish)
-  caster.position.copy(lod.position)
-  caster.rotation.copy(lod.rotation)
-  caster.scale.copy(lod.scale)
-  caster.castShadow = true
-  caster.layers.set(lampShadow)
-  const mirror = new T.Mesh(cast.far, farFinish)
-  mirror.position.copy(lod.position)
-  mirror.rotation.copy(lod.rotation)
-  mirror.scale.copy(lod.scale)
-  mirror.receiveShadow = true
-  mirror.layers.set(reflectedCity)
-  scene.add(lod, caster, mirror)
-  return { site, lod, near, far }
+    g.userData.rough = fineRough
+    full = model(cast.late === 'maps' ? cast.near : g, nearFinish)
+    full.visible = false
+    full.userData.late = true
+    if (cast.late === 'shape') movesAlone(full)
+    first = model(cast.late === 'maps' ? cast.near : cast.far, farFinish)
+    if (!first.geometry.boundingSphere) first.geometry.computeBoundingSphere()
+  } else full = model(cast.near, nearFinish)
+  scene.add(stand)
+  return { site, full, first }
 }
 
 // The full statues, for the queue of late shapes. `prepare` has the shader ready, and
@@ -443,31 +429,27 @@ export function lateStatues(
     for (const key of ['normals', 'shade', 'tone', 'colour'] as const) {
       const [to, from] = [own[key], cast[key]]
       if (!to || !from) continue
-      // One that was joined with others is not hung in `kept`, so ask for the full one now.
-      takeOver(to, from, own.late === 'maps')
+      takeOver(to, from)
       await sendTurn()
       renderer.initTexture(to)
     }
-    for (const { site, near } of waiting) {
+    for (const { site, full } of waiting) {
       // One that has its shape was joined with all others.
       if (site.cast !== name || !cast.near) continue
-      near.geometry = cast.near
-      kept?.look(near)
-      await prepare(near)
+      full.geometry = cast.near
+      kept?.look(full)
+      await prepare(full)
     }
   }
   const once = new Map([...stock.keys()].map((name) => [name, () => bring(name)]))
-  return waiting.map(({ site, lod, near, far }) => ({
-    balls: [far.geometry.boundingSphere!.clone().applyMatrix4(far.matrixWorld)],
+  return waiting.map(({ site, full, first }) => ({
+    balls: [first!.geometry.boundingSphere!.clone().applyMatrix4(first!.matrixWorld)],
     reach: reachOf(site),
     patience: 2,
     ready: once.get(site.cast)!,
     show() {
-      lod.levels.find(({ object }) => object === far)!.distance = reachOf(site)
-      // The set only has to choose it. One that was joined left the scene, as others draw it,
-      // and `addLevel` would put it back.
-      if (near.parent) lod.addLevel(near, 0, 0.08)
-      else lod.levels.unshift({ object: near, distance: 0, hysteresis: 0.08 })
+      full.visible = true
+      first!.visible = false
     },
   }))
 }

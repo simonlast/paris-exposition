@@ -1,7 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { beyond, edge, gates, inFair } from '../src/world/fair.ts'
-import { entrance, landing, lowest, move, openGround, overWater, sink, summit } from '../src/app/flight.ts'
+import {
+  entrance,
+  landing,
+  lowest,
+  move,
+  openGround,
+  overWater,
+  sink,
+  summit,
+} from '../src/app/flight.ts'
 import { canLeave } from './leave.mjs'
 import { comparisonViews } from '../src/archive/matches.ts'
 import { clearGround, places, walkable, walkingEye } from '../src/world/model.ts'

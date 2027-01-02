@@ -34,7 +34,7 @@ export function sunlight(centre: T.Vector3, extent: number, layer: number, size 
       renderer.setRenderTarget(oldTarget)
     }
   }
-  return { depth, matrix, update }
+  return { depth, matrix, update, camera, centre }
 }
 
 // Four hardware-filtered comparisons per sample, shared between the

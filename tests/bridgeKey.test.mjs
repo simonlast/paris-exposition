@@ -157,10 +157,10 @@ test('Flower, apron, lower frame and upper rim each seat in the existing west ir
   }
 })
 
-test('Downstream allegories share a stable pose, surface and vertices in the eye and water', async () => {
+test('Downstream allegories stand in the eye and in the water with one pose and surface', async () => {
   const { decodeGilding } = await import('../src/kit/gilding.ts')
   const { attachAllegories } = await import('../src/places/bridge/bridgeKey.ts')
-  const { closeCity, reflectedCity } = await import('../src/kit/kit.ts')
+  const { closeCity } = await import('../src/kit/kit.ts')
   const bytes = readFileSync(new URL('../src/kit/gilding.bin', import.meta.url))
   const { nymphs } = decodeGilding(
     bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
@@ -169,24 +169,21 @@ test('Downstream allegories share a stable pose, surface and vertices in the eye
   const key = bridgeKey(scene)
   attachAllegories(scene, key.material, nymphs)
   scene.updateMatrixWorld()
-  const [, eye, reflection] = scene.children
-  assert.equal(eye.material, key.material)
-  assert.equal(reflection.material, key.material)
-  assert.deepEqual(eye.matrixWorld, reflection.matrixWorld)
-  assert.deepEqual(eye.position.toArray(), [-21, 0, 2.2])
-  assert.equal(eye.scale.x, 5.25)
-  assert.equal(eye.layers.mask, 1 << closeCity)
-  assert.equal(reflection.layers.mask, 1 << reflectedCity)
-  assert.ok(eye.castShadow && !reflection.castShadow && eye.receiveShadow && reflection.receiveShadow)
-  for (const field of ['normal', 'position', 'color', 'exposure'])
-    assert.equal(eye.geometry.attributes[field], reflection.geometry.attributes[field])
-  for (const [i, mesh] of [eye, reflection].entries()) {
+  const [, figures, ...more] = scene.children
+  assert.equal(more.length, 0)
+  assert.equal(figures.material, key.material)
+  assert.deepEqual(figures.position.toArray(), [-21, 0, 2.2])
+  assert.equal(figures.scale.x, 5.25)
+  assert.equal(figures.layers.mask, 1 << closeCity)
+  assert.ok(figures.castShadow && figures.receiveShadow)
+  {
+    const mesh = figures
     const {
       index,
       attributes: { position, color },
     } = mesh.geometry
     assert.equal(position.count, color.count)
-    assert.ok(index.count / 3 <= (i ? 7800 : 36000))
+    assert.ok(index.count / 3 <= 36000)
     const metal = (j) => color.getX(index.getX(j)) > 2.3 * color.getZ(index.getX(j))
     let gilded = 0
     for (let j = 0; j < index.count; j += 3) {

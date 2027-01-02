@@ -43,7 +43,8 @@ export const provence = {
   },
   range: {
     back: -14.9,
-    wall: -10.9,
+    // The doors beside the fireplace, seen in A47900S and A46192S together, lie here.
+    wall: -9.95,
     eave: { z: -7.05, y: 4.42 },
     ridge: { z: -10.9, y: 5.74 },
     east: -7.1,
@@ -133,9 +134,10 @@ export const provence = {
     plinth: 4.3,
     reach: 2.4,
   },
-  // Trunks along the front, from A46128S and the plan. The last two stand at
+  // Trunks along the front, from A46128S and the plan; the second to the
+  // fifth stand on their feet in A46192S and A46128S. The last two stand at
   // both edges of A45647S.
-  trees: [-19.6, -13.85, -9.7, -5.05, 0.05, 5.3, 10.2, 14.4, 18.4, 25.8, 30.2, 35.2, 40, 44.6, 49.8],
+  trees: [-19.6, -15.9, -10.45, -5.05, -0.42, 5.3, 10.2, 14.4, 18.4, 25.8, 30.2, 35.2, 40, 44.6, 49.8],
 }
 
 // Height of the banks in the court, level with its gravel along their edge.
@@ -200,7 +202,8 @@ export function provenceHit(x: number, z: number, pad: number) {
     // White bases with their chain, and the iron stand by the gate.
     if (
       box(x, z, -8.2, -5.85, -5.95, -4.8, pad * 0.6) ||
-      box(x, z, -11.03, -10.55, -1.19, -0.91, pad * 0.5)
+      box(x, z, -11.03, -10.55, -1.19, -0.91, pad * 0.5) ||
+      box(x, z, -7.42, -7.1, -1.3, -1.15, pad * 0.5)
     )
       return true
     // The wall beside the steps up to the gallery.

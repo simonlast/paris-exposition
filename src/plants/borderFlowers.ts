@@ -487,8 +487,8 @@ export function youngStandard(w: Weave) {
 // leaves to the ground and a few flowers.
 export function lowRose(w: Weave) {
   w.limp = true
-  const dark: Rgb = [0.05, 0.084, 0.036],
-    fresh: Rgb = [0.17, 0.22, 0.092],
+  const dark: Rgb = [0.036, 0.056, 0.031],
+    fresh: Rgb = [0.105, 0.132, 0.068],
     young: Rgb = [0.19, 0.13, 0.07],
     bark: Rgb = [0.12, 0.14, 0.065]
   const canes = 5 + (w.seed % 3)
@@ -662,7 +662,7 @@ function ivyLeaf(
     })
   fan(w, at, ahead, face, size, {
     rings: w.fine ? 2 : 1,
-    rim: 20,
+    rim: 15,
     form: (a, t) => {
       // Points at 0, 72 and 144 degrees either side, and a notch at the stalk.
       const step = (2 * Math.PI) / 5
@@ -688,8 +688,8 @@ function ivyLeaf(
 // every way, bend over and hang, pointed leaves, and loose heads of ten or so
 // large florets on long bare stalks. A47096S.
 export function ivyGeranium(w: Weave, heads = 0.42) {
-  const dark: Rgb = [0.034, 0.056, 0.026],
-    fresh: Rgb = [0.225, 0.25, 0.105],
+  const dark: Rgb = [0.032, 0.045, 0.022],
+    fresh: Rgb = [0.18, 0.188, 0.084],
     wire: Rgb = [0.15, 0.17, 0.085]
   const stems = 11
   for (let k = 0; k < stems; k++) {
@@ -707,7 +707,7 @@ export function ivyGeranium(w: Weave, heads = 0.42) {
       0.08 + 0.1 * flat,
     )
     if (w.coarse < 9) w.stem(path, 0.0034, 0.0016, wire, 0.6, 0.3)
-    const leaves = 19
+    const leaves = 27
     for (let i = 0; i < leaves; i++) {
       if (w.part(2, k, i) >= 1) continue
       const t = 0.12 + (0.88 * (i + 0.7 * w.rnd())) / leaves,
@@ -725,7 +725,7 @@ export function ivyGeranium(w: Weave, heads = 0.42) {
         bearing(b, 1.1)
           .add(V(w.jit(1.1) + 1.2 * at.x, 0, w.jit(1.1) + 1.2 * at.z))
           .normalize(),
-        (0.014 + 0.021 * w.rnd()) * (1.2 - 0.4 * t),
+        (0.01 + 0.0145 * w.rnd()) * (1.2 - 0.4 * t),
         // One in eighty has yellowed.
         young < 0.0125 ? [0.33, 0.27, 0.09] : mix(dark, fresh, 0.75 * young * young + 0.25 * t),
         access,
@@ -754,14 +754,14 @@ export function ivyGeranium(w: Weave, heads = 0.42) {
       0.9,
       0.6,
     )
-    const n = w.coarse > 9 ? 2 : w.coarse > 1 ? 6 : 8 + Math.floor(6 * w.rnd())
+    const n = w.coarse > 9 ? 2 : w.coarse > 1 ? 6 : 6 + Math.floor(6 * w.rnd())
     for (let i = 0; i < n; i++) {
       w.part(4, k, i)
-      const y = 1 - (1.15 * (i + 0.5)) / n,
+      const y = 1 - (0.95 * (i + 0.5)) / n,
         r = Math.sqrt(Math.max(0, 1 - y * y)),
         b = i * 2.39996 + k
       const d = V(Math.cos(b) * r, y, Math.sin(b) * r)
-      const at = top.clone().addScaledVector(d, 0.017 + 0.011 * w.rnd())
+      const at = top.clone().addScaledVector(d, 0.016 + 0.02 * w.rnd())
       if (w.fine) w.stem([top, at], 0.0008, 0.0007, wire, 0.7, 0.7)
       const face = d
         .clone()
@@ -770,7 +770,7 @@ export function ivyGeranium(w: Weave, heads = 0.42) {
       w.floret(
         at,
         face,
-        ((0.0152 + 0.004 * w.rnd()) * (w.coarse > 9 ? 1.45 : w.coarse > 1 ? 1.2 : 1)) / w.grown,
+        ((0.0165 + 0.006 * w.rnd()) * (w.coarse > 9 ? 1.45 : w.coarse > 1 ? 1.2 : 1)) / w.grown,
         pale(w, 0.34),
         0.42 + 0.58 * smooth(0.5 + 0.6 * y),
         0.7,

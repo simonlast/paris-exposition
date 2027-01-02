@@ -147,12 +147,17 @@ def fresh(n):
 
 
 fresh.turn = 0
+# Steps that fill a square evenly, however many are taken.
+EVEN = 0.7548776662466927, 0.5698402909980532
 
 
-def gather(at, P, N, thin, rays, seed=0, size=12_000_000, basis=False, say=None, placed=None):
+def gather(at, P, N, thin, rays, seed=0, size=12_000_000, basis=False, say=None, placed=None, one=None):
     """Light on points `P` that face `N`. `thin` says how much of what falls on the back shows in front:
     three colours a point, nothing for what is solid. `placed` is 1 where a point lies as the eye sees it, before
     the exported shape, and 2 where page and export agree on it, so that it lies under nothing.
+
+    `one` has for each point which number it is for and how many points of that come before it. The rays of
+    one number then fill the half sphere evenly together, which calms the light more than twice as many would.
 
     Gives the means of sky, sun by itself and sun thrown back, and how far each strays by chance.
     """
@@ -170,6 +175,14 @@ def gather(at, P, N, thin, rays, seed=0, size=12_000_000, basis=False, say=None,
     square = [np.zeros(n, 'f8') for _ in range(3)]
     moments = np.zeros((n, 2, 4, 3), 'f8') if basis else None
     who = dr.repeat(dr.arange(mi.UInt32, n), each)
+    if one is not None:
+        # Each number turns the same even set of ways by its own chance.
+        whose, before = (np.asarray(a, 'i8') for a in one)
+        own_turn = np.random.default_rng(seed).random((2, whose.max() + 1))[:, whose] if n else np.zeros((2, 0))
+        at_first = before * each * turns
+        shifts = [mi.Float(((own_turn[k] + at_first * step) % 1).astype('f4')) for k, step in enumerate(EVEN)]
+        ways = np.arange(each * turns)
+        ways = np.stack([(ways * step) % 1 for step in EVEN]).astype('f4')
     for turn in range(turns):
         rng = fresh(n * each)
         p, m, two = dr.gather(mi.Point3f, P, who), dr.gather(mi.Normal3f, N, who), dr.gather(mi.Bool, leaf, who)
@@ -178,8 +191,13 @@ def gather(at, P, N, thin, rays, seed=0, size=12_000_000, basis=False, say=None,
         m = dr.select(back, -m, m)
         w = dr.select(two, 2, 1) * dr.select(back, dr.gather(mi.Color3f, thin, who), 1)
         # Every point spreads its own rays evenly over the half sphere.
-        r = rng.next_2d()
-        r.x = (dr.arange(mi.UInt32, n * each) % each + r.x) / each
+        if one is None:
+            r = rng.next_2d()
+            r.x = (dr.arange(mi.UInt32, n * each) % each + r.x) / each
+        else:
+            nth = turn * each + dr.arange(mi.UInt32, n * each) % each
+            r = mi.Point2f(*(dr.gather(mi.Float, mi.Float(ways[k]), nth) + dr.gather(mi.Float, shifts[k], who) for k in range(2)))
+            r -= dr.floor(r)
         frame = mi.Frame3f(m)
         local = mi.warp.square_to_cosine_hemisphere(r)
         d = frame.to_world(local)

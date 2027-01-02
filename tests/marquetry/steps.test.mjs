@@ -3,12 +3,10 @@ import test from 'node:test'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import * as T from 'three'
 import { reader, readPieces } from '../../src/marquetry/file.ts'
-import { readFirst, writeFirst } from '../../src/marquetry/first.ts'
 import { blockSize, layOut, markOf, openLibrary } from '../../src/marquetry/library.ts'
 import { unpacked } from '../../src/marquetry/packed.ts'
 import { prepare } from '../../src/marquetry/ready.ts'
 import { cutShape } from '../../src/marquetry/shape.ts'
-import { mixer } from '../../src/marquetry/samples.ts'
 import { sharer, steps } from '../../src/marquetry/steps.ts'
 
 const jobs = [1, 5, 9].map((radius) => prepare(new T.IcosahedronGeometry(radius, 40)).job)
@@ -31,7 +29,7 @@ const blocks = plain
 const unpack = async (bytes) => new Uint8Array(gunzipSync(bytes))
 
 /** A library whose steps are read by `many`, as the workers do it. `spoil` changes a block that comes. */
-async function apart(many, packs, spoil = (bytes) => bytes, part = () => undefined) {
+async function apart(many, packs, spoil = (bytes) => bytes, keep = undefined) {
   const first = new Uint8Array(
     Buffer.concat(laid.begin(blocks.map((some) => some.map((b) => b.length)))),
   )
@@ -47,43 +45,43 @@ async function apart(many, packs, spoil = (bytes) => bytes, part = () => undefin
     }),
   })
   const waiting = new Map()
-  const asked = []
+  const asked = [],
+    sent = []
   let under = 0
-  const over = [],
-    mixed = []
   const readers = Array.from({ length: many }, () => {
     const obey = steps({
       async tell(need) {
         if ('read' in need) return void under--
-        if ('over' in need) return void over.push(need.over)
         if ('broken' in need) return library.broken(...need.broken)
         asked.push(need)
-        if ('part' in need) return obey({ got: need.need, bytes: await part(need.part) })
         const bytes =
           'head' in need
             ? new Uint8Array(library.at(need.head).head.buffer)
             : 'block' in need
               ? await library.block(need.file, need.block)
               : await library.at(need.where).source(need.from, need.to)
-        obey({ got: need.need, bytes: spoil(bytes) })
+        // A port gives a copy.
+        const copy = structuredClone(spoil(bytes))
+        if (!('head' in need)) sent.push(copy)
+        obey({ got: need.need, bytes: copy })
       },
       give: (id, read) => waiting.get(id)(read?.pieces),
-      mixed: (shape, step, mix) => mixed.push([shape, step, mix]),
       unpack,
       blocks: (file) => !!blocks[file]?.length,
       packs,
+      keep,
     })
     return obey
   })
-  const readerOf = sharer(many, (where) => library.at(where).head)
+  const share = sharer(many)
   let ids = 0
-  const read = (where, step, shape = where[0]) =>
+  const read = (where, step) =>
     new Promise((done) => {
       under++
-      waiting.set(ids, done)
-      readers[readerOf(where, step)]({ read: ids++, shape, where, step })
+      waiting.set(ids, (pieces) => (share.done(where), done(pieces)))
+      readers[share.give(where)]({ read: ids++, where, step })
     })
-  return { library, readers, readerOf, read, over, mixed, asked, under: () => under }
+  return { library, readers, read, asked, sent, under: () => under }
 }
 const stepsOf = ({ library }) =>
   library.all().flatMap((where) => {
@@ -118,22 +116,21 @@ for (const packs of [false, true])
     assert.equal(all.under(), 0)
   })
 
-test('A large shape is shared out, and each step goes with one that it is written against', async () => {
-  const { library } = await apart(1, false)
-  for (const where of library.all()) {
-    const { head } = library.at(where)
-    const { begin, step } = readPieces(head)
-    const readerOf = sharer(3, () => head)
-    const many = [0, 0, 0]
-    for (let s = 0; s < begin.length - 1; s++) many[readerOf(where, s)]++
-    if (begin.length > 200) assert.ok(Math.min(...many) > 0.1 * begin.length, many.join())
-    for (let s = 24; s < begin.length - 1; s++) {
-      const under = []
-      for (let t = 0; t < s; t++)
-        if (step.slice(begin[t], begin[t + 1]).includes(s)) under.push(readerOf(where, t))
-      if (under.length) assert.ok(under.includes(readerOf(where, s)))
-    }
-  }
+test('A shape stays with one reader, whoever has least to do gets the next, and an old one goes anew', () => {
+  const { give, done } = sharer(3, 50)
+  assert.deepEqual([give([1]), give([1]), give([2]), give([3]), give([4])], [0, 0, 1, 2, 1])
+  // The first reader is through, but what it began stays there.
+  done([1], 2)
+  assert.equal(give([2]), 1)
+  assert.equal(give([5]), 0)
+  assert.equal(give([1], 60), 0)
+  // The second shape still waits, the third doesn't.
+  done([3])
+  assert.equal(give([2]), 1)
+  assert.equal(give([6]), 2)
+  done([1], 60)
+  done([5])
+  assert.equal(give([3]), 0)
 })
 
 test('Steps read early are handed over when they are asked for, each once', async () => {
@@ -159,84 +156,28 @@ test('A block that came broken is fetched anew by whoever asks again', async () 
   assert.ok(again.every(Boolean))
 })
 
-test('Every reader of a shape knows what its corners mix', async () => {
-  const all = await apart(3, false)
-  // The largest is shared out, and so all of them have to hear.
-  const where = all.library.all().at(-1)
-  const readers = all.readerOf.all(where).map((i) => all.readers[i])
-  assert.ok(readers.length > 1)
-  const { head, source } = all.library.at(where)
-  const { stride, begin } = readPieces(head)
-  const layout = {
-    fields: [
-      { name: 'position', word: 0, type: 'float', one: 1 },
-      { name: 'normal', word: 0, type: 'float', one: 1 },
-    ],
+test('What was read stays, but of the blocks it was in only a quarter as much', async () => {
+  const size = plain.slice(1, -1).reduce((sum, { length }) => sum + length, 0)
+  const all = await apart(1, true, undefined, size)
+  const wanted = stepsOf(all)
+  const blocksAsked = async () => {
+    const from = all.asked.length
+    for (const { where, step } of wanted) assert.ok(await all.read(where, step))
+    return all.asked.slice(from).filter((need) => 'block' in need)
   }
-  const sampled = { many: 40, size: [1, 1, 1] }
-  const ways = Float32Array.from({ length: 120 }, (_, i) => Math.sin(i * i))
-  const places = { level: 0, patches: [0], places: ways.map((v) => 9 * v), ways, space: 3 }
-  const known = mixer(sampled, layout)
-  const none = known.mix
-  for (const tell of readers) tell({ shape: 7, at: where, sampled, layout })
-  const readOf = reader()
-  const right = readOf(readPieces(head), source)
-  const wanted = [0, 5, begin.length - 2]
-  const mixes = async (step) => (await right(step)).map(({ rows }) => none(rows, stride))
-  // Before it knows any, each says that there is no mix.
-  for (const step of wanted)
-    assert.deepEqual(
-      (await all.read(where, step, 7)).map(({ mix }) => mix),
-      await mixes(step),
-    )
-  known.learn(places)
-  for (const tell of readers) tell({ shape: 7, learn: places, name: 'all' })
-  for (const step of wanted) {
-    const now = (await all.read(where, step, 7)).map(({ mix }) => mix)
-    assert.deepEqual(now, await mixes(step))
-    assert.ok(now[0].some((v) => v))
-  }
-  // Pieces that are on the card are looked through again.
-  for (const step of wanted) all.readers[all.readerOf(where, step)]({ shape: 7, again: [step] })
-  for (const tell of readers) tell({ shape: 7, over: 3 })
-  while (all.over.length < readers.length) await new Promise((done) => setTimeout(done, 5))
-  assert.equal(all.mixed.length, wanted.length)
-  for (const [shape, step, mix] of all.mixed) {
-    assert.equal(shape, 7)
-    assert.deepEqual(
-      [...mix],
-      (await mixes(step)).flatMap((one) => [...one]),
-    )
-  }
-  // The same shape under another name has none.
-  assert.equal((await all.read(where, 0, 8))[0].mix, undefined)
+  const once = await blocksAsked()
+  const each = new Set(once.map(({ file, block }) => `${file} ${block}`)).size
+  // Neighbours lie together, so few are needed again after a while.
+  assert.ok(once.length < 1.5 * each, `${once.length} for ${each}`)
+  // All of them would fit.
+  assert.ok((await blocksAsked()).length > each / 4)
 })
 
-test('What the first view needs comes from its one file, and else from the library', async () => {
-  const pieces = (got) => got.map(({ rows, corner }) => [Buffer.from(rows), Buffer.from(corner)])
-  const right = await apart(1, false)
-  const { library } = right
-  const where = library.all().at(-1)
-  const { head, source } = library.at(where)
-  const { at, begin } = readPieces(head)
-  const wanted = [...begin.keys()]
-    .slice(0, -1)
-    .filter((s) => library.blocksOf(where, at[begin[s]], at[begin[s + 1]]).length)
-  assert.ok(wanted.length > 20)
-  const some = new Map([[where[0], wanted]])
-  const cuttings = []
-  for (const step of wanted.toReversed())
-    cuttings.push({ where: where[0], step, bytes: await source(at[begin[step]], at[begin[step + 1]]) })
-  const file = writeFirst(some, cuttings, (bytes) => gzipSync(bytes))
-  for (const breaks of [false, true]) {
-    const all = await readFirst(new Blob([breaks ? file.slice(0, file.length / 2) : file]).stream())
-    const mine = await apart(2, false, undefined, all.part)
-    for (const one of mine.readers) one({ first: all })
-    for (const step of wanted)
-      assert.deepEqual(pieces(await mine.read(where, step)), pieces(await right.read(where, step)))
-    assert.equal(
-      mine.asked.some((need) => 'block' in need),
-      breaks,
-    )
-  }
+test('What came over the line is let go of as soon as it is read', async () => {
+  const all = await apart(2, true)
+  const steps = stepsOf(all)
+  // Two readers may wait for the same block, which the library then asks for once.
+  assert.ok((await Promise.all(steps.map(({ where, step }) => all.read(where, step)))).every(Boolean))
+  assert.ok(all.sent.length > 10)
+  assert.ok(all.sent.every(({ buffer }) => buffer.detached))
 })

@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import { fountains, opening } from '../src/places/honour/screen.ts'
 import { honour } from '../src/places/honour/honour.ts'
 import { group, flush } from '../src/kit/kit.ts'
 import {
@@ -144,4 +145,43 @@ test('Porte d’honneur post tops from both ends and both fixed lenses', () => {
     2560,
     1900,
   )
+})
+
+// Openings that touch each other or the edge of the plate would be filled without a word.
+test('both faces of the screens are the plate less its openings', () => {
+  const corners = (sides) => {
+    const g = fountains(sides)
+    const p = (g.index ? g.toNonIndexed() : g).attributes.position
+    return Array.from({ length: p.count }, (_, i) => [p.getX(i), p.getY(i), p.getZ(i)])
+  }
+  const threes = (list) =>
+    Array.from({ length: list.length / 3 }, (_, i) => list.slice(3 * i, 3 * i + 3))
+  const [fronts, sides] = [threes(corners(false)), threes(corners(true))]
+  const { half, foot, head } = opening
+  for (const [z, rim, edges] of [
+    [0.1, 0, sides],
+    [-0.1, 0.03, fronts],
+  ]) {
+    const on = (corner) => Math.abs(corner[2] - z) < 1e-4
+    const face = fronts
+      .filter(
+        (t) =>
+          t.every(on) && t.every(([x, y]) => Math.abs(x) <= half + rim + 1e-4 && y > foot - rim - 1e-4),
+      )
+      .reduce(
+        (sum, [a, b, c]) => sum + ((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2,
+        0,
+      )
+    // The edge that each side shares with the face runs round an opening.
+    const holes = edges
+      .filter((t) => t.filter(on).length === 2)
+      .reduce((sum, t) => {
+        const from = t.findIndex((corner) => !on(corner))
+        const [a, b] = [t[(from + 1) % 3], t[(from + 2) % 3]]
+        return sum + (a[0] * b[1] - b[0] * a[1]) / 2
+      }, 0)
+    const plate = 2 * (half + rim) * (head - foot + 2 * rim)
+    assert.ok(Math.abs(holes) > 15, `openings ${holes}`)
+    assert.ok(Math.abs(Math.abs(face) - (plate - Math.abs(holes))) < 0.02, `${face} ${plate} ${holes}`)
+  }
 })

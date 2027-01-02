@@ -24,7 +24,9 @@ test('A45572S · the chairs bear on the landing and the post on the ground', () 
     }
   }
   // The folding chairs are drawn whole, with their feet at the origin.
-  const chairs = scene.children.filter((m) => m.isInstancedMesh && m.geometry.type === 'BufferGeometry')
+  const chairs = scene.children.filter(
+    (m) => m.isInstancedMesh && m.castShadow && m.geometry.type === 'BufferGeometry',
+  )
   for (const [x, z] of southSeats) {
     const on = chairs.flatMap((mesh) => {
       mesh.geometry.computeBoundingBox()

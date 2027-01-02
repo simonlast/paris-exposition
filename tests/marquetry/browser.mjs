@@ -20,6 +20,8 @@ export const openBrowser = () =>
           '--enable-unsafe-webgpu',
           '--enable-features=Vulkan',
           '--use-webgpu-adapter=swiftshader',
+          // As many pictures a stage as a Mac has, 48. They are rounded down to 16 otherwise.
+          '--disable-dawn-features=tiered_adapter_limits',
         ],
   })
 

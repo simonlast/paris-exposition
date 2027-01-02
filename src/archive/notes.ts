@@ -1,4 +1,4 @@
-import { el, escape, icon } from '../app/icons'
+import { el, escape } from './icons'
 import { findMatch } from './matches'
 import { sources, type Source } from './sources'
 import { arrive } from '../loading/arrive.ts'
@@ -112,10 +112,7 @@ export function notes({ follow, moved }: { follow: (id: string) => void; moved: 
       .catch(() => '<p>The notes could not load.</p>')
       .then((html) => {
         if (panel.dataset.photo !== s.id) return
-        const back = history.state?.followed
-          ? `<button id="backNotes" class="quiet" aria-label="Back">${icon('ChevronLeft', 22)}</button>`
-          : ''
-        panel.innerHTML = back + html
+        panel.innerHTML = html
         panel.scrollTop = place
         place = 0
       })
@@ -131,7 +128,6 @@ export function notes({ follow, moved }: { follow: (id: string) => void; moved: 
   }
   panel.onclick = (e) => {
     const target = e.target as Element
-    if (target.closest('#backNotes')) return history.back()
     const link = target.closest<HTMLElement>('.mention[data-photo]')
     // With a modifier key the browser opens the address itself.
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return

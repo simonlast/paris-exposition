@@ -16,7 +16,6 @@ async function read({ url, has }: Ask) {
   const response = await fetch(url, { priority: 'low' })
   if (!response.ok) throw Error(`${response.status} for ${url}`)
   const kept = (await response.json()) as Kept
-  post({ answers: answersOf(kept) })
   const text = reader(kept),
     known = new Set(has)
   for (const name of Object.keys(kept.shaders)) {
@@ -24,6 +23,8 @@ async function read({ url, has }: Ask) {
     await pause()
     post({ name, text: text(name)! })
   }
+  // Whoever has an answer looks for the texts that it names.
+  post({ answers: answersOf(kept) })
   post({ ahead: kept.ahead })
 }
 self.onmessage = ({ data }: MessageEvent<Ask>) =>

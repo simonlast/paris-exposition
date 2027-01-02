@@ -15,18 +15,29 @@ export const sites: [x: number, z: number, top: number, width: number, vessel: V
   [-7.34, -13.94, 2.33, 0.74, 'side'],
   [-7.34, -15.82, 2.24, 0.71, 'side'],
   [-7.34, -24.3, 2.32, 0.7, 'side'],
+  [-7.9, -11.1, 2.45, 0.8, 'side'],
 ]
 
-// The trunks behind the right shoulder on A45534, at their places on plan VII.
-// Those beside the hall are kept low, the row behind them is grown.
+// Laurels grown as loose pillars, in crates like the rest along the gallery. A45536 and A46152S
+// together place them.
+export const pillars: typeof sites = [
+  [-7.34, -18.87, 2.7, 0.75, 'side'],
+  [-7.34, -20.1, 2.85, 0.6, 'side'],
+]
+
+// The trunks behind the right shoulder on A45534, at their places on plan VII. A45525 and
+// A45534 look at them from two sides and agree: the one at the shoulder reached 12.5 m, with
+// a clear stem of four metres, and the row farther from the hall was lower than it. Six of them were
+// sized and turned together, with the leaves neighbours leave out, until they cover the crowns of
+// A45534. Many answers fit alike, so the single heights are inferred.
 export const britishTrees = [
-  { x: -40, z: -98.3, height: 7.54, width: 0.94, angle: 4.09 },
-  { x: -47.3, z: -97.3, height: 8.95, width: 1.11, angle: 3.94 },
-  { x: -61, z: -95.4, height: 10.65, width: 0.96, angle: 0.78 },
-  { x: -40.4, z: -106.3, height: 12.74, width: 0.89, angle: 2.46 },
-  { x: -47.8, z: -105.4, height: 14.88, width: 0.88, angle: 1.09 },
-  { x: -55.3, z: -104.4, height: 14.72, width: 1, angle: 4.27 },
-  { x: -62.4, z: -103.6, height: 14.5, width: 0.95, angle: 1.72 },
+  { x: -40, z: -98.3, height: 13.1, width: 0.43, angle: 0.33, high: true },
+  { x: -47.3, z: -97.3, height: 14.9, width: 0.57, angle: 1.86, high: true },
+  { x: -61, z: -95.4, height: 12.4, width: 0.66, angle: 0.78, high: true },
+  { x: -40.4, z: -106.3, height: 9, width: 1.11, angle: 4.77, round: true },
+  { x: -47.8, z: -105.4, height: 11.1, width: 0.43, angle: 3.95 },
+  { x: -55.3, z: -104.4, height: 11.5, width: 0.85, angle: 5.69 },
+  { x: -62.4, z: -103.6, height: 15.1, width: 0.64, angle: 4.57 },
 ]
 
 export const chairs = [
@@ -50,6 +61,13 @@ export const chairs = [
   [-8.83, -2.37, 102, 1],
   [-8.845, -1.19, 104, 0],
   [-8.84, -0.534, 88, 0],
+  // The close row that runs on along the gallery in A46152S.
+  ...Array.from({ length: 13 }, (_, i) => [
+    -8.62 + 0.05 * Math.sin(5 * i),
+    -12.2 - 0.52 * i - 0.05 * Math.sin(3 * i),
+    90 + 9 * Math.sin(4.3 * i),
+    1,
+  ]),
 ]
 export const lampSite = { x: -5.181, z: 12.9, shaft: 0.022 }
 export const mastSite = { x: 7.57, z: 10.4 }
@@ -66,7 +84,7 @@ function obstacle(side: number, depth: number, radius: number) {
     radius,
   }
 }
-export const britishPots = sites.map(([x, z, , , vessel]) =>
+export const britishPots = [...sites, ...pillars].map(([x, z, , , vessel]) =>
   obstacle(x, z, vessel === 'blue' ? 0.41 : 0.39),
 )
 

@@ -33,6 +33,34 @@ export async function draw(canvas, shot) {
     const beds = await import('/src/plants/flowerBeds.ts')
     beds[shot.bed](...(shot.args ?? []))
   }
+  // `garden` (or several `gardens`) and `wood` name exported functions, as [module, name]:
+  // those that grow plants and one that takes a Form.
+  for (const [module, name] of shot.gardens ?? (shot.garden ? [shot.garden] : []))
+    (await import(/* @vite-ignore */ module))[name]()
+  if (shot.wood) {
+    const { Form } = await import('/src/places/cours/form.ts')
+    const form = new Form(80)
+    ;(await import(/* @vite-ignore */ shot.wood[0]))[shot.wood[1]](form)
+    for (const finish of form.parts.keys()) {
+      const { geometry, matrix } = form.geometry(finish)
+      // Colours are stored as square roots.
+      const { color } = geometry.attributes
+      color.array.forEach((v, i) => (color.array[i] = (v * v) / 255))
+      const mesh = new T.Mesh(geometry, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }))
+      mesh.applyMatrix4(matrix)
+      mesh.castShadow = mesh.receiveShadow = true
+      scene.add(mesh)
+    }
+  }
+  // Plain walls behind the plants, as [x, y, z, width, height, depth].
+  for (const [x, y, z, w, h, d] of shot.walls ?? []) {
+    const wall = new T.Mesh(
+      new T.BoxGeometry(w, h, d).translate(x, y, z),
+      new T.MeshStandardMaterial({ color: 0xcfc3ab, roughness: 1 }),
+    )
+    wall.castShadow = wall.receiveShadow = true
+    scene.add(wall)
+  }
   for (const [kind, plants] of Object.entries(shot.plants ?? {})) grow(kind, plants)
   const show = plantBedding(scene, { value: 0 })
   const camera = new T.PerspectiveCamera(shot.fov ?? 35, w / h, 0.03, 200)
@@ -43,9 +71,11 @@ export async function draw(canvas, shot) {
   show(camera.position)
   scene.traverse((o) => {
     if (!o.isInstancedMesh) return
-    const level = ['', 'middle', 'distant', 'far'].findIndex((n) => n && o.name.endsWith('· ' + n))
+    // The sketch for the view from the air stands in the same place.
+    const names = ['fine', '', 'middle', 'distant', 'far', 'far from the air']
+    const level = names.indexOf(o.name.split(' · ')[2] ?? '')
     if (shot.level !== undefined) {
-      o.visible = Math.max(0, level) === shot.level
+      o.visible = level === shot.level || /within reach/.test(o.name)
       if (o.visible) o.layers.enable(closeCity)
     }
     o.castShadow = o.visible

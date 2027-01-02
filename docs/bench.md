@@ -94,10 +94,10 @@ Simon, 23 December 2026: "Once the render is shown to fully work and it's clearl
 
 A bar that is missed is named with its number.
 
-Then the old renderer goes. Simon, 23 December 2026: "once it's fully validated, we could just drop the old renderer completely and just focus on making the new one the single path." Two things have to stay possible without it:
+The old renderer went on 31 December 2026. Simon, 23 December 2026: "once it's fully validated, we could just drop the old renderer completely and just focus on making the new one the single path." What became of the two things that had to stay possible without it:
 
-- **Time against the old one.** The last commit that holds both gets the tag line `last with both` in [bench.json](bench.json). Milliseconds of hosted Macs can't be carried from one machine to another, so later runs draw that commit beside the new one, on the same Mac. Its timings and pictures are kept as well.
-- **Full detail.** Today the slow reference is drawn by the old renderer. Before it goes, Marquetry needs a way to draw everything at its finest, nothing left out or simplified, and that has to match the old reference at every place.
+- **Time against the old one.** The last commit that holds both is de78fc8e8, release 55.88, where `?core=old` shows the old way. Milliseconds of hosted Macs can't be carried from one machine to another, so later runs draw that commit beside the new one, on the same Mac. Its timings and pictures are kept as well.
+- **Full detail.** The slow reference is drawn by a build without Marquetry, which leaves nothing out and simplifies nothing but some plants. So it is still there, on WebGL.
 
 After it ships, [the log](history/log/2026-12-22-proof-of-the-renderer.md) keeps a ranked list of what costs most, from `proof.mjs cost`, and the next attempt takes the first line.
 

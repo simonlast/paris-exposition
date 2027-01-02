@@ -37,7 +37,9 @@ export const post = 0.235 // half its width
 export const bays = [-1, 0, 1].map((k) => 0.116 + 2.797 * k)
 export const windows = [-1, 0, 1].map((k) => 0.154 + 2.802 * k)
 export const pilasters = [-4.28, -1.3, 1.5, 4.29]
-export const beasts = { north: 5.915, south: -5.83 }
+// The southern panel has less room: from the pilaster to just before the corner.
+export const beasts = { north: 5.915, south: -5.745 }
+export const beastHalf = { north: 1.33, south: 1.27 }
 export const wingPanel = 9.965
 export const steps = { half: 5.3, edge: -7.45, tread: 0.32, count: 4 }
 export const vases: [x: number, z: number, y: number][] = [
@@ -65,7 +67,15 @@ export function asieHit(px: number, pz: number, pad: number) {
 }
 // Where the casts of tools/asie.py stand: plate metres, foot and the bearing of
 // the wall. The fret alone fills the walls whose own reliefs are not legible.
-type Cast = { cast: string; u: number; v: number; y: number; bearing: number; mirrored?: boolean }
+type Cast = {
+  cast: string
+  u: number
+  v: number
+  y: number
+  bearing: number
+  mirrored?: boolean
+  wide?: number
+}
 const f: number = heights.field[0]
 const east = (cast: string, x: number, u: number, y = f): Cast => ({
   cast,
@@ -77,7 +87,7 @@ const east = (cast: string, x: number, u: number, y = f): Cast => ({
 const ridge = { out: 0.15, mid: 0.16, foot: 6.83, dragon: 1.508, beast: 3.665 }
 export const casts: Cast[] = [
   east('beast', asie.front, beasts.north),
-  east('beast-south', asie.front, beasts.south),
+  { ...east('beast-south', asie.front, beasts.south), wide: beastHalf.south / beastHalf.north },
   // The ridge of the porch: a sun between two dragons, a beast at each end (tools/dragons.py).
   east('ridge-sun', asie.front + ridge.out, ridge.mid, ridge.foot),
   ...[false, true].flatMap((mirrored) =>
@@ -99,6 +109,13 @@ export const casts: Cast[] = [
     east('fret', asie.wing, s * 7.86),
     east('fret-mid', asie.wing, s * 12.27),
   ]),
-  { cast: 'fret-wide', u: -10.3, v: asie.north, y: f, bearing: 180 },
-  { cast: 'fret-wide', u: -10.3, v: asie.south, y: f, bearing: 0 },
+  // Round the northern corner A46141S shows, faint in the shade, the same beast two repeats of the
+  // fret along. The southern return is its mirror, as on the front.
+  ...(['fret-left', 'beast', 'fret-right'] as const).flatMap((cast, i) => {
+    const u = -10.3 - [-1.469, 0.192, 1.661][i]
+    return [
+      { cast, u, v: asie.north, y: f, bearing: 180 },
+      { cast, u, v: asie.south, y: f, bearing: 0, mirrored: true },
+    ]
+  }),
 ]

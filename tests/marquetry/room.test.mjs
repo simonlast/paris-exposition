@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { roomIn } from '../../src/marquetry/room.ts'
+import { across } from '../../src/marquetry/sheet.ts'
 
-const [part, across] = [8, 4096]
+const part = 8
 function dice(seed) {
   return () => (seed = (seed * 48271) % 2147483647) / 2147483647
 }
@@ -49,23 +50,23 @@ function filled(rows, turns) {
 }
 
 test('Nothing lies on another, and all is free again in the end', () => {
-  const { room, steps } = filled(40, 4000)
-  assert.equal(room.rows(), 40)
+  const { room, steps } = filled(20, 4000)
+  assert.equal(room.rows(), 20)
   for (const step of steps) for (const one of step) room.give(...one)
-  assert.equal(room.take(40 * across), 0)
+  assert.equal(room.take(20 * across), 0)
   assert.equal(room.take(1), undefined)
-  room.give(0, 40 * across)
+  room.give(0, 20 * across)
   assert.equal(room.take(9), 0)
 })
 test('Nearly all of the room is used, also where some are longer than a row', () => {
-  const { least, tries, longs } = filled(1024, 20000)
+  const { least, tries, longs } = filled(512, 20000)
   assert.ok(least > 0.9, `${least}`)
   // Each step that comes has about one other go, and a long one no more than a few.
   assert.ok(tries < 1.2, `${tries}`)
   assert.ok(longs < 8 * 800, `${longs}`)
 })
 test('The shortest run that holds a piece is taken', () => {
-  const room = roomIn(2)
+  const room = roomIn(1)
   const all = [100, 30, 200, 10, 60].map((parts) => [room.take(part * parts), part * parts])
   room.give(...all[0])
   room.give(...all[2])
@@ -74,5 +75,5 @@ test('The shortest run that holds a piece is taken', () => {
   assert.equal(room.take(part * 90), all[0][0])
   assert.equal(room.take(part * 11), all[2][0])
   assert.equal(room.take(part * 200), all[4][0])
-  assert.equal(room.rows(), 2)
+  assert.equal(room.rows(), 1)
 })

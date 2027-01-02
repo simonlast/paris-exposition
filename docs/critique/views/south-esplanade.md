@@ -448,6 +448,74 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 3 · light 2 · beauty
 
 **Next:** The laurel's leaves are too large and spiky. The photograph's are small, blunt and dense.
 
+## A47065X
+
+**Sèvres · The garden and the wine tower** · matters 5 of 5
+
+| Photograph |  |
+|---||
+| <img src="../../public/photos/thumbs/A47065X.webp" width="300" alt="Photograph A47065X"> |  |
+| Outline score |  |
+
+**release 29, round 1: 2.5 of 4 off**
+
+layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. Smooth, cloudy grey stone; the photograph's is bright, grainy and jointed
+2. The pool rim is smeared violet-blue without joints; the photograph has small separate blue-green glazed tiles and a pale stone strip inside
+3. A leafy bush, a blue jar and a third urn fill the left edge where the photograph is open
+4. The urns' crown is a squat stepped pyramid of scrolls; the photograph has a tall central stem, two high upright lobes and small low outer ones. The ribs below shimmer
+5. The hall front: a puffy figure on a brown hole in a heavy frame instead of shallow crisp relief on the wall's own stone; the round fluted columns beside the door are a flat striped wall; the vase in the doorway is missing
+6. The ground is marble crazy paving with patches; the photograph has pale even gravel
+7. The fountain's basin is a small bowl under flowers; the photograph has a broad straight-sided green trough
+8. At the right a stepped pier with a sagging roll stands for a low curved jointed bench; the flagpole is missing
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Tower with belvederes | fail | fail | the cornices break into dotted white lines |
+| Great urns on their piers | fail | fail | the crown is a squat stepped pyramid |
+| Clipped balls and yew cones | fail | fail | comb-like brown bars on the kerb, flat leaves in the corner |
+| Pool rim of blue tiles | fail | fail | smeared streaks without joints |
+| Fountain and red flowers | fail | fail | small round bowl; thick wire outlines for faint incised figures |
+| Hall front, medallion and vase | fail | fail | a soap-like figure in a heavy oval frame |
+
+**release 35, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 3 · materials 2.5 · planting 1.5 · light 1.5 · beauty 1.5
+
+1. The medallion is a melted figure on brown ground, and the stone beast like soap
+2. The urns are embossed evenly all over, and their scrolls are heavy. The plate shows them nearly plain
+3. The figures on the fountain are drawn like wire
+4. Brown stains like the teeth of a comb run down the kerb, and the piers have saw-toothed edges
+5. The paving is a crazy pattern where the plate shows plain pale ground
+6. A bush and a large blue jar stand near at the left, and the flagpole is missing
+
+**release 39, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+
+1. Stone and sky are nearly without colour, so the day is overcast, where the photograph is warm
+2. The front of the hall has broad columns with joints like bricks. The photograph has fine, upright flutes, which release 35 had
+3. The medallion is harsh and black-edged, and the ram like soap
+4. The urns are densely carved, where the photograph shows them nearly plain
+5. The paving is strongly patterned and near burnt white. The photograph has pale, even ground
+6. The rim of the pool is too regular, and dark comb marks sit on its wall
+7. The plaster of the tower is smooth and its windows blank
+8. The flagpole is missing
+
+**release 42, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The front of the hall is now a flat wall of thin ribs like corrugated sheet. The photograph has broad, swelling shafts beside the door with fine flutes cut into them: it needs both
+2. The paving and the wall with the medallion burn to flat white
+3. The bouquet on the fountain stands too tall, with one flower floating above it; in the photograph it is a low, wide mass
+4. The medallion has a heavy black outline and a faceless, soapy figure, and the animal is smooth clay
+5. The urns carry a strong fluted band and scales, and the pots a zigzag, that the photograph does not show
+6. The flagpole and the vase in the dark doorway are missing
+
+**Next:** The front of the hall needs two things at once: broad, swelling shafts, and fine, upright flutes cut into them. 39 has the shafts but joints like bricks. 42 has fine ribs, but on a flat wall, like corrugated sheet.
+
 ## A47066
 
 **Sèvres · The fountain and the east hall** · matters 5 of 5
@@ -514,73 +582,6 @@ layout 1 · shape 2.5 · art 3 · materials 3 · planting 1.5 · light 2 · beau
 6. A brown strip lies on the ground by the chains without reason, and the board over the door is a pale smudge
 
 **Next:** The flutes beside the door are three fat ribs of brick. The photograph has many narrow, upright reeds. Release 29 had them.
-
-## A47087S
-
-**Sèvres · The fountain, looking to the bridge** · matters 5 of 5
-
-| Photograph |  |
-|---||
-| <img src="../../public/photos/thumbs/A47087S.webp" width="300" alt="Photograph A47087S"> |  |
-| Outline score |  |
-
-**release 29, round 1: 3 of 4 off**
-
-layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 1.5
-
-1. The urn's crown is thin scrolls with bullseye spirals standing apart round a smooth cylinder; the photograph has broad, heavy, drooping lobes packed round a rough finial
-2. The bowl is buried under ivy leaves and dozens of red heads; the photograph shows a tall straight grey-green drum, fully exposed, with about a dozen heads above the rim and a round spout
-3. The fountain's figures are dark wire lines of one width; the photograph has shallow carving with modelled bodies. Its copings and cascade are pale stone, ours thick striped green rolls
-4. The medallion is melted with ochre cut-outs, and the wall has few broad soft flutes for many narrow ones
-5. The gate pillars have saw-toothed edges, and the shadow under the eave breaks into steps
-6. The sculpture by the pool is a smooth pebble on a tall double plinth; the photograph has a broad low angular mass that fills its slab
-7. The pointed conifer by the flagpole is missing; the tubs have a zigzag where the photograph's are plain; the yew is rounded, not a flat-topped taper
-8. The bed is a dense maroon carpet; the photograph's plants are loose and leggy
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Great urn | fail | fail | thin scrolls stand apart round a cylinder |
-| Flowers in the bowl | fail | fail | the bowl is buried |
-| Stepped walls and basin | fail | fail | wire lines on flat blocks |
-| Bridge and pavilions behind | fail | fail | saw-toothed pillars |
-| Hall wall, medallion and vase | fail | fail | melted bodies, a blob face |
-| Yew, clipped balls and pool | fail | fail | a creased pebble on a double plinth |
-
-**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
-
-1. The day is grey and drab, and the hall wall a dead grey brown. The plate is bright, with soft light on nearly white walls
-2. The scrolls and the scale pattern of the great urn are far bolder than on the plate
-3. The drawing on the fountain walls is heavy like wire, and glints on the steps look like plastic
-4. Leaves and blooms spill over and hide the bowl. The plate has upright geraniums over a bowl in full view
-5. The hedge stops and leaves a gap to the road, and the slim conical yew by the pole is missing
-6. The medallion is soft, with a cartoon face
-
-**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 1.5 · light 3 · beauty 2.5
-
-1. The hall lies in dead, even grey beside bright paving, under a drained sky
-2. The flutes of the hall are a few broad lobes with the joints of bricks. The photograph has narrow, upright ribs, and release 29 had them
-3. The bowl is smooth as plastic, and the cascade glints like chrome
-4. The relief on the great urn reads as speckled print
-5. The posts of the chain have saw-toothed edges
-6. The border round the fountain is one dense, solid mass
-
-**release 39, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
-
-1. The picture is bleached: fountain, piers and paving sit near blank white under a pale sky, and sun and shade on the stone hardly differ
-2. The flutes of the hall are a few giant columns of brick. The photograph has narrow, upright flutes, which release 29 had
-3. The shadow under the eave is a saw
-4. The bowl is like streaked, polished metal with a toy-like white spout
-5. The figures on the walls look drawn with a pen, and the relief is like soap
-6. The walls of the pavilion behind are flat and blank
-7. The clipped balls are dark and murky
-
-**Next:** The picture is bleached: fountain, piers and paving sit near blank white under a pale sky, and sun and shade on the stone hardly differ.
 
 ## A47088S
 
@@ -804,7 +805,7 @@ layout 3 · shape 2.5 · art 3 · materials 3 · planting 2.5 · light 2 · beau
 5. The light on the path is separate oval spots; the photograph has broad joined patches in front
 6. Shadows run down the wall of the shed as streaks, and a hard raised kerb crosses the forecourt
 
-**Next:** The crown of the tree at the left swings too far right and covers the tower.
+**Next:** The bronzes on the posts are smooth and dark. The photograph has a smaller, irregular load held up by raised arms.
 
 ## A47970
 
@@ -953,127 +954,6 @@ layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · be
 8. At the right edge stands a tower that the photograph does not show
 
 **Next:** The east side of the avenue is a flat, pale grey. In the photograph it lies nearly black in the shade.
-
-## A45520S
-
-**Nymphéas garden · On the axis** · matters 4 of 5
-
-| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
-|---|---|---|---|---|---|
-| <img src="../../public/photos/thumbs/A45520S.webp" width="300" alt="Photograph A45520S"> | <img src="../../docs/critique/pictures/A45520S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A45520S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A45520S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A45520S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A45520S/release-17.webp" width="300" alt="Scene, release-17"> |
-| Outline score | 34 | 34 | 34 | 34 | 34 |
-
-**release 11, first look: 2.5 of 4 off**
-
-1. The marble is wrong. The photograph has warm pink stone with short, sharp white veins. The scene has dark brown stone with soft grey smears.
-2. The seated figures have round, blank heads and tube arms. In the photograph they are modelled children.
-3. The round step is too large and too high, and a second kerb runs in front of it. The photograph has one low pale step on pale ground, and a flower stand on the axis where the scene has a green fountain.
-
-**release 12, round 1: 3 of 4 off**
-
-layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
-
-1. The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
-2. The arches are thin panels with boxes that hang into the openings. The plate has solid stepped masonry with a smooth curved reveal, and dark glittering beaded blocks down the inner flanks.
-3. The four bronzes are snouted, faceless mannequins, and the large left one faces the wrong way. The plate has crouching figures with bowed heads and modelled backs.
-4. The giant urns have vertical seams, dents, beaded rims and fluted bowls. The plate has plain drums with fine courses, a smooth bowl and a tight crown of tall drooping forms.
-5. The centre is a green fountain. The plate has a lettered tablet with a heaped bowl of flowers, swagged chains between plain posts, dark hedges, cone-shaped evergreens, blue globes in the small arches and a flagpole at the right.
-6. A granite kerb with grey road crosses the foreground; the plate has one pale sandy surface up to the step. The beds are sparse poles with loose leaf chips, where the plate has dense banks with many small pale flowers.
-
-| Up close | Real | Accurate | Worst detail |
-|---|---|---|---|
-| Left arch and its bronze | fail | fail | A bulb head with a snout, turned the wrong way, and crates hanging inside the arch |
-| Giant urn with figures | fail | fail | Seams, dents, beads and flutes that the plate does not show |
-| Right arches | fail | fail | Marble like rusty sheet metal |
-| Beds and plants | fail | fail | Bare poles with leaf chips floating round them |
-| Low marble wall | fail | fail | Blurred brown fog under a black rubber-like band |
-| Forecourt behind | fail | fail | A toy-like green fountain in place of the lettered tablet and its flowers |
-| Ground | fail | fail | A granite kerb and grey streaked road that are not in the plate |
-| Right arches, a few steps away | fail |  | A white jagged star on the platform like a drawing fault |
-| Beds and plants, a few steps away | fail |  | Striped cubes on the pool, and leaves that touch no stem |
-
-**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 2 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · beauty 2
-
-1. Bronzes are wax figures with beaks; the plate has crouching figures with bowed heads
-2. Low wall and arches are blurred smudges without sharp pale veins or joints
-3. Urn is dented padding with scrolls where the plate has bowed figures
-4. Plain green fountain stands where the plate has an inscribed block with a flower bowl
-5. Road has hard-edged grey patches like peeling paint
-6. Blue globes in the arches are missing
-
-**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
-
-1. The bronzes on the arches are melted wax with a beak for a face, no eyes or fingers, and upright, oversized heads; the photograph's figures bend forward
-2. The insides of the arches are pale and blank like plywood; the photograph's are reddish stone, and the veins outside are one squiggle repeated
-3. The panels of the urns are soft dents, with heavy vertical grooves, and the scrolls are plain slabs
-4. The shrubs are thin and dark with bare canes; the photograph has a flowery mass
-5. The ground is smooth, streaky and empty, with a flat grey band of shadow across it
-6. The lettering of the sign can hardly be read, and a tall fountain rises behind the bowl of flowers
-
-**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
-
-1. The bronzes are matt clay without a glint of metal; the left head should be rounder, and the large right one should bow in profile instead of facing us
-2. The bowl of flowers in the middle has moved left against a pier
-3. The toothed edges of the pavilion's piers are too coarse; A45505 shows them fine and sharp
-4. The insides of the arches are flat beige; the photograph's are reddish stone
-5. The scrolls on the urns look stamped and fade out on some panels, and the crown is thin curled slabs
-6. The veins in the marble are identical worms, the kerb is blank and the canes are bare
-7. The ENTRÉE lettering can hardly be read; the trees should be tall and narrow, not round
-
-**release 27, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
-
-1. The marble is a print: veins like squiggles, too white and evenly scattered, with no joints between slabs, and the inner arches are flat and pale
-2. The bronzes are clay-like without crisp eyes or fingers
-3. The ground is smooth and blank under a broad dead shadow with a sawtooth edge
-4. The scrolls and lid of the urns are smooth as plaster and the neck rings a mechanical grid
-5. The lettering of the entrance slab is almost invisible and the chains are too heavy
-6. The beds are separate clumps of small repeated leaves with few blooms
-
-**release 32, round 1 blind judge: 2 of 4 off, new version kept**
-
-layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beauty 2
-
-1. Sunlit and shaded stone are nearly the same beige, under a flat mauve-grey sky
-2. The undersides of the arches glow orange and look like wood
-3. The ground is coarse, even grit like a carpet
-4. The veins of the marble are repeated worms, without joints
-5. The bushes stand thin and apart, with the wall showing between them; the photograph has one dense row
-6. The flutes and scrolls of the urns are ruler-even and look printed
-7. The bronze children are waxy
-8. The skyline behind is a hard cut-out
-
-**release 35, round 1 blind judge: 2.5 of 4 off, new version kept**
-
-layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
-
-1. The children on the arches are waxy and sit upright, with hair like helmets. On the plate the left one leans on an arm
-2. The veins of the marble repeat like printed worms
-3. The urns are ruler-smooth with strong scrolls, where the plate shows their drums nearly plain
-4. The white blooms are too large and look pasted on, and there are bare gaps between the bushes
-5. The ground is smeared
-
-**release 39, round 1 blind judge: 2.5 of 4 off, new version dropped**
-
-layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2
-
-1. The walls behind carry a false grid of tiles with stray ticks, where the photograph has flutes. Release 35 had them
-2. The ground is a coarse, blotchy noise like carpet. The photograph has it pale and smooth
-3. The veins of the marble are repeating squiggles, where the photograph has fine, level streaks
-4. The flowers are too large, with gaps between the bushes, where the photograph has one nearly unbroken hedge
-5. The planter in the middle is a bare drum with a low tuft. The photograph has a tall, loose bouquet
-6. Sky and ground lie under a greyish cast
-7. The bronze children are waxy and upright
-8. The fluting of the urns is knife clean, where the bowls are almost smooth
-
-**Next:** The ground is a coarse, blotchy noise. The photograph has it pale and smooth.
 
 ## A45522S
 
@@ -1674,62 +1554,83 @@ layout 1.5 · shape 3 · art 3 · materials 3 · planting 2 · light 2 · beauty
 
 **Next:** The child is a clay doll with a mitten hand. In the photograph it is slimmer and leans more.
 
-## A47065X
+## A47087S
 
-**Sèvres · The garden and the wine tower** · matters 5 of 5
+**Sèvres · The fountain, looking to the bridge** · matters 5 of 5
 
 | Photograph |  |
 |---||
-| <img src="../../public/photos/thumbs/A47065X.webp" width="300" alt="Photograph A47065X"> |  |
+| <img src="../../public/photos/thumbs/A47087S.webp" width="300" alt="Photograph A47087S"> |  |
 | Outline score |  |
 
-**release 29, round 1: 2.5 of 4 off**
+**release 29, round 1: 3 of 4 off**
 
-layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+layout 2 · shape 3 · art 3 · materials 3 · planting 2.5 · light 2 · beauty 1.5
 
-1. Smooth, cloudy grey stone; the photograph's is bright, grainy and jointed
-2. The pool rim is smeared violet-blue without joints; the photograph has small separate blue-green glazed tiles and a pale stone strip inside
-3. A leafy bush, a blue jar and a third urn fill the left edge where the photograph is open
-4. The urns' crown is a squat stepped pyramid of scrolls; the photograph has a tall central stem, two high upright lobes and small low outer ones. The ribs below shimmer
-5. The hall front: a puffy figure on a brown hole in a heavy frame instead of shallow crisp relief on the wall's own stone; the round fluted columns beside the door are a flat striped wall; the vase in the doorway is missing
-6. The ground is marble crazy paving with patches; the photograph has pale even gravel
-7. The fountain's basin is a small bowl under flowers; the photograph has a broad straight-sided green trough
-8. At the right a stepped pier with a sagging roll stands for a low curved jointed bench; the flagpole is missing
+1. The urn's crown is thin scrolls with bullseye spirals standing apart round a smooth cylinder; the photograph has broad, heavy, drooping lobes packed round a rough finial
+2. The bowl is buried under ivy leaves and dozens of red heads; the photograph shows a tall straight grey-green drum, fully exposed, with about a dozen heads above the rim and a round spout
+3. The fountain's figures are dark wire lines of one width; the photograph has shallow carving with modelled bodies. Its copings and cascade are pale stone, ours thick striped green rolls
+4. The medallion is melted with ochre cut-outs, and the wall has few broad soft flutes for many narrow ones
+5. The gate pillars have saw-toothed edges, and the shadow under the eave breaks into steps
+6. The sculpture by the pool is a smooth pebble on a tall double plinth; the photograph has a broad low angular mass that fills its slab
+7. The pointed conifer by the flagpole is missing; the tubs have a zigzag where the photograph's are plain; the yew is rounded, not a flat-topped taper
+8. The bed is a dense maroon carpet; the photograph's plants are loose and leggy
 
 | Up close | Real | Accurate | Worst detail |
 |---|---|---|---|
-| Tower with belvederes | fail | fail | the cornices break into dotted white lines |
-| Great urns on their piers | fail | fail | the crown is a squat stepped pyramid |
-| Clipped balls and yew cones | fail | fail | comb-like brown bars on the kerb, flat leaves in the corner |
-| Pool rim of blue tiles | fail | fail | smeared streaks without joints |
-| Fountain and red flowers | fail | fail | small round bowl; thick wire outlines for faint incised figures |
-| Hall front, medallion and vase | fail | fail | a soap-like figure in a heavy oval frame |
+| Great urn | fail | fail | thin scrolls stand apart round a cylinder |
+| Flowers in the bowl | fail | fail | the bowl is buried |
+| Stepped walls and basin | fail | fail | wire lines on flat blocks |
+| Bridge and pavilions behind | fail | fail | saw-toothed pillars |
+| Hall wall, medallion and vase | fail | fail | melted bodies, a blob face |
+| Yew, clipped balls and pool | fail | fail | a creased pebble on a double plinth |
 
-**release 35, round 1 blind judge: 2 of 4 off, new version kept**
+**release 35, round 1 blind judge: 2.5 of 4 off, new version dropped**
 
-layout 2 · shape 2 · art 3 · materials 2.5 · planting 1.5 · light 1.5 · beauty 1.5
+layout 2 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
 
-1. The medallion is a melted figure on brown ground, and the stone beast like soap
-2. The urns are embossed evenly all over, and their scrolls are heavy. The plate shows them nearly plain
-3. The figures on the fountain are drawn like wire
-4. Brown stains like the teeth of a comb run down the kerb, and the piers have saw-toothed edges
-5. The paving is a crazy pattern where the plate shows plain pale ground
-6. A bush and a large blue jar stand near at the left, and the flagpole is missing
+1. The day is grey and drab, and the hall wall a dead grey brown. The plate is bright, with soft light on nearly white walls
+2. The scrolls and the scale pattern of the great urn are far bolder than on the plate
+3. The drawing on the fountain walls is heavy like wire, and glints on the steps look like plastic
+4. Leaves and blooms spill over and hide the bowl. The plate has upright geraniums over a bowl in full view
+5. The hedge stops and leaves a gap to the road, and the slim conical yew by the pole is missing
+6. The medallion is soft, with a cartoon face
 
-**release 39, round 1 blind judge: 2 of 4 off, new version kept**
+**release 37, round 1 blind judge: 2.5 of 4 off, new version dropped**
 
-layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 1.5 · light 2 · beauty 1.5
+layout 1.5 · shape 2.5 · art 2.5 · materials 3 · planting 1.5 · light 3 · beauty 2.5
 
-1. Stone and sky are nearly without colour, so the day is overcast, where the photograph is warm
-2. The front of the hall has broad columns with joints like bricks. The photograph has fine, upright flutes, which release 35 had
-3. The medallion is harsh and black-edged, and the ram like soap
-4. The urns are densely carved, where the photograph shows them nearly plain
-5. The paving is strongly patterned and near burnt white. The photograph has pale, even ground
-6. The rim of the pool is too regular, and dark comb marks sit on its wall
-7. The plaster of the tower is smooth and its windows blank
-8. The flagpole is missing
+1. The hall lies in dead, even grey beside bright paving, under a drained sky
+2. The flutes of the hall are a few broad lobes with the joints of bricks. The photograph has narrow, upright ribs, and release 29 had them
+3. The bowl is smooth as plastic, and the cascade glints like chrome
+4. The relief on the great urn reads as speckled print
+5. The posts of the chain have saw-toothed edges
+6. The border round the fountain is one dense, solid mass
 
-**Next:** Stone and sky are nearly without colour. The photograph is warm.
+**release 39, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The picture is bleached: fountain, piers and paving sit near blank white under a pale sky, and sun and shade on the stone hardly differ
+2. The flutes of the hall are a few giant columns of brick. The photograph has narrow, upright flutes, which release 29 had
+3. The shadow under the eave is a saw
+4. The bowl is like streaked, polished metal with a toy-like white spout
+5. The figures on the walls look drawn with a pen, and the relief is like soap
+6. The walls of the pavilion behind are flat and blank
+7. The clipped balls are dark and murky
+
+**release 42, round 1 blind judge: 2 of 4 off, new version dropped**
+
+layout 1 · shape 2 · art 3 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. The light is pale and cool: white stone against a pale sky looks bleached. The older picture has warm sun, a blue sky and more depth, and is narrowly the more beautiful one
+2. The shadow under the eave of the hall is a saw
+3. The figure in the medallion is waxy, without cut folds
+4. The bowl is like smooth plastic with smeared reflections, and its leaves too large
+5. The potted balls are nearly identical, and the posts speckled and serrated
+6. The walls of the fountain are spotless, with lines as if drawn on
+
+**Next:** The light is pale and cool, and white stone stands bleached against a pale sky. Release 29 had warm sun, blue sky and depth. This alone keeps the older picture in place.
 
 ## A47957S
 
@@ -1956,7 +1857,7 @@ layout 3 · shape 2.5 · art 4 · materials 2.5 · planting 3 · light 2.5 · be
 | Trees in the mist and the far axis | fail | fail | no mist, no pillar, an even green ceiling |
 | Firs, grass and trunks on the right | fail | fail | sparse turquoise tiers on bare stems |
 
-**Next:** The gilded child.
+**Next:** The foot of the bank is an almost closed mass of lilac flowers in the photograph. Ours shows leaves and bare stems there.
 
 ## A45711S
 
@@ -2272,6 +2173,138 @@ layout 2.5 · shape 2.5 · art 3 · materials 3 · planting 3 · light 2.5 · be
 | Hedges, chairs and ground | fail | fail | The chairs are missing and the road is smeared |
 
 **Next:** The walls are one blank off-white with knife edges, and seams show at both ends of the block under the drum.
+
+## A45520S
+
+**Nymphéas garden · On the axis** · matters 4 of 5
+
+| Photograph | release 12 | release 13 | release 15 | release 16 | release 17 |
+|---|---|---|---|---|---|
+| <img src="../../public/photos/thumbs/A45520S.webp" width="300" alt="Photograph A45520S"> | <img src="../../docs/critique/pictures/A45520S/release-12.webp" width="300" alt="Scene, release-12"> | <img src="../../docs/critique/pictures/A45520S/release-13.webp" width="300" alt="Scene, release-13"> | <img src="../../docs/critique/pictures/A45520S/release-15.webp" width="300" alt="Scene, release-15"> | <img src="../../docs/critique/pictures/A45520S/release-16.webp" width="300" alt="Scene, release-16"> | <img src="../../docs/critique/pictures/A45520S/release-17.webp" width="300" alt="Scene, release-17"> |
+| Outline score | 34 | 34 | 34 | 34 | 34 |
+
+**release 11, first look: 2.5 of 4 off**
+
+1. The marble is wrong. The photograph has warm pink stone with short, sharp white veins. The scene has dark brown stone with soft grey smears.
+2. The seated figures have round, blank heads and tube arms. In the photograph they are modelled children.
+3. The round step is too large and too high, and a second kerb runs in front of it. The photograph has one low pale step on pale ground, and a flower stand on the axis where the scene has a green fountain.
+
+**release 12, round 1: 3 of 4 off**
+
+layout 2.5 · shape 3 · art 3.5 · materials 3 · planting 3 · light 2 · beauty 2.5
+
+1. The marble of the arches and the low wall is near-black brown with blurred smears. The plate has warm red-brown marble laced with sharp pale veins, and a thin plain top edge where ours has a thick black band.
+2. The arches are thin panels with boxes that hang into the openings. The plate has solid stepped masonry with a smooth curved reveal, and dark glittering beaded blocks down the inner flanks.
+3. The four bronzes are snouted, faceless mannequins, and the large left one faces the wrong way. The plate has crouching figures with bowed heads and modelled backs.
+4. The giant urns have vertical seams, dents, beaded rims and fluted bowls. The plate has plain drums with fine courses, a smooth bowl and a tight crown of tall drooping forms.
+5. The centre is a green fountain. The plate has a lettered tablet with a heaped bowl of flowers, swagged chains between plain posts, dark hedges, cone-shaped evergreens, blue globes in the small arches and a flagpole at the right.
+6. A granite kerb with grey road crosses the foreground; the plate has one pale sandy surface up to the step. The beds are sparse poles with loose leaf chips, where the plate has dense banks with many small pale flowers.
+
+| Up close | Real | Accurate | Worst detail |
+|---|---|---|---|
+| Left arch and its bronze | fail | fail | A bulb head with a snout, turned the wrong way, and crates hanging inside the arch |
+| Giant urn with figures | fail | fail | Seams, dents, beads and flutes that the plate does not show |
+| Right arches | fail | fail | Marble like rusty sheet metal |
+| Beds and plants | fail | fail | Bare poles with leaf chips floating round them |
+| Low marble wall | fail | fail | Blurred brown fog under a black rubber-like band |
+| Forecourt behind | fail | fail | A toy-like green fountain in place of the lettered tablet and its flowers |
+| Ground | fail | fail | A granite kerb and grey streaked road that are not in the plate |
+| Right arches, a few steps away | fail |  | A white jagged star on the platform like a drawing fault |
+| Beds and plants, a few steps away | fail |  | Striped cubes on the pool, and leaves that touch no stem |
+
+**804dbd7b, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 3.5 · materials 3 · planting 1.5 · light 2 · beauty 2
+
+1. Bronzes are wax figures with beaks; the plate has crouching figures with bowed heads
+2. Low wall and arches are blurred smudges without sharp pale veins or joints
+3. Urn is dented padding with scrolls where the plate has bowed figures
+4. Plain green fountain stands where the plate has an inscribed block with a flower bowl
+5. Road has hard-edged grey patches like peeling paint
+6. Blue globes in the arches are missing
+
+**release 25, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 2
+
+1. The bronzes on the arches are melted wax with a beak for a face, no eyes or fingers, and upright, oversized heads; the photograph's figures bend forward
+2. The insides of the arches are pale and blank like plywood; the photograph's are reddish stone, and the veins outside are one squiggle repeated
+3. The panels of the urns are soft dents, with heavy vertical grooves, and the scrolls are plain slabs
+4. The shrubs are thin and dark with bare canes; the photograph has a flowery mass
+5. The ground is smooth, streaky and empty, with a flat grey band of shadow across it
+6. The lettering of the sign can hardly be read, and a tall fountain rises behind the bowl of flowers
+
+**south esplanade f920f990, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2 · light 1.5 · beauty 1.5
+
+1. The bronzes are matt clay without a glint of metal; the left head should be rounder, and the large right one should bow in profile instead of facing us
+2. The bowl of flowers in the middle has moved left against a pier
+3. The toothed edges of the pavilion's piers are too coarse; A45505 shows them fine and sharp
+4. The insides of the arches are flat beige; the photograph's are reddish stone
+5. The scrolls on the urns look stamped and fade out on some panels, and the crown is thin curled slabs
+6. The veins in the marble are identical worms, the kerb is blank and the canes are bare
+7. The ENTRÉE lettering can hardly be read; the trees should be tall and narrow, not round
+
+**release 27, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The marble is a print: veins like squiggles, too white and evenly scattered, with no joints between slabs, and the inner arches are flat and pale
+2. The bronzes are clay-like without crisp eyes or fingers
+3. The ground is smooth and blank under a broad dead shadow with a sawtooth edge
+4. The scrolls and lid of the urns are smooth as plaster and the neck rings a mechanical grid
+5. The lettering of the entrance slab is almost invisible and the chains are too heavy
+6. The beds are separate clumps of small repeated leaves with few blooms
+
+**release 32, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. Sunlit and shaded stone are nearly the same beige, under a flat mauve-grey sky
+2. The undersides of the arches glow orange and look like wood
+3. The ground is coarse, even grit like a carpet
+4. The veins of the marble are repeated worms, without joints
+5. The bushes stand thin and apart, with the wall showing between them; the photograph has one dense row
+6. The flutes and scrolls of the urns are ruler-even and look printed
+7. The bronze children are waxy
+8. The skyline behind is a hard cut-out
+
+**release 35, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 1 · shape 2.5 · art 3 · materials 3 · planting 2 · light 2 · beauty 1.5
+
+1. The children on the arches are waxy and sit upright, with hair like helmets. On the plate the left one leans on an arm
+2. The veins of the marble repeat like printed worms
+3. The urns are ruler-smooth with strong scrolls, where the plate shows their drums nearly plain
+4. The white blooms are too large and look pasted on, and there are bare gaps between the bushes
+5. The ground is smeared
+
+**release 39, round 1 blind judge: 2.5 of 4 off, new version dropped**
+
+layout 1.5 · shape 2 · art 2.5 · materials 3 · planting 2.5 · light 2 · beauty 2
+
+1. The walls behind carry a false grid of tiles with stray ticks, where the photograph has flutes. Release 35 had them
+2. The ground is a coarse, blotchy noise like carpet. The photograph has it pale and smooth
+3. The veins of the marble are repeating squiggles, where the photograph has fine, level streaks
+4. The flowers are too large, with gaps between the bushes, where the photograph has one nearly unbroken hedge
+5. The planter in the middle is a bare drum with a low tuft. The photograph has a tall, loose bouquet
+6. Sky and ground lie under a greyish cast
+7. The bronze children are waxy and upright
+8. The fluting of the urns is knife clean, where the bowls are almost smooth
+
+**release 42, round 1 blind judge: 2 of 4 off, new version kept**
+
+layout 1 · shape 2 · art 2.5 · materials 2.5 · planting 1.5 · light 2 · beauty 1.5
+
+1. The bronze children are smooth, upright dolls; in the photograph they lean and hunch
+2. The arches carry repeated white worm veins, and their lining is a pale tan where the photograph has reddish marble
+3. The low wall has lost its veins and its red
+4. The urns are crisply carved with scales; the photograph shows a nearly plain, weathered drum
+5. The ground is a smeared, streaky grain
+6. A slight grey veil lies over marble, sky and walls, and the skyline is made of boxes
+
+**Next:** The children on the arches sit upright and look like smooth dolls. In the photograph they lean and hunch, the left one on an arm.
 
 ## A45501S
 
@@ -2885,7 +2918,7 @@ layout 1.5 · shape 2 · art 3 · materials 3 · planting 2 · light 1.5 · beau
 6. The stains on the pedestals are soft and airbrushed, without the crisp drips of the photograph, and the collars under the urns are darker and busier than the pale fine ribs of the plate
 7. The veins on the red arches look like white worms printed on the stone, and the road is smeared and empty
 
-**Next:** The scrolls on the lids are flat.
+**Next:** An apartment block fills the end of the street, where the photograph has trees.
 
 ## A47172
 
@@ -3094,7 +3127,7 @@ layout 2 · shape 2 · art 3 · materials 3 · planting 2.5 · light 2 · beauty
 2. Centre background: the photograph shows a large white scrolled monument behind a white lattice fence, against dark trees. The scene shows a small statue, pale street buildings and gaps of light, and the tall trees above the roof are nearly all missing.
 3. Front pergola and path: the photograph has weathered, pinkish thin beams thick with small orange and yellow flowers and bushy climbers. The scene has heavy, smooth dark-red beams with sparse disc-like leaves and thin ivy strands, over a hard-edged smooth slab instead of worn gravel. An extra restaurant sign stands at the left.
 
-**Next:** The hedges in front should be dense and level, with bare stems below, and a thick bed of red flowers before them.
+**Next:** The hedges in front should be darker and level, with bare stems flaring from the ground.
 
 ## A45488
 
@@ -3192,7 +3225,19 @@ layout 1.5 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2.5 · be
 7. The brackets cross clumsily in the corner of the roof
 8. The basin of the table is like white plastic
 
-**Next:** Pillar, kerbs, eave and pedestals are burnt to a flat white.
+**release 42, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2 · art 2 · materials 3 · planting 1.5 · light 2.5 · beauty 2
+
+1. Kerbs, eave and the rim of the basin still burn to blank white
+2. Shade is a cold, colourless grey under the canopy; in the photograph the lower part of the painting stands pale in the sun
+3. The bronzes are missing, and their plinths stand empty
+4. The gilt figure has smooth, waxy skin, with coarse, even specks of dirt
+5. The mosaic shows strong blue lozenges and white dashes; the photograph has outlined scales and a fine band
+6. The doors are brown slabs with straight bars, where the photograph has scrolled iron
+7. The paving repeats its dotted seams, the vase is matt like a sticker, and the hedge has large, pointed leaves
+
+**Next:** Kerbs, eave and the rim of the basin are still burnt white. The pillar and the paving have tone now.
 
 ## A45409S
 
@@ -3234,7 +3279,7 @@ layout 2 · shape 2 · art 2 · materials 3 · planting 2.5 · light 2 · beauty
 5. The tiled wall is brown where the photograph has a pale one
 6. The branch that hangs in at the upper left is missing, and the portico's steps are hard to read
 
-**Next:** The pot at the left is redder and holds red flowers. In the photograph it is paler, with blue ones.
+**Next:** Small white plates with two dark marks stand behind the glass of the middle door. What they are is not known, so they are left out.
 
 ## A46160
 
@@ -3350,7 +3395,7 @@ layout 2 · shape 2 · art 2.5 · materials 3 · planting 2 · light 2.5 · beau
 7. The plaster of the roof is over-clean, and the ends of its beams stick out
 8. The near jar stands too far to the right
 
-**Next:** Terrace, steps and the rim of the basin are burnt to a flat white beside near-black hedges.
+**Next:** The rims of the basins and the fountain post are still nearly white in the sun. Terrace and steps are a little darker than before.
 
 ## A46334S
 
@@ -3412,7 +3457,7 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 1.5 · light 2 · be
 4. The road is one smooth beige sheet without setts or joints
 5. The large dark opening behind the urns is only a small window, and the kiosk under the trees is missing
 
-**Next:** The scrolls on the lids have blank sides. The photograph shows curls and ribbed faces.
+**Next:** The arches are blotched and too brown. The photograph has rough, pale arches of small stones.
 
 ## A47055S
 
@@ -3429,7 +3474,7 @@ layout 1.5 · shape 2 · art 3.5 · materials 3 · planting 1.5 · light 2 · be
 2. The planting is unconvincing. The photograph has a dense dark clipped hedge, a solid narrow yew, feathery conifers and deep banks of round leaves; the scene has a see-through pale hedge, sparse large-leaved trees and separate leaf mounds.
 3. The small pool on the lawn is an invented-looking full ring with a stump in blue water. The photograph shows a low irregular dark basin mostly hidden behind a wide, low rose bush, which is missing.
 
-**Next:** The nasturtiums carry smaller leaves than in the photograph, where the largest are as wide as a hand.
+**Next:** The nasturtium leaves before the hedge are lighter than in the photograph, where they are darker than the lawn.
 
 ## A47125S
 
@@ -3511,7 +3556,20 @@ layout 2.5 · shape 3 · art 2.5 · materials 2.5 · planting 2 · light 2.5 · 
 7. The hedge and the beds are of uniform leaves
 8. A globe stands on the corner of the roof, which the photograph does not show
 
-**Next:** The niches are empty. The photograph shows a bronze in each.
+**release 42, round 1 blind judge: 2.5 of 4 off, new version kept**
+
+layout 2 · shape 2.5 · art 2 · materials 3 · planting 2 · light 2.5 · beauty 2
+
+1. The niches are empty and nearly flat, and their ornament is a blurred print; the photograph shows a bronze in each
+2. The walk lies in even grey, without the crisp line of sun and shade on its wall
+3. The paving in front is nearly blank white
+4. The bowl of the table is a faceted dome on blobs, with scales like cardboard
+5. The tiles of the pool are stretched and repeated, and the water a murky olive with wobbly mirrors
+6. A dashed black seam runs down the right edge of the relief's panel
+7. The beds are even mounds and the hedge leaves too large
+8. A globe stands on the corner of the roof, where the photograph has a block
+
+**Next:** The niches are empty, nearly flat and their ornament looks printed. The photograph shows a bronze in each.
 
 ## A47657S
 

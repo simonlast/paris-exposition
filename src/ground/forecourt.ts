@@ -5,7 +5,7 @@ import type { Planting } from '../plants/foliage.ts'
 import { bush, hedge, lawn, sheet, sward, turfed } from '../plants/gardens.ts'
 import { Mold } from '../geometry/mold.ts'
 import { carriageGate } from '../places/honour/honour.ts'
-import { both, box, drum, group, oval, relief } from '../kit/kit.ts'
+import { both, box, drum, finish, group, oval, relief } from '../kit/kit.ts'
 import {
   avenueLamp,
   changeSign,
@@ -53,39 +53,119 @@ function links(span: number) {
 }
 
 // A47920. An eight-sided pole painted in bands, held between two blue posts
-// and four orange ones, with a dark arm for the halyards along x.
+// and four orange ones, with a weathered arm for the halyards along x. All of it
+// is timber with flat sides, planed but for the arm, and sharp edges between them.
+const sidesFlat = (g: T.BufferGeometry) => {
+  const flat = g.toNonIndexed()
+  flat.computeVertexNormals()
+  return flat
+}
+// The cap of a post, in halves of its width: a straight collar under a low dome.
+const cap = () =>
+  sidesFlat(
+    new T.LatheGeometry(
+      [
+        [0.9, 0],
+        [1.13, 0],
+        [1.13, 1.02],
+        [1.07, 1.36],
+        [0.86, 1.68],
+        [0.5, 1.87],
+        [0, 1.92],
+      ].map(([r, y]) => new T.Vector2(r, y)),
+      8,
+    ),
+  )
+// Posts and pole turn a side, not an edge, to whoever comes from the bridge a little east of them.
+const pole = (taper: number) => () => sidesFlat(new T.CylinderGeometry(taper, 1, 1, 8))
+const upright = (x: number, y: number, z: number, r: number, h: number, c: number, taper = 1) =>
+  relief('honour-pole' + taper.toFixed(3), pole(taper), x, y + h / 2, z, r, h, r, c)
+// One arm, from the posts outward: a trunk hewn to eight sides, a little thicker at its end.
+const arm = () => {
+  const g = new T.CylinderGeometry(0.13, 0.112, 1.46, 8, 5).rotateY(Math.PI / 8)
+  const at = g.getAttribute('position')
+  for (let i = 0; i < at.count; i++) {
+    // Rings bend a little, so no edge runs like a ruler.
+    const y = at.getY(i)
+    at.setX(i, at.getX(i) + 0.007 * Math.sin(y * 7 + 1))
+    at.setZ(i, at.getZ(i) + 0.006 * Math.sin(y * 11))
+  }
+  return sidesFlat(g.rotateZ(-Math.PI / 2).translate(0.76, 0, 0))
+}
+// A washer with the head of its bolt, facing z.
+const bolt = () => {
+  const g = new T.LatheGeometry(
+    [
+      [0.058, 0],
+      [0.056, 0.014],
+      [0.03, 0.019],
+      [0.028, 0.034],
+      [0, 0.038],
+    ].map(([r, y]) => new T.Vector2(r, y)),
+    12,
+  )
+  return g.rotateX(Math.PI / 2)
+}
+const mark = () => new T.SphereGeometry(0.5, 8, 6).scale(0.085, 0.034, 0.012)
 function bandedMast(h: number) {
-  const orange = 0xa9674f,
-    navy = 0x3f4459,
-    brass = 0x8d7d4c,
-    oak = 0x57483b
-  box(0, 0, 0, 1.15, 0.36, 1.15, oak)
-  box(0, 0.34, 0, 1.23, 0.06, 1.23, oak)
+  const orange = 0xae7657,
+    navy = 0x484c62,
+    brass = 0xa0946f,
+    oak = 0x6a5b4e,
+    grey = 0x69665f
+  box(0, 0, 0, 0.84, 0.36, 0.36, oak)
+  box(0, 0.34, 0, 0.9, 0.05, 0.42, oak)
+  for (const s of both)
+    for (let k = -4; k <= 4; k++) oval(k * 0.088, 0.285, s * 0.182, 0.034, 0.034, 0.012, 0xb3ab93)
   const post = (x: number, z: number, r: number, top: number, c: number) => {
-    drum(x, 0, z, r, top - 0.1, c, 8)
-    drum(x, top - 0.26, z, r * 1.24, 0.2, brass, 8)
-    oval(x, top - 0.18, z, r * 2.4, 0.24, r * 2.4, brass)
+    const under = top - 1.92 * r
+    upright(x, 0, z, r, under + 0.02, c)
+    relief('honour-post-cap', cap, x, under, z, r, r, r, brass)
+    // Three small pale marks under each cap, one above the other.
+    if (c === navy)
+      for (const s of both)
+        for (let i = 0; i < 3; i++)
+          relief(
+            'honour-post-mark',
+            mark,
+            x + s * r * 0.354,
+            under - 0.06 - 0.066 * i,
+            z + s * r * 0.854,
+            1,
+            1,
+            1,
+            0xd6d2c6,
+            -22.5,
+          )
   }
-  for (const s of both) {
-    post(s * 0.29, 0, 0.13, 4.41, navy)
-    post(s * 0.7, 0, 0.11, 3.46, orange)
-    post(0, s * 0.7, 0.11, 1.36, orange)
-    // The arm is a pair of planks bolted either side of the posts.
-    box(s * 0.75, 2.93, 0.16, 1.32, 0.2, 0.1, 0x47443f)
-    for (const x of [0.29, 0.7, 1.25]) drum(s * x, 2.98, 0.22, 0.045, 0.09, brass, 8)
-  }
-  const r = (y: number) => 0.175 - (0.105 * y) / h
+  finish('paint', () => {
+    for (const s of both) {
+      post(s * 0.29, 0, 0.122, 4.41, navy)
+      post(s * 0.7, 0, 0.11, 3.46, orange)
+      post(0, s * 0.7, 0.11, 1.36, orange)
+    }
+  })
+  // Both arms lie before the posts. The western one begins beyond the blue post, the other crosses it.
+  finish('timber', () => {
+    relief('honour-mast-arm', arm, 0.15, 3.03, 0.235, 0.9, 1, 1, grey)
+    relief('honour-mast-arm', arm, -0.28, 3.03, 0.18, 0.82, 1, 1, grey, 180)
+  })
+  for (const x of [-1.3, -0.7, -0.48, 0.29, 0.7, 1.3])
+    relief('honour-mast-bolt', bolt, x, 3.03, x < 0 ? 0.297 : 0.352, 1, 1, 1, 0x7a6248)
+  const r = (y: number) => 0.152 - (0.085 * y) / h
   let y = 0.4,
     i = 0
-  while (y < h) {
-    const top = y < 4.5 ? 4.55 : y < 5.4 ? y + 0.27 : Math.min(h, y + 0.45)
-    drum(0, y, 0, r(y), top - y, i % 2 ? navy : orange, 8, r(top) / r(y))
-    if (top < 5.5) drum(0, top - 0.05, 0, r(top) + 0.018, 0.1, brass, 8)
-    y = top
-    i++
-    // The short bands between the collars are all blue.
-    if (y < 5.3) i = 1
-  }
+  finish('paint', () => {
+    while (y < h) {
+      const top = y < 4.5 ? 4.55 : y < 5.4 ? y + 0.27 : Math.min(h, y + 0.45)
+      upright(0, y, 0, r(y), top - y, i % 2 ? navy : orange, r(top) / r(y))
+      if (top < 5.5) upright(0, top - 0.05, 0, r(top) + 0.018, 0.1, brass)
+      y = top
+      i++
+      // The short bands between the collars are all blue.
+      if (y < 5.3) i = 1
+    }
+  })
   oval(0, h, 0, 0.42, 0.42, 0.42, 0xb99a54)
   for (const s of both) pennants(h, s)
   for (const s of both)

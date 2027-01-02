@@ -5,55 +5,25 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { basename, join, relative, sep } from 'node:path'
+import { halved } from '../src/renderer/halved.ts'
+import { firstNeeds, soft } from './library.mjs'
+import { opening } from './packedFiles.mjs'
 
 // No side is longer. Pictures up to twice this size come whole at once.
 export const longest = 256
+// And smaller where nobody at the gate can see more, as the Mac found out (tools/firstPage.js), and where the
+// full picture is there before the door opens. Then the usual version stands in a second file, for whoever
+// walks there.
+const tiniest = 64
 const version = 2
+// The two of the ground lie under everybody's feet, seven layers of 1,024 dots one above the other.
+// The first picture shows them at half their size, a quarter of 10 MB, and the rest comes behind the
+// open door. See src/ground/textures.ts.
+const halfway = new Set(['ground/colour.jpg', 'ground/relief.jpg'])
 
 // Numbers and not colours: averaged as they are, as the card does. A wrong guess
 // costs only time, because the site then fetches the full picture at once.
 const plain = /normal|nor_gl|shade|tone|arm|rough|relief|slope|height|mask/i
-const light = Float32Array.from({ length: 256 }, (_, i) => {
-  const v = i / 255
-  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-})
-const code = (v) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)
-
-/** Halve a picture as the card does for its smaller sizes, `times` over. */
-export function halved(data, width, height, times, colour) {
-  let from = new Float32Array(data.length)
-  for (let i = 0; i < data.length; i += 4) {
-    from[i] = colour ? light[data[i]] : data[i]
-    from[i + 1] = colour ? light[data[i + 1]] : data[i + 1]
-    from[i + 2] = colour ? light[data[i + 2]] : data[i + 2]
-    from[i + 3] = data[i + 3]
-  }
-  let w = width,
-    h = height
-  for (let t = 0; t < times; t++) {
-    const a = Math.max(1, w >> 1),
-      b = Math.max(1, h >> 1)
-    const to = new Float32Array(a * b * 4)
-    const right = w > 1 ? 4 : 0,
-      down = h > 1 ? 4 * w : 0
-    let n = 0
-    for (let y = 0; y < b; y++)
-      for (let x = 0; x < a; x++) {
-        const at = 8 * (y * w + x)
-        for (let k = at; k < at + 4; k++)
-          to[n++] = (from[k] + from[k + right] + from[k + down] + from[k + down + right]) / 4
-      }
-    from = to
-    w = a
-    h = b
-  }
-  return {
-    data: Uint8Array.from(from, (v, i) => Math.round(colour && i % 4 < 3 ? code(v) : v)),
-    width: w,
-    height: h,
-  }
-}
-
 function* pictures(root) {
   for (const base of ['public', 'src'])
     for (const entry of readdirSync(join(root, base), { recursive: true, withFileTypes: true })) {
@@ -67,8 +37,20 @@ function* pictures(root) {
     }
 }
 
-/** All small pictures behind each other, and for each where it lies and how it was. */
-export async function smallPictures(root) {
+/**
+ * All small pictures behind each other, and for each where it lies and how it was. Those that the
+ * gate needs less of are smaller still, and have their usual size in `more`.
+ */
+export async function smallPictures(
+  root,
+  // What nobody sees from the gate can be as small as what comes in full before the door opens. What is
+  // `soft` shows a little.
+  needs = {
+    full: [...firstNeeds('pictures'), ...firstNeeds('covered').filter((name) => !soft.includes(name))],
+    halved: firstNeeds('halved'),
+  },
+) {
+  const full = new Set(needs.full)
   const { default: sharp } = await import('sharp')
   const store = join(root, 'node_modules/.cache/small')
   mkdirSync(store, { recursive: true })
@@ -82,39 +64,63 @@ export async function smallPictures(root) {
     for (let next = queue.shift(); next; next = queue.shift()) {
       const { path, key } = next
       const { width, height } = await sharp(path).metadata()
-      const times = Math.ceil(Math.log2(Math.max(width, height) / longest))
-      if (times < 2) continue
-      const mark = createHash('sha256').update(`${version} ${key} `).update(readFileSync(path))
-      const file = join(store, mark.digest('hex').slice(0, 32) + '.webp')
-      if (!existsSync(file)) {
-        // The site ignores colour profiles too.
-        const raw = await sharp(path, { ignoreIcc: true })
-          .toColourspace('srgb')
-          .ensureAlpha()
-          .raw()
-          .toBuffer()
-        if (raw.length !== width * height * 4) throw Error('Cannot read ' + path)
-        const small = halved(raw, width, height, times, !plain.test(key))
-        const data = await sharp(small.data, {
-          raw: { width: small.width, height: small.height, channels: 4 },
-        })
-          .webp({ quality: 90, alphaQuality: 100, exact: true, smartSubsample: true })
-          .toBuffer()
-        writeFileSync(file + process.pid, data)
-        renameSync(file + process.pid, file)
-      }
-      made.push({ key, data: readFileSync(file), times, width, height, colour: !plain.test(key) })
+      const half = halfway.has(key)
+      const times = half ? 1 : Math.ceil(Math.log2(Math.max(width, height) / longest))
+      if (times < 2 && !half) continue
+      const colour = !plain.test(key)
+      const at = (times) =>
+        smaller({ path, key, width, height, times, colour, quality: half ? 80 : 90 }, store, sharp)
+      const least = Math.floor(Math.log2(Math.max(width, height) / tiniest))
+      const enough = half ? times : Math.min(least, full.has(key) ? least : (needs.halved[key] ?? times))
+      made.push({
+        ...{ key, width, height, colour },
+        times: Math.max(times, enough),
+        data: await at(Math.max(times, enough)),
+        ...(enough > times && { later: { times, data: await at(times) } }),
+      })
     }
   }
   await Promise.all(Array.from({ length: availableParallelism() }, bench))
-  made.sort((a, b) => (a.key < b.key ? -1 : 1))
+  // The page reads them as they come. Nothing is built from the ground's, so those come last.
+  made.sort((a, b) => halfway.has(a.key) - halfway.has(b.key) || (a.key < b.key ? -1 : 1))
   const places = {}
-  let at = 0
-  for (const { key, data, times, width, height, colour } of made) {
+  let at = 0,
+    after = 0
+  for (const { key, data, times, width, height, colour, later } of made) {
     places[key] = [at, data.length, times, width, height, +colour]
     at += data.length
+    if (!later) continue
+    places[key].push(after, later.data.length, later.times)
+    after += later.data.length
   }
-  return { file: Buffer.concat(made.map(({ data }) => data)), places }
+  const more = made.flatMap(({ later }) => (later ? [later.data] : []))
+  return { file: Buffer.concat(made.map(({ data }) => data)), more: Buffer.concat(more), places }
+}
+/** One halved so many times, from `store` if it is there. */
+async function smaller({ path, key, width, height, times, colour, quality }, store, sharp) {
+  const usual = Math.ceil(Math.log2(Math.max(width, height) / longest))
+  const mark = createHash('sha256')
+    .update(`${version} ${key} ${quality === 80 ? quality : ''}${times > usual ? ` ${times}` : ''}`)
+    .update(readFileSync(path))
+  const file = join(store, mark.digest('hex').slice(0, 32) + '.webp')
+  if (!existsSync(file)) {
+    // The site ignores colour profiles too.
+    const raw = await sharp(path, { ignoreIcc: true })
+      .toColourspace('srgb')
+      .ensureAlpha()
+      .raw()
+      .toBuffer()
+    if (raw.length !== width * height * 4) throw Error('Cannot read ' + path)
+    const small = halved(raw, width, height, times, colour)
+    const data = await sharp(small.data, {
+      raw: { width: small.width, height: small.height, channels: 4 },
+    })
+      .webp({ quality, alphaQuality: 100, exact: true, smartSubsample: true })
+      .toBuffer()
+    writeFileSync(file + process.pid, data)
+    renameSync(file + process.pid, file)
+  }
+  return readFileSync(file)
 }
 
 // Gives the site the small pictures in a build, and none while developing.
@@ -130,11 +136,15 @@ export function small() {
     resolveId: (id) => (id === name ? '\0' + name : undefined),
     async load(id) {
       if (id !== '\0' + name) return
-      if (!building) return `export const url = '', places = {}`
-      const { file, places } = await smallPictures(root)
+      if (!building) return `export const url = '', more = '', places = {}`
+      const { file, more, places } = await smallPictures(root)
       const path = join(root, 'node_modules/.cache/small/pictures.bin')
+      const second = join(root, 'node_modules/.cache/small/morePictures.bin')
       writeFileSync(path, file)
+      if (more.length) writeFileSync(second, more)
+      opening.scene.add(path)
       return `export { default as url } from ${JSON.stringify(path + '?url&no-inline')}
+${more.length ? `export { default as more } from ${JSON.stringify(second + '?url&no-inline')}` : "export const more = ''"}
 export const places = ${JSON.stringify(places)}`
     },
   }

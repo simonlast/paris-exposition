@@ -7,6 +7,11 @@
 Never model a figure or a carving by hand. Take the form from the photograph, bake it to files and place it.
 
 - **Look for the real piece first.** Name the work and the sculptor. A surviving cast or an open scan beats any reconstruction.
+- **Look for later casts of the same figure.** Founders sold small bronzes of exhibition pieces for years, and dealers photograph them from every side. Ten such pictures gave Silvestre's faun in an evening, face, hands and all, where the 1925 print shows a back 180 pixels high. Measure from them, never show them. [How](../../tools/sculpture/pixal/faun/README.md).
+- **Cut the finest lines last, through the photograph's own camera.** Computed shapes always come out without lids, lips, fingers or strands. Read those lines in the sharpest photograph, lay them on the skin through its solved camera, and compare clay and photograph pixel for pixel (`detail.py` and `clay.py` in `tools/sculpture/pixal/faun`). Mesh cuts must split neighbours too, or cracks open.
+- **Light and shade are the shape, once it is nearly right.** Fit the light of the photograph on the computed shape as nine numbers, then move each point until it is as light or dark as in the print. White stone in the sun gives real folds this way ([woman](../../tools/sculpture/pixal/woman/README.md)). In dull light take dark for deep instead ([peacock](../../tools/sculpture/pixal/peacock/README.md)). A face under 100 pixels gives nothing: lay a measured head on points read in every print.
+- **One sharp photograph beats three soft ones** for the shape model.
+- **Metal in the shade is not paint.** The scene's shade lit bronze and gold with their full colour, as if matte, so gold looked like yellow paint and bronze like pewter. `castMirror` in `src/kit/sculpture.ts` lets metal send back what it faces: sky, trees or paving. On for the faun and for the mother and child. Since 28 December every other metal has lost its matte coat too (`shadePaint` in `src/renderer/shelter.ts`) and shows what the scene mirrors in it.
 - **A scan is a true shape with a blank face.** Keep it for the broad form and add the sculptor's fine carving from sharp close-ups, as directions, never as a redrawn picture. `tools/sculpture/scan` does it. First used on Janniot's group. It is the surest way to keep a sculptor's own style.
 - **Carving on a wall.** `tools/sculpture/relief.py` solves a height for every point from the light and shade in the largest square-on plate, then `panel.py` packs it. It takes about a minute and wants 500 photo pixels or more across the panel.
 - **Carving under about 200 plate pixels.** Don't solve heights from it. Lay all plates over each other, use their average as the colour of the panel (`painted`) and let the surface lean only 2 to 5 cm with the light (`calm` in `tools/asie.py`). [How](../history/log/2026-12-22-small-carvings.md).
@@ -16,8 +21,10 @@ Never model a figure or a carving by hand. Take the form from the photograph, ba
 - **When the estimator returns a flat sheet.** Marigold reads the same relief as carved or as empty paper depending on the crop. Give it one figure or group from head to foot, no frame and no white margin, at 700 pixels, sharpened and with full contrast if the photograph is pale, then try four or five seeds. Lay the best readings of every figure over one another. A face under ten pixels cannot be read: take another of the same sculptor's from a sharper cast, turn it to fit, and record it as inferred ([log](../history/log/2026-12-23-bernards-frieze.md), `tools/rotunda_frieze.py`).
 - **A flat carving too soft for a height.** When four plates still give only masses, a height solved from them melts and pits. Keep the relief to 3 cm and lay the averaged plate over it as its colour, with cast shadows divided out (`colour` and `sunlit` in `tools/asie.py`). First used on Indochina's glazed panels.
 - **One soft plate of cut-out figures.** Trace the outlines on the flattened plate under a centimetre grid, cut them with a clean edge, and let the plate's tone model only what lies inside. Draw no face or feature that the plate does not show.
+- **Proportions before carving.** Mark joints on the plate and let `tools/sculpture/body` find a jointed body through the survey's camera, in half a minute. Carve on that body, then look through the plate's camera with `inplate.mjs`. The shaping model guesses its own camera, 7 degrees wrong on the woman with the garland, and her head came out a fifth too small. Hidden limbs come from the found body, a shaded cheek from the sound one.
 - **Gilt or pale carving on a dark ground, one plate.** The outline is easy to read, so swell a skin over it, level it off, and let the light and dark strokes of the plate cut hair, scales and claws into it. Shields, straps and scrolls go on as layers. Seconds to run, and it holds from steep angles. First used on the arms of Elizabeth I in Britain (`tools/britain_arms.py`, 400 plate pixels across).
 - **Figure seen from several sides.** Start from the sharpest photograph of the real piece. Build each body alone, then the head and hands alone at full resolution, pose them in the photograph without bending them, and join them into one skin. About two hours, mostly unattended.
+- **A figure from a real carved body.** Bend an open scan of a carved figure into the pose, read all parts into one volume so that no seam is left, then correct outlines row by row against the photograph. Worked example and lessons: [tools/sculpture/marble](../../tools/sculpture/marble/README.md).
 - **Human figures, since 23 December 2026: part by part beside the photograph.** Every part must be the same form and as beautiful as in the photograph, and one no fails: [the brief](../critique/parts.md). A figure carved on a wall may also go in when it is clearly better than the live one ([how](../critique/statues/README.md)). Generated shapes and smooth body models gave tubes without knees, jaws or ribs. Start from an open scan of a body that a sculptor really carved, and go to the archive's largest scan of the photograph: the one we used of the Marseille bronze was a sixth of its real size.
 - **Pass rule, for every new or changed statue, whoever makes it.** Draw the sheet of 20 views, have a fresh critic rank it beside the approved mother and child, and record the result. [The steps](../critique/statues/README.md). `node tools/statueCheck.mjs --check` fails without it. Look at the front alone first. Matching the photograph proves only the photograph's side.
 - **Measure what the carving hangs on.** A panel can look wrong because the wall round it is. Cast the edges of the pier through two fitted cameras before touching the relief ([log](../history/log/2026-12-23-bridge-piers.md)).
@@ -87,14 +94,14 @@ Photograph: Auguste Léon, Musée départemental Albert-Kahn, [A47195](https://c
 
 ## Tried and dropped
 
-| Tried | Why it was dropped |
-|---|---|
-| Colour photographs on flat planes | The shading was in the colour, so shadows could never follow the sun |
-| Figures built from simple volumes | Read at once as mannequins. Pose and proportions were wrong |
-| Tracing a carving by hand as a chart of heights | Crisp, but the drawing was wrong, and mirroring one half invented the other |
+| Tried                                                              | Why it was dropped                                                                |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Colour photographs on flat planes                                  | The shading was in the colour, so shadows could never follow the sun              |
+| Figures built from simple volumes                                  | Read at once as mannequins. Pose and proportions were wrong                       |
+| Tracing a carving by hand as a chart of heights                    | Crisp, but the drawing was wrong, and mirroring one half invented the other       |
 | Shading a carving with the plate's own soft tone and a soft height | Reads as dough. Cut the shadows with a clean edge and take the shade from the cut |
-| One pass from a blurred plate to form | Right proportions, soft edges, melted bodies |
-| Bending the mesh to the plate's outline | 99% right from the front, badly wrong from the side |
+| One pass from a blurred plate to form                              | Right proportions, soft edges, melted bodies                                      |
+| Bending the mesh to the plate's outline                            | 99% right from the front, badly wrong from the side                               |
 
 ## Next
 

@@ -1,24 +1,21 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 
-// The first continuous wood run is the central shaft. Stop at the next
-// branch's UV reset, or at a spray. Keep just its indexed faces.
+// A stock is one limb and nothing else, so all of its faces are the shaft.
 function shaft(mesh, i) {
   const matrix = new T.Matrix4()
   mesh.getMatrixAt(i, matrix)
   const {
-    attributes: { position, uv },
+    attributes: { position },
     index,
   } = mesh.geometry
   const points = []
   for (let j = 0; j < position.count; j++) {
-    if (uv.getY(j) > 0.5 || (j && uv.getY(j) < uv.getY(j - 1))) break
     points.push(new T.Vector3().fromBufferAttribute(position, j).applyMatrix4(matrix))
   }
   const faces = []
   for (let t = 0; t < index.count; t += 3) {
     const face = [0, 1, 2].map((k) => points[index.getX(t + k)])
-    if (face.includes(undefined)) break
     faces.push(face)
   }
   assert.ok(faces.length)
@@ -28,7 +25,7 @@ function shaft(mesh, i) {
 export function checkStandardSeats(scene) {
   const feet = []
   for (const [name, count] of [
-    ['Britain', 11],
+    ['Britain', 12],
     ['Pomone', 2],
   ]) {
     const stocks = scene.getObjectByName(name + ' · standard stems')

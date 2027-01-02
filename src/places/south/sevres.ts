@@ -68,6 +68,15 @@ const beads = (r: number, y: number, size: number, n: number) =>
     },
     white,
   )
+// A flat face seen from behind.
+function flipped(face: T.BufferGeometry, out: number) {
+  const g = face.clone(),
+    index = [...g.index!.array].reverse()
+  g.setIndex(index)
+  const n = g.attributes.normal
+  for (let i = 0; i < n.count; i++) n.setZ(i, -1)
+  return g.translate(0, 0, -out)
+}
 // Heights are above the ground beside the plinth. Radii from the silhouettes
 // at u2 and u3 in A46334S.
 function urn() {
@@ -200,7 +209,7 @@ function urn() {
         0.0045 * flowers(a * 1.4, y) * ease(3.53, 3.56, y) * ease(5.08, 5.05, y) -
         joint(a, tiles),
       // Dust lies in the hollows, which is what the plate records.
-      (a, y) => 0.04 * (1 - Math.min(1, flowers(a * 1.4, y))),
+      (a, y) => 0.16 * (1 - Math.min(1, flowers(a * 1.4, y))),
       756,
     ),
   )
@@ -218,43 +227,75 @@ function urn() {
     ),
   )
   parts.push(beads(1.392, 5.112, 0.0165, 198))
-  // Ribbed lid in two lapped cones.
-  for (const [r0, y0, r1, y1] of [
-    [1.31, 5.19, 0.98, 5.42],
-    [0.95, 5.45, 0.3, 6.2],
-  ])
-    parts.push(
-      sheet(
-        168,
-        1,
-        (u, v) => {
-          const a = u * tau,
-            r = r0 + (r1 - r0) * v + (Math.round(u * 168) % 2 ? 0.012 : 0)
-          return [r * Math.sin(a), y0 + (y1 - y0) * v, r * Math.cos(a)]
-        },
-        white,
-      ),
-      turned(
-        [
-          [r0 - 0.02, y0 - 0.05],
-          [r0 + 0.012, y0 - 0.035],
-          [r0 + 0.012, y0],
-        ],
-        60,
-        0xd6d3ce,
-      ),
+  // The crown was measured on the large scans of A45505 (two urns) and A46215S, which
+  // agree within 5 cm. A ribbed skirt, over it a domed cap with a ribbed edge and the
+  // clouds of the drum above, and a carved post. The post doesn't touch the cap: the
+  // fronds hold it, and the sky shows under it in A46215S.
+  const ribbed = (r0: number, y0: number, r1: number, y1: number) =>
+    sheet(
+      168,
+      1,
+      (u, v) => {
+        const a = u * tau,
+          r = r0 + (r1 - r0) * v + (Math.round(u * 168) % 2 ? 0.012 : 0)
+        return [r * Math.sin(a), y0 + (y1 - y0) * v, r * Math.cos(a)]
+      },
+      white,
+    )
+  const clouded = (
+    N: number,
+    rows: number,
+    line: (v: number) => [number, number],
+    deep: (v: number) => number,
+  ) =>
+    sheet(
+      N,
+      rows,
+      (u, v) => {
+        const [r, y] = line(v),
+          a = u * tau,
+          q = r + deep(v) * flowers(a * Math.max(r, 0.2) + 3, 3.5 + (y - 5.4) * 0.9)
+        return [q * Math.sin(a), y, q * Math.cos(a)]
+      },
+      (x, y, z) => {
+        const r = Math.max(Math.hypot(x, z), 0.2)
+        const cloud = flowers(((Math.atan2(x, z) + tau) % tau) * r + 3, 3.5 + (y - 5.4) * 0.9)
+        return mix(white, 0x9c9587, 0.22 * (1 - Math.min(1, cloud)))
+      },
+    )
+  const lip = (r: number, y: number) =>
+    turned(
+      [
+        [r - 0.03, y - 0.045],
+        [r + 0.012, y - 0.03],
+        [r + 0.012, y],
+      ],
+      72,
+      0xd6d3ce,
     )
   parts.push(
-    vase(
-      [
-        [0.24, 6.0],
-        [0.23, 6.5],
-        [0.215, 6.93],
-        [0.19, 6.975],
-        [0, 6.985],
-      ],
-      24,
-      white,
+    ribbed(1.31, 5.19, 0.82, 5.45),
+    lip(1.31, 5.19),
+    ribbed(0.866, 5.46, 0.776, 5.67),
+    lip(0.866, 5.46),
+    clouded(
+      216,
+      26,
+      (v) => {
+        const t = 0.53 + (Math.PI / 2 - 0.53) * v
+        return [0.904 * Math.cos(t), 5.3 + 0.73 * Math.sin(t)]
+      },
+      (v) => 0.004 + 0.006 * (1 - v),
+    ),
+    clouded(
+      96,
+      46,
+      (v) => {
+        // Rounded at both ends.
+        const end = Math.min(v, 1 - v) / 0.1
+        return [0.205 * Math.sqrt(1 - Math.max(0, 1 - end) ** 2), 6.38 + 0.67 * v]
+      },
+      (v) => 0.008 * ease(0, 0.1, Math.min(v, 1 - v)),
     ),
   )
   // Falling fronds. Each is a ribbed ribbon folded over a rounded cheek.
@@ -265,15 +306,25 @@ function urn() {
     eye: [number, number, number],
   ) => {
     const shape = new T.Shape(path.map(([r, y]) => new T.Vector2(r, y)))
-    const cheek = new T.ExtrudeGeometry(shape, { depth: w * 0.98, bevelEnabled: false }).translate(
-      0,
-      0,
-      -w * 0.49,
+    // Each cheek is one connected face: the tiers for far away thin out loose triangles.
+    const face = new T.ShapeGeometry(shape)
+    const cheeks = both.map((e) =>
+      painted(e > 0 ? face.clone().translate(0, 0, w * 0.49) : flipped(face, w * 0.49), white),
+    )
+    const closed = [...path.slice(-4), path[0]]
+    const under = sheet(
+      2,
+      closed.length - 1,
+      (u, v) => {
+        const [r, y] = closed[Math.round(v * (closed.length - 1))]
+        return [r, y, (u - 0.5) * w * 0.98]
+      },
+      white,
     )
     const lines = path.length - 3
     // Last three points only close the cheek inside the lid.
     const ribs = sheet(
-      14,
+      10,
       lines,
       (u, v) => {
         const i = Math.round(v * lines),
@@ -281,12 +332,11 @@ function urn() {
           [ra, ya] = path[Math.max(0, i - 1)],
           [rb, yb] = path[Math.min(lines, i + 1)]
         const l = Math.hypot(rb - ra, yb - ya) || 1,
-          lift = Math.round(u * 14) % 2 ? 0.014 : 0.002
+          lift = Math.round(u * 10) % 2 ? 0.014 : 0.002
         return [r + ((yb - ya) / l) * -lift, y + ((rb - ra) / l) * lift, (u - 0.5) * w]
       },
       (_x, y, z) =>
-        mix(white, 0xa39c8e, (Math.round((z / w + 0.5) * 14) % 2 ? 0 : 0.4) + 0.2 * noise(y * 3, w * 9)),
-      true,
+        mix(white, 0xa39c8e, (Math.round((z / w + 0.5) * 10) % 2 ? 0 : 0.4) + 0.2 * noise(y * 3, w * 9)),
     )
     // A raised button with a second one on it, the eye of the scroll. A45505.
     const [ex, ey, er] = eye
@@ -306,83 +356,49 @@ function urn() {
           .translate(ex, ey, s * w * 0.49),
       )
     parts.push(
-      fuse(
-        painted(cheek, white),
-        ribs,
-        ...button(er * 0.62, 0.022),
-        ...button(er * 0.27, 0.036),
-      ).rotateY(bearing),
+      fuse(...cheeks, under, ribs, ...button(er * 0.6, 0.022), ...button(er * 0.28, 0.036)).rotateY(
+        bearing,
+      ),
     )
   }
-  const hook = (r: number, y: number, R: number, end: [number, number], close: [number, number][]) => {
-    const path: [number, number][] = [[r - R * 0.8, y - R * 1.1]]
-    for (let i = 0; i <= 18; i++) {
-      const a = Math.PI - (i / 18) * Math.PI * 0.94
+  // A crook: a round head of radius R about (r, y), then a leg that swings out to its foot.
+  const crook = (r: number, y: number, R: number, foot: [number, number]) => {
+    const path: [number, number][] = []
+    for (let i = 0; i <= 26; i++) {
+      const a = Math.PI * (1.45 - (1.42 * i) / 26)
       path.push([r + R * Math.cos(a), y + R * Math.sin(a)])
     }
     const [x0, y0] = path.at(-1)!
-    for (let i = 1; i <= 5; i++) {
-      const t = i / 5
-      path.push([x0 + (end[0] - x0) * t ** 2.2, y0 + (end[1] - y0) * t])
+    for (let i = 1; i <= 7; i++) {
+      const t = i / 7
+      path.push([x0 + (foot[0] - x0) * t ** 1.9, y0 + (foot[1] - y0) * t])
     }
-    return [...path, ...close]
+    const inner = y - 1.25 * R
+    return [
+      ...path,
+      [foot[0] - 1.1 * R, foot[1]],
+      [r + 0.45 * R + 0.35 * (foot[0] - r - R), (inner + foot[1]) / 2],
+      [r + 0.35 * R, inner],
+    ] as [number, number][]
   }
-  // Three staggered tiers, stepping down from the post to the rim.
-  const tier = (
-    n: number,
-    turn: number,
-    w: number,
-    r: number,
-    y: number,
-    R: number,
-    end: [number, number],
-    close: [number, number][],
-  ) => {
-    for (let i = 0; i < n; i++)
-      frond((i * tau) / n + turn, hook(r, y, R, end, close), w, [r + R * 0.06, y - R * 0.02, R])
+  // Four great fronds hold the post, each between two lower ones, and at the rim
+  // three more stand before each of them, the middle one taller and farther in.
+  for (let i = 0; i < 4; i++) {
+    const add = (off: number, w: number, r: number, y: number, R: number, foot: [number, number]) =>
+      frond((i * tau) / 4 + off, crook(r, y, R, foot), w, [r, y, R])
+    add(0, 0.18, 0.48, 6.47, 0.22, [0.88, 5.42])
+    add(0, 0.18, 1.05, 5.57, 0.19, [1.32, 5.16])
+    for (const e of both) {
+      add(e * 0.436, 0.165, 0.42, 6.13, 0.17, [0.76, 5.6])
+      add(e * 0.31, 0.15, 1.12, 5.43, 0.14, [1.34, 5.15])
+    }
   }
-  tier(
-    4,
-    0.2,
-    0.25,
-    0.45,
-    6.4,
-    0.26,
-    [0.92, 5.5],
-    [
-      [0.7, 5.5],
-      [0.4, 5.6],
-      [0.2, 6],
-    ],
-  )
-  tier(
-    4,
-    0.985,
-    0.23,
-    0.52,
-    6.02,
-    0.2,
-    [0.97, 5.42],
-    [
-      [0.8, 5.42],
-      [0.45, 5.6],
-      [0.3, 5.9],
-    ],
-  )
-  // At the rim they stand in threes, the middle one taller and farther in.
-  const low: [number, number][] = [
-    [1.1, 5.2],
-    [0.95, 5.25],
-    [0.82, 5.35],
-  ]
-  tier(4, 0.2, 0.24, 0.93, 5.68, 0.19, [1.27, 5.19], low)
-  for (const e of both) tier(4, 0.2 + e * 0.31, 0.2, 1.06, 5.5, 0.15, [1.31, 5.18], low)
   const whole = fuse(...parts)
   whole.name = 'jointed urn'
   return whole
 }
 // Local +z faces the avenue.
-function plinth() {
+function plinth(luck: number) {
   const parts: T.BufferGeometry[] = []
   const block = (w: number, d: number, y: number, h: number, seed: number) => {
     for (const [i, a] of [0, 1, 2, 3].entries()) {
@@ -391,11 +407,11 @@ function plinth() {
       parts.push(
         jointed(
           sheet(
-            34,
-            14,
+            72,
+            16,
             (u, v) => [(u - 0.5) * 2 * half, y + h * v ** 0.7, out],
             (x, q) => {
-              return mix(white, streaked(x + seed + i * 7, y + h - q), 0.4)
+              return mix(white, streaked(x + seed + luck + i * 7, y + h - q), 0.85)
             },
           ),
           ([x]) => [x / 0.94 + 0.55 + 0.13 * i, 0.94, 0.5, 9],
@@ -407,17 +423,20 @@ function plinth() {
   block(2 * garden.plinth, 2 * garden.foot, 0, 1.68, 3)
   block(2.0, 1.95, 1.68, 0.45, 12)
   const whole = fuse(...parts)
-  whole.name = 'jointed plinth'
+  whole.name = 'jointed plinth ' + luck
   return whole
 }
 
 function court() {
   const { pitch, floor } = garden
   const pave = 0xe3e0da
-  for (const { x, z, s } of urns)
+  for (const [i, { x, z, s }] of urns.entries())
     group(x, 0, z, s > 0 ? 0 : 180, () => {
-      relief('sevres-urn', urn, 0, 0, 0, 1, 1, 1, 0xffffff, (Math.round(x) * 47) % 360)
-      relief('sevres-plinth', plinth, 0, 0, 0, 1, 1, 1, 0xffffff)
+      // The great fronds stand on the diagonals in all three crowns that were measured.
+      relief('sevres-urn', urn, 0, 0, 0, 1, 1, 1, 0xffffff, 45)
+      // The rain ran down each in its own way: two plinths, each also turned about.
+      const luck = (i >> 1) % 2 ? 23 : 0
+      relief(`sevres-plinth-${luck}`, () => plinth(luck), 0, 0, 0, 1, 1, 1, 0xffffff, i > 3 ? 180 : 0)
       // Low return beside the outer plinths, cut by the left edge of A46215S.
       if (Math.abs(x) > pitch) {
         const out = Math.sign(x) * s

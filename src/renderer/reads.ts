@@ -15,10 +15,10 @@ export type Slot = (typeof slots)[number]
 /** The slot whose coordinates are used, and how many times over. */
 export type Read = { by: Slot; times: number }
 export type Reads = {
-  /** How a slot is read, or nothing if that cannot be told. */
-  how: (slot: Slot) => Read[] | undefined
-  /** Pictures that the finish brings itself. */
-  others: Set<T.Texture>
+  /** How a slot or a picture of the finish's own is read, or nothing if that cannot be told. */
+  how: (name: string) => Read[] | undefined
+  /** Pictures that the finish brings itself, and by what name it reads them, if it tells. */
+  others: Map<T.Texture, string | undefined>
 }
 type Code = { vertexShader: string; fragmentShader: string }
 
@@ -39,12 +39,21 @@ function closed(text: string, from: number) {
   }
   return text.slice(from, at - 1)
 }
-// Without the functions that call one of their own arguments by this name.
-function without(text: string, name: string) {
-  const own = new RegExp(`\\w+\\s*\\(([^(){}]*sampler\\w*\\s+${name}\\b[^(){}]*)\\)\\s*\\{`)
+// Without the functions that call one of their own arguments by this name. Looked for from the argument
+// on: from the name of the function on, every word of the text would be one to try.
+export function without(text: string, name: string) {
+  const own = new RegExp(`sampler\\w*\\s+${name}\\b[^(){}]*\\)\\s*\\{`, 'g')
   for (let found = own.exec(text); found; found = own.exec(text)) {
+    let open = found.index - 1
+    while (open >= 0 && !'(){}'.includes(text[open])) open--
+    let from = open
+    while (/\s/.test(text[from - 1] ?? '')) from--
+    const end = from
+    while (/\w/.test(text[from - 1] ?? '')) from--
+    if (text[open] !== '(' || from === end) continue
     const start = found.index + found[0].length
-    text = text.slice(0, found.index) + text.slice(start + closed(text, start).length + 1)
+    text = text.slice(0, from) + text.slice(start + closed(text, start).length + 1)
+    own.lastIndex = from
   }
   return text
 }
@@ -86,7 +95,7 @@ export function forgetTexts() {
 }
 const written = new Set<() => void>()
 /** What two texts tell together, worked out once for every slot that is asked for. */
-type Known = { vertex: string; fragment: string; slots: Map<Slot, Read[] | undefined> }
+type Known = { vertex: string; fragment: string; slots: Map<string, Read[] | undefined> }
 const texts = new Map<string, Map<string, Known>>()
 function knownOf({ vertexShader, fragmentShader }: Code) {
   let beside = texts.get(vertexShader)
@@ -98,12 +107,12 @@ function knownOf({ vertexShader, fragmentShader }: Code) {
   }
   return known
 }
-export function readsOf(code: Code, slot: Slot): Read[] | undefined {
+export function readsOf(code: Code, slot: string): Read[] | undefined {
   const { vertex, fragment, slots } = knownOf(code)
   if (!slots.has(slot)) slots.set(slot, find(vertex, fragment, slot))
   return slots.get(slot)
 }
-function find(vertex: string, fragment: string, slot: Slot): Read[] | undefined {
+function find(vertex: string, fragment: string, slot: string): Read[] | undefined {
   const named = new RegExp(`\\b${slot}\\b`, 'g')
   if (named.test(vertex)) return
   const text = without(fragment, slot).replace(
@@ -125,10 +134,13 @@ const told = new WeakMap<T.Material, Reads>()
 export function reads(material: T.Material): Reads {
   let answer = told.get(material)
   if (answer) return answer
-  const others = new Set<T.Texture>()
+  const others: Reads['others'] = new Map()
   const take = (uniforms: Record<string, T.IUniform>) => {
-    for (const { value } of Object.values(uniforms))
-      for (const one of [value].flat()) if (one instanceof T.Texture) others.add(one)
+    for (const [name, { value }] of Object.entries(uniforms))
+      for (const one of [value].flat())
+        if (one instanceof T.Texture)
+          // One of a list, or under two names, is not looked for.
+          others.set(one, one === value && !others.has(one) ? name : undefined)
   }
   answer = { how: () => undefined, others }
   if (material instanceof T.ShaderMaterial) take(material.uniforms)
@@ -143,7 +155,7 @@ export function reads(material: T.Material): Reads {
       return shader
     }
     take(write().uniforms)
-    const known = new Map<Slot, Read[] | undefined>()
+    const known = new Map<string, Read[] | undefined>()
     answer.how = (slot) => {
       if (!known.has(slot)) known.set(slot, readsOf(kept ?? write(), slot))
       return known.get(slot)

@@ -1,11 +1,17 @@
 import * as T from 'three'
+import { pictureSize } from './pictureSize.ts'
+import { cell, heart, lasts, long, stray, tall } from './jetDots.ts'
+import { jetPicture } from './jetPicture.ts'
 import { waterUniforms } from './water.ts'
 
-// Thin jets of fountains. Water leaves a pipe as a clear thread, wavers, and falls apart into
-// drops. Every drop is a small shape of its own that flies, lands where and when it must, and
-// leaps up again as a bead or a short crown. The graphics card works out all of it from the
-// time, so nothing is done on the page while they run. Nothing is ever narrower than a pixel,
-// and what was widened is as much fainter, so distant jets do not flicker.
+// Thin jets of fountains. Water leaves a pipe as a clear rod, wavers, and falls apart into
+// drops that stay together as an arc. Where they land, crowns and beads leap up.
+//
+// Every jet is two ribbons along its arc, turned to the eye: its heart, and the drops that
+// stray from it. Their water is one picture (jetPicture.ts) that slides along at the pace of
+// the clock, so thousands of drops cost no more than the ribbon. The graphics card works out
+// all of it from the time. Nothing is ever narrower than a pixel, and what was widened is as
+// much fainter, so distant jets do not flicker.
 
 export type Jet = {
   from: T.Vector3
@@ -15,47 +21,65 @@ export type Jet = {
   floor: number
   // Half the width of the thread, in metres.
   bore: number
-  // Photographs taken while it was turned off.
-  off?: string[]
+  // Under 1 for a pipe whose water holds together well: how fast it spreads, against others.
+  tight?: number
+  // Indoors: the light of the room against that of the open sky, in linear red, green and blue.
+  room?: [number, number, number]
 }
 const all: Jet[] = []
 export const addJet = (jet: Jet) => void all.push(jet)
 
+/** Where water runs, indoors too, and how much of it against Lalique's fountain, for what one hears. */
+export function runningWater() {
+  const places: { x: number; y: number; z: number; flow: number; inside: boolean }[] = []
+  for (const { from, bore, room } of all) {
+    const inside = !!room
+    let place = places.find((p) => p.inside === inside && Math.hypot(p.x - from.x, p.z - from.z) < 10)
+    if (!place) places.push((place = { x: from.x, y: from.y, z: from.z, flow: 0, inside }))
+    place.flow += bore * bore
+  }
+  const most = Math.max(...places.map((p) => p.flow))
+  return places.map((p) => ({ ...p, flow: p.flow / most }))
+}
+
 const pull = 9.81
 const flight = (rise: number, fall: number) => (rise + Math.sqrt(rise * rise + 2 * pull * fall)) / pull
-// Drops of one jet that are in the air at a time. A tall one has a few times as many. From
-// farther than `near` metres fewer are drawn, and each counts for more.
-const drops = 400,
-  tallShare = 3,
+// Splashes of one jet at a time. From farther than `near` metres fewer are drawn, and each
+// counts for more.
+const splashes = 26,
   near = 16
+// A thread that only drips splashes less than a jet of this bore.
+const full = 0.005
+const strength = ({ bore }: Jet) => Math.min(1, bore / full)
+// Half the width to which drops spread each second: of the heart, and of those that stray. Drops
+// grow with it, so a strong jet is made of several beside each other, not of a wider one.
+const spread = ({ push, tight = 1 }: Jet) => tight * (0.034 + 0.016 * Math.min(3.4, push.length())),
+  strays = ({ push, tight = 1 }: Jet) => tight * (0.07 + 0.045 * Math.min(3.4, push.length()))
 
-// One drawing for all jets that run at the same times.
+// One drawing for all jets of a place that stand in the same light.
 export function fairJets() {
-  const kinds = new Set(all.map(({ off = [] }) => off.join()))
-  const groups = [...kinds].map((kind) => {
-    const jets = all.filter(({ off = [] }) => off.join() === kind)
-    return { meshes: jetMeshes(jets), off: jets[0].off }
-  })
-  return {
-    meshes: groups.flatMap(({ meshes }) => meshes),
-    show(photograph?: string) {
-      for (const { meshes, off } of groups)
-        for (const mesh of meshes) mesh.visible = !photograph || !off?.includes(photograph)
-    },
+  const places: Jet[][] = []
+  for (const jet of all) {
+    const near = places.find(
+      ([first]) => first.from.distanceTo(jet.from) < 30 && first.room?.join() === jet.room?.join(),
+    )
+    if (near) near.push(jet)
+    else places.push([jet])
   }
+  return places.flatMap(jetMeshes)
 }
 
 // What both shapes share: how fast a jet leaves its pipe at this moment. The pressure is never
 // quite even, and every pipe wavers in its own time.
 const start = `
-  uniform float picture,breeze;
+  uniform vec2 pictureSize;uniform float breeze;
   vec3 jetGo(vec3 push,float left,float own){
-    vec3 sway=vec3(sin(left*5.1+own*1.7),0.,sin(left*4.3+own*4.1))
-      +.5*vec3(sin(left*12.7+own),0.,sin(left*11.3+own*3.));
-    return push*(1.+.012*sin(left*7.3+own*2.9)+.008*sin(left*17.+own))+sway*length(push)*.009;
+    vec3 sway=vec3(sin(left*3.9+own*1.7),0.,sin(left*3.1+own*4.1));
+    return push*(1.+.01*sin(left*4.3+own*2.9)+.003*sin(left*9.+own))+sway*length(push)*.006;
   }
   vec3 jetDice(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yzz)*p.zyx);}\n`
 
+let water: T.DataTexture | undefined
 type Shared = Record<string, T.IUniform>
 function material(name: string, shared: Shared, vertex: [string, string], paint: string) {
   const m = new T.MeshLambertMaterial({
@@ -66,16 +90,17 @@ function material(name: string, shared: Shared, vertex: [string, string], paint:
   })
   m.name = name
   m.customProgramCacheKey = () => name
+  const jetWater = { value: (water ??= jetPicture()) }
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, shared, { breeze: waterUniforms.breeze })
+    Object.assign(s.uniforms, shared, { breeze: waterUniforms.breeze, jetWater })
     s.vertexShader =
-      `varying vec4 vJet;varying vec3 vJetAt;varying vec2 vShown;
+      `varying vec4 vJet;varying vec3 vJetAt;varying vec4 vShown;
       ${start}${vertex[0]}` +
       s.vertexShader
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=vec3(0.,1.,0.);')
         .replace('#include <begin_vertex>', vertex[1])
     s.fragmentShader =
-      `varying vec4 vJet;varying vec3 vJetAt;varying vec2 vShown;\n` +
+      `uniform sampler2D jetWater;varying vec4 vJet;varying vec3 vJetAt;varying vec4 vShown;\n` +
       s.fragmentShader
         // Lit alike from every side.
         .replace(
@@ -86,16 +111,20 @@ function material(name: string, shared: Shared, vertex: [string, string], paint:
           '#include <color_fragment>',
           `#include <color_fragment>
           {
-            vec2 vShine=vShown;
+            // How much hides what is behind, the sun in it, and the light through it.
+            vec3 wet;
             ${paint}
             // Water shows the sky and the ground upside down, so it is greyer than the sky and
-            // brighter than a wall. Now and then a drop catches the sun, most against the light.
+            // brighter than a wall. Against the light it glows, and its drops flash.
             float against=0.;
             #if NUM_DIR_LIGHTS>0
               vec3 toSun=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
               against=max(0.,dot(normalize(vJetAt-cameraPosition),toSun));
+              against*=against;
             #endif
-            diffuseColor.rgb=vec3(.93,.98,1.)*(vShine.x+vShine.y*(.6+1.6*against*against));
+            float hides=max(wet.x,.002);
+            diffuseColor.rgb=diffuse*vec3(.95,.98,1.)*(wet.z*(.85+.5*against)+wet.y*(2.+4.*against))/hides;
+            diffuseColor.a*=min(1.,wet.x);
           }`,
         )
   }
@@ -103,21 +132,16 @@ function material(name: string, shared: Shared, vertex: [string, string], paint:
 }
 
 export function jetMeshes(jets: Jet[]) {
-  const tall = { value: 900 }
-  const { geometry, uniforms, count } = rain(jets)
   const box = new T.Box3()
   for (const j of jets) {
-    const long = flight(j.push.y, j.from.y - j.floor),
+    const run = flight(j.push.y, j.from.y - j.floor),
       top = j.from.y + Math.max(0, j.push.y) ** 2 / (2 * pull) + 0.1
     box.expandByPoint(new T.Vector3(j.from.x, top, j.from.z))
-    box.expandByPoint(
-      new T.Vector3(j.from.x + j.push.x * long, j.floor - 0.1, j.from.z + j.push.z * long),
-    )
+    box.expandByPoint(new T.Vector3(j.from.x + j.push.x * run, j.floor - 0.1, j.from.z + j.push.z * run))
   }
   box.expandByScalar(0.8)
-  const middle = box.getCenter(new T.Vector3()),
-    eye = new T.Vector3()
-  const finish = (g: T.BufferGeometry, m: T.Material, name: string, far?: () => void) => {
+  const finish = (g: T.BufferGeometry, m: T.MeshLambertMaterial, name: string) => {
+    m.color.setRGB(...(jets[0].room ?? [1, 1, 1]))
     g.boundingBox = box
     g.boundingSphere = box.getBoundingSphere(new T.Sphere())
     const mesh = new T.Mesh(g, m)
@@ -126,44 +150,45 @@ export function jetMeshes(jets: Jet[]) {
     mesh.receiveShadow = true
     // Only the eye sees them. In a pool's kept picture they would stand still.
     mesh.layers.set(3)
-    const size = new T.Vector2()
-    mesh.onBeforeRender = (renderer, _scene, camera) => {
-      eye.setFromMatrixPosition(camera.matrixWorld)
-      far?.()
-      tall.value = renderer.getRenderTarget()?.height ?? renderer.getDrawingBufferSize(size).y
-      ;(m as T.Material & { uniformsNeedUpdate?: boolean }).uniformsNeedUpdate = true
-    }
     return mesh
   }
+  const most = Math.ceil(splashes * Math.max(...jets.map(strength)))
+  const { geometry, table } = landings(jets, most)
+  const { x, y, z } = box.getCenter(new T.Vector3())
+  const splashing = { value: new T.Vector4(x, y, z, most) }
   return [
-    finish(threads(jets), threadMaterial({ picture: tall }), 'Fountain jets'),
-    finish(geometry, rainMaterial({ picture: tall, ...uniforms }), 'Fountain drops', () => {
-      const share = Math.min(1, Math.max(0.12, near / Math.max(1, eye.distanceTo(middle) - 6)))
-      geometry.instanceCount = count * Math.ceil(share * drops)
-      uniforms.weight.value = drops / Math.ceil(share * drops)
-    }),
+    finish(ribbons(jets), ribbonMaterial({ pictureSize }), 'Fountain jets'),
+    finish(
+      geometry,
+      splashMaterial({ pictureSize, splashing, jets: { value: table } }),
+      'Fountain splashes',
+    ),
   ]
 }
 
-// The clear thread at the mouth of each pipe, a ribbon turned to the eye.
-const clear = 0.5
-function threads(jets: Jet[]) {
+function ribbons(jets: Jet[]) {
   const from: number[] = [],
     push: number[] = [],
     run: number[] = [],
-    index: number[] = [],
-    steps = 12
-  jets.forEach((jet, own) => {
-    const long = Math.min(clear, flight(jet.push.y, Math.max(0.01, jet.from.y - jet.floor)))
-    for (let i = 0; i <= steps; i++)
-      for (const side of [-1, 1]) {
-        const j = run.length / 4
-        from.push(...jet.from)
-        push.push(...jet.push)
-        run.push((i / steps) * long, side, jet.bore, own)
-        if (i < steps && side < 0) index.push(j, j + 1, j + 3, j, j + 3, j + 2)
-      }
-  })
+    index: number[] = []
+  for (const layer of [1, 0])
+    jets.forEach((jet, own) => {
+      // Hardly a drop strays from a thread.
+      if (layer && strength(jet) < 0.4) return
+      const whole = flight(jet.push.y, Math.max(0.01, jet.from.y - jet.floor)),
+        wide = (layer ? strays : spread)(jet),
+        // A thread that falls straight down needs few.
+        steps = Math.ceil(whole * (14 + 26 * Math.min(1, jet.push.length() / 0.8)))
+      for (let i = 0; i <= steps; i++)
+        for (const side of [-1, 1]) {
+          const j = run.length / 4
+          from.push(...jet.from)
+          push.push(...jet.push)
+          // The time in the air, the side and in it how fast it widens, the bore, and its name.
+          run.push((i / steps) * whole, side * wide, jet.bore, own + 1000 * layer)
+          if (i < steps && side < 0) index.push(j, j + 1, j + 3, j, j + 3, j + 2)
+        }
+    })
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(from, 3))
   g.setAttribute('push', new T.Float32BufferAttribute(push, 3))
@@ -171,133 +196,133 @@ function threads(jets: Jet[]) {
   g.setIndex(index)
   return g
 }
-const threadMaterial = (shared: Shared) =>
+const ribbonMaterial = (shared: Shared) =>
   material(
     'fountain jets',
     shared,
     [
       'attribute vec3 push;attribute vec4 run;\n',
-      `float age=run.x,left=breeze-age;
-      vec3 go=jetGo(push,left,run.w);
+      `float age=run.x,left=breeze-age,astray=step(999.5,run.w),own=run.w-1000.*astray;
+      vec3 go=jetGo(push,left,own);
       vec3 transformed=position+go*age;transformed.y-=${(pull / 2).toFixed(3)}*age*age;
-      vec3 way=normalize(go-vec3(0.,${pull.toFixed(2)}*age-1e-4,0.));
-      vec3 across=normalize(cross(way,normalize(cameraPosition-transformed))+vec3(1e-5,0.,0.));
-      float pixel=2.*max(.05,-(viewMatrix*vec4(transformed,1.)).z)/(projectionMatrix[1][1]*picture);
-      float half_=run.z*1.5+pixel;
-      transformed+=across*run.y*half_;
+      vec3 toEye=normalize(cameraPosition-transformed);
+      vec3 goes=go-vec3(0.,${pull.toFixed(2)}*age-1e-4,0.),across=cross(goes,toEye);
+      float turned=length(across)/length(goes);
+      across=normalize(across+vec3(1e-5,0.,0.));
+      // Which side of a ribbon is left must not change along the jet, or it folds into a zigzag.
+      // Seen across, that follows from the way it goes. Seen from in front or behind, where it
+      // turns past the eye, the plane it flies in says so. A steep jet falls back beside itself.
+      vec3 square=normalize(vec3(-push.z,0.,push.x)+vec3(1e-5,0.,0.));
+      bool ahead=abs(dot(normalize(cameraPosition-position),square))<.5;
+      vec3 left_=push.y>.95*length(push)?cross(push,toEye):ahead?square:across;
+      across*=dot(across,left_)<0.?-1.:1.;
+      if(ahead){
+        vec3 flat_=square-toEye*dot(square,toEye);
+        flat_*=dot(flat_,left_)<0.?-1.:1.;
+        across=normalize(mix(normalize(flat_),across,smoothstep(.55,.9,turned)));
+      }
+      float pixel=2.*max(.05,-(viewMatrix*vec4(transformed,1.)).z)/(projectionMatrix[1][1]*pictureSize.y);
+      float wide=run.z*1.3+abs(run.y)*max(0.,age-.1),half_=wide+pixel,side=sign(run.y);
+      transformed+=across*side*half_;
       vJetAt=transformed;
-      vJet=vec4(run.y*half_,run.z,left*61.+run.w*3.,pixel);
-      vShown=vec2(age,left*23.+run.w*7.);`,
+      vJet=vec4(side*half_,wide,pixel,run.z);
+      vShown=vec4(age,left/${lasts.toFixed(2)}+own*.37+astray*.51,astray,smoothstep(.05,.35,turned));`,
     ],
-    `float age=vShown.x,x=vJet.x,pixel=vJet.w;
-    // It thins as it falls faster, and swells into beads before it breaks.
-    float bore=vJet.y*(1.-.35*smoothstep(0.,.4,age))*(1.+.45*sin(vJet.z)*smoothstep(.05,.35,age));
+    `float age=vShown.x,x=vJet.x,wide=vJet.y,pixel=vJet.z;
+    float v=x/wide,inside=smoothstep(1.,.94,abs(v));
+    float row=mix(${(heart / 2 / tall).toFixed(5)}+v*${(heart / 2 / tall).toFixed(5)},${((heart + stray / 2) / tall).toFixed(5)}+v*${(stray / 2 / tall).toFixed(5)},vShown.z);
+    wet=texture2D(jetWater,vec2(vShown.y,row)).xyz*inside*min(1.,.3+.7*vJet.w/${full.toFixed(4)});
+    // The rod of clear water before it breaks. It thins as it falls faster and swells into
+    // beads. Light runs along it in threads.
+    vec3 ripple=texture2D(jetWater,vec2(vShown.y*.5+.3,row*.2+.15)).xyz;
+    float bore=vJet.w*(1.-.3*smoothstep(0.,.4,age))*(1.+.35*sin(vShown.y*260.)*smoothstep(.05,.3,age));
     float body=clamp((bore-abs(x))/pixel+.5,0.,1.)*min(1.,2.*bore/pixel);
-    // A clear rod: a bright line along its middle and darker sides.
-    float q=clamp(abs(x)/max(bore,pixel),0.,1.),fine=smoothstep(1.5,.4,pixel/vJet.y);
-    float line=mix(.4,.16+.6*exp(-14.*(q-.25)*(q-.25)),fine);
-    vShine=vec2(line,.55*pow(.5+.5*sin(vShine.y),6.)*(1.-q));
-    diffuseColor.a*=body*mix(.7,.45+.4*q*q+.3*line,fine)*(1.-smoothstep(.22,${clear.toFixed(2)},age));`,
+    float q=clamp(abs(x)/max(bore,pixel),0.,1.),fine=smoothstep(1.5,.4,pixel/vJet.w);
+    float line=mix(.42,.2+.7*exp(-14.*(q-.3)*(q-.3)),fine);
+    vec3 rod=vec3(mix(.75,.5+.45*q*q,fine),.35*smoothstep(.3,.9,ripple.x)*(1.-q),line)*body;
+    rod.z*=rod.x;rod.y*=rod.x;
+    // The heart is whole at first and torn later. Nothing strays before that.
+    float torn=smoothstep(.12,.42,age+.08*sin(vShown.y*31.));
+    wet=mix(rod*(1.-vShown.z),wet,torn)*vShown.w;`,
   )
 
-function rain(jets: Jet[]) {
+function landings(jets: Jet[], most: number) {
   const rows: number[] = []
-  jets.forEach((jet, own) => {
-    const share = jet.push.y > 4 ? tallShare : 1
-    for (let k = 0; k < share; k++) rows.push(...jet.from, jet.floor, ...jet.push, own + k * 0.37)
-  })
-  const count = rows.length / 8
-  // Where each jet starts and how fast: two dots a jet.
-  const table = new T.DataTexture(new Float32Array(rows), 2, count, T.RGBAFormat, T.FloatType)
+  jets.forEach((jet, own) =>
+    rows.push(...jet.from, jet.floor, ...jet.push, own * 2 + 0.99 * strength(jet)),
+  )
+  // Where each jet starts, how fast, its name and how hard it splashes: two dots a jet.
+  const table = new T.DataTexture(new Float32Array(rows), 2, jets.length, T.RGBAFormat, T.FloatType)
   table.needsUpdate = true
   const geometry = new T.InstancedBufferGeometry()
   geometry.setAttribute(
     'position',
-    new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3),
+    new T.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3),
   )
   geometry.setIndex([0, 1, 2, 0, 2, 3])
-  geometry.instanceCount = count * drops
-  return { geometry, count, uniforms: { jets: { value: table }, weight: { value: 1 } } }
+  geometry.instanceCount = jets.length * most
+  return { geometry, table }
 }
-const rainMaterial = (shared: Shared) =>
+const splashMaterial = (shared: Shared) =>
   material(
-    'fountain drops',
+    'fountain splashes',
     shared,
     [
-      'uniform highp sampler2D jets;uniform float weight;\n',
+      'uniform highp sampler2D jets;uniform vec4 splashing;\n',
       `const float g=${pull.toFixed(2)};
       int many=textureSize(jets,0).y,row=gl_InstanceID%many;
       vec4 jetFrom=texelFetch(jets,ivec2(0,row),0),jetPush=texelFetch(jets,ivec2(1,row),0);
-      float one=float(gl_InstanceID/many),own=jetPush.w,rest=.34;
-      float drop=jetFrom.y-jetFrom.w;
-      // Each drop flies, splashes and starts again. Its dice are thrown anew every time.
-      float trip=(jetPush.y+sqrt(jetPush.y*jetPush.y+2.*g*drop))/g+rest;
-      float turn=breeze/trip+fract(one*.618034+own*.37);
-      float age=fract(turn)*trip,left=breeze-age;
+      float one=float(gl_InstanceID/many),own=floor(jetPush.w*.5),hard=(jetPush.w-2.*own)/.99,drop=jetFrom.y-jetFrom.w;
+      // One in two is a crown, the others are beads. Each lives, ends and starts elsewhere.
+      float crown=mod(one,2.),life=mix(.42,.17,crown);
+      float turn=breeze/life+fract(one*.618034+own*.37),s=fract(turn);
       vec3 dice=jetDice(vec3(one,own*7.,mod(floor(turn),977.))),more=jetDice(dice*91.+vec3(one,own,5.));
-      vec3 go=jetGo(jetPush.xyz,left,own);
+      life*=.75+.25*more.z;
+      vec3 go=jetGo(jetPush.xyz,breeze,own);
       float lands=(go.y+sqrt(go.y*go.y+2.*g*drop))/g;
-      // Most stay near the thread they came from, a few stray far.
-      float astray=6.283*dice.x,far=(.03+.3*dice.y*dice.y*dice.y)*(.6+.18*length(go));
-      vec3 off=vec3(cos(astray),0.,sin(astray))*far;
-      float air=min(age,lands),apart=max(0.,air-.3);
-      vec3 transformed=jetFrom.xyz+go*air+off*apart;
-      transformed.y-=.5*g*air*air;
-      vec3 speed=go+off*step(.3,age);speed.y-=g*air;
-      // Small drops are many, large ones few.
-      float size=mix(.0013,.0036,more.x*more.x),reach,here=1.;
-      vShown=vec2(.34+.28*more.y,2.*pow(more.z,9.));
-      float hop=age-lands;
-      vJet.w=-1.-more.y;
-      if(hop>0.){
-        transformed.y=jetFrom.w;
-        if(dice.z<.34){
-          // A crown: a short column of water that rises and sinks back.
-          float life=.1+.13*more.x,s=hop/life;
-          reach=(.008+.036*more.y*more.y)*sin(3.1416*min(1.,s));
-          size=.005+.015*s;
-          here=step(s,1.);
-          transformed.y+=reach;speed=vec3(0.,1.,0.);
-          vJet.w=1.+dice.x;vShown=vec2(.36,1.2*more.z*more.z*more.z);
-        }else{
-          // A bead that leaps up beside it.
-          speed=vec3(cos(astray*3.),0.,sin(astray*3.))*(.1+.5*more.y);
-          speed.y=.45+1.15*more.x*more.x;
-          here=step(hop*g,2.*speed.y);
-          transformed+=speed*hop;transformed.y-=.5*g*hop*hop;speed.y-=g*hop;
-          size=.0012+.0018*dice.y;vShown.x*=.8;
-        }
+      float astray=6.283*dice.x,far=(.34*sqrt(dice.y)+.5*pow(dice.y,6.))*(.034+.016*min(3.4,length(go)))*lands*2.;
+      vec3 transformed=jetFrom.xyz+go*lands+vec3(cos(astray),0.,sin(astray))*far;
+      transformed.y=jetFrom.w;
+      float pixel=2.*max(.05,-(viewMatrix*vec4(transformed,1.)).z)/(projectionMatrix[1][1]*pictureSize.y);
+      vec3 toEye=normalize(cameraPosition-transformed),across=normalize(vec3(toEye.z,0.,-toEye.x)+vec3(1e-5,0.,0.));
+      // From afar fewer are drawn, and each counts for more.
+      float few=ceil(splashing.w*clamp(${near.toFixed(1)}/max(1.,distance(cameraPosition,splashing.xyz)-6.),.2,1.));
+      float here=step(one+.5,few)*splashing.w/few;
+      if(crown>.5){
+        float wide=(.02+.05*more.y*more.y)*(.7+.5*s)*(.35+.65*hard),high=wide*2.*(.75+.5*more.x);
+        // From above a crown is lower than it is wide.
+        vec3 up=normalize(cross(toEye,across)*-1.);up=normalize(mix(up,vec3(0.,1.,0.),.7));
+        transformed+=across*position.x*wide+up*position.y*high-up*.05*high;
+        float age=min(3.,floor(s*4.)),kind=floor(more.z*7.99);
+        vec2 at=vec2(mod(kind,4.)*4.+age,floor(kind/4.));
+        vec2 in_=vec2(position.x*.5*(dice.z<.5?-1.:1.)*.96+.5,position.y*.96+.02);
+        vShown=vec4((at.x+in_.x)*${(cell / long).toFixed(5)},${((heart + stray) / tall).toFixed(5)}+(at.y+in_.y)*${(cell / tall).toFixed(5)},1.,1.);
+        here*=smoothstep(1.,.75,s)*smoothstep(0.,.08,s);
+      }else{
+        // A bead that leaps up beside it and falls back.
+        float hop=s*.42;
+        vec3 speed=vec3(cos(astray*3.),0.,sin(astray*3.))*(.1+.55*more.y);
+        speed.y=.5+1.3*more.x*more.x;speed*=.5+.5*hard;
+        here*=step(hop*g,2.*speed.y);
+        transformed+=speed*hop;transformed.y-=.5*g*hop*hop;speed.y-=g*hop;
+        float size=.0016+.0028*dice.y*dice.y,reach=size+.006*length(speed);
+        vec3 up=normalize(cross(cross(toEye,speed)+vec3(1e-5,0.,0.),toEye));
+        float wide=max(size,.65*pixel),long_=max(reach,.65*pixel);
+        here*=min(1.,size/wide)*min(1.,reach/long_);
+        transformed+=normalize(cross(up,toEye))*position.x*wide*1.3+up*(position.y*2.-1.)*long_*1.2;
+        vShown=vec4(position.x,position.y*2.-1.,.5*step(.55,more.z),1.);
       }
-      float pixel=2.*max(.05,-(viewMatrix*vec4(transformed,1.)).z)/(projectionMatrix[1][1]*picture);
-      vec3 toEye=normalize(cameraPosition-transformed);
-      vec3 across=normalize(cross(speed,toEye)+vec3(1e-5,0.,0.)),along=normalize(cross(toEye,across));
-      // A drop is seen as a streak as long as a film would be open.
-      if(vJet.w<0.) reach=size+.009*abs(dot(speed,along));
-      float wide=max(size,.62*pixel),long_=max(reach,.62*pixel);
-      here*=min(1.,size/wide)*min(1.,reach/long_)*weight;
-      // Drops come out of the thread as it breaks.
-      here*=smoothstep(.1,.4,age);
-      wide*=1.3;long_*=1.12;
-      if(here<=0.) wide=long_=0.;
-      transformed+=across*position.x*wide+along*position.y*long_;
+      here*=.3+.7*hard;
+      if(here<=0.) transformed=jetFrom.xyz;
       vJetAt=transformed;
-      vJet=vec4(position.xy,here,vJet.w);`,
+      vJet=vec4(here,crown,more.xy);`,
     ],
-    `float body,seed=abs(vJet.w)*37.;
-    if(vJet.w<0.){
-      // A streak of a few drops close behind each other, wherever it is wide enough to show them.
-      body=(1.-smoothstep(.45,1.,abs(vJet.x)))*(1.-smoothstep(.55,1.,abs(vJet.y)));
-      float show=smoothstep(1.2,.5,fwidth(vJet.x));
-      body*=mix(1.,.45+.8*pow(.5+.5*sin(vJet.y*7.+seed),2.),show);
-      vShine.y*=mix(1.,step(.5,.5+.5*sin(vJet.y*7.+seed)),show);
-    }else{
-      // A crown is a thin wall of water: bright at its rim and torn above.
-      float up=.5+.5*vJet.y,edge=mix(.6,.65+.3*sin(seed),up),x=vJet.x/edge;
-      float top=.5+.45*abs(sin(vJet.x*2.6+seed))*(1.-.3*abs(sin(vJet.x*7.+seed*2.)));
-      float in_=(1.-smoothstep(.8,1.,abs(x)))*(1.-smoothstep(top-.12,top,up))*smoothstep(0.,.3,up);
-      float rim=smoothstep(.45,.95,abs(x))+smoothstep(top-.3,top-.08,up);
-      body=in_*(.07+.42*min(1.,rim));
-      vShine.y*=min(1.,rim)*step(.4,fract(sin(floor(vJet.x*3.)+floor(up*4.)*7.+seed)*437.5));
-    }
-    diffuseColor.a*=clamp(body*vJet.z,0.,1.)*.68;`,
+    `if(vJet.y>.5) wet=texture2D(jetWater,vShown.xy).xyz*min(1.,vJet.x);
+    else{
+      float round_=length(vShown.xy);
+      float body=smoothstep(1.,.5,round_)*min(1.,vJet.x);
+      vec2 spot=vShown.xy-vec2(-.25,.3);
+      wet=vec3(.8,(.15+vShown.z)*exp(-9.*dot(spot,spot)),.35+.5*smoothstep(-.6,.9,vShown.y))*body;
+      wet.z*=.8;
+    }`,
   )

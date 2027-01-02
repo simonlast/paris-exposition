@@ -2,7 +2,7 @@
 
 <!-- Written by npm run bake -- record. Edit the JSON beside it instead. -->
 
-We hold 799 pictures that may be shown. 281 are located. 466 of the rest look outdoors at something we could place, and the best 7 are ranked here. New places and directions come first. [How to locate one](README.md#locating-a-photograph).
+We hold 799 pictures that may be shown. 290 are located. 466 of the rest look outdoors at something we could place, and the best 4 are ranked here. New places and directions come first. [How to locate one](README.md#locating-a-photograph).
 
 The guesses were made by eye from small pictures on 22 December 2026. Expect some to be wrong.
 
@@ -11,10 +11,7 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 | 1 | <img src="../public/photos/thumbs/CNAM-II-26.webp" width="170" alt="Photograph CNAM-II-26"><br>[CNAM-II-26](https://cnum.cnam.fr/pgi/sresrech.php?4XAE94.2/0137) | Pavillon de Lyon et Saint-Étienne<br>1925 | Near x 14, z 361, yaw 231. The lantern of Lyon fits to 1.1%, the front does not: the photograph has one carved medallion over the door and long low wings. Correct the front first | Full front of the Lyon pavilion: medallion, stepped lantern, reliefs and lamp | South esplanade |
 | 2 | <img src="../public/photos/thumbs/pc-primavera.webp" width="170" alt="Photograph pc-primavera"><br>[pc-primavera](https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-pavillon_du_Printemps.jpg) | Primavera · Printemps<br>1925 | x -21.92, z 83.03, eye 1.80, yaw 211.83, pitch 0.89, roll -0.48, fov 23.26, shift 0.239 (1.6%, from both pillars and the name on the side wall). Only a copy of 480 pixels is at hand. Fetch the large scan before opening it beside the scene | Primavera entrance head on and its other side wall. Our located view shows it only from the side | Gardens by the bridge |
 | 3 | <img src="../public/photos/thumbs/pc-theatre.webp" width="170" alt="Photograph pc-theatre"><br>[pc-theatre](https://commons.wikimedia.org/wiki/File:Paris-FR-75-Expo_1925_Arts_d%C3%A9coratifs-le_th%C3%A9%C3%A2tre.jpg) | Le théâtre<br>1925 | x -150, z 590, about 25 m up, looking east-north-east (yaw 66). Fair: two wine towers and the Sainte-Clotilde spires at right | South-west corner from above. The long building in front looks like the library (3), not the theatre as titled | South esplanade |
-| 4 | <img src="../public/photos/thumbs/A45410S.webp" width="170" alt="Photograph A45410S"><br>[A45410S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_Jardin_des_Oiseaux%2C_pr%C3%A8s_du_pavillon_de_la_Ville_de_Paris_et_des_Marbreries_de_St_Pons_-_A45410S.jpg) | Jardin des Oiseaux, près du pavillon de la Ville de Paris et des Marbreries de St Pons<br>6 June 1925 | x 293, z -200, looking west (yaw -85). Fair: the eight-sided end of the building; CNAM-II-20 shows the same end with the long side on its left | Ville de Paris pavilion and the bird garden | Italy and the outer pavilions |
-| 5 | <img src="../public/photos/thumbs/A45608S.webp" width="170" alt="Photograph A45608S"><br>[A45608S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-pavillon-du-club-des-architectes-diplomes/617a7a42cf8b8968b337a3c2) | Pavillon du club des architectes diplômés<br>1 July 1925 | x 107, z -174, looking north (yaw 0). Rough: steps rise from the path to the curved front | The architects' club and its terrace | Italy and the outer pavilions |
-| 6 | <img src="../public/photos/thumbs/A47997S.webp" width="170" alt="Photograph A47997S"><br>[A47997S](https://collections.albert-kahn.hauts-de-seine.fr/document/l-exposition-des-arts-decoratifs-la-mairie-du-village-francais-hector-guimard/617a7a42cf8b8968b337ae1e) | La mairie du Village français, Hector Guimard<br>September 1925 | x -365, z -64, looking west (yaw -95). Rough: buildings on the river side at left, trees on the right | Street of the French village with Guimard's town hall | Italy and the outer pavilions |
-| 7 | <img src="../public/photos/thumbs/A47155S.webp" width="170" alt="Photograph A47155S"><br>[A47155S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_P%C3%A9niche_Poiret%2C_Amours_-_A47155S.jpg) | Péniche Poiret, Amours<br>5 October 1925 | Located: x -64.62, z 60.83, 1.2 m above the low quay, yaw 59.05, pitch -6.58, roll -2.41, fov 33.3. In October the barge lay some 2 m off the quay. Ours lies against it as in June, so the quay hides the painted hull | The painted hull of Poiret’s blue barge in colour, close up | Sky and river |
+| 4 | <img src="../public/photos/thumbs/A47155S.webp" width="170" alt="Photograph A47155S"><br>[A47155S](https://commons.wikimedia.org/wiki/File:L%27Exposition_des_arts_d%C3%A9coratifs%2C_P%C3%A9niche_Poiret%2C_Amours_-_A47155S.jpg) | Péniche Poiret, Amours<br>5 October 1925 | Located: x -64.62, z 60.83, 1.2 m above the low quay, yaw 59.05, pitch -6.58, roll -2.41, fov 33.3. In October the barge lay some 2 m off the quay. Ours lies against it as in June, so the quay hides the painted hull | The painted hull of Poiret’s blue barge in colour, close up | Sky and river |
 
 ## Left out
 
@@ -263,3 +260,8 @@ The guesses were made by eye from small pictures on 22 December 2026. Expect som
 - A47915S: near-copy of A47916S
 - A47211S: near-copy of A45693S, in autumn; its sun shows the colours of the canvas best
 - A45625S: near-copy of A45626S, taken from the same spot
+- A45410S: near-copy of A45409S
+- A45608S: near-copy of A45607S
+- A47997S: near-copy of A47996S
+- A45620S: near-copy of A45619S
+- A47896S: near-copy of A47895S

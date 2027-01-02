@@ -101,7 +101,7 @@ async function take(data) {
   const other = known.get(name)
   if (!other) {
     const pieces = !!cutters.read(made.mark)
-    known.set(name, { mark, all, cut: made.mark, pieces, places: [places], scale: job.scale })
+    known.set(name, { mark, all, cut: made.mark, pieces, places: [places] })
   } else if (other.all !== all)
     throw Error(`Two shapes of ${job.count} corners have the mark ${mark.name}`)
   else other.places.push(places)
@@ -109,9 +109,33 @@ async function take(data) {
 }
 // The finished shapes of a job, without the numbers that only their pieces need.
 const lean = []
+// Those that take the most, for whoever has to find out why.
+const heaviest = []
+function namesOf({ pack: { arrays, shapes }, made = [], reliefs = [] }, job) {
+  const known = new Set()
+  return shapes.map(({ name, attributes, index }, k) => {
+    let bytes = 0
+    const lists = []
+    for (const [of, i] of [...attributes, ['corners', index]]) {
+      const long = arrays[i]?.array?.byteLength ?? 0
+      if (!long || known.has(i)) continue
+      known.add(i)
+      bytes += long
+      lists.push(of)
+    }
+    const { key } =
+      reliefs.find((one) => one.shape === k) ?? made.find((one) => one.shapes.includes(k)) ?? {}
+    return {
+      bytes,
+      text: `job ${job}, ${name || 'without a name'}, ${key ?? 'no key'}: ${lists.join(', ')}`,
+    }
+  })
+}
 async function keep(data) {
   clear(data.length)
   const { result, job } = unpack(data)
+  heaviest.push(...namesOf(result, job))
+  heaviest.sort((a, b) => b.bytes - a.bytes).splice(20)
   lean.push({ job, name: result.made?.[0]?.key ?? '', data: await pack(result) })
 }
 const server = await createServer({
@@ -197,9 +221,18 @@ function middleOf({ ball }) {
   }
   return lo.map((v, k) => (v + hi[k]) / 2)
 }
+/** How long a metre of a shape is in its largest copy. */
+function largest(places) {
+  let most = 0
+  for (const m of places)
+    for (let i = 0; i < m.length; i += 4)
+      if (i % 16 < 12) most = Math.max(most, Math.hypot(m[i], m[i + 1], m[i + 2]))
+  return most
+}
 const { files, begin, where } = layOut(
-  [...known.values()].map(({ mark, cut, places, scale }) => {
-    const first = places[0]
+  [...known.values()].map(({ mark, cut, places }) => {
+    const first = places[0],
+      scale = largest(places)
     const all = cutters.read(cut)
     if (!all) return { mark, scale, at: [...first.subarray(12, 15)] }
     return { mark, scale, at: to(first, ...middleOf(readPieces(all.head))), cut: all }
@@ -274,11 +307,13 @@ for (const { jobs, parts } of bundles) {
   small += data.length
 }
 // Every visitor waits for these. They once grew from 20 to 63 MB unnoticed, as one search read the
-// numbers of all shapes.
-if (small > 30e6)
+// numbers of all shapes, and once from 9 to 19 MB, as one step rounded the directions of a few hundred.
+if (small > 15e6) {
+  for (const { bytes, text } of heaviest) console.warn(`${megabytes(bytes)} of ${text}`)
   throw Error(
-    `The finished shapes take ${megabytes(small)}. Something on the page reads their numbers: see docs/loading.md`,
+    `The finished shapes take ${megabytes(small)}. Something on the page reads their numbers, or nothing draws them: see docs/loading.md`,
   )
+}
 writeFileSync(join(folder, 'lean/list.json'), JSON.stringify(leanFiles))
 say(
   `${lean.length} jobs without the numbers of their pieces, ${megabytes(small)} in ${leanFiles.length} files`,

@@ -1,8 +1,5 @@
-import { wornGLSL } from '../renderer/worn.ts'
 import { Pictures } from '../renderer/pictures.ts'
-import { tetardDoor } from '../places/bridge/shops/tetard.ts'
 import veneerURL from '../places/bridge/shops/rosewood.webp?url'
-import { renderStatic } from '../renderer/staticBatches.ts'
 import { skyChart } from '../renderer/sky.ts'
 import diningURL from '../places/quays/dining-field.webp?url'
 import type { ProbeLayout } from '../renderer/probeAtlas'
@@ -18,21 +15,21 @@ import { aisleChart } from '../places/pomone/pomoneSeats.ts'
 import { floorSky, pavementReturn } from '../renderer/roomLight.ts'
 import aisleSkyURL from '../baked/aisle-sky.png?url'
 import landingSkyURL from '../baked/landing-sky.png?url'
-import silkURL from '../places/bridge/shops/poiretSilk.svg?url'
+// Inside the page's own code. The browser puts pictures that a page asks for by themselves last, and
+// the whole fair waited for these few lines.
+import silkURL from '../places/bridge/shops/poiretSilk.svg?inline'
 import deckSkyURL from '../baked/deck-sky.png?url'
 import fanSkyURL from '../baked/amours-sky.png?url'
 import { signFinishes } from '../places/bridge/shops/signShadow.ts'
 import { boards, signDepth } from '../places/bridge/shops/simultaneName.ts'
 import stockURL from '../places/bridge/shops/simultane.bin?url'
 import printsURL from '../places/bridge/shops/simultane.webp?url'
-import { weilSetback } from '../places/bridge/shops/weilPlan.ts'
 import weilURL from '../places/bridge/shops/weil.bin?url'
 import weilPrintsURL from '../places/bridge/shops/weil.webp?url'
 import enamelURL from '../places/bridge/shops/enamel.bin?url'
 import enamelPrintsURL from '../places/bridge/shops/enamel.webp?url'
 import batikURL from '../places/bridge/shops/batik.bin?url'
 import batikPrintsURL from '../places/bridge/shops/batik.webp?url'
-import { atelier } from '../places/bridge/shops/batikPlan.ts'
 import cecilURL from '../places/bridge/shops/cecil.bin?url'
 import cecilPrintsURL from '../places/bridge/shops/cecil.webp?url'
 import jourdainURL from '../places/bridge/shops/jourdain.bin?url'
@@ -64,7 +61,6 @@ import kissURL from '../places/bridge/shops/kiss.bin?url'
 import kissPrintsURL from '../places/bridge/shops/kiss.webp?url'
 import maxURL from '../places/bridge/shops/max.bin?url'
 import maxPrintsURL from '../places/bridge/shops/max.webp?url'
-import { salon } from '../places/bridge/shops/maxPlan.ts'
 import {
   enamelFinishes,
   cecilFinishes,
@@ -88,8 +84,8 @@ import {
   weilFinishes,
 } from '../places/bridge/shops/shopStock.ts'
 import linaSkyURL from '../baked/lina-sky.png?url'
-import { reflectedCity } from './kit'
-import { reflectedGround, front } from '../ground/ground'
+import { closeCity } from './kit'
+import { front } from '../ground/ground'
 import { scans } from '../ground/masonry.ts'
 import { mineral } from '../renderer/mineral'
 import { groundTextures } from '../ground/textures'
@@ -100,23 +96,8 @@ import * as T from 'three'
 import { cathedralGlass } from '../places/south/cathedralGlass.ts'
 import { sevresMarble } from '../places/south/sevresMarble.ts'
 import { mirrorStreet, polishScans } from '../places/south/galleryPolish.ts'
-import { viewTarget } from '../renderer/viewTarget.ts'
-import { bentGlass } from '../renderer/glass.ts'
-import { cutting } from '../renderer/cutting'
-import { reflectedRow } from '../renderer/detail'
-import {
-  deck,
-  deckSlope,
-  portals,
-  groundHeight,
-  westAxis,
-  galleryAt,
-  eastAxis,
-  eastCentral,
-  redfernSite,
-} from '../world/model'
-import { delzaFrame } from '../places/bridge/shops/drapery'
-import { acropoleZ } from '../places/bridge/shops/boutiques'
+import { shopGlass } from '../renderer/glass.ts'
+import { deck, eastAxis, eastCentral } from '../world/model'
 import { loadFalls, type Fall } from '../places/bridge/shops/closedShops.ts'
 import { archChart, archTile } from '../places/bridge/galleryOrnament.ts'
 import { pomoneReceiver } from '../light/walkProbes.ts'
@@ -200,6 +181,7 @@ export async function streetMaterials(
     galleryStone,
     brickwork,
     liftwork,
+    italyBrick,
     sevresVeins,
     sevresTiles,
     simultane,
@@ -258,6 +240,7 @@ export async function streetMaterials(
     loader.loadAsync('./south/gallery.webp'),
     loader.loadAsync('./south/brick.webp'),
     loader.loadAsync('./south/lifts.webp'),
+    loader.loadAsync('./patterns/italy-brick.webp'),
     loader.loadAsync('./south/sevres.webp'),
     loader.loadAsync('./south/sevres-floor.webp'),
     displays.simultane ?? loadStock(loader, stockURL, printsURL),
@@ -293,7 +276,8 @@ export async function streetMaterials(
   for (const t of [castNormals, castTone, archNormals, archTone, pierNormals, pierTone]) t.anisotropy = 8
   for (const t of [archNormals, archTone]) t.wrapS = t.wrapT = T.RepeatWrapping
   mosaicFloor.wrapS = mosaicFloor.wrapT = T.RepeatWrapping
-  for (const map of [mosaicFloor, roomCloth]) {
+  italyBrick.wrapS = italyBrick.wrapT = T.RepeatWrapping
+  for (const map of [mosaicFloor, roomCloth, italyBrick]) {
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 8
   }
@@ -365,7 +349,6 @@ export async function streetMaterials(
       )
     s.uniforms.wear = { value: facade.wear }
     s.fragmentShader =
-      wornGLSL +
       'uniform sampler2D wear;uniform float render;varying vec3 onWall;varying vec2 underTop;\n' +
       s.fragmentShader
         .replace(
@@ -395,19 +378,16 @@ export async function streetMaterials(
        float patchy=cloud(run*.29+.37);
        // The dust left the wall yellower than either plate: red over blue 1.35 beside the
        // road, against 1.22 in A45530 and 1.11 in A47154.
-       diffuseColor.rgb*=vec3(.721,.738,.80)*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
-       // Handfuls of the float, a few to the metre, still show from across the street.
-       float float_=cloud(run*1.63+.61);
-       diffuseColor.rgb*=1.+(.035*broad+.022*patchy+.012*float_)*vec3(.92,1.,1.1);
-       if(WORN>0.) {
-         // Coats and handfuls dried unevenly, and some patches took more soot than others.
-         float hand_=cloud(run.yx*4.3+.23),far_=cloud(run*vec2(.17,.21)+.71);
-         float cast_=.035*far_+.035*patchy+.028*float_+.018*hand_;
-         float soot=smoothstep(.5,2.,.7*far_+.8*patchy+.5*float_);
-         diffuseColor.rgb*=max(vec3(.25),1.+WORN*(cast_-.06*soot)*vec3(.92,1.,1.1));
-         float lies_=smoothstep(.6,.9,(normalize(vNormal)*mat3(viewMatrix)).y);
-         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.31,.27),clamp(WORN*lies_*(.10+.07*patchy),0.,.8));
-       }
+       // The walk's sun has since grown less warm by a sixth, and grey is not what stood there:
+       // Simon asked for a lighter sandstone. In A45530 it is 1.37 in shade and 1.71 in sun.
+       diffuseColor.rgb*=vec3(.742,.738,.745)*(1.+clamp(.85*clamp(sand,-.16,.25)+.55*clamp(fine,-.14,.2),-.4,.4));
+       // Coats dried unevenly over metres. Anything a hand to a forearm wide stays faint: the
+       // beam over the sign in A45530 strays by 1 % of its tone at every size from 4 to 30 cm.
+       // Twice that looked like leather, and soot in patches like stains.
+       float float_=cloud(run*1.63+.61),far_=cloud(run*vec2(.17,.21)+.71);
+       diffuseColor.rgb*=1.+(.035*broad+.03*far_+.01*patchy+.006*float_)*vec3(.92,1.,1.1);
+       float lies_=smoothstep(.6,.9,(normalize(vNormal)*mat3(viewMatrix)).y);
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.31,.27),clamp(lies_*(.10+.07*patchy),0.,.8));
        // The pale dust of the pavement lies on the lowest hand's breadth. In A45530 and
        // A47154 the feet of the piers and the plinths are lighter than the wall above.
        float dusty=exp(-max(0.,up)*(6.-2.*patchy));
@@ -420,17 +400,18 @@ export async function streetMaterials(
          float bare=(1.-smoothstep(wide*.6,wide+max(.002,fwidth(underTop.x)),underTop.x))*smoothstep(-1.3,-.4,knock);
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.64,.63,.6),.85*bare);
        }
-       // The float leaves slow waves that low sun picks out.
+       // The float leaves slow waves that low sun picks out. Three times as steep, they mottled
+       // the tall piers, which the sun only grazes: 3 % of their tone, and 1 % in A45530.
        vec3 out_=normalize(vNormal)*mat3(viewMatrix);
        vec3 along=abs(out_.x)>abs(out_.z)?vec3(0.,0.,1.):vec3(1.,0.,0.);
        vec2 hand=vec2(dot(onWall,along),onWall.y)*.21;
        float h=texture2D(wear,hand).g;
-       floatBump=(along*(texture2D(wear,hand+vec2(.012,0.)).g-h)+vec3(0.,texture2D(wear,hand+vec2(0.,.012)).g-h,0.))*-(.55+.9*WORN)*(1.-smoothstep(.6,.8,abs(out_.y)));
+       floatBump=(along*(texture2D(wear,hand+vec2(.012,0.)).g-h)+vec3(0.,texture2D(wear,hand+vec2(0.,.012)).g-h,0.))*-.5*(1.-smoothstep(.6,.8,abs(out_.y)));
        // Arrises lose their skin where people and ladders knock them.
        vec3 wx=dFdx(onWall),wy=dFdy(onWall),nx=dFdx(out_),ny=dFdy(out_);
        float bend=sqrt((dot(nx,nx)+dot(ny,ny))/max(dot(wx,wx)+dot(wy,wy),1e-10));
        float edge=smoothstep(30.,90.,bend);
-       float chip=edge*smoothstep(1.-.35*WORN,1.9-.3*WORN,cloud(run*2.3+onWall.x*.7)+.3*patchy);
+       float chip=edge*smoothstep(.65,1.6,cloud(run*2.3+onWall.x*.7)+.3*patchy);
        diffuseColor.rgb*=1.+.10*edge-.30*chip;
        floatBump.y-=.5*chip;
      }
@@ -446,8 +427,9 @@ export async function streetMaterials(
   limestone.onBeforeCompile = limewash(0)
   // Pale sandstone, not brown (Simon, 23 December 2026). Beside the dry road a sunlit
   // wall has 0.70 of its light in A45530 and 0.78 in A47154, and it is a tenth to a
-  // seventh redder than the road against green. At 0.44 the walk had only 0.60.
-  stucco.color.setRGB(0.573, 0.565, 0.548)
+  // seventh redder than the road against green. At 0.44 the walk had only 0.60. Under the
+  // cooler walking sun of 26 December the paint carries that warmth itself.
+  stucco.color.setRGB(0.532, 0.509, 0.47)
   stucco.normalScale.multiplyScalar(1.7)
   stucco.onBeforeCompile = limewash(1)
   // Freshly cut edges have less weathering and a finer polish. They use
@@ -495,47 +477,25 @@ export async function streetMaterials(
     `,
     )
   }
+  // The carving is paler and creamier than the wall round it in A45530.
   const relief = stucco.clone()
+  relief.color.setRGB(0.6, 0.572, 0.52)
   relief.onBeforeCompile = (s) => {
     stoneFinish(s)
     s.uniforms.charted.value = true
   }
   relief.vertexColors = true
   relief.shadowSide = T.DoubleSide
-  // Blend the geometry and lighting of the carved surfaces before the
-  // index change. A zero target marks shared vertices. Reflections
-  // reuse only these. The shadow pass retains the original depth mesh.
-  // How dark a hollow is. Shapes in pieces bring the simpler ones their own.
-  const hollow = cutting ? 'color.x' : 'mix(color.x,target.w,weight)'
+  // The tone of a grid says how dark a hollow is.
   const fold = relief.clone()
   fold.customProgramCacheKey = () => 'carved-grid'
   fold.onBeforeCompile = (s) => {
     stoneFinish(s)
     s.uniforms.charted.value = true
-    if (cutting) {
-      s.vertexShader = s.vertexShader.replace(
-        '#include <color_vertex>',
-        `vColor=vec4(instanceColor*${hollow},1.);`,
-      )
-      return
-    }
-    s.vertexShader =
-      'attribute float handoff;attribute vec2 collapse;attribute vec4 target;\n' +
-      s.vertexShader
-        .replace(
-          '#include <uv_vertex>',
-          `
-        float weight=step(.001,target.w)*handoff;
-        vec2 shift=collapse*weight;
-        #include <uv_vertex>`,
-        )
-        .replace('sheet=uv*span.xy;', 'sheet=(uv+vec2(0.,shift.x))*span.xy;')
-        .replace('#include <color_vertex>', `vColor=vec4(instanceColor*${hollow},1.);`)
-        .replace(
-          '#include <beginnormal_vertex>',
-          '#include <beginnormal_vertex>\nobjectNormal=mix(objectNormal,target.xyz,weight);',
-        )
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.yz+=shift;')
+    s.vertexShader = s.vertexShader.replace(
+      '#include <color_vertex>',
+      'vColor=vec4(instanceColor*color.x,1.);',
+    )
   }
   // The casts keep their tool marks in maps finer than their grids. `chart`
   // finds the place on the map, right and down, from the point on the wall.
@@ -560,18 +520,18 @@ export async function streetMaterials(
           '#include <begin_vertex>',
           `#include <begin_vertex>
         castChart=${chart};
-        castCover=${cover ? hollow : '1.'};
+        castCover=${cover ? 'color.x' : '1.'};
         mat3 castFrame=mat3(modelViewMatrix)*mat3(instanceMatrix);
         castX=normalize(castFrame[0]);castY=normalize(castFrame[1]);castZ=normalize(castFrame[2]);`,
         )
-      if (cover) s.vertexShader = s.vertexShader.replace('instanceColor*' + hollow, 'instanceColor')
+      if (cover) s.vertexShader = s.vertexShader.replace('instanceColor*color.x', 'instanceColor')
       s.fragmentShader =
         'uniform sampler2D carved,creases;varying vec2 castChart;varying vec3 castX,castY,castZ;varying float castCover;\n' +
         s.fragmentShader
           .replace(
             '#include <normal_fragment_begin>',
             `#include <normal_fragment_begin>
-        vec3 tool=texture2D(carved,castChart,-.7).xyz*2.-1.;
+        vec3 tool=texture(carved,castChart,-.7).xyz*2.-1.;
         tool.xy*=${lean.toFixed(2)};
         normal=normalize(mix(normal,normalize(castX*tool.x+castY*tool.y+castZ*tool.z),castCover));
         // The grain of the plaster is laid on this frame next. Built before the line
@@ -907,29 +867,9 @@ export async function streetMaterials(
   const border = mineral(groundMaps, front, 'border')
   veneer.wrapS = veneer.wrapT = T.RepeatWrapping
   veneer.anisotropy = 4
-  const { edges } = galleryAt(-1, 1)
-  const delzaWall = eastAxis - eastCentral.half,
-    tetardWall = eastAxis + eastCentral.half
+  const delzaWall = eastAxis - eastCentral.half
   const daylight = new T.Color(0.42, 0.5, 0.6)
-  const bent = {
-    delza: bentGlass(
-      {
-        x: 11.25,
-        // Just in front of the bow, so that its own fittings stay out of the picture.
-        z: delzaWall + 0.75,
-        ground: deck(11.25, delzaWall),
-        opposite: tetardWall - tetardDoor.rear,
-      },
-      smudge,
-      daylight,
-    ),
-    // Weil looks north to the opposite end of the cross-passage.
-    weil: bentGlass(
-      { x: 11.25, z: weilSetback - edges[1], ground: deck(11.25, -edges[1]), opposite: -edges[2] },
-      smudge,
-      daylight,
-    ),
-  }
+  const shopPane = shopGlass(smudge, daylight)
   const probes = {
     pomone: showcase(pomoneReceiver.x, pomoneReceiver.z, {
       exposure: 0.4,
@@ -944,8 +884,9 @@ export async function streetMaterials(
   const pane = { material: secondaryGlass }
   const glass = {
     pomone: probes.pomone,
-    delza: bent.delza,
-    weil: bent.weil,
+    // Theirs is bent, so nothing collects it into the planes that mirror.
+    delza: { material: shopPane },
+    weil: { material: shopPane },
     acropole: pane,
     jungmann: pane,
     redfern: pane,
@@ -962,9 +903,8 @@ export async function streetMaterials(
     signBoard,
     signStrip,
     glass,
-    bent,
+    shopPane,
     probes,
-    daylight,
     facade,
     jambStone,
     linaStock,
@@ -1001,6 +941,7 @@ export async function streetMaterials(
     marble,
     gallery,
     brick,
+    italyBrick,
     lifts,
     sevres: sevresMarble(sevresVeins, facade.stone),
     sevresFloor,
@@ -1077,10 +1018,7 @@ export function showcase(
   })
   const camera = new T.CubeCamera(0.1, far, target)
   camera.position.set(x, lift === undefined ? 3.22 : deck(x, z) + lift, z)
-  camera.layers.enable(reflectedGround)
-  camera.layers.enable(reflectedCity)
-  camera.layers.enable(reflectedRow(1))
-  camera.layers.enable(reflectedRow(2))
+  camera.layers.enable(closeCity)
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -1116,6 +1054,13 @@ export function showcase(
    }`,
   })
   const metals: T.MeshStandardMaterial[] = []
+  // The street as it was taken here, for other glass beside this one. None while it is being taken,
+  // so that no picture draws from itself, and none where this glass is out of sight.
+  const street = { map: { value: null as T.CubeTexture | null }, on: { value: false } }
+  function share() {
+    street.on.value = material.visible
+    street.map.value = material.visible ? material.uniforms.env.value : null
+  }
   let captured = ''
   function walking(cube: T.CubeTexture, layout: ProbeLayout) {
     captured = 'walk'
@@ -1134,9 +1079,13 @@ export function showcase(
     frustum: T.Frustum,
     lighting: string,
   ) {
-    const visible =
+    material.visible =
       camera.position.distanceToSquared(eye.position) < 32 * 32 && frustum.intersectsSphere(bounds)
-    material.visible = visible
+    look(renderer, scene, lighting)
+    share()
+  }
+  function look(renderer: T.WebGLRenderer, scene: T.Scene, lighting: string) {
+    const { visible } = material
     // The shop metal can still be seen through a distant opening after
     // the glass retires. A previous photograph's cube has a different sun.
     if (!visible && lighting !== 'walk') {
@@ -1153,6 +1102,8 @@ export function showcase(
     // Capture only the incident street light. Never feed the result back
     // into its own cube capture when the archive changes the sun.
     for (const mat of metals) mat.visible = false
+    street.on.value = false
+    street.map.value = null
     try {
       camera.update(renderer, scene)
     } finally {
@@ -1162,7 +1113,7 @@ export function showcase(
     captured = lighting
   }
   const bounds = receiver ?? new T.Sphere(camera.position, 3.1)
-  return { material, prepare, metals, walking, target }
+  return { material, prepare, metals, walking, street }
 }
 
 // A fine longitudinal grain follows the changing circumference of the folds.

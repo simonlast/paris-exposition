@@ -34,10 +34,10 @@ export const level = {
   meander: 16.35,
   egg: 16.58,
   lip: 17.12,
-  attic: 18.7,
-  coping: 19.37,
+  attic: 18.97,
+  coping: 19.49,
   crown: 19.8,
-  eave: 20.08,
+  eave: 20.19,
   ridge: 22.45,
 }
 export const steps = { count: 5, rise: 0.15, tread: 0.37, landing: 1.26, half: 3.25, spread: 0.3 }
@@ -49,10 +49,11 @@ export const platform = { half: 7.75, depth: 2.42, rise: 0.15 }
 // a pair near the corners and one between, follow La Construction moderne's
 // corner plate (1 November 1925), which shows the front half of the south flank.
 export const lions = {
-  size: 0.5,
-  tall: 0.55,
-  y: 19.09,
-  front: [-7.85, -6.5, -2.74, 2.74, 6.5, 7.85],
+  size: 0.44,
+  tall: 0.42,
+  y: 19.185,
+  out: 0.09,
+  front: [-7.94, -6.38, -2.71, 2.71, 6.38, 7.94],
   flank: [-5.87, 0, 5.87],
 }
 

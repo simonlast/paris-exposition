@@ -1,10 +1,10 @@
 import * as T from 'three'
-import { raised, type Form, type XYZ } from '../cours/form.ts'
+import { raised, type Finish, type Form, type XYZ } from '../cours/form.ts'
 import { jouetDeParis } from '../../kit/signs/jouet.ts'
 import { shift } from '../../kit/signs/pen.ts'
 import { mill, ring } from './plan.ts'
 import { sheets } from './stalls.ts'
-import { both, cap, cut, deck, finer, lip, paint, rounded, skin, uneven } from './parts.ts'
+import { between, both, cap, cut, deck, finer, lip, paint, rounded, skin, uneven } from './parts.ts'
 
 const sail = 0xdccb7c
 // Board tree. Its two halves lean on one spine, and each edge is cut in long shallow
@@ -279,6 +279,15 @@ function cloth(
       }),
     ),
     true,
+    // Soiled in slow clouds, and darker in runs down from the top.
+    (i, j) => {
+      const [x, z] = line[j],
+        k = 1 - steps[i][0],
+        [u, v] = [middle[0] + (x - middle[0]) * k, middle[1] + (z - middle[1]) * k]
+      const cloud = uneven(u * 1.3 + v * 0.7, 3) * uneven(v * 1.6 - u * 0.5, 8),
+        run = uneven(j * 1.7, 11) * Math.min(1, 4 * steps[i][0])
+      return between(paint.felt, paint.felt, 0, 1 + 0.22 * cloud + 0.06 * run)
+    },
   )
 }
 // Fascia, rolled lip and swelling crown of one felt roof.
@@ -291,9 +300,10 @@ export function toadstool(
   band = 0.2,
   soft = false,
 ) {
-  f.use('plaster', 0xd9d3c0)
+  // Smooth cream paint, still fresh in the summer (A47224S): stains made concrete of it.
+  f.use('gypsum', 0xddd6bf)
   deck(f, outline, y, y, true)
-  f.use('plaster', 0xe6d998)
+  f.use('gypsum', 0xe8dfb8)
   cap(f, outline, middle, [
     [0, 0, y],
     [0, 0.02, y + band],
@@ -463,6 +473,7 @@ export function column(
   y0: number,
   y1: number,
   bands?: number[][],
+  finish: Finish = 'plaster',
 ) {
   const list = bands ?? [
     [y0 + 0.45, y0 + 0.6, paint.green],
@@ -471,7 +482,7 @@ export function column(
   ]
   let y = y0
   for (const [a, b, colour] of list) {
-    f.use('plaster', paint.white, 1.04)
+    f.use(finish, paint.white, 1.04)
     f.lathe(
       x,
       z,
@@ -481,7 +492,7 @@ export function column(
       ],
       32,
     )
-    f.use('plaster', colour)
+    f.use(finish, colour)
     f.lathe(
       x,
       z,
@@ -493,7 +504,7 @@ export function column(
     )
     y = b
   }
-  f.use('plaster', paint.white, 1.04)
+  f.use(finish, paint.white, 1.04)
   f.lathe(
     x,
     z,

@@ -237,8 +237,9 @@ function roof(
           else course(f, a, b, s, i % 2 === 1, fine, place)
         }
     }
-    // Battens and boards close the gaps between the tiles.
-    f.use('wood', 0x4a4338)
+    // What closes the gaps between the tiles is as pale as they are: in A48012 their joints hardly show.
+    // From afar, and before all tiles have come, it is what one sees of the roof.
+    f.use('wood', 0x8f8b80)
     for (let i = 1; i < section.length; i++) {
       const [a, b] = [section[i - 1], section[i]]
       const [za, zb] = [limit(a[1]) - 0.02, limit(b[1]) - 0.02]
@@ -1128,9 +1129,16 @@ function lamp(f: Form, x: number, z: number) {
   )
 }
 // Folding garden chair of slats on flat iron.
-export function chair(f: Form, x: number, z: number, bearing: number, slats = 0xcdbf97) {
+export function chair(
+  f: Form,
+  x: number,
+  z: number,
+  bearing: number,
+  slats = 0xcdbf97,
+  frame = 0x5c5a4c,
+) {
   f.at(x, 0, z, bearing, () => {
-    f.use('metal', 0x5c5a4c)
+    f.use('metal', frame)
     for (const s of [-0.19, 0.19]) {
       f.bar([s, 0, 0.24], [s, 0.84, -0.2], 0.022, 0.009)
       f.bar([s * 0.92, 0, -0.24], [s * 0.92, 0.45, 0.2], 0.022, 0.009)

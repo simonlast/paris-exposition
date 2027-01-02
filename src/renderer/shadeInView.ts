@@ -41,3 +41,17 @@ export function shadeInView(
   }
   return found.sort((a, b) => a.middle.distanceTo(eye) - b.middle.distanceTo(eye))
 }
+
+/** The squares that whatever stands within so many metres of the eye looks its shade up in. */
+export function shadeAround({ siteMatrix }: Pick<Uniforms, 'siteMatrix'>, eye: T.Vector3, wide: number) {
+  const found = new Set<number>(),
+    at = new T.Vector3()
+  for (const x of [-1, 0, 1])
+    for (const z of [-1, 0, 1])
+      for (const y of [-6, 24]) {
+        at.set(eye.x + x * wide, y, eye.z + z * wide).applyMatrix4(siteMatrix.value)
+        if (at.x < 0 || at.x >= 1 || at.y < 0 || at.y >= 1) continue
+        found.add(Math.floor(at.x * 8) + 8 * Math.floor(at.y * 6))
+      }
+  return [...found]
+}

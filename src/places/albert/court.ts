@@ -107,7 +107,7 @@ function pier(f: Form, x: number, z: number, w: number, tile?: number) {
       f.box(e * (half + 0.004), y - half, face, 0.012, 2 * half, 0.012, 0.002)
       f.box(0, y + e * (half + 0.004) - 0.006, face, 2 * half + 0.02, 0.012, 0.012, 0.002)
     }
-    f.use('tile', 0x93aaa9)
+    f.use('tile', 0x71867f)
     const square = (r: number) => [
       [0, y - r],
       [r, y],
@@ -615,24 +615,26 @@ const rect = (u: number, y: number, w: number, h: number) => [
   [u + w / 2, y + h],
   [u - w / 2, y + h],
 ]
-// Oak bench with a swept back, its splats pierced by ovals. It faces +z.
+// Oak bench with a swept back, its splats pierced by ovals. It faces +z. Solved on A45449,
+// A46141S and A48004S, which all make it 1.8 m long and 82 cm high at the posts.
 function bench(f: Form, x: number, z: number, bearing: number, tag: boolean, oak: number) {
-  const W = 0.93
+  const W = 0.9,
+    k = 0.78 // heights below were first read a quarter too large
   f.at(x, 0, z, bearing, () => {
     const wood = () => f.use('wood', oak, f.vary(0.12))
     for (const s of both) {
       wood()
-      f.box(s * W, 0, 0.24, 0.065, 0.64, 0.065, 0.006)
-      f.bar([s * W, 0, -0.27], [s * W, 0.98, -0.36], 0.065, 0.065)
+      f.box(s * W, 0, 0.24, 0.065, 0.64 * k, 0.065, 0.006)
+      f.bar([s * W, 0, -0.27], [s * W, 0.98 * k, -0.36], 0.065, 0.065)
       f.lathe(
         s * W,
         -0.36,
         [
-          [0.97, 0.03],
-          [0.99, 0.042],
-          [1.02, 0.045],
-          [1.05, 0.03],
-          [1.06, 0.002],
+          [0.98 * k - 0.01, 0.03],
+          [0.98 * k + 0.01, 0.042],
+          [0.98 * k + 0.04, 0.045],
+          [0.98 * k + 0.07, 0.03],
+          [0.98 * k + 0.08, 0.002],
         ],
         10,
       )
@@ -662,31 +664,31 @@ function bench(f: Form, x: number, z: number, bearing: number, tag: boolean, oak
         [-0.24, 0.62],
         [-0.33, 0.655],
       ]
-      f.at(s * W, 0, 0, 270, () => f.slab(outline, -0.034, 0.068, [], true))
-      f.box(s * W, 0.14, 0, 0.035, 0.05, 0.5, 0.004)
-      f.box(s * W, 0.36, 0, 0.04, 0.07, 0.5, 0.004)
+      f.at(s * W, -0.635 * (1 - k), 0, 270, () => f.slab(outline, -0.034, 0.068, [], true))
+      f.box(s * W, 0.14 * k, 0, 0.035, 0.05, 0.5, 0.004)
+      f.box(s * W, 0.36 * k, 0, 0.04, 0.07, 0.5, 0.004)
     }
     wood()
-    f.box(0, 0.14, -0.02, 2 * W, 0.045, 0.035, 0.004)
-    for (const v of [0.23, -0.25]) f.box(0, 0.345, v, 2 * W, 0.085, 0.03, 0.005)
+    f.box(0, 0.14 * k, -0.02, 2 * W, 0.045, 0.035, 0.004)
+    for (const v of [0.23, -0.25]) f.box(0, 0.435 * k - 0.09, v, 2 * W, 0.085, 0.03, 0.005)
     for (let i = 0; i < 4; i++) {
       wood()
-      f.box(0, 0.43, 0.2 - i * 0.135, 2 * W - (i ? 0.02 : -0.04), 0.024, 0.128, 0.005)
+      f.box(0, 0.435 * k - 0.005, 0.2 - i * 0.135, 2 * W - (i ? 0.02 : -0.04), 0.024, 0.128, 0.005)
     }
     f.at(
       0,
-      0.45,
+      0.45 * k,
       -0.29,
       0,
       () => {
         wood()
-        f.box(0, 0.1, 0, 2 * W - 0.05, 0.065, 0.034, 0.004)
+        f.box(0, 0.1 * k, 0, 2 * W - 0.05, 0.065, 0.034, 0.004)
         // Back rail: level at the posts, then up in a bow over the three splats in the middle (A45449).
         const top = (u: number) => {
           const t = Math.max(0, 1 - Math.abs(u) / (0.72 * W))
-          return 0.5 + 0.125 * t * t * (3 - 2 * t)
+          return 0.5 * k + 0.115 * t * t * (3 - 2 * t)
         }
-        const low = 0.42
+        const low = 0.42 * k
         const line: number[][] = [
           [-W + 0.03, low],
           [W - 0.03, low],
@@ -702,20 +704,24 @@ function bench(f: Form, x: number, z: number, bearing: number, tag: boolean, oak
           wood()
           // Pointed openings. The middle splat has a round one over a long drop, and a slot below.
           const eye = (y0: number, y1: number, w: number) =>
-            Array.from({ length: 16 }, (_, k) => {
-              const t = (k % 8) / 8,
-                side = k < 8 ? 1 : -1,
+            Array.from({ length: 16 }, (_, n) => {
+              const t = (n % 8) / 8,
+                side = n < 8 ? 1 : -1,
                 v = side > 0 ? t : 1 - t
-              return [u + side * w * Math.sin(Math.PI * v), y0 + (y1 - y0) * v]
+              return [u + side * w * Math.sin(Math.PI * v), k * (y0 + (y1 - y0) * v)]
             })
           const holes =
             i === 2
-              ? [eye(0.24, 0.37, 0.021), rect(u, 0.385, 0.013, 0.03), rect(u, 0.195, 0.03, 0.018)]
+              ? [
+                  eye(0.24, 0.37, 0.021),
+                  rect(u, 0.385 * k, 0.013, 0.024),
+                  rect(u, 0.195 * k, 0.03, 0.015),
+                ]
               : [eye(0.2, 0.38, 0.024)]
           f.slab(
             [
-              [u - foot, 0.155],
-              [u + foot, 0.155],
+              [u - foot, 0.155 * k],
+              [u + foot, 0.155 * k],
               [u + wide, low + 0.01],
               [u - wide, low + 0.01],
             ],
@@ -725,7 +731,7 @@ function bench(f: Form, x: number, z: number, bearing: number, tag: boolean, oak
             true,
           )
         }
-        if (tag) label(f, 0, 0.545, 0.024, 0.088, 0.058)
+        if (tag) label(f, 0, 0.545 * k, 0.024, 0.088, 0.058)
       },
       -0.1,
     )
@@ -813,7 +819,8 @@ export function court() {
     f.at(bed.x, 0, bed.z, -90 * k, () => carp(f, 0.35, -0.3, 210, k % 2 === 1))
   elephantPiers(f)
   standingLog(f)
-  for (const b of benches) bench(f, b.x, b.z, b.bearing, b.tag ?? false, b.pale ? 0x9a7443 : 0x2b221b)
+  for (const b of benches)
+    bench(f, b.x, b.z, b.bearing, b.tag ?? false, b.pale ? 0x7a6243 : b.worn ? 0x4e3c2a : 0x2b221b)
   for (const [x, z, h] of lamps) candelabrum(f, x, z, h)
   // Lips and dark insides of the jars.
   for (const p of piers) {
@@ -857,7 +864,8 @@ export function court() {
 export function courtGlazes() {
   turned('court-vase', tall, bed.x, vaseFoot, bed.z, 3, 0.4, 0x889089)
   for (const [i, p] of piers.entries())
-    if (p.holds === 'jar') turned('court-jar', jar, p.x, pierTop, p.z, 4, i * 1.7, 0x33403a)
+    // Dark bottle green beside the sunlit wall (A46141S).
+    if (p.holds === 'jar') turned('court-jar', jar, p.x, pierTop, p.z, 4, i * 1.7, 0x263130, 0xd4e6ec)
 }
 function turned(
   name: string,
@@ -868,6 +876,7 @@ function turned(
   times: number,
   start: number,
   tone: number,
+  dye?: number,
 ) {
   const p: number[] = [],
     uv: number[] = [],
@@ -901,5 +910,5 @@ function turned(
         b = a + sides + 1
       index.push(a, a + 1, b + 1, a, b + 1, b)
     }
-  paper(name, p, uv, index, { tone, glaze: true })
+  paper(name, p, uv, index, { tone, dye, glaze: true })
 }

@@ -7,9 +7,9 @@ import { castForm, coursForms, keepCastings, type CoursForm } from '../../places
 import { castItaly, keepItaly, type ItalianPart } from '../../places/italy/index.ts'
 import { harvest, reliefTemplate } from '../../kit/kit.ts'
 import { lambert } from '../../places/lambert/lambert.ts'
-import { keepTiers, tierShapes } from '../../renderer/tiers.ts'
 import { pomoneInside } from '../../places/pomone/pomoneHall.ts'
 import { onEsplanade } from '../../places/south/index.ts'
+import type { Relief, Result } from './result.ts'
 import { keepMade, type Made, type Recorded } from './made.ts'
 import { Packer, portable, unpack, type Pack, type Whole } from './pack.ts'
 
@@ -26,12 +26,17 @@ export type Job =
   | { kind: 'cours'; name: CoursForm }
   | { kind: 'monuments' }
   | { kind: 'italy' }
-  | { kind: 'plants'; share: number; fine: boolean; whole?: boolean }
+  | { kind: 'plants'; share: number; fine: boolean; whole: boolean }
   | { kind: 'lambert' }
 
 // Longest first, so that the workers finish together.
 export const jobs: Job[] = [
-  ...Array.from({ length: beds }, (_, share): Job => ({ kind: 'plants', share, fine: false })),
+  ...Array.from({ length: beds }, (_, share): Job => ({
+    kind: 'plants',
+    share,
+    fine: false,
+    whole: cutting,
+  })),
   ...Array.from({ length: shares }, (_, share): Job => ({ kind: 'esplanade', share })),
   { kind: 'cours', name: 'Sweden' },
   { kind: 'cours', name: 'Poland' },
@@ -43,31 +48,13 @@ export const jobs: Job[] = [
     .map((name): Job => ({ kind: 'cours', name })),
 ]
 
-// Plants within arm's reach. The site opens before they have grown.
+// Plants within arm's reach.
 export const later: Job[] = Array.from({ length: beds }, (_, share): Job => ({
   kind: 'plants',
   share,
   fine: true,
   whole: cutting,
 }))
-
-type Relief = { key: string; shape: number; size?: number[]; tiers: number[] }
-export type Result =
-  | { kind: 'esplanade'; pack: Pack; reliefs: Relief[] }
-  | { kind: 'lambert'; pack: Pack; reliefs: Relief[] }
-  // The full version of a shape that came light. See src/renderer/later.ts.
-  | { kind: 'late'; pack: Pack }
-  // What only a build makes: see made.ts.
-  | {
-      kind: 'made'
-      pack: Pack
-      reliefs: Relief[]
-      made: { key: string; shapes: number[]; rest?: Made['rest'] }[]
-    }
-  | { kind: 'cours'; name: CoursForm; pack: Pack; castings: { finish: string; matrix: number[] }[] }
-  | { kind: 'monuments'; pack: Pack }
-  | { kind: 'plants'; share: number; fine: boolean; pack: Pack }
-  | { kind: 'italy'; pack: Pack; castings: { part: string; finish: string; matrix: number[] }[] }
 
 // Finished meshes need their bounds in the first frame. Work them out here.
 function measured(g: T.BufferGeometry) {
@@ -84,7 +71,7 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
   if (job.kind === 'plants') {
     for (const g of raisePlants(job.share, beds, job.fine, job.whole)) packer.add(g)
     return {
-      result: { kind: 'plants', share: job.share, fine: job.fine, pack: packer.pack },
+      result: { ...job, pack: packer.pack },
       transfer: packer.buffers(),
     }
   }
@@ -113,7 +100,7 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
     return order.get(key)! % shares === job.share
   }
   const reliefs: Relief[] = []
-  for (const { key, shape, size } of harvest(
+  for (const { key, shape } of harvest(
     mine,
     job.kind === 'lambert'
       ? lambert
@@ -123,13 +110,7 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
         },
   )) {
     if (!portable(shape)) continue
-    const tiers = size ? tierShapes(shape, size) : []
-    reliefs.push({
-      key,
-      shape: packer.add(shape),
-      size: size?.toArray(),
-      tiers: tiers.map((g) => packer.add(g)),
-    })
+    reliefs.push({ key, shape: packer.add(shape) })
   }
   // Some builders keep a part they use in several shapes, so send copies.
   return { result: { kind: job.kind, pack: packer.pack, reliefs }, transfer: [] }
@@ -137,7 +118,7 @@ export function run(job: Job): { result: Result; transfer: ArrayBuffer[] } {
 
 // Everything else that a build made while it put the whole fair together, and which
 // shape of the scene each one is.
-export function collect({ made, reliefs, tiers }: Recorded) {
+export function collect({ made, reliefs }: Recorded) {
   const packer = new Packer()
   const stand: T.BufferGeometry[] = []
   const add = (g: T.BufferGeometry, own = g) => {
@@ -148,19 +129,18 @@ export function collect({ made, reliefs, tiers }: Recorded) {
   const list: Relief[] = []
   for (const [key, { shape, copy }] of reliefs) {
     if (!portable(copy)) continue
-    const found = tiers.find((t) => t.shape === shape)
-    list.push({
-      key,
-      shape: add(copy, shape),
-      size: found?.size.toArray(),
-      tiers: (found?.shapes ?? []).map((g) => add(g === shape ? copy : g, g)),
-    })
+    list.push({ key, shape: add(copy, shape) })
   }
   const own = [...made].map(([key, { shapes, stand, rest }]) => {
     if (!shapes.every(portable)) throw Error('Only plain shapes can be made in advance: ' + key)
     return { key, shapes: shapes.map((g, i) => add(g, stand[i])), rest }
   })
-  const result = { kind: 'made', pack: packer.pack, reliefs: list, made: own } satisfies Result
+  const result = {
+    kind: 'made',
+    pack: packer.pack,
+    reliefs: list,
+    made: own,
+  } satisfies Result
   return { result, stand }
 }
 
@@ -173,7 +153,7 @@ export function receive(result: Result, whole?: Whole) {
 function give(result: Result, shapes: T.BufferGeometry[]) {
   if (result.kind === 'late') return
   if (result.kind === 'monuments') return skyline.forEach((name, i) => keepMonument(name, shapes[i]))
-  if (result.kind === 'plants') return keepPlants(shapes, result.share, beds, result.fine)
+  if (result.kind === 'plants') return keepPlants(shapes, result.share, beds, result.fine, result.whole)
   if (result.kind === 'italy')
     return keepItaly(
       result.castings.map(({ part, finish, matrix }, i) => ({
@@ -185,23 +165,16 @@ function give(result: Result, shapes: T.BufferGeometry[]) {
     )
   if (result.kind === 'cours')
     return keepCastings(
-      result.name,
+      result.name as CoursForm,
       result.castings.map(({ finish, matrix }, i) => ({
         finish: finish as ReturnType<typeof castForm>[number]['finish'],
         geometry: shapes[i],
         matrix: new T.Matrix4().fromArray(matrix),
       })),
     )
-  if (result.kind === 'made')
+  if (result.kind === 'made') {
     for (const { key, shapes: own, rest } of result.made)
       keepMade(key, { shapes: own.map((i) => shapes[i]), rest })
-  for (const { key, shape, size, tiers } of result.reliefs) {
-    reliefTemplate(key, shapes[shape])
-    if (size)
-      keepTiers(
-        shapes[shape],
-        new T.Vector3().fromArray(size),
-        tiers.map((i) => shapes[i]),
-      )
   }
+  for (const { key, shape } of result.reliefs) reliefTemplate(key, shapes[shape])
 }

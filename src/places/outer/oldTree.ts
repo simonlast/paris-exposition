@@ -1,7 +1,8 @@
 import * as T from 'three'
-import { branchGeometry } from '../../plants/treeGeometry.ts'
+import { woodwork } from '../../plants/wood.ts'
 import { stems as churchStems } from '../albert/egliseTrees.ts'
 import { stems } from './espagnePlan.ts'
+import { tall } from '../../world/reims.ts'
 import { clubStem } from './clubPlan.ts'
 import { outer, outerTrees } from './plan.ts'
 import { treeScale } from '../../plants/foliage.ts'
@@ -11,10 +12,12 @@ import { treeScale } from '../../plants/foliage.ts'
 // it, as both front views of 1925 show. The grown crown stands on the larger limb above the roof, from outerTrees in plan.ts.
 export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
   const { x: X, z: Z } = outer["L'Esprit Nouveau"]
-  const { wood, finish } = branchGeometry('core')
+  const { limb, finish } = woodwork()
+  // Old wood in the shade of its own crown is nearly black in both views.
+  const shaded = { tone: () => 0.3, open: 0.1 }
   const p = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
   // Widths and leans are measured on plate II-65, with the camera of its comparison.
-  wood(
+  limb(
     [
       p(2.66, 0.25, -4.08),
       p(2.64, 1.12, -4.09),
@@ -31,16 +34,16 @@ export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
     ],
     [0.42, 0.33, 0.31, 0.305, 0.31, 0.3, 0.265, 0.25, 0.225, 0.205, 0.18, 0.13],
     24,
-    true,
+    shaded,
   )
-  const limb = (points: T.Vector3[], r: number, end = 0.3) =>
-    wood(
+  const bough = (points: T.Vector3[], r: number, end = 0.3) =>
+    limb(
       points,
       points.map((_, i) => r * (1 - ((1 - end) * i) / (points.length - 1))),
       14,
-      true,
+      shaded,
     )
-  limb(
+  bough(
     [
       p(2.44, 5.7, -4.1),
       p(2.23, 6.25, -4.06),
@@ -58,29 +61,25 @@ export function oldTree(scene: T.Scene, bark: T.MeshStandardMaterial) {
     [2.32, 4.36, -0.16, 0.03],
     [2.32, 4.98, -0.14, 0.12],
   ])
-    limb([p(x, y, -4.05), p(x + dx * 0.5, y + dy * 0.3, -4), p(x + dx, y + dy, -3.97)], 0.03, 0.6)
-  // Old wood in the shade of its own crown is nearly black in both views.
-  const shape = finish()
-  const tone = shape.getAttribute('color')
-  for (let i = 0; i < tone.count; i++)
-    tone.setXYZ(i, 0.09 * tone.getX(i), 0.083 * tone.getY(i), 0.076 * tone.getZ(i))
-  const trunk = new T.InstancedMesh(shape, bark, 1)
+    bough([p(x, y, -4.05), p(x + dx * 0.5, y + dy * 0.3, -4), p(x + dx, y + dy, -3.97)], 0.03, 0.6)
+  const trunk = new T.InstancedMesh(finish(), bark, 1)
   trunk.name = 'Old tree in the hanging garden'
   trunk.setMatrixAt(0, new T.Matrix4().setPosition(X, 0, Z))
   trunk.castShadow = trunk.receiveShadow = true
-  trunk.renderOrder = 1
   trunk.userData.customFinish = true
   scene.add(trunk)
 }
 
 // The clear stems of young trees whose crowns start higher than a grown tree's: two before the
-// Spanish pavilion, the row before the village church and one beside the architects' club. Each ends in the bole of its crown, in the same bark, and carries the
-// knots that both plates show. The stem beside the club stands in a gap no plate looks into:
+// Spanish pavilion, the row before the village church, one beside the architects' club and one before
+// the mausoleum of Champagne (A47891). Each ends in the bole of its crown, in the same bark, and carries the
+// knots that the plates show. The stem beside the club stands in a gap no plate looks into:
 // it is only carried down plainly from the crown.
 export function clearStems(scene: T.Scene, bark: T.MeshStandardMaterial) {
   stand(scene, bark, 'Stems before the Spanish pavilion', outer.Espagne, stems)
   stand(scene, bark, 'Stems before the village church', outer.Eglise, churchStems)
   stand(scene, bark, 'Stem beside the architects’ club', outer.Club, [clubStem])
+  stand(scene, bark, 'Stem before the mausoleum of Champagne', outer.Mausolée, [tall])
 }
 // How wide the bole of a planted crown is where it leaves its stem, as `rounded` in
 // src/plants/treeMaterial.ts draws it. A stem thinner than that wears its crown like a sleeve.
@@ -134,6 +133,8 @@ function stand(
         let r =
           T.MathUtils.lerp(foot, top, t ** 0.8) *
           (1 + 0.035 * Math.sin(3 * a + 2 * y) + 0.02 * Math.sin(5 * a - 3 * y))
+        // A stem wider than the bole narrows to it at the last, or it ends in a collar (A47891).
+        r *= 1 - (1 - Math.min(1, bole / top)) * T.MathUtils.smoothstep(y, high - 2.4, high - 0.3)
         r *= 1 + Math.exp(-Math.max(0, y) * 9) * (0.3 + 0.3 * Math.max(0, Math.sin(3 * a + 0.9)))
         for (const [h, side, size] of knots) {
           const d = Math.hypot((y - h) / 0.07, 1.5 * Math.sin((a - side) / 2) * 2)

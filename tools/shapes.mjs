@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { availableParallelism } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { gzip } from 'node:zlib'
+import { gzip, gzipSync } from 'node:zlib'
 import { promisify } from 'node:util'
 import * as T from 'three'
 import { mark, placesIn, split } from './light.mjs'
@@ -33,10 +33,31 @@ const source = (root) => async () => {
   return server
 }
 
+/** The entries that differ, in the order in which they come, and which of them each one is. */
+function different(bytes, wide) {
+  const count = bytes.length / wide
+  const all = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const known = new Map(),
+    first = [],
+    which = new Uint32Array(count)
+  for (let i = 0; i < count; i++) {
+    const key = all.toString('latin1', i * wide, (i + 1) * wide)
+    let at = known.get(key)
+    if (at === undefined) {
+      known.set(key, (at = first.length))
+      first.push(i)
+    }
+    which[i] = at
+  }
+  const some = new Uint8Array(first.length * wide)
+  first.forEach((i, at) => some.set(all.subarray(i * wide, (i + 1) * wide), at * wide))
+  return { some, which }
+}
+
 // One result, packed without loss: a description and then the numbers.
 export async function pack(result) {
   const { MeshoptEncoder } = await import('meshoptimizer')
-  const { numbers } = await import('../src/loading/workshop/stored.ts')
+  const { numbers, refersTo } = await import('../src/loading/workshop/stored.ts')
   const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js')
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready])
   const parts = []
@@ -67,10 +88,21 @@ export async function pack(result) {
         for (let i = 0; i < count; i++) padded.set(bytes.subarray(i * own, (i + 1) * own), i * a.wide)
       }
       packed = MeshoptEncoder.encodeVertexBuffer(padded, count, a.wide)
+      // Where every face has corners of its own, each place comes some six times over.
+      const { some, which } = different(padded, a.wide)
+      if (2 * some.length <= padded.length) {
+        const once = MeshoptEncoder.encodeVertexBuffer(some, some.length / a.wide, a.wide)
+        const other = Buffer.concat([once, refersTo(which)])
+        if (gzipSync(other).length < gzipSync(packed).length) {
+          a.differ = [some.length / a.wide, once.length]
+          packed = other
+        }
+      }
     }
     // The packing leaves out the top bit of a very large number.
     if (a.way !== 'plain' && !Buffer.from(numbers(a, packed).buffer).equals(bytes)) {
       a.way = 'plain'
+      delete a.differ
       packed = bytes
     }
     parts.push(packed)
@@ -119,8 +151,6 @@ if (process.send && process.argv[1] === here && process.argv[4]) {
   const { Packer, unpack } = await server.ssrLoadModule('/src/loading/workshop/pack.ts')
   jobs.push({ data: await pack(result), stand, marks: unpack(result.pack).map(mark) })
   // Large shapes go to files by place, and a light version of each stays.
-  const { shareOf } = await server.ssrLoadModule('/src/renderer/joined.ts')
-  const { cells } = await server.ssrLoadModule('/src/renderer/tiers.ts')
   const { entrance } = await server.ssrLoadModule('/src/app/flight.ts')
   const one = (g) => {
     const packer = new Packer()
@@ -129,7 +159,7 @@ if (process.send && process.argv[1] === here && process.argv[4]) {
   }
   const parted = await split(
     jobs,
-    placesIn(scene, shareOf, cells),
+    placesIn(scene),
     new T.Vector3(entrance.x, entrance.y, entrance.z),
     one,
   )
@@ -155,6 +185,23 @@ if (process.send && process.argv[1] === here && process.argv[4]) {
 }
 
 const digest = (data) => createHash('sha256').update(data).digest('hex')
+// What only draws shapes and makes none. A change there leaves every file as it was, byte for byte.
+const draws = /^src\/marquetry\//
+/**
+ * The newest of the kept lists that fits, `now` being a file's mark. With `near` it may be one from before
+ * a change in what only draws: four and a half of the five minutes that a build for a trial takes go
+ * into making the same shapes again.
+ */
+export const fitting = (known, now, near) => {
+  const fits = (from, may) =>
+    Object.entries(from).every(([file, mark]) => (may && draws.test(file)) || now(file) === mark)
+  return (
+    known.find(({ from }) => fits(from)) ??
+    (near ? known.find(({ from }) => fits(from, true)) : undefined)
+  )
+}
+// The same word as in library.mjs. Never for a site.
+const near = process.env.LIBRARY === 'near' && !process.env.CI
 async function make(root, store) {
   const begun = Date.now()
   const server = await source(root)()
@@ -260,12 +307,11 @@ async function findShapes(root) {
     }
     return seen.get(file)
   }
-  let found = known.find(
+  const whole = known.filter(
     (k) =>
-      k.tools === tools &&
-      [...k.made, ...(k.later ?? [])].every((m) => existsSync(join(store, m.file))) &&
-      Object.entries(k.from).every(([file, mark]) => now(file) === mark),
+      k.tools === tools && [...k.made, ...(k.later ?? [])].every((m) => existsSync(join(store, m.file))),
   )
+  let found = fitting(whole, now, near)
   if (!found) {
     found = { tools, ...(await make(root, store)) }
     const kept = [found, ...known].slice(0, 6)

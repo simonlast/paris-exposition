@@ -1,4 +1,3 @@
-import type { Coat } from './coats.ts'
 import * as T from 'three'
 import type { Source } from './store.ts'
 import { jobOf } from './shape.ts'
@@ -26,8 +25,8 @@ export type About = {
 export type Ready = {
   head: Uint32Array<ArrayBuffer>
   source: Source
-  /** What its copies have for themselves (coats.ts). */
-  coat?: Coat
+  /** Gives the head of a shape that comes behind the first view, once it is there (halves.ts). */
+  later?: () => Uint32Array<ArrayBuffer>
 }
 const files = new WeakMap<T.BufferGeometry, Ready>()
 /** The pieces that a geometry stands for. */
@@ -47,16 +46,11 @@ export function standIn(about: About, ready?: Ready) {
   return g
 }
 
-/**
- * What to hand to `cutShape` for a geometry, and what to keep beside its answer.
- * `scale` is the largest size at which the shape stands in the scene.
- */
-export function prepare(g: T.BufferGeometry, scale = 1) {
+/** What has to be known of a geometry once it is in pieces. */
+export function aboutOf(g: T.BufferGeometry, count = (g.index ?? g.attributes.position).count): About {
   if (!g.boundingBox) g.computeBoundingBox()
   const { min, max } = g.boundingBox!
-  const from = Math.max(0, g.drawRange.start)
-  const count = Math.min((g.index ?? g.attributes.position).count, from + g.drawRange.count) - from
-  const about: About = {
+  return {
     lists: Object.entries(g.attributes as Record<string, T.BufferAttribute>)
       .filter(([, a]) => !(a instanceof T.InstancedBufferAttribute))
       .map(([name, a]) => {
@@ -75,5 +69,15 @@ export function prepare(g: T.BufferGeometry, scale = 1) {
     box: [...min.toArray(), ...max.toArray()],
     triangles: count / 3,
   }
+}
+
+/**
+ * What to hand to `cutShape` for a geometry, and what to keep beside its answer.
+ * `scale` is the largest size at which the shape stands in the scene.
+ */
+export function prepare(g: T.BufferGeometry, scale = 1) {
+  const from = Math.max(0, g.drawRange.start)
+  const count = Math.min((g.index ?? g.attributes.position).count, from + g.drawRange.count) - from
+  const about = aboutOf(g, count)
   return { about, job: jobOf(g, from, count, scale, sheetOf(standIn(about)).layout) }
 }
