@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { beyond, clusters, cut, fewest, ready } from '../../src/marquetry/cut.ts'
+import {
+  clusters,
+  cut,
+  fewest,
+  keeps,
+  leastCovered,
+  mostBeyond,
+  ready,
+} from '../../src/marquetry/cut.ts'
 import * as T from 'three'
 import { chosen, measured } from '../../src/marquetry/measure.ts'
 import { readPieces } from '../../src/marquetry/file.ts'
@@ -324,14 +332,15 @@ test('A town far off keeps its houses in place, and walls and roofs their own li
   const places = new Float32Array(position),
     light = new Float32Array(normal)
   const town = clusters(places, new Uint32Array(index), light, [0, 0, 0], [6, 6, 6])
-  assert.ok(beyond(town, places) < 0.1, `reaches ${beyond(town, places)} beyond`)
+  assert.ok(keeps(town, places).beyond <= mostBeyond)
   const given = places.length / 3
   const read = (v, own, added) =>
     [0, 1, 2].map((k) => (v < given ? own[3 * v + k] : added[3 * (v - given) + k]))
   const last = [...town.top].flatMap((i) => [
     ...town.index.subarray(town.first[i], town.first[i] + town.count[i]),
   ])
-  assert.ok(last.length <= index.length / 8, `${last.length} of ${index.length}`)
+  // Half of what the whole covers takes this many.
+  assert.ok(last.length <= index.length / 4, `${last.length} of ${index.length}`)
   // Seen from above, something stands in nearly every part of the town.
   const parts = new Set()
   let all = 0,
@@ -557,4 +566,28 @@ test('A grille that is all thin edges gets as simple from afar as any other shap
   )
   const top = [...made.top].reduce((sum, i) => sum + made.count[i] / 3, 0)
   assert.ok(top <= 2 * 128, `${top} of ${both.length / 3} triangles are left`)
+})
+
+test('No step of a bush sticks out of it, and the roughest fills about as much', () => {
+  // Leaves of a hand's breadth all about a dome, and a few twigs that stand out of it.
+  let seed = 3
+  const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const position = [],
+    index = []
+  for (let i = 0; i < 3000; i++) {
+    const y = roll(),
+      turn = 6.283 * roll(),
+      flat = Math.sqrt(1 - y * y),
+      far = i % 100 ? 0.6 + 0.4 * roll() : 1.3
+    const at = [far * flat * Math.cos(turn), far * y, far * flat * Math.sin(turn)]
+    const first = position.length / 3
+    for (let k = 0; k < 4; k++) position.push(...at.map((v) => v + 0.12 * (roll() - 0.5)))
+    index.push(first, first + 1, first + 2, first, first + 2, first + 3)
+  }
+  const p = Float32Array.from(position)
+  const made = clusters(p, Uint32Array.from(index), new Float32Array(0), [], [], true, true)
+  const { beyond, covers } = keeps(made, p)
+  assert.ok(made.top.length && made.steps.length, 'it gets simpler')
+  assert.ok(beyond <= mostBeyond, `${beyond} beyond`)
+  assert.ok(covers >= leastCovered && covers < 1.5, `covers ${covers}`)
 })

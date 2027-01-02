@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
-import { beyond, clusters, loose, ofTheirOwn, ready as cutter, fewest } from './cut.ts'
+import { clusters, keeps, loose, mostBeyond, ofTheirOwn, ready as cutter, fewest } from './cut.ts'
 import { layered, type Layer } from './layered.ts'
 import { measured, type Look } from './measure.ts'
 import { writePieces, type Grain } from './file.ts'
@@ -161,11 +161,11 @@ export async function stepsOf({ index: list, from, count, numbers, scale, massed
         mixes,
         loosely ? fewest : undefined,
       )
-  // A rough step stands there until finer ones come, and must not stick out of the shape.
-  const far = massed ? 0 : beyond(shape, position)
-  if (far > 0.2)
-    throw Error(`A step reaches ${Math.round(100 * far)} % beyond a shape of ${count / 3} triangles`)
-  if (!layers) measured(shape, position, extra, size, looks)
+  // All shapes of a scene come by here, so this looks after every step of every one of them.
+  const { beyond } = keeps(shape, position)
+  if (beyond > 1.01 * mostBeyond)
+    throw Error(`A step reaches ${Math.round(100 * beyond)} % beyond a shape of ${count / 3} triangles`)
+  if (!layers) measured(shape, position, extra, size, looks, loosely)
   return { shape, position, extra, size, weights, at, told }
 }
 

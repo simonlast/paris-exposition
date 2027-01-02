@@ -6,6 +6,10 @@ import type { Clusters } from './cut.ts'
 // however it is cut. So such a shape brings itself several times over, each time plainer. This divides
 // all of them by the same planes, into pieces that lie close together, and says which take the place
 // of which. A cell near by may be fine and the one behind it plain.
+//
+// What hangs together, such as the tube of one bough, is never divided between two cells: its plain form has its
+// corners elsewhere, so where the two met there would be a hole. And all its forms belong to the same cell, or it would
+// be missing on one side and there twice on the other.
 
 /** One of them: its corners in the list, and how far off it is in the units of the shape. */
 export type Layer = [from: number, count: number, error: number]
@@ -38,6 +42,7 @@ export function layered(position: Float32Array, index: ArrayLike<number>, layers
     }
     return list
   })
+  const places = placesOf(position, index, layers)
   /** The cell of each step from level k to the next is so many halvings deep. A finer one is never less deep. */
   const depth: number[] = []
   for (let k = last - 1, least = 0; k >= 0; k--) {
@@ -45,17 +50,17 @@ export function layered(position: Float32Array, index: ArrayLike<number>, layers
     least = Math.max(least, Math.floor(Math.log2(Math.max(1, fits))))
     depth[k] = least
   }
-  const along = (k: number, some: Uint32Array, c: number) =>
-    Float32Array.from(some, (t) => middles[k][3 * t + c]).sort()
+  const along = (at: Float32Array[], k: number, some: Uint32Array, c: number) =>
+    Float32Array.from(some, (t) => at[k][3 * t + c]).sort()
   /** Two halves, or the cell itself if one of them would be empty on a level that is divided there. */
   function halves(cell: Cell, levels: number): Cell[] {
     const by = levels - 1
-    const lists = [0, 1, 2].map((c) => along(by, cell.some[by], c))
+    const lists = [0, 1, 2].map((c) => along(places, by, cell.some[by], c))
     const wide = lists.map((list) => (list.at(-1) ?? 0) - (list[0] ?? 0))
     for (const c of [0, 1, 2].sort((a, b) => wide[b] - wide[a])) {
       const edge = lists[c][lists[c].length >> 1]
       const [low, high] = [true, false].map((lower) =>
-        cell.some.map((some, k) => some.filter((t) => middles[k][3 * t + c] < edge === lower)),
+        cell.some.map((some, k) => some.filter((t) => places[k][3 * t + c] < edge === lower)),
       )
       if ([low, high].every((half) => half.every((some) => some.length)))
         return [low, high].map((some) => ({ some, parts: [] }))
@@ -86,7 +91,7 @@ export function layered(position: Float32Array, index: ArrayLike<number>, layers
   /** The triangles of a level in a cell, in pieces. */
   function divide(k: number, some: Uint32Array, made: number): number[] {
     if (some.length > most) {
-      const lists = [0, 1, 2].map((c) => along(k, some, c))
+      const lists = [0, 1, 2].map((c) => along(middles, k, some, c))
       const wide = lists.map((list) => list.at(-1)! - list[0])
       const c = wide.indexOf(Math.max(...wide))
       const by = Uint32Array.from(some).sort((a, b) => middles[k][3 * a + c] - middles[k][3 * b + c])
@@ -145,6 +150,88 @@ export function layered(position: Float32Array, index: ArrayLike<number>, layers
     like: new Uint32Array(0),
     stand: new Float32Array(0),
     looks: new Float32Array(0),
+  }
+}
+/**
+ * Where each triangle of each layer belongs: to the middle of what it hangs together with, as the finest layer has it.
+ * A plainer form of that begins at about the same corner and is about as large.
+ */
+function placesOf(position: Float32Array, index: ArrayLike<number>, layers: Layer[]) {
+  type Part = { begins: number[]; size: number; at: number[] }
+  let finer: Part[] | undefined
+  return layers.map(([from, count]) => {
+    const up = new Map<number, number>()
+    const head = (v: number) => {
+      let to = v
+      for (let next = up.get(to)!; next !== to; next = up.get(to)!) to = next
+      for (let at = v; at !== to;) {
+        const next = up.get(at)!
+        up.set(at, to)
+        at = next
+      }
+      return to
+    }
+    for (let i = from; i < from + count; i += 3) {
+      for (let k = 0; k < 3; k++) if (!up.has(index[i + k])) up.set(index[i + k], index[i + k])
+      // The first corner of all stands for it.
+      for (let k = 1; k < 3; k++) {
+        const [a, b] = [head(index[i]), head(index[i + k])]
+        up.set(Math.max(a, b), Math.min(a, b))
+      }
+    }
+    const spans = new Map<number, { lo: number[]; hi: number[] }>()
+    for (const v of up.keys()) {
+      const one = head(v)
+      let span = spans.get(one)
+      if (!span)
+        spans.set(
+          one,
+          (span = { lo: [Infinity, Infinity, Infinity], hi: [-Infinity, -Infinity, -Infinity] }),
+        )
+      for (let c = 0; c < 3; c++) {
+        span.lo[c] = Math.min(span.lo[c], position[3 * v + c])
+        span.hi[c] = Math.max(span.hi[c], position[3 * v + c])
+      }
+    }
+    const parts = new Map<number, Part>()
+    for (const [v, { lo, hi }] of spans)
+      parts.set(v, {
+        begins: [...position.subarray(3 * v, 3 * v + 3)],
+        size: Math.hypot(...lo.map((n, c) => hi[c] - n)),
+        at: lo.map((n, c) => (n + hi[c]) / 2),
+      })
+    if (finer) {
+      const row = finer.sort((a, b) => a.begins[0] - b.begins[0])
+      for (const part of parts.values()) part.at = alike(part, row).at
+    }
+    finer = [...parts.values()]
+    const places = new Float32Array(count)
+    for (let i = 0; i < count; i += 3) places.set(parts.get(head(index[from + i]))!.at, i)
+    return places
+  })
+  /** The one of a row, which goes along x, that begins nearest and is most as large. */
+  function alike({ begins, size }: Part, row: Part[]) {
+    let low = 0,
+      high = row.length
+    while (low < high) {
+      const middle = (low + high) >> 1
+      if (row[middle].begins[0] < begins[0]) low = middle + 1
+      else high = middle
+    }
+    let best = row[Math.min(low, row.length - 1)],
+      off = Infinity
+    for (const way of [-1, 1])
+      for (
+        let i = way < 0 ? low - 1 : low;
+        row[i] && Math.abs(row[i].begins[0] - begins[0]) < off;
+        i += way
+      ) {
+        const other = row[i]
+        const far =
+          Math.hypot(...begins.map((n, c) => n - other.begins[c])) + Math.abs(other.size - size) / 4
+        if (far < off) ((off = far), (best = other))
+      }
+    return best
   }
 }
 function ballOf(position: Float32Array, corners: number[], from: number) {

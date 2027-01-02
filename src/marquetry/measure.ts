@@ -81,6 +81,7 @@ export function measured(
   extra: Float32Array,
   size: number,
   looks: readonly Look[],
+  loose = false,
 ) {
   const given = position.length / 3
   const lo = [Infinity, Infinity, Infinity],
@@ -275,6 +276,40 @@ export function measured(
       shape.steps[i] = error * (seen + ((next - seen) * (own - most)) / (more - most))
     }
   }
+  if (loose) plates(shape, position)
+}
+
+// A large leaf that stands for many may fit their outline well, and still it is a plate. It has grown by no more than
+// this many dots from where it is drawn.
+const plate = 6
+function plates(
+  { index, first, count, step, steps, from, begin, stand, like }: Clusters,
+  position: Float32Array,
+) {
+  const given = position.length / 3
+  const long = (list: Float32Array, a: number, b: number) =>
+    Math.hypot(...[0, 1, 2].map((c) => list[3 * a + c] - list[3 * b + c]))
+  const all = new Float32Array(position.length + stand.length)
+  all.set(position)
+  all.set(stand, position.length)
+  const own = (v: number) => (v < given ? v : like[v - given])
+  const widest = new Float32Array(steps.length / 5)
+  step.forEach((s, i) => {
+    if (s < 0) return
+    for (let t = first[i]; t < first[i] + count[i]; t += 3)
+      for (let k = 0; k < 3; k++) {
+        const [a, b] = [index[t + k], index[t + ((k + 1) % 3)]]
+        if (a >= given || b >= given)
+          widest[s] = Math.max(widest[s], long(all, a, b) - long(position, own(a), own(b)))
+      }
+  })
+  widest.forEach((wide, s) => {
+    // Nor does it come before what it was made from.
+    const made = Array.from(from.subarray(begin[s], begin[s + 1]), (i) =>
+      step[i] < 0 ? 0 : steps[5 * step[i] + 4],
+    )
+    steps[5 * s + 4] = Math.max(steps[5 * s + 4], wide / (2 * plate), ...made)
+  })
 }
 
 const same = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i])

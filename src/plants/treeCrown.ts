@@ -19,6 +19,7 @@ import type { Limb } from './treeMesh.ts'
 import type { Tree } from './treeMesh.ts'
 import {
   crownLevels,
+  growsInward,
   crownLists,
   crownNumbers,
   leafRows,
@@ -94,8 +95,10 @@ const leafBegin = `
   int siteNo=int(standing.z+.5);
   vec2 site=texelFetch(sites,ivec2(siteNo&255,siteNo>>8),0).xy;
   // What its neighbours leave of it.
-  float size=b0.w*leafGrowth(b0.xyz,stand.y,stand.z)*swells[int(levelAt)];
-  vec3 bud=b0.xyz, twig=bent(bud);
+  float own=b0.w*leafGrowth(b0.xyz,stand.y,stand.z), size=own*swells[int(levelAt)];
+  // A few large leaves stand for all from afar. They grow inwards, or the crown would be a star.
+  vec3 bud=b0.xyz, inside=vec3(0.,crown.x,0.)-bud;
+  vec3 twig=bent(bud+inside*min(1.,${growsInward}*max(0.,size-own)/max(length(inside),.001)));
   // Leaves within reach of the eye have a mesh of their own.
   bool within=site.y>0.&&distance((instanceMatrix*vec4(twig,1.)).xyz,armEye)<site.y;
   #ifdef SINGLE
@@ -480,7 +483,7 @@ const crownOf = (tree: Tree, form: number) =>
 
 // The trees of the whole fair are a few shapes, so they come early and stay, and whoever jumps anywhere
 // finds them there. In metres of error.
-const crownStays: Everywhere = { outline: 0.2, later: 0.1 }
+const crownStays: Everywhere = { outline: 0.1, later: 0.1 }
 const woodStays: Everywhere = { outline: 0.33, later: 0.033 }
 
 // Trees whose outline was fitted to a photograph keep the form as grown.

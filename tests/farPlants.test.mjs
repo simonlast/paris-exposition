@@ -8,10 +8,9 @@ import { sheetOf } from '../src/marquetry/sheet.ts'
 import { raiseNear } from '../src/plants/bedding.ts'
 
 test('a small plant gets simpler by degrees, and is more than a triangle or two while one can see its shape', async () => {
-  for (const [kind, least] of [
-    ['lowRose', 60],
-    ['feather', 60],
-  ]) {
+  // Eight dots wide, as an error is half a dot.
+  const least = 20
+  for (const kind of ['lowRose', 'feather']) {
     const plant = raiseNear(kind, 0)
     plant.userData.massed = { by: 'data', at: 2, mixes: { data: 1, tone: 3, normal: 3 } }
     const { head } = await cutShape(jobOf(plant, 0, plant.index.count, 1, sheetOf(plant).layout))

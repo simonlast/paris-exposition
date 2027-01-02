@@ -483,8 +483,10 @@ test('A tiled roof has its tiles in the file of outlines, though it is off by li
   const tile = new T.BoxGeometry(0.4, 0.02, 0.3).toNonIndexed()
   const places = [],
     normals = []
-  for (let i = 0; i < 900; i++) {
-    const at = tile.clone().translate(0.42 * (i % 30), 0, 0.32 * Math.floor(i / 30)).attributes
+  // Four layers, as the simplest form covers half of what one sees in any case.
+  for (let i = 0; i < 1600; i++) {
+    const [x, y, z] = [i % 20, Math.floor(i / 400), Math.floor(i / 20) % 20]
+    const at = tile.clone().translate(0.42 * x, 0.05 * y, 0.32 * z).attributes
     places.push(...at.position.array)
     normals.push(...at.normal.array)
   }
