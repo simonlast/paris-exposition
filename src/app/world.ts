@@ -752,6 +752,13 @@ export async function world(
     freshSince: number | undefined
   // The squares of the large shadow map that hold the shade as far as the crisp shadows go.
   const shadeClose = () => shadeAround(site.uniforms, camera.position, 48)
+  const shadeSeen = (eye: T.Vector3, projection: T.Matrix4) =>
+    shadeInView(
+      site.uniforms,
+      sun.position.clone().sub(sun.target.position).normalize(),
+      new T.Frustum().setFromProjectionMatrix(projection),
+      eye,
+    )
   // Whether it has all of that.
   const shadeStands = () => !!madeShade && site.fromFiles() && madeShade.has(shadeClose())
   // Nothing that can wait may slow the first view down.
@@ -1052,27 +1059,23 @@ export async function world(
       poolsLeft = true
       renewSite()
     }
-    // Until every shape has its outline, only the shade that is seen comes from the files.
-    if (behindDoor) {
-      const seen = shadeInView(
-        site.uniforms,
-        sun.position.clone().sub(sun.target.position).normalize(),
-        new T.Frustum().setFromProjectionMatrix(projection),
-        camera.position,
-      )
+    // The shade that is seen comes from the files before all other, and until every shape has its outline
+    // nothing else does.
+    if (behindDoor || site.comes()) {
+      const seen = shadeSeen(camera.position, projection)
       // What is far away stays rough until the door opens, as each square takes a third of a megabyte.
       const first =
         doorShut && roughShade
           ? seen.filter(({ middle }) => middle.distanceTo(camera.position) < shadeNear)
           : seen
-      site.only([...shadeClose(), ...first.map(({ i }) => i)], doorShut ? Infinity : 1)
+      site.first([...shadeClose(), ...first.map(({ i }) => i)], behindDoor, doorShut ? Infinity : 1)
       if (site.fromFiles())
         farShadeLacks = !!madeShade?.fill(
           renderer,
           site.map,
           site.squares(),
           seen.map(({ i }) => i),
-          doorShut ? Infinity : 1,
+          doorShut ? Infinity : 4,
         )
     }
     if (!lens) seconds = time * 0.001
@@ -1410,7 +1413,6 @@ export async function world(
     entered()
     kept?.walked()
     behindDoor = false
-    site.only()
     const store = joined?.store()
     if (store) store.mends = true
     // What the opening leaves behind is as large as the scene itself. The end of the search holds up a
@@ -1592,7 +1594,17 @@ export async function world(
   const expect = (v: View) => {
     expectAir(v)
     kept?.expect(v.x, v.y, v.z)
-    const lacks = joined?.expect(v.x, eyeLevel(v), v.z, turnedTo(v))
+    const there = new T.Vector3(v.x, eyeLevel(v), v.z)
+    if (madeShade && site.comes()) {
+      // Its shade is on the way while one still flies there.
+      const eye = camera.clone()
+      eye.position.copy(there)
+      eye.quaternion.copy(turnedTo(v))
+      eye.updateMatrixWorld()
+      const seen = shadeSeen(there, eye.projectionMatrix.clone().multiply(eye.matrixWorldInverse))
+      madeShade.expect([...shadeAround(site.uniforms, there, 48), ...seen.map(({ i }) => i)])
+    }
+    const lacks = joined?.expect(v.x, there.y, v.z, turnedTo(v))
     if (!joined?.store() || !library) return
     if (lacks) library.rush()
     const mine = (going = awaited = { view: { ...v }, since: performance.now() })
