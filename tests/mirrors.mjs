@@ -100,6 +100,28 @@ try {
     near(seen.mirror, seen.white),
     `under an even sky a mirror shows ${brief(seen.mirror)}, white paint ${brief(seen.white)}`,
   )
+
+  // Fine things have their shade. The finest shapes in the sun's map, so that it can be looked up close to a face.
+  const sunny = await browser.newPage()
+  sunny.on('pageerror', (e) => ok(false, e.message))
+  sunny.on('console', (m) => m.type() === 'error' && ok(false, m.text().slice(0, 600)))
+  await sunny.route('**/sunny.html*', (r) =>
+    r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Fine shade</title>' }),
+  )
+  await sunny.goto(server.resolvedUrls.local[0] + 'sunny.html?quality=1,shade:1')
+  const sun = await sunny.evaluate(async () => {
+    const { fineShade } = await import('/tests/marquetry/fineShade.js')
+    const canvas = document.createElement('canvas')
+    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
+    return fineShade(canvas, gl, async (w, h) => {
+      const rows = new Uint8Array(4 * w * h)
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rows)
+      return rows
+    })
+  })
+  ok(sun.ledge < 0.4, `beside a ledge on a wall in grazing sun ${brief(sun.ledge)} of the sun is left`)
+  ok(sun.bar < 0.35, `3 m below a bar of 5 cm ${brief(sun.bar)}`)
+  ok(sun.beside > 0.95 && Math.min(...sun.lit) > 20, `and beside it ${brief(sun.beside)}`)
 } finally {
   await browser.close()
   await server.close()

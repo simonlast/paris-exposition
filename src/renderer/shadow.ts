@@ -6,6 +6,7 @@ import * as T from 'three'
 import { castShadows } from './cast.ts'
 import { byParts, leavesOut, softer, type joinParts } from './joined.ts'
 import { lightKept } from '../light/name.ts'
+import { quality } from './quality.ts'
 import { plainSun } from './plainLight.ts'
 import { roomsAround } from '../light/roomEyes.ts'
 import { outline } from '../world/fair.ts'
@@ -561,7 +562,7 @@ const sunMaps = `
 function bindFade(
   scene: T.Scene,
   origin: T.Vector3,
-  span: T.Vector4,
+  span: T.Vector3,
   shift: T.Vector2,
   site: ReturnType<typeof siteSun>,
 ) {
@@ -579,6 +580,8 @@ function bindFade(
         #define CROWN_SUN -1.
       #endif
       float softKnown = 0.;
+      // How wide a dot of the picture is there, in metres.
+      float sunDot = length(fwidth(${point}));
       #if defined(SOFT) && !defined(CROWN_LIGHT)
         #define SOFT_READ
         vec3 softFace = ${face};
@@ -597,7 +600,7 @@ function bindFade(
           /getShadow\( directionalShadowMap[^)]+\)/,
           `(CROWN_SUN >= 0. ? CROWN_SUN : ${
             through ? '' : 'dot(nonPerturbedNormal, directLight.direction) <= 0. ? 0. : '
-          }plainSun(directionalShadowMap[ i ], vDirectionalShadowCoord[ i ], ${point}, ${face}, solarDirection, ${fade}))`,
+          }plainSun(directionalShadowMap[ i ], vDirectionalShadowCoord[ i ], ${point}, ${face}, solarDirection, ${fade}, sunDot))`,
         )}`
   }
   const [solid, leaves] = [false, true].map(lit)
@@ -619,7 +622,7 @@ function bindFade(
       Object.assign(shader.uniforms, site.uniforms)
       const through = /directLight\s*\.\s*color/.test(shader.fragmentShader)
       shader.fragmentShader =
-        'uniform vec3 shadowFocus;\nuniform vec4 shadowSpan;\n' +
+        'uniform vec3 shadowFocus;\nuniform vec3 shadowSpan;\n' +
         sunMaps +
         plainSun.replaceAll('SITE_SHARE', share.toFixed(2)) +
         shader.fragmentShader.replace('#include <lights_fragment_begin>', through ? leaves : solid)
@@ -645,10 +648,10 @@ function roomed(view: View) {
 
 export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: MadeShade) {
   const focus = new T.Vector3()
-  // Map units per metre, across the light and along it, then how far the eye is inside a room,
-  // and half a pixel as an angle. On ground seen at a slant a pixel covers more than a
-  // leaf's shadow, which has to soften to match or it breaks up into dashes.
-  const span = new T.Vector4()
+  // Map units per metre, across the light and along it. Then how far before a face that the sun only grazes its
+  // shade is looked up, in metres: as far as the shapes in the map may lie off the true ones (`quality.shade`), or
+  // such a face is dark in patches. Farther, and the shade of a ledge as deep as that is missed.
+  const span = new T.Vector3(0, 0, 0.0225 * quality.shade)
   // Where the map begins in its picture.
   const shift = new T.Vector2()
   const site = siteSun(sun, made)
@@ -696,9 +699,8 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     shadow.updateMatrices(sun)
   }
   /** Lay the map around a view. Tells whether it moved. */
-  const update = (v: View, fov = 56) => {
-    span.z = roomed(v)
-    span.w = Math.tan(((fov / 2) * Math.PI) / 180) / 1100
+  const update = (v: View) => {
+    roomed(v)
     incoming.subVectors(sun.position, target.position).normalize()
     const reset = incoming.distanceToSquared(direction) > 1e-16
     if (reset) {
@@ -744,7 +746,7 @@ export function streetShadows(scene: T.Scene, sun: T.DirectionalLight, made?: Ma
     // In metres along the light.
     shadow.bias = -0.0118 / deep
     shadow.radius = 1
-    span.set(1 / (2 * r), 1 / deep, span.z, span.w)
+    span.set(1 / (2 * r), 1 / deep, span.z)
     reach = r
     settle()
     return true
