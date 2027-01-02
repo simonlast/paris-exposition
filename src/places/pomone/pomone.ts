@@ -1,15 +1,15 @@
 import { bedStone } from './pomoneSeats.ts'
 import { salonBorder, terraceRow } from '../../plants/flowerBeds.ts'
-import { diningField } from '../quays/diningField.ts'
 import { skyRadiance } from '../../renderer/sky.ts'
-import { outwardGLSL } from '../../renderer/outward.ts'
+import { sheetGLSL, type Relief } from '../../renderer/glass.ts'
+import { mirrorsFor, storedGLSL } from '../../renderer/reflections.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { atelier, doorName, pomoneNames } from './pomoneNames.ts'
 import * as T from 'three'
 import { block, spread } from '../../kit/signs/block.ts'
 import { solid } from '../../kit/signs/solid.ts'
 import type { Form } from '../../kit/signs/pen.ts'
-import { within, closeCity } from '../../kit/kit.ts'
+import { within } from '../../kit/kit.ts'
 import { places, pomoneFront, rad } from '../../world/model.ts'
 import { standsStill } from '../../renderer/staticBatches.ts'
 import { houseWindow } from '../../renderer/houseGlass.ts'
@@ -58,7 +58,7 @@ bool insidePomone(vec3 p){
   return p.y<6.&&x>3.13&&x<6.2&&p.z>0.&&p.z<9.6&&x+p.z<15.6&&p.z-x<6.3;
 }
 `
-type Surfaces = Pick<Finishes, 'stucco' | 'bronze' | 'pomonePaint' | 'sky' | 'diningField'> & {
+type Surfaces = Pick<Finishes, 'stucco' | 'bronze' | 'pomonePaint' | 'sky'> & {
   glass: Pick<Finishes['glass'], 'pomone'>
   // The shape tests build the shell alone.
   pomoneCloth?: Finishes['pomoneCloth']
@@ -324,30 +324,14 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
     prism.computeVertexNormals()
     return prism
   }
-  // Share the door's street capture with the glazed relief and the two stair towers.
-  const { street, material: door } = finishes.glass.pomone
-  function galleryUniforms(shader: { uniforms: Record<string, T.IUniform> }) {
-    shader.uniforms.localGallery = street.map
-    shader.uniforms.useGallery = street.on
-    shader.uniforms.localCentre = door.uniforms.centre
-  }
+  const { material: door } = finishes.glass.pomone
   const glass = new T.MeshStandardMaterial({ roughness: 0.147, metalness: 0.06 })
   // Clear glass before the drawn linings of the salons. It mirrors the trees and the sky.
   const lined = houseWindow(new T.MeshStandardMaterial({ roughness: 0.08 }), 'house glass')
   // A47152S and A47153S resolve sixteen repeats across the long head,
   // but no reliable continuation below the first row or on the chamfers.
   const openings = new Map<T.Matrix4, { repeats: number; reveal: number[] }>()
-  // Use the corner of the long wall, set back from the rounded porch.
-  // Off its corner the reflected skyline is dominated by Primavera.
-  const nearHall = places.find((p) => p.ref === '46')!
-  const farHall = places.find((p) => p.kind === 'primavera')!
-  const edgeX = nearHall.x + nearHall.w / 2
-  const edgeZ = nearHall.z - nearHall.d / 2
-  const dx = diningField.centre[0] - edgeX,
-    dz = edgeZ - diningField.centre[2]
-  const nearRate = 1 / Math.hypot(dx, dz)
-  const farRate = 1 / Math.hypot(farHall.x - diningField.centre[0], farHall.z - diningField.centre[2])
-  const apertures = 'varying vec4 vRevealRay; varying vec4 vEdges; varying vec2 vHead;\n'
+  const apertures = 'varying vec4 vRevealRay; varying float vStair; varying vec2 vHead;\n'
   const drumLight = `
     // Signed angular clearance at both ends of an upper hall light.
     vec2 drumMargin(vec2 t,vec2 offset,float halfWidth,float y,float slope){
@@ -378,9 +362,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
     }
     `
   glass.onBeforeCompile = (s) => {
-    galleryUniforms(s)
     Object.assign(s.uniforms, finishes.sky)
-    s.uniforms.diningEnvironment = { value: finishes.diningField }
     s.vertexShader =
       'attribute float repeats; attribute vec4 reveal;\n' +
       apertures +
@@ -396,39 +378,27 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
       '#include <project_vertex>',
       `
     #include <project_vertex>
-    // Reflect in local +z. Interpolate the unnormalized direction so
-    // perspective remains exact, including when an eye passes a jamb.
+    // Stair lights have no head repeat. Carry the pane point in hall
+    // metres for the line of sight across the upper hall. Interpolate the
+    // unnormalized direction so perspective remains exact.
     vRevealRay=vec4(0.,0.,1.,0.);
-    vEdges=vec4(1.,1.,1.,0.);
-    if(reveal.x>0. && normal.z>.5){
+    vStair=reveal.w<0. ? 1. : 0.;
+    if(reveal.w<0. && normal.z>.5){
       mat3 m=mat3(modelViewMatrix)*mat3(instanceMatrix);
       vec3 eye=isOrthographic ? vec3(0.,0.,1.) : -mvPosition.xyz;
       vec3 localEye=eye*mat3(normalize(m[0]),normalize(m[1]),normalize(m[2]));
-      vRevealRay=vec4(-localEye.xy,localEye.z,reveal.z);
-      // Stair lights have no head repeat. Carry the pane point in hall
-      // metres for the line of sight across the upper hall.
-      if(reveal.w<0.){
-        vec3 pane=(instanceMatrix*vec4(position,1.)).xyz;
-        vHead=pane.xy;
-        vRevealRay.w=pane.z;
-      }
-      float dx=length(m[0])*position.x;
-      // In a stair light the signed head depth distinguishes one
-      // aperture spanning multiple panes. Z is the pane-centre offset.
-      if(reveal.w<0.) dx+=reveal.z;
-      vEdges=vec4(reveal.x+dx,reveal.x-dx,(.5-position.y)*length(m[1])-reveal.y,reveal.w);
+      vec3 pane=(instanceMatrix*vec4(position,1.)).xyz;
+      vHead=pane.xy;
+      vRevealRay=vec4(-localEye.xy,localEye.z,pane.z);
     }
     `,
     )
     s.fragmentShader =
       apertures +
       skyRadiance +
-      outwardGLSL +
+      sheetGLSL +
+      storedGLSL +
       drumLight +
-      'uniform sampler2D diningEnvironment;\n' +
-      `
-    uniform samplerCube localGallery;uniform vec3 localCentre;uniform bool useGallery;
-    ` +
       s.fragmentShader.replace(
         '#include <color_fragment>',
         `
@@ -451,98 +421,19 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
       '#include <lights_fragment_end>',
       `
     #include <lights_fragment_end>
-    // Estimated double surface reflection and the open portion of the sky seen
-    // over the opposite gallery, which the distant daylight probe lacks.
-    vec3 ray=transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,normal),viewMatrix);
-    // Assume the high lights clear the opposite arcade. Preserve the lower
-    // windows' calibrated response and use the same transition width.
-    float sky=vEdges.w>0. ? smoothstep(0.,.395,ray.y) : smoothstep(.128,.523,ray.y);
-    // Signed angular clearance of the left, right and upper edges. The
-    // lobe and pixel footprint soften the returned image of the reveal.
-    bool stair=vEdges.w<0.;
-    bool dining=vEdges.w==0. && vRevealRay.w>0.;
-    // The stiles project 23.5 mm ahead of the nominal glass face.
-    vec3 lipDepth=stair ? vec3(.0235,.0235,-vEdges.w) : vec3(vRevealRay.ww,vEdges.w);
-    if(dining) lipDepth=vec3(.073,.073,vRevealRay.w);
-    vec3 r=normalize(vRevealRay.xyz);
-    vec3 gap=vEdges.xyz;
-    vec3 clearance=(gap*r.z+lipDepth*vec3(r.x,-r.x,-r.y))*inversesqrt(gap*gap+lipDepth*lipDepth);
-    vec3 skyBlur=vec3(.15)+.5*fwidth(clearance);
-    vec3 openSky=smoothstep(-skyBlur,skyBlur,clearance);
-    if(vEdges.w>0.){
-      // Looking in from below, estimate the patch on the hall ceiling
-      // and its diffuse coupling to this aperture. Ceiling at 12.20 m,
-      // .69 above the trim and 1.36 above mid-window. Use the midpoint
-      // and lateral second moment of the opening (width squared / 12).
-      // .597 is 1.38 * 1.36 / pi. The glazing and bounce gains are estimates.
-      float w=gap.x+gap.y;
-      float rise=max(.69+gap.z,0.);
-      vec2 hit=r.xz*(rise/max(.01,r.y));
-      hit.x+=.5*(gap.x-gap.y);
-      float d2=dot(hit,hit)+1.36*1.36+w*w/12.;
-      float coupling=.597*w*hit.y/(d2*d2);
-      float visible=openSky.x*openSky.y*openSky.z;
-      reflectedLight.indirectDiffuse+=(.5*coupling*sky)*(irradiance+iblIrradiance);
-      sky*=.70*visible;
-    }
-    if(stair) sky*=openSky.x*openSky.y*openSky.z;
-    if(dining){
-      // A reflected ray can meet the reverse of a glazing bar. Measure
-      // the gap to the nearest edge in the direction of travel.
-      vec3 p=cameraPosition-vViewPosition*mat3(viewMatrix);
-      float x=mod(.5*(gap.x-gap.y),.775);
-      float stile=(r.x<0.?x:.775-x)-.017;
-      float rail=r.y>=0.
-        ? (p.y<2.138?2.09:p.y<3.012?2.99:p.y<3.523?3.485:4.24)-p.y
-        : p.y-(p.y>3.485?3.523:p.y>2.99?3.012:p.y>2.09?2.138:1.735);
-      vec2 edge=vec2(stile,rail);
-      vec2 depth=vec2(.054,.030);
-      vec2 clearanceBars=(r.z*edge-depth*abs(r.xy))*inversesqrt(edge*edge+depth*depth);
-      vec2 bars=smoothstep(vec2(-.10),vec2(.10),clearanceBars);
-      float aperture=bars.x*bars.y*openSky.x*openSky.y*openSky.z;
-      // Blend reciprocal depths around the coping. Adjacent rays on either
-      // side of the silhouette must not jump to a different reprojection.
-      float rate=min(-ray.x/${dx},ray.z/${dz});
-      float blend=smoothstep(${farRate},${nearRate},rate);
-      float range=1./mix(${farRate},${nearRate},blend);
-      // Recover some of the daylight range lost in the LDR cloud plate.
-      vec3 skyReturn=(1.+1.8*pow(1.-cloudCover,4.))*skyRadiance(ray,2.5);
-      vec3 outside=outwardLight(diningEnvironment,vec3(${diningField.centre}),
-        vec3(${diningField.normal}),${diningField.scale},p,ray,range,skyReturn);
-      float reflection=sheetReflectance(dot(normal,geometryViewDir));
-      reflectedLight.directDiffuse*=1.-reflection;
-      reflectedLight.indirectDiffuse*=1.-reflection;
-      reflectedLight.indirectSpecular=reflection*mix(vec3(.14,.108,.072),outside,aperture);
-    } else {
-      const float scatter = .044;
-      reflectedLight.indirectSpecular*=mix(.81,7.23,sky);
-      reflectedLight.indirectSpecular+=sky*scatter*vec3(1.,1.027,1.07);
-    }
+    // What a pane sends back is the light of its side, as in every other window.
+    float sent=sheetReflectance(dot(normal,geometryViewDir));
+    reflectedLight.directDiffuse*=1.-sent;
+    reflectedLight.indirectDiffuse*=1.-sent;
+    reflectedLight.indirectSpecular=sent*storedLight(cameraPosition-vViewPosition*mat3(viewMatrix),
+      transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,normal),viewMatrix));
     reflectedLight.directSpecular=reflectedLight.directSpecular/(1.+reflectedLight.directSpecular*.68);
-    `,
-    )
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <aomap_fragment>',
-      `
-    #include <aomap_fragment>
-    if(stair && useGallery){
-      vec3 offset = cameraPosition-localCentre-transformDirectionByInverseViewMatrix(geometryViewDir,viewMatrix)*length(vViewPosition);
-      float d = min(14.,(offset.y+1.74)/max(.0001,-ray.y));
-      vec3 local = textureLod(localGallery,offset+d*ray,2.5).rgb;
-      float f=.04+.96*pow(1.-saturate(dot(normal,geometryViewDir)),5.);
-      float fade = 1.-smoothstep(26.,31.,distance(cameraPosition,localCentre));
-      float aperture = openSky.x*openSky.y*openSky.z;
-      // Front reflection and the rear return of a parallel sheet.
-      // Estimated two-way transmission through uneven glazing.
-      float second = .55*(1.-f)/(1.+f);
-      reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular,
-        local*f*(1.+second)*aperture,fade);
-    }
-    if(stair && vHead.y>=${topLanding}){
+    if(vStair>.5 && vHead.y>=${topLanding}){
       // A47152S/53S. Approximate the two-ended passage behind the
       // stair skin. Reflect X for the opposite stair. Front divisions
       // stay opaque and the exterior reflection is independent.
       vec3 p=vec3(abs(vHead.x),vHead.y,vRevealRay.w);
+      vec3 r=normalize(vRevealRay.xyz);
       vec3 d=vec3(sign(vHead.x)*r.x,r.y,-r.z);
       const float k=.70710678;
       vec2 origin=vec2(p.x+p.z,p.x-p.z)*k;
@@ -581,7 +472,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
   // Reuse one finish for the framing metal and the cast lead strips.
   // The archive resolves relative tints more clearly than polish.
   const lead = new T.MeshStandardMaterial({ roughness: 0.519, metalness: 0.467 })
-  const glazing = new T.PlaneGeometry()
+  const sheet = new T.PlaneGeometry()
 
   // Use the same plaster batch for the facing and the plain reveals. The chart
   // belongs to each box. Leave the roof cap, planting beds and inside faces bare.
@@ -1159,11 +1050,12 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
         true,
       ),
     )
+    const sheetAt = 7.034
+    g.userData.relief = { z: sheetAt, astray: 0.05 } satisfies Relief
     const lightsMaterial = new T.MeshStandardMaterial({ roughness: 0.073 })
     lightsMaterial.defines = { POMONE_MOSAIC: 1 }
     lightsMaterial.vertexColors = true
     lightsMaterial.onBeforeCompile = (s) => {
-      galleryUniforms(s)
       Object.assign(s.uniforms, finishes.sky)
       const varying = `
         centroid varying vec4 section;
@@ -1181,7 +1073,7 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
         // negative heights at buried rims until fragment interpolation.
         // The uncut sheet tilts a little, and the dark cames have
         // their own depth. Neither contributes to the relief.
-        float height = cutKind > 0. ? position.z - 7.034 : 0.;
+        float height = cutKind > 0. ? position.z - ${sheetAt} : 0.;
         paleChip = step(2.,cutKind);
         // Right and outward axes of the unit-scale panel, in view space.
         panelPoint=position;
@@ -1191,10 +1083,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
         )
       s.fragmentShader =
         skyRadiance +
-        outwardGLSL +
+        sheetGLSL +
+        mirrorsFor(s) +
         drumLight +
         varying +
-        'uniform samplerCube localGallery;uniform vec3 localCentre;uniform bool useGallery;\n' +
         s.fragmentShader
           .replace(
             '#include <normal_fragment_maps>',
@@ -1229,43 +1121,24 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
           // Fresnel return of the rear face relative to the front
           // for a parallel sheet. The cut scatters on both passes.
           float second = opening*((1.-f)/(1.+f))*unscattered*unscattered;
-          reflectedLight.indirectSpecular *= 1. + second;
           `,
           )
           .replace(
             '#include <aomap_fragment>',
             `
           #include <aomap_fragment>
-          // The local cube already contains shadows. Avoid a second
-          // reduction from coarse hemispherical shelter.
-          if(useGallery){
-            vec3 offset = cameraPosition-localCentre-transformDirectionByInverseViewMatrix(geometryViewDir,viewMatrix)*length(vViewPosition);
-            // Same pavement height and 14 m return as the door below.
-            // Fade to the distant environment before the 32 m cull.
-            float d = min(14.,(offset.y+1.74)/max(.0001,-outgoing.y));
-            // The relief normal contains derivatives of view position.
-            // Use the smooth sheet ray for the footprint so the sampler
-            // does not take a second derivative of the relief. A factor
-            // of two on the gradients retains a one-level blur bias.
-            vec3 unclipped = transformDirectionByInverseViewMatrix(reflect(-geometryViewDir,nonPerturbedNormal),viewMatrix);
-            float span = min(14.,(offset.y+1.74)/max(.0001,-unclipped.y));
-            vec3 footprint = offset+span*unclipped;
-            vec3 local = textureGrad(localGallery,offset+d*outgoing,2.*dFdx(footprint),2.*dFdy(footprint)).rgb;
-            float fade = 1.-smoothstep(26.,31.,distance(cameraPosition,localCentre));
-            reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular,
-                local*f*(1.+second), fade);
-            // Project through a sloping cut to the nominal rear plane,
-            // then out again. Refract returns zero under total internal
-            // reflection. In that case retain the diffuse return above.
-            vec3 rear = reflect(glassRay,section.xyz);
-            vec3 exitRay = refract(rear,-normal,1.5);
-            float valid = smoothstep(.0,.25,dot(exitRay,normal));
-            vec3 outward = transformDirectionByInverseViewMatrix(mix(section.xyz,exitRay,step(.5,dot(exitRay,exitRay))),viewMatrix);
-            float d2 = min(14.,(offset.y+1.74)/max(.0001,-outward.y));
-            vec3 incident = textureLod(localGallery,offset+d2*outward,3.0).rgb;
-            reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse,
-              diffuseColor.rgb*incident*(1.-f)*backing, fade*valid*0.84);
-          }
+          // What stands on the side that it mirrors has its shade already.
+          vec3 stands=cameraPosition-vViewPosition*mat3(viewMatrix);
+          reflectedLight.indirectSpecular=mirrorOn(stands,transformDirectionByInverseViewMatrix(section.xyz,viewMatrix),outgoing,1.)*f*(1.+second);
+          // Project through a sloping cut to the nominal rear plane,
+          // then out again. Refract returns zero under total internal
+          // reflection. In that case retain the diffuse return above.
+          vec3 rear = reflect(glassRay,section.xyz);
+          vec3 exitRay = refract(rear,-normal,1.5);
+          float valid = smoothstep(.0,.25,dot(exitRay,normal));
+          vec3 outward = transformDirectionByInverseViewMatrix(mix(section.xyz,exitRay,step(.5,dot(exitRay,exitRay))),viewMatrix);
+          reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse,
+            diffuseColor.rgb*storedLight(stands,outward)*(1.-f)*backing, valid*0.84);
           // A47152S/53S. The bright lower edge on the broad return
           // projects 11 cm above the structural sill at the inner face.
           // Model the estimated bottom frame only on the interior path.
@@ -1526,10 +1399,10 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
     }
     box(1.54, 1.42, 7.035, 0.98, 2.18, 0.027, 0x212022)
     // A reflective surface slightly in front of each solid glazing unit.
-    // Keep it in closeCity to exclude it from its own local sky capture.
-    place(glazing, door, 1.54, 2.51, 7.051, 0.98, 2.18, 0.002, 0xffffff)
+    place(sheet, door, 1.54, 2.51, 7.051, 0.98, 2.18, 0.002, 0xffffff)
     for (const s of both)
-      for (const x of [0.721, 2.349]) place(glazing, door, s * x, 2.81, 7.059, 0.536, 2.73, 0.002, 0xffffff)
+      for (const x of [0.721, 2.349])
+        place(sheet, door, s * x, 2.81, 7.059, 0.536, 2.73, 0.002, 0xffffff)
     box(1.54, 1.42, 7.06, 0.989, 0.191, 0.058, grille)
     // ENTREE is shut. A fine dark joint runs round its leaf.
     for (const x of [1.095, 1.985]) box(x, 1.44, 7.075, 0.085, 2.13, 0.046, grille)
@@ -2134,6 +2007,8 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
     // muntins in both June exposures. Assume pale backing behind glass.
     const railFinish = 0x8a775d
     const glazing = place(cube, glass, 0, 1.735 + 2.505 / 2, 9.832, 3.12, 2.505, 0.026, 0xa3a19a)
+    // A clear pane before it, large enough for a true mirror.
+    place(sheet, door, 0, 1.735 + 2.505 / 2, 9.847, 3.1, 2.505, 0.002, 0xffffff)
     // The glass reaches the lintel here. The reveal is 75 mm deep.
     openings.set(glazing, { repeats: 0, reveal: [1.528, 0, 0.075, 0] })
     for (const s of both) box(s * 1.55, 1.735, 9.868, 0.044, 2.505, 0.1, railFinish)
@@ -2404,7 +2279,6 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
       // Of other shapes any may be cut.
       mesh.userData.hollow = b.m.map((m) => g !== cube || hollow(m))
       mesh.userData.open = b.m.map((m) => mat === glass || windows.has(m))
-      if (mat === door) mesh.layers.set(closeCity)
       for (let i = 0; i < b.m.length; i++) {
         mesh.setMatrixAt(i, b.m[i])
         mesh.setColorAt(i, color.setHex(b.c[i]))
@@ -2413,8 +2287,13 @@ export function pomone(scene: T.Scene, finishes: Surfaces) {
       // returns should receive shadow without darkening neighbouring tiles.
       mesh.receiveShadow = true
       mesh.castShadow = g !== tileShape
+      if (g.userData.relief) mesh.userData.relief = g.userData.relief
       standsStill(mesh)
-      hall.add(mesh)
+      // Panes are looked for at the top level, where they join all others.
+      if (mat === door) {
+        mesh.applyMatrix4(hall.matrix)
+        scene.add(mesh)
+      } else hall.add(mesh)
     }
   scene.add(hall)
   if (finishes.pomoneCloth) pomoneHall(scene, hall.matrix, finishes.pomoneCloth)

@@ -9,7 +9,7 @@ export async function stills(canvas, first, camera) {
   const byCard = new URLSearchParams(location.search).has('core')
   const soft = window.soft
   if (soft) soft.blind = true
-  const draw = await world(canvas, camera, undefined, byCard ? first : undefined)
+  const draw = await world(canvas, camera, byCard ? first : undefined)
   // Loading leaves 2.6 GB behind that is only cleared when it is asked for. Without this
   // the first picture runs out of memory on a machine with 16 GB.
   for (let i = 0; i < 3; i++) {

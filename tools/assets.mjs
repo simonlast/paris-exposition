@@ -36,6 +36,5 @@ export const assets = [
 // Baked too, without a check of their own:
 //   lawns and solid ground   npm run test:geometry -- --write
 //   bounced light            node tools/bounce.mjs && python3 tools/bounce.py 160
-//   shop window views        tools/probe.mjs, tools/diningField.mjs, each with --check by hand
 //   gilded casting           tools/gilding.mjs, needs Python with scipy
 //   shadow map               tools/keepShade.mjs, on a Mac
