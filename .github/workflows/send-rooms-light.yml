@@ -1,0 +1,25 @@
+# Sends the light of the rooms to the bucket, once. This branch is never merged.
+name: Send the light of the rooms
+on:
+  push:
+    branches: ['claude/send-rooms-light*']
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          mkdir -p "$RUNNER_TEMP/light"
+          curl -fsS -o "$RUNNER_TEMP/old" https://paris-exhibition-shapes.simonlast.org/surfaces/2f520052c8dffe1862d5.light
+          python3 rooms-light/join.py "$RUNNER_TEMP/old" "$RUNNER_TEMP/light"
+          bash tools/publish/light.sh "$RUNNER_TEMP/light" surfaces
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      - run: |
+          for one in "$RUNNER_TEMP"/light/*; do
+            curl -fsS "https://paris-exhibition-shapes.simonlast.org/surfaces/$(basename "$one")" | cmp - "$one" && echo "$(basename "$one") is there"
+          done
