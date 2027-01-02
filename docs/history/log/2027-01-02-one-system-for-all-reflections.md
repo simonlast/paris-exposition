@@ -7,3 +7,5 @@
 - **A test that takes four seconds** holds a pool, a window and a door against what really stands there (`npm run test:mirrors`). It found both faults of the first try: a sheet without room for its softer copies, and clear panes that read the softest one.
 - **Drawn old beside new** from the river, Moser's canal, the bridge and the spot of Simon's picture of 1 January: the same things in the same places, as crisp. Small panes beside a large one show soft light where they showed a picture of the street.
 - **Still to come over:** house windows, Pomone's door and the metal of Delza's sign.
+
+Measured on the Mac mini afterwards: in Moser's garden a far pool that fills 0.1 % of the picture took the second mirror, a whole pass through the fair, and turning there fell from 97 to 87 % of the screen's beats. A plane now has to send 0.1 % of the picture's light before its mirror comes in, twice as much as before, and Moser is back at 97 %. One plane only was tried and dropped: where two send nearly the same, as the two pools of a court, neither got its mirror.
