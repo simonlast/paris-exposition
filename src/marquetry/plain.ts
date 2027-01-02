@@ -19,8 +19,8 @@ export type PlainLevel = {
 // What others draw is put together by squares of so many metres, so that a mirror leaves out what it doesn't
 // see, and the sun what it doesn't light.
 const square = 40
-/** What the chooser takes for right from so far (slopeFor in joined.ts), for the lens of a walk. */
-export const plainOff = (away: number) => (0.75 / 1249) * away
+/** Half a dot from so far (slopeFor in joined.ts), for the lens of a walk, which is as much as anybody can see. */
+export const plainOff = (away: number) => (0.5 / 1249) * away
 /** How far a shape may be off that is seen from so far. */
 export type Off = (distance: number) => number
 

@@ -1,6 +1,5 @@
 import { Vector3 } from 'three'
 import { Mold } from '../../geometry/mold.ts'
-import { fineRough } from '../../renderer/quality.ts'
 
 // Flat faces and turned frames on top of the smooth Mold. Vertices are shared
 // only inside one strip, so an edge between two strips stays sharp.
@@ -11,13 +10,6 @@ export class Shape extends Mold {
   constructor(floors = false) {
     super()
     this.floors = floors
-  }
-  // Rows of slots and reeds a few centimetres wide. Where a shape may be far off they go one
-  // by one, and the row is in pieces.
-  geometry() {
-    const g = super.geometry()
-    g.userData.rough = fineRough
-    return g
   }
   private floor = false
   private frame = { x: 0, y: 0, z: 0, c: 1, s: 0 }

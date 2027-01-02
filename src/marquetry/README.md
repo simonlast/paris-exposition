@@ -57,7 +57,9 @@ An object that shows no triangle because it, or anything above it, is hidden cos
 
 What three.js draws as usual costs its full finish only where it shows, if it is solid, writes depth, has 20,000 triangles or more in one draw, and a `renderOrder` of 0 or less. That goes for any shader and any attributes. Such a draw is made together with the pieces, not when three.js comes to it.
 
-Leaves and grass: set `geometry.userData.massed = true` on a shape made of many small loose parts. From afar it then keeps fewer and larger ones, instead of thinning out. Its last steps were cut with too small an error, which `putRight` in `store.ts` makes good as it is taken in.
+How far off a step is: `cut.ts` guesses while it makes the steps, and `measure.ts` then draws the whole shape from four sides with and without them, at every size from 1,500 dots wide down, and says from which size on nobody can tell. That holds for every kind of shape, so one number, `error` in dots, serves a wall, a letter, a leaf and a wire alike. If some kind looks wrong where others don't, mend what is compared there and give it no number of its own.
+
+Leaves and grass: set `geometry.userData.massed = true` on a shape made of many small loose parts. From afar it then keeps fewer and larger ones, instead of thinning out.
 
 A shape that brings its own levels: whoever makes a shape sometimes knows better how it gets simpler than any cutter. There are two ways to tell, each with the error of every level in metres of the shape, and the chooser then treats it like any other.
 

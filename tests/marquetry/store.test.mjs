@@ -7,7 +7,7 @@ import { reader, readPieces } from '../../src/marquetry/file.ts'
 import { cutShape, jobOf } from '../../src/marquetry/shape.ts'
 import { packUp } from '../../src/marquetry/packed.ts'
 import { sheetOf } from '../../src/marquetry/sheet.ts'
-import { asSeen, laterOf, offWithout, storeOf } from '../../src/marquetry/store.ts'
+import { laterOf, offWithout, storeOf } from '../../src/marquetry/store.ts'
 import { notches, notchOf } from '../../src/marquetry/notches.ts'
 import { card } from './card.mjs'
 
@@ -51,7 +51,7 @@ async function row(room, source = inMemory) {
 
 test('Shapes share a fixed room, and what is near is fine wherever the eye goes', async () => {
   const wide = await row(512 * 2 ** 20)
-  const tight = await row(2 ** 20)
+  const tight = await row(1.5 * 2 ** 20)
   let most = 0
   for (let z = 3; z > -210; z -= 1) {
     const a = wide.look(z),
@@ -62,7 +62,7 @@ test('Shapes share a fixed room, and what is near is fine wherever the eye goes'
       assert.ok(tight.look(z) > 0.6 * wide.look(z), 'coarser at ' + z)
     }
     assert.ok(b > 0)
-    assert.ok(tight.store.used <= 2 ** 20)
+    assert.ok(tight.store.used <= 1.5 * 2 ** 20)
   }
   // It comes to rest, and is fine again once there is less to see.
   for (let i = 0; i < 40; i++) tight.look(-130)
@@ -227,7 +227,7 @@ async function chosen(room, many, late = 2) {
 }
 
 test('With too little room for a view everything gets a little coarser, and then it rests', async () => {
-  const { store, look } = await chosen(1.5 * 2 ** 20, 12)
+  const { store, look } = await chosen(2.5 * 2 ** 20, 12)
   for (let i = 0; i < 900; i++) look(4)
   const { sent, strain } = store
   for (let i = 0; i < 600; i++) assert.equal(look(4), 0)
@@ -273,7 +273,8 @@ test('What a place is known to need goes before what a view asks for on the way'
     const { read } = one
     one.read = (step, by) => (asked.push([name, step]), read(step, by))
   }
-  const last = there.here.length - 1
+  // One that the view doesn't need.
+  const last = there.here.findLastIndex((_, s) => !steps.includes(s))
   store.ask(here, 0, 2)
   store.bring((one) => (one === there ? steps : undefined), true)
   // It can't be drawn without what it stands on, so that has to come before it.
@@ -475,36 +476,6 @@ test('What stands everywhere comes once all have an outline, and stays', async (
   const wanted = from(later)
   assert.ok(wanted.length > 1 && wanted.every((s) => shape.here[s]))
   assert.ok(!shape.here.every(Boolean), 'and not the finest')
-})
-
-test('What may be rougher is asked for later, and what has to be there always stays the same', async () => {
-  const { store } = await row(64 * 2 ** 20)
-  const errors = ({ steps }) => Array.from(steps.filter((_, i) => i % 5 === 4))
-  const as = await store.add(head.slice(), inMemory)
-  const later = errors(as).sort((a, b) => b - a)[errors(as).length >> 1]
-  const plain = await store.add(head.slice(), inMemory, { later })
-  const rough = await store.add(head.slice(), inMemory, { later }, undefined, 2)
-  assert.deepEqual(
-    errors(rough),
-    errors(plain).map((e) => e / 2),
-  )
-  // Of steps with a mark for thin lines all that stands on them is as strict at least, and nothing else.
-  const pieces = readPieces(head)
-  pieces.lines[pieces.lines.length - 1] = 1
-  const seen = asSeen(pieces, 1, 4)
-  for (let s = 0; s < pieces.begin.length - 1; s++)
-    for (const i of pieces.from.subarray(pieces.begin[s], pieces.begin[s + 1]))
-      if (pieces.step[i] >= 0) assert.ok(seen[5 * s + 4] >= seen[5 * pieces.step[i] + 4])
-  assert.equal(seen.at(-1), 4 * pieces.steps.at(-1))
-  for (const [s] of errors(plain).entries()) assert.equal(offWithout(rough, s), offWithout(plain, s))
-  assert.equal(laterOf({ later: 9, share: 0.5 }, rough), laterOf({ later: 9, share: 0.5 }, plain))
-  void store.outlinesNow()
-  for (let k = 0; k < 100; k++) {
-    store.load(1e9)
-    await new Promise((done) => setTimeout(done))
-  }
-  assert.ok(plain.here.some(Boolean) && !plain.here.every(Boolean))
-  assert.deepEqual([...rough.here], [...plain.here])
 })
 
 test('Whoever reads gets more to do before the next picture', async () => {

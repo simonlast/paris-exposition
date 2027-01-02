@@ -2,7 +2,7 @@ import * as T from 'three'
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import { beyond, clusters, loose, ofTheirOwn, ready as cutter, fewest } from './cut.ts'
 import { layered, type Layer } from './layered.ts'
-import { lenient, measured } from './measure.ts'
+import { measured, type Look } from './measure.ts'
 import { writePieces, type Grain } from './file.ts'
 import type { Layout } from './sheet.ts'
 import { whereOf } from './apart.ts'
@@ -40,13 +40,10 @@ export type Packed = {
 export type Cutter = (job: Job) => Promise<Packed | undefined>
 
 /**
- * A mass of leaves. Number `at` of the list `by` may tell leaves from petals. `stirred` says
- * that the shader leaves out or moves some by itself, so that steps cannot be measured here.
- * `mixes` names the lists, and how many numbers of each, that are a look which a leaf can
+ * A mass of leaves. Number `at` of the list `by` may tell leaves from petals. `mixes` names the lists, and how many numbers of each, that are a look which a leaf can
  * take over from others, such as its tone.
  */
-export type Massed =
-  boolean | { by?: string; at?: number; stirred?: boolean; mixes?: Record<string, number> } | Layers
+export type Massed = boolean | { by?: string; at?: number; mixes?: Record<string, number> } | Layers
 /**
  * Not a mass, but a shape that knows how it gets simpler (layered.ts): its list holds it several times over,
  * and it is drawn with the first of them.
@@ -58,6 +55,10 @@ export const layersOf = (massed?: Massed) =>
 export const smallest = 256
 // What a change of one is worth, in lengths of the triangles it spreads over.
 const shade: Record<string, number> = { normal: 6, color: 8, tone: 8, data: 8, seat: 8 }
+// How much light or colour a change of one makes, for those that show.
+const shows: Record<string, number> = { normal: 1, color: 1, tone: 1, data: 1, seat: 1 }
+// The same for a pattern that has moved by a dot.
+const slid = 0.5
 
 export function jobOf(
   g: T.BufferGeometry,
@@ -124,6 +125,7 @@ export async function cutShape({
   const weights: number[] = [],
     shades: number[] = []
   const at: Record<string, number> = {}
+  const looks: Look[] = []
   for (const a of others) {
     const own = plain(a)
     const first = (at[a.name] = weights.length)
@@ -139,6 +141,8 @@ export async function cutShape({
     for (let k = 0; k < a.size; k++) {
       weights.push(weight)
       shades.push(shade[a.name] ?? 0)
+      if (a.name in shows) looks.push({ at: first + k, weight: shows[a.name] })
+      else if (/^uv/.test(a.name)) looks.push({ at: first + k, weight: slid, slides: weight })
     }
   }
   const layers = layersOf(massed)
@@ -151,18 +155,25 @@ export async function cutShape({
       Array.from({ length: size }, (_, k) => k < (told.mixes![name] ?? 0)),
     )
   const loosely = !!massed && !layers
-  const measures = loosely && !told?.stirred
-  const until = measures ? fewest : undefined
   const shape = layers
     ? layered(position, list!, layers)
-    : clusters(position, index, extra, weights, shades, mayThin, loosely, sorts, mixes, until)
+    : clusters(
+        position,
+        index,
+        extra,
+        weights,
+        shades,
+        mayThin,
+        loosely,
+        sorts,
+        mixes,
+        loosely ? fewest : undefined,
+      )
   // A rough step stands there until finer ones come, and must not stick out of the shape.
   const far = massed ? 0 : beyond(shape, position)
   if (far > 0.2)
     throw Error(`A step reaches ${Math.round(100 * far)} % beyond a shape of ${count / 3} triangles`)
-  if (measures) measured(shape, position, extra, size, shades)
-  // In a mass of leaves one that is a little off is hard to find.
-  else if (loosely) for (let s = 4; s < shape.steps.length; s += 5) shape.steps[s] /= lenient
+  if (!layers) measured(shape, position, extra, size, looks)
   const own = ofTheirOwn(shape)
   // Those that a simpler step added stand elsewhere, and are like another.
   const like = own.from.map((v) => (v < n ? v : shape.like[v - n]))

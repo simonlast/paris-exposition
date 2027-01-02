@@ -64,6 +64,7 @@ Set `CHROME=/opt/pw-browsers/chromium`. The first run takes some six minutes, th
 | `node tests/finish.mjs`                             | Draws every effect of the finish on a small scene, in WebGL and WebGPU                                |
 | `node tools/besideWalk.mjs`                         | Draws the walk with a photograph's frame, for [the judge of old against new](critique/walk-beside.md) |
 | `node tools/shapesTouched.mjs <branch>`             | Files with which a branch may change the sky light                                                    |
+| `node tools/shapeCount.mjs`                         | Triangles in view at four places beside what is live, without a card, before shapes change (2 min)    |
 | `node tools/loadTime.mjs`, `node tools/opening.mjs` | Stages of the opening                                                                                 |
 | `node tests/marquetry/calls.mjs`                    | What our own code costs in a frame of many draws                                                      |
 | `node tests/marquetry/shown.mjs`                    | The count of what shows at the gate finds what a wall hides, and changes no dot (1 min)               |

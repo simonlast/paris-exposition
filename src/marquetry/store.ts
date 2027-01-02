@@ -82,37 +82,11 @@ type Inner = Shape & {
  * `shade` says that it also throws another shadow until those have come.
  */
 export type Everywhere = { outline?: number; later: number; share?: number; shade?: boolean }
-/**
- * The steps of a shape as views are to see them: one may be `rough` times as far off as others, but where lines are
- * what is off, it counts `strict` times. No step is better than one that it was made from, or both would be drawn.
- */
-export function asSeen(
-  { steps, lines, step, begin, from }: Pick<Pieces, 'steps' | 'lines' | 'step' | 'begin' | 'from'>,
-  rough: number,
-  strict: number,
-) {
-  const out = steps.slice()
-  for (let s = 0; s < begin.length - 1; s++) out[5 * s + 4] *= lines?.[s] ? strict : 1 / rough
-  // In a file what a step was made from comes behind it, so once through is enough.
-  for (let again = true; again;) {
-    again = false
-    for (let s = begin.length - 2; s >= 0; s--)
-      for (let k = begin[s]; k < begin[s + 1]; k++) {
-        const under = step[from[k]]
-        if (under < 0 || out[5 * under + 4] <= out[5 * s + 4]) continue
-        out[5 * s + 4] = out[5 * under + 4]
-        again = true
-      }
-  }
-  return out
-}
-const realError = ({ steps, real }: Pick<Shape, 'steps' | 'real'>, s: number) =>
-  real?.[s] ?? steps[5 * s + 4]
 /** From which error in metres on the steps of a shape come early. */
-export function laterOf({ later, share }: Everywhere, shape: Pick<Shape, 'steps' | 'real'>) {
+export function laterOf({ later, share }: Everywhere, shape: Pick<Shape, 'steps'>) {
   if (!share) return later
   let largest = 0
-  for (let s = 0; s < shape.steps.length / 5; s++) largest = Math.max(largest, realError(shape, s))
+  for (let s = 0; s < shape.steps.length / 5; s++) largest = Math.max(largest, shape.steps[5 * s + 4])
   return Math.min(later, share * largest)
 }
 /** What serves both, if two that share a shape say otherwise. */
@@ -125,28 +99,6 @@ export const everywhereOf = (a?: Everywhere, b?: Everywhere): Everywhere | undef
         shade: a.shade || b.shade,
       }
     : (a ?? b)
-// A mass this many times as wide as the error of a step was too small to have that step judged by its
-// picture (`small` in measure.ts). Of 186 such steps of 41 kinds of plants those with more triangles than this
-// are as good as any other. With fewer they cover up to twice as much as the leaves, so what was only
-// reckoned is told too small by this much.
-const unseen = 48
-const tooFew = 100
-const toldTooSmall = 1.5
-/** The errors of the steps of a mass that is `wide` metres across, with those put right. */
-export function putRight(
-  shape: Pick<Pieces, 'step' | 'steps' | 'begin' | 'from' | 'count'>,
-  wide: number,
-) {
-  const { steps, count } = shape
-  const doubted = [...new Set(steps.filter((v, i) => i % 5 === 4 && v * unseen > wide))].sort(
-    (a, b) => b - a,
-  )
-  const triangles = (v: number) => chosen(shape as Clusters, v).reduce((sum, i) => sum + count[i] / 3, 0)
-  // The larger the error the fewer they are.
-  const fine = doubted.findIndex((v) => triangles(v) >= tooFew)
-  const wrong = new Set(fine < 0 ? doubted : doubted.slice(0, fine))
-  return steps.map((v, i) => (i % 5 === 4 && wrong.has(v) ? v * toldTooSmall : v))
-}
 const most = 1 << 20
 // How many steps may be on their way, so that what is missed most is never behind the rest.
 const atOnce = 512
@@ -221,7 +173,7 @@ const aheadOf = 1 / 32
  */
 export function offWithout(shape: Shape, step: number, metre = 1) {
   const radius = shape.steps[5 * step + 3],
-    error = realError(shape, step)
+    error = shape.steps[5 * step + 4]
   const off = error / (2 * radius)
   return error >= coarsest * metre && off >= shapeless ? off : 0
 }
@@ -329,8 +281,6 @@ export function storeOf(
   share = 0.94,
   /** How long a metre is in the scene. */
   metre = 1,
-  /** How many times as strict all views are with thin lines as with all else. */
-  strict = 1,
   /**
    * The card has room for one place, and to read another one again takes a second. So many bytes of what
    * went to the card stay in memory as well, packed, which is two or three times as much there.
@@ -1106,24 +1056,11 @@ export function storeOf(
   }
 
   /**
-   * Take a shape in. Its simplest pieces are sent at once. A mass of leaves says how `wide` it is in
-   * metres (`putRight`).
+   * Take a shape in. Its simplest pieces are sent at once.
    */
-  async function add(
-    head: Uint32Array<ArrayBuffer>,
-    source: Source,
-    everywhere?: Everywhere,
-    wide?: number,
-    rough = 1,
-  ) {
+  async function add(head: Uint32Array<ArrayBuffer>, source: Source, everywhere?: Everywhere) {
     const pieces = readPieces(head)
-    if (wide) pieces.steps = putRight(pieces, wide)
-    // All that chooses goes by these, on the card and here. What has to be there always goes by the true ones.
-    const real = pieces.steps.filter((_, i) => i % 5 === 4)
-    const other = rough !== 1 || (strict !== 1 && !!pieces.lines?.some(Boolean))
-    if (other) pieces.steps = asSeen(pieces, rough, Math.max(strict, 1 / rough))
     const shape = readied(pieces, source, readerOf) as Inner
-    if (other) shape.real = real
     shape.everywhere = everywhere
     shape.number = shapes.push(shape) - 1
     worst = undefined
@@ -1286,7 +1223,7 @@ export function storeOf(
       const later = shape.everywhere ? laterOf(shape.everywhere, shape) : Infinity
       const stays = stayed?.(shape)
       for (let step = 0; step < shape.state.length; step++) {
-        const error = realError(shape, step)
+        const error = shape.steps[5 * step + 4]
         const off = error >= outline ? 1 + error : offWithout(shape, step, metre)
         if (off) worst.push({ shape, step, off })
         else if (error >= later || stays?.(step)) often.push({ shape, step, error })

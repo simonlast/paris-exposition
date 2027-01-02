@@ -196,7 +196,6 @@ export function writePieces(
       (_, k) => shape.ball[4 * pieces[k >> 2] + (k & 3)],
     ),
     steps: Float32Array.from(order.flatMap((s) => [...shape.steps.subarray(5 * s, 5 * s + 5)])),
-    lines: shape.lines && Uint8Array.from(order, (s) => shape.lines![s]),
   })
   const all = new Uint8Array(at[pieces.length])
   body.forEach((one, n) => all.set(one, at[n]))
@@ -204,7 +203,7 @@ export function writePieces(
 }
 
 function headOf(it: Omit<Pieces, 'from' | 'top'>): Uint32Array<ArrayBuffer> {
-  const { stride, grains, at, begin, count, vertices, step, ball, steps, lines } = it
+  const { stride, grains, at, begin, count, vertices, step, ball, steps } = it
   const many = count.length
   const head = new Uint32Array(words + 4 * grains.length + 8 * many + 6 * begin.length - 4)
   const floats = new Float32Array(head.buffer)
@@ -218,11 +217,7 @@ function headOf(it: Omit<Pieces, 'from' | 'top'>): Uint32Array<ArrayBuffer> {
   // One more, so that 0 stands for the whole shape.
   for (const list of [at, begin, count, vertices, step.map((s) => s + 1)]) put(list)
   floats.set(ball, to)
-  // An error that is that of lines has a minus.
-  floats.set(
-    steps.map((v, i) => (i % 5 === 4 && lines?.[(i - 4) / 5] ? -v : v)),
-    to + ball.length,
-  )
+  floats.set(steps, to + ball.length)
   return head
 }
 
@@ -258,8 +253,6 @@ export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
     const list = take(n)
     return new Float32Array(list.buffer, list.byteOffset, n)
   }
-  const ball = real(4 * many),
-    told = real(5 * steps)
   return {
     at,
     count,
@@ -267,9 +260,8 @@ export function readPieces(head: Uint32Array<ArrayBuffer>): Pieces {
     step,
     stride,
     grains,
-    ball,
-    steps: told.map((v, i) => (i % 5 === 4 ? Math.abs(v) : v)),
-    lines: Uint8Array.from({ length: steps }, (_, s) => +(told[5 * s + 4] < 0)),
+    ball: real(4 * many),
+    steps: real(5 * steps),
     // Pieces are in the order in which steps take them in.
     begin,
     from: Uint32Array.from({ length: many }, (_, i) => i),

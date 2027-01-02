@@ -39,6 +39,7 @@ const others = new Set([
   'tools/cutBefore.mjs',
   'tools/library.mjs',
   'tools/makeLibrary.mjs',
+  'tools/handed.mjs',
   'tools/pieces.mjs',
 ])
 export const cutFrom = () =>

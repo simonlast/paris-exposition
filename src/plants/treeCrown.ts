@@ -29,7 +29,6 @@ import {
   type CrownLevel,
   offAt,
 } from './crownNumbers.ts'
-import { fineRough } from '../renderer/quality.ts'
 
 // Crowns with every leaf modelled, grown by tools/plants/grow.mjs. Leaves are
 // opaque, so the front of a crown hides the rest at no cost, and no cutout or
@@ -478,8 +477,8 @@ const crownOf = (tree: Tree, form: number) =>
 
 // The trees of the whole fair are a few shapes, so they come early and stay, and whoever jumps anywhere
 // finds them there. In metres of error.
-const crownStays: Everywhere = { outline: 0.3, later: 0.15 }
-const woodStays: Everywhere = { outline: 0.5, later: 0.05 }
+const crownStays: Everywhere = { outline: 0.2, later: 0.1 }
+const woodStays: Everywhere = { outline: 0.33, later: 0.033 }
 
 // Trees whose outline was fitted to a photograph keep the form as grown.
 export const habitOf = ({ x, z, exact, garden, lean, wall, clipped }: Planting) =>
@@ -586,11 +585,9 @@ export function plantCrowns(
     }
     const { shape, plain: byLevel } = grownShape(pieces, levels, write, about)
     shape.userData.everywhere = crownStays
-    shape.userData.rough = fineRough
     shape.userData.loose = leavesLoose
     const wood = limbsFrom(tree, limbsOf(form), woodOff)
     wood.userData.everywhere = woodStays
-    wood.userData.rough = fineRough
     const place = (g: T.BufferGeometry, material: T.Material, shade: T.Material, name: string) => {
       const mesh = new T.InstancedMesh(g, material, stands.length)
       stands.forEach(({ matrix }, i) => mesh.setMatrixAt(i, matrix))
