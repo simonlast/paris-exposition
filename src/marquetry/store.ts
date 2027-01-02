@@ -12,7 +12,7 @@ import { atHandOf } from './atHand.ts'
 import { lineOf } from './line.ts'
 import { stays as aMoment } from './needs.ts'
 import { probe } from './switches.ts'
-import { fewAtOnce, firstly, last, then, turnFor } from './ranks.ts'
+import { firstly, last, turnFor } from './ranks.ts'
 import { foremost } from './wishes.ts'
 
 // The room on the card for the vertices of pieces. It has a fixed size however much
@@ -400,7 +400,6 @@ export function storeOf(
   const want = (wish: Omit<Asked, 'at' | 'guess' | 'turn'>) => {
     const { who, by } = wish
     const one = { ...wish, at: performance.now(), guess: guesses.has(who), turn: turnFor(who, by) }
-    if (one.turn === firstly) told = true
     asked.push(one)
     pending.set(nameOf(one.shape, one.step), one)
     waitsFor(one)
@@ -415,10 +414,8 @@ export function storeOf(
     who: string
     turn: number
   }
-  // Whether a new place comes that has the line for itself, whether the eye has asked for any of it, and
-  // how many steps are still being read that were before.
+  // Whether a new place comes that has the line for itself, and how many steps are still being read that were before.
   let alone = false,
-    told = false,
     aside = 0
   let came: Came[] = []
   // The steps that came since somebody counts (`counts`).
@@ -1216,7 +1213,6 @@ export function storeOf(
       const turn = turnFor(who, by)
       const sooner = turn < one.turn
       if (sooner) [one.turn, one.who] = [turn, who]
-      if (turn === firstly) told = true
       if (by <= 1.001 * one.by && !(alone && sooner)) return
       one.by = Math.max(one.by, by)
       by = one.by
@@ -1242,7 +1238,6 @@ export function storeOf(
     const one = came.find((one) => one.shape === shape && one.step === step)
     if (!one || turn >= one.turn) return
     Object.assign(one, { turn, who, by: Math.max(one.by, by) })
-    if (turn === firstly) told = true
     waitsFor(one)
     askUnder(shape, step, one.by, who)
   }
@@ -1618,7 +1613,6 @@ export function storeOf(
   function only(on: boolean, elsewhere = false) {
     if (on === alone && !elsewhere) return
     alone = on
-    told = false
     if (on) {
       // What was seen before a leap is missed no more, whoever asked for it.
       if (elsewhere)
@@ -1702,10 +1696,7 @@ export function storeOf(
     const sooner = (a: { turn: number }, b: { turn: number }) => (alone ? b.turn - a.turn : 0)
     asked.sort((a, b) => sooner(a, b) || +b.guess - +a.guess || a.by - b.by)
     came.sort((a, b) => sooner(a, b) || a.by - b.by)
-    // What throws shade goes while the eye lacks nothing, a little at a time as it may at any moment.
-    const eye = alone && (!told || [...pending.values()].some(({ turn }) => turn === firstly))
-    const room = eye ? 0 : fewAtOnce + aside
-    const hangs = ({ turn }: { turn: number }) => alone && (turn === last || (turn === then && !room))
+    const hangs = ({ turn }: { turn: number }) => alone && turn === last
     if (urges) urges = [...pending.values()].some(({ by }) => by >= foremost)
     const fetchSome = (guesses: boolean) => {
       // What the page writes itself waits for no line, but takes time that what has come needs as well.
@@ -1713,12 +1704,8 @@ export function storeOf(
       for (let i = asked.length - 1; i >= 0 && !full && !over(share); i--) {
         const next = asked[i]
         // They stand in the order of their turns.
-        if ((next.guess && !guesses) || (alone && next.turn === last)) return
-        // The shade of leaves that the page writes keeps nobody from the line, so it comes right behind them.
-        if (!next.shape.source.written && hangs(next)) continue
-        const waits =
-          next.by < foremost &&
-          (urges || away >= (alone && next.turn !== firstly ? room : atOnce + aside))
+        if ((next.guess && !guesses) || hangs(next)) return
+        const waits = next.by < foremost && (urges || away >= atOnce + aside)
         if (waits && !next.shape.source.written) continue
         asked.splice(i, 1)
         // The file of a place may have brought it while it waited, and then its gaps can wait as well.

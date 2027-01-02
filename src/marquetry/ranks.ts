@@ -26,25 +26,26 @@ export const weightOf = (view: 'eye' | 'sun' | 'mirror', unfinished: boolean, wa
 export const gapsWait = (unfinished: boolean, since: number, covered: boolean) =>
   unfinished && (covered || since <= settles)
 
-/** Who asks first, second and last while a new place comes. */
+/** Who asks first and who later while a new place comes. */
 export const firstly = 0,
-  then = 1,
-  last = 2
+  last = 1
 /**
  * In what turn somebody may ask while a new place comes. What the eye misses there, or is known to miss,
- * is first. What throws shade into its picture ('cast') fills the time in which the eye lacks nothing that is
- * not on its way, and comes right behind it. All else waits, however much it is missed, also what the sun sees
+ * is first, and so is what throws shade into its picture ('cast'), as a wrong shadow shows just like a wrong shape.
+ * Once that had to wait for the eye, and a picture stood without its shade for seconds as a few hundred kilobytes
+ * were not even asked for. All else waits, however much it is missed, also what the sun sees
  * besides, which is most of it. On a line of 100 Mbit/s the store of the whole scene took so much that the picture
  * was whole after 7.6 s instead of 3, and its shade after 9.
  */
 export const turnFor = (who: string, by: number) =>
-  by >= foremost || who === 'eye' || who === 'goal' || who === 'first' || who === 'view'
+  by >= foremost ||
+  who === 'eye' ||
+  who === 'goal' ||
+  who === 'first' ||
+  who === 'view' ||
+  who === 'cast'
     ? firstly
-    : who === 'cast'
-      ? then
-      : last
-/** How many steps of those who are second may be on their way at once meanwhile. */
-export const fewAtOnce = 64
+    : last
 
 /**
  * How many dots of its map a shape may be off in a shadow. A map that is drawn part by part (`byParts`) is
