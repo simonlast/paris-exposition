@@ -60,11 +60,19 @@ export function confine(v: View, from: Ground = { x: 0, z: 0 }) {
 // of the height, below it the same distance. Heights sit on one scale of pixels, so
 // one long scroll equals many short ones: Chrome merges the scrolls that arrive
 // during a slow frame, and none of them may be lost.
-export function rise(y: number, pixels: number) {
-  const base = 20 / 3,
-    share = 0.0018
-  const at = (y < 0 ? y / base : Math.log(y / base + 1)) + pixels * share
-  return base * (at < 0 ? at : Math.exp(at) - 1)
+const base = 20 / 3,
+  share = 0.0018
+const mark = (y: number) => (y < 0 ? y / base : Math.log(y / base + 1))
+const heightAt = (mark: number) => base * (mark < 0 ? mark : Math.exp(mark) - 1)
+export const rise = (y: number, pixels: number) => heightAt(mark(y) + pixels * share)
+// Height `dt` seconds later for whoever is on the way to `goal`. It eases on that same scale, where each
+// picture brings the ground nearer by a like share: in metres, a hard scroll from the pavement began with
+// 86 in one picture. The whole way up takes at least 0.7 s, however hard somebody scrolls.
+const fastest = 6
+export function nearer(y: number, goal: number, dt: number) {
+  const left = mark(goal) - mark(y),
+    most = fastest * dt
+  return heightAt(mark(y) + clamp(left * (1 - Math.exp(-dt * 9)), -most, most))
 }
 
 // Rise or sink on the spot. The heading never changes, and the gaze dips with
@@ -102,12 +110,6 @@ export function clearance(x: number, z: number, margin = 2) {
   return y
 }
 
-// Coming straight down asks about the same spot in every frame.
-let asked = { x: NaN, z: NaN, leads: false }
-function leadsHere({ x, z }: Ground) {
-  if (asked.x !== x || asked.z !== z) asked = { x, z, leads: leads(x, z) }
-  return asked.leads
-}
 // Rising under the bridge leads out from under it first.
 export function ascend(v: View, y: number) {
   if (!v.low) return climb(v, y)
@@ -127,17 +129,36 @@ export function ascend(v: View, y: number) {
   delete v.low
 }
 
+// Where the way down from a spot ends. In a court with no way out the search takes up to half a second, which
+// would hold up the picture, so it goes on a little with each one and begins while somebody still rises.
+// One descent keeps its goal, or two spots equally near could take turns.
+let way: Ground & { search?: Generator<void, Ground | undefined>; to?: Ground } = { x: NaN, z: NaN }
+function wayDown(v: Ground, enough: () => boolean) {
+  if (way.x !== v.x || way.z !== v.z) way = { x: v.x, z: v.z, search: searching(v.x, v.z, walkable) }
+  while (way.search) {
+    const { done, value } = way.search.next()
+    if (done) way = { x: v.x, z: v.z, to: value as Ground | undefined }
+    else if (enough()) break
+  }
+  return way
+}
+/** Search on for the way down from here, until `enough` says so. */
+export function foresee(v: View, enough: () => boolean) {
+  if (!v.low && !overWater(v.x, v.z)) wayDown(v, enough)
+}
+
 // Sink towards the nearest open ground. Above a roof the way down slides aside,
 // a little with every metre, and is over open ground before it reaches the roof.
-export function sink(v: View, y: number) {
-  if (y >= v.y || overWater(v.x, v.z) || (walkable(v.x, v.z) && leadsHere(v))) return climb(v, y)
-  // One descent keeps its goal, or two spots equally near could take turns.
-  const to = goal.x === v.x && goal.z === v.z ? goal.to : openGround(v.x, v.z)
+export function sink(v: View, y: number, enough = () => false) {
+  if (y >= v.y || overWater(v.x, v.z)) return climb(v, y)
+  const { search, to } = wayDown(v, enough)
+  // Until it is known where to, straight down is right as long as no roof is near.
+  if (search) return climb(v, Math.min(v.y, Math.max(y, clearance(v.x, v.z, 12) + 8)))
   if (!to) return
+  if (Math.hypot(to.x - v.x, to.z - v.z) < 1e-6) return climb(v, y)
   settleOver(v, y, to)
-  goal = { x: v.x, z: v.z, to }
+  way = { x: v.x, z: v.z, to }
 }
-let goal: Ground & { to?: Ground } = { x: NaN, z: NaN }
 function settleOver(v: View, y: number, to: Ground) {
   const dx = to.x - v.x,
     dz = to.z - v.z,
@@ -237,21 +258,30 @@ function within(x: number, z: number, y: number) {
 // ones. That takes a third of a second in a large court, so it is asked once for each.
 const courts = new Set<number>()
 const square = (x: number, z: number) => Math.round(x * 10) * 16384 + Math.round(z * 10)
-export function leads(x: number, z: number, far = 25) {
+export const leads = (x: number, z: number, far = 25) => whole(leading(x, z, far))
+// Searches pause now and then, so that a picture can come in between.
+function whole<T>(search: Generator<void, T>) {
+  for (;;) {
+    const { done, value } = search.next()
+    if (done) return value as T
+  }
+}
+function* leading(x: number, z: number, far = 25): Generator<void, boolean> {
   if (courts.has(square(x, z))) return false
-  if (!shutIn(x, z, far, 0.25)) return true
-  const court = shutIn(x, z, far, 0.1)
+  if (!(yield* shutIn(x, z, far, 0.25))) return true
+  const court = yield* shutIn(x, z, far, 0.1)
   court?.forEach((at) => courts.add(square(at.x, at.z)))
   return !court
 }
 // The ground that can be reached from here, if none of it lies further off.
-function shutIn(x: number, z: number, far: number, cell: number) {
+function* shutIn(x: number, z: number, far: number, cell: number): Generator<void, Spot[] | undefined> {
   const start: Spot = { x, z }
   const seen = new Set([0])
   const court = [start]
   const next = [{ i: 0, j: 0, at: start }]
   for (let spot = next.pop(); spot; spot = next.pop()) {
     const { i, j, at } = spot
+    yield
     if (Math.hypot(i, j) * cell > far) return
     const ways = [
       { i: i + 1, j },
@@ -271,12 +301,14 @@ function shutIn(x: number, z: number, far: number, cell: number) {
   }
   return court
 }
+// A spot one stride from a wall would open on a close-up of that wall.
+const clear = (x: number, z: number) =>
+  walkable(x, z) && [-1, 1].every((s) => walkable(x + s, z) && walkable(x, z + s))
 // Nearest open ground, searching outwards.
-export function openGround(x: number, z: number): Ground | undefined {
-  // A spot one stride from a wall would open on a close-up of that wall.
-  const clear = (x: number, z: number) =>
-    walkable(x, z) && [-1, 1].every((s) => walkable(x + s, z) && walkable(x, z + s))
-  if (clear(x, z) && leads(x, z)) return { x, z }
+export const openGround = (x: number, z: number) => whole(searching(x, z))
+// `here` tells whether the spot itself will do. Who comes straight down may land beside a wall.
+function* searching(x: number, z: number, here = clear): Generator<void, Ground | undefined> {
+  if (here(x, z) && (yield* leading(x, z))) return { x, z }
   // From outside the fair, search from the nearest part of its edge.
   if (!inFair(x, z)) {
     const near = edge(x, z)
@@ -285,9 +317,10 @@ export function openGround(x: number, z: number): Ground | undefined {
   }
   for (let r = 1; r < 420; r += Math.max(1, r * 0.05))
     for (let i = 0; i < 32; i++) {
+      yield
       const a = (i * Math.PI) / 16
       const p = { x: x + r * Math.sin(a), z: z + r * Math.cos(a) }
-      if (clear(p.x, p.z) && leads(p.x, p.z)) return p
+      if (clear(p.x, p.z) && (yield* leading(p.x, p.z))) return p
     }
 }
 
