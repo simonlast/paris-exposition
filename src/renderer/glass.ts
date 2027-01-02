@@ -254,8 +254,9 @@ export function shopWindows(scene: T.Scene, glass: T.Material, material: T.Mater
   for (const [shape, all] of shapes) {
     const mesh = new T.InstancedMesh(shape, material, all.length)
     mesh.name = 'shop window'
-    // Behind all else that light shines through, as nothing behind it is drawn once it is there.
-    mesh.renderOrder = 1
+    // Nothing behind it is drawn once it is there. So clear glass comes after all else that light shines through,
+    // and silver, which hides what is behind it anyway, before (threads that hang in front of it have -1).
+    mesh.renderOrder = shape.attributes.silver ? -2 : 1
     all.forEach((place, i) => mesh.setMatrixAt(i, place))
     mesh.layers.set(3)
     // Stay at the top level, where fixed things are looked for.

@@ -271,8 +271,16 @@ test('what mirrors tells the picture where it lies, and clear glass does so afte
     panes = new T.InstancedMesh(new T.PlaneGeometry(), own, 1)
   panes.setMatrixAt(0, new T.Matrix4())
   const vase = new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial({ transparent: true }))
-  scene.add(panes, vase)
+  const mirror = new T.InstancedMesh(silver(new T.PlaneGeometry(), {}), own, 1)
+  mirror.setMatrixAt(0, new T.Matrix4())
+  scene.add(panes, vase, mirror)
   shopWindows(scene, own, glass)
-  const [hung] = scene.children.filter((o) => o.material === glass)
-  assert.ok(hung.renderOrder > vase.renderOrder, 'a vase behind the pane would go')
+  const hung = scene.children.filter((o) => o.material === glass)
+  const silvered = hung.find((o) => o.geometry.attributes.silver),
+    clear = hung.find((o) => o !== silvered)
+  assert.ok(clear.renderOrder > vase.renderOrder, 'a vase behind the pane would go')
+  assert.ok(
+    silvered.renderOrder < vase.renderOrder,
+    'a mirror behind the pane, or the vase before it, would go',
+  )
 })
