@@ -2269,15 +2269,17 @@ export function* joining(
   // For so many pictures after a leap what stands elsewhere waits, or a place that never gets whole would keep it
   // from coming.
   const justLanded = () => frames - landed < aloneAtMost
-  /** Whether shapes for a shadow in the picture are still on their way after a leap, or the map is yet to be drawn with them. */
+  /**
+   * Whether a shadow in the picture is still rough after a leap and what it lacks is on its way, or the map is yet to
+   * be drawn with it. Shapes that would only make it finer than anybody sees are not waited for (`unfinished`).
+   */
   function castLacks() {
     const cast = views?.cast
+    if (!cast || !justLanded()) return false
+    const { frame, chosen, rough, seen, came } = cast.told
     return (
-      !!cast &&
-      justLanded() &&
-      (cast.told.frame !== cast.told.chosen ||
-        cast.lacks() > 0 ||
-        (cast.told.came > 0 && shadows.soon(store!.crowded())))
+      frame !== chosen ||
+      (rough > 0.01 * seen && (cast.lacks() > 0 || (came > 0 && shadows.soon(store!.crowded()))))
     )
   }
   // Since when much that is in view is too rough, also where nobody has leapt, and whether the eye has the
@@ -2299,11 +2301,15 @@ export function* joining(
     const { rough, seen } = views.eye.told
     roughSince = rough > 0.01 * seen ? (roughSince ?? frames) : undefined
     const far = leaps()
-    const leapt = far || unfinished() || castLacks()
+    // It has the line alone only as long as something of it is on its way, but for the first pictures, which are yet
+    // to ask. What it lacks may hang with all else, asked for by somebody before, and the line would stand idle.
+    const comes = frames - landed < 20 || store!.firstComes()
+    const again = alone || frames - sharedAt > notAgain
+    const leapt = far || (comes && again && (unfinished() || castLacks()))
     // Who is on the way sees less of what they pass than of where they come to.
     const onTheWay = !!going?.look && frames < going.until && store!.brings('goal')
     const lacks = onTheWay || (roughSince !== undefined && frames - roughSince < aloneAtMost)
-    const so = leapt || (lacks && (alone || frames - sharedAt > notAgain))
+    const so = leapt || (lacks && again)
     if (alone && !so) sharedAt = frames
     if (so && (far || !alone)) {
       turns++

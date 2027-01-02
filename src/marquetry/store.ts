@@ -460,6 +460,8 @@ export function storeOf(
     /** Whether anything is on its way that this one asked for. */
     brings: (who: string) =>
       came.some((one) => one.who === who) || [...pending.values()].some((one) => one.who === who),
+    /** Whether anything is on its way that a new place is waited for with (`turnFor`). */
+    firstComes: () => [...came, ...pending.values()].some(({ turn }) => turn === firstly),
     /**
      * Who asked for what came: the bytes, and those of steps that had been there before. Whoever
      * wants to know puts an empty object here.
