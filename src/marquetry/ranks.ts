@@ -57,3 +57,12 @@ export const turnFor = (who: string, by: number) =>
  */
 export const offInShade = (kept: boolean, shade: number | undefined, rougher: number) =>
   kept ? 0.2 : (shade ?? 0.2 * rougher)
+
+/**
+ * With too little room a shadow gives way before the shapes in view do, until it is this many dots of its map off,
+ * and from there on together with them. So how many times coarser it may get depends on how coarse it is made
+ * to begin with: 32 times what was a fifth of a dot is hardly seen, but of four dots it is a tree that throws
+ * splinters as long as a house.
+ */
+const mostInShade = 6.4
+export const yieldsInShade = (off: number) => Math.max(1, mostInShade / off)
