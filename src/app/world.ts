@@ -1039,6 +1039,7 @@ export async function world(
       crispness(share)
       if (!share !== circleShut) {
         circleShut = !share
+        if (share) joined.shadeCame()
         probe?.mark?.(circleShut ? 'crisp shadows wait' : 'crisp shadows come')
       }
       if (circle.moves()) window.dispatchEvent(new Event('picture'))

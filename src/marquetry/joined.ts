@@ -2280,6 +2280,8 @@ export function* joining(
   // After a leap nobody has seen anything there yet, neither before the eye nor behind it. So the
   // picture is finished first, and what stands around it comes then.
   let landed = -Infinity
+  // The leap after which the crisp shade has come.
+  let shadeFor: number | undefined
   function unfinished() {
     const { rough, seen } = views!.eye.told
     const since = frames - landed
@@ -3455,10 +3457,16 @@ export function* joining(
      * leapt: then whatever stands close by has to have its outline (`shapeless`).
      */
     shadeCrude() {
+      if (landed > -Infinity && landed === shadeFor) return false
       const told = justLanded() ? views?.cast?.told : undefined
       // What only could be finer is waited for by `shadeLacks`.
       return told && told.plain > 0.01 * told.seen
     },
+    /**
+     * The crisp shade opens, having been shut. Where somebody has leapt it stays from then on: the sun has several maps, each is
+     * judged by itself, and with one of them still rough it would go and come back with each drawing.
+     */
+    shadeCame: () => void (shadeFor = landed),
     /** Whether shadows lacked something that has come since. */
     recast() {
       const told = views?.sun.told
