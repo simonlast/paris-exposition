@@ -522,3 +522,39 @@ test('A round thing with a picture on it gets simpler by degrees, and its edge s
   // A ball of 2,000 triangles is off by a hundredth of its width at most, and one of 200 by a tenth.
   assert.ok(list[3] > 400 && list[5] > 100, list.join(' '))
 })
+
+test('A grille that is all thin edges gets as simple from afar as any other shape', () => {
+  // Bars as thin as paper, folded back at their edges, which go over and under each other all over.
+  const many = 24
+  const at = (x, y) => y * (4 * many + 1) + x
+  const wide = 4 * many + 1
+  const position = new Float32Array(3 * wide * wide * 2)
+  for (let side = 0; side < 2; side++)
+    for (let y = 0; y < wide; y++)
+      for (let x = 0; x < wide; x++)
+        position.set([x / 100, y / 100, side * 1e-4], 3 * (side * wide * wide + at(x, y)))
+  const index = []
+  const open = (x, y) => x % 4 > 1 && y % 4 > 1
+  for (let y = 0; y < wide - 1; y++)
+    for (let x = 0; x < wide - 1; x++) {
+      if (open(x, y)) continue
+      const [a, b, c, d] = [at(x, y), at(x + 1, y), at(x, y + 1), at(x + 1, y + 1)]
+      index.push(a, b, d, a, d, c)
+    }
+  // Both sides share their corners, as a fold does.
+  const both = index.concat(
+    Array.from({ length: index.length / 3 }, (_, t) => [
+      index[3 * t],
+      index[3 * t + 2],
+      index[3 * t + 1],
+    ]).flat(),
+  )
+  const made = clusters(
+    position.subarray(0, 3 * wide * wide),
+    Uint32Array.from(both),
+    new Float32Array(0),
+    [],
+  )
+  const top = [...made.top].reduce((sum, i) => sum + made.count[i] / 3, 0)
+  assert.ok(top <= 2 * 128, `${top} of ${both.length / 3} triangles are left`)
+})

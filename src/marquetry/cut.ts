@@ -1219,6 +1219,7 @@ export function clusters(
   // Leaves are too many for anyone to follow one, and are measured in pictures.
   const looks = shades.flatMap((n, k) => (n ? [k] : []))
   const rough = massed ? Infinity : likeness * around(level.map(({ ball }) => ball))[3]
+  let loose = false
   while (level.length > 1 || level[0].index.length > 3 * until) {
     const joined = groups(level, place)
     // A place used by two groups must stay where it is.
@@ -1235,7 +1236,7 @@ export function clusters(
       shared = new Uint8Array(owner.length)
     for (let v = 0; v < held.length; v++) {
       shared[v] = owner[place[v]] === -2 ? 1 : 0
-      held[v] = shared[v] || rim[place[v]] ? 1 : 0
+      held[v] = shared[v] || (!loose && rim[place[v]]) ? 1 : 0
     }
     const sofar = vertices.count
     const above: Piece[] = []
@@ -1415,7 +1416,12 @@ export function clusters(
       for (const index of found)
         above.push({ index, ball: ballOf(index, position), step: made - 1, replaced: false })
     }
-    if (kept.length === level.length || !above.length) break
+    if (!above.length) {
+      // With every edge in its place it gets no simpler: a grille is all edges. From afar those may go too.
+      if (loose) break
+      loose = true
+      continue
+    }
     all.push(...above)
     level = [...above, ...kept]
   }
