@@ -4,7 +4,7 @@
 import { stockOf, type Stock } from './stock.ts'
 import { cornered, dull, probe } from './switches.ts'
 import { againOn, type Drawn, type Repeats } from './again'
-import { blockPacker, fewerBlocks, layBlocks, type Loose, type Off, type Packing } from './blocks.ts'
+import { blockPacker, fewerBlocks, layBlocks, type Off, type Packing } from './blocks.ts'
 import { bench, isComing, type Code, type Coming, type Ways, type WayToDraw } from './ahead.ts'
 import { programsOn } from './programs.ts'
 import {

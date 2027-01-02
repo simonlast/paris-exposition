@@ -10,16 +10,14 @@ import {
   betweenBanks,
   riverBehindBank,
   riverBehindDeck,
-  reflectCamera,
   waterLevel,
-  mirrorScale,
-  waterPart,
 } from '../src/renderer/riverCamera.ts'
-import { nearFrom } from '../src/app/near.ts'
-import { softer } from '../src/renderer/joined.ts'
+import { behind, narrow } from '../src/renderer/reflections.ts'
 import { groundLevel } from '../src/ground/ground.ts'
 import { rad, deck, deckSlope, groundHeight } from '../src/world/model.ts'
 
+const up = new T.Vector3(0, 1, 0),
+  whole = new T.Box2(new T.Vector2(-1, -1), new T.Vector2(1, 1))
 test('Seine · shifted plates and walking cameras meet their reflections at the waterline', () => {
   for (const m of [
     ...matches.filter((m) => ['751', 'A73764X'].includes(m.id)),
@@ -33,7 +31,8 @@ test('Seine · shifted plates and walking cameras meet their reflections at the 
     camera.updateMatrixWorld()
     const mirror = new T.PerspectiveCamera()
     const original = camera.projectionMatrix.clone()
-    assert.ok(reflectCamera(camera, mirror))
+    behind(camera, up, waterLevel, mirror)
+    narrow(mirror, whole, up, waterLevel)
     assert.ok(original.equals(camera.projectionMatrix))
     for (const r of [13, 38, 118]) {
       const p = new T.Vector3(
@@ -43,9 +42,9 @@ test('Seine · shifted plates and walking cameras meet their reflections at the 
       )
       const a = p.clone().project(camera),
         b = p.clone().project(mirror)
-      assert.ok(Math.abs(b.x - a.x * mirrorScale) < 1e-8)
-      assert.ok(Math.abs(b.y + a.y * mirrorScale) < 1e-8)
-      assert.ok(Math.abs(b.z + 1) < 1e-8)
+      assert.ok(Math.abs(b.x + a.x) < 1e-6)
+      assert.ok(Math.abs(b.y - a.y) < 1e-6)
+      assert.ok(Math.abs(b.z + 1) < 0.01)
       assert.ok(
         p
           .clone()
@@ -58,7 +57,7 @@ test('Seine · shifted plates and walking cameras meet their reflections at the 
           .setY(waterLevel + 0.2)
           .project(mirror).z > -1,
       )
-      assert.ok(b.unproject(mirror).distanceTo(p) < 1e-8)
+      assert.ok(b.unproject(mirror).distanceTo(p) < 1e-3)
     }
   }
 })
@@ -366,72 +365,6 @@ test('Seine · bank culling respects the bend, near plane, flight and upper quay
   eye.near = 1.5
   eye.updateProjectionMatrix()
   assert.equal(riverBehindBank(eye), false, 'Near plane crosses pavement')
-})
-
-// Moves an eye and tells for each picture how much of a mirror was drawn: all of it, a part or none.
-function drawnOnTheWay(eye, pictures, move) {
-  const lasts = riverMirrorLasts(),
-    ahead = riverMirrorAhead(),
-    list = []
-  let next
-  for (let n = 0; n < pictures; n++) {
-    move(eye, n)
-    eye.updateMatrixWorld()
-    const matrix = new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
-    const from = riverFrom(new T.Frustum().setFromProjectionMatrix(matrix), eye.position)
-    let share = 0
-    ahead.follow(eye)
-    if (!next && lasts.serves(eye, from)) {
-      const of = ahead.begin(eye, from, lasts)
-      if (of > 1) next = { part: 0, of }
-    }
-    if (next) {
-      share = 1 / next.of
-      if (++next.part === next.of) {
-        next = undefined
-        lasts.drawn(ahead.eye)
-      }
-    }
-    if (!lasts.serves(eye, from)) {
-      next = undefined
-      share += 1
-      lasts.drawn(eye)
-      assert.ok(lasts.serves(eye, from))
-    }
-    list.push(share)
-  }
-  return list
-}
-const turned = () => {
-  const eye = new T.PerspectiveCamera(35, 1.6, 0.12, 2500)
-  eye.rotation.order = 'YXZ'
-  return eye
-}
-
-// From the ground to 117 m in three seconds, as fast as a hand turns the wheel.
-const rising = (pictures, near) =>
-  drawnOnTheWay(turned(), pictures, (eye, n) => {
-    eye.position.set(0, 1.62 * (117 / 1.62) ** (n / (pictures - 1)), -190)
-    eye.rotation.set(-0.3, Math.PI, 0)
-    eye.near = near(eye.position.y)
-    eye.updateProjectionMatrix()
-  })
-test('Seine · what the river gives back faintly may be mirrored more coarsely', () => {
-  const coarser = (y, z, pitch) => {
-    const eye = turned(),
-      mirror = new T.PerspectiveCamera()
-    eye.position.set(0, y, z)
-    eye.rotation.set(pitch * rad, Math.PI, 0)
-    eye.updateMatrixWorld()
-    reflectCamera(eye, mirror)
-    return softer.get(mirror)
-  }
-  // The horizon is in all three views, but no water that is seen at so flat an angle.
-  const [far, near, above] = [-300, -120, -60].map((z) => coarser(45, z, -14))
-  assert.ok(1 < far && far < near && near < above, `${far}, ${near}, ${above}`)
-  assert.ok(above <= 8)
-  // Low over the water it gives back nearly all.
-  assert.ok(coarser(waterLevel + 1.5, 0, 0) < 1.3)
 })
 
 test('Seine · all that water between the banks gives back lies between two planes', () => {

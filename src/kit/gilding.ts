@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { closeCity, inMirrors } from './kit.ts'
+import { closeCity } from './kit.ts'
 import { rad } from '../world/model.ts'
 import { agedMetal, agedSlope } from '../renderer/agedMetal.ts'
 import { siteOf } from '../renderer/site.ts'
@@ -110,7 +110,6 @@ export function gildedGroup(scene: T.Scene, x: number, y: number, z: number, geo
     const mesh = new T.Mesh(g, material)
     mesh.castShadow = mesh.receiveShadow = true
     mesh.layers.set(closeCity)
-    inMirrors(mesh)
     return mesh
   }
   const north = z < 0

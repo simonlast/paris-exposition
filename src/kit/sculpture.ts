@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { closeCity, inMirrors } from './kit.ts'
+import { closeCity } from './kit.ts'
 import { file } from '../loading/files.ts'
 import { rad } from '../world/model.ts'
 import { movesAlone } from '../renderer/joined.ts'
@@ -384,7 +384,6 @@ function place(
     const mesh = new T.Mesh(g, m)
     mesh.castShadow = mesh.receiveShadow = true
     mesh.layers.set(closeCity)
-    inMirrors(mesh)
     stand.add(mesh)
     return mesh
   }

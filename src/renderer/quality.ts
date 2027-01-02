@@ -34,14 +34,10 @@ const at = (dial: number) => ({
    * door opens, all others right behind it. Then they keep this size, and nothing grows or shrinks on the way.
    */
   picture: 1024 * 2 ** Math.round(Math.log2(dial)),
-  /** How many dots high a mirror of the whole view is, and how many the largest shop window or sign has. */
-  mirrors: 448 * Math.sqrt(dial),
-  panes: 2e5 * dial,
-  /**
-   * From this roughness down a surface asks what stands on the side it mirrors: three looks at the traced light.
-   * Without it dark polished columns mirrored open sky all the way down, in pale upright bars.
-   */
-  polish: 0.55,
+  /** How many dots high a mirror of the whole view is. */
+  mirrors: 640 * Math.sqrt(dial),
+  /** In how many planes of water or glass a picture is mirrored at most. Each is a pass through the fair. */
+  planes: Math.max(1, Math.round(2 * Math.sqrt(dial))),
   /** So many bytes on the card for shapes, and for pictures before those far away get smaller. */
   shapes: 2 ** 31,
   pictures: 7e8 * Math.max(1, dial),

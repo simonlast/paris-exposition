@@ -7,28 +7,6 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 
 const gate = [0, -220]
 
-/**
- * The stored light of the open air, every second point each way: what polished things mirror needs no more, and
- * the card fills in between. The rooms behind it in src/baked/bounce.bin stay out, as their light is that of the
- * air (src/light/air.ts). Plane by plane, each number as its step from the one before, which packs tighter.
- */
-export function thinned(planes, grid) {
-  const [nx, ny, main] = grid.counts
-  const all = planes.length / 10
-  const out = []
-  for (let plane = 0; plane < 10; plane++) {
-    let last = 0
-    for (let z = 0; z < main + 2 * grid.wings; z += 2)
-      for (let y = 0; y < ny; y += 2)
-        for (let x = 0; x < nx; x += 2) {
-          const v = planes[plane * all + (z * ny + y) * nx + x]
-          out.push((v - last) & 255)
-          last = v
-        }
-  }
-  return Uint8Array.from(out)
-}
-
 // The grown trees, with the same byte of every node and of every leaf behind each other. That
 // packs a sixth tighter, and nothing is lost (`inRows` in src/plants/treeMesh.ts puts it back).
 export function planesOfTrees(plain) {
@@ -138,28 +116,6 @@ export { default as whole } from ${JSON.stringify(all + '?url&no-inline')}`
     generateBundle(_, bundle) {
       for (const [key, { originalFileNames }] of Object.entries(bundle))
         if (originalFileNames?.includes('src/plants/trees.bin')) delete bundle[key]
-    },
-  }
-}
-
-export function lightFile() {
-  const name = 'virtual:bounce'
-  let root
-  return {
-    name: 'light-file',
-    configResolved: (config) => void (root = config.root),
-    resolveId: (id) => (id === name ? '\0' + name : undefined),
-    load(id) {
-      if (id !== '\0' + name) return
-      const packed = readFileSync(join(root, 'src/baked/bounce.bin'))
-      const grid = JSON.parse(readFileSync(join(root, 'src/baked/bounceGrid.json'), 'utf8'))
-      const store = join(root, 'node_modules/.cache/light')
-      mkdirSync(store, { recursive: true })
-      const mark = createHash('sha256').update(packed).update(JSON.stringify(grid)).update(`${thinned}`)
-      const path = join(store, `air-${mark.digest('hex').slice(0, 16)}.bin`)
-      if (!existsSync(path))
-        writeFileSync(path, gzipSync(thinned(gunzipSync(packed), grid), { level: 9 }))
-      return `export { default } from ${JSON.stringify(path + '?url&no-inline')}`
     },
   }
 }

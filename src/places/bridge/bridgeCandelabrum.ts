@@ -2,7 +2,7 @@ import { pressed } from '../../renderer/pressedGlass.ts'
 import { bronzeGroup } from './ronde.ts'
 import { smooth } from '../../geometry/normals.ts'
 import * as T from 'three'
-import { closeCity, inMirrors } from '../../kit/kit.ts'
+import { closeCity } from '../../kit/kit.ts'
 
 // Rol 751 (SW quadrant), checked against the silhouette in 753. For the
 // return of the lanterns, foliage, flutes and bronze group see Grandmont,
@@ -1707,7 +1707,6 @@ export function bridgeCandelabra(scene: T.Scene, capitalMeshes: T.Mesh[] = [], l
     if (sw) lamp.rotation.y = southwestYaw
     lamp.traverse((o) => {
       o.layers.set(closeCity)
-      inMirrors(o)
     })
     if (sw) capitalMeshes.push(lamp.children[0] as T.Mesh)
     scene.add(lamp)

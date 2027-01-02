@@ -9,146 +9,7 @@ import {
   waterLevel,
   waterPlane,
 } from '../archive/surveys/bridgeSurvey.ts'
-import { quality } from './quality.ts'
-import { lasting, openings, softer, sparser } from './joined.ts'
 export { waterLevel }
-// Ripples look beyond the visible frustum and need this much of a guard band.
-export const mirrorScale = 0.75
-export const riverMirrors = new WeakSet<T.Camera>()
-const surface = new T.Plane(new T.Vector3(0, 1, 0), -waterLevel)
-const plane = new T.Plane(),
-  clip = new T.Vector4(),
-  corner = new T.Vector4()
-
-// Water gives back all light at a glancing view and a fiftieth from straight above, so from
-// high up an error in the mirror is that much harder to see. Schlick's approximation, for
-// the most glancing ray of the view that still meets the river.
-const ray = new T.Vector3()
-function strengthOf(eye: T.PerspectiveCamera) {
-  const high = eye.position.y - waterLevel
-  view.setFromProjectionMatrix(clipMatrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse))
-  const far = riverUpTo(view, eye.position)
-  let down = 1
-  for (const x of [-1, 0, 1])
-    for (const y of [-1, 1]) {
-      ray.set(x, y, 0.5).unproject(eye).sub(eye.position).normalize()
-      down = Math.min(down, Math.max(0, -ray.y))
-    }
-  if (far > 0) down = Math.max(down, Math.min(1, high / far))
-  return 0.02 + 0.98 * (1 - down) ** 5
-}
-
-/** A part of a mirror's picture: its middle, and how much of the width and the height it takes. */
-export type Part = { x: number; y: number; w: number; h: number }
-const whole: Part = { x: 0, y: 0, w: 1, h: 1 }
-// So much of the width or the height a mirror may take. A target of another size is made anew, so
-// there are only a few.
-const shares = [0.25, 0.35, 0.5, 0.6, 0.7, 0.85, 1]
-// Waves turn what a dot of water gives back aside, by so much of half the view, and mostly up and down.
-const aside = 0.2,
-  upright = 0.3
-const spot = new T.Vector4()
-/**
- * The part of the mirror's picture that any water in the view gives back. From up in the air the river
- * is a narrow band in the view, and all the rest of its mirror would be drawn for nobody.
- */
-export function waterPart(eye: T.PerspectiveCamera): Part {
-  const matrix = clipMatrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)
-  const wide = 1 / mirrorScale
-  const low = [wide, wide],
-    high = [-wide, -wide]
-  for (const { min, max } of waters) {
-    let shape = [
-      [min.x, min.z],
-      [max.x, min.z],
-      [max.x, max.z],
-      [min.x, max.z],
-    ].map(([x, z]) => {
-      spot.set(x, waterLevel, z, 1).applyMatrix4(matrix)
-      return [spot.x, spot.y, spot.w]
-    })
-    // Cut off, one after the other, what lies behind the eye and what is out of its wider view.
-    const sides = [
-      ([, , w]: number[]) => w - eye.near,
-      ([x, , w]: number[]) => wide * w - x,
-      ([x, , w]: number[]) => wide * w + x,
-      ([, y, w]: number[]) => wide * w - y,
-      ([, y, w]: number[]) => wide * w + y,
-    ]
-    for (const side of sides)
-      shape = shape.flatMap((a, i) => {
-        const b = shape[(i + 1) % shape.length]
-        const [p, q] = [side(a), side(b)]
-        const cut = p < 0 !== q < 0 ? [a.map((v, k) => v + ((b[k] - v) * p) / (p - q))] : []
-        return p < 0 ? cut : [a, ...cut]
-      })
-    for (const [x, y, w] of shape)
-      [x / w, y / w].forEach((v, k) => {
-        low[k] = Math.min(low[k], v)
-        high[k] = Math.max(high[k], v)
-      })
-  }
-  // Water behind a rounded corner of its boxes, or none at all.
-  if (low[0] > high[0] || low[1] > high[1]) return whole
-  const [across, along] = [aside, upright].map((more, k) => {
-    const from = Math.max(-1, (low[k] - more) * mirrorScale),
-      to = Math.min(1, (high[k] + more) * mirrorScale)
-    const share = shares.find((share) => 2 * share >= to - from) ?? 1
-    const middle = Math.max(share - 1, Math.min(1 - share, (from + to) / 2))
-    return { middle, share }
-  })
-  // What is above the middle of the view is below it in the mirror.
-  return { x: across.middle, y: 0 - along.middle, w: across.share, h: along.share }
-}
-
-const wider = new T.Matrix4(),
-  seen = new T.Frustum()
-// Reflection across a horizontal plane negates pitch, roll and the
-// vertical principal point, including any plate crop.
-export function reflectCamera(eye: T.PerspectiveCamera, mirror: T.PerspectiveCamera, part = whole) {
-  riverMirrors.add(mirror)
-  softer.set(mirror, Math.min(8, Math.max(1, 1 / strengthOf(eye))))
-  sparser.set(mirror, quality.sparse)
-  lasting.add(mirror)
-  mirror.copy(eye)
-  mirror.position.y = 2 * waterLevel - eye.position.y
-  mirror.rotation.x *= -1
-  mirror.rotation.z *= -1
-  mirror.updateMatrixWorld()
-  const proj = mirror.projectionMatrix
-  const m = proj.elements
-  m[0] *= mirrorScale / part.w
-  m[5] *= mirrorScale / part.h
-  m[8] = (m[8] * mirrorScale + part.x) / part.w
-  m[9] = (part.y - m[9] * mirrorScale) / part.h
-  const inv = mirror.projectionMatrixInverse.copy(proj).invert()
-  // Put the near plane on the Seine, retaining the opposite frustum
-  // corner. Otherwise underwater foundations obscure their own reflections.
-  plane.copy(surface).applyMatrix4(mirror.matrixWorldInverse)
-  const n = plane.normal
-  clip.set(n.x, n.y, n.z, plane.constant)
-  corner.set(Math.sign(n.x), Math.sign(n.y), 1, 1).applyMatrix4(inv)
-  const span = clip.dot(corner)
-  if (span <= 0) return false
-  clip.multiplyScalar(2 / span)
-  m[2] = clip.x
-  m[6] = clip.y
-  m[10] = clip.z + 1
-  m[14] = clip.w
-  inv.copy(proj).invert()
-  {
-    // As wide as the mirror, which holds more than the view.
-    wider.copy(eye.projectionMatrix)
-    wider.elements[0] *= mirrorScale
-    wider.elements[5] *= mirrorScale
-    seen.setFromProjectionMatrix(wider.multiply(eye.matrixWorldInverse))
-    const sides = betweenBanks(eye.position, seen, openings.get(mirror))
-    if (sides) openings.set(mirror, sides)
-    else openings.delete(mirror)
-  }
-  return true
-}
-
 // The central slab is higher than the approach. Get conservative x
 // limits on the horizontal strip of water by intersecting each side
 // plane n·p+c >= 0 with y=-8 and |w|<=57, w=z+0.1x. The least
@@ -178,20 +39,6 @@ const reaches = Array.from({ length: 22 }, (_, i) => {
 const waters = [...reaches, southeast, ...northeast]
 // Whether any of the river lies within the view, whatever stands before it.
 export const riverInView = (view: T.Frustum) => waters.some((box) => view.intersectsBox(box))
-/** No water in the view is farther than this. */
-function riverUpTo(view: T.Frustum, { x, y, z }: T.Vector3) {
-  let far = 0
-  for (const { min, max } of waters.filter((box) => view.intersectsBox(box)))
-    far = Math.max(
-      far,
-      Math.hypot(
-        Math.max(max.x - x, x - min.x),
-        Math.max(max.y - y, y - min.y),
-        Math.max(max.z - z, z - min.z),
-      ),
-    )
-  return far
-}
 // The open water of each of those boxes, as flat shapes of four corners. Long boxes are cut across, as
 // what hides one end of them needn't be what hides the other.
 const across = (x: number, near: number, far: number) => [near, far].map((z) => [x, z])
@@ -204,6 +51,11 @@ const sheets = waters.map((box, i) => {
   })
   return { box, shapes: ends.slice(1).map((end, k) => [...ends[k], ...end]) }
 })
+/** The open water, as flat pieces with their corners in order. */
+export const riverPieces = () =>
+  sheets.flatMap(({ shapes }) =>
+    shapes.map((shape) => [0, 1, 3, 2].map((i) => new T.Vector3(shape[i][0], waterLevel, shape[i][1]))),
+  )
 // Past its turn the southern bank draws back from the river. There its slab begins so far inland.
 const southBend = 112
 const bankScale = 1 / Math.hypot(1, waterPlane.gradient)
@@ -382,21 +234,4 @@ export function deckHidesBox(eye: T.Vector3, box: T.Box3) {
     eye.z + (min.z - eye.z) * (min.z < eye.z ? near : far) > -43 &&
     eye.z + (max.z - eye.z) * (max.z > eye.z ? near : far) < 43
   )
-}
-
-// From the roadway, every ray that clears the parapet meets the water more
-// than 12 m past it. Banks and boats are then too small to read in the
-// reflection. Both sides of the view must face the same, farther parapet.
-export function riverFarFromDeck(eye: T.PerspectiveCamera) {
-  const { x, y, z } = eye.position
-  if (Math.abs(x) > 16 || Math.abs(z) > 43 || y < 1 || y > 3.5) return false
-  let nearest = Infinity
-  for (const u of [-1, 1]) {
-    const ray = cornerRay
-      .set(u, 0, -1)
-      .applyMatrix4(eye.projectionMatrixInverse)
-      .transformDirection(eye.matrixWorld)
-    nearest = Math.min(nearest, 20 - x * Math.sign(ray.x))
-  }
-  return nearest > 12
 }

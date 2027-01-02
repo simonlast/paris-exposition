@@ -24,9 +24,6 @@ import { antinColumns } from './antin.ts'
 import { columnPlaces, columnShape } from './palaisColumns.ts'
 import { petitPalais } from './petitPalais.ts'
 
-// Distant water seen from the middle of the bridge mirrors only this layer.
-export const skyline = 22
-
 // Each monument as one finished shape. The workshop may build them ahead of time.
 export const monuments = {
   Invalides: [invalides],
@@ -90,7 +87,6 @@ function palaisFront(material: T.Material, name: string, places: T.Matrix4[], ca
 // Everything beyond the exhibition that a visitor sees but cannot reach.
 // Views in one direction submit only the monuments that stand there.
 export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
-  const first = scene.children.length
   city(scene)
   greenery(scene, foliage)
   const near = massMaterial(),
@@ -109,6 +105,4 @@ export function backdrop(scene: T.Scene, foliage: FoliageTextures) {
     scene.add(mesh)
   }
   scene.add(...repeated(near), balustersOfAlma(near))
-  for (const mesh of scene.children.slice(first))
-    if (mesh.layers.mask !== 1 << closeCity) mesh.traverse((o) => o.layers.enable(skyline))
 }

@@ -366,8 +366,9 @@ export function airLightGLSL() {
     vec4 way=vec4(0.);
     for(int level=0;level<${cells.length};level++){
       float cell=cells[level];
-      // Half a cell before the wall, or what lies behind it shines through.
-      vec3 at=(p+n*.5*cell-vec3(0.,${f(low)},0.))/cell;
+      // A whole cell before the face, so that only cells in front of it are asked: what lies behind a thin wall, a
+      // dark room or the day outside, would show on it.
+      vec3 at=(p+n*cell-vec3(0.,${f(low)},0.))/cell;
       float here=level==${last} ? 1. : airReach[level].y*(1.-smoothstep(.75,1.,away/max(airReach[level].x,.01)))*(1.-smoothstep(${f(block - 2)},${f(block - 0.5)},at.y));
       if(here<=0.) continue;
       at.y=clamp(at.y,.5,${f(block - 0.5)})+${f(2 * block)}*float(level);

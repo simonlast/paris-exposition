@@ -4,7 +4,7 @@ import { standsStill } from '../renderer/staticBatches.ts'
 import * as T from 'three'
 import { houseWindow } from '../renderer/houseGlass.ts'
 import { pondWater } from '../places/south/pondWater.ts'
-import { addWater } from '../renderer/around.ts'
+import { addWater } from '../renderer/water.ts'
 import { rad } from '../world/model.ts'
 import { recordRelief } from '../loading/workshop/made.ts'
 import { quayStone } from '../places/city/quayStone.ts'
@@ -457,11 +457,7 @@ export function harvest(mine: (key: string) => boolean, fn: () => void) {
 }
 const tiered = ({ finish, shape: g }: Bin) =>
   finish === base && g.hasAttribute('color') && !g.hasAttribute('uv') && !!g.index
-export const closeCity = 8,
-  // Also seen in the mirrors of river, pools and glass.
-  reflectedCity = 9
-/** The mirrors show this very shape. Each eye takes the step that it needs. */
-export const inMirrors = (mesh: T.Object3D) => mesh.layers.enable(reflectedCity)
+export const closeCity = 8
 export const flush = (scene: T.Scene, ground: T.Material) => atOnce(flushing(scene, ground))
 export function* flushing(scene: T.Scene, ground: T.Material) {
   // Painted forms are pooled over the whole ground and stand in one set each.
@@ -480,7 +476,7 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
   for (const { shape, matrix, colors } of pools.values()) {
     yield
     if (shape.name.startsWith('glazed-water') && !shape.name.includes('leaves'))
-      for (const place of matrix) addWater(shape, place, shape.name.includes('pillar'))
+      for (const place of matrix) addWater(shape, place)
     const material =
       shape.name === 'glazed lacquer'
         ? lacquered
@@ -540,8 +536,6 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
     if (shape.name.endsWith(' fine')) mesh.userData.tooThin = true
     else mesh.castShadow = true
     if (!shape.boundingSphere) shape.computeBoundingSphere()
-    // Mirrors do without what is small.
-    if (shape.boundingSphere!.radius * size > 1.2) inMirrors(mesh)
     standsStill(mesh)
     scene.add(mesh)
   }
@@ -565,7 +559,6 @@ export function* flushing(scene: T.Scene, ground: T.Material) {
     if (bin.shape.name.endsWith(' sheer')) mesh.userData.sheer = true
     if (bin.shape === paints.get('o')) {
       mesh.layers.set(closeCity)
-      inMirrors(mesh)
     }
     scene.add(mesh)
   }

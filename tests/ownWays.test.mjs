@@ -32,7 +32,6 @@ export const noLevel = {
     'copies chosen by the page',
     'how much dust is in the air, set in the look',
   ],
-  'src/renderer/staticBatches.ts': ['put away by the page', 'one picture drawn over several frames'],
   'src/renderer/packAway.ts': ['other quality while moving', 'how fast the next place is unpacked'],
   'src/renderer/pictures.ts': ['other quality while moving', 'how fast pictures go to the card'],
 }

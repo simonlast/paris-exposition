@@ -17,6 +17,8 @@ import { bookmark, parseBookmark } from './bookmark'
 import { bindKeys, drag, lift, stick } from './controls'
 import {
   ascend,
+  foresee as seekGround,
+  nearer,
   climb,
   confine,
   entrance,
@@ -38,19 +40,7 @@ import {
 import { el } from '../archive/icons'
 import { gone } from '../archive/held'
 import { departure, findMatch, photoPath, strolling, type Match } from '../archive/matches'
-import {
-  approach,
-  dist,
-  flightFloor,
-  places,
-  rad,
-  stops,
-  walkable,
-  walkingEye,
-  walkStep,
-  type Place,
-  type View,
-} from '../world/model'
+import { approach, dist, places, rad, stops, walkingEye, type Place, type View } from '../world/model'
 import { pair } from '../archive/pair'
 import { photoOrbs, type Footing } from '../archive/photoOrbs'
 import { glide, register, type Pose } from '../archive/postcard/register.ts'
@@ -140,6 +130,12 @@ function hear() {
 }
 for (const press of ['click', 'keydown'] as const) window.addEventListener(press, listen)
 
+// Somewhere else at once, and not by moving there. Only then does the last picture stay until the new place is
+// whole. How far apart two pictures are says nothing: a fast scroll high up goes 90 m from one to the next.
+function jump(to: View) {
+  view = { ...to }
+  draw?.leap()
+}
 function halt() {
   flying = height = undefined
 }
@@ -158,7 +154,7 @@ function fly(to: View) {
   widening = true
   draw?.expect(to)
   if (reduceMotion.matches) {
-    view = { ...to }
+    jump(to)
     zoom = undefined
     settle()
   } else {
@@ -253,7 +249,7 @@ function stand(m: Match, top: number, height: number) {
     // It stays until the walk shows.
     el('archive').hidden = false
   }
-  view = { ...departure(m, 1).view, yaw: m.yaw, pitch: m.pitch }
+  jump({ ...departure(m, 1).view, yaw: m.yaw, pitch: m.pitch })
   zoom = behind.at.fov
   dirty = true
   if (!again) foresee(m)
@@ -294,7 +290,7 @@ const wall = archive({
     if (behind) {
       const { from } = behind
       behind = undefined
-      view = { ...from.view }
+      jump(from.view)
       zoom = from.zoom
       change(from.screen)
       settle()
@@ -497,17 +493,22 @@ function advance(dt: number) {
     return
   }
   if (height === undefined) return
-  let y = view.y + (height - view.y) * (1 - Math.exp(-dt * 9))
+  let y = nearer(view.y, height, dt)
+  const until = performance.now() + 3,
+    enough = () => performance.now() > until
   if (Math.abs(height - y) < 0.004 * Math.max(2, height)) y = height
   if (y < view.y) {
     // Close to the ground there is only one place to go.
     if (height < 4 && !overWater(view.x, view.z)) height = walkingEye
-    sink(view, y)
+    sink(view, y, enough)
     if (view.y > y) {
       dirty = true
       return
     }
-  } else ascend(view, y)
+  } else {
+    ascend(view, y)
+    seekGround(view, enough)
+  }
   dirty = true
   if (y === height) settle()
 }
@@ -637,14 +638,13 @@ function next() {
     }
   })
 }
-/** `late` if it is called once more for the same turn of the screen, as the card had no room before. */
-function frame(time: number, late = false) {
+function frame(time: number) {
   // The next one then shows where one looks by that time, and goes as far as the time in between.
   const full = !!draw && pictures.full(time)
   if (full) {
     held = true
     next()
-    pictures.then(() => frame(performance.now(), true))
+    pictures.then(() => frame(performance.now()))
     return
   }
   pictures.then(undefined)
@@ -701,7 +701,7 @@ function frame(time: number, late = false) {
             go()
           })
         }
-        pictures.handed(began, () => frame(performance.now(), true))
+        pictures.handed(began, () => frame(performance.now()))
         previous = { began, page: performance.now() - began }
         if (earlier && changed && !matched)
           log.drew({
@@ -805,7 +805,7 @@ el('tourBtn').onclick = () => void guideTo()
 el('archiveBtn').onclick = () => {
   if (matched) leavePair()
   if (flying) {
-    view = { ...flying.to }
+    jump(flying.to)
     settle()
   }
   guide?.pause()
@@ -828,13 +828,13 @@ function restore() {
   zoom = undefined
   before = undefined
   if (!state) {
-    view = { ...entrance }
+    jump(entrance)
     site = undefined
     change('explore')
     settle()
     return
   }
-  view = state.view
+  jump(state.view)
   const { options } = state
   if (state.screen === 'map') {
     // Links to the drawn plan open the scene from above the same spot.
