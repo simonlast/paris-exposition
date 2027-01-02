@@ -3,6 +3,7 @@ import * as T from 'three'
 import { contactPass } from '/src/renderer/contact.ts'
 import { finishing } from '/src/renderer/finish/index.ts'
 import { plainFinish } from '/src/renderer/finish/look.ts'
+import { seenThrough } from '/src/renderer/hollows.ts'
 import { openWebGPU } from '/src/marquetry/webgpu.ts'
 
 const text = (bytes) => {
@@ -55,6 +56,10 @@ export async function draw(webgpu, looks, wide, high) {
   )
   lamp.position.set(2, 2, 2)
   scene.add(lamp)
+  // A pane before the foot of the wall on the left: no shade of a corner lies on it.
+  const pane = new T.InstancedMesh(new T.PlaneGeometry(), undefined, 1)
+  pane.setMatrixAt(0, new T.Matrix4().makeScale(8, 3, 1).setPosition(-5, 1, -5))
+  seenThrough(pane)
   scene.updateMatrixWorld(true)
 
   // The map that beams and motes ask, in the upper half of a larger picture, as maps are shared.

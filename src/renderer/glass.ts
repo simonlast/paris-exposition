@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { seenThrough } from './hollows.ts'
 import { takePanes } from './panes.ts'
 import { mirrors, type Shiny } from './reflections.ts'
 
@@ -259,6 +260,7 @@ export function shopWindows(scene: T.Scene, glass: T.Material, material: T.Mater
     mesh.layers.set(3)
     // Stay at the top level, where fixed things are looked for.
     scene.add(mesh)
+    seenThrough(mesh)
   }
   return shiny
 }
