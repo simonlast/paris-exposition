@@ -98,15 +98,8 @@ function half(v: number) {
 const plain = ({ array, most, half: is }: Numbers) =>
   Float32Array.from(array, (v) => (is ? half(v) : v / most))
 
-export async function cutShape({
-  index: list,
-  from,
-  count,
-  numbers,
-  scale,
-  massed,
-  layout,
-}: Job): Promise<Packed | undefined> {
+/** A shape with all its steps, each with the error that it shows, before it is packed. */
+export async function stepsOf({ index: list, from, count, numbers, scale, massed }: Job) {
   await ready
   const place = numbers.find(({ name }) => name === 'position')!
   const others = numbers.filter((a) => a !== place)
@@ -120,7 +113,6 @@ export async function cutShape({
   if (!mayThin && loose(position, index) > 0.3) return
   const size = others.reduce((sum, { size }) => sum + size, 0)
   if (size > 32) return
-  const across = size
   const extra = new Float32Array(n * size)
   const weights: number[] = [],
     shades: number[] = []
@@ -174,6 +166,15 @@ export async function cutShape({
   if (far > 0.2)
     throw Error(`A step reaches ${Math.round(100 * far)} % beyond a shape of ${count / 3} triangles`)
   if (!layers) measured(shape, position, extra, size, looks)
+  return { shape, position, extra, size, weights, at, told }
+}
+
+export async function cutShape(job: Job): Promise<Packed | undefined> {
+  const made = await stepsOf(job)
+  if (!made) return
+  const { shape, position, size: across, weights, at, told } = made
+  const { numbers, scale, layout } = job
+  const n = position.length / 3
   const own = ofTheirOwn(shape)
   // Those that a simpler step added stand elsewhere, and are like another.
   const like = own.from.map((v) => (v < n ? v : shape.like[v - n]))
