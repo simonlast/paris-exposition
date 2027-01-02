@@ -55,7 +55,7 @@ try {
   const moved = lawnsApart(solid.text, known) + lawnsApart(solid.text, known, 1)
   assert.ok(moved < 10, `${moved.toFixed()} m² beside solid things changed. Run node tools/lawns.mjs`)
   checkAbutmentSightlines(full, plants)
-  checkBankShadows(full, (await mod('renderer/shadow')).bankOpenings)
+  checkBankShadows(full)
   checkPalais(full)
   checkStandardSeats(full)
   checkGardenRoots(full, plants)
