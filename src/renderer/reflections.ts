@@ -150,13 +150,8 @@ export function mirrorsFor(shader: Shader) {
   Object.assign(shader.uniforms, mirrorUniforms, airUniforms)
   return mirrorGLSL.replace('//STORED', airLightGLSL())
 }
-/**
- * The same for a material whose whole program is its own. What mirrors tells the picture where it lies, clear glass
- * too: whatever works with the picture's depth afterwards, as the shade in corners does (hollows.ts), means the surface
- * that the light comes from, and not a curtain behind it.
- */
+/** The same for a material whose whole program is its own. */
 export function mirrors(material: T.ShaderMaterial) {
-  material.depthWrite = true
   Object.assign(material.uniforms, mirrorUniforms, airUniforms)
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = mirrorsFor(shader) + shader.fragmentShader
