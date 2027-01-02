@@ -37,7 +37,7 @@ const mostParts = 64
 const most = 1024
 /** So many at once go through the groups. */
 const lanes = 256
-const lookSize = 624
+const lookSize = 640
 /** So many pieces get their boxes in one frame. */
 const boxesAtOnce = 32768
 const boxesWide = 1024
@@ -60,13 +60,12 @@ const shortest = 50e6
 // The radius below which nothing is asked to hide others, as a share of its distance.
 const smallest = 0.04
 
-// A shadow may be rough long before a shape may. So with too little room it first gives way
-// by the strain to this power, up to so many times coarser, and from there on like the rest.
-const yields = 6
-const dark = 32
+// With too little room a shadow gives way first, by the strain to this power, until it is so many
+// times coarser (`yields` of the view), and from there on like the rest.
+const power = 6
 // So many times as far off as it may be drawn something may be in a shadow before it is asked for.
 const usuallyLax = 5
-const lightly = (strain: number) => Math.max(strain, Math.min(dark, strain ** yields))
+const lightly = (strain: number, most: number) => Math.max(strain, Math.min(most, strain ** power))
 // The first picture of a page doesn't know yet what is hidden and would draw everything there is.
 // With all shapes there from the start that is several times what any later one draws, and a Mac's
 // card keeps the room for its largest pass for good. So the first ones are coarser by this much.
@@ -115,6 +114,8 @@ export type Look = {
    * all the same. With 1 a shadow has the same shape whatever came for other views.
    */
   lax?: number
+  /** With too little room, how many times as far off all may be in a shadow before the rest gives way too (1). */
+  yields?: number
   /** In a shadow, how many times as far off those may be that are `rough` (1). */
   rougher?: number
   /**
@@ -302,7 +303,7 @@ const standing =
   'fn stands(c:Copy,p:vec3f)->vec3f{let v=vec4f(p,1.);return vec3f(dot(c.x,v),dot(c.y,v),dot(c.z,v));}'
 const chunked = 'struct Chunk{ball:vec4f,reach:vec4f,error:f32,first:u32,count:u32,a:u32,};'
 const shared = /* wgsl */ `
-struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,thin:f32,lax:f32,rougher:f32,};
+struct Look{sides:array<vec4f,6>,eye:vec3f,slope:f32,pairs:u32,frame:u32,groups:u32,seen:u32,corners:u32,flat:f32,solid:u32,hides:u32,wide:f32,lens:vec4f,view:mat4x4f,lay:vec4f,first:u32,around:u32,faces:u32,samples:u32,clip:mat4x4f,dots:vec2f,strain:f32,near:f32,past:mat4x4f,pastLens:vec4f,pastSize:vec2f,pastNear:f32,pasts:u32,least:f32,rank:f32,blocks:array<vec4u,8>,go:u32,half:u32,turns:u32,nth:u32,moved:f32,thin:f32,lax:f32,rougher:f32,yields:f32,};
 // Whether a group is written in blocks, see blockOf in shows.ts.
 fn inBlocks(g:u32)->bool{return ((look.blocks[(g>>7u)&7u][(g>>5u)&3u]>>(g&31u))&1u)>0u;}
 ${copied}
@@ -480,7 +481,7 @@ fn need(step:u32,by:f32){
   if(look.strain<=0.){return;}
   // Light can do with less, and gives way first.
   let light=by*look.strain/look.lax;
-  var all=select(by*look.strain,select(light,pow(light,1./${yields}.),light<${dark}.),look.flat>0.);
+  var all=select(by*look.strain,select(light,pow(light,1./${power}.),light<look.yields),look.flat>0.);
   // What is out of view has a measure of its own.
   if(look.around>0u){all=by*look.strain;}
   atomicMax(&needs[step],bitcast<u32>(all));
@@ -1667,14 +1668,15 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         words[27] =
           slope * (how.solid ? hidesBy() : how.around && how.near ? aside * store.wide : store.strain)
         whole.set([pairs.count, how.solid ? 0 : frame, groups, lists.seen, lists.corners], 28)
-        words[33] = (to.flat ?? 0) * lightly(store.strain)
+        const { yields = 1 } = to
+        words[33] = (to.flat ?? 0) * lightly(store.strain, yields)
         whole[34] = how.solid ? 1 : 0
         whole[35] = how.hide ? 1 : 0
         const [begin, end] = how.around ?? [0, pairs.count]
         whole[28] = end
         whole[64] = begin
         whole[65] = how.around ? 1 : 0
-        const gives = to.flat && !how.around ? lightly : Number
+        const gives = (strain: number) => (to.flat && !how.around ? lightly(strain, yields) : strain)
         words[86] = how.near ? gives(how.around ? store.wide : store.strain) : 0
         words[87] = how.near ? gives(how.near) : 1
         words[112] = how.least ?? 0
@@ -1727,6 +1729,7 @@ export function chooserOf(card: Card, store: Store, first = 24e6, metre = 1) {
         words[153] = to.thinnest ?? 0
         words[154] = to.lax ?? usuallyLax
         words[155] = to.rougher ?? 1
+        words[156] = yields
         const chunksFor = how.twice ? left! : work!
         device.queue.writeBuffer(look, 0, words)
         const held = card.textureOf(store.texture())

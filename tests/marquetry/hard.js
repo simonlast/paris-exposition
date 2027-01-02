@@ -531,7 +531,17 @@ export const cases = {
     const gone = it.world.scene.children.find((one) => one.isGroup)
     it.remove(gone)
     if (!plain) {
+      // Somebody leaps here and all is there that the page knows of. Then the others come, and the place is not whole.
+      for (const z of [60, 0]) {
+        look(it.world.camera, 0, 9 + z, 0)
+        it.draw()
+        await it.turn()
+      }
+      await it.rest()
+      const whole = !it.joined.landing()
       await it.joined.fillIn()
+      if (!whole || !it.joined.landing())
+        throw Error(`Shapes that come after a leap are not waited for: whole before ${whole}`)
       it.renderer.shadowMap.needsUpdate = true
       told.rest = await it.rest()
       told.after = it.joined.told().seen

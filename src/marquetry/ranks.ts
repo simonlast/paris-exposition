@@ -3,11 +3,17 @@
 // Where somebody has leapt to nobody has seen anything there yet, so the picture is
 // finished before all else, whether it shows already or something stands before it meanwhile.
 
-import { foremost } from './wishes.ts'
+/**
+ * From here on something is so plainly wrong where somebody goes that all else waits for it.
+ */
+export const foremost = 1e5
 
 /** How much less than the eye's own picture all else counts until that is there: next to nothing. With
  * a quarter, a new place had three times as many bytes sent before its picture was whole. */
 export const waiting = 1 / 64
+/** How much is missed what nobody misses yet but may some day: less than all that any view asks for, a mirror beside an
+ * unfinished picture too (`weightOf`). At 2 it took the line from the shade that the door waited for. */
+export const someday = 0.005
 /** So many pictures after a leap a new place has first claim to the line and the card. */
 const settles = 60
 
@@ -54,3 +60,12 @@ export const turnFor = (who: string, by: number) =>
  */
 export const offInShade = (kept: boolean, shade: number | undefined, rougher: number) =>
   kept ? 0.2 : (shade ?? 0.2 * rougher)
+
+/**
+ * With too little room a shadow gives way before the shapes in view do, until it is this many dots of its map off,
+ * and from there on together with them. So how many times coarser it may get depends on how coarse it is made
+ * to begin with: 32 times what was a fifth of a dot is hardly seen, but of four dots it is a tree that throws
+ * splinters as long as a house.
+ */
+const mostInShade = 6.4
+export const yieldsInShade = (off: number) => Math.max(1, mostInShade / off)

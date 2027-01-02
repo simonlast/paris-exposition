@@ -70,7 +70,8 @@ export function readingApart(
     if ('complete' in data) return void (data.complete === places && complete())
     if ('there' in data) return void (data.there === places && (complete(), arrived()))
     if ('opened' in data) return hand({ all: data.opened, late: data.late, room: data.room })
-    if ('filled' in data) return fill(data.filled)
+    if ('filled' in data)
+      return data.filled ? fill(data.filled) : noFill(Error('The other half did not come'))
     const { id, pieces, dropped } = data
     const [done, failed] = waiting.get(id)!
     waiting.delete(id)
@@ -92,16 +93,22 @@ export function readingApart(
     one.onerror = stopped
   }
   let shapes = 0,
-    asks = 0
+    asks = 0,
+    leaps = 0
   const reads: Reads = (where) => {
     const shape = shapes++
     let told = false
-    const coming = new Map<number, { id: number; by: number; pieces: Promise<Piece[] | Parcel> }>()
+    const coming = new Map<
+      number,
+      { id: number; by: number; leaps: number; pieces: Promise<Piece[] | Parcel> }
+    >()
     const read: ReturnType<Reads> = (step, by = 1) => {
       const found = coming.get(step)
       if (found) {
-        if (found.by !== by) post({ id: found.id, by })
+        // A leap has made less of what it was.
+        if (found.by !== by || found.leaps !== leaps) post({ id: found.id, by })
         found.by = by
+        found.leaps = leaps
         return found.pieces
       }
       const id = asks++
@@ -111,7 +118,7 @@ export function readingApart(
         post({ id, shape, step, by, where: told ? undefined : where })
         told = true
       }).finally(() => coming.delete(step))
-      coming.set(step, { id, by, pieces })
+      coming.set(step, { id, by, leaps, pieces })
       return pieces
     }
     read.cut = (cut, by = 1) => {
@@ -128,9 +135,9 @@ export function readingApart(
     reads,
     /** The first file with its heads unpacked, which the worker needs as well. */
     opened,
-    /** Takes the other half of it, and gives the first file without gaps. */
-    fill(half: Uint8Array<ArrayBuffer>) {
-      post({ half }, [half.buffer])
+    /** Fetches the other half of it, and gives the first file without gaps. */
+    fill(half: string) {
+      post({ half: whole(half) })
       return filled
     },
     /** What the first view needs of each shape, once `expect` was told. */
@@ -166,13 +173,15 @@ export function readingApart(
         goals.set(0, done)
         post({ outlines: whole(file) })
       }),
-    /** At first only what is furthest off without. This has the rest of it come. */
-    allOutlines: () => post({ outlines: true }),
-    /** And then what else that file brings, for whoever has begun to walk. */
-    looks: () => post({ looks: true }),
-    rest: () => post({ rest: true }),
-    /** Has what is asked for next come before all that is on the line. */
-    rush: () => post({ rush: true }),
+    /** Tells that the first view is there. */
+    stands: () => post({ stands: true }),
+    /** Somebody goes elsewhere: all that was asked for up to now is missed much less. */
+    leap() {
+      leaps++
+      post({ leap: true })
+    },
+    /** Lets somebody else who fetches stand in the same line (queue.ts). */
+    join: (port: MessagePort) => post({ port }, [port]),
     /**
      * Lets go of the file of a place that is still on its way, for whoever goes where it has nothing
      * to show. What it would have brought is asked for step by step again.
@@ -194,10 +203,6 @@ export function readingApart(
      * that these files into the browser's store.
      */
     ahead: (metres: number, files: string[] = []) => post({ ahead: metres, whole: files.map(whole) }),
-    /** Only what is asked for from now on is fetched, until it is told that the rest may go on. */
-    alone: (on: boolean) => post({ alone: on }),
-    /** Has only a few parts on the line at a time, while something else has to come beside them. */
-    beside: (on: boolean) => post({ beside: on }),
     /** Fetches nothing more that nobody asked for, until it is told to go on. */
     pause: (on: boolean) => post({ pause: on }),
   }

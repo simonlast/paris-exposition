@@ -255,11 +255,6 @@ export function opened(file: Uint8Array<ArrayBuffer>) {
 /** Fetches bytes of a packed file as they are, up to and without `to`. */
 export type Spans = (file: number, from: number, to: number) => Promise<Uint8Array<ArrayBuffer>>
 type Bytes = Promise<Uint8Array<ArrayBuffer>>
-// Blocks that lie this close together come in one go, with what is between them.
-const gap = 1
-// And so many of them at most, so that the first of them needn't wait for the last.
-const run = 16
-
 /** A store for packed blocks, by file and number. */
 export type BlockStore = {
   has(file: number, block: number, size: number): boolean
@@ -323,47 +318,13 @@ export async function openLibrary(
   // Packed blocks on their way. Several may wait for the same one.
   const coming = new Map<string, Bytes>()
 
-  // What is asked for in one moment is fetched together.
-  type Ask = { done: (bytes: Uint8Array<ArrayBuffer>) => void; failed: (error: unknown) => void }
-  let asked = new Map<number, Map<number, Ask>>()
-  /** Brings a block, still packed. */
-  const ask = (file: number, block: number): Bytes =>
-    new Promise((done, failed) => {
-      if (!asked.size) setTimeout(bringAll)
-      const some = asked.get(file) ?? new Map<number, Ask>()
-      asked.set(file, some.set(block, { done, failed }))
-    })
-  function bringAll() {
-    const now = asked
-    asked = new Map()
-    for (const [file, some] of now) {
-      const order = [...some.keys()].sort((a, b) => a - b)
-      for (let i = 0; i < order.length;) {
-        const first = order[i]
-        let last = first
-        while (++i < order.length && order[i] - last <= gap + 1 && order[i] - first < run)
-          last = order[i]
-        void bring(file, first, last, some)
-      }
-    }
-  }
-  async function bring(file: number, first: number, last: number, some: Map<number, Ask>) {
+  /** Brings a block, still packed. Whoever fetches puts neighbours together (queue.ts). */
+  async function ask(file: number, block: number): Bytes {
     const long = blocks[file]
-    const from = long.slice(0, first).reduce((a, b) => a + b, 0)
-    const to = long.slice(first, last + 1).reduce((a, b) => a + b, from)
-    try {
-      const packed = await spans!(file, from, to)
-      const store = await kept
-      for (let k = first, at = 0; k <= last; at += long[k++]) {
-        const one = some.get(k)
-        if (!one) continue
-        const block = packed.slice(at, at + long[k])
-        one.done(block)
-        store?.put(file, k, block)
-      }
-    } catch (error) {
-      for (let k = first; k <= last; k++) some.get(k)?.failed(error)
-    }
+    const from = long.slice(0, block).reduce((a, b) => a + b, 0)
+    const packed = await spans!(file, from, from + long[block])
+    void kept?.then((store) => store?.put(file, block, packed))
+    return packed
   }
   /** A block as it is packed, from wherever it is soonest there. */
   const packedOf = async (file: number, k: number): Bytes =>
