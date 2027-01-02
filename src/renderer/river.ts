@@ -274,6 +274,8 @@ export const riverShine = (): Shiny => ({
   stepped: 0.05,
   sends: 0.02,
   astray: 0.16,
+  // .55 times both sides of `sigma` at its least, which the capillaries leave on the calmest water.
+  blurs: 0.008,
   between: betweenBanks,
   hidden: (eye, view) => riverBehindBank(eye, view) || riverBehindDeck(eye, true),
   hides: deckHidesBox,
