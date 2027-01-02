@@ -32,6 +32,8 @@ export type Source = ((from: number, to: number) => Uint8Array | Promise<Uint8Ar
   cut?: (cut: Cut, by?: number) => Promise<Piece[] | Parcel>
   /** Where the shape lies in a library, if it came from one. */
   where?: number[]
+  /** Where a byte of it lies among all files there. What is close by comes in one go, and the roughest lies first. */
+  lies?: (from: number) => number
 }
 export type Shape = Pieces & {
   source: Source
@@ -1292,7 +1294,11 @@ export function storeOf(
         outlines.add(nameOf(shape, step))
       }
     }
-    often.sort((a, b) => b.error - a.error)
+    // Asked for in the order in which it lies in the files, all of it comes in a few long parts.
+    const lies = new Map(
+      often.map((one) => [one, one.shape.source.lies?.(one.shape.at[one.shape.begin[one.step]]) ?? -1]),
+    )
+    often.sort((a, b) => lies.get(a)! - lies.get(b)! || b.error - a.error)
     oftenFrom = worstFrom = 0
     shading = often.filter(({ shape }) => shape.everywhere?.shade)
     if (stayed) {

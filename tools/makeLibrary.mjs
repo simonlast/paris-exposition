@@ -101,7 +101,7 @@ async function take(data) {
   const other = known.get(name)
   if (!other) {
     const pieces = !!cutters.read(made.mark)
-    known.set(name, { mark, all, cut: made.mark, pieces, places: [places], scale: job.scale })
+    known.set(name, { mark, all, cut: made.mark, pieces, places: [places] })
   } else if (other.all !== all)
     throw Error(`Two shapes of ${job.count} corners have the mark ${mark.name}`)
   else other.places.push(places)
@@ -221,9 +221,18 @@ function middleOf({ ball }) {
   }
   return lo.map((v, k) => (v + hi[k]) / 2)
 }
+/** How long a metre of a shape is in its largest copy. */
+function largest(places) {
+  let most = 0
+  for (const m of places)
+    for (let i = 0; i < m.length; i += 4)
+      if (i % 16 < 12) most = Math.max(most, Math.hypot(m[i], m[i + 1], m[i + 2]))
+  return most
+}
 const { files, begin, where } = layOut(
-  [...known.values()].map(({ mark, cut, places, scale }) => {
-    const first = places[0]
+  [...known.values()].map(({ mark, cut, places }) => {
+    const first = places[0],
+      scale = largest(places)
     const all = cutters.read(cut)
     if (!all) return { mark, scale, at: [...first.subarray(12, 15)] }
     return { mark, scale, at: to(first, ...middleOf(readPieces(all.head))), cut: all }

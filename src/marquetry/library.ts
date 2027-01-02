@@ -14,8 +14,9 @@ import type { Source } from './store.ts'
 export type Entry = {
   mark: Mark
   cut?: Pick<Packed, 'head' | 'body'>
-  /** Where it stands and how large, to put neighbours together. */
+  /** Where it stands, to put neighbours together. */
   at: number[]
+  /** How long a metre of it is in its largest copy. */
   scale: number
 }
 /**
@@ -36,11 +37,15 @@ type Index = Record<string, [numbers: number[], where: number[]][]>
  * A page needs a quarter of a file or so, and fetches only the blocks that hold it.
  */
 export const blockSize = 2 ** 15
+// Steps of fewer bytes between rougher ones come along with those, or the list of where all lies gets long.
+const along = 2 ** 13
 /** How long each packed block of each file is. A file that isn't told of here comes whole. */
 type Blocks = number[][]
 type Start = {
   shapes: Index
   blocks: Blocks
+  /** How many metres what each file has is off without it, at the most. The roughest files come first. */
+  reach?: number[]
   /** How long the heads are, packed (heads.ts) and unpacked. They come right after this list. */
   heads: [packed: number, unpacked: number]
 }
@@ -151,7 +156,7 @@ export function layOut(entries: Entry[], most = 2 ** 20) {
   const long = 4 * entries.reduce((sum, { cut }) => sum + (cut?.head.length ?? 0), 0)
   let used = 0,
     held = long
-  type Stretch = { bytes: Uint8Array; to: number[]; at: number; band: number; cell: number }
+  type Stretch = { bytes: Uint8Array; to: number[]; at: number; band: number; cell: number; off: number }
   const rest: Stretch[] = []
   for (const { mark, cut, at: place, scale } of entries) {
     const alike = (index[mark.name] ??= [])
@@ -170,14 +175,17 @@ export function layOut(entries: Entry[], most = 2 ** 20) {
     to.push(rough.length, 0, held)
     held += rough.length
     const cell = near(place.map((v) => Math.min(4095, Math.max(0, Math.floor(v / 16) + 2048))))
-    // Each band is wanted from four times as far away as the next. Steps only get finer
-    // from one depth to the next, so a finer one among coarse ones comes along with them.
-    const bands: number[] = []
-    let band = Infinity
-    for (let s = begin.length - 2; s >= 0; s--) {
-      const error = steps[5 * s + 4] * scale
-      band = Math.min(band, Math.max(0, Math.floor(-Math.log2(Math.max(1e-9, error) / 4) / 2)))
-      bands[s] = band
+    // Each band is wanted from four times as far away as the next. What a step is written against is
+    // never finer than itself, so it is there before.
+    const errors = Array.from({ length: begin.length - 1 }, (_, s) => steps[5 * s + 4] * scale)
+    const bands = errors.map((error) =>
+      Math.max(0, Math.floor(-Math.log2(Math.max(1e-9, error) / 4) / 2)),
+    )
+    for (let s = 1, from = 0; s <= bands.length; s++) {
+      if (bands[s] === bands[from]) continue
+      const rougher = Math.min(bands[from - 1] ?? Infinity, bands[s] ?? Infinity)
+      if (rougher < bands[from] && at[begin[s]] - at[begin[from]] < along) bands.fill(rougher, from, s)
+      from = s
     }
     for (let s = 0, from = 0; s < bands.length; s++) {
       const end = at[begin[s + 1]]
@@ -187,29 +195,34 @@ export function layOut(entries: Entry[], most = 2 ** 20) {
       // Its file and place are filled in below.
       to.push(end, 0, 0)
       const bytes = body.subarray(start, end)
-      rest.push({ bytes, to, at: to.length - 2, band: bands[from], cell })
+      const off = Math.max(...errors.slice(from, s + 1))
+      rest.push({ bytes, to, at: to.length - 2, band: bands[from], cell, off })
       from = s + 1
     }
   }
   rest.sort((a, b) => a.band - b.band || a.cell - b.cell)
   const files: Uint8Array[][] = []
+  // The first file has nothing that could come later.
+  const reach = [0]
   let size = Infinity,
     last = -1
-  for (const { bytes, to, at, band } of rest) {
+  for (const { bytes, to, at, band, off } of rest) {
     if (size >= most || band !== last) {
       files.push([])
+      reach.push(0)
       size = 0
       last = band
     }
     to[at] = files.length
     to[at + 1] = size
     files.at(-1)!.push(bytes)
+    reach[files.length] = Math.max(reach[files.length], +off.toPrecision(3))
     size += bytes.length
   }
   const packed = packHeads(heads)
   /** The first file. It is written last, as it tells how the others were packed. */
   const begin = (blocks: Blocks = []) => {
-    const told = { shapes: shorter(index), blocks, heads: [packed.length, long] } satisfies Start
+    const told = { shapes: shorter(index), blocks, reach, heads: [packed.length, long] } satisfies Start
     const text = new TextEncoder().encode(JSON.stringify(told))
     const start = new Uint8Array(4 * Math.ceil((4 + text.length) / 4))
     new DataView(start.buffer).setUint32(0, text.length, true)
@@ -391,11 +404,17 @@ export async function openLibrary(
   const long = new DataView(begin.buffer, begin.byteOffset).getUint32(0, true)
   const told = JSON.parse(new TextDecoder().decode(begin.subarray(4, 4 + long)))
   // Files that another machine laid out may be older than the blocks. They are read whole.
-  const { shapes, blocks }: Omit<Start, 'heads'> = told.blocks ? told : { shapes: told, blocks: [] }
+  const {
+    shapes,
+    blocks,
+    reach = [],
+  }: Omit<Start, 'heads'> = told.blocks ? told : { shapes: told, blocks: [] }
   const skip = 4 * Math.ceil((4 + long) / 4)
   return {
     /** How long each packed block of each file is. */
     packed: blocks,
+    /** How many metres what each file has is off without it. Nothing if it was laid out before that was told. */
+    reach,
     /** One such block as it is, for whoever unpacks it elsewhere (steps.ts) and keeps it there for a while. */
     block(file: number, k: number) {
       const name = `packed ${file} ${k}`
@@ -429,7 +448,8 @@ export async function openLibrary(
         const [end, file, place] = where.slice(i, i + 3)
         const a = Math.max(from, at) + place - at,
           b = Math.min(to, end) + place - at
-        if (file) for (let k = Math.floor(a / blockSize); k * blockSize < b; k++) out.push([file, k])
+        if (file && a < b)
+          for (let k = Math.floor(a / blockSize); k * blockSize < b; k++) out.push([file, k])
         at = end
       }
       return out
@@ -475,6 +495,14 @@ export async function openLibrary(
         source.cut = source.steps.cut
       }
       source.where = where
+      source.lies = (from) => {
+        for (let i = 0, at = 0; i < parts.length; i += 3) {
+          const [end, which, place] = parts.slice(i, i + 3)
+          if (from < end) return which * 2 ** 32 + place + from - at
+          at = end
+        }
+        return Infinity
+      }
       return gap ? { head: new Uint32Array(0), source, later: headOf } : { head: headOf(), source }
     },
   }

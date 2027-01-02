@@ -67,7 +67,7 @@ import shelterURL from '../baked/shelter.bin?url'
 import transferURL from '../light/delza-daylight.bin?url'
 import { shopLighting } from '../places/bridge/shops/shopLighting'
 import { shopField } from '../places/bridge/shops/shopField'
-import { joinInTurns } from '../renderer/joined'
+import { joinInTurns, viewHeight } from '../renderer/joined'
 import { keepLooks } from '../renderer/looks.ts'
 import pieces, {
   shapes as lean,
@@ -271,6 +271,9 @@ export async function world(
         .then((steps) => steps && apart.expect(steps))
         .catch(() => {})
     const { all, late, room } = await apart.opened
+    // What stays on the card (`stays`) comes to this machine from now on, whenever nobody needs the line. While
+    // the page builds the line is empty for seconds. An eye sees as far across as up in 0.96 of the distance.
+    if (!thrifty) apart.ahead((quality.from * quality.error) / (viewHeight * 0.96))
     // What neither shows from the gate nor stands near it comes once the first view is there. Whoever
     // begins elsewhere, or draws without the card's lists, needs all of it now.
     const bringRest = () => again(() => unzipBeside(half)).then(apart.fill)
@@ -285,7 +288,6 @@ export async function world(
       known: expected ?? apart.known,
       came: Promise.resolve(expected).then(apart.complete),
       whole: Promise.resolve(expected).then(apart.free),
-      ahead: apart.ahead,
       near: apart.near,
       goTo: apart.goTo,
       rest: apart.rest,
@@ -1390,9 +1392,6 @@ export async function world(
     }
     if (meanwhile?.goes()) shows()
     else setTimeout(() => shows?.(), 400)
-    // All that is wanted of the whole fair from some 130 m away lies in the first 600 MB. With that
-    // on the disk of this machine, nobody who flies there waits for the line.
-    // The outlines come before that.
     outlined = Promise.race([outlined, new Promise<void>((done) => setTimeout(done, 8000))]).then(
       seesAll,
     )
