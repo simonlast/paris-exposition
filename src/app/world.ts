@@ -1038,7 +1038,7 @@ export async function world(
       }
       if (circle.moves()) window.dispatchEvent(new Event('picture'))
     }
-    updateShadow(v, lens?.fov ?? fov)
+    updateShadow(v)
     drawShadow(renderer, camera, recast, moved && !lens ? laterOf('shade') : undefined)
     // Shapes that were on their way when a mirror was drawn.
     mirrorsWait = !!joined?.mirrorsLate()
