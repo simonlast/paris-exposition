@@ -476,9 +476,7 @@ export async function world(
   // From here on the parts are drawn together. They keep their own switches.
   eyeCover(scene, camera)
   // Still pictures are drawn at once, so there every picture stays whole.
-  const kept =
-    opening &&
-    keepPictures(renderer, quality.pictures, true, { most: quality.close, room: quality.closer })
+  const kept = opening && keepPictures(renderer, quality.pictures, true)
   probe?.begin('pictures')
   await turn()
   if (kept) await inTurns(kept.looking(scene))

@@ -117,7 +117,8 @@ export function airLight() {
           if (traced) Object.assign(s.uniforms, airUniforms)
           s.fragmentShader =
             'uniform highp sampler3D skyVolume;\n' +
-            (traced ? airLightGLSL() : '') +
+            // The leaves have a file of light of their own and ask for its strength without this one too.
+            (traced ? airLightGLSL() || 'uniform vec3 softTone;\n' : '') +
             s.fragmentShader.replace('#include <aomap_fragment>', skyExposure)
         }
         s.vertexShader =

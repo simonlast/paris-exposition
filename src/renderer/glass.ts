@@ -118,7 +118,6 @@ export const shopGlass = (surface: T.Texture, daylight: T.Color) =>
     new T.ShaderMaterial({
       name: 'shop window',
       transparent: true,
-      depthWrite: false,
       vertexShader,
       fragmentShader,
       uniforms: { surface: { value: surface }, daylight: { value: daylight } },
@@ -255,6 +254,8 @@ export function shopWindows(scene: T.Scene, glass: T.Material, material: T.Mater
   for (const [shape, all] of shapes) {
     const mesh = new T.InstancedMesh(shape, material, all.length)
     mesh.name = 'shop window'
+    // Behind all else that light shines through, as nothing behind it is drawn once it is there.
+    mesh.renderOrder = 1
     all.forEach((place, i) => mesh.setMatrixAt(i, place))
     mesh.layers.set(3)
     // Stay at the top level, where fixed things are looked for.
