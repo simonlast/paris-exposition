@@ -38,7 +38,7 @@ export function checkBankShadows(scene) {
   const m = new T.Matrix4(),
     size = new T.Vector3()
   for (const o of scene.children) {
-    if (!o.isInstancedMesh || !o.material.userData.bankShadow) continue
+    if (!o.isInstancedMesh) continue
     for (let i = 0; i < o.count; i++) {
       o.getMatrixAt(i, m)
       size.setFromMatrixScale(m)
