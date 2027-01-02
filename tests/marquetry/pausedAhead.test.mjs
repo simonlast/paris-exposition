@@ -63,6 +63,10 @@ test('What is rough comes ahead in long parts, the first file first, and only wh
   t.after(() => ports.forEach((port) => port.close()))
   const asked = []
   globalThis.fetch = async (file, { headers }) => {
+    if (!headers) {
+      asked.push(file)
+      return new Response(new Uint8Array(4))
+    }
     const [from, to] = headers.Range.match(/\d+/g).map(Number)
     asked.push([+file.slice(8), from, to + 1])
     await soon(5)
@@ -77,11 +81,11 @@ test('What is rough comes ahead in long parts, the first file first, and only wh
   tell({ files: laid.files.map((_, i) => `file:///${i}`), readers: [] })
   tell({ first })
   tell({ pause: true })
-  tell({ ahead: metres })
+  tell({ ahead: metres, whole: ['file:///shade-1', 'file:///shade-2'] })
   await soon()
   assert.equal(asked.length, 0)
   tell({ pause: false })
-  const due = reach.flatMap((off, i) =>
+  const parts = reach.flatMap((off, i) =>
     i && off >= metres
       ? [
           [i, 0, 2 * half],
@@ -89,8 +93,9 @@ test('What is rough comes ahead in long parts, the first file first, and only wh
         ]
       : [],
   )
+  const due = ['file:///shade-1', 'file:///shade-2', ...parts]
   for (let i = 0; i < 50 && asked.length < due.length; i++) await soon()
   await soon()
-  assert.ok(due.length >= 2 && due.length < 2 * (reach.length - 1))
+  assert.ok(parts.length >= 2 && parts.length < 2 * (reach.length - 1))
   assert.deepEqual(asked, due, 'nothing comes twice, and nothing finer')
 })

@@ -27,7 +27,7 @@ export type Ask =
   | { id: number; shape: number; where?: number[]; cut: Cut; by: number }
   | { id: number; by: number }
   /** Has come what is off by so many metres without it, while the line is free (`ahead`). */
-  | { ahead: number }
+  | { ahead: number; whole: string[] }
   /** Whether what nobody asked for waits, as nobody looks at the page. */
   | { pause: boolean }
   /** Whether what is asked for from now on has the line for itself (`fetcher`). */
@@ -168,9 +168,16 @@ const aMoment = () => held ?? paused ?? new Promise<void>((done) => setTimeout(d
 const atATime = 2 ** 20
 /**
  * Puts all that is off by so many metres without it on the shelf, from the first file on, while the line is
- * free. Files hold the roughest first, so that is what shows from far away, wherever somebody goes.
+ * free. Files hold the roughest first, so that is what shows from far away, wherever somebody goes. The files
+ * `whole` go before all that. They stay in the browser's own store, where whoever asks for them finds them.
  */
-async function ahead(metres: number) {
+async function ahead(metres: number, whole: string[]) {
+  for (const url of whole) {
+    await noneWaits()
+    await fetch(url, { priority: 'low' })
+      .then((answer) => answer.arrayBuffer())
+      .catch(() => {})
+  }
   const shelf = await store
   // Without a store of its own there is nowhere to put it.
   if (!shelf) return
@@ -184,7 +191,7 @@ async function ahead(metres: number) {
         from += long[first++]
         continue
       }
-      while (held || paused || onLine || likely.length) await aMoment()
+      await noneWaits()
       let last = first,
         to = from
       while (last < long.length && to - from < atATime && !shelf.has(name(last), long[last]))
@@ -200,6 +207,9 @@ async function ahead(metres: number) {
       ;[first, from] = [last, to]
     }
   }
+}
+async function noneWaits() {
+  while (held || paused || onLine || likely.length) await aMoment()
 }
 async function fetchPart(url: string, from: number, to: number) {
   const headers = { Range: `bytes=${from}-${to - 1}` }
@@ -438,7 +448,7 @@ self.onmessage = ({ data }: MessageEvent<Ask>) => {
     likely = data.near
     return void bringLikely()
   }
-  if ('ahead' in data) return void ahead(data.ahead).catch(() => {})
+  if ('ahead' in data) return void ahead(data.ahead, data.whole).catch(() => {})
   if ('known' in data) return void readEarly(data.known).catch(() => {})
   const { id, by } = data
   if ('step' in data || 'cut' in data) {
